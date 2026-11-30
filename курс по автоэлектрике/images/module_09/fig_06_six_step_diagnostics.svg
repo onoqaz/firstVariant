@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Системный алгоритм «6 шагов диагностики» и принцип «снизу вверх»</text>
+
+  <!-- Step 1 -->
+  <rect x="24" y="54" width="220" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="24" y="54" width="220" height="28" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="134" y="73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a">Шаг 1. Опрос владельца</text>
+  <text x="36" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Когда и как проявляется?</text>
+  <text x="36" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• После мойки / ремонта / ДТП?</text>
+  <text x="36" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Что уже меняли до вас?</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="244" y1="102" x2="268" y2="102" stroke="#1e293b" stroke-width="2.5"/>
+  <polygon points="262,97 272,102 262,107" fill="#1e293b"/>
+
+  <!-- Step 2 -->
+  <rect x="272" y="54" width="220" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="272" y="54" width="220" height="28" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="382" y="73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a">Шаг 2. Визуальный осмотр</text>
+  <text x="284" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Клеммы АКБ и точки масс</text>
+  <text x="284" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Преды, окислы, «жучки»</text>
+  <text x="284" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Нештатные скрутки и шланги</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="492" y1="102" x2="516" y2="102" stroke="#1e293b" stroke-width="2.5"/>
+  <polygon points="510,97 520,102 510,107" fill="#1e293b"/>
+
+  <!-- Step 3 -->
+  <rect x="520" y="54" width="216" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="520" y="54" width="216" height="28" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="628" y="73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a">Шаг 3. DTC + Freeze Frame</text>
+  <text x="532" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Сохранить все коды и стоп-кадр</text>
+  <text x="532" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Active → Pending → Stored</text>
+  <text x="532" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">• Не стирать до конца ремонта!</text>
+
+  <!-- Step-down connector 3 -> 4 -->
+  <polyline points="628,150 628,166 134,166 134,182" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <polygon points="129,176 134,186 139,176" fill="#1e293b"/>
+
+  <!-- Step 4 -->
+  <rect x="24" y="186" width="220" height="96" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="24" y="186" width="220" height="28" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="134" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#166534">Шаг 4. Анализ Live Data</text>
+  <text x="36" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Смотреть связки параметров</text>
+  <text x="36" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• STFT/LTFT, MAP/TPS, статусы</text>
+  <text x="36" y="262" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Actuator Tests со сканера</text>
+
+  <!-- Arrow 4->5 -->
+  <line x1="244" y1="234" x2="268" y2="234" stroke="#1e293b" stroke-width="2.5"/>
+  <polygon points="262,229 272,234 262,239" fill="#1e293b"/>
+
+  <!-- Step 5 -->
+  <rect x="272" y="186" width="220" height="96" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="272" y="186" width="220" height="28" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="382" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">Шаг 5. Замеры и доказат.</text>
+  <text x="284" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Voltage Drop, Back-probing</text>
+  <text x="284" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Осциллограф, токовые клещи</text>
+  <text x="284" y="262" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Дымогенератор, тепловизор</text>
+
+  <!-- Arrow 5->6 -->
+  <line x1="492" y1="234" x2="516" y2="234" stroke="#1e293b" stroke-width="2.5"/>
+  <polygon points="510,229 520,234 510,239" fill="#1e293b"/>
+
+  <!-- Step 6 -->
+  <rect x="520" y="186" width="216" height="96" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="520" y="186" width="216" height="28" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="628" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#166534">Шаг 6. Ремонт и контроль</text>
+  <text x="532" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Устранить первопричину</text>
+  <text x="532" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Сброс DTC + тест-драйв</text>
+  <text x="532" y="262" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Проверка отсутствия Pending</text>
+
+  <!-- Bottom Ladder: Bottom-Up Principle -->
+  <rect x="24" y="298" width="712" height="84" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="380" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Золотое правило «снизу вверх» по стоимости (80% поломок — в первых трёх ступенях!):</text>
+
+  <!-- 7 steps bar -->
+  <rect x="38" y="334" width="94" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="85" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">1. Пред / АКБ</text>
+  <text x="139" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">→</text>
+
+  <rect x="148" y="334" width="84" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="190" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">2. Масса</text>
+  <text x="239" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">→</text>
+
+  <rect x="248" y="334" width="86" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="291" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">3. Разъём</text>
+  <text x="341" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">→</text>
+
+  <rect x="350" y="334" width="90" height="32" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="395" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400e">4. Проводка</text>
+  <text x="447" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">→</text>
+
+  <rect x="456" y="334" width="76" height="32" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="494" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400e">5. Реле</text>
+  <text x="539" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">→</text>
+
+  <rect x="548" y="334" width="96" height="32" rx="4" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+  <text x="596" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">6. Компонент</text>
+  <text x="651" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">→</text>
+
+  <rect x="660" y="334" width="64" height="32" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="692" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">7. ЭБУ</text>
+</svg>

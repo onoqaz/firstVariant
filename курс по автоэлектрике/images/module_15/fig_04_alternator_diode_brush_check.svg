@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Дефектовка генератора: проверка диодного моста и щёток</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Режим прозвонки диодов на мультиметре + контрольные допуски при переборке</text>
+
+  <!-- Left panel: Diode bridge -->
+  <rect x="24" y="72" width="442" height="304" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="245" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Диодный мост (6 силовых диодов) — режим «Диод»</text>
+
+  <!-- B+ Rail -->
+  <line x1="80" y1="122" x2="410" y2="122" stroke="#dc2626" stroke-width="4"/>
+  <text x="48" y="127" font-size="13" font-weight="700" fill="#dc2626">B+</text>
+
+  <!-- Phase lines U, V, W -->
+  <line x1="140" y1="122" x2="140" y2="274" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="245" y1="122" x2="245" y2="274" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="350" y1="122" x2="350" y2="274" stroke="#2563eb" stroke-width="2.5"/>
+
+  <!-- Top 3 diodes (+ diodes pointing up toward B+) -->
+  <polygon points="140,145 128,167 152,167" fill="#dc2626"/>
+  <line x1="128" y1="145" x2="152" y2="145" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="245,145 233,167 257,167" fill="#dc2626"/>
+  <line x1="233" y1="145" x2="257" y2="145" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="350,145 338,167 362,167" fill="#dc2626"/>
+  <line x1="338" y1="145" x2="362" y2="145" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- Phase tap labels -->
+  <circle cx="140" cy="198" r="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="140" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">U</text>
+  <circle cx="245" cy="198" r="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="245" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">V</text>
+  <circle cx="350" cy="198" r="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="350" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">W</text>
+
+  <!-- Bottom 3 diodes (- diodes pointing up from GND toward phases) -->
+  <polygon points="140,226 128,248 152,248" fill="#1e293b"/>
+  <line x1="128" y1="226" x2="152" y2="226" stroke="#1e293b" stroke-width="3"/>
+  <polygon points="245,226 233,248 257,248" fill="#1e293b"/>
+  <line x1="233" y1="226" x2="257" y2="226" stroke="#1e293b" stroke-width="3"/>
+  <polygon points="350,226 338,248 362,248" fill="#1e293b"/>
+  <line x1="338" y1="226" x2="362" y2="226" stroke="#1e293b" stroke-width="3"/>
+
+  <!-- GND Rail -->
+  <line x1="80" y1="274" x2="410" y2="274" stroke="#1e293b" stroke-width="4"/>
+  <text x="48" y="279" font-size="12" font-weight="700" fill="#1e293b">Масса</text>
+
+  <!-- Probe callouts -->
+  <circle cx="386" cy="122" r="5" fill="#dc2626"/>
+  <circle cx="350" cy="198" r="5" fill="#1e293b"/>
+  <text x="415" y="156" font-size="11" font-weight="700" fill="#166534">Щупы:</text>
+  <text x="415" y="172" font-size="11" fill="#1e293b">+ к U/V/W</text>
+  <text x="415" y="186" font-size="11" fill="#1e293b">– к B+</text>
+
+  <!-- Diode norms table box -->
+  <rect x="40" y="294" width="410" height="70" rx="6" fill="#f1f5f9"/>
+  <text x="54" y="314" font-size="12" font-weight="700" fill="#166534">Норма: 0,40–0,70 В (прямо) и OL (обратно) для каждого из 6–8 диодов</text>
+  <text x="54" y="334" font-size="12" fill="#dc2626">Пробой: ~0,00 В в обе стороны → утечка АКБ на стоянке и перегрев моста</text>
+  <text x="54" y="352" font-size="12" fill="#b45309">Обрыв: OL в обе стороны → недозаряд, пульсации &gt; 0,5 В AC</text>
+
+  <!-- Right panel: Brushes, Rotor & Output -->
+  <rect x="482" y="72" width="254" height="304" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="609" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Щётки и кольца ротора</text>
+
+  <!-- Rotor shaft + slip rings -->
+  <rect x="520" y="128" width="120" height="18" fill="#94a3b8"/>
+  <rect x="546" y="122" width="18" height="30" rx="2" fill="#d97706" stroke="#78350f"/>
+  <rect x="580" y="122" width="18" height="30" rx="2" fill="#d97706" stroke="#78350f"/>
+  <!-- Brushes -->
+  <rect x="550" y="162" width="10" height="24" fill="#1e293b"/>
+  <rect x="584" y="162" width="10" height="24" fill="#1e293b"/>
+  <line x1="555" y1="186" x2="555" y2="202" stroke="#16a34a" stroke-width="2"/>
+  <line x1="589" y1="186" x2="589" y2="202" stroke="#16a34a" stroke-width="2"/>
+  <text x="652" y="142" font-size="11" fill="#334155">Кольца</text>
+  <text x="652" y="176" font-size="11" fill="#334155">Щётки</text>
+
+  <rect x="498" y="210" width="222" height="154" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="510" y="232" font-size="12" font-weight="700" fill="#0f172a">Контрольные цифры:</text>
+  <text x="510" y="252" font-size="12" fill="#1e293b">• Мин. длина щёток: 5–8 мм</text>
+  <text x="510" y="270" font-size="12" fill="#1e293b">• Обмотка ротора: 2–5 Ом</text>
+  <text x="510" y="288" font-size="12" fill="#1e293b">• Ротор/статор на корпус: OL</text>
+  <line x1="510" y1="300" x2="708" y2="300" stroke="#cbd5e1"/>
+  <text x="510" y="320" font-size="12" font-weight="700" fill="#166534">Тест на авто (2000 об/мин):</text>
+  <text x="510" y="338" font-size="12" fill="#1e293b">DCV (под нагрузкой): 13,8–14,4 В</text>
+  <text x="510" y="356" font-size="12" fill="#2563eb">ACV (пульсации): &lt; 0,5 В</text>
+</svg>

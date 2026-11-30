@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Схема цепи пуска: управление (клемма 50) и силовая часть (клемма 30)</text>
+
+  <!-- АКБ -->
+  <rect x="25" y="130" width="95" height="110" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="72" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">АКБ</text>
+  <text x="72" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#16a34a">12.6 В</text>
+  <rect x="38" y="116" width="18" height="14" fill="#dc2626"/>
+  <text x="47" y="127" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">+</text>
+  <rect x="88" y="116" width="18" height="14" fill="#1e293b"/>
+  <text x="97" y="127" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">–</text>
+
+  <!-- Силовой провод 30 -->
+  <polyline points="47,116 47,68 495,68 495,120" fill="none" stroke="#dc2626" stroke-width="4.5"/>
+  <text x="275" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">Силовой провод (16–35 мм², 150–600 А) → клемма 30</text>
+
+  <!-- Управляющая ветвь от + -->
+  <polyline points="47,88 135,88" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <!-- Замок / Start-Stop -->
+  <rect x="135" y="72" width="102" height="34" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="186" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Замок (Старт)</text>
+  <text x="186" y="101" text-anchor="middle" font-size="10" fill="#78350f">/ Start-Stop</text>
+
+  <line x1="237" y1="89" x2="262" y2="89" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- Запрет P/N + иммо -->
+  <rect x="262" y="72" width="108" height="34" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="316" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Селектор P/N</text>
+  <text x="316" y="101" text-anchor="middle" font-size="10" fill="#1e3a8a">+ сцепление/Иммо</text>
+
+  <polyline points="370,89 390,89 390,145" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+
+  <!-- Реле стартера -->
+  <rect x="315" y="145" width="105" height="65" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="367" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Реле стартера</text>
+  <text x="367" y="182" text-anchor="middle" font-size="10.5" fill="#2563eb">86 (+)  |  85 (ЭБУ)</text>
+  <text x="367" y="198" text-anchor="middle" font-size="10.5" fill="#dc2626">30 (+12В) → 87</text>
+
+  <!-- Выход 87 -> клемма 50 -->
+  <polyline points="420,178 465,178" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <circle cx="465" cy="178" r="5" fill="#2563eb"/>
+  <text x="444" y="170" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">Клемма 50</text>
+
+  <!-- Корпус стартера -->
+  <rect x="465" y="115" width="275" height="205" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="602" y="135" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Втягивающее реле и мотор стартера</text>
+
+  <!-- Втягивающая и удерживающая обмотки -->
+  <rect x="485" y="152" width="120" height="32" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="545" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Втягивающая (≈25 А)</text>
+
+  <rect x="485" y="196" width="120" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="545" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Удерживающая (≈10 А)</text>
+
+  <line x1="465" y1="178" x2="485" y2="168" stroke="#2563eb" stroke-width="2"/>
+  <line x1="465" y1="178" x2="485" y2="212" stroke="#16a34a" stroke-width="2"/>
+
+  <!-- Удерживающая на массу -->
+  <line x1="605" y1="212" x2="640" y2="212" stroke="#1e293b" stroke-width="2"/>
+  <line x1="640" y1="212" x2="640" y2="320" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Втягивающая через мотор -->
+  <polyline points="605,168 655,168 655,248" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+  <!-- Силовая клемма 30 и пятаки -->
+  <circle cx="495" cy="120" r="5" fill="#dc2626"/>
+  <text x="512" y="110" font-size="11" font-weight="700" fill="#dc2626">Кл. 30 (+12В)</text>
+  <polyline points="495,120 495,142 660,142" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <!-- Пятаки -->
+  <rect x="652" y="134" width="38" height="22" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="671" y="149" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">Пятаки</text>
+  <line x1="690" y1="145" x2="705" y2="145" stroke="#dc2626" stroke-width="3"/>
+  <polyline points="705,145 705,275 680,275" fill="none" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- Мотор М и Бендикс -->
+  <circle cx="655" cy="275" r="26" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5"/>
+  <text x="655" y="281" text-anchor="middle" font-size="16" font-weight="700" fill="#854d0e">M</text>
+  <rect x="525" y="256" width="85" height="36" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <text x="567" y="272" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Бендикс</text>
+  <text x="567" y="286" text-anchor="middle" font-size="10" fill="#475569">→ Маховик</text>
+  <line x1="610" y1="274" x2="629" y2="274" stroke="#475569" stroke-width="3"/>
+
+  <!-- Масса ДВС к минусу АКБ (в обход корпуса АКБ) -->
+  <line x1="655" y1="301" x2="655" y2="338" stroke="#1e293b" stroke-width="4"/>
+  <polyline points="97,116 97,106 130,106 130,338 655,338" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+  <text x="392" y="330" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">Косичка массы (корпус ДВС ↔ кузов ↔ минус АКБ)</text>
+
+  <!-- Пояснение внизу -->
+  <rect x="20" y="352" width="720" height="36" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="380" y="375" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">При замыкании пятаков втягивающая обмотка шунтируется, а сердечник держит только удерживающая обмотка!</text>
+</svg>

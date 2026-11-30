@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Сигналы лямбда-зондов: узкополосный (ZrO2) vs широкополосный (AFR)</text>
+
+  <!-- Left Panel: Narrowband O2 -->
+  <rect x="20" y="48" width="350" height="334" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="20" y="48" width="350" height="32" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="195" y="69" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1e3a8a">1. Узкополосный (ZrO2, 1–4 провода)</text>
+
+  <!-- Oscilloscope graph -->
+  <rect x="46" y="92" width="308" height="150" rx="6" fill="#0f172a"/>
+  <!-- 0.45V Reference line -->
+  <line x1="65" y1="167" x2="342" y2="167" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="278" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fbbf24">Порог 0.45 В (λ=1)</text>
+  <text x="52" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#ef4444" font-weight="700">0.9В (Богато)</text>
+  <text x="52" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#38bdf8" font-weight="700">0.1В (Бедно)</text>
+
+  <!-- Cycling waveform 0.1 - 0.9 V -->
+  <path d="M 65 215 C 80 215 84 118 98 118 C 112 118 116 215 130 215 C 144 215 148 118 162 118 C 176 118 180 215 194 215 C 208 215 212 118 226 118 C 240 118 244 215 258 215 C 272 215 276 118 290 118 C 304 118 308 215 322 215" fill="none" stroke="#22c55e" stroke-width="2.8"/>
+  <text x="200" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">Частота переключений: 1–5 Гц (прогрет &gt;350 °C)</text>
+
+  <text x="35" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Как читать и проверять:</text>
+  <text x="35" y="283" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Видит только «богато (&gt;0.45 В)» или «бедно (&lt;0.45 В)».</text>
+  <text x="35" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• На холодную (Open Loop) ЭБУ держит опорные ~0.45 В.</text>
+  <text x="35" y="319" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="600">• «Ленивый» зонд (&lt;1 Гц) или замер на 0.2 В → замена/подсос.</text>
+  <text x="35" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Подогреватель: +12 В (ШИМ), R = 10–20 Ом, ток 2–4 А.</text>
+  <text x="35" y="355" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Второй зонд (после катализатора): ровная линия ~0.6–0.7 В</text>
+  <text x="35" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">  (если повторяет первый 0.1–0.9 В → катализатор мёртв, P0420).</text>
+
+  <!-- Right Panel: Wideband AFR / LSU 4.9 -->
+  <rect x="390" y="48" width="350" height="334" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="390" y="48" width="350" height="32" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="565" y="69" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#166534">2. Широкополосный (AFR / LSU 4.9, 5–6 pin)</text>
+
+  <!-- AFR / Pump Current Graph -->
+  <rect x="416" y="92" width="308" height="150" rx="6" fill="#0f172a"/>
+  <line x1="435" y1="167" x2="710" y2="167" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="572" y1="102" x2="572" y2="228" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="572" y="237" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fbbf24">λ = 1.0 (14.7:1) · Ip = 0 мА</text>
+
+  <!-- Smooth linear curve -->
+  <path d="M 445 215 Q 572 167 700 112" fill="none" stroke="#38bdf8" stroke-width="3"/>
+  <circle cx="572" cy="167" r="4.5" fill="#fbbf24"/>
+
+  <text x="442" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#ef4444" font-weight="700">Богато (λ=0.7, Ip &lt; 0)</text>
+  <text x="615" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#38bdf8" font-weight="700">Бедно (λ=1.5, Ip &gt; 0)</text>
+  <text x="442" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#94a3b8">Ток ячейки накачки Ip</text>
+  <text x="442" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#94a3b8">(−2.5 мА … +2.5 мА)</text>
+
+  <text x="405" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Устройство и диагностика (5–6 проводов):</text>
+  <text x="405" y="283" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Измеряет точный состав смеси (λ от 0.65 до ∞).</text>
+  <text x="405" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Внутри: измерительная ячейка (Vs = 0.45 В), ячейка</text>
+  <text x="405" y="317" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  накачки (Ip), подогреватель и резистор Rcal в разъёме.</text>
+  <text x="405" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534" font-weight="600">• Нельзя проверять обычным вольтметром как ZrO2!</text>
+  <text x="405" y="355" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Диагностика: ток подогревателя + Live Data сканера</text>
+  <text x="405" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">  (Lambda, Equivalence Ratio, O2S Current Ip).</text>
+</svg>

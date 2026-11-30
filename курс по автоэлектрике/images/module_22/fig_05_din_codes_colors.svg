@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Шпаргалка по немецкой школе: буквы узлов и цвета DIN</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Сравнение обозначений VAG, BMW и Mercedes + главная ловушка цветов SW vs WS</text>
+
+  <!-- Left column: Component prefixes -->
+  <rect x="30" y="68" width="380" height="310" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="220" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Буквенные индексы узлов</text>
+
+  <text x="45" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">VAG (ElsaWin):</text>
+  <text x="45" y="137" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• J — блоки упр. и реле (J623 ЭБУ, J519 BCM, J271)</text>
+  <text x="45" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• G — датчики и насос в баке (G28 ДПКВ, G6 насос)</text>
+  <text x="45" y="171" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• N — клапаны, форсунки, катушки (N30, N70)</text>
+  <text x="45" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• V — электромоторы (V7 вентилятор, V157 заслонка)</text>
+  <text x="45" y="205" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• F / E — концевики и кнопки (F47 педаль тормоза)</text>
+  <text x="45" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• S — предохранители (SB10, SC27), T — разъёмы (T10a/3)</text>
+
+  <line x1="45" y1="234" x2="395" y2="234" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="45" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0284c7">BMW (ISTA / WDS):</text>
+  <text x="45" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• A — ЭБУ (A6000 DME, A173 FEM), X — разъёмы (X60004)</text>
+  <text x="45" y="288" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Z10* — гребёнки масс, K — реле, B — датчики</text>
+
+  <line x1="45" y1="300" x2="395" y2="300" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="45" y="319" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a">Mercedes (WIS / StarFinder):</text>
+  <text x="45" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• N — блоки (N3/10 ME-SFI, N10/1 SAM), M — моторы</text>
+  <text x="45" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• W — точки массы (W10), Z — спайки/гильзы (Z7/35)</text>
+
+  <!-- Right column: Wire colors -->
+  <rect x="425" y="68" width="305" height="310" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="577" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Немецкие коды цветов</text>
+
+  <!-- Color swatches -->
+  <rect x="445" y="108" width="28" height="18" rx="3" fill="#1e293b" stroke="#0f172a"/>
+  <text x="483" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">SW — Чёрный (Schwarz) → часто кл. 15!</text>
+
+  <rect x="445" y="134" width="28" height="18" rx="3" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="483" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">WS — Белый (Weiß) → НЕ путать с SW!</text>
+
+  <rect x="445" y="160" width="28" height="18" rx="3" fill="#78350f"/>
+  <text x="483" y="174" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">BR — Коричневый (Braun) → Масса 31!</text>
+
+  <rect x="445" y="186" width="28" height="18" rx="3" fill="#dc2626"/>
+  <text x="483" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">RT / RO — Красный (Rot) → Питание 30</text>
+
+  <rect x="445" y="212" width="28" height="18" rx="3" fill="#eab308"/>
+  <text x="483" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">GE — Жёлтый (Gelb)</text>
+
+  <rect x="445" y="238" width="28" height="18" rx="3" fill="#16a34a"/>
+  <text x="483" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">GN — Зелёный (Grün)</text>
+
+  <rect x="445" y="264" width="28" height="18" rx="3" fill="#2563eb"/>
+  <text x="483" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">BL — Синий (Blau)</text>
+
+  <rect x="445" y="290" width="28" height="18" rx="3" fill="#94a3b8"/>
+  <text x="483" y="304" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">GR — Серый (Grau), VI/LI — Фиолет.</text>
+
+  <rect x="442" y="320" width="272" height="46" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="578" y="339" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Запомни: у «немцев» масса — BR (коричневая),</text>
+  <text x="578" y="355" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">а чисто чёрный SW — это обычно +12 В (15)!</text>
+</svg>

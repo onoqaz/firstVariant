@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Лабораторка №2: Падение напряжения (Voltage Drop) на плохой массе</text>
+  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему лампа светит вполнакала, если на «+» приходят честные 12,4 В, а в массе сидит окисел 1,5 Ом</text>
+
+  <!-- Source -->
+  <rect x="35" y="135" width="105" height="110" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="87" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">БП / АКБ</text>
+  <text x="87" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">U = 12,4 В</text>
+  <text x="87" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Ток I ≈ 3,0 А</text>
+  <text x="87" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Предохр. 10 А</text>
+
+  <!-- Top +12V wire -->
+  <line x1="140" y1="155" x2="430" y2="155" stroke="#dc2626" stroke-width="3"/>
+  <rect x="175" y="142" width="54" height="26" rx="4" fill="#fff7ed" stroke="#dc2626" stroke-width="2"/>
+  <text x="202" y="159" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">10 А</text>
+  <text x="320" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#dc2626">+12,4 В до лампы (потерь нет)</text>
+
+  <!-- Lamp H4 -->
+  <circle cx="465" cy="155" r="34" fill="#fef08a" stroke="#a16207" stroke-width="2.5"/>
+  <path d="M 447 155 L 456 142 L 474 168 L 483 155" fill="none" stroke="#92400e" stroke-width="2.5"/>
+  <text x="465" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Лампа H4 (Rгор ≈ 2,6 Ом)</text>
+
+  <!-- Wire from Lamp to Bad Ground Resistor -->
+  <line x1="499" y1="155" x2="590" y2="155" stroke="#1e293b" stroke-width="3"/>
+  <line x1="590" y1="155" x2="590" y2="245" stroke="#1e293b" stroke-width="3"/>
+  <!-- Point B -->
+  <circle cx="590" cy="195" r="5" fill="#2563eb"/>
+  <text x="605" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">Точка B (+4,5 В!)</text>
+
+  <!-- Bad ground resistor 1.5 Ohm -->
+  <line x1="590" y1="245" x2="590" y2="275" stroke="#1e293b" stroke-width="3"/>
+  <rect x="435" y="255" width="110" height="36" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="490" y="271" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Rмассы = 1,5 Ом</text>
+  <text x="490" y="285" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">(окисел / плохой болт)</text>
+  <line x1="545" y1="273" x2="590" y2="273" stroke="#1e293b" stroke-width="3"/>
+  <line x1="435" y1="273" x2="140" y2="273" stroke="#1e293b" stroke-width="3"/>
+  <line x1="140" y1="273" x2="140" y2="225" stroke="#1e293b" stroke-width="3"/>
+
+  <!-- Point A (ground at battery) -->
+  <circle cx="240" cy="273" r="5" fill="#1e293b"/>
+  <text x="240" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Точка A (0,0 В минус АКБ)</text>
+
+  <!-- Voltmeter V1 across Lamp -->
+  <rect x="275" y="68" width="140" height="52" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="345" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">Вольтметр V1 (на лампе)</text>
+  <text x="345" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">7,9 В (тускло!)</text>
+  <line x1="415" y1="94" x2="425" y2="155" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="415" y1="106" x2="520" y2="155" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- Voltmeter V2 across Bad Ground (Voltage Drop) -->
+  <rect x="330" y="315" width="230" height="60" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="445" y="336" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Вольтметр V2 (замер падения B → A)</text>
+  <text x="445" y="357" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#dc2626">ΔU = 4,5 В (норма &lt; 0,1 В!)</text>
+  <line x1="330" y1="340" x2="240" y2="278" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="560" y1="340" x2="590" y2="200" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Formula box -->
+  <rect x="35" y="315" width="260" height="60" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="165" y="336" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Расчёт: ΔU = I × Rмассы</text>
+  <text x="165" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">3,0 А × 1,5 Ом = 4,5 В потеряно на массе</text>
+  <text x="165" y="368" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Без тока омметр бы не выявил проблему так ярко!</text>
+</svg>

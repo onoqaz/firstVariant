@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Алгоритм №3: Отказ нескольких систем сразу (Multi-System Failure)</text>
+  <text x="380" y="48" text-anchor="middle" font-size="12" fill="#475569">«Гирлянда» на приборке, ошибки в ДВС + ABS + АКПП — ищем ОДНУ общую первопричину</text>
+
+  <!-- Step 1 & 2 -->
+  <rect x="24" y="68" width="346" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="197" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">1. Опрос ВСЕХ блоков авто (All Systems Scan)</text>
+  <text x="197" y="108" text-anchor="middle" font-size="11" fill="#1e293b">Выписать P-, C-, B- и U-коды. Какие блоки МОЛЧАТ?</text>
+
+  <line x1="370" y1="97" x2="386" y2="97" stroke="#475569" stroke-width="2"/>
+  <polygon points="390,97 382,92 382,102" fill="#475569"/>
+
+  <rect x="390" y="68" width="346" height="58" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="563" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">2. Карта кодов: есть U-коды потери связи?</text>
+  <text x="563" y="108" text-anchor="middle" font-size="11" fill="#1e293b">Разделяем: легла CAN-шина ИЛИ умерло питание/масса</text>
+
+  <!-- Branch YES (U-codes) Left -->
+  <line x1="460" y1="126" x2="200" y2="152" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="196,153 206,155 204,146" fill="#f59e0b"/>
+  <text x="305" y="138" font-size="11" font-weight="700" fill="#b45309">ДА (есть U-коды)</text>
+
+  <rect x="24" y="156" width="346" height="82" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="197" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">3А. Диагностика шины CAN (OBD 6 и 14)</text>
+  <text x="38" y="198" font-size="11" fill="#1e293b">• R шины без АКБ = 60 Ом (120 Ом = обрыв, 0 Ом = КЗ)</text>
+  <text x="38" y="216" font-size="11" fill="#1e293b">• U при зажигании: CAN-H ~2,7 В | CAN-L ~2,3 В</text>
+  <text x="38" y="232" font-size="11" fill="#1e293b">• Проверка осциллографом на перекос / помехи</text>
+
+  <!-- Branch NO (Power/Ground) Right -->
+  <line x1="620" y1="126" x2="563" y2="152" stroke="#dc2626" stroke-width="2"/>
+  <polygon points="562,155 568,148 559,146" fill="#dc2626"/>
+  <text x="615" y="142" font-size="11" font-weight="700" fill="#dc2626">НЕТ (или молчит 1 блок)</text>
+
+  <rect x="390" y="156" width="346" height="82" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="563" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">3Б. Поиск общей точки по схеме</text>
+  <text x="404" y="198" font-size="11" fill="#1e293b">• Главный предохранитель / главное реле ЭБУ</text>
+  <text x="404" y="216" font-size="11" fill="#1e293b">• Общая точка массы (Shared Ground, ΔU &lt; 0,1 В)</text>
+  <text x="404" y="232" font-size="11" fill="#1e293b">• Точка сращивания (Splice Point) или вода в BCM</text>
+
+  <!-- Convergence to Step 4 -->
+  <line x1="197" y1="238" x2="197" y2="256" stroke="#475569" stroke-width="2"/>
+  <line x1="563" y1="238" x2="563" y2="256" stroke="#475569" stroke-width="2"/>
+  <line x1="197" y1="256" x2="563" y2="256" stroke="#475569" stroke-width="2"/>
+  <line x1="380" y1="256" x2="380" y2="268" stroke="#475569" stroke-width="2"/>
+  <polygon points="380,272 375,264 385,264" fill="#475569"/>
+
+  <rect x="24" y="272" width="712" height="52" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="380" y="294" text-anchor="middle" font-size="12" font-weight="700" fill="#075985">4. Метод изоляции: отключать нештатные допы, затем подозрительные блоки/ветки по одному</text>
+  <text x="380" y="312" text-anchor="middle" font-size="11" fill="#1e293b">Как только после отключения блока/предохранителя шина ожила — виновник (или его жгут) найден!</text>
+
+  <!-- Step 5 -->
+  <line x1="380" y1="324" x2="380" y2="338" stroke="#16a34a" stroke-width="2"/>
+  <polygon points="380,342 375,334 385,334" fill="#16a34a"/>
+
+  <rect x="24" y="342" width="712" height="42" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="380" y="368" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">5. Проверить 30/15/31 на молчащем блоке → Устранить общую причину → Стереть DTC во всех блоках → Тест-драйв</text>
+</svg>

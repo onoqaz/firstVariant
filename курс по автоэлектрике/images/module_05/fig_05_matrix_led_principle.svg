@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Принцип работы адаптивных Matrix LED фар (сегментное затемнение)</text>
+
+  <!-- Night road area -->
+  <rect x="25" y="48" width="710" height="220" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <!-- Road markings -->
+  <line x1="25" y1="158" x2="735" y2="158" stroke="#64748b" stroke-width="2" stroke-dasharray="14,10"/>
+
+  <!-- Light rays from Our Car (left) - segmented Matrix -->
+  <!-- Segment 1 (Top / Left shoulder - ON) -->
+  <polygon points="145,180 680,62 680,104" fill="#fef08a" fill-opacity="0.45"/>
+  <!-- Segment 2 (Upper center - OFF/MASKED where oncoming car is!) -->
+  <polygon points="145,180 680,104 680,148" fill="#1e293b" fill-opacity="0.7" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <!-- Segment 3 (Right lane / road ahead - ON) -->
+  <polygon points="145,180 680,148 680,250" fill="#fef08a" fill-opacity="0.55"/>
+
+  <!-- Our Car (bottom-left on right lane) -->
+  <rect x="55" y="176" width="92" height="44" rx="8" fill="#3b82f6" stroke="#93c5fd" stroke-width="2"/>
+  <text x="101" y="202" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Наш авто</text>
+  <!-- Camera sensor -->
+  <rect x="115" y="191" width="12" height="14" rx="2" fill="#22c55e" stroke="#ffffff" stroke-width="1"/>
+  <text x="101" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#86efac">Камера ADAS</text>
+
+  <!-- Oncoming Car (top-right on left lane, inside dark shadow zone) -->
+  <rect x="515" y="106" width="88" height="36" rx="7" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/>
+  <text x="559" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">Встречный</text>
+
+  <!-- Dark Zone label -->
+  <text x="390" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fca5a5">Тёмная зона (сегменты выключены)</text>
+  <text x="390" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fde047">Дальний свет обочины: ВКЛ (100%)</text>
+  <text x="440" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fde047">Дальний свет своей полосы: ВКЛ (100%)</text>
+
+  <!-- Architecture Flow at Bottom -->
+  <rect x="25" y="282" width="150" height="96" rx="7" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="100" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">1. Камера лобового</text>
+  <text x="100" y="322" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Фиксирует фары</text>
+  <text x="100" y="338" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">встречных и фонари</text>
+  <text x="100" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">попутных авто</text>
+
+  <line x1="175" y1="330" x2="212" y2="330" stroke="#f59e0b" stroke-width="2.5"/>
+  <polygon points="205,325 215,330 205,335" fill="#f59e0b"/>
+  <text x="194" y="318" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#d97706">CAN</text>
+
+  <rect x="215" y="282" width="165" height="96" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="297" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e40af">2. Блок управления</text>
+  <text x="297" y="322" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Считает угол и</text>
+  <text x="297" y="338" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">учитывает датчик</text>
+  <text x="297" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">руля + уровня кузова</text>
+
+  <line x1="380" y1="330" x2="417" y2="330" stroke="#0284c7" stroke-width="2.5"/>
+  <polygon points="410,325 420,330 410,335" fill="#0284c7"/>
+  <text x="399" y="318" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0284c7">CAN/LIN</text>
+
+  <!-- Matrix LED Driver Grid -->
+  <rect x="420" y="282" width="315" height="96" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text x="577" y="302" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">3. Матрица светодиодов фары (пример 8 сегментов)</text>
+  <!-- 8 LED segments -->
+  <rect x="442" y="314" width="28" height="26" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <rect x="476" y="314" width="28" height="26" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <rect x="510" y="314" width="28" height="26" rx="3" fill="#334155" stroke="#ef4444" stroke-width="2"/>
+  <rect x="544" y="314" width="28" height="26" rx="3" fill="#334155" stroke="#ef4444" stroke-width="2"/>
+  <rect x="578" y="314" width="28" height="26" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <rect x="612" y="314" width="28" height="26" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <rect x="646" y="314" width="28" height="26" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <rect x="680" y="314" width="28" height="26" rx="3" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="524" y="331" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff">OFF</text>
+  <text x="558" y="331" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff">OFF</text>
+  <text x="577" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="600">После замены фары или ремонта подвески нужна калибровка!</text>
+</svg>

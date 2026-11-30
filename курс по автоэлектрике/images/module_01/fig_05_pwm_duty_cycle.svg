@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ШИМ (PWM): скважность 25%, 50%, 75% и среднее напряжение (f = 200 Гц, T = 5 мс)</text>
+
+  <!-- График 1: 25% -->
+  <rect x="20" y="48" width="720" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="74" font-size="14" font-weight="700" fill="#2563eb">D = 25%</text>
+  <text x="36" y="93" font-size="12" fill="#334155">t_имп = 1.25 мс</text>
+  <text x="36" y="112" font-size="12" font-weight="700" fill="#dc2626">U_ср = 3.0 В</text>
+
+  <line x1="165" y1="122" x2="625" y2="122" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="165" y1="62" x2="165" y2="122" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="158" y="72" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">12 В</text>
+  <text x="158" y="124" text-anchor="end" font-size="10.5" fill="#1e293b">0 В</text>
+  <!-- 3 периода по 140 px (35 px = 25%) -->
+  <polyline points="165,122 165,70 200,70 200,122 305,122 305,70 340,70 340,122 445,122 445,70 480,70 480,122 585,122" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <!-- Среднее 3В (линия на 109) -->
+  <line x1="165" y1="109" x2="600" y2="109" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="640" y="92" font-size="11.5" fill="#334155">Малые обороты</text>
+  <text x="640" y="108" font-size="11.5" fill="#334155">вентилятора / клапана</text>
+
+  <!-- График 2: 50% -->
+  <rect x="20" y="150" width="720" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="176" font-size="14" font-weight="700" fill="#2563eb">D = 50%</text>
+  <text x="36" y="195" font-size="12" fill="#334155">t_имп = 2.50 мс</text>
+  <text x="36" y="214" font-size="12" font-weight="700" fill="#dc2626">U_ср = 6.0 В</text>
+
+  <line x1="165" y1="224" x2="625" y2="224" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="165" y1="164" x2="165" y2="224" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="158" y="174" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">12 В</text>
+  <text x="158" y="226" text-anchor="end" font-size="10.5" fill="#1e293b">0 В</text>
+  <!-- 70 px ON, 70 px OFF -->
+  <polyline points="165,224 165,172 235,172 235,224 305,224 305,172 375,172 375,224 445,224 445,172 515,172 515,224 585,224" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <line x1="165" y1="198" x2="600" y2="198" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="640" y="194" font-size="11.5" fill="#334155">Средняя мощность</text>
+  <text x="640" y="210" font-size="11.5" fill="#334155">(50% времени ВКЛ)</text>
+
+  <!-- График 3: 75% -->
+  <rect x="20" y="252" width="720" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="278" font-size="14" font-weight="700" fill="#2563eb">D = 75%</text>
+  <text x="36" y="297" font-size="12" fill="#334155">t_имп = 3.75 мс</text>
+  <text x="36" y="316" font-size="12" font-weight="700" fill="#dc2626">U_ср = 9.0 В</text>
+
+  <line x1="165" y1="326" x2="625" y2="326" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="165" y1="266" x2="165" y2="326" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="158" y="276" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">12 В</text>
+  <text x="158" y="328" text-anchor="end" font-size="10.5" fill="#1e293b">0 В</text>
+  <!-- 105 px ON, 35 px OFF -->
+  <polyline points="165,326 165,274 270,274 270,326 305,326 305,274 410,274 410,326 445,326 445,274 550,274 550,326 585,326" fill="none" stroke="#2563eb" stroke-width="3"/>
+  <line x1="165" y1="287" x2="600" y2="287" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <!-- Отметка периода T -->
+  <line x1="165" y1="336" x2="305" y2="336" stroke="#16a34a" stroke-width="2"/>
+  <text x="235" y="348" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">T = 5 мс (1 цикл)</text>
+  <text x="640" y="296" font-size="11.5" fill="#334155">Почти максимум</text>
+  <text x="640" y="312" font-size="11.5" fill="#334155">(муфта, помпа, VVT)</text>
+
+  <!-- Формулы внизу -->
+  <rect x="20" y="354" width="720" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="380" y="376" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">f = 1 / T  |  D = (t_имп / T) × 100%  |  U_ср (видит обычный мультиметр DCV) = U_пит × D</text>
+</svg>

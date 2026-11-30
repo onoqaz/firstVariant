@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Mercedes WIS / StarFinder: SAM N10/1, спайка Z7/35 и масса W10</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Цепь вентилятора охлаждения / климата: «умное» реле с ШИМ, заводская гильза Endhülse и болт массы</text>
+
+  <!-- Front SAM N10/1 -->
+  <rect x="40" y="85" width="210" height="225" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="145" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">N10/1 — Передний SAM</text>
+  <text x="145" y="125" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(Signal Acquisition Module)</text>
+
+  <!-- Fuse inside SAM -->
+  <rect x="65" y="142" width="160" height="36" rx="4" fill="#fff7ed" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="145" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">f54 (15 А) / кл. 87M</text>
+
+  <!-- Connector 14 -->
+  <rect x="65" y="195" width="160" height="34" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="145" y="216" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">Разъём 14, пин 3 (KL.15)</text>
+
+  <!-- CAN from N3/10 ME-SFI -->
+  <rect x="65" y="246" width="160" height="44" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="145" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b45309">Запрос от N3/10 (ME-SFI)</text>
+  <text x="145" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">и климата N22 по CAN</text>
+
+  <!-- Wire from f54 to Splice Z7/35 -->
+  <line x1="250" y1="160" x2="365" y2="160" stroke="#dc2626" stroke-width="3"/>
+  <text x="307" y="151" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">0.75 rt/bl</text>
+
+  <!-- Splice Z7/35 (Endhülse) -->
+  <circle cx="375" cy="160" r="11" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+  <circle cx="375" cy="160" r="4" fill="#dc2626"/>
+  <text x="375" y="136" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Z7/35 (Endhülse)</text>
+
+  <!-- Branches from Z7/35 -->
+  <line x1="386" y1="160" x2="505" y2="160" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="375" y1="171" x2="375" y2="215" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="375" y1="215" x2="430" y2="215" stroke="#dc2626" stroke-width="2"/>
+  <text x="455" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">К другим узлам (клапан Y*)</text>
+
+  <!-- M4/7 Fan Module -->
+  <rect x="505" y="120" width="215" height="170" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="612" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">M4/7 — Вентилятор ДВС</text>
+  <text x="612" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626">Пин 3: питание KL.87 от Z7/35</text>
+  <text x="612" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626">Пин 4: силовой +12 В (6.0 rt, F32)</text>
+  <text x="612" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">Пин 2: ШИМ от N3/10 (0.5 gn/ws)</text>
+  <text x="612" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Пин 1: масса (6.0 br) → W10</text>
+
+  <!-- Heavy +12V from F32 prefuse -->
+  <line x1="450" y1="90" x2="612" y2="90" stroke="#dc2626" stroke-width="3.5"/>
+  <line x1="612" y1="90" x2="612" y2="120" stroke="#dc2626" stroke-width="3.5"/>
+  <text x="510" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">От F32 (Prefuse 100 А, кл. 30)</text>
+
+  <!-- PWM line -->
+  <line x1="425" y1="268" x2="505" y2="268" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="365" y="272" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">PWM 100 Гц (от N3/10)</text>
+
+  <!-- Ground W10 -->
+  <line x1="612" y1="290" x2="612" y2="335" stroke="#1e293b" stroke-width="3.5"/>
+  <circle cx="612" cy="335" r="5" fill="#1e293b"/>
+  <text x="612" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">W10 — Точка массы (лонжерон прав.)</text>
+
+  <!-- Probe tips box -->
+  <rect x="40" y="330" width="440" height="54" rx="6" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="55" y="349" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#854d0e">Куда ставить щупы, если вентилятор молчит или крутит на 100%:</text>
+  <text x="55" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#713f12">1) Пин 4 и 1 под нагрузкой (силовой + и W10). 2) Пин 3 (питание логики из Z7/35 — часто гниёт</text>
+  <text x="55" y="379" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#713f12">в жгуте!). 3) Пин 2: при обрыве ШИМ вентилятор уходит в аварийные 100% оборотов!</text>
+</svg>

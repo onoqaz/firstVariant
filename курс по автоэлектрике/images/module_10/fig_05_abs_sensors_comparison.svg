@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="418" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Датчики скорости ABS: пассивный индуктивный vs активный токовый</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Сравнение схем подключения, осциллограмм и правил проверки</text>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ: Пассивный индуктивный -->
+  <rect x="24" y="60" width="712" height="162" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="24" y="60" width="712" height="28" rx="8" fill="#eff6ff"/>
+  <text x="40" y="79" font-size="12" font-weight="700" fill="#1e3a8a">1. Пассивный индуктивный датчик (2 провода, катушка + магнит)</text>
+  <text x="720" y="79" text-anchor="end" font-size="11" font-weight="700" fill="#16a34a">Проверка омметром: 800–2000 Ом</text>
+
+  <!-- Схема пассивного -->
+  <circle cx="72" cy="148" r="24" fill="#e2e8f0" stroke="#475569" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="72" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Зубцы</text>
+  <rect x="115" y="128" width="78" height="40" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="154" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="#1e40af">Обмотка</text>
+  <text x="154" y="160" text-anchor="middle" font-size="9" fill="#475569">800–2000 Ом</text>
+  <line x1="193" y1="138" x2="270" y2="138" stroke="#2563eb" stroke-width="2"/>
+  <line x1="193" y1="158" x2="270" y2="158" stroke="#1e293b" stroke-width="2"/>
+  <rect x="270" y="122" width="76" height="52" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="308" y="152" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Блок ABS</text>
+  <text x="190" y="198" text-anchor="middle" font-size="10" fill="#475569">Не работает на 0–5 км/ч; зазор 0.5–1.2 мм</text>
+
+  <!-- Осциллограмма пассивного -->
+  <rect x="372" y="98" width="348" height="112" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <line x1="395" y1="154" x2="706" y2="154" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="395" y1="108" x2="395" y2="200" stroke="#475569" stroke-width="1.2"/>
+  <text x="389" y="116" text-anchor="end" font-size="9" fill="#475569">+В</text>
+  <text x="389" y="157" text-anchor="end" font-size="9" fill="#475569">0В</text>
+  <text x="389" y="198" text-anchor="end" font-size="9" fill="#475569">−В</text>
+  <!-- Синусоида с ростом амплитуды -->
+  <path d="M 398 154 Q 410 138 422 154 T 446 154 T 470 154 Q 480 124 490 154 T 510 154 T 530 154 Q 537 110 544 154 T 558 154 T 572 154 T 586 154 T 600 154 T 614 154 T 628 154 T 642 154" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="550" y="114" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">Синусоида: частота и размах растут со скоростью</text>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ: Активный токовый -->
+  <rect x="24" y="236" width="712" height="170" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="24" y="236" width="712" height="28" rx="8" fill="#f0fdf4"/>
+  <text x="40" y="255" font-size="12" font-weight="700" fill="#166534">2. Активный датчик Холла / MRE (2 провода, токовая петля 7 мА / 14 мА)</text>
+  <text x="720" y="255" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">ОММЕТРОМ НЕ ПРОВЕРЯТЬ!</text>
+
+  <!-- Схема активного с шунтом -->
+  <circle cx="62" cy="326" r="22" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <text x="62" y="330" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">Магнит</text>
+  <rect x="98" y="304" width="74" height="44" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="135" y="324" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">MRE / Холл</text>
+  <text x="135" y="338" text-anchor="middle" font-size="9" fill="#475569">7 / 14 мА</text>
+
+  <!-- Питание +8..12В сверху -->
+  <line x1="172" y1="314" x2="270" y2="314" stroke="#dc2626" stroke-width="2"/>
+  <text x="220" y="308" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">+8…12 В</text>
+
+  <!-- Сигнал снизу с шунтом 100 Ом -->
+  <line x1="172" y1="340" x2="198" y2="340" stroke="#16a34a" stroke-width="2"/>
+  <rect x="198" y="332" width="44" height="16" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.3"/>
+  <text x="220" y="344" text-anchor="middle" font-size="9" font-weight="700" fill="#78350f">100 Ом</text>
+  <line x1="242" y1="340" x2="270" y2="340" stroke="#16a34a" stroke-width="2"/>
+  <text x="220" y="362" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">Шунт для щупа</text>
+
+  <rect x="270" y="300" width="76" height="54" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="308" y="331" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Блок ABS</text>
+  <text x="190" y="390" text-anchor="middle" font-size="10" fill="#475569">Видит скорость с ~0 км/ч и направление</text>
+
+  <!-- Осциллограмма на шунте 100 Ом -->
+  <rect x="372" y="274" width="348" height="120" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <line x1="406" y1="284" x2="406" y2="380" stroke="#475569" stroke-width="1.2"/>
+  <line x1="406" y1="380" x2="706" y2="380" stroke="#475569" stroke-width="1.2"/>
+  <line x1="406" y1="348" x2="706" y2="348" stroke="#94a3b8" stroke-dasharray="3,2"/>
+  <line x1="406" y1="312" x2="706" y2="312" stroke="#94a3b8" stroke-dasharray="3,2"/>
+  <text x="401" y="316" text-anchor="end" font-size="9" font-weight="700" fill="#15803d">1.4В</text>
+  <text x="401" y="352" text-anchor="end" font-size="9" font-weight="700" fill="#15803d">0.7В</text>
+  <text x="401" y="382" text-anchor="end" font-size="9" fill="#475569">0В</text>
+  <!-- Прямоугольник 7/14 мА -->
+  <polyline points="406,348 436,348 436,312 466,312 466,348 496,348 496,312 526,312 526,348 556,348 556,312 586,312 586,348 616,348 616,312 646,312 646,348 686,348" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+  <text x="556" y="295" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">На шунте 100 Ом: 7 мА = 0.7 В  |  14 мА = 1.4 В</text>
+  <text x="556" y="392" text-anchor="middle" font-size="9" fill="#475569">Время (мс) — чёткий меандр постоянной амплитуды</text>
+</svg>

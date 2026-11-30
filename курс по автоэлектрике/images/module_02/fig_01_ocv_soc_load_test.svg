@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Напряжение покоя (OCV) vs % заряда (SOC) и нагрузочный тест АКБ</text>
+
+  <!-- Левая панель: График OCV vs SOC -->
+  <rect x="20" y="48" width="430" height="332" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="235" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">График OCV (покой 1–2 часа после поездки)</text>
+
+  <!-- Зоны фона -->
+  <rect x="75" y="92" width="340" height="54" fill="#dcfce7" opacity="0.6"/>
+  <rect x="75" y="146" width="340" height="54" fill="#fef9c3" opacity="0.6"/>
+  <rect x="75" y="200" width="340" height="54" fill="#fed7aa" opacity="0.6"/>
+  <rect x="75" y="254" width="340" height="62" fill="#fee2e2" opacity="0.6"/>
+
+  <!-- Сетка и оси -->
+  <line x1="75" y1="92" x2="75" y2="316" stroke="#1e293b" stroke-width="2"/>
+  <line x1="75" y1="316" x2="415" y2="316" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Метки Y -->
+  <text x="68" y="98" text-anchor="end" font-size="11" font-weight="700" fill="#166534">13.0 В</text>
+  <text x="68" y="128" text-anchor="end" font-size="11" font-weight="700" fill="#166534">12.7 В</text>
+  <text x="68" y="175" text-anchor="end" font-size="11" font-weight="700" fill="#854d0e">12.4 В</text>
+  <text x="68" y="228" text-anchor="end" font-size="11" font-weight="700" fill="#c2410c">12.2 В</text>
+  <text x="68" y="265" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">12.0 В</text>
+  <text x="68" y="312" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">11.7 В</text>
+
+  <!-- Метки X -->
+  <text x="75" y="334" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">0%</text>
+  <text x="160" y="334" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">25%</text>
+  <text x="245" y="334" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">50%</text>
+  <text x="330" y="334" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">75%</text>
+  <text x="415" y="334" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">100% SOC</text>
+
+  <!-- Кривая AGM (зелёная) -->
+  <polyline points="75,305 160,260 245,212 330,152 415,96" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="6,3"/>
+  <!-- Кривая SLI Ca/Ca (синяя) -->
+  <polyline points="75,312 160,272 245,226 330,174 415,124" fill="none" stroke="#2563eb" stroke-width="3"/>
+
+  <!-- Подписи зон справа от кривых -->
+  <text x="90" y="112" font-size="11" font-weight="700" fill="#166534">100%: SLI 12.7–12.8 В | AGM 12.9–13.0 В</text>
+  <text x="90" y="166" font-size="11" font-weight="700" fill="#854d0e">~75%: 12.4–12.5 В (норма)</text>
+  <text x="90" y="218" font-size="11" font-weight="700" fill="#c2410c">~50%: 12.2 В (пора заряжать!)</text>
+  <text x="90" y="286" font-size="11" font-weight="700" fill="#991b1b">&lt; 12.0 В: глубокий разряд и сульфатация</text>
+
+  <!-- Легенда линий -->
+  <line x1="90" y1="358" x2="120" y2="358" stroke="#2563eb" stroke-width="3"/>
+  <text x="126" y="362" font-size="11.5" fill="#1e293b">SLI (Ca/Ca) / EFB</text>
+  <line x1="255" y1="358" x2="285" y2="358" stroke="#16a34a" stroke-width="3" stroke-dasharray="6,3"/>
+  <text x="291" y="362" font-size="11.5" fill="#1e293b">AGM</text>
+
+  <!-- Правая панель: Нагрузочный тест -->
+  <rect x="465" y="48" width="275" height="332" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="602" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Нагрузочный тест (1/2 CCA, 15 с)</text>
+
+  <!-- Оси графика просадки -->
+  <line x1="510" y1="95" x2="510" y2="250" stroke="#1e293b" stroke-width="2"/>
+  <line x1="510" y1="250" x2="720" y2="250" stroke="#1e293b" stroke-width="2"/>
+  <text x="504" y="108" text-anchor="end" font-size="10.5" fill="#1e293b">12.6 В</text>
+  <text x="504" y="176" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">9.6 В</text>
+  <text x="504" y="246" text-anchor="end" font-size="10.5" fill="#dc2626">7.2 В</text>
+  <text x="615" y="266" text-anchor="middle" font-size="10.5" fill="#475569">Время нагрузки: 15 секунд</text>
+
+  <!-- Порог 9.6В -->
+  <line x1="510" y1="172" x2="720" y2="172" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="640" y="166" font-size="10.5" font-weight="700" fill="#dc2626">Порог +20 °C: 9.6 В</text>
+
+  <!-- Исправная АКБ -->
+  <polyline points="510,104 540,104 545,142 665,148 670,115 715,112" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <text x="605" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">Исправная (10.5 В)</text>
+
+  <!-- Убитая АКБ -->
+  <polyline points="510,108 540,108 548,225 665,242 672,175 715,155" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="610" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Потеря ёмкости (&lt;9.6 В)</text>
+
+  <!-- Итог -->
+  <rect x="478" y="280" width="248" height="86" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="490" y="300" font-size="11.5" font-weight="700" fill="#991b1b">Правила нагрузочного теста:</text>
+  <text x="490" y="318" font-size="11" fill="#1e293b">• Тестировать при заряде &gt; 75% (≥ 12.4 В).</text>
+  <text x="490" y="335" font-size="11" fill="#1e293b">• Нагрузка 1/2 CCA ровно 15 сек.</text>
+  <text x="490" y="352" font-size="11" fill="#1e293b">• Минимум: 9.6 В (+20 °C) / 7.2 В (-18 °C).</text>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Распиновка диагностического разъёма OBD-II (J1962, 16 pin, вид спереди)</text>
+
+  <!-- Trapezoid Connector Shell -->
+  <polygon points="90,62 670,62 630,218 130,218" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+  <polygon points="106,74 654,74 618,206 142,206" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+
+  <!-- Top Row Pins 1..8 (x centers: 145, 212, 279, 346, 413, 480, 547, 614) -->
+  <!-- Pin 1 -->
+  <rect x="125" y="90" width="40" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="145" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  <!-- Pin 2 -->
+  <rect x="192" y="90" width="40" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="212" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  <!-- Pin 3 -->
+  <rect x="259" y="90" width="40" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="279" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <!-- Pin 4: Chassis GND -->
+  <rect x="326" y="90" width="40" height="34" rx="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="346" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  <!-- Pin 5: Signal GND -->
+  <rect x="393" y="90" width="40" height="34" rx="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="413" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">5</text>
+  <!-- Pin 6: CAN-H -->
+  <rect x="460" y="90" width="40" height="34" rx="4" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+  <text x="480" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">6</text>
+  <!-- Pin 7: K-line -->
+  <rect x="527" y="90" width="40" height="34" rx="4" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+  <text x="547" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">7</text>
+  <!-- Pin 8 -->
+  <rect x="594" y="90" width="40" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="614" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">8</text>
+
+  <!-- Bottom Row Pins 9..16 (same x centers except tapered outer slightly) -->
+  <!-- Pin 9 -->
+  <rect x="148" y="152" width="38" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="167" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">9</text>
+  <!-- Pin 10 -->
+  <rect x="206" y="152" width="38" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="225" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">10</text>
+  <!-- Pin 11 -->
+  <rect x="266" y="152" width="38" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="285" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">11</text>
+  <!-- Pin 12 -->
+  <rect x="326" y="152" width="38" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="345" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">12</text>
+  <!-- Pin 13 -->
+  <rect x="394" y="152" width="38" height="34" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="413" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">13</text>
+  <!-- Pin 14: CAN-L -->
+  <rect x="460" y="152" width="40" height="34" rx="4" fill="#0284c7" stroke="#ffffff" stroke-width="2"/>
+  <text x="480" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">14</text>
+  <!-- Pin 15: L-line -->
+  <rect x="520" y="152" width="38" height="34" rx="4" fill="#2563eb" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="539" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">15</text>
+  <!-- Pin 16: +12V B+ -->
+  <rect x="576" y="152" width="42" height="34" rx="4" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+  <text x="597" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">16</text>
+
+  <!-- Key Pins Table -->
+  <rect x="25" y="234" width="348" height="148" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="40" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Обязательные цепи питания (проверь до сканера!):</text>
+  <text x="40" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#dc2626" font-weight="700">• Pin 16 — Постоянный +12 В (клемма 30)</text>
+  <text x="52" y="295" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Если на сканере нет индикации → сгорел пред OBD (часто сидит</text>
+  <text x="52" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">вместе с прикуривателем, 7.5–10 А!).</text>
+  <text x="40" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1e293b" font-weight="700">• Pin 4 — Масса кузова · Pin 5 — Сигнальная масса</text>
+  <text x="52" y="349" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Проверять напряжение между Pin 16 и Pin 4/5 под нагрузкой.</text>
+  <text x="52" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Серые пины (1, 3, 8, 9, 11–13) — доп. шины производителей.</text>
+
+  <rect x="387" y="234" width="348" height="148" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="402" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Шины диагностики (передача данных):</text>
+  <text x="402" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#d97706" font-weight="700">• Pin 6 (CAN-H) и Pin 14 (CAN-L) — ISO 15765</text>
+  <text x="414" y="295" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Без питания: ~60 Ом (если есть прямой выход без Gateway).</text>
+  <text x="414" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">При зажигании: 2.6–2.8 В (CAN-H) и 2.2–2.4 В (CAN-L).</text>
+  <text x="402" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#166534" font-weight="700">• Pin 7 (K-line) и Pin 15 (L-line) — ISO 9141/14230</text>
+  <text x="414" y="349" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Старые авто (до ~2007) и отдельные блоки; покой ~11–12 В.</text>
+  <text x="414" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="600">• Pin 2 / Pin 10 — SAE J1850 (старые Ford / GM).</text>
+</svg>

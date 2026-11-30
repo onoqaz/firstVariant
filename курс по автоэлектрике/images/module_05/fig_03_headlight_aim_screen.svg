@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Разметка экрана для регулировки ближнего света фар (уклон 1.0%)</text>
+
+  <!-- Screen dark backdrop -->
+  <rect x="40" y="55" width="680" height="240" rx="6" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+
+  <!-- Light beam areas (left and right headlights) -->
+  <!-- Left headlight beam: horizontal along line B (y=175), kink at x=240 going up-right at 15 deg -->
+  <polygon points="80,175 240,175 340,148 340,280 80,280" fill="#fef08a" fill-opacity="0.35"/>
+  <!-- Right headlight beam: horizontal along line B (y=175), kink at x=520 going up-right at 15 deg -->
+  <polygon points="360,175 520,175 620,148 620,280 360,280" fill="#fef08a" fill-opacity="0.35"/>
+
+  <!-- Reference Horizontal Line H (center height of headlights) -->
+  <line x1="55" y1="145" x2="705" y2="145" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="68" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Линия H (высота центров фар от пола)</text>
+
+  <!-- Target Horizontal Line B (10 cm lower at 10m for 1%) -->
+  <line x1="55" y1="175" x2="705" y2="175" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="68" y="193" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8">Линия B (граница СТГ: ниже H на 10 см при L = 10 м)</text>
+
+  <!-- Center Vehicle Axis -->
+  <line x1="380" y1="65" x2="380" y2="285" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <text x="380" y="78" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#94a3b8">Ось авто</text>
+
+  <!-- Left Headlight Vertical Axis -->
+  <line x1="240" y1="75" x2="240" y2="285" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="240" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24">Ось ЛЕВ. фары</text>
+
+  <!-- Right Headlight Vertical Axis -->
+  <line x1="520" y1="75" x2="520" y2="285" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="520" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24">Ось ПРАВ. фары</text>
+
+  <!-- Sharp Cut-off Lines (СТГ) -->
+  <polyline points="90,175 240,175 340,148" fill="none" stroke="#fde047" stroke-width="3.5"/>
+  <circle cx="240" cy="175" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+
+  <polyline points="370,175 520,175 620,148" fill="none" stroke="#fde047" stroke-width="3.5"/>
+  <circle cx="520" cy="175" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+
+  <!-- Labels for Kink & Angle -->
+  <text x="245" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fca5a5">Точка излома («галочка»)</text>
+  <line x1="240" y1="181" x2="245" y2="206" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="595" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fde047">Подъём 15° (обочина)</text>
+
+  <!-- Drop arrow between H and B -->
+  <line x1="665" y1="145" x2="665" y2="175" stroke="#ef4444" stroke-width="2.5"/>
+  <polygon points="661,152 665,145 669,152" fill="#ef4444"/>
+  <polygon points="661,168 665,175 669,168" fill="#ef4444"/>
+  <text x="673" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fca5a5">Δh = 10 см</text>
+
+  <!-- Bottom Formula and Rules Box -->
+  <rect x="40" y="308" width="680" height="75" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="58" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Формула расчёта понижения (уклон маркирован на корпусе фары, обычно 1.0%–1.3%):</text>
+  <text x="58" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#2563eb">Δh = L × Уклон(%) / 100   →   при L = 10 м и уклоне 1.0%: Δh = 10 см (при L = 5 м: Δh = 5 см)</text>
+  <text x="58" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">Условия: ровная площадка, давление в шинах норма, бак ≥ 50%, корректор в «0», нагрузка 75 кг на кресле водителя.</text>
+</svg>

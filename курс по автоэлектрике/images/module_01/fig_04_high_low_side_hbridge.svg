@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Электронные ключи ЭБУ: High-Side, Low-Side и H-мост</text>
+
+  <!-- High-Side -->
+  <rect x="20" y="48" width="215" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="127" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626">High-Side (по плюсу)</text>
+  <text x="127" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">+12 В</text>
+  <line x1="127" y1="102" x2="127" y2="126" stroke="#dc2626" stroke-width="3"/>
+  <rect x="75" y="126" width="104" height="48" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="127" y="147" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">Ключ ЭБУ</text>
+  <text x="127" y="164" text-anchor="middle" font-size="10.5" fill="#475569">MOSFET (верхний)</text>
+  <line x1="127" y1="174" x2="127" y2="205" stroke="#dc2626" stroke-width="3"/>
+  <rect x="85" y="205" width="84" height="36" rx="5" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="127" y="227" text-anchor="middle" font-size="11.5" font-weight="700" fill="#854d0e">Нагрузка</text>
+  <line x1="127" y1="241" x2="127" y2="266" stroke="#1e293b" stroke-width="3"/>
+  <line x1="112" y1="266" x2="142" y2="266" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="127" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">GND (постоянно)</text>
+  <text x="127" y="300" text-anchor="middle" font-size="10.5" fill="#475569">Лампы, подогревы, питание</text>
+
+  <!-- Low-Side -->
+  <rect x="250" y="48" width="225" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="362" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">Low-Side (по массе)</text>
+  <text x="362" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">+12 В (постоянно / от реле)</text>
+  <line x1="345" y1="102" x2="345" y2="126" stroke="#dc2626" stroke-width="3"/>
+  <rect x="302" y="126" width="86" height="42" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="345" y="145" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">Обмотка</text>
+  <text x="345" y="160" text-anchor="middle" font-size="10.5" fill="#475569">(форсунка/реле)</text>
+  <!-- Шунтирующий диод -->
+  <polyline points="345,112 425,112 425,185 345,185" fill="none" stroke="#16a34a" stroke-width="2"/>
+  <polygon points="417,154 433,154 425,138" fill="#16a34a"/>
+  <line x1="417" y1="138" x2="433" y2="138" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="447" y="150" font-size="10" font-weight="700" fill="#16a34a">Диод</text>
+  <text x="447" y="162" font-size="9.5" fill="#16a34a">ЭДС</text>
+
+  <line x1="345" y1="168" x2="345" y2="205" stroke="#2563eb" stroke-width="3"/>
+  <rect x="293" y="205" width="104" height="46" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="345" y="225" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">Ключ ЭБУ</text>
+  <text x="345" y="241" text-anchor="middle" font-size="10.5" fill="#475569">MOSFET (нижний)</text>
+  <line x1="345" y1="251" x2="345" y2="270" stroke="#1e293b" stroke-width="3"/>
+  <line x1="330" y1="270" x2="360" y2="270" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="345" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">GND</text>
+  <text x="362" y="301" text-anchor="middle" font-size="10.5" fill="#475569">80% всех форсунок и клапанов</text>
+
+  <!-- H-мост -->
+  <rect x="490" y="48" width="250" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="615" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">H-мост (реверс мотора)</text>
+  <text x="615" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">+12 В</text>
+  <line x1="550" y1="100" x2="680" y2="100" stroke="#dc2626" stroke-width="3"/>
+  <line x1="615" y1="95" x2="615" y2="100" stroke="#dc2626" stroke-width="3"/>
+
+  <!-- Верхние ключи Q1, Q2 -->
+  <line x1="550" y1="100" x2="550" y2="118" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="524" y="118" width="52" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="550" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Q1 ВКЛ</text>
+
+  <line x1="680" y1="100" x2="680" y2="118" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="654" y="118" width="52" height="30" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="680" y="137" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Q2 выкл</text>
+
+  <!-- Мотор в центре -->
+  <line x1="550" y1="148" x2="550" y2="212" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="680" y1="148" x2="680" y2="212" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="550" y1="180" x2="591" y2="180" stroke="#16a34a" stroke-width="3"/>
+  <circle cx="615" cy="180" r="24" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="615" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">M</text>
+  <line x1="639" y1="180" x2="680" y2="180" stroke="#16a34a" stroke-width="3"/>
+  <polygon points="602,163 612,163 607,158" fill="#16a34a"/>
+  <text x="615" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#16a34a">Ток →</text>
+
+  <!-- Нижние ключи Q3, Q4 -->
+  <rect x="524" y="212" width="52" height="30" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="550" y="231" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Q3 выкл</text>
+
+  <rect x="654" y="212" width="52" height="30" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="680" y="231" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Q4 ВКЛ</text>
+
+  <line x1="550" y1="242" x2="550" y2="262" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="680" y1="242" x2="680" y2="262" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="550" y1="262" x2="680" y2="262" stroke="#1e293b" stroke-width="3"/>
+  <text x="615" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">GND</text>
+  <text x="615" y="299" text-anchor="middle" font-size="10.5" fill="#475569">Q1+Q4 = вперёд | Q2+Q3 = реверс</text>
+
+  <!-- Подсказка внизу -->
+  <rect x="20" y="320" width="720" height="64" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="36" y="342" font-size="12.5" font-weight="700" fill="#991b1b">Как не спутать при проверке мультиметром:</text>
+  <text x="36" y="361" font-size="12" fill="#1e293b">• На Low-Side цепи при включённом зажигании НА ОБОИХ проводах разъёма будет +12 В (пока ключ в ЭБУ закрыт).</text>
+  <text x="36" y="378" font-size="12" fill="#1e293b">• В H-мосте оба провода мотора дросселя/стеклоподъёмника управляются ЭБУ — замыкать любой из них на массу или +12 В ЗАПРЕЩЕНО.</text>
+</svg>

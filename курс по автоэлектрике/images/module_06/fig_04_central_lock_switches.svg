@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Схема привода центрального замка и концевиков двери</text>
+
+  <!-- BCM Box -->
+  <rect x="28" y="62" width="220" height="250" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="138" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1e3a8a">BCM / Модуль двери</text>
+
+  <!-- Internal relay/driver blocks inside BCM -->
+  <rect x="46" y="106" width="184" height="46" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="138" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Драйверы замка (H-мост)</text>
+  <text x="138" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dc2626">Импульс 0.2–0.5 с · ток 5–10 А</text>
+
+  <rect x="46" y="168" width="184" height="58" rx="5" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="138" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#166534">Входы статуса (Pull-Up 5/12В)</text>
+  <text x="138" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Концевик двери (откр/закр)</text>
+  <text x="138" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Статус блокировки (Lock/Safe)</text>
+
+  <rect x="46" y="242" width="184" height="52" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="138" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Команды управления</text>
+  <text x="138" y="278" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#78350f">Брелок (433 МГц) · Кнопка салона</text>
+
+  <!-- Door Lock Assembly Box -->
+  <rect x="425" y="62" width="305" height="250" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="577" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Механизм замка двери (в сборе)</text>
+
+  <!-- Main Lock Actuator Motor -->
+  <rect x="448" y="106" width="125" height="56" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="510" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">Актуатор Lock/Unlock</text>
+  <text x="510" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f1d1d">Мотор-редуктор M1</text>
+
+  <!-- Deadlock Motor -->
+  <rect x="588" y="106" width="122" height="56" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="649" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#9a3412">Дедлок (Safe)</text>
+  <text x="649" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7c2d12">Мотор M2 (блок. ручки)</text>
+
+  <!-- Microswitches -->
+  <rect x="448" y="182" width="262" height="72" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="579" y="202" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">Микропереключатели (концевики)</text>
+  <text x="579" y="221" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">1. Положение защёлки (Дверь открыта → GND)</text>
+  <text x="579" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">2. Личинка ключа и обратная связь Lock/Safe</text>
+
+  <!-- Common Ground inside Lock -->
+  <line x1="579" y1="254" x2="579" y2="288" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="567" y1="288" x2="591" y2="288" stroke="#1e293b" stroke-width="2"/>
+  <line x1="571" y1="293" x2="587" y2="293" stroke="#1e293b" stroke-width="2"/>
+  <text x="640" y="285" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">GND (масса)</text>
+
+  <!-- Wires between BCM and Lock -->
+  <!-- Lock / Unlock reversible pair -->
+  <line x1="230" y1="118" x2="448" y2="118" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="338" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">Закрыть (+12В / GND)</text>
+
+  <line x1="230" y1="140" x2="448" y2="140" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="338" y="134" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">Открыть (GND / +12В)</text>
+
+  <!-- Deadlock wire -->
+  <polyline points="230,152 395,152 395,170 649,170 649,162" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="338" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ea580c">Сигнал Дедлок (опц.)</text>
+
+  <!-- Door Ajar switch wire -->
+  <line x1="230" y1="196" x2="448" y2="196" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="338" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">Концевик двери (0В/5В)</text>
+
+  <!-- Lock status wire -->
+  <line x1="230" y1="220" x2="448" y2="220" stroke="#0284c7" stroke-width="2"/>
+  <text x="338" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0284c7">Статус Lock / Safe</text>
+
+  <!-- Bottom diagnostic box -->
+  <rect x="28" y="324" width="702" height="58" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="44" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Диагностика: залипший микрик двери не даёт уснуть CAN-шине (утечка тока!) и не даёт встать на охрану.</text>
+  <text x="44" y="364" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">Проверяйте все 4 двери, капот и багажник за 1 минуту в Live Data BCM, а сам актуатор — через Actuator Test сканера.</text>
+</svg>

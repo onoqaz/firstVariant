@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Тест слива обратки форсунок Common Rail шприцами и пьезофорсунка (100–200 В)</text>
+
+  <!-- Левая часть: Шприцы -->
+  <rect x="20" y="48" width="355" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="197" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Тест обратки (1–2 мин ХХ или прокрутка)</text>
+
+  <!-- Шприц 1 -->
+  <rect x="52" y="110" width="38" height="125" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <rect x="54" y="205" width="34" height="28" fill="#22c55e" opacity="0.7"/>
+  <text x="71" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Ц1: 12 мл</text>
+
+  <!-- Шприц 2 -->
+  <rect x="132" y="110" width="38" height="125" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <rect x="134" y="202" width="34" height="31" fill="#22c55e" opacity="0.7"/>
+  <text x="151" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Ц2: 14 мл</text>
+
+  <!-- Шприц 3 (БРАК!) -->
+  <rect x="212" y="110" width="38" height="125" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+  <rect x="214" y="122" width="34" height="111" fill="#dc2626" opacity="0.75"/>
+  <text x="231" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">ПЕРЕЛИВ!</text>
+  <text x="231" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Ц3: 48 мл</text>
+
+  <!-- Шприц 4 -->
+  <rect x="292" y="110" width="38" height="125" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <rect x="294" y="206" width="34" height="27" fill="#22c55e" opacity="0.7"/>
+  <text x="311" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Ц4: 11 мл</text>
+
+  <text x="197" y="278" text-anchor="middle" font-size="11" fill="#334155">Изношенный клапан форсунки №3 стравливает</text>
+  <text x="197" y="294" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">давление всей рампы → нет пуска на горячую!</text>
+
+  <!-- Правая часть: Пьезофорсунка -->
+  <rect x="390" y="48" width="350" height="260" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="565" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a3412">Управление пьезофорсункой (100–200 В)</text>
+
+  <!-- Осциллограмма заряда/разряда -->
+  <rect x="410" y="84" width="310" height="135" rx="6" fill="#0f172a"/>
+  <line x1="445" y1="195" x2="700" y2="195" stroke="#64748b" stroke-width="1.2"/>
+  <text x="440" y="112" text-anchor="end" font-size="10.5" font-weight="700" fill="#fb923c">150 В</text>
+  <text x="440" y="198" text-anchor="end" font-size="10.5" fill="#94a3b8">0 В</text>
+
+  <!-- Импульс заряда и удержания и разряда -->
+  <polyline points="445,195 480,195 492,108 625,108 637,195 695,195" fill="none" stroke="#fb923c" stroke-width="3"/>
+  <text x="495" y="98" font-size="10.5" font-weight="700" fill="#4ade80">Заряд (ОТКР)</text>
+  <text x="560" y="132" text-anchor="middle" font-size="10.5" fill="#e2e8f0">Удержание</text>
+  <text x="560" y="146" text-anchor="middle" font-size="10.5" fill="#e2e8f0">(пьезо открыта!)</text>
+  <text x="652" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f87171">Разряд</text>
+  <text x="652" y="136" text-anchor="middle" font-size="10.5" font-weight="700" fill="#f87171">(ЗАКР)</text>
+
+  <text x="565" y="242" text-anchor="middle" font-size="11.5" fill="#1e293b">Пьезопакет ведёт себя как конденсатор:</text>
+  <text x="565" y="260" text-anchor="middle" font-size="11.5" fill="#1e293b">чтобы закрыться, нужен разрядный импульс от ЭБУ!</text>
+  <text x="565" y="280" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Пробой на массу проверяют мегаомметром (&gt; 10 МОм).</text>
+
+  <!-- Красное предупреждение внизу -->
+  <rect x="20" y="320" width="720" height="66" rx="8" fill="#dc2626"/>
+  <text x="380" y="346" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">КРИТИЧЕСКОЕ ПРАВИЛО: НИКОГДА НЕ СНИМАЙТЕ ФИШКУ С ПЬЕЗОФОРСУНКИ НА РАБОТАЮЩЕМ ДВС!</text>
+  <text x="380" y="368" text-anchor="middle" font-size="12" fill="#fef2f2">Если снять разъём в момент заряда (когда игла поднята), форсунка останется открытой и зальёт цилиндр → ГИДРОУДАР / ПРОГАР ПОРШНЯ!</text>
+</svg>

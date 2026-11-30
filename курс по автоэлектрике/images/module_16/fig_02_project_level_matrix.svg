@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Матрица выбора уровня итогового проекта (Уровни 1–4)</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Подбирайте тему под доступное оборудование, допуски безопасности и тайминг 2–6 часов</text>
+
+  <!-- Level 1 -->
+  <rect x="24" y="72" width="346" height="146" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="24" y="72" width="346" height="32" rx="8" fill="#dcfce7"/>
+  <text x="197" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">УРОВЕНЬ 1 — БАЗОВЫЙ (Пуск, зарядка, свет)</text>
+  <text x="38" y="124" font-size="12" font-weight="700" fill="#0f172a">Темы: стартер, генератор, утечка тока, цепи фар</text>
+  <text x="38" y="144" font-size="12" fill="#334155">Приборы: мультиметр, контролька, токовые клещи</text>
+  <text x="38" y="164" font-size="12" fill="#334155">Доказательства: таблица падений U, пусковой ток,</text>
+  <text x="38" y="180" font-size="12" fill="#334155">  ток покоя через 20–30 мин сна (&lt; 30–50 мА)</text>
+  <text x="38" y="204" font-size="11" font-weight="700" fill="#166534">Тайминг: 2–3 часа | Риск: низкий</text>
+
+  <!-- Level 2 -->
+  <rect x="390" y="72" width="346" height="146" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="390" y="72" width="346" height="32" rx="8" fill="#dbeafe"/>
+  <text x="563" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">УРОВЕНЬ 2 — СРЕДНИЙ (ДВС и кузов)</text>
+  <text x="404" y="124" font-size="12" font-weight="700" fill="#0f172a">Темы: пропуски P030x, подсос P0171, гофра двери</text>
+  <text x="404" y="144" font-size="12" fill="#334155">Приборы: сканер (Live Data), осциллограф, дымогенератор</text>
+  <text x="404" y="164" font-size="12" fill="#334155">Доказательства: перестановка катушек, STFT/LTFT,</text>
+  <text x="404" y="180" font-size="12" fill="#334155">  осциллограммы ДПКВ+ДПРВ или зажигания</text>
+  <text x="404" y="204" font-size="11" font-weight="700" fill="#1e40af">Тайминг: 3–4 часа | Риск: средний</text>
+
+  <!-- Level 3 -->
+  <rect x="24" y="234" width="346" height="146" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="24" y="234" width="346" height="32" rx="8" fill="#fef3c7"/>
+  <text x="197" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">УРОВЕНЬ 3 — ПРОДВИНУТЫЙ (CAN, допы, SRS)</text>
+  <text x="38" y="286" font-size="12" font-weight="700" fill="#0f172a">Темы: CAN-сигнализация, Android ГУ, Clock Spring, ключи</text>
+  <text x="38" y="306" font-size="12" fill="#334155">Приборы: сканер с адаптациями, осциллограф, программатор</text>
+  <text x="38" y="326" font-size="12" fill="#334155">Доказательства: сопротивление CAN (60 Ом), бэкап</text>
+  <text x="38" y="342" font-size="12" fill="#334155">  кодировок, тест всех штатных функций и SAS</text>
+  <text x="38" y="366" font-size="11" font-weight="700" fill="#92400e">Тайминг: 4–6 часов | Важно: пауза SRS 10–15 мин</text>
+
+  <!-- Level 4 -->
+  <rect x="390" y="234" width="346" height="146" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <rect x="390" y="234" width="346" height="32" rx="8" fill="#ffedd5"/>
+  <text x="563" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">УРОВЕНЬ 4 — ПРОДВИНУТЫЙ+ (HV, EV, ADAS)</text>
+  <text x="404" y="286" font-size="12" font-weight="700" fill="#0f172a">Темы: модули ВВБ (200–800 В), EPS, калибровка ADAS</text>
+  <text x="404" y="306" font-size="12" fill="#334155">Приборы: мегаомметр, дилерское ПО, стенд ADAS</text>
+  <text x="404" y="326" font-size="12" fill="#334155">Доказательства: Live Data BMS (SOH, ΔU &lt; 0,05 В),</text>
+  <text x="404" y="342" font-size="12" fill="#334155">  протокол изоляции и калибровки</text>
+  <text x="404" y="366" font-size="11" font-weight="700" fill="#dc2626">ТРЕБУЕТСЯ ДОПУСК HV + перчатки 1000 В + напарник!</text>
+</svg>

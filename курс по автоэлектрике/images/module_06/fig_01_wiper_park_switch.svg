@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Схема цепи стеклоочистителя с концевиком парковки</text>
+
+  <!-- Ignition +12V feed -->
+  <line x1="35" y1="72" x2="620" y2="72" stroke="#dc2626" stroke-width="3"/>
+  <text x="40" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">Кл. 15 (+12 В при зажигании) — предохранитель 15–20 А</text>
+
+  <!-- Wiper Stalk Switch -->
+  <rect x="40" y="110" width="190" height="150" rx="8" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+  <text x="135" y="132" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Подрулевой переключатель</text>
+
+  <!-- Switch terminals -->
+  <line x1="90" y1="72" x2="90" y2="155" stroke="#dc2626" stroke-width="2.5"/>
+  <circle cx="90" cy="155" r="4" fill="#dc2626"/>
+  <text x="64" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">+12В</text>
+
+  <circle cx="170" cy="155" r="4" fill="#16a34a"/>
+  <text x="180" y="159" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16a34a">ВЫКЛ (Парк.)</text>
+
+  <circle cx="170" cy="195" r="4" fill="#2563eb"/>
+  <text x="180" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">1 ск. (~30 об/м)</text>
+
+  <circle cx="170" cy="235" r="4" fill="#7c3aed"/>
+  <text x="180" y="239" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#7c3aed">2 ск. (~60 об/м)</text>
+
+  <!-- Switch wiper arm shown in OFF position connecting 15/Park to Low -->
+  <line x1="90" y1="155" x2="170" y2="155" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="4,2"/>
+  <text x="135" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#475569">В «ВЫКЛ» соединяет шину 1 ск. с парковкой</text>
+
+  <!-- Park Gear / Cam Switch Box -->
+  <rect x="290" y="100" width="210" height="185" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <text x="395" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#075985">Редуктор с концевиком парковки</text>
+
+  <!-- +12V permanent (with Ign ON) to Park Switch -->
+  <line x1="450" y1="72" x2="450" y2="145" stroke="#dc2626" stroke-width="2.5"/>
+  <circle cx="450" cy="145" r="4" fill="#dc2626"/>
+  <text x="458" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">+12В (парк.)</text>
+
+  <!-- Cam Wheel -->
+  <circle cx="385" cy="195" r="42" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <path d="M 385 153 A 42 42 0 1 1 350 218" fill="none" stroke="#f59e0b" stroke-width="7"/>
+  <text x="385" y="192" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Медная</text>
+  <text x="385" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">дорожка</text>
+  <text x="385" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626" font-weight="700">Разрыв = зона парковки (внизу)</text>
+
+  <!-- Sliding contact to OFF terminal -->
+  <line x1="343" y1="155" x2="174" y2="155" stroke="#16a34a" stroke-width="2.5"/>
+  <circle cx="343" cy="155" r="4" fill="#16a34a"/>
+  <text x="260" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#166534">Доводка до парковки</text>
+
+  <!-- Ground contact inside park switch (dynamic brake) -->
+  <line x1="450" y1="225" x2="450" y2="270" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="450" cy="225" r="4" fill="#1e293b"/>
+  <text x="458" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">GND (тормоз)</text>
+
+  <!-- Motor Box -->
+  <rect x="555" y="130" width="175" height="145" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="642" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Мотор (30–80 Вт)</text>
+  <circle cx="642" cy="202" r="32" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="642" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e40af">M</text>
+
+  <!-- Brushes: Low (53), High (53b), Ground (31) -->
+  <line x1="174" y1="195" x2="260" y2="195" stroke="#2563eb" stroke-width="2.5"/>
+  <polyline points="260,195 260,295 535,295 535,190 610,190" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="582" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">53 (1 ск.)</text>
+
+  <polyline points="174,235 245,235 245,310 545,310 545,215 612,215" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="582" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#7c3aed">53b (2 ск.)</text>
+
+  <line x1="642" y1="234" x2="642" y2="295" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="678" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">31 (GND)</text>
+  <line x1="630" y1="295" x2="654" y2="295" stroke="#1e293b" stroke-width="2"/>
+  <line x1="634" y1="300" x2="650" y2="300" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Bottom note -->
+  <rect x="25" y="325" width="710" height="58" rx="7" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="40" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">Логика парковки: когда водитель выключил дворники на середине стекла, контакт на шестерне</text>
+  <text x="40" y="365" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">продолжает подавать +12 В на щётку «53» до тех пор, пока бегунок не дойдёт до разрыва и не замкнёт мотор на массу (тормоз).</text>
+</svg>

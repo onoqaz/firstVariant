@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Chrysler / Jeep / RAM: Шинный концентратор Star Connector</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Топология «звезда» вместо шлейфа: почему потеря связи со всем авто лечится в одной колодке за бардачком</text>
+
+  <!-- Central Star Connector -->
+  <rect x="255" y="100" width="250" height="190" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+  <text x="380" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Star Connector (CAN-C / IHS)</text>
+  <text x="380" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(Шинный концентратор-гребёнка)</text>
+
+  <!-- Internal Busbars -->
+  <line x1="280" y1="175" x2="480" y2="175" stroke="#f59e0b" stroke-width="4"/>
+  <text x="380" y="166" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#d97706">Общая шина CAN-H (обычно WHT/GRN)</text>
+
+  <line x1="280" y1="215" x2="480" y2="215" stroke="#0284c7" stroke-width="4"/>
+  <text x="380" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0284c7">Общая шина CAN-L (обычно WHT/BLU)</text>
+
+  <!-- Built-in 120 Ohm Terminator -->
+  <rect x="315" y="246" width="130" height="32" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="380" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Терминатор 120 Ом (внут.)</text>
+
+  <!-- Left Modules -->
+  <!-- PCM -->
+  <rect x="35" y="95" width="145" height="54" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="107" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">PCM (ЭБУ ДВС)</text>
+  <text x="107" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Внутри 2-й терм. 120 Ом</text>
+  <line x1="180" y1="115" x2="220" y2="115" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="220" y1="115" x2="220" y2="175" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="220" y1="175" x2="280" y2="175" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="180" y1="130" x2="205" y2="130" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="205" y1="130" x2="205" y2="215" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="205" y1="215" x2="280" y2="215" stroke="#0284c7" stroke-width="2.5"/>
+
+  <!-- TCM -->
+  <rect x="35" y="172" width="145" height="48" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="107" y="193" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">TCM (АКПП)</text>
+  <text x="107" y="209" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Порт 2 Star Conn.</text>
+  <line x1="180" y1="190" x2="280" y2="190" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="180" y1="204" x2="280" y2="204" stroke="#0284c7" stroke-width="2"/>
+
+  <!-- ABS -->
+  <rect x="35" y="242" width="145" height="48" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="107" y="263" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ABS / ESC</text>
+  <text x="107" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Порт 3 Star Conn.</text>
+  <line x1="180" y1="258" x2="235" y2="258" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="235" y1="258" x2="235" y2="175" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="180" y1="272" x2="245" y2="272" stroke="#0284c7" stroke-width="2"/>
+  <line x1="245" y1="272" x2="245" y2="215" stroke="#0284c7" stroke-width="2"/>
+
+  <!-- Right Modules -->
+  <!-- BCM / TIPM -->
+  <rect x="580" y="95" width="145" height="54" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="652" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">BCM / TIPM (Шлюз)</text>
+  <text x="652" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Связь с CAN-IHS (салон)</text>
+  <line x1="480" y1="175" x2="535" y2="175" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="535" y1="175" x2="535" y2="115" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="535" y1="115" x2="580" y2="115" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="480" y1="215" x2="548" y2="215" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="548" y1="215" x2="548" y2="130" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="548" y1="130" x2="580" y2="130" stroke="#0284c7" stroke-width="2.5"/>
+
+  <!-- EPS -->
+  <rect x="580" y="172" width="145" height="48" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="652" y="193" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">EPS (ЭУР)</text>
+  <text x="652" y="209" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Порт 5 Star Conn.</text>
+  <line x1="480" y1="190" x2="580" y2="190" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="480" y1="204" x2="580" y2="204" stroke="#0284c7" stroke-width="2"/>
+
+  <!-- RFH / Gear Shifter -->
+  <rect x="580" y="242" width="145" height="48" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="652" y="263" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Селектор / RFH</text>
+  <text x="652" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">Частый виновник КЗ CAN!</text>
+  <line x1="480" y1="175" x2="520" y2="175" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="520" y1="175" x2="520" y2="258" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="520" y1="258" x2="580" y2="258" stroke="#f59e0b" stroke-width="2"/>
+  <line x1="480" y1="215" x2="510" y2="215" stroke="#0284c7" stroke-width="2"/>
+  <line x1="510" y1="215" x2="510" y2="272" stroke="#0284c7" stroke-width="2"/>
+  <line x1="510" y1="272" x2="580" y2="272" stroke="#0284c7" stroke-width="2"/>
+
+  <!-- Footer diagnostic method -->
+  <rect x="35" y="312" width="690" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="380" y="334" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Сверхбыстрая диагностика Chrysler/Jeep при гирлянде U-кодов:</text>
+  <text x="380" y="353" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e3a8a">Вынимаем 2-пиновые фишки из Star Connector по одной: как только шина ожила (появились 2,6 / 2,4 В и связь со сканером),</text>
+  <text x="380" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e3a8a">значит только что отключённый блок (или его проводка) сажал всю шину! А ещё в Star Connector часто окисляется сама гребёнка.</text>
+</svg>

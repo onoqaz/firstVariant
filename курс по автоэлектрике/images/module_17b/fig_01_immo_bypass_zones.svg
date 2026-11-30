@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Обход иммобилайзера при автозапуске: схемы и зоны закладки</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Бесключевой CAN/LIN-обходчик vs аналоговый обходчик с чипом — безопасность и ошибки монтажа</text>
+
+  <!-- Left: Keyless CAN/LIN bypass (Modern) -->
+  <rect x="24" y="72" width="346" height="196" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="24" y="72" width="346" height="30" rx="8" fill="#dcfce7"/>
+  <text x="197" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">1. Бесключевой обходчик (CAN / LIN / Data)</text>
+
+  <rect x="44" y="122" width="110" height="58" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="99" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Блок охраны</text>
+  <text x="99" y="164" text-anchor="middle" font-size="10" fill="#1e40af">+ CAN-модуль</text>
+
+  <rect x="216" y="122" width="134" height="58" rx="6" fill="#f1f5f9" stroke="#334155"/>
+  <text x="283" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Штатный ИММО</text>
+  <text x="283" y="164" text-anchor="middle" font-size="10" fill="#334155">BCM / ЭБУ / ESL</text>
+
+  <line x1="154" y1="140" x2="216" y2="140" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="185" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">CAN-H</text>
+  <line x1="154" y1="158" x2="216" y2="158" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="185" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">CAN-L / LIN</text>
+
+  <text x="40" y="204" font-size="11" font-weight="700" fill="#166534">+ Оба штатных ключа остаются у владельца</text>
+  <text x="40" y="222" font-size="11" fill="#1e293b">+ Обход активен только в момент автозапуска</text>
+  <text x="40" y="240" font-size="11" fill="#1e293b">+ Нет «похороненного» чипа в салоне</text>
+  <text x="40" y="258" font-size="11" fill="#334155">• Перед выдачей удалить утерянные ключи из памяти!</text>
+
+  <!-- Right: Analog coil bypass -->
+  <rect x="390" y="72" width="346" height="196" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="390" y="72" width="346" height="30" rx="8" fill="#fef3c7"/>
+  <text x="563" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">2. Классический обходчик в разрыв антенны</text>
+
+  <rect x="406" y="118" width="96" height="54" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="454" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Бокс с чипом</text>
+  <text x="454" y="156" text-anchor="middle" font-size="10" fill="#78350f">(реле размыкает)</text>
+
+  <rect x="538" y="118" width="84" height="54" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="580" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Рамка</text>
+  <text x="580" y="156" text-anchor="middle" font-size="10" fill="#1e40af">на замке</text>
+
+  <rect x="646" y="118" width="74" height="54" rx="6" fill="#f1f5f9" stroke="#334155"/>
+  <text x="683" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">ИММО</text>
+
+  <line x1="502" y1="145" x2="538" y2="145" stroke="#2563eb" stroke-width="2"/>
+  <line x1="622" y1="145" x2="646" y2="145" stroke="#2563eb" stroke-width="2"/>
+
+  <text x="406" y="198" font-size="11" font-weight="700" fill="#dc2626">✕ Запрещено мотать обходчик ПОСТОЯННО!</text>
+  <text x="406" y="216" font-size="11" fill="#1e293b">  Угонщик заведёт машину простой отвёрткой.</text>
+  <text x="406" y="234" font-size="11" fill="#1e293b">✓ Катушка включается ТОЛЬКО сигналом с блока</text>
+  <text x="406" y="252" font-size="11" fill="#1e293b">  сигнализации на 3–5 секунд при автозапуске.</text>
+
+  <!-- Bottom: Hiding / placement zones -->
+  <rect x="24" y="282" width="712" height="100" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="304" font-size="13" font-weight="700" fill="#0f172a">Правильные зоны закладки модуля vs категорически запрещённые места:</text>
+  <text x="40" y="326" font-size="12" font-weight="600" fill="#166534">✓ Куда прятать:</text>
+  <text x="155" y="326" font-size="12" fill="#1e293b">глубоко за штатными жгутами торпедо, со жгутованием в штатную изоленту, вдали от металла (для антенн)</text>
+  <text x="40" y="348" font-size="12" font-weight="600" fill="#dc2626">✕ Запрещено:</text>
+  <text x="155" y="348" font-size="12" fill="#1e293b">в зоне раскрытия подушек SRS (стойки, над бардачком), на пластике рулевой колонки, под ковриком (влага)</text>
+  <text x="40" y="370" font-size="11" fill="#475569">Тест накачки антенны: поднести светодиодную рамку к замку/кнопке Start-Stop — при зажигании должна быть вспышка</text>
+</svg>

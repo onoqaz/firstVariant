@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Карта частых «фирменных» болячек по автоконцернам</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Куда смотреть в первую очередь (знание типовых слабых мест экономит часы, но замер обязателен)</text>
+
+  <!-- 6 brand cards -->
+  <rect x="24" y="72" width="224" height="146" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <rect x="24" y="72" width="224" height="28" rx="8" fill="#dbeafe"/>
+  <text x="136" y="91" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">VAG (VW / Audi / Skoda)</text>
+  <text x="36" y="118" font-size="11" fill="#1e293b">• Перелом в гофре водит. двери</text>
+  <text x="36" y="136" font-size="11" fill="#1e293b">• Вода под ковриком (блок комфорта)</text>
+  <text x="36" y="154" font-size="11" fill="#1e293b">• Масса под площадкой АКБ</text>
+  <text x="36" y="172" font-size="11" fill="#1e293b">• Жгут под радиатором (вентил.)</text>
+  <text x="36" y="196" font-size="11" font-weight="700" fill="#2563eb">АКБ с BMS: нужна регистрация!</text>
+
+  <rect x="268" y="72" width="224" height="146" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="268" y="72" width="224" height="28" rx="8" fill="#e0f2fe"/>
+  <text x="380" y="91" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">BMW / Mini</text>
+  <text x="280" y="118" font-size="11" fill="#1e293b">• Гниёт силовой плюс под днищем</text>
+  <text x="280" y="136" font-size="11" fill="#1e293b">• Плюсовой переход в багажнике</text>
+  <text x="280" y="154" font-size="11" fill="#1e293b">• Сброс SAS при просадке АКБ</text>
+  <text x="280" y="172" font-size="11" fill="#1e293b">• Датчик IBS на минусе АКБ</text>
+  <text x="280" y="196" font-size="11" font-weight="700" fill="#0284c7">Замена АКБ: прописка в DME/CAS</text>
+
+  <rect x="512" y="72" width="224" height="146" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <rect x="512" y="72" width="224" height="28" rx="8" fill="#e2e8f0"/>
+  <text x="624" y="91" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Mercedes-Benz</text>
+  <text x="524" y="118" font-size="11" fill="#1e293b">• Залитие SAM-блоков (дренажи!)</text>
+  <text x="524" y="136" font-size="11" fill="#1e293b">• Защёлка руля ESL/ELV и замок EZS</text>
+  <text x="524" y="154" font-size="11" fill="#1e293b">• Массы на передних крыльях</text>
+  <text x="524" y="172" font-size="11" fill="#1e293b">• Плата АКПП 7G-Tronic (датчики)</text>
+  <text x="524" y="196" font-size="11" font-weight="700" fill="#334155">Чистим дренажи под жабо!</text>
+
+  <rect x="24" y="232" width="224" height="146" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <rect x="24" y="232" width="224" height="28" rx="8" fill="#fee2e2"/>
+  <text x="136" y="251" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Ford</text>
+  <text x="36" y="278" font-size="11" fill="#1e293b">• Холодная пайка разъёма приборки</text>
+  <text x="36" y="296" font-size="11" fill="#1e293b">  (Focus 2 / C-Max: CAN + PATS)</text>
+  <text x="36" y="314" font-size="11" fill="#1e293b">• Подгорание разъёма бензонасоса</text>
+  <text x="36" y="332" font-size="11" fill="#1e293b">• Масса на левом лонжероне</text>
+  <text x="36" y="356" font-size="11" font-weight="700" fill="#dc2626">Симптом: «оживает» от удара по панели</text>
+
+  <rect x="268" y="232" width="224" height="146" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <rect x="268" y="232" width="224" height="28" rx="8" fill="#dcfce7"/>
+  <text x="380" y="251" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Toyota / Lexus</text>
+  <text x="280" y="278" font-size="11" fill="#1e293b">• Обороты XX после снятия АКБ</text>
+  <text x="280" y="296" font-size="11" fill="#1e293b">  (мойка + адаптация дросселя)</text>
+  <text x="280" y="314" font-size="11" fill="#1e293b">• Сбой Auto стеклоподъёмников</text>
+  <text x="280" y="332" font-size="11" fill="#1e293b">• Окисление фишек под бампером</text>
+  <text x="280" y="356" font-size="11" font-weight="700" fill="#166534">Надёжная схема, чаще мелкий окисл</text>
+
+  <rect x="512" y="232" width="224" height="146" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="512" y="232" width="224" height="28" rx="8" fill="#fef3c7"/>
+  <text x="624" y="251" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Hyundai / Kia и GM</text>
+  <text x="524" y="278" font-size="11" fill="#1e293b">• Hyundai/Kia: шлейф руля (SRS),</text>
+  <text x="524" y="296" font-size="11" fill="#1e293b">  ДПКВ на горячую, камера ЗХ</text>
+  <text x="524" y="314" font-size="11" fill="#1e293b">• GM (Opel/Chevy): зелень в фишках</text>
+  <text x="524" y="332" font-size="11" fill="#1e293b">  ЭБУ/ABS, мембрана ВКГ (P0171)</text>
+  <text x="524" y="356" font-size="11" font-weight="700" fill="#92400e">Ищите подсос и шлейф руля</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Поиск утечки тока по падению милливольт (мВ) на предохранителях</text>
+
+  <!-- Warning Top Banner -->
+  <rect x="24" y="44" width="712" height="40" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="380" y="62" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Почему нельзя выдёргивать предохранители на спящем авто?</text>
+  <text x="380" y="77" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#78350f">Снятие и вставка предохранителя пробуждает блоки и CAN-шину — придётся снова ждать 20–40 минут до сна!</text>
+
+  <!-- Fuse Box Illustration (Left) -->
+  <rect x="24" y="96" width="380" height="218" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <text x="214" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Замер сверху на «шляпках» предохранителей (не вынимая!)</text>
+
+  <!-- Fuse 1 (Sleep 0.0 mV) -->
+  <rect x="46" y="138" width="95" height="62" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="64" y="146" width="12" height="10" fill="#94a3b8" stroke="#1e293b"/>
+  <rect x="112" y="146" width="12" height="10" fill="#94a3b8" stroke="#1e293b"/>
+  <text x="93" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">F12 · 10 А</text>
+  <text x="93" y="192" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">0.0 мВ (спит)</text>
+
+  <!-- Fuse 2 (Active Draw 1.8 mV!) -->
+  <rect x="166" y="138" width="95" height="62" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+  <rect x="184" y="146" width="12" height="10" fill="#cbd5e1" stroke="#dc2626" stroke-width="1.5"/>
+  <rect x="232" y="146" width="12" height="10" fill="#cbd5e1" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="213" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">F15 · 10 А</text>
+  <text x="213" y="192" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">1.8 мВ (~240 мА!)</text>
+
+  <!-- Fuse 3 (Sleep 0.0 mV) -->
+  <rect x="286" y="138" width="95" height="62" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="304" y="146" width="12" height="10" fill="#94a3b8" stroke="#1e293b"/>
+  <rect x="352" y="146" width="12" height="10" fill="#94a3b8" stroke="#1e293b"/>
+  <text x="333" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">F16 · 15 А</text>
+  <text x="333" y="192" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">0.0 мВ (спит)</text>
+
+  <!-- Multimeter in mV mode connected to Fuse 2 -->
+  <rect x="148" y="232" width="132" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="214" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Мультиметр (мВ DC)</text>
+  <text x="214" y="274" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#dc2626">1.8 мВ</text>
+  <text x="214" y="289" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Точность 0.01 / 0.1 мВ</text>
+
+  <!-- Probes to Fuse 2 top contacts -->
+  <polyline points="190,232 190,156" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="190" cy="151" r="3.5" fill="#dc2626"/>
+  <polyline points="238,232 238,156" fill="none" stroke="#1e293b" stroke-width="2" stroke-dasharray="4,2"/>
+  <circle cx="238" cy="151" r="3.5" fill="#1e293b"/>
+
+  <!-- Right Panel: Physics & Reference Table -->
+  <rect x="418" y="96" width="318" height="218" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="577" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Физика метода и ориентиры (Mini)</text>
+  <text x="432" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">Каждый предохранитель — это шунт с известным</text>
+  <text x="432" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">сопротивлением R (доли Ома): <tspan font-weight="700" fill="#1e40af">I = U(мВ) / R(мОм)</tspan>.</text>
+
+  <!-- Mini table inside -->
+  <rect x="432" y="168" width="290" height="106" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="444" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Номинал Mini</text>
+  <text x="556" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">0.1 мВ ≈</text>
+  <text x="646" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1.0 мВ ≈</text>
+  <line x1="436" y1="193" x2="718" y2="193" stroke="#cbd5e1" stroke-width="1"/>
+
+  <text x="444" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">5 А (Mini)</text>
+  <text x="556" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534" font-weight="600">~6 мА</text>
+  <text x="646" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="700">~56 мА</text>
+
+  <text x="444" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">10 А (Mini)</text>
+  <text x="556" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534" font-weight="600">~13 мА</text>
+  <text x="646" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="700">~135 мА</text>
+
+  <text x="444" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">15 А (Mini)</text>
+  <text x="556" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534" font-weight="600">~22 мА</text>
+  <text x="646" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="700">~218 мА</text>
+
+  <text x="444" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">20 А (Mini)</text>
+  <text x="556" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534" font-weight="600">~31 мА</text>
+  <text x="646" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="700">~312 мА</text>
+
+  <text x="577" y="298" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e40af" font-weight="600">Полная таблица ATO / Mini / Maxi — в Модуле 2</text>
+
+  <!-- Bottom Step-by-Step Banner -->
+  <rect x="24" y="326" width="712" height="56" rx="7" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="40" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#166534">Алгоритм:</text>
+  <text x="115" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">1) Закрыли авто (защёлка капота/дверей) и ждём 20–40 мин сна.</text>
+  <text x="40" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">2) Ток &gt; 30–50 мА → проходим все преды на «мВ». 3) Нашли &gt; 0.0 мВ (здесь F15) → по схеме отключаем блок на этой линии.</text>
+</svg>

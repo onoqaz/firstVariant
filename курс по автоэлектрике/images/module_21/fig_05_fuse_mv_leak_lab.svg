@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Лабораторка №10: Поиск утечки тока по милливольтам на предохранителе</text>
+  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Не вынимая предохранители! Каждый пред — это шунт: даже 50–200 мА дают измеримые милливольты</text>
+
+  <!-- Power source -->
+  <rect x="35" y="135" width="110" height="110" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="90" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">АКБ 12,5 В</text>
+  <text x="90" y="186" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Режим «сон»</text>
+  <text x="90" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Ток I = 120 мА</text>
+
+  <!-- Main + wire -->
+  <line x1="145" y1="158" x2="220" y2="158" stroke="#dc2626" stroke-width="3"/>
+  <!-- Fuse housing (Mini/ATO 10A) -->
+  <rect x="220" y="115" width="160" height="86" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="300" y="136" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Предохранитель ATO 10 А</text>
+  <text x="300" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">(собственное R ≈ 8,0 мОм)</text>
+  <path d="M 245 178 Q 272 162 300 178 T 355 178" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <!-- Probe points on fuse top -->
+  <circle cx="245" cy="178" r="5" fill="#2563eb"/>
+  <circle cx="355" cy="178" r="5" fill="#1e293b"/>
+  <text x="245" y="195" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">Щуп +</text>
+  <text x="355" y="195" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Щуп −</text>
+
+  <!-- Wire to simulated leak load -->
+  <line x1="380" y1="158" x2="455" y2="158" stroke="#dc2626" stroke-width="3"/>
+  <rect x="455" y="128" width="140" height="65" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="525" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#9a3412">Резистор 100 Ом</text>
+  <text x="525" y="168" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7c2d12">Имитация утечки</text>
+  <text x="525" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">I ≈ 125 мА (0,125 А)</text>
+
+  <!-- Return ground -->
+  <line x1="595" y1="158" x2="640" y2="158" stroke="#1e293b" stroke-width="3"/>
+  <line x1="640" y1="158" x2="640" y2="230" stroke="#1e293b" stroke-width="3"/>
+  <line x1="640" y1="230" x2="145" y2="230" stroke="#1e293b" stroke-width="3"/>
+
+  <!-- Multimeter in mV mode -->
+  <rect x="215" y="255" width="175" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="302" y="277" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Мультиметр в режиме mV DC</text>
+  <text x="302" y="301" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#16a34a">ΔU ≈ 1,0 мВ</text>
+  <text x="302" y="318" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(Если 0,0 мВ — цепь спит!)</text>
+  <line x1="245" y1="183" x2="245" y2="255" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3"/>
+  <line x1="355" y1="183" x2="355" y2="255" stroke="#1e293b" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Reference mini-table -->
+  <rect x="425" y="255" width="300" height="115" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="575" y="276" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Памятка для предохранителей Mini / ATO</text>
+  <text x="440" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• 5 А (R ≈ 18 мОм): 100 мА → ~1,8 мВ</text>
+  <text x="440" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• 10 А (R ≈ 8 мОм): 100 мА → ~0,8 мВ</text>
+  <text x="440" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• 20 А (R ≈ 3,5 мОм): 100 мА → ~0,35 мВ</text>
+  <text x="440" y="354" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Плюс метода: блоки не просыпаются при замере!</text>
+
+  <!-- Footer -->
+  <rect x="35" y="340" width="355" height="35" rx="6" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="212" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#854d0e">Важно: на авто вынимание предов будит CAN-шину!</text>
+</svg>

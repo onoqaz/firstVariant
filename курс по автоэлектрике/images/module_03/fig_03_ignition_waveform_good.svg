@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Эталонная осциллограмма вторичной цепи зажигания (исправный цилиндр)</text>
+
+  <!-- Поле осциллографа -->
+  <rect x="25" y="48" width="710" height="245" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+
+  <!-- Сетка -->
+  <line x1="75" y1="68" x2="75" y2="262" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="75" y1="242" x2="710" y2="242" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="75" y1="120" x2="710" y2="120" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="75" y1="180" x2="710" y2="180" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Подписи осей -->
+  <text x="68" y="80" text-anchor="end" font-size="11" font-weight="700" fill="#e2e8f0">15 кВ</text>
+  <text x="68" y="124" text-anchor="end" font-size="11" fill="#94a3b8">10 кВ</text>
+  <text x="68" y="184" text-anchor="end" font-size="11" fill="#94a3b8">5 кВ</text>
+  <text x="68" y="222" text-anchor="end" font-size="11" font-weight="700" fill="#22c55e">1.5 кВ</text>
+  <text x="68" y="246" text-anchor="end" font-size="11" fill="#e2e8f0">0 кВ</text>
+  <text x="685" y="278" text-anchor="end" font-size="11" fill="#94a3b8">Время t (мс)</text>
+
+  <!-- Выделение зон -->
+  <rect x="115" y="228" width="160" height="28" fill="#2563eb" opacity="0.22"/>
+  <rect x="275" y="68" width="22" height="174" fill="#ef4444" opacity="0.20"/>
+  <rect x="297" y="205" width="145" height="37" fill="#22c55e" opacity="0.20"/>
+  <rect x="442" y="195" width="145" height="65" fill="#f59e0b" opacity="0.18"/>
+
+  <!-- Кривая осциллограммы -->
+  <polyline points="80,242 115,242 118,252 135,245 275,242 285,78 292,216 440,218 455,256 472,226 488,251 504,233 520,247 536,238 552,244 568,242 695,242" fill="none" stroke="#38bdf8" stroke-width="3"/>
+
+  <!-- Подписи 4 участков -->
+  <text x="195" y="275" text-anchor="middle" font-size="11.5" font-weight="700" fill="#60a5fa">1. Накопление (Dwell): 2–4 мс</text>
+  <text x="310" y="84" font-size="12" font-weight="700" fill="#f87171">2. Пик пробоя: 8–15 кВ (ХХ)</text>
+  <text x="370" y="196" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4ade80">3. Полка горения: 1–2 кВ, 1.0–2.0 мс</text>
+  <text x="530" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fbbf24">4. Затухающие колебания (3–5 волн)</text>
+
+  <!-- Пояснения внизу -->
+  <rect x="25" y="304" width="710" height="82" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="42" y="325" font-size="12" font-weight="700" fill="#0f172a">Что означает каждый участок на живом моторе:</text>
+  <text x="42" y="344" font-size="11.5" fill="#1e293b">1. Dwell — время замыкания ключа (накопление энергии в катушке). Слишком долгое перегревает катушку.</text>
+  <text x="42" y="361" font-size="11.5" fill="#1e293b">2–3. Пик пробоя + полка горения — момент пробоя зазора и длительность дуги в камере сгорания (при резком газе пик растёт до 20–30 кВ).</text>
+  <text x="42" y="378" font-size="11.5" font-weight="700" fill="#16a34a">4. Затухающие колебания — остаточная энергия в исправной катушке. Есть 3–5 волн → межвиткового КЗ в обмотке нет!</text>
+</svg>

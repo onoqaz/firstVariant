@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Анатомия Splice Point (точка сращивания) и Shared Ground (общая масса)</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Почему при отказе 3 разных систем сразу нужно искать на схеме общую точку S или болт массы</text>
+
+  <!-- Left: Splice Point (Power / Signal distribution inside harness) -->
+  <rect x="24" y="72" width="346" height="308" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="24" y="72" width="346" height="30" rx="8" fill="#fee2e2"/>
+  <text x="197" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">1. Точка сращивания питания (Splice Point S104)</text>
+
+  <!-- Fuse -> Splice -> 3 sensors -->
+  <rect x="148" y="116" width="96" height="28" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="196" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Пред F14 (10 А)</text>
+  <line x1="196" y1="144" x2="196" y2="188" stroke="#dc2626" stroke-width="3"/>
+  <!-- Splice dot -->
+  <circle cx="196" cy="188" r="8" fill="#dc2626"/>
+  <text x="228" y="182" font-size="12" font-weight="700" fill="#dc2626">S104 (в жгуте)</text>
+  <text x="228" y="198" font-size="10" fill="#991b1b">Сгнило от влаги!</text>
+
+  <line x1="80" y1="188" x2="312" y2="188" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="80" y1="188" x2="80" y2="232" stroke="#dc2626" stroke-width="2"/>
+  <line x1="196" y1="188" x2="196" y2="232" stroke="#dc2626" stroke-width="2"/>
+  <line x1="312" y1="188" x2="312" y2="232" stroke="#dc2626" stroke-width="2"/>
+
+  <rect x="38" y="232" width="84" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="80" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">ДПРВ</text>
+  <text x="80" y="268" text-anchor="middle" font-size="10" fill="#dc2626">P0340</text>
+
+  <rect x="154" y="232" width="84" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="196" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Клапан EVAP</text>
+  <text x="196" y="268" text-anchor="middle" font-size="10" fill="#dc2626">P0443</text>
+
+  <rect x="270" y="232" width="84" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="312" y="252" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Лямбда (подогр.)</text>
+  <text x="312" y="268" text-anchor="middle" font-size="10" fill="#dc2626">P0135</text>
+
+  <text x="40" y="302" font-size="11" font-weight="700" fill="#0f172a">Как выглядит в жизни:</text>
+  <text x="40" y="320" font-size="11" fill="#334155">Обжимная гильза или сварка под изолентой внутри</text>
+  <text x="40" y="336" font-size="11" fill="#334155">общей гофры. При попадании воды рассыпается</text>
+  <text x="40" y="352" font-size="11" fill="#dc2626">в зелёный порошок → пред F14 цел, а 3 узла мертвы!</text>
+
+  <!-- Right: Shared Ground (31) -->
+  <rect x="390" y="72" width="346" height="308" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <rect x="390" y="72" width="346" height="30" rx="8" fill="#e2e8f0"/>
+  <text x="563" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">2. Общая масса (Shared Ground 655)</text>
+
+  <rect x="404" y="116" width="96" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="452" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Правая фара</text>
+  <text x="452" y="152" text-anchor="middle" font-size="10" fill="#dc2626">тусклая / не горит</text>
+
+  <rect x="515" y="116" width="96" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="563" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Омыватель</text>
+  <text x="563" y="152" text-anchor="middle" font-size="10" fill="#dc2626">не качает</text>
+
+  <rect x="626" y="116" width="96" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>
+  <text x="674" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Датчик Тнар</text>
+  <text x="674" y="152" text-anchor="middle" font-size="10" fill="#dc2626">показывает −40°</text>
+
+  <line x1="452" y1="160" x2="452" y2="206" stroke="#1e293b" stroke-width="2"/>
+  <line x1="563" y1="160" x2="563" y2="206" stroke="#1e293b" stroke-width="2"/>
+  <line x1="674" y1="160" x2="674" y2="206" stroke="#1e293b" stroke-width="2"/>
+  <line x1="452" y1="206" x2="674" y2="206" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="563" cy="206" r="6" fill="#1e293b"/>
+  <line x1="563" y1="206" x2="563" y2="250" stroke="#1e293b" stroke-width="3"/>
+
+  <!-- Ground bolt symbol -->
+  <line x1="543" y1="250" x2="583" y2="250" stroke="#1e293b" stroke-width="3"/>
+  <line x1="550" y1="257" x2="576" y2="257" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="557" y1="264" x2="569" y2="264" stroke="#1e293b" stroke-width="2"/>
+  <text x="645" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Болт 655 (окисел)</text>
+  <text x="645" y="262" text-anchor="middle" font-size="10" fill="#475569">под правой фарой</text>
+
+  <text x="406" y="302" font-size="11" font-weight="700" fill="#0f172a">Правило диагноста:</text>
+  <text x="406" y="320" font-size="11" fill="#334155">Предохранители у этих систем РАЗНЫЕ, а масса 31 —</text>
+  <text x="406" y="336" font-size="11" fill="#334155">ОДНА. Замер падения U на точке 655 (норма &lt; 0,1 В)</text>
+  <text x="406" y="352" font-size="11" fill="#166534">и зачистка до металла оживляют все 3 системы сразу!</text>
+</svg>

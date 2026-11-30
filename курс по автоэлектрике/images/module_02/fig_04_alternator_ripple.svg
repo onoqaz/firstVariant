@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Осциллограмма пульсаций (Ripple) генератора: клемма B+, режим ACV</text>
+
+  <!-- Норма -->
+  <rect x="20" y="48" width="720" height="142" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="38" y="72" font-size="14" font-weight="700" fill="#166534">1. НОРМА: все 6 диодов исправны (размах пульсаций &lt; 0.2 В AC)</text>
+  <line x1="70" y1="88" x2="70" y2="168" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="70" y1="128" x2="680" y2="128" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="62" y="102" text-anchor="end" font-size="10.5" fill="#16a34a">+0.1 В</text>
+  <text x="62" y="132" text-anchor="end" font-size="10.5" fill="#1e293b">0 AC</text>
+  <text x="62" y="162" text-anchor="end" font-size="10.5" fill="#16a34a">-0.1 В</text>
+  <!-- Ровная расческа -->
+  <path d="M70,136 Q85,112 100,136 Q115,112 130,136 Q145,112 160,136 Q175,112 190,136 Q205,112 220,136 Q235,112 250,136 Q265,112 280,136 Q295,112 310,136 Q325,112 340,136 Q355,112 370,136 Q385,112 400,136 Q415,112 430,136 Q445,112 460,136 Q475,112 490,136 Q505,112 520,136 Q535,112 550,136 Q565,112 580,136 Q595,112 610,136 Q625,112 640,136 Q655,112 670,136" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="380" y="178" text-anchor="middle" font-size="11.5" fill="#334155">Мультиметр в ACV на клемме B+ показывает 0.03 – 0.15 В; напряжение DCV стабильно 14.1–14.4 В под нагрузкой.</text>
+
+  <!-- Дефект: пробой диода -->
+  <rect x="20" y="204" width="720" height="142" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="38" y="228" font-size="14" font-weight="700" fill="#dc2626">2. ДЕФЕКТ: пробой / обрыв 1 диода моста (пульсации &gt; 0.5 – 1.0 В AC!)</text>
+  <line x1="70" y1="240" x2="70" y2="322" stroke="#1e293b" stroke-width="1.5"/>
+  <line x1="70" y1="278" x2="680" y2="278" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="62" y="252" text-anchor="end" font-size="10.5" fill="#dc2626">+0.6 В</text>
+  <text x="62" y="282" text-anchor="end" font-size="10.5" fill="#1e293b">0 AC</text>
+  <text x="62" y="318" text-anchor="end" font-size="10.5" fill="#dc2626">-0.8 В</text>
+  <!-- Глубокие провалы каждые 6 волн -->
+  <path d="M70,275 Q85,252 100,275 Q115,252 130,275 Q145,252 160,275 Q175,252 190,275 L205,318 L220,275 Q235,252 250,275 Q265,252 280,275 Q295,252 310,275 Q325,252 340,275 L355,318 L370,275 Q385,252 400,275 Q415,252 430,275 Q445,252 460,275 Q475,252 490,275 L505,318 L520,275 Q535,252 550,275 Q565,252 580,275 Q595,252 610,275 Q625,252 640,275 L655,318 L670,275" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="205" y="334" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">Провал фазы</text>
+  <text x="355" y="334" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">Провал фазы</text>
+  <text x="505" y="334" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">Провал фазы</text>
+
+  <!-- Итог -->
+  <rect x="20" y="356" width="720" height="32" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="380" y="377" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Симптомы пробитого диода: вой генератора, просадка ниже 13 В при включении фар, утечка тока 0.5–3 А ночью!</text>
+</svg>

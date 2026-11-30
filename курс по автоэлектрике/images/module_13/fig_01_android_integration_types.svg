@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-b" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+      <polygon points="0 0, 7 2.5, 0 5" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Три способа интеграции Android-мультимедиа в автомобиль</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Сравнение архитектуры подключения: полная замена ГУ, LVDS-интерфейс и USB CarPlay AI Box</text>
+
+  <!-- Карточка 1: Полная замена ГУ -->
+  <rect x="22" y="64" width="228" height="318" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="22" y="64" width="228" height="32" rx="8" fill="#eff6ff"/>
+  <text x="136" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">1. Полная замена ГУ</text>
+
+  <rect x="44" y="108" width="184" height="34" rx="5" fill="#e2e8f0" stroke="#64748b"/>
+  <text x="136" y="129" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Штатное ГУ (демонтировано)</text>
+
+  <rect x="44" y="154" width="184" height="54" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="136" y="174" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Android ГУ + рамка</text>
+  <text x="136" y="190" text-anchor="middle" font-size="10" fill="#334155">Большой экран, DSP, 4G</text>
+  <text x="136" y="203" text-anchor="middle" font-size="9" fill="#475569">Переходник Pin-to-Pin + Canbox</text>
+
+  <line x1="136" y1="208" x2="136" y2="226" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-b)"/>
+
+  <rect x="44" y="228" width="184" height="40" rx="5" fill="#fefce8" stroke="#f59e0b"/>
+  <text x="136" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">CAN-декодер (Canbox)</text>
+  <text x="136" y="261" text-anchor="middle" font-size="9" fill="#78350f">Климат, парктроники, руль</text>
+
+  <text x="36" y="294" font-size="10" font-weight="700" fill="#16a34a">+ Максимум возможностей, звук DSP</text>
+  <text x="36" y="314" font-size="10" font-weight="700" fill="#dc2626">− Без точного профиля Canbox</text>
+  <text x="44" y="328" font-size="10" fill="#7f1d1d">теряются штатные функции</text>
+  <text x="36" y="352" font-size="10" fill="#475569">Железо: от 4/64 ГБ, Wi-Fi 5 ГГц</text>
+
+  <!-- Карточка 2: LVDS видеоинтерфейс -->
+  <rect x="266" y="64" width="228" height="318" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <rect x="266" y="64" width="228" height="32" rx="8" fill="#fff7ed"/>
+  <text x="380" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">2. LVDS-видеоинтерфейс</text>
+
+  <rect x="288" y="108" width="184" height="38" rx="5" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="380" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Штатное ГУ (остаётся!)</text>
+  <text x="380" y="139" text-anchor="middle" font-size="9" fill="#475569">Оригинальное меню и радио</text>
+
+  <line x1="380" y1="146" x2="380" y2="162" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <rect x="288" y="164" width="184" height="48" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="380" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">Universal / Марочный Box</text>
+  <text x="380" y="199" text-anchor="middle" font-size="9" fill="#7c2d12">В разрыв LVDS + звук через AUX</text>
+
+  <line x1="380" y1="212" x2="380" y2="228" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <rect x="288" y="230" width="184" height="38" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="380" y="247" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Штатный дисплей</text>
+  <text x="380" y="261" text-anchor="middle" font-size="9" fill="#475569">Переключение штатное ↔ Android</text>
+
+  <text x="280" y="294" font-size="10" font-weight="700" fill="#16a34a">+ Заводской вид салона и меню</text>
+  <text x="280" y="314" font-size="10" font-weight="700" fill="#dc2626">− Сложнее монтаж, кабель LVDS</text>
+  <text x="288" y="328" font-size="10" fill="#7f1d1d">(R &gt; 30 мм!), возможен фон AUX</text>
+  <text x="280" y="352" font-size="10" fill="#475569">Настройка: разрешение + Touch Cal.</text>
+
+  <!-- Карточка 3: USB CarPlay AI Box -->
+  <rect x="510" y="64" width="228" height="318" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="510" y="64" width="228" height="32" rx="8" fill="#f0fdf4"/>
+  <text x="624" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">3. CarPlay AI Box (USB)</text>
+
+  <rect x="532" y="108" width="184" height="44" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="624" y="127" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">USB-приставка AI Box</text>
+  <text x="624" y="142" text-anchor="middle" font-size="9" fill="#14532d">Втыкается в штатный USB-порт</text>
+
+  <line x1="624" y1="152" x2="624" y2="176" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <rect x="532" y="178" width="184" height="90" rx="5" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="624" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Штатное ГУ с заводским</text>
+  <text x="624" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">проводным CarPlay</text>
+  <text x="624" y="236" text-anchor="middle" font-size="9" fill="#475569">Эмулирует iPhone CarPlay и</text>
+  <text x="624" y="250" text-anchor="middle" font-size="9" fill="#475569">выводит полноценный Android</text>
+
+  <text x="524" y="294" font-size="10" font-weight="700" fill="#16a34a">+ 0 разборки панели, Plug &amp; Play</text>
+  <text x="524" y="314" font-size="10" font-weight="700" fill="#dc2626">− Работает ТОЛЬКО при наличии</text>
+  <text x="532" y="328" font-size="10" fill="#7f1d1d">заводского проводного CarPlay</text>
+  <text x="524" y="352" font-size="10" fill="#475569">Важен качественный USB-кабель Data</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Организация автозапуска и бесключевого обхода иммобилайзера</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Эмуляция ключа по CAN/LIN, силовые цепи запуска и обязательные блокировки безопасности</text>
+
+  <!-- Левый блок: Сигнализация + Силовой модуль -->
+  <rect x="24" y="68" width="196" height="218" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="122" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Сигнализация +</text>
+  <text x="122" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Силовой модуль</text>
+
+  <rect x="38" y="124" width="168" height="66" rx="5" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="122" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Силовые выходы:</text>
+  <text x="122" y="159" text-anchor="middle" font-size="10" fill="#0f172a">IGN1 (+15) | IGN2 | ACC</text>
+  <text x="122" y="175" text-anchor="middle" font-size="10" fill="#0f172a">Стартер (50) или кнопка Start</text>
+
+  <rect x="38" y="202" width="168" height="70" rx="5" fill="#ffffff" stroke="#2563eb"/>
+  <text x="122" y="221" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Контроль работы ДВС</text>
+  <text x="122" y="238" text-anchor="middle" font-size="10" fill="#475569">Обороты (RPM) по CAN /</text>
+  <text x="122" y="253" text-anchor="middle" font-size="10" fill="#475569">тахосигналу или D+ генер.</text>
+  <text x="122" y="267" text-anchor="middle" font-size="9" fill="#16a34a" font-weight="700">→ отсекает стартер вовремя</text>
+
+  <!-- Центр: Сравнение обходчиков -->
+  <rect x="260" y="68" width="246" height="122" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="383" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">СОВРЕМЕННО: Бесключевой обход</text>
+  <text x="383" y="108" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">(CAN / LIN — iKey / Fortin / iDatalink)</text>
+  <text x="274" y="130" font-size="10" fill="#14532d">• Копирует криптоключ и эмулирует его в</text>
+  <text x="282" y="145" font-size="10" fill="#14532d">цифровой шине только в момент запуска.</text>
+  <text x="274" y="165" font-size="10" font-weight="700" fill="#15803d">✓ Оба штатных ключа на руках у владельца</text>
+  <text x="274" y="180" font-size="10" font-weight="700" fill="#15803d">✓ Нет проблем со страховой (КАСКО)</text>
+
+  <rect x="260" y="202" width="246" height="84" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="6,3"/>
+  <text x="383" y="222" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">УСТАРЕЛО: Коробочка с чипом</text>
+  <text x="383" y="240" text-anchor="middle" font-size="10" fill="#7c2d12">2-й ключ/чип спрятан в салоне + петля</text>
+  <text x="383" y="256" text-anchor="middle" font-size="10" fill="#7c2d12">вокруг антенны замка зажигания.</text>
+  <text x="383" y="274" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">✕ Снижает угоностойкость авто</text>
+
+  <!-- Правый блок: Автомобиль (Замок + IMMO + ЭБУ) -->
+  <rect x="546" y="68" width="190" height="218" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="641" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Автомобиль</text>
+  <rect x="562" y="108" width="158" height="46" rx="5" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="641" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Цепи зажигания и</text>
+  <text x="641" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">стартера</text>
+
+  <rect x="562" y="166" width="158" height="48" rx="5" fill="#fefce8" stroke="#f59e0b"/>
+  <text x="641" y="187" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Штатный IMMO / BCM</text>
+  <text x="641" y="203" text-anchor="middle" font-size="10" fill="#78350f">Сверяет код обходчика</text>
+
+  <rect x="562" y="226" width="158" height="46" rx="5" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="641" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">ЭБУ ДВС (ECM)</text>
+  <text x="641" y="261" text-anchor="middle" font-size="10" fill="#14532d">Запуск + передача RPM</text>
+
+  <!-- Стрелки -->
+  <line x1="220" y1="130" x2="258" y2="130" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-b)"/>
+  <line x1="506" y1="186" x2="560" y2="186" stroke="#f59e0b" stroke-width="2.5"/>
+  <path d="M 206 156 L 236 156 L 236 58 L 641 58 L 641 106" fill="none" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-r)"/>
+  <line x1="562" y1="250" x2="208" y2="250" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-b)"/>
+
+  <!-- Нижняя панель: Обязательные условия безопасности -->
+  <rect x="24" y="302" width="712" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="380" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">ОБЯЗАТЕЛЬНЫЕ УСЛОВИЯ БЕЗОПАСНОСТИ (иначе запуск должен отменяться!)</text>
+  <text x="42" y="346" font-size="11" font-weight="600" fill="#0f172a">✓ Капот ЗАКРЫТ (концевик не в обрыве)</text>
+  <text x="42" y="368" font-size="11" font-weight="600" fill="#0f172a">✓ Все двери закрыты, педаль тормоза не нажата</text>
+  <text x="380" y="346" font-size="11" font-weight="600" fill="#0f172a">✓ АКПП: селектор строго в P (или N)</text>
+  <text x="380" y="368" font-size="11" font-weight="600" fill="#0f172a">✓ МКПП: выполнена «Программная нейтраль» (ручник!)</text>
+</svg>

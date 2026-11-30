@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Однопроводная LIN-шина (Master–Slave, 19.2 кбит/с) и осциллограмма</text>
+
+  <!-- Top: Master-Slave Architecture -->
+  <rect x="22" y="48" width="716" height="146" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Master ECU -->
+  <rect x="40" y="64" width="180" height="114" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="130" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a">Master (ECU / BCM)</text>
+  <text x="130" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dc2626" font-weight="700">Подтяжка Uакб (~12 В)</text>
+  <text x="130" y="117" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dc2626">через диод + R = 1 кОм</text>
+  <rect x="60" y="128" width="140" height="38" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="130" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Задаёт расписание</text>
+  <text x="130" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">и опрашивает Slave</text>
+
+  <!-- Single LIN Wire -->
+  <line x1="220" y1="120" x2="700" y2="120" stroke="#2563eb" stroke-width="3.5"/>
+  <text x="455" y="110" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">1-проводная шина LIN (до 16 узлов Slave, ~12 В ↔ 0 В)</text>
+
+  <!-- Slave 1: IBS -->
+  <line x1="285" y1="120" x2="285" y2="136" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="240" y="136" width="90" height="44" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="285" y="155" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Датчик IBS</text>
+  <text x="285" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Slave 1</text>
+
+  <!-- Slave 2: Alternator -->
+  <line x1="395" y1="120" x2="395" y2="136" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="350" y="136" width="90" height="44" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="395" y="155" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Генератор</text>
+  <text x="395" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Slave 2</text>
+
+  <!-- Slave 3: Rain sensor / Windows -->
+  <line x1="505" y1="120" x2="505" y2="136" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="460" y="136" width="90" height="44" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="505" y="155" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Заслонки /</text>
+  <text x="505" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Д. дождя</text>
+
+  <!-- Slave 4: Steering / Doors -->
+  <line x1="615" y1="120" x2="615" y2="136" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="570" y="136" width="90" height="44" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="615" y="155" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Стеклопод. /</text>
+  <text x="615" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Кнопки руля</text>
+
+  <!-- Bottom Left: Oscilloscope LIN Frame -->
+  <rect x="22" y="206" width="438" height="176" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <text x="38" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Осциллограмма кадра LIN (5 В/дел, 0.5–1 мс/дел)</text>
+
+  <line x1="72" y1="252" x2="440" y2="252" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="72" y1="332" x2="440" y2="332" stroke="#475569" stroke-width="1.5"/>
+  <text x="66" y="256" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">~Uакб</text>
+  <text x="66" y="270" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#fca5a5">(12–14В)</text>
+  <text x="66" y="336" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#94a3b8">0–1.5 В</text>
+
+  <!-- LIN Waveform: Idle high (12V) -> Break (long low) -> Sync (0x55) -> ID -> Slave Response -->
+  <polyline points="75,252 105,252 107,332 145,332 147,252 158,252 160,332 170,332 172,252 182,252 184,332 194,332 196,252 215,252 217,332 232,332 234,252 260,252 262,332 276,332 278,252 292,252 294,332 315,332 317,252 332,252 334,332 350,332 352,252 380,252 382,332 398,332 400,252 435,252" fill="none" stroke="#38bdf8" stroke-width="2.3"/>
+
+  <text x="126" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#fde047">Break</text>
+  <text x="178" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#4ade80">Sync + ID (Master)</text>
+  <text x="330" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#38bdf8">Данные + Checksum (Slave)</text>
+  <text x="256" y="368" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Рецессив = Uакб (≥11 В), Доминант = 0–1.5 В</text>
+
+  <!-- Bottom Right: Multimeter & Diagnostics -->
+  <rect x="474" y="206" width="264" height="176" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="606" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Проверка LIN и Wake-Up</text>
+  <text x="488" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• <tspan font-weight="700" fill="#166534">Мультиметр (DCV):</tspan> при обмене</text>
+  <text x="488" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  покажет среднее <tspan font-weight="700">~7–10.5 В</tspan>.</text>
+  <text x="488" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• <tspan font-weight="700" fill="#dc2626">Постоянно 0 В:</tspan> КЗ на массу или</text>
+  <text x="488" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  пробит Slave-узел (откл. по 1!).</text>
+  <text x="488" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• <tspan font-weight="700" fill="#d97706">Постоянно 12 В:</tspan> молчит Master/обрыв.</text>
+  <text x="488" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Wake-Up ≠ LIN-данные:</text>
+  <text x="488" y="364" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Wake-Up лишь «будит» блок (+12В/имп.)</text>
+</svg>

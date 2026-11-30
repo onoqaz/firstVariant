@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Критические запреты при блокировках и установке сигнализации</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Какие цепи нельзя рвать «в лоб» и как защитить транзисторы блока охраны от пробоя</text>
+
+  <!-- 4 Prohibition cards -->
+  <rect x="24" y="72" width="346" height="114" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="40" y="96" font-size="13" font-weight="700" fill="#991b1b">1. НЕ рвать питание ABS / EPS / SRS / АКПП</text>
+  <text x="40" y="118" font-size="12" fill="#1e293b">• Отказ усилителя руля или тормозов на ходу!</text>
+  <text x="40" y="138" font-size="12" fill="#1e293b">• Ворох U-кодов, уход АКПП в аварию.</text>
+  <text x="40" y="162" font-size="11" font-weight="700" fill="#166534">✓ Можно рвать: бензонасос (до запуска), ДПКВ, питание катушек</text>
+  <text x="40" y="176" font-size="11" fill="#166534">  (с проверкой безопасного сценария глушения!)</text>
+
+  <rect x="390" y="72" width="346" height="114" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="406" y="96" font-size="13" font-weight="700" fill="#991b1b">2. НЕ рвать один провод витой пары CAN</text>
+  <text x="406" y="118" font-size="12" fill="#1e293b">• Разрыв CAN-H или CAN-L через обычное реле</text>
+  <text x="406" y="138" font-size="12" fill="#1e293b">  убивает симметрию, даёт помехи и ошибки по всему авто.</text>
+  <text x="406" y="162" font-size="11" font-weight="700" fill="#166534">✓ Цифровая блокировка по CAN делается штатной командой</text>
+  <text x="406" y="176" font-size="11" fill="#166534">  блоку или корректным шунтированием по мануалу</text>
+
+  <rect x="24" y="200" width="346" height="114" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="40" y="224" font-size="13" font-weight="700" fill="#92400e">3. НЕ подключать реле без шунтирующего диода</text>
+  <!-- Mini diode relay diagram -->
+  <rect x="44" y="240" width="90" height="54" rx="5" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="89" y="262" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Катушка реле</text>
+  <text x="89" y="278" text-anchor="middle" font-size="10" fill="#92400e">85 (+) ← 86 (–)</text>
+  <line x1="150" y1="267" x2="188" y2="267" stroke="#16a34a" stroke-width="2"/>
+  <text x="195" y="252" font-size="11" font-weight="700" fill="#166534">Диод 1N4007</text>
+  <text x="195" y="268" font-size="11" fill="#1e293b">катод (полоса) к +85</text>
+  <text x="195" y="284" font-size="11" fill="#dc2626">гасит выброс −200 В!</text>
+  <text x="195" y="300" font-size="10" fill="#475569">Без него горит транзистор</text>
+
+  <rect x="390" y="200" width="346" height="114" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="406" y="224" font-size="13" font-weight="700" fill="#92400e">4. НЕ вешать датчики на пластик и жгуты</text>
+  <text x="406" y="246" font-size="12" fill="#1e293b">• Датчик удара/наклона — только на жёсткий металл кузова.</text>
+  <text x="406" y="266" font-size="12" fill="#1e293b">• На пластике торпедо — ложные срабатывания ночью.</text>
+  <text x="406" y="286" font-size="12" fill="#1e293b">• Концевики проверять мультиметром (диодная развязка!).</text>
+  <text x="406" y="304" font-size="11" font-weight="700" fill="#dc2626">• Не подключать слаботочный выход прямо к силовому узлу</text>
+
+  <!-- Bottom safety checklist -->
+  <rect x="24" y="328" width="712" height="54" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="380" y="350" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Обязательный тест автозапуска перед выдачей: МКПП — логическая нейтраль | АКПП — старт только в P/N |</text>
+  <text x="380" y="368" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Открытый капот обязан отменять автозапуск | Ток покоя через 30 мин &lt; 30–50 мА</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Сигналы двухканального датчика момента руля (Main / Sub)</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Встречное изменение напряжения для мгновенного самоконтроля ЭБУ EPS</text>
+
+  <!-- Поле графика -->
+  <rect x="70" y="66" width="640" height="222" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- Сетка напряжений -->
+  <line x1="90" y1="88" x2="690" y2="88" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="90" y1="106" x2="690" y2="106" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <line x1="90" y1="176" x2="690" y2="176" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="90" y1="246" x2="690" y2="246" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <line x1="90" y1="264" x2="690" y2="264" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Центральная вертикаль (0 Н·м) -->
+  <line x1="390" y1="76" x2="390" y2="274" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+  <!-- Подписи оси Y -->
+  <text x="64" y="92" text-anchor="end" font-size="10" fill="#475569">5.0 В</text>
+  <text x="64" y="110" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">4.5 В</text>
+  <text x="64" y="180" text-anchor="end" font-size="11" font-weight="700" fill="#0f172a">2.5 В</text>
+  <text x="64" y="250" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">0.5 В</text>
+  <text x="64" y="268" text-anchor="end" font-size="10" fill="#475569">0.0 В</text>
+
+  <!-- Зона диагностики -->
+  <text x="580" y="100" font-size="9" font-weight="700" fill="#dc2626">Зона аварии (&gt; 4.5 В)</text>
+  <text x="580" y="259" font-size="9" font-weight="700" fill="#dc2626">Зона аварии (&lt; 0.5 В)</text>
+
+  <!-- График Main (T1): растёт вправо -->
+  <polyline points="110,246 390,176 670,106" fill="none" stroke="#2563eb" stroke-width="3.2"/>
+  <circle cx="390" cy="176" r="6" fill="#0f172a"/>
+  <text x="545" y="128" font-size="12" font-weight="700" fill="#2563eb">Канал Main (T1)</text>
+
+  <!-- График Sub (T2): падает вправо -->
+  <polyline points="110,106 390,176 670,246" fill="none" stroke="#16a34a" stroke-width="3.2"/>
+  <text x="545" y="232" font-size="12" font-weight="700" fill="#16a34a">Канал Sub (T2)</text>
+
+  <!-- Подписи оси X -->
+  <text x="150" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">← Поворот ВЛЕВО (усилие)</text>
+  <text x="390" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Нейтраль (0 Н·м)</text>
+  <text x="625" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Поворот ВПРАВО (усилие) →</text>
+
+  <!-- Нижний блок: Диагностика и правило суммы -->
+  <rect x="24" y="302" width="346" height="82" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="197" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Правило самоконтроля: T1 + T2 ≈ 5.0 В</text>
+  <text x="40" y="345" font-size="11" fill="#0f172a">• В нейтрали (без рук на руле): Main ≈ 2.5 В, Sub ≈ 2.5 В</text>
+  <text x="40" y="365" font-size="11" fill="#0f172a">• Пример поворота вправо: Main = 3.4 В, Sub = 1.6 В (сумма 5.0 В)</text>
+
+  <rect x="390" y="302" width="346" height="82" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="563" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Неисправность (DTC C1235 / C1456)</text>
+  <text x="406" y="345" font-size="11" fill="#7f1d1d">• Скачки («шум») или провалы до 0 / 5 В на осциллограмме</text>
+  <text x="406" y="365" font-size="11" fill="#7f1d1d">• Сумма ≠ 5.0 В → ЭБУ мгновенно отключает усилитель</text>
+</svg>

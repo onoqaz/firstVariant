@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="418" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Устройство и контур управления электроусилителя руля (EPS)</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Взаимодействие датчиков момента и угла, CAN-шины, инвертора ЭБУ и мотора BLDC</text>
+
+  <!-- Левая часть: Руль + Торсион + Датчики -->
+  <rect x="24" y="68" width="194" height="214" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="121" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Рулевой вал</text>
+  <circle cx="121" cy="126" r="24" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+  <text x="121" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">Руль</text>
+
+  <rect x="40" y="162" width="162" height="50" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="121" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Датчик момента</text>
+  <text x="121" y="198" text-anchor="middle" font-size="10" fill="#334155">Main + Sub (0.5–4.5 В)</text>
+
+  <rect x="40" y="222" width="162" height="46" rx="5" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="121" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Датчик угла (SAS)</text>
+  <text x="121" y="258" text-anchor="middle" font-size="10" fill="#14532d">0° ± 720° (для EPS и ESP)</text>
+
+  <!-- Стрелки к ЭБУ EPS -->
+  <line x1="218" y1="187" x2="274" y2="187" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-b)"/>
+  <text x="246" y="179" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">T1 / T2</text>
+  <line x1="218" y1="245" x2="274" y2="245" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-b)"/>
+  <text x="246" y="237" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">Угол</text>
+
+  <!-- Центр: ЭБУ EPS -->
+  <rect x="276" y="68" width="212" height="214" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="382" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">ЭБУ EPS</text>
+
+  <!-- Силовое питание +30 / GND -->
+  <rect x="292" y="106" width="180" height="58" rx="5" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="382" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">Силовое питание (пред 60–80 А)</text>
+  <text x="382" y="140" text-anchor="middle" font-size="10" fill="#0f172a">+30 (АКБ), +15 (IGN), GND &lt;0.1 Ом</text>
+  <text x="382" y="155" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">Падение под нагрузкой: &lt; 0.5 В!</text>
+
+  <!-- Контроллер и Инвертор -->
+  <rect x="292" y="174" width="180" height="48" rx="5" fill="#ffffff" stroke="#2563eb"/>
+  <text x="382" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">3-фазный инвертор</text>
+  <text x="382" y="209" text-anchor="middle" font-size="10" fill="#475569">Ток 10–40 А (пик 50–80 А)</text>
+
+  <!-- CAN-шина -->
+  <rect x="292" y="230" width="180" height="40" rx="5" fill="#fefce8" stroke="#f59e0b"/>
+  <text x="382" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">CAN-H / CAN-L (от ABS/ESP)</text>
+  <text x="382" y="262" text-anchor="middle" font-size="9" fill="#78350f">Скорость авто, статус ДВС, угол SAS</text>
+
+  <!-- 3 фазы U V W к мотору -->
+  <line x1="488" y1="184" x2="540" y2="184" stroke="#ea580c" stroke-width="2.5"/>
+  <line x1="488" y1="198" x2="540" y2="198" stroke="#ea580c" stroke-width="2.5"/>
+  <line x1="488" y1="212" x2="540" y2="212" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="514" y="176" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">U, V, W</text>
+
+  <!-- Правая часть: Мотор BLDC + Рейка -->
+  <rect x="542" y="68" width="194" height="214" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="639" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">Мотор BLDC + Рейка</text>
+
+  <rect x="558" y="110" width="162" height="72" rx="6" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="639" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#9a3412">Бесщёточный мотор</text>
+  <text x="639" y="147" text-anchor="middle" font-size="10" fill="#0f172a">Сопротивление между</text>
+  <text x="639" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">фазами: 0.2–0.8 Ом</text>
+  <text x="639" y="176" text-anchor="middle" font-size="9" fill="#dc2626">12В напрямую НЕ подавать!</text>
+
+  <rect x="558" y="194" width="162" height="74" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="639" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Варианты компоновки:</text>
+  <text x="639" y="232" text-anchor="middle" font-size="10" fill="#334155">• Column (на колонке)</text>
+  <text x="639" y="247" text-anchor="middle" font-size="10" fill="#334155">• Pinion (на шестерне)</text>
+  <text x="639" y="262" text-anchor="middle" font-size="10" fill="#334155">• Rack (прямо на рейке)</text>
+
+  <!-- Нижняя панель: Логика работы и диагностики -->
+  <rect x="24" y="298" width="712" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="380" y="320" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Как ЭБУ меняет усилие и почему отключается ЭУР</text>
+  <text x="42" y="343" font-size="11" fill="#15803d" font-weight="600">• Парковка (0–10 км/ч): максимальный ток мотора (до 50–80 А) → руль крутится одним пальцем.</text>
+  <text x="42" y="364" font-size="11" fill="#1d4ed8" font-weight="600">• Трасса (&gt;80 км/ч): помощь снижается → руль упругий и стабильный (данные скорости по CAN от ABS).</text>
+  <text x="42" y="385" font-size="11" fill="#dc2626" font-weight="600">• Отказ («красный руль»): проверьте пред 60–80 А, падение напряжения (&lt;0.5 В), массу и ошибки C1235/C1611/U0130.</text>
+</svg>

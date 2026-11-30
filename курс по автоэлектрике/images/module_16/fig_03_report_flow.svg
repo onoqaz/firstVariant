@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Схема оформления отчёта: доказательная цепочка диагностики</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">«Поменял деталь — и заработало» не принимается: каждый шаг подтверждается фактом</text>
+
+  <!-- 5 vertical chain blocks -->
+  <rect x="24" y="84" width="130" height="176" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <rect x="24" y="84" width="130" height="34" rx="8" fill="#e2e8f0"/>
+  <text x="89" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1. СИМПТОМ</text>
+  <text x="34" y="138" font-size="11" fill="#334155">• VIN, модель, пробег</text>
+  <text x="34" y="158" font-size="11" fill="#334155">• Точные жалобы</text>
+  <text x="34" y="178" font-size="11" fill="#334155">• Условия (мороз,</text>
+  <text x="34" y="194" font-size="11" fill="#334155">  горячий ДВС, мойка)</text>
+  <text x="34" y="218" font-size="11" font-weight="600" fill="#0f172a">• Фото приборки</text>
+  <text x="34" y="234" font-size="11" fill="#334155">  до начала работ</text>
+
+  <line x1="154" y1="172" x2="170" y2="172" stroke="#2563eb" stroke-width="2.5"/>
+  <polygon points="174,172 165,167 165,177" fill="#2563eb"/>
+
+  <rect x="174" y="84" width="130" height="176" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="174" y="84" width="130" height="34" rx="8" fill="#dbeafe"/>
+  <text x="239" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">2. СХЕМА</text>
+  <text x="184" y="138" font-size="11" fill="#334155">• Фрагмент OEM</text>
+  <text x="184" y="154" font-size="11" fill="#334155">  схемы по VIN</text>
+  <text x="184" y="174" font-size="11" fill="#334155">• Номера предов,</text>
+  <text x="184" y="190" font-size="11" fill="#334155">  пинов и масс</text>
+  <text x="184" y="214" font-size="11" font-weight="600" fill="#1e40af">• Отмечены точки</text>
+  <text x="184" y="230" font-size="11" fill="#334155">  контроля</text>
+
+  <line x1="304" y1="172" x2="320" y2="172" stroke="#2563eb" stroke-width="2.5"/>
+  <polygon points="324,172 315,167 315,177" fill="#2563eb"/>
+
+  <rect x="324" y="84" width="130" height="176" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="324" y="84" width="130" height="34" rx="8" fill="#e0f2fe"/>
+  <text x="389" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">3. ЗАМЕР</text>
+  <text x="334" y="138" font-size="11" fill="#334155">• DTC + Freeze Frame</text>
+  <text x="334" y="158" font-size="11" fill="#334155">• Таблица:</text>
+  <text x="334" y="174" font-size="11" font-weight="700" fill="#075985">  Факт vs Норма</text>
+  <text x="334" y="194" font-size="11" fill="#334155">• Фото экрана</text>
+  <text x="334" y="210" font-size="11" fill="#334155">  мультиметра /</text>
+  <text x="334" y="226" font-size="11" fill="#334155">  осциллографа</text>
+
+  <line x1="454" y1="172" x2="470" y2="172" stroke="#dc2626" stroke-width="2.5"/>
+  <polygon points="474,172 465,167 465,177" fill="#dc2626"/>
+
+  <rect x="474" y="84" width="130" height="176" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="474" y="84" width="130" height="34" rx="8" fill="#fee2e2"/>
+  <text x="539" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">4. ДЕФЕКТ</text>
+  <text x="484" y="138" font-size="11" fill="#334155">• Доказанная</text>
+  <text x="484" y="154" font-size="11" fill="#334155">  первопричина</text>
+  <text x="484" y="174" font-size="11" fill="#334155">• Фото дефекта</text>
+  <text x="484" y="190" font-size="11" fill="#334155">  (гнилой провод,</text>
+  <text x="484" y="206" font-size="11" fill="#334155">  окисл, щётки)</text>
+  <text x="484" y="230" font-size="11" font-weight="600" fill="#991b1b">• Артикулы деталей</text>
+
+  <line x1="604" y1="172" x2="620" y2="172" stroke="#16a34a" stroke-width="2.5"/>
+  <polygon points="624,172 615,167 615,177" fill="#16a34a"/>
+
+  <rect x="624" y="84" width="112" height="176" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="624" y="84" width="112" height="34" rx="8" fill="#dcfce7"/>
+  <text x="680" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">5. ПРОВЕРКА</text>
+  <text x="632" y="138" font-size="11" fill="#334155">• Повторные</text>
+  <text x="632" y="154" font-size="11" fill="#334155">  замеры «после»</text>
+  <text x="632" y="174" font-size="11" fill="#334155">• Тест-драйв</text>
+  <text x="632" y="194" font-size="11" fill="#334155">• Pending DTC = 0</text>
+  <text x="632" y="214" font-size="11" font-weight="600" fill="#166534">• Видео 30–60 с</text>
+  <text x="632" y="230" font-size="11" fill="#334155">• Смета и время</text>
+
+  <!-- Sample measurement table preview -->
+  <rect x="24" y="278" width="712" height="102" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="40" y="300" font-size="13" font-weight="700" fill="#0f172a">Образец обязательной таблицы замеров в отчёте:</text>
+  <rect x="40" y="310" width="680" height="22" fill="#e2e8f0"/>
+  <text x="50" y="325" font-size="11" font-weight="700" fill="#0f172a">Точка / Параметр</text>
+  <text x="275" y="325" font-size="11" font-weight="700" fill="#0f172a">Факт (ДО)</text>
+  <text x="380" y="325" font-size="11" font-weight="700" fill="#0f172a">Норма (OEM)</text>
+  <text x="495" y="325" font-size="11" font-weight="700" fill="#0f172a">Факт (ПОСЛЕ)</text>
+  <text x="605" y="325" font-size="11" font-weight="700" fill="#0f172a">Вывод</text>
+  <text x="50" y="348" font-size="11" fill="#334155">Клемма 30 стартера (при пуске)</text>
+  <text x="275" y="348" font-size="11" fill="#16a34a" font-weight="600">12,1 В</text>
+  <text x="380" y="348" font-size="11" fill="#334155">&gt; 10,0 В</text>
+  <text x="495" y="348" font-size="11" fill="#16a34a" font-weight="600">10,8 В</text>
+  <text x="605" y="348" font-size="11" fill="#334155">Силовой + исправен</text>
+  <text x="50" y="368" font-size="11" fill="#334155">Пусковой ток (токовые клещи)</text>
+  <text x="275" y="368" font-size="11" fill="#dc2626" font-weight="700">12 А</text>
+  <text x="380" y="368" font-size="11" fill="#334155">120–180 А</text>
+  <text x="495" y="368" font-size="11" fill="#16a34a" font-weight="700">145 А</text>
+  <text x="605" y="368" font-size="11" fill="#dc2626">Якорь не запитан</text>
+</svg>

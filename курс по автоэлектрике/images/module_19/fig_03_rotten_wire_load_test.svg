@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Ловушка «целого по прозвонке, но гнилого под нагрузкой» провода</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Почему одна уцелевшая медная жилка обманывает мультиметр (10 МОм) и сразу сдаётся лампе 21 Вт</text>
+
+  <!-- Wire with 1 surviving strand in green corrosion -->
+  <rect x="24" y="74" width="712" height="96" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="44" y="108" width="210" height="22" fill="#dc2626"/>
+  <rect x="506" y="108" width="210" height="22" fill="#dc2626"/>
+  <!-- Corroded middle with 1 thin strand -->
+  <rect x="254" y="104" width="252" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-dasharray="4,3"/>
+  <line x1="254" y1="119" x2="506" y2="119" stroke="#b45309" stroke-width="1.5"/>
+  <text x="380" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Зелёный окисел внутри изоляции — осталась 1 жилка (R ≈ 20 Ом!)</text>
+  <text x="148" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Вход: +12,6 В (от АКБ)</text>
+  <text x="612" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">На выходе к потребителю</text>
+
+  <!-- Left comparison: Multimeter (Deceived!) -->
+  <rect x="24" y="186" width="346" height="194" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="24" y="186" width="346" height="30" rx="8" fill="#fee2e2"/>
+  <text x="197" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">1. Замер ТОЛЬКО мультиметром (ловушка!)</text>
+
+  <rect x="44" y="232" width="110" height="62" rx="6" fill="#1e293b"/>
+  <rect x="54" y="242" width="90" height="28" rx="3" fill="#bbf7d0"/>
+  <text x="99" y="261" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">12.59 В</text>
+  <text x="99" y="284" text-anchor="middle" font-size="10" fill="#e2e8f0">Rвх = 10 МОм</text>
+
+  <text x="170" y="246" font-size="12" font-weight="700" fill="#0f172a">Расчёт по закону Ома:</text>
+  <text x="170" y="266" font-size="11" fill="#1e293b">Ток через щупы ≈ 0,000001 А.</text>
+  <text x="170" y="284" font-size="11" fill="#1e293b">Падение на гнилом месте:</text>
+  <text x="170" y="302" font-size="11" font-weight="700" fill="#16a34a">ΔU = 0,000001 А × 20 Ом ≈ 0 В!</text>
+
+  <text x="40" y="332" font-size="12" font-weight="700" fill="#dc2626">Ложный вывод новичка:</text>
+  <text x="40" y="350" font-size="11" fill="#1e293b">«На фишке ЭБУ/насоса ровно 12,6 В! Провод целый,</text>
+  <text x="40" y="366" font-size="11" fill="#dc2626">меняем блок за 60 000 руб.» (а машина всё равно не едет).</text>
+
+  <!-- Right comparison: Load lamp 21W (Truth!) -->
+  <rect x="390" y="186" width="346" height="194" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="390" y="186" width="346" height="30" rx="8" fill="#dcfce7"/>
+  <text x="563" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">2. Проверка лампой накаливания 21 Вт (правда!)</text>
+
+  <circle cx="460" cy="264" r="28" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="460" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">Лампа 21 Вт</text>
+  <text x="460" y="276" text-anchor="middle" font-size="10" fill="#854d0e">(R ≈ 6 Ом)</text>
+
+  <text x="506" y="246" font-size="12" font-weight="700" fill="#0f172a">Делитель напряжения:</text>
+  <text x="506" y="266" font-size="11" fill="#1e293b">20 Ом (гниль) + 6 Ом (лампа).</text>
+  <text x="506" y="284" font-size="11" fill="#1e293b">Ток падает до 0,48 А,</text>
+  <text x="506" y="302" font-size="11" font-weight="700" fill="#dc2626">На лампе остаётся всего 2,8 В!</text>
+
+  <text x="406" y="332" font-size="12" font-weight="700" fill="#166534">Мгновенный вердикт мастера:</text>
+  <text x="406" y="350" font-size="11" fill="#1e293b">«Лампа едва тлеет / не горит — напряжение рухнуло</text>
+  <text x="406" y="366" font-size="11" fill="#166534">под током! Ищем зелёный провод или подгоревший пред».</text>
+</svg>

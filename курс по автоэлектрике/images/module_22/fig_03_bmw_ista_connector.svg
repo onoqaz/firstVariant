@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">BMW ISTA / WDS: блоки A*, разъёмы X6000* и шина PT-CAN</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Gateway (ZGM / FEM / BDC), клеммы KL.30 / KL.15 / KL.R и проверка терминирующих резисторов 120 Ом</text>
+
+  <!-- FEM / ZGM Gateway -->
+  <rect x="40" y="95" width="195" height="190" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="137" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A173 — FEM / ZGM</text>
+  <text x="137" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">(Межсетевой шлюз)</text>
+  <rect x="65" y="150" width="145" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="137" y="171" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">KL.30 / KL.15N / KL.R</text>
+  <!-- Terminator 120 Ohm inside ZGM -->
+  <rect x="75" y="200" width="125" height="48" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="137" y="219" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309">Терминатор R1</text>
+  <text x="137" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">120 Ом</text>
+  <text x="137" y="272" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Разъём X173*8B (пины 49, 50)</text>
+
+  <!-- PT-CAN Bus lines -->
+  <line x1="235" y1="212" x2="505" y2="212" stroke="#f59e0b" stroke-width="3"/>
+  <line x1="235" y1="236" x2="505" y2="236" stroke="#0284c7" stroke-width="3"/>
+  <text x="370" y="203" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#d97706">PT-CAN H (BL/RT — 2,6…3,5 В)</text>
+  <text x="370" y="255" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0284c7">PT-CAN L (RT — 1,5…2,4 В)</text>
+
+  <!-- Tap to EGS / DSC -->
+  <circle cx="370" cy="212" r="4" fill="#f59e0b"/>
+  <circle cx="370" cy="236" r="4" fill="#0284c7"/>
+  <line x1="370" y1="212" x2="370" y2="288" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,2"/>
+  <line x1="382" y1="236" x2="382" y2="288" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/>
+  <rect x="295" y="288" width="165" height="52" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="377" y="309" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">A7000 / A65 — АКПП / DSC</text>
+  <text x="377" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Подключены «отводами» (без R)</text>
+
+  <!-- DME A6000 -->
+  <rect x="505" y="95" width="215" height="190" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="612" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">A6000 — ЭБУ DME/DDE</text>
+  <text x="612" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Разъёмы X60001…X60005</text>
+  <rect x="530" y="150" width="165" height="34" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="612" y="171" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">X60004: пины 44 (H), 45 (L)</text>
+  <!-- Terminator 120 Ohm inside DME -->
+  <rect x="550" y="200" width="125" height="48" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="612" y="219" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309">Терминатор R2</text>
+  <text x="612" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">120 Ом</text>
+  <text x="612" y="272" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Масса X60001 → точка Z10*6B</text>
+
+  <!-- Ground pin on DME -->
+  <line x1="612" y1="285" x2="612" y2="318" stroke="#1e293b" stroke-width="3"/>
+  <line x1="592" y1="318" x2="632" y2="318" stroke="#1e293b" stroke-width="3"/>
+  <line x1="600" y1="325" x2="624" y2="325" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="642" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">KL.31 (BR)</text>
+
+  <!-- Measurement box -->
+  <rect x="40" y="352" width="680" height="34" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="380" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Диагностика: при снятой клемме АКБ омметр на X60004 (44–45) = 60 Ом (два по 120 Ом в параллель). Если 120 Ом — обрыв до ZGM!</text>
+</svg>

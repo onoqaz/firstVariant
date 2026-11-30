@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Термоменеджмент в электромобиле: тепловой насос, PTC и контур АКБ</text>
+
+  <!-- HV Battery (Bottom Left) -->
+  <rect x="25" y="235" width="195" height="90" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="122" y="260" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#9a3412">Тяговая АКБ (400–800 В)</text>
+  <text x="122" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7c2d12">Оптимально: +15…+35 °C</text>
+  <text x="122" y="298" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Отдаёт лишнее тепло летом,</text>
+  <text x="122" y="313" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">греется при быстрой зарядке</text>
+
+  <!-- Motor & Inverter (Top Left) -->
+  <rect x="25" y="60" width="195" height="86" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="122" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">Инвертор и Электромотор</text>
+  <text x="122" y="104" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Источник бесплатного тепла</text>
+  <text x="122" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f1d1d">для теплового насоса зимой</text>
+
+  <!-- Chiller / Heat Exchanger (Center Left) -->
+  <rect x="265" y="145" width="145" height="95" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="337" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#075985">Чиллер + Клапаны</text>
+  <text x="337" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Связывает контуры</text>
+  <text x="337" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">антифриза (АКБ/мотор)</text>
+  <text x="337" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0284c7" font-weight="700">и фреона (Теплонасос)</text>
+
+  <!-- Coolant loop lines -->
+  <polyline points="220,103 337,103 337,145" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <polyline points="220,280 337,280 337,240" fill="none" stroke="#0284c7" stroke-width="3"/>
+
+  <!-- HV Electric Compressor + Heat Pump (Center Right) -->
+  <rect x="455" y="60" width="280" height="115" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="595" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#9a3412">Тепловой насос (HV-компрессор)</text>
+  <text x="595" y="104" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Забирает тепло с улицы / мотора / АКБ</text>
+  <text x="595" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534" font-weight="700">• КПД (COP) = 2.0–3.0 (на 1 кВт → 3 кВт тепла)</text>
+  <text x="595" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ea580c" font-weight="700">• Масло ТОЛЬКО диэлектрическое POE!</text>
+  <text x="595" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#475569">4-ходовой клапан переключает холод ↔ тепло</text>
+
+  <!-- Refrigerant link Chiller <-> Heat Pump -->
+  <line x1="410" y1="168" x2="455" y2="120" stroke="#2563eb" stroke-width="3"/>
+
+  <!-- PTC Heater + Cabin HVAC (Bottom Right) -->
+  <rect x="455" y="210" width="280" height="115" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="595" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Отопление салона (HVAC + PTC)</text>
+  <text x="595" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Внутренний конденсатор теплонасоса</text>
+  <text x="595" y="272" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="700">• + PTC-нагреватель (1–5 кВт, 400 В)</text>
+  <text x="595" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  догревает в сильный мороз (&lt; −15 °C)</text>
+  <text x="595" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#475569">Самоограничение тока при нагреве (PTC)</text>
+
+  <!-- Heat flow arrow from Heat Pump to Cabin -->
+  <line x1="595" y1="175" x2="595" y2="210" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="589,202 595,210 601,202" fill="#dc2626"/>
+
+  <!-- Safety Banner -->
+  <rect x="25" y="338" width="710" height="45" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="42" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#9a3412">ОПАСНО (300–800 В DC):</text>
+  <text x="208" y="357" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#334155">оранжевые кабели к электрокомпрессору и PTC — высоковольтные!</text>
+  <text x="42" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">До ремонта снимите Service Disconnect, ждите 5–10 минут и проверьте отсутствие напряжения (0 В) мультиметром CAT III.</text>
+</svg>

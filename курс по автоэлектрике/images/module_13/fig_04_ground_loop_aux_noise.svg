@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Земляная петля (Ground Loop) в цепях AUX/усилителя и способы устранения</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Почему в динамиках слышен вой генератора, меняющийся с оборотами двигателя</text>
+
+  <!-- ВЕРХ: Причина проблемы -->
+  <rect x="24" y="62" width="712" height="162" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="380" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">ПРИЧИНА: Разные точки массы создают замкнутый контур (петлю) через экран AUX</text>
+
+  <rect x="44" y="98" width="176" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="132" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Android / LVDS Box</text>
+  <text x="132" y="137" text-anchor="middle" font-size="10" fill="#475569">Источник аудиосигнала</text>
+
+  <rect x="540" y="98" width="176" height="58" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="628" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Штатное ГУ / Усилитель</text>
+  <text x="628" y="137" text-anchor="middle" font-size="10" fill="#475569">Вход AUX → Динамики (вой!)</text>
+
+  <!-- Кабель AUX -->
+  <line x1="220" y1="116" x2="540" y2="116" stroke="#2563eb" stroke-width="2"/>
+  <text x="380" y="109" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">Сигнальные жилы (L / R)</text>
+  <line x1="220" y1="138" x2="540" y2="138" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3"/>
+  <text x="380" y="153" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">Экран кабеля AUX → ПО НЕМУ ТЕЧЁТ ПАРАЗИТНЫЙ ТОК ПОМЕХИ!</text>
+
+  <!-- Массы на кузов (Точка А и Точка Б) -->
+  <line x1="132" y1="156" x2="132" y2="192" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="132" cy="192" r="5" fill="#1e293b"/>
+  <text x="132" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Точка массы А (торпедо)</text>
+
+  <line x1="628" y1="156" x2="628" y2="192" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="628" cy="192" r="5" fill="#1e293b"/>
+  <text x="628" y="210" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Точка массы Б (багажник/порог)</text>
+
+  <line x1="132" y1="192" x2="628" y2="192" stroke="#475569" stroke-width="3"/>
+  <text x="380" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">Разность потенциалов ΔU (от тока генератора и нагрузок)</text>
+
+  <!-- НИЗ: Два решения -->
+  <rect x="24" y="238" width="346" height="146" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="197" y="261" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">РЕШЕНИЕ 1: Единая точка массы («Звезда»)</text>
+  <text x="42" y="284" font-size="11" fill="#14532d">• Перенести провод GND нештатного модуля (Box)</text>
+  <text x="52" y="300" font-size="11" fill="#14532d">коротким толстым проводом в ту же точку массы,</text>
+  <text x="52" y="316" font-size="11" fill="#14532d">где сидит штатное ГУ / усилитель.</text>
+  <text x="42" y="340" font-size="11" fill="#14532d">• Зачистить контакты массы от краски и окислов,</text>
+  <text x="52" y="356" font-size="11" fill="#14532d">проверить падение напряжения (&lt; 0.1 В).</text>
+  <text x="42" y="374" font-size="10" font-weight="700" fill="#15803d">ΔU → 0 В = ток по экрану AUX исчезает!</text>
+
+  <rect x="390" y="238" width="346" height="146" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="563" y="261" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">РЕШЕНИЕ 2: Гальваническая развязка AUX</text>
+  <text x="408" y="284" font-size="11" fill="#0f172a">• Установка аудио-фильтра (Ground Loop Isolator)</text>
+  <text x="418" y="300" font-size="11" fill="#0f172a">на 2-х развязывающих трансформаторах 1:1 в разрыв</text>
+  <text x="418" y="316" font-size="11" fill="#0f172a">кабеля AUX (RCA или 3.5 мм Jack).</text>
+  <text x="408" y="340" font-size="11" fill="#0f172a">• Физически разрывает контур постоянного тока</text>
+  <text x="418" y="356" font-size="11" fill="#0f172a">между массами, пропуская только переменный звук.</text>
+  <text x="408" y="374" font-size="10" font-weight="700" fill="#1d4ed8">Быстро и надёжно убирает фон генератора!</text>
+</svg>

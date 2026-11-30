@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Делитель напряжения, Pull-Up и Pull-Down в ЭБУ</text>
+
+  <!-- Левый блок: Делитель и Pull-Up -->
+  <rect x="20" y="48" width="350" height="238" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="195" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Pull-Up в ЭБУ (ДТОЖ / термистор)</text>
+
+  <!-- Корпус ЭБУ -->
+  <rect x="35" y="84" width="155" height="150" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="112" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">Внутри ЭБУ</text>
+
+  <!-- +5V -->
+  <line x1="90" y1="120" x2="90" y2="140" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="90" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">+5.0 В</text>
+
+  <!-- R1 Pull-Up -->
+  <rect x="76" y="140" width="28" height="42" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="112" y="158" font-size="11" font-weight="700" fill="#1e293b">R1 (Pull-Up)</text>
+  <text x="112" y="172" font-size="10.5" fill="#475569">4.7 кОм</text>
+
+  <line x1="90" y1="182" x2="90" y2="205" stroke="#2563eb" stroke-width="2.5"/>
+  <circle cx="90" cy="205" r="4" fill="#2563eb"/>
+  <!-- АЦП -->
+  <line x1="90" y1="205" x2="128" y2="205" stroke="#2563eb" stroke-width="2"/>
+  <rect x="128" y="191" width="52" height="28" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="154" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">АЦП</text>
+
+  <!-- Разъем и датчик -->
+  <line x1="90" y1="205" x2="245" y2="205" stroke="#2563eb" stroke-width="2.5"/>
+  <rect x="183" y="196" width="14" height="18" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+  <text x="215" y="195" text-anchor="middle" font-size="10" font-weight="600" fill="#92400e">Разъём</text>
+
+  <line x1="245" y1="205" x2="245" y2="145" stroke="#2563eb" stroke-width="2.5"/>
+  <!-- R2 Термистор -->
+  <rect x="231" y="145" width="28" height="45" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <line x1="224" y1="182" x2="266" y2="152" stroke="#b45309" stroke-width="1.8"/>
+  <text x="270" y="164" font-size="11" font-weight="700" fill="#92400e">Датчик R2</text>
+  <text x="270" y="178" font-size="10.5" fill="#475569">0.2–5 кОм</text>
+
+  <line x1="245" y1="190" x2="245" y2="255" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="231" y1="255" x2="259" y2="255" stroke="#1e293b" stroke-width="2.5"/>
+  <line x1="236" y1="260" x2="254" y2="260" stroke="#1e293b" stroke-width="2"/>
+  <text x="270" y="259" font-size="11" font-weight="700" fill="#1e293b">GND</text>
+  <text x="195" y="276" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">U_сигн = 5 В × R2 / (R1 + R2)</text>
+
+  <!-- Правый блок: Pull-Down и диагностика -->
+  <rect x="390" y="48" width="350" height="238" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="565" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Pull-Down в ЭБУ (кнопка / сигнал +12В/+5В)</text>
+
+  <rect x="405" y="84" width="155" height="150" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="482" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Внутри ЭБУ</text>
+
+  <!-- Вход в АЦП -->
+  <rect x="415" y="122" width="52" height="28" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="441" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">АЦП</text>
+  <line x1="467" y1="136" x2="505" y2="136" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="505" cy="136" r="4" fill="#16a34a"/>
+
+  <!-- R Pull-Down -->
+  <line x1="505" y1="136" x2="505" y2="154" stroke="#1e293b" stroke-width="2"/>
+  <rect x="491" y="154" width="28" height="42" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="525" y="172" font-size="10.5" font-weight="700" fill="#1e293b">R_down</text>
+  <text x="525" y="186" font-size="10" fill="#475569">10 кОм</text>
+  <line x1="505" y1="196" x2="505" y2="215" stroke="#1e293b" stroke-width="2"/>
+  <line x1="493" y1="215" x2="517" y2="215" stroke="#1e293b" stroke-width="2"/>
+  <text x="505" y="228" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">GND</text>
+
+  <!-- Внешняя кнопка на +5/+12 -->
+  <line x1="505" y1="136" x2="625" y2="136" stroke="#16a34a" stroke-width="2.5"/>
+  <rect x="553" y="127" width="14" height="18" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+  <circle cx="625" cy="136" r="4" fill="#16a34a"/>
+  <line x1="625" y1="136" x2="660" y2="120" stroke="#dc2626" stroke-width="2.5"/>
+  <circle cx="660" cy="136" r="4" fill="#dc2626"/>
+  <line x1="660" y1="136" x2="700" y2="136" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="704" y="140" font-size="11.5" font-weight="700" fill="#dc2626">+5/12В</text>
+  <text x="642" y="160" text-anchor="middle" font-size="11" fill="#334155">Кнопка / датчик</text>
+  <text x="565" y="256" text-anchor="middle" font-size="11" fill="#334155">Кнопка разомкнута → АЦП видит 0.0 В (не «висит в воздухе»)</text>
+  <text x="565" y="274" text-anchor="middle" font-size="11" fill="#166534">Кнопка замкнута → АЦП видит чёткую «1» (+5 В / +12 В)</text>
+
+  <!-- Нижняя таблица диагностики -->
+  <rect x="20" y="298" width="720" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="319" font-size="13" font-weight="700" fill="#0f172a">Как ЭБУ и диагност отличают обрыв от КЗ (на схеме Pull-Up с R2 = датчик):</text>
+  <text x="36" y="340" font-size="12" fill="#16a34a">• Норма (датчик подключён): на разъёме 0.5 – 4.5 В (зависит от температуры или положения).</text>
+  <text x="36" y="359" font-size="12" fill="#2563eb">• Обрыв цепи / снята фишка: сопротивление R2 = ∞, ток через R1 = 0 → на сигнальном проводе строго +5.0 В (опора!).</text>
+  <text x="36" y="378" font-size="12" fill="#dc2626">• Короткое замыкание сигнального провода на массу: на проводе 0.00 В даже при снятой фишке датчика.</text>
+</svg>

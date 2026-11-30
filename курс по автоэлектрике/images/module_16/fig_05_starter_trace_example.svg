@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Пример трассировки цепи стартера для отчёта (VW Polo 1.4 MPI)</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Схема с точками замеров: клеммы 30, 50, масса 31 и пусковой ток</text>
+
+  <!-- Battery -->
+  <rect x="34" y="96" width="110" height="86" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="89" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">АКБ 12 В</text>
+  <text x="54" y="148" font-size="12" font-weight="700" fill="#dc2626">(+)</text>
+  <text x="114" y="148" font-size="12" font-weight="700" fill="#1e293b">(–)</text>
+  <text x="89" y="170" text-anchor="middle" font-size="11" fill="#475569">Покой: 12,5 В</text>
+
+  <!-- Main +30 Cable to Starter -->
+  <line x1="144" y1="120" x2="490" y2="120" stroke="#dc2626" stroke-width="4.5"/>
+  <text x="315" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Силовой кабель 25 мм² (клемма 30)</text>
+
+  <!-- Current clamp icon on +30 -->
+  <ellipse cx="385" cy="120" rx="10" ry="18" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="385" y1="102" x2="385" y2="82" stroke="#2563eb" stroke-width="2"/>
+  <rect x="330" y="62" width="134" height="22" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="397" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">Клещи: 12 А (дефект!)</text>
+
+  <!-- Control branch from +30 -> Fuse -> Ignition -> Relay -> Terminal 50 -->
+  <line x1="184" y1="120" x2="184" y2="210" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="160" y="152" width="48" height="24" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="184" y="168" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">F 30A</text>
+
+  <line x1="184" y1="210" x2="236" y2="210" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="236" y="192" width="102" height="36" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="287" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Замок (Старт)</text>
+
+  <line x1="338" y1="210" x2="378" y2="210" stroke="#f59e0b" stroke-width="2.5"/>
+  <rect x="378" y="188" width="84" height="44" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="420" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Реле</text>
+  <text x="420" y="222" text-anchor="middle" font-size="10" fill="#92400e">стартера</text>
+
+  <line x1="462" y1="210" x2="490" y2="210" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="476" y="200" text-anchor="middle" font-size="10" font-weight="700" fill="#2563eb">50</text>
+
+  <!-- Starter assembly -->
+  <rect x="490" y="96" width="236" height="176" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="608" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">СТАРТЕР</text>
+
+  <!-- Solenoid -->
+  <rect x="510" y="130" width="196" height="58" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="608" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Втягивающее реле («пятаки»)</text>
+  <text x="608" y="168" text-anchor="middle" font-size="11" fill="#1e293b">Кл. 30 = 12,1 В | Кл. 50 = 11,4 В</text>
+  <text x="608" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Дефект: пятаки подгорели!</text>
+
+  <!-- Motor & Brushes -->
+  <rect x="510" y="200" width="196" height="56" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="608" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Якорь и щёточный узел</text>
+  <text x="608" y="238" text-anchor="middle" font-size="11" fill="#dc2626">Износ щёток: 4 мм (мин. 8 мм)</text>
+
+  <!-- Ground path -->
+  <line x1="89" y1="182" x2="89" y2="292" stroke="#1e293b" stroke-width="4"/>
+  <line x1="89" y1="292" x2="608" y2="292" stroke="#1e293b" stroke-width="4"/>
+  <line x1="608" y1="292" x2="608" y2="272" stroke="#1e293b" stroke-width="4"/>
+  <text x="348" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Масса 31 (ДВС — Кузов — АКБ)</text>
+
+  <!-- Probe callout boxes at bottom -->
+  <rect x="24" y="314" width="224" height="68" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="136" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Точка V1: Падение на кл. 30</text>
+  <text x="136" y="354" text-anchor="middle" font-size="11" fill="#1e293b">U = 12,1 В (при норме &gt; 10 В)</text>
+  <text x="136" y="370" text-anchor="middle" font-size="11" fill="#166534">Силовой кабель исправен</text>
+
+  <rect x="268" y="314" width="224" height="68" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="380" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Точка V2: Падение на массе 31</text>
+  <text x="380" y="354" text-anchor="middle" font-size="11" fill="#1e293b">ΔU = 0,04 В (норма &lt; 0,2 В)</text>
+  <text x="380" y="370" text-anchor="middle" font-size="11" fill="#166534">Масса ДВС идеальна</text>
+
+  <rect x="512" y="314" width="224" height="68" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="624" y="336" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Точка А1 + V3: Вывод</text>
+  <text x="624" y="354" text-anchor="middle" font-size="11" fill="#1e293b">30, 50 и 31 есть, а ток 12 А</text>
+  <text x="624" y="370" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">→ Ремонт внутри стартера!</text>
+</svg>

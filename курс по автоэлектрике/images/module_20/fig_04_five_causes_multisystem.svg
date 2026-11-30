@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Карта 5 главных причин Multi-System Failure («новогодняя ёлка»)</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Когда отказывает полмашины, не меняйте 5 блоков — ищите одну из 5 общих проблем</text>
+
+  <!-- Cause 1 -->
+  <rect x="24" y="74" width="224" height="142" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="38" y="96" font-size="13" font-weight="700" fill="#0f172a">1. Плохая общая масса (31)</text>
+  <text x="38" y="116" font-size="11" fill="#334155">Симптом: мерцает свет, глохнет,</text>
+  <text x="38" y="132" font-size="11" fill="#334155">бред в показаниях датчиков.</text>
+  <rect x="36" y="148" width="200" height="54" rx="5" fill="#f1f5f9"/>
+  <text x="46" y="166" font-size="11" font-weight="700" fill="#166534">Быстрый тест (1 мин):</text>
+  <text x="46" y="182" font-size="11" fill="#1e293b">Падение ΔU на массе ДВС /</text>
+  <text x="46" y="196" font-size="11" fill="#1e293b">кузова &lt; 0,1–0,2 В под током.</text>
+
+  <!-- Cause 2 -->
+  <rect x="268" y="74" width="224" height="142" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="282" y="96" font-size="13" font-weight="700" fill="#92400e">2. Сбой шины CAN</text>
+  <text x="282" y="116" font-size="11" fill="#334155">Симптом: ворох U-кодов, стрелки</text>
+  <text x="282" y="132" font-size="11" fill="#334155">падают, часть блоков не на связи.</text>
+  <rect x="280" y="148" width="200" height="54" rx="5" fill="#fef3c7"/>
+  <text x="290" y="166" font-size="11" font-weight="700" fill="#92400e">Быстрый тест (2 мин):</text>
+  <text x="290" y="182" font-size="11" fill="#1e293b">R = 60 Ом (без АКБ), U = 2,7/2,3 В,</text>
+  <text x="290" y="196" font-size="11" fill="#1e293b">отключение блоков по одному.</text>
+
+  <!-- Cause 3 -->
+  <rect x="512" y="74" width="224" height="142" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="526" y="96" font-size="13" font-weight="700" fill="#991b1b">3. Главный пред / реле / S</text>
+  <text x="526" y="116" font-size="11" fill="#334155">Симптом: сразу «умерла» группа</text>
+  <text x="526" y="132" font-size="11" fill="#334155">датчиков или неск. блоков.</text>
+  <rect x="524" y="148" width="200" height="54" rx="5" fill="#fee2e2"/>
+  <text x="534" y="166" font-size="11" font-weight="700" fill="#991b1b">Быстрый тест (2 мин):</text>
+  <text x="534" y="182" font-size="11" fill="#1e293b">Контролька на силовых предах,</text>
+  <text x="534" y="196" font-size="11" fill="#1e293b">поиск Splice Point на схеме.</text>
+
+  <!-- Cause 4 -->
+  <rect x="96" y="232" width="272" height="146" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="112" y="254" font-size="13" font-weight="700" fill="#1e40af">4. Нештатное допоборудование</text>
+  <text x="112" y="274" font-size="11" fill="#334155">Симптом: сбои CAN, утечка АКБ, отказ</text>
+  <text x="112" y="290" font-size="11" fill="#334155">после установки сигналки / Android ГУ.</text>
+  <rect x="110" y="306" width="244" height="56" rx="5" fill="#dbeafe"/>
+  <text x="122" y="324" font-size="11" font-weight="700" fill="#1e40af">Быстрый тест (1 мин):</text>
+  <text x="122" y="340" font-size="11" fill="#1e293b">Вынуть предохранитель и CAN-разъём</text>
+  <text x="122" y="354" font-size="11" fill="#1e293b">установленного допа — сбои исчезли?</text>
+
+  <!-- Cause 5 -->
+  <rect x="392" y="232" width="272" height="146" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <text x="408" y="254" font-size="13" font-weight="700" fill="#075985">5. Вода и окисление в ЭБУ / BCM</text>
+  <text x="408" y="274" font-size="11" fill="#334155">Симптом: хаотичные плавающие ошибки</text>
+  <text x="408" y="290" font-size="11" fill="#334155">по разным узлам после дождя / мойки.</text>
+  <rect x="406" y="306" width="244" height="56" rx="5" fill="#e0f2fe"/>
+  <text x="418" y="324" font-size="11" font-weight="700" fill="#075985">Быстрый тест (3 мин):</text>
+  <text x="418" y="340" font-size="11" fill="#1e293b">Проверить дренажи под жабо, разъёмы</text>
+  <text x="418" y="354" font-size="11" fill="#1e293b">блока под ковриком и в ногах водителя.</text>
+</svg>

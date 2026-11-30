@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Шпаргалка выбора точки подключения и проверки по 4 системам</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Сводная таблица модуля 17b: куда подключаться, что проверять и какие ошибки избегать</text>
+
+  <!-- Table headers -->
+  <rect x="24" y="72" width="712" height="34" rx="6" fill="#1e293b"/>
+  <text x="95" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Система</text>
+  <text x="255" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Верная точка / способ</text>
+  <text x="455" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Первая проверка (2 мин)</text>
+  <text x="645" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Главный запрет</text>
+
+  <!-- Row 1: Immo -->
+  <rect x="24" y="110" width="712" height="62" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="36" y="136" font-size="12" font-weight="700" fill="#2563eb">Иммобилайзер</text>
+  <text x="36" y="154" font-size="11" fill="#475569">и Keyless</text>
+  <text x="175" y="136" font-size="11" fill="#1e293b">• Бесключевой обход CAN/LIN</text>
+  <text x="175" y="154" font-size="11" fill="#1e293b">• Прописка через дамп/PIN</text>
+  <text x="370" y="136" font-size="11" fill="#1e293b">• Индикатор накачки антенны</text>
+  <text x="370" y="154" font-size="11" fill="#1e293b">• Батарейка CR2032 (&gt; 2,9 В)</text>
+  <text x="560" y="136" font-size="11" fill="#dc2626">✕ Подбирать PIN наугад</text>
+  <text x="560" y="154" font-size="11" fill="#dc2626">✕ Оставлять утерянные ключи</text>
+
+  <!-- Row 2: Alarms -->
+  <rect x="24" y="176" width="712" height="62" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="36" y="202" font-size="12" font-weight="700" fill="#16a34a">Сигнализация</text>
+  <text x="36" y="220" font-size="11" fill="#475569">и автозапуск</text>
+  <text x="175" y="202" font-size="11" fill="#1e293b">• CAN-шины + диод на реле</text>
+  <text x="175" y="220" font-size="11" fill="#1e293b">• Датчик удара на металл</text>
+  <text x="370" y="202" font-size="11" fill="#1e293b">• Ток покоя через 30 мин (&lt;50 мА)</text>
+  <text x="370" y="220" font-size="11" fill="#1e293b">• Лог. нейтраль и концевик капота</text>
+  <text x="560" y="202" font-size="11" fill="#dc2626">✕ Рвать силовые цепи ABS/EPS</text>
+  <text x="560" y="220" font-size="11" fill="#dc2626">✕ Прятать GPS под железо</text>
+
+  <!-- Row 3: Android -->
+  <rect x="24" y="242" width="712" height="62" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="36" y="268" font-size="12" font-weight="700" fill="#0284c7">Android ГУ</text>
+  <text x="36" y="286" font-size="11" fill="#475569">и мультимедиа</text>
+  <text x="175" y="268" font-size="11" fill="#1e293b">• Косы Pin-to-Pin (Quadlock)</text>
+  <text x="175" y="286" font-size="11" fill="#1e293b">• Общая точка массы со штат. ГУ</text>
+  <text x="370" y="268" font-size="11" fill="#1e293b">• Профиль Canbox в меню</text>
+  <text x="370" y="286" font-size="11" fill="#1e293b">• Тест всех опций до сборки</text>
+  <text x="560" y="268" font-size="11" fill="#dc2626">✕ Резать штатную проводку</text>
+  <text x="560" y="286" font-size="11" fill="#dc2626">✕ Заламывать кабель LVDS</text>
+
+  <!-- Row 4: Steering / EPS -->
+  <rect x="24" y="308" width="712" height="62" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="36" y="334" font-size="12" font-weight="700" fill="#ea580c">Мультируль</text>
+  <text x="36" y="352" font-size="11" fill="#475569">и EPS / SAS</text>
+  <text x="175" y="334" font-size="11" fill="#1e293b">• Clock Spring строго в «0»</text>
+  <text x="175" y="352" font-size="11" fill="#1e293b">• Калибровка SAS при ровных колёсах</text>
+  <text x="370" y="334" font-size="11" fill="#1e293b">• Прозвонка кнопок при вращении</text>
+  <text x="370" y="352" font-size="11" fill="#1e293b">• Угол SAS в Live Data = 0°</text>
+  <text x="560" y="334" font-size="11" fill="#dc2626">✕ Звонить пиропатрон SRS</text>
+  <text x="560" y="352" font-size="11" fill="#dc2626">✕ Подавать +12В на мотор EPS</text>
+
+  <text x="380" y="388" text-anchor="middle" font-size="11" fill="#64748b">Главное правило для всех 4 систем: всегда фиксируйте состояние машины и ошибки сканером ДО начала монтажа!</text>
+</svg>

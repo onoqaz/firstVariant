@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Электронный стояночный тормоз (EPB) и обязательный сервисный режим</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Мотор-редуктор на заднем суппорте и алгоритм безопасной замены колодок</text>
+
+  <!-- Блок EPB -->
+  <rect x="24" y="70" width="180" height="190" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="114" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Блок EPB / ABS</text>
+  <rect x="38" y="108" width="152" height="44" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="114" y="127" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">H-мост (реверс ±12В)</text>
+  <text x="114" y="143" text-anchor="middle" font-size="10" fill="#475569">Контроль тока (15–25 А)</text>
+  <text x="114" y="174" text-anchor="middle" font-size="11" fill="#0f172a">• Кнопка EPB в салоне</text>
+  <text x="114" y="193" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="700">• CAN-шина (P/N, педаль)</text>
+  <text x="114" y="212" text-anchor="middle" font-size="11" fill="#dc2626" font-weight="600">• Питание +30 (30 А)</text>
+  <text x="114" y="238" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">← Команда сканера OBD</text>
+
+  <!-- Провода к мотору -->
+  <line x1="204" y1="130" x2="256" y2="130" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="204" y1="150" x2="256" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="230" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">±12 В</text>
+
+  <!-- Устройство суппорта EPB -->
+  <rect x="256" y="70" width="246" height="190" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="379" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Задний суппорт EPB</text>
+
+  <!-- Мотор-редуктор -->
+  <rect x="272" y="108" width="76" height="62" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="1.6"/>
+  <text x="310" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">Мотор</text>
+  <text x="310" y="148" text-anchor="middle" font-size="10" fill="#713f12">Редуктор</text>
+  <text x="310" y="162" text-anchor="middle" font-size="9" fill="#713f12">12В DC</text>
+
+  <!-- Ходовой винт и поршень -->
+  <rect x="348" y="130" width="44" height="18" fill="#cbd5e1" stroke="#475569"/>
+  <text x="370" y="122" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">Винт</text>
+  <rect x="392" y="114" width="54" height="50" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+  <text x="419" y="143" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Поршень</text>
+
+  <!-- Колодки и диск -->
+  <rect x="448" y="112" width="12" height="54" fill="#991b1b"/>
+  <rect x="462" y="104" width="14" height="70" fill="#94a3b8" stroke="#475569"/>
+  <rect x="478" y="112" width="12" height="54" fill="#991b1b"/>
+  <text x="469" y="190" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">Диск и колодки</text>
+
+  <!-- Стрелки хода винта -->
+  <line x1="352" y1="205" x2="435" y2="205" stroke="#16a34a" stroke-width="2"/>
+  <text x="393" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">Сервисный режим: винт</text>
+  <text x="393" y="236" text-anchor="middle" font-size="10" fill="#14532d">откручен внутрь → поршень</text>
+  <text x="393" y="250" text-anchor="middle" font-size="10" fill="#14532d">легко утапливается</text>
+
+  <!-- Правый блок: Алгоритм замены колодок -->
+  <rect x="518" y="70" width="218" height="190" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="627" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Порядок замены колодок</text>
+  <text x="530" y="115" font-size="11" fill="#0f172a" font-weight="600">1. Зажигание ON + зарядник</text>
+  <text x="530" y="137" font-size="11" fill="#0f172a" font-weight="600">2. Сканер → Service Mode</text>
+  <text x="542" y="152" font-size="10" fill="#475569">(ждать жужжания ~10 сек)</text>
+  <text x="530" y="174" font-size="11" fill="#0f172a" font-weight="600">3. Утопить поршень, поменять</text>
+  <text x="542" y="189" font-size="10" fill="#475569">колодки без перекосов</text>
+  <text x="530" y="211" font-size="11" fill="#0f172a" font-weight="600">4. Закрыть Service Mode</text>
+  <text x="530" y="233" font-size="11" fill="#15803d" font-weight="700">5. Адаптация + тест EPB</text>
+
+  <!-- Предупреждение внизу -->
+  <rect x="24" y="278" width="712" height="104" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="380" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">ТИПИЧНЫЕ ОШИБКИ ПРИ ОБСЛУЖИВАНИИ EPB</text>
+  <text x="42" y="326" font-size="11" fill="#7f1d1d" font-weight="600">• Попытка силой вдавить поршень струбциной без разведения винта →</text>
+  <text x="480" y="326" font-size="11" font-weight="700" fill="#991b1b">поломка пластиковой шестерни / клин редуктора!</text>
+  <text x="42" y="348" font-size="11" fill="#7f1d1d" font-weight="600">• Подача 12 В на мотор без контроля тока (или переполюсовка) →</text>
+  <text x="480" y="348" font-size="11" font-weight="700" fill="#991b1b">винт упирается в стопор, риск клина суппорта</text>
+  <text x="42" y="370" font-size="11" fill="#7f1d1d" font-weight="600">• Не выполнена адаптация зазора после замены →</text>
+  <text x="480" y="370" font-size="11" font-weight="700" fill="#991b1b">ошибка тока EPB, перегрев тормозов или недожим</text>
+</svg>

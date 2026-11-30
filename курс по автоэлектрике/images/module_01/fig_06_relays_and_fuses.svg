@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Распиновка реле (4-pin / 5-pin) и типы автомобильных предохранителей</text>
+
+  <!-- 4-pin реле -->
+  <rect x="20" y="48" width="215" height="205" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="127" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Реле 4-pin (NO)</text>
+  <rect x="52" y="84" width="150" height="122" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <!-- Клемма 87 сверху -->
+  <rect x="115" y="94" width="24" height="10" fill="#dc2626"/>
+  <text x="127" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">87 (выход)</text>
+  <!-- Клеммы 85 и 86 по бокам -->
+  <rect x="64" y="132" width="10" height="24" fill="#2563eb"/>
+  <text x="79" y="148" font-size="11.5" font-weight="700" fill="#2563eb">86 (+)</text>
+  <rect x="180" y="132" width="10" height="24" fill="#1e293b"/>
+  <text x="175" y="148" text-anchor="end" font-size="11.5" font-weight="700" fill="#1e293b">85 (–)</text>
+  <!-- Клемма 30 снизу -->
+  <rect x="115" y="182" width="24" height="10" fill="#dc2626"/>
+  <text x="127" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">30 (вход +12В)</text>
+  <text x="127" y="224" text-anchor="middle" font-size="11" fill="#334155">Обмотка 85–86: 70–120 Ом</text>
+  <text x="127" y="241" text-anchor="middle" font-size="11" fill="#16a34a">В покое 30 и 87 разомкнуты</text>
+
+  <!-- 5-pin реле с диодом -->
+  <rect x="250" y="48" width="240" height="205" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="370" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Реле 5-pin (SPDT) + диод</text>
+  <!-- Схема внутри -->
+  <line x1="285" y1="100" x2="285" y2="115" stroke="#dc2626" stroke-width="2"/>
+  <text x="275" y="100" text-anchor="end" font-size="11.5" font-weight="700" fill="#dc2626">86</text>
+  <!-- Обмотка -->
+  <rect x="275" y="115" width="20" height="44" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <line x1="285" y1="159" x2="285" y2="178" stroke="#1e293b" stroke-width="2"/>
+  <text x="275" y="182" text-anchor="end" font-size="11.5" font-weight="700" fill="#1e293b">85</text>
+  <!-- Диод параллельно -->
+  <polyline points="285,107 325,107 325,168 285,168" fill="none" stroke="#16a34a" stroke-width="1.8"/>
+  <polygon points="318,143 332,143 325,129" fill="#16a34a"/>
+  <line x1="318" y1="129" x2="332" y2="129" stroke="#16a34a" stroke-width="2"/>
+
+  <!-- Перекидной контакт -->
+  <line x1="365" y1="168" x2="365" y2="145" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="365" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">30 (общий)</text>
+  <line x1="365" y1="145" x2="405" y2="115" stroke="#1e293b" stroke-width="2.5"/>
+  <circle cx="408" cy="112" r="4" fill="#2563eb"/>
+  <text x="418" y="116" font-size="11.5" font-weight="700" fill="#2563eb">87a (НЗ)</text>
+  <circle cx="408" cy="155" r="4" fill="#dc2626"/>
+  <text x="418" y="159" font-size="11.5" font-weight="700" fill="#dc2626">87 (НР)</text>
+
+  <rect x="262" y="196" width="216" height="46" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="370" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">С диодом: строго + на 86, – на 85!</text>
+  <text x="370" y="231" text-anchor="middle" font-size="10.5" fill="#334155">Переполюсовка = КЗ через диод</text>
+
+  <!-- Легенда полярности / SSR -->
+  <rect x="505" y="48" width="235" height="205" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="622" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Быстрая проверка реле</text>
+  <text x="518" y="96" font-size="11.5" fill="#1e293b">1. Омметр на 85–86: 70–120 Ом.</text>
+  <text x="518" y="114" font-size="11.5" fill="#1e293b">2. Если есть диод: в диодной</text>
+  <text x="530" y="130" font-size="11.5" fill="#1e293b">прозвонке 0.6 В (красный на 85).</text>
+  <text x="518" y="150" font-size="11.5" fill="#1e293b">3. Подаём 12 В на 86(+)/85(–):</text>
+  <text x="530" y="166" font-size="11.5" fill="#16a34a">щёлкает, 30–87 замыкаются (&lt;0.1 Ом).</text>
+  <text x="518" y="188" font-size="11.5" font-weight="700" fill="#2563eb">Важно под нагрузкой:</text>
+  <text x="518" y="206" font-size="11" fill="#334155">Подгоревшие пятаки 30–87 звонятся</text>
+  <text x="518" y="222" font-size="11" fill="#334155">на 0 Ом, но теряют 2–4 В под током!</text>
+  <text x="518" y="240" font-size="11" fill="#334155">Проверяйте Voltage Drop 30–87.</text>
+
+  <!-- Нижний ряд: 6 типов предохранителей -->
+  <rect x="20" y="266" width="720" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="380" y="286" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Основные типы автомобильных предохранителей</text>
+
+  <!-- Mini -->
+  <rect x="42" y="302" width="32" height="26" rx="3" fill="#fecaca" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="49" y="328" width="6" height="12" fill="#94a3b8"/>
+  <rect x="61" y="328" width="6" height="12" fill="#94a3b8"/>
+  <text x="58" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Mini</text>
+  <text x="58" y="371" text-anchor="middle" font-size="10.5" fill="#475569">2–30 А</text>
+
+  <!-- Micro2 -->
+  <rect x="148" y="304" width="26" height="22" rx="3" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8"/>
+  <rect x="153" y="326" width="5" height="12" fill="#94a3b8"/>
+  <rect x="164" y="326" width="5" height="12" fill="#94a3b8"/>
+  <text x="161" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Micro2</text>
+  <text x="161" y="371" text-anchor="middle" font-size="10.5" fill="#475569">5–30 А (салон)</text>
+
+  <!-- ATO -->
+  <rect x="248" y="298" width="46" height="30" rx="3" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="256" y="328" width="8" height="14" fill="#94a3b8"/>
+  <rect x="278" y="328" width="8" height="14" fill="#94a3b8"/>
+  <text x="271" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">ATO / Standard</text>
+  <text x="271" y="371" text-anchor="middle" font-size="10.5" fill="#475569">1–40 А</text>
+
+  <!-- JCASE -->
+  <rect x="374" y="296" width="38" height="44" rx="4" fill="#fbcfe8" stroke="#db2777" stroke-width="1.8"/>
+  <rect x="383" y="302" width="20" height="14" rx="2" fill="#ffffff" stroke="#db2777" stroke-width="1"/>
+  <text x="393" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">JCASE / PAL</text>
+  <text x="393" y="371" text-anchor="middle" font-size="10.5" fill="#475569">20–60 А (ABS, вент.)</text>
+
+  <!-- MIDI -->
+  <rect x="495" y="308" width="76" height="22" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.8"/>
+  <circle cx="505" cy="319" r="3.5" fill="#475569"/>
+  <circle cx="561" cy="319" r="3.5" fill="#475569"/>
+  <text x="533" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">MIDI (болтовой)</text>
+  <text x="533" y="371" text-anchor="middle" font-size="10.5" fill="#475569">40–150 А (свечи, ЭУР)</text>
+
+  <!-- MEGA -->
+  <rect x="622" y="304" width="96" height="28" rx="4" fill="#fde68a" stroke="#ca8a04" stroke-width="1.8"/>
+  <circle cx="634" cy="318" r="4.5" fill="#475569"/>
+  <circle cx="706" cy="318" r="4.5" fill="#475569"/>
+  <text x="670" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">MEGA (силовой)</text>
+  <text x="670" y="371" text-anchor="middle" font-size="10.5" fill="#475569">100–300 А (генератор)</text>
+</svg>

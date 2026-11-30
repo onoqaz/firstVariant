@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Соединение проводов в авто: обжим гильзой vs пайка vs скрутка</text>
+  <text x="380" y="54" text-anchor="middle" font-size="12" fill="#475569">Сравнение надёжности, вибростойкости и падения напряжения под нагрузкой</text>
+
+  <!-- Card 1: Обжим (Эталон) -->
+  <rect x="24" y="74" width="224" height="296" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="24" y="74" width="224" height="34" rx="8" fill="#dcfce7"/>
+  <text x="136" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">1. ОБЖИМ + КЛЕЕВАЯ ТУТ</text>
+
+  <!-- Wire diagram for crimp -->
+  <rect x="38" y="138" width="54" height="14" fill="#dc2626"/>
+  <rect x="180" y="138" width="54" height="14" fill="#dc2626"/>
+  <!-- Copper strands -->
+  <line x1="92" y1="142" x2="112" y2="142" stroke="#b45309" stroke-width="2"/>
+  <line x1="92" y1="145" x2="112" y2="145" stroke="#b45309" stroke-width="2"/>
+  <line x1="92" y1="148" x2="112" y2="148" stroke="#b45309" stroke-width="2"/>
+  <line x1="160" y1="142" x2="180" y2="142" stroke="#b45309" stroke-width="2"/>
+  <line x1="160" y1="145" x2="180" y2="145" stroke="#b45309" stroke-width="2"/>
+  <line x1="160" y1="148" x2="180" y2="148" stroke="#b45309" stroke-width="2"/>
+  <!-- Uninsulated sleeve -->
+  <rect x="108" y="135" width="56" height="20" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <path d="M122 135 L126 141 L130 135 M142 135 L146 141 L150 135" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Adhesive heat shrink outline -->
+  <rect x="74" y="128" width="124" height="34" rx="4" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="136" y="122" text-anchor="middle" font-size="11" fill="#166534" font-weight="600">Клеевая термоусадка (герметизация)</text>
+  <text x="136" y="177" text-anchor="middle" font-size="11" fill="#334155">Неизолированная гильза + кримпер</text>
+
+  <line x1="38" y1="192" x2="234" y2="192" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="38" y="214" font-size="12" font-weight="700" fill="#166534">+ Газонепроницаемый контакт</text>
+  <text x="38" y="234" font-size="12" fill="#1e293b">• Падение U: &lt; 0,05 В (под током)</text>
+  <text x="38" y="254" font-size="12" fill="#1e293b">• Провод остаётся гибким у стыка</text>
+  <text x="38" y="274" font-size="12" fill="#1e293b">• Клей блокирует влагу и соль</text>
+  <text x="38" y="294" font-size="12" fill="#1e293b">• Стандарт OEM и автоспорта</text>
+  <rect x="38" y="318" width="196" height="36" rx="5" fill="#dcfce7"/>
+  <text x="136" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">ВЕРДИКТ: ОСНОВНОЙ СТАНДАРТ</text>
+
+  <!-- Card 2: Пайка (Ограниченно) -->
+  <rect x="268" y="74" width="224" height="296" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="268" y="74" width="224" height="34" rx="8" fill="#fef3c7"/>
+  <text x="380" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">2. ПАЙКА В ЖГУТЕ</text>
+
+  <!-- Wire diagram for solder -->
+  <rect x="282" y="138" width="54" height="14" fill="#2563eb"/>
+  <rect x="424" y="138" width="54" height="14" fill="#2563eb"/>
+  <!-- Solder blob + wicked solder -->
+  <path d="M336 140 Q380 130 424 140 L424 150 Q380 160 336 150 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+  <!-- Break arrow at solder boundary -->
+  <path d="M334 124 L334 137" stroke="#dc2626" stroke-width="2"/>
+  <polygon points="334,138 330,131 338,131" fill="#dc2626"/>
+  <text x="380" y="120" text-anchor="middle" font-size="11" fill="#dc2626" font-weight="600">Излом жил по границе припоя!</text>
+  <text x="380" y="177" text-anchor="middle" font-size="11" fill="#334155">Припой затекает под изоляцию</text>
+
+  <line x1="282" y1="192" x2="478" y2="192" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="282" y="214" font-size="12" font-weight="700" fill="#92400e">! Допустима только в покое</text>
+  <text x="282" y="234" font-size="12" fill="#1e293b">• Жёсткий участок ломается</text>
+  <text x="282" y="254" font-size="12" fill="#1e293b">  от вибрации ДВС и изгибов</text>
+  <text x="282" y="274" font-size="12" fill="#1e293b">• Кислотный флюс сгнивает</text>
+  <text x="282" y="294" font-size="12" fill="#1e293b">  медь за 2–4 месяца</text>
+  <rect x="282" y="318" width="196" height="36" rx="5" fill="#fef3c7"/>
+  <text x="380" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ТОЛЬКО ПЛАТЫ / САЛОН</text>
+
+  <!-- Card 3: Скрутка (Запрещено) -->
+  <rect x="512" y="74" width="224" height="296" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="512" y="74" width="224" height="34" rx="8" fill="#fee2e2"/>
+  <text x="624" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">3. СКРУТКА + ИЗОЛЕНТА</text>
+
+  <!-- Wire diagram for twist -->
+  <rect x="526" y="138" width="54" height="14" fill="#1e293b"/>
+  <rect x="668" y="138" width="54" height="14" fill="#1e293b"/>
+  <path d="M580 142 C595 134, 605 154, 620 142 C635 130, 645 154, 668 144" fill="none" stroke="#b45309" stroke-width="3"/>
+  <path d="M580 148 C595 156, 605 136, 620 148 C635 158, 645 136, 668 146" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="3,2"/>
+  <text x="624" y="122" text-anchor="middle" font-size="11" fill="#991b1b" font-weight="600">Зелёный окисел и нагрев</text>
+  <text x="624" y="177" text-anchor="middle" font-size="11" fill="#334155">ПВХ-изолента размокает от влаги</text>
+
+  <line x1="526" y1="192" x2="722" y2="192" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="526" y="214" font-size="12" font-weight="700" fill="#991b1b">✕ Категорически запрещено</text>
+  <text x="526" y="234" font-size="12" fill="#1e293b">• Переходное сопротивление</text>
+  <text x="526" y="254" font-size="12" fill="#1e293b">  растёт до 1–5 Ом → нагрев</text>
+  <text x="526" y="274" font-size="12" fill="#1e293b">• Клей изоленты превращается</text>
+  <text x="526" y="294" font-size="12" fill="#1e293b">  в слизь, риск КЗ и пожара</text>
+  <rect x="526" y="318" width="196" height="36" rx="5" fill="#fee2e2"/>
+  <text x="624" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">БРАК / ПОЖАРООПАСНО</text>
+
+  <text x="380" y="388" text-anchor="middle" font-size="11" fill="#64748b">Контрольный тест обжима: тяговое усилие рукой без выскальзывания + проверка падения U (&lt; 0,05 В)</text>
+</svg>

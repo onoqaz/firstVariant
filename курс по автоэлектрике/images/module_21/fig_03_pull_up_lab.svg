@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Лабораторка №6: Эмуляция Pull-Up входа ЭБУ (опорные 5 В)</text>
+  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему при обрыве датчика сканер видит 5,0 В (−40 °C), а при КЗ на массу — 0,0 В (+140 °C)</text>
+
+  <!-- ECU Box -->
+  <rect x="35" y="75" width="250" height="215" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="160" y="98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Блок ЭБУ (на столе)</text>
+  <!-- 5V internal -->
+  <rect x="65" y="114" width="120" height="28" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="125" y="132" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">Стабилизатор +5,0 В</text>
+
+  <!-- Pull-up resistor 10k -->
+  <line x1="185" y1="128" x2="215" y2="128" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="215" y1="128" x2="215" y2="148" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="195" y="148" width="40" height="52" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="215" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#9a3412">Rподт</text>
+  <text x="215" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#9a3412">10 кОм</text>
+
+  <line x1="215" y1="200" x2="215" y2="225" stroke="#2563eb" stroke-width="2.5"/>
+  <circle cx="215" cy="225" r="4" fill="#2563eb"/>
+  <!-- ADC input -->
+  <line x1="215" y1="225" x2="140" y2="225" stroke="#2563eb" stroke-width="2"/>
+  <rect x="55" y="210" width="90" height="32" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="100" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">АЦП ЭБУ</text>
+
+  <!-- Signal line out -->
+  <line x1="215" y1="225" x2="365" y2="225" stroke="#2563eb" stroke-width="3"/>
+  <text x="325" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">Сигнал Uсигн</text>
+
+  <!-- ECU Ground -->
+  <line x1="160" y1="265" x2="365" y2="265" stroke="#1e293b" stroke-width="3"/>
+  <text x="115" y="269" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Масса датчиков</text>
+
+  <!-- Sensor / Potentiometer -->
+  <rect x="365" y="195" width="135" height="90" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="432" y="216" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Потенциометр</text>
+  <text x="432" y="233" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">10 кОм (имитация NTC)</text>
+  <text x="432" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Выст. 2,5 кОм → ~1,0 В</text>
+  <text x="432" y="269" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Выст. 10 кОм → 2,5 В</text>
+
+  <!-- Multimeter -->
+  <rect x="330" y="80" width="170" height="75" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="415" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Щупы мультиметра</text>
+  <text x="415" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Красный → Uсигн</text>
+  <text x="415" y="139" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Чёрный → Масса</text>
+  <line x1="355" y1="155" x2="315" y2="225" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="475" y1="155" x2="345" y2="265" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- 3 Diagnostic Cases Table -->
+  <rect x="525" y="75" width="210" height="215" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="630" y="98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Что видит мастер:</text>
+
+  <rect x="537" y="110" width="186" height="50" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="630" y="129" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">1. Норма (NTC ~2,5 кОм)</text>
+  <text x="630" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Uсигн = 1,0 В (рабочее)</text>
+
+  <rect x="537" y="168" width="186" height="52" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="630" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">2. Обрыв провода / снят</text>
+  <text x="630" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Uсигн = 5,0 В (подтяжка!)</text>
+
+  <rect x="537" y="228" width="186" height="50" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="630" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">3. КЗ сигнального на массу</text>
+  <text x="630" y="265" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Uсигн = 0,0 В (High Input Low)</text>
+
+  <!-- Bottom note -->
+  <rect x="35" y="308" width="700" height="72" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="385" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Практический вывод для реального автомобиля:</text>
+  <text x="385" y="349" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Если вы сняли фишку с ДТОЖ/ДТВВ, а на сигнальном проводе ровно +5,0 В — значит ЭБУ жив, провод до ЭБУ цел.</text>
+  <text x="385" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">А если замкнули фишку скрепкой и на сканере с «−40 °C» стало «+140 °C» — виноват сам датчик (обрыв внутри).</text>
+</svg>

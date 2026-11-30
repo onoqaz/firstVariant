@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Сравнение типов автомобильных ламп и схем их питания</text>
+
+  <!-- Card 1: Halogen -->
+  <rect x="20" y="48" width="228" height="332" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="20" y="48" width="228" height="34" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="134" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e">1. Галоген (H4 / H7)</text>
+
+  <!-- Lamp graphic -->
+  <rect x="114" y="138" width="40" height="24" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <path d="M 118 138 L 118 102 Q 134 86 150 102 L 150 138 Z" fill="#fef9c3" stroke="#d97706" stroke-width="1.5"/>
+  <path d="M 126 138 L 126 114 L 130 110 L 134 114 L 138 110 L 142 114 L 142 138" fill="none" stroke="#b45309" stroke-width="2"/>
+  <!-- Wires -->
+  <line x1="124" y1="162" x2="124" y2="195" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="86" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">+12.8–14.2 В</text>
+  <line x1="144" y1="162" x2="144" y2="195" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="152" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">GND (масса)</text>
+
+  <!-- Direct feed box -->
+  <rect x="44" y="195" width="180" height="36" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="134" y="211" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#991b1b">Питание напрямую от реле/BCM</text>
+  <text x="134" y="225" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f1d1d">без внешнего драйвера</text>
+
+  <!-- Specs -->
+  <text x="34" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Параметры:</text>
+  <text x="34" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Ток: 4.0–5.0 А (55–60 Вт)</text>
+  <text x="34" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Спектр: 3000–3500 К (тёплый)</text>
+  <text x="34" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Минус 1 В = −25% яркости</text>
+  <text x="34" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#dc2626" font-weight="600">• Колбу руками не трогать!</text>
+  <text x="34" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Проверка: тест Voltage Drop</text>
+  <text x="34" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">на плюсе и массе (&lt; 0.1–0.2 В)</text>
+
+  <!-- Card 2: Xenon -->
+  <rect x="266" y="48" width="228" height="332" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="266" y="48" width="228" height="34" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="380" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#075985">2. Ксенон HID (D1S / D2S)</text>
+
+  <!-- Ballast -->
+  <rect x="288" y="138" width="90" height="52" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="333" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Балласт</text>
+  <text x="333" y="173" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">DC/AC +</text>
+  <text x="333" y="185" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#ea580c" font-weight="700">игнитор</text>
+
+  <!-- Input wires to ballast -->
+  <line x1="305" y1="190" x2="305" y2="215" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="274" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">+12В (3А)</text>
+  <line x1="355" y1="190" x2="355" y2="215" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="342" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">GND</text>
+
+  <!-- HV link -->
+  <line x1="378" y1="158" x2="418" y2="158" stroke="#ea580c" stroke-width="3"/>
+  <text x="398" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ea580c">25 кВ!</text>
+
+  <!-- Xenon bulb -->
+  <rect x="418" y="146" width="32" height="24" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <path d="M 424 146 L 424 104 Q 434 92 444 104 L 444 146 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <circle cx="434" cy="122" r="5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="434" y="185" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">85 В AC</text>
+  <text x="434" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(D3/D4: 42 В)</text>
+
+  <text x="280" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Параметры:</text>
+  <text x="280" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Пуск: 20–25 кВ импульс</text>
+  <text x="280" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Работа: 35 Вт (~3 А на 12 В)</text>
+  <text x="280" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• D1/D2 (ртуть) ≠ D3/D4</text>
+  <text x="280" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#ea580c" font-weight="700">• Опасно! Снять «−» АКБ</text>
+  <text x="280" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Износ лампы: розовый оттенок,</text>
+  <text x="280" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">тест перестановкой ламп Л↔П</text>
+
+  <!-- Card 3: LED -->
+  <rect x="512" y="48" width="228" height="332" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="512" y="48" width="228" height="34" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="626" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#166534">3. LED-модуль с драйвером</text>
+
+  <!-- LED Driver -->
+  <rect x="530" y="138" width="88" height="52" rx="5" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="574" y="156" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">LED-драйвер</text>
+  <text x="574" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Стаб. тока</text>
+  <text x="574" y="183" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb" font-weight="600">LIN / PWM</text>
+
+  <!-- Inputs to Driver -->
+  <line x1="542" y1="190" x2="542" y2="215" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="520" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">+12В</text>
+  <line x1="574" y1="190" x2="574" y2="215" stroke="#2563eb" stroke-width="2"/>
+  <text x="560" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">LIN</text>
+  <line x1="604" y1="190" x2="604" y2="215" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="593" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">GND</text>
+
+  <!-- Link to LED chip -->
+  <line x1="618" y1="154" x2="652" y2="154" stroke="#16a34a" stroke-width="2.5"/>
+  <line x1="618" y1="174" x2="652" y2="174" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3,2"/>
+  <text x="635" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#16a34a">I=const</text>
+  <text x="635" y="186" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#2563eb">NTC</text>
+
+  <!-- LED Board + Heatsink -->
+  <rect x="652" y="138" width="66" height="44" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <rect x="664" y="144" width="16" height="10" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+  <rect x="688" y="144" width="16" height="10" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>
+  <text x="685" y="171" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">Кристаллы</text>
+  <!-- Heatsink fins -->
+  <path d="M 656 182 L 656 196 M 666 182 L 666 196 M 676 182 L 676 196 M 686 182 L 686 196 M 696 182 L 696 196 M 706 182 L 706 196" stroke="#64748b" stroke-width="2.5"/>
+  <text x="685" y="210" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Радиатор / кулер</text>
+
+  <text x="526" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Параметры:</text>
+  <text x="526" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Ток драйвера: 350–1000 мА</text>
+  <text x="526" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Спектр: 5000–6500 К</text>
+  <text x="526" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Контроль нагрева по NTC</text>
+  <text x="526" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#2563eb" font-weight="600">• При перегреве снижает ток</text>
+  <text x="526" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Важно: не ставить в рефлектор</text>
+  <text x="526" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">под галоген (нет СТГ)</text>
+</svg>

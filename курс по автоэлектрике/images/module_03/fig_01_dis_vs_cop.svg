@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Сравнение систем зажигания: DIS (Wasted Spark) и COP (индивидуальные)</text>
+
+  <!-- Левая половина: DIS -->
+  <rect x="20" y="48" width="350" height="292" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="195" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">DIS / Wasted Spark (парная искра)</text>
+
+  <!-- ЭБУ -->
+  <rect x="40" y="92" width="100" height="60" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="90" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">ЭБУ /</text>
+  <text x="90" y="135" text-anchor="middle" font-size="11.5" fill="#1e3a8a">коммутатор</text>
+
+  <!-- Катушка 1-4 и 2-3 -->
+  <rect x="180" y="88" width="160" height="58" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="260" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">2-выводная катушка</text>
+  <text x="260" y="126" text-anchor="middle" font-size="11" fill="#78350f">Пара цилиндров 1 и 4</text>
+  <text x="260" y="140" text-anchor="middle" font-size="10.5" fill="#dc2626">+12 В (общий)</text>
+
+  <line x1="140" y1="115" x2="180" y2="115" stroke="#2563eb" stroke-width="2.5"/>
+
+  <!-- ВВ провода -->
+  <polyline points="220,146 220,185 110,185 110,210" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <polyline points="300,146 300,185 280,185 280,210" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <text x="195" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">ВВ-провода</text>
+
+  <!-- Свечи 1 и 4 -->
+  <rect x="60" y="210" width="100" height="72" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="110" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Цилиндр 1</text>
+  <text x="110" y="250" text-anchor="middle" font-size="11" fill="#1e293b">Такт СЖАТИЯ</text>
+  <text x="110" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">Рабочая искра!</text>
+
+  <rect x="230" y="210" width="100" height="72" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <text x="280" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Цилиндр 4</text>
+  <text x="280" y="250" text-anchor="middle" font-size="11" fill="#475569">Такт ВЫПУСКА</text>
+  <text x="280" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Холостая искра</text>
+
+  <text x="195" y="304" text-anchor="middle" font-size="11" fill="#1e293b">Искра идёт по кругу через блок ДВС:</text>
+  <text x="195" y="322" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Проблема в свече №4 бьёт по цилиндру №1!</text>
+
+  <!-- Правая половина: COP -->
+  <rect x="390" y="48" width="350" height="292" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="565" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">COP — Coil-On-Plug (катушка на свече)</text>
+
+  <!-- ЭБУ -->
+  <rect x="440" y="88" width="250" height="44" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="565" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">ЭБУ двигателя</text>
+  <text x="565" y="125" text-anchor="middle" font-size="10.5" fill="#334155">Отдельный канал управления на каждый цилиндр</text>
+
+  <!-- 4 катушки -->
+  <line x1="465" y1="132" x2="465" y2="165" stroke="#2563eb" stroke-width="2.2"/>
+  <line x1="530" y1="132" x2="530" y2="165" stroke="#2563eb" stroke-width="2.2"/>
+  <line x1="595" y1="132" x2="595" y2="165" stroke="#2563eb" stroke-width="2.2"/>
+  <line x1="660" y1="132" x2="660" y2="165" stroke="#2563eb" stroke-width="2.2"/>
+
+  <rect x="440" y="165" width="50" height="58" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="465" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Ц1</text>
+
+  <rect x="505" y="165" width="50" height="58" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="530" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Ц2</text>
+
+  <rect x="570" y="165" width="50" height="58" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="595" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Ц3</text>
+
+  <rect x="635" y="165" width="50" height="58" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="660" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Ц4</text>
+
+  <!-- Свечи прямо под катушками -->
+  <rect x="457" y="223" width="16" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <rect x="522" y="223" width="16" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <rect x="587" y="223" width="16" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <rect x="652" y="223" width="16" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="565" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16a34a">Нет ВВ-проводов → нет потерь энергии!</text>
+  <text x="565" y="302" text-anchor="middle" font-size="11" fill="#1e293b">Диагностика: перестановка катушки на</text>
+  <text x="565" y="320" text-anchor="middle" font-size="11" fill="#1e293b">соседний цилиндр за 2 минуты</text>
+
+  <!-- Низ -->
+  <rect x="20" y="350" width="720" height="36" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="380" y="373" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">В DIS одна свеча имеет прямую полярность, вторая — обратную (изнашиваются разные электроды); в COP все одинаковы.</text>
+</svg>

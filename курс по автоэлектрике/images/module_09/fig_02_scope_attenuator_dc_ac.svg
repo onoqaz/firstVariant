@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Настройка осциллографа: делитель 10:1 / 20:1 и выбор режима DC / AC</text>
+
+  <!-- Top Section: Attenuator Connection -->
+  <rect x="22" y="48" width="716" height="156" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="38" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#991b1b">1. Зачем и когда нужен делитель (аттенюатор 10:1 или 20:1)?</text>
+
+  <!-- Ignition Coil / Injector Source -->
+  <rect x="40" y="84" width="170" height="104" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="125" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Высоковольтный пик</text>
+  <text x="125" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Первичка катушки:</text>
+  <text x="125" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">250–400 В!</text>
+  <text x="125" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Форсунка: 60–100 В</text>
+  <text x="125" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ea580c">Без делителя вход сгорит!</text>
+
+  <!-- Wire + Ground -->
+  <line x1="210" y1="122" x2="275" y2="122" stroke="#ea580c" stroke-width="3"/>
+  <text x="242" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ea580c">300 В</text>
+  <line x1="210" y1="158" x2="275" y2="158" stroke="#1e293b" stroke-width="2.5"/>
+  <text x="242" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">GND АКБ</text>
+
+  <!-- Attenuator 20:1 -->
+  <rect x="275" y="96" width="130" height="80" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="340" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#92400e">Делитель 20:1</text>
+  <text x="340" y="136" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#78350f">Снижает напряжение</text>
+  <text x="340" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#78350f">в 20 раз</text>
+  <text x="340" y="168" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">300 В → 15 В (безопасно)</text>
+
+  <line x1="405" y1="136" x2="465" y2="136" stroke="#2563eb" stroke-width="3"/>
+  <text x="435" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">15 В</text>
+
+  <!-- Oscilloscope Input -->
+  <rect x="465" y="84" width="254" height="104" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="592" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a8a">Вход осциллографа (макс. ±20–50 В)</text>
+  <text x="478" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• В программе задать «Щуп 20:1»!</text>
+  <text x="478" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Для 5 В / 12 В / CAN — щуп <tspan font-weight="700" fill="#166534">1:1</tspan>.</text>
+  <text x="478" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Развёртка: 10–50 мкс (CAN),</text>
+  <text x="478" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  1–5 мс (искра), 10–50 мс (ДПКВ).</text>
+
+  <!-- Bottom Left: DC Coupling -->
+  <rect x="22" y="216" width="350" height="166" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="22" y="216" width="350" height="30" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="197" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">2. Режим DC (постоянная связь) — 95% задач</text>
+
+  <rect x="38" y="256" width="150" height="106" rx="5" fill="#0f172a"/>
+  <line x1="48" y1="346" x2="178" y2="346" stroke="#64748b" stroke-width="1"/>
+  <text x="52" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#94a3b8">0 В</text>
+  <polyline points="50,275 80,275 80,340 105,340 105,275 140,275 140,340 168,340" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+  <text x="114" y="268" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#38bdf8">+12 В / 0 В видно!</text>
+
+  <text x="198" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Видна и форма, и уровень В:</text>
+  <text x="198" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Датчики Холла, TPS, MAP</text>
+  <text x="198" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Шины CAN и LIN</text>
+  <text x="198" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Форсунки, ШИМ, питание</text>
+  <text x="198" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">Показывает просадки и обрыв</text>
+
+  <!-- Bottom Right: AC Coupling -->
+  <rect x="388" y="216" width="350" height="166" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <rect x="388" y="216" width="350" height="30" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="563" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#166534">3. Режим AC (переменная связь) — пульсации</text>
+
+  <rect x="404" y="256" width="150" height="106" rx="5" fill="#0f172a"/>
+  <line x1="414" y1="309" x2="544" y2="309" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="418" y="304" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#94a3b8">0 В (отсекли 14В)</text>
+  <path d="M 418 309 Q 428 282 438 309 Q 448 336 458 309 Q 468 282 478 309 Q 488 336 498 309 Q 508 282 518 309 Q 528 336 538 309" fill="none" stroke="#4ade80" stroke-width="2.2"/>
+  <text x="480" y="268" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#4ade80">±100 мВ крупно!</text>
+
+  <text x="564" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Отсекает постоянные 12–14 В:</text>
+  <text x="564" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Пульсации диодного моста</text>
+  <text x="564" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Относительная компрессия</text>
+  <text x="564" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  прямо на клеммах АКБ</text>
+  <text x="564" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">Не видит 12 В в покое!</text>
+</svg>

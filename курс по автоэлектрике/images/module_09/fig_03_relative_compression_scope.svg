@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Осциллограмма теста относительной компрессии по току стартера</text>
+
+  <!-- Scope Screen -->
+  <rect x="52" y="48" width="684" height="248" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+
+  <!-- Horizontal current grid -->
+  <line x1="60" y1="92" x2="726" y2="92" stroke="#1e293b" stroke-width="1"/>
+  <line x1="60" y1="142" x2="726" y2="142" stroke="#1e293b" stroke-width="1"/>
+  <line x1="60" y1="192" x2="726" y2="192" stroke="#1e293b" stroke-width="1"/>
+  <line x1="60" y1="242" x2="726" y2="242" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Y axis Current (Amps) -->
+  <text x="46" y="96" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">200 А</text>
+  <text x="46" y="146" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">150 А</text>
+  <text x="46" y="196" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">100 А</text>
+  <text x="46" y="246" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#94a3b8">50 А</text>
+
+  <!-- Normal baseline reference line at 180A -->
+  <line x1="165" y1="108" x2="720" y2="108" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="716" y="102" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#4ade80">Норма пиков ~180 А</text>
+
+  <!-- Starter Current Waveform: Initial Inrush peak (380A clipped/high) -> Cyl 1 (180A) -> Cyl 3 (115A FAIL) -> Cyl 4 (180A) -> Cyl 2 (180A) -> Cyl 1 (180A) -> Cyl 3 (115A FAIL) -->
+  <path d="M 65 268 L 78 65 Q 88 65 108 195
+           Q 145 200 175 108 Q 205 200 245 200
+           Q 275 200 300 176 Q 325 200 355 200
+           Q 385 200 415 108 Q 445 200 480 200
+           Q 510 200 540 108 Q 570 200 605 200
+           Q 635 200 662 176 Q 690 200 720 200"
+        fill="none" stroke="#38bdf8" stroke-width="3"/>
+
+  <!-- Highlight Cylinders -->
+  <text x="90" y="60" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fbbf24">Пусковой бросок</text>
+
+  <!-- Cyl 1 -->
+  <circle cx="175" cy="108" r="4" fill="#22c55e"/>
+  <text x="175" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#4ade80">Ц1 (180А)</text>
+
+  <!-- Cyl 3 FAIL -->
+  <circle cx="300" cy="176" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="300" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#fca5a5">Ц3: 115 А (-36%)</text>
+  <text x="300" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#ef4444">ПРОВАЛ КОМПРЕССИИ!</text>
+
+  <!-- Cyl 4 -->
+  <circle cx="415" cy="108" r="4" fill="#22c55e"/>
+  <text x="415" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#4ade80">Ц4 (180А)</text>
+
+  <!-- Cyl 2 -->
+  <circle cx="540" cy="108" r="4" fill="#22c55e"/>
+  <text x="540" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#4ade80">Ц2 (180А)</text>
+
+  <!-- Cyl 3 repeat -->
+  <circle cx="662" cy="176" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="662" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fca5a5">Ц3 снова 115 А</text>
+
+  <!-- Channel 2: Sync pulse on Cyl 1 ignition/injector -->
+  <polyline points="65,274 170,274 175,244 180,274 680,274" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <text x="200" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fbbf24">Канал 2: синхронизация по 1-му цилиндру (порядок 1-3-4-2)</text>
+
+  <!-- Bottom Methodology Box -->
+  <rect x="52" y="308" width="684" height="75" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="68" y="329" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Как провести замер за 2 минуты (без выкручивания свечей):</text>
+  <text x="68" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">1. Отключите подачу топлива (вынуть пред насоса/форсунок), чтобы мотор не завёлся.</text>
+  <text x="68" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">2. Накиньте токовые клещи (или щуп АКБ в режиме AC!) и крутите 5 с. Провал пика ≥15–20% = потеря компрессии в цилиндре.</text>
+</svg>

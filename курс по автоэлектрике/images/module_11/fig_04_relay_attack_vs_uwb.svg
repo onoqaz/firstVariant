@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-r" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Атака «ретранслятор» (удочка) vs Защита (датчик движения / UWB)</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Почему классический Keyless LF+UHF уязвим и как современные системы закрывают эту дыру</text>
+
+  <!-- Верх: Уязвимая атака -->
+  <rect x="24" y="62" width="712" height="156" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="380" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">УЯЗВИМОСТЬ: Ретрансляция классического LF (125 кГц) + UHF</text>
+
+  <rect x="40" y="102" width="132" height="84" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="106" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Ключ в доме</text>
+  <text x="106" y="142" text-anchor="middle" font-size="10" fill="#475569">Лежит в прихожей</text>
+  <text x="106" y="158" text-anchor="middle" font-size="10" fill="#dc2626" font-weight="600">Всегда слушает</text>
+  <text x="106" y="173" text-anchor="middle" font-size="10" fill="#dc2626" font-weight="600">вызов 125 кГц</text>
+
+  <line x1="172" y1="144" x2="212" y2="144" stroke="#dc2626" stroke-width="2"/>
+
+  <rect x="212" y="108" width="128" height="72" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="276" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Ретранслятор 1</text>
+  <text x="276" y="149" text-anchor="middle" font-size="10" fill="#7f1d1d">У двери/окна дома</text>
+  <text x="276" y="165" text-anchor="middle" font-size="9" fill="#7f1d1d">Опрашивает ключ</text>
+
+  <line x1="340" y1="144" x2="420" y2="144" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,3"/>
+  <text x="380" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">Радиомост</text>
+  <text x="380" y="160" text-anchor="middle" font-size="9" fill="#7f1d1d">до 100–300 м</text>
+
+  <rect x="420" y="108" width="128" height="72" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="484" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Ретранслятор 2</text>
+  <text x="484" y="149" text-anchor="middle" font-size="10" fill="#7f1d1d">Стоит у ручки авто</text>
+  <text x="484" y="165" text-anchor="middle" font-size="9" fill="#7f1d1d">Передаёт ответ ключа</text>
+
+  <line x1="548" y1="144" x2="588" y2="144" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-r)"/>
+
+  <rect x="590" y="102" width="132" height="84" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="656" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Автомобиль</text>
+  <text x="656" y="142" text-anchor="middle" font-size="10" fill="#475569">«Думает», что ключ</text>
+  <text x="656" y="157" text-anchor="middle" font-size="10" fill="#475569">рядом с дверью →</text>
+  <text x="656" y="174" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">открывается и едет!</text>
+
+  <text x="380" y="206" text-anchor="middle" font-size="10" font-weight="600" fill="#7f1d1d">Почему работает: старый Keyless проверяет только правильность криптокода, но не реальное расстояние и задержку</text>
+
+  <!-- Низ: Защита -->
+  <rect x="24" y="232" width="346" height="152" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="197" y="255" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">ЗАЩИТА 1: Датчик движения в брелоке</text>
+  <text x="42" y="278" font-size="11" fill="#14532d">• Встроенный акселерометр отслеживает покой ключа.</text>
+  <text x="42" y="298" font-size="11" fill="#14532d">• Через 2–5 минут на полке ключ полностью «засыпает»</text>
+  <text x="52" y="314" font-size="11" fill="#14532d">и отключает приёмник 125 кГц.</text>
+  <text x="42" y="335" font-size="11" fill="#14532d">• Ретранслятор «удочкой» не получает никакого ответа.</text>
+  <text x="42" y="362" font-size="10" font-weight="700" fill="#15803d">Минус: если ключ в кармане двигается (ТЦ), он активен.</text>
+
+  <rect x="390" y="232" width="346" height="152" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="563" y="255" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">ЗАЩИТА 2: Технология UWB (6–8 ГГц)</text>
+  <text x="408" y="278" font-size="11" fill="#0f172a">• Ultra-Wideband измеряет время пролёта радиоимпульса</text>
+  <text x="418" y="294" font-size="11" fill="#0f172a">(Time-of-Flight, скорость света) с точностью до ~10 см.</text>
+  <text x="408" y="315" font-size="11" fill="#0f172a">• Любой ретранслятор вносит задержку (наносекунды →</text>
+  <text x="418" y="331" font-size="11" fill="#0f172a">лишние десятки метров дистанции).</text>
+  <text x="408" y="362" font-size="10" font-weight="700" fill="#1d4ed8">Результат: авто мгновенно отклоняет запуск!</text>
+</svg>

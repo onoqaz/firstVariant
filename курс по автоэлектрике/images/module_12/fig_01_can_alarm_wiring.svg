@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="418" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Схема подключения современной CAN-сигнализации</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Минимум врезки в проводку: статусы и управление по цифровой шине, силовое питание и защита</text>
+
+  <!-- Левая часть: Питание и масса -->
+  <rect x="24" y="70" width="184" height="104" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="116" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">АКБ +12 В (Клемма 30)</text>
+  <text x="116" y="112" text-anchor="middle" font-size="11" fill="#0f172a">Силовая шина / АКБ</text>
+  <rect x="46" y="122" width="140" height="24" rx="4" fill="#ffffff" stroke="#dc2626"/>
+  <text x="116" y="138" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">Предохранитель 5–10 А</text>
+  <text x="116" y="162" text-anchor="middle" font-size="10" fill="#475569">Сечение 1.5–2.5 мм²</text>
+
+  <rect x="24" y="194" width="184" height="84" rx="8" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.8"/>
+  <text x="116" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Масса кузова (31)</text>
+  <text x="116" y="238" text-anchor="middle" font-size="10" fill="#334155">Под штатный болт на</text>
+  <text x="116" y="254" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">очищенный металл</text>
+  <text x="116" y="269" text-anchor="middle" font-size="9" fill="#64748b">(не под пластик!)</text>
+
+  <rect x="24" y="298" width="184" height="90" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="116" y="320" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">Сирена 12 В (1–5 А)</text>
+  <text x="116" y="340" text-anchor="middle" font-size="10" fill="#334155">Автономная / обычная</text>
+  <text x="116" y="357" text-anchor="middle" font-size="10" fill="#334155">Крепить рупором вниз</text>
+  <text x="116" y="373" text-anchor="middle" font-size="10" fill="#9a3412" font-weight="600">вдали от коллектора</text>
+
+  <!-- Линии слева к центру -->
+  <line x1="208" y1="122" x2="274" y2="122" stroke="#dc2626" stroke-width="3"/>
+  <text x="241" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">+12В</text>
+  <line x1="208" y1="236" x2="274" y2="236" stroke="#1e293b" stroke-width="3"/>
+  <text x="241" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">GND</text>
+  <line x1="208" y1="342" x2="274" y2="342" stroke="#ea580c" stroke-width="2.2"/>
+  <text x="241" y="334" text-anchor="middle" font-size="10" font-weight="700" fill="#c2410c">Сирена</text>
+
+  <!-- Центральный блок сигнализации -->
+  <rect x="274" y="70" width="212" height="318" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.4"/>
+  <text x="380" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Центральный блок</text>
+  <text x="380" y="114" text-anchor="middle" font-size="12" font-weight="600" fill="#1d4ed8">CAN-сигнализации</text>
+
+  <rect x="292" y="130" width="176" height="46" rx="6" fill="#ffffff" stroke="#2563eb"/>
+  <text x="380" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Встроенный MEMS-датчик</text>
+  <text x="380" y="165" text-anchor="middle" font-size="10" fill="#475569">Удара и наклона (1–3°)</text>
+
+  <rect x="292" y="186" width="176" height="46" rx="6" fill="#ffffff" stroke="#2563eb"/>
+  <text x="380" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">CAN / LIN трансиверы</text>
+  <text x="380" y="221" text-anchor="middle" font-size="10" fill="#475569">Чтение + управление (Slave)</text>
+
+  <rect x="292" y="242" width="176" height="46" rx="6" fill="#ffffff" stroke="#2563eb"/>
+  <text x="380" y="261" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">GSM / GPS / BT 5.0</text>
+  <text x="380" y="277" text-anchor="middle" font-size="10" fill="#475569">SIM без PIN, антенна к стеклу</text>
+
+  <rect x="292" y="298" width="176" height="74" rx="6" fill="#fefce8" stroke="#ca8a04"/>
+  <text x="380" y="317" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">Жёсткий монтаж блока!</text>
+  <text x="380" y="334" text-anchor="middle" font-size="10" fill="#713f12">Крепить к металлу за</text>
+  <text x="380" y="349" text-anchor="middle" font-size="10" fill="#713f12">торпедо, не на пластик</text>
+  <text x="380" y="364" text-anchor="middle" font-size="10" font-weight="600" fill="#b45309">(иначе ложные тревоги)</text>
+
+  <!-- Правая часть: CAN, концевики, блокировка -->
+  <rect x="546" y="70" width="190" height="122" rx="8" fill="#fefce8" stroke="#f59e0b" stroke-width="2"/>
+  <text x="641" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Шина CAN / LIN авто</text>
+  <text x="558" y="114" font-size="10" fill="#0f172a">• Двери, багажник, стоп</text>
+  <text x="558" y="131" font-size="10" fill="#0f172a">• Обороты RPM и P/N</text>
+  <text x="558" y="148" font-size="10" fill="#0f172a">• Управление ЦЗ и светом</text>
+  <text x="558" y="165" font-size="10" fill="#0f172a">• Штатный иммобилайзер</text>
+  <text x="641" y="183" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">Подключение витой парой!</text>
+
+  <line x1="486" y1="115" x2="546" y2="115" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="516" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">CAN-H</text>
+  <line x1="486" y1="142" x2="546" y2="142" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="516" y="135" text-anchor="middle" font-size="9" font-weight="700" fill="#0369a1">CAN-L</text>
+
+  <rect x="546" y="208" width="190" height="78" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="641" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Концевик капота</text>
+  <text x="641" y="248" text-anchor="middle" font-size="10" fill="#14532d">Отдельный аналоговый</text>
+  <text x="641" y="264" text-anchor="middle" font-size="10" fill="#14532d">провод (отмена автозапуска</text>
+  <text x="641" y="278" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">при открытии капота)</text>
+  <line x1="486" y1="247" x2="546" y2="247" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="516" y="239" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">Вход (−)</text>
+
+  <rect x="546" y="302" width="190" height="86" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="641" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Реле блокировки</text>
+  <text x="641" y="342" text-anchor="middle" font-size="10" fill="#334155">Разрыв стартера (50) или</text>
+  <text x="641" y="357" text-anchor="middle" font-size="10" fill="#334155">разрешённой цепи</text>
+  <text x="641" y="375" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">+ защитный диод 1N4007</text>
+  <line x1="486" y1="342" x2="546" y2="342" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="516" y="334" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Выход (−)</text>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Ремонт жгута в гофре двери: вынос и смещение стыков</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Почему нельзя соединять провода в зоне изгиба и зачем делать «лесенку»</text>
+
+  <!-- Zones background -->
+  <rect x="24" y="72" width="180" height="210" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="114" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">СТОЙКА КУЗОВА</text>
+  <text x="114" y="108" text-anchor="middle" font-size="11" fill="#475569">(неподвижная зона)</text>
+
+  <rect x="218" y="72" width="324" height="210" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-dasharray="6,4"/>
+  <text x="380" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">РЕЗИНОВАЯ ГОФРА (ЗОНА ИЗГИБА)</text>
+  <text x="380" y="108" text-anchor="middle" font-size="11" fill="#9a3412">Никаких гильз и пайки внутри!</text>
+
+  <rect x="556" y="72" width="180" height="210" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="646" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">ПОЛОСТЬ ДВЕРИ</text>
+  <text x="646" y="108" text-anchor="middle" font-size="11" fill="#475569">(неподвижная зона)</text>
+
+  <!-- Corrugated rubber boot outline -->
+  <path d="M210 130 L235 122 L255 132 L275 122 L295 132 L315 122 L335 132 L355 122 L375 132 L395 122 L415 132 L435 122 L455 132 L475 122 L495 132 L515 122 L535 132 L550 130" fill="none" stroke="#334155" stroke-width="2.5"/>
+  <path d="M210 238 L235 246 L255 236 L275 246 L295 236 L315 246 L335 236 L355 246 L375 236 L395 246 L415 236 L435 246 L455 236 L475 246 L495 236 L515 246 L535 236 L550 238" fill="none" stroke="#334155" stroke-width="2.5"/>
+
+  <!-- Wire 1: +12V thick red, staggered splices -->
+  <line x1="36" y1="150" x2="724" y2="150" stroke="#dc2626" stroke-width="5"/>
+  <rect x="64" y="141" width="44" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <text x="86" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Стык 1</text>
+  <rect x="574" y="141" width="44" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <text x="596" y="154" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Стык 1</text>
+
+  <!-- Wire 2: Signal blue, staggered splices shifted right/left -->
+  <line x1="36" y1="184" x2="724" y2="184" stroke="#2563eb" stroke-width="3.5"/>
+  <rect x="114" y="175" width="44" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <text x="136" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Стык 2</text>
+  <rect x="624" y="175" width="44" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <text x="646" y="188" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Стык 2</text>
+
+  <!-- Wire 3: GND dark gray, staggered splices shifted -->
+  <line x1="36" y1="218" x2="724" y2="218" stroke="#1e293b" stroke-width="4.5"/>
+  <rect x="156" y="209" width="44" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <text x="178" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Стык 3</text>
+  <rect x="668" y="209" width="44" height="18" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <text x="690" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">Стык 3</text>
+
+  <!-- Flexible insert label -->
+  <line x1="250" y1="258" x2="510" y2="258" stroke="#16a34a" stroke-width="2"/>
+  <polygon points="245,258 254,254 254,262" fill="#16a34a"/>
+  <polygon points="515,258 506,254 506,262" fill="#16a34a"/>
+  <text x="380" y="274" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Новые гибкие многожильные вставки (силикон / ПВХ-авто)</text>
+
+  <!-- Bottom rules panel -->
+  <rect x="24" y="298" width="346" height="86" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="38" y="320" font-size="13" font-weight="700" fill="#166534">Правило «лесенки» (смещение 3–4 см)</text>
+  <text x="38" y="340" font-size="12" fill="#1e293b">• Стыки не собираются в одну толстую «шишку»</text>
+  <text x="38" y="358" font-size="12" fill="#1e293b">• Жгут легко проходит в отверстия стойки и двери</text>
+  <text x="38" y="376" font-size="12" fill="#1e293b">• Каждый стык — обжимная гильза + клеевая ТУТ</text>
+
+  <rect x="390" y="298" width="346" height="86" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="404" y="320" font-size="13" font-weight="700" fill="#991b1b">Типичная ошибка гаражного ремонта</text>
+  <text x="404" y="340" font-size="12" fill="#1e293b">✕ Пайка или скрутка прямо посередине гофры</text>
+  <text x="404" y="358" font-size="12" fill="#1e293b">✕ Повторный излом рядом с местом ремонта</text>
+  <text x="404" y="376" font-size="12" fill="#1e293b">   через 2–4 месяца ежедневного открывания</text>
+</svg>

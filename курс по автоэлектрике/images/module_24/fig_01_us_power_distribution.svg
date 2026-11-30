@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Логика Power Distribution (Ford / GM / Chrysler / Mitchell1)</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">В американских схемах вместо цифр DIN (30/15/X) используют точные текстовые шины режима ключа</text>
+
+  <!-- 4 Bus Cards -->
+  <!-- 1. Hot at all times -->
+  <rect x="35" y="75" width="335" height="125" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="35" y="75" width="335" height="32" rx="8" fill="#fef2f2"/>
+  <text x="202" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Hot at all times (аналог клеммы 30)</text>
+  <text x="52" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• +12 В есть ВСЕГДА, даже без ключа в замке.</text>
+  <text x="52" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Питает силовые контакты (30) всех реле, стоп-сигналы,</text>
+  <text x="52" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  память ЭБУ/BCM, сигнал и замок зажигания.</text>
+  <text x="52" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Замер: утечка тока часто сидит именно на этих предах!</text>
+
+  <!-- 2. Hot in Run and Start -->
+  <rect x="390" y="75" width="335" height="125" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <rect x="390" y="75" width="335" height="32" rx="8" fill="#fffbeb"/>
+  <text x="557" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">Hot in Run and Start (аналог клеммы 15)</text>
+  <text x="407" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• +12 В в положении «Зажигание» (RUN) и при пуске (START).</text>
+  <text x="407" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• НЕ пропадает при вращении стартера!</text>
+  <text x="407" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Питает ЭБУ (PCM), катушки, форсунки, ABS, SRS.</text>
+  <text x="407" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309">Важно: проверяйте во время прокрутки стартером!</text>
+
+  <!-- 3. Hot in ACC or Run -->
+  <rect x="35" y="218" width="335" height="120" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="35" y="218" width="335" height="32" rx="8" fill="#f0f9ff"/>
+  <text x="202" y="239" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0369a1">Hot in ACC or Run (и Retained Accessory Power)</text>
+  <text x="52" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Работает в ACC и RUN, отключается на START (как X/75).</text>
+  <text x="52" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• У GM/Ford есть шина RAP (Retained Accessory Power):</text>
+  <text x="52" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  стеклоподъёмники и радио работают 10 мин после ключа,</text>
+  <text x="52" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0284c7">  пока не откроют дверь водителя!</text>
+
+  <!-- 4. Hot in Start -->
+  <rect x="390" y="218" width="335" height="120" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="390" y="218" width="335" height="32" rx="8" fill="#ecfdf5"/>
+  <text x="557" y="239" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">Hot in Start (аналог клеммы 50)</text>
+  <text x="407" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• +12 В появляется ТОЛЬКО при повороте ключа на пуск.</text>
+  <text x="407" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Идёт на катушку реле стартера (через датчик P/N) и на</text>
+  <text x="407" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  вход «Crank Request» в блоке PCM/BCM.</text>
+  <text x="407" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Замер: при нажатой кнопке Start или ключе в START.</text>
+
+  <!-- Bottom note -->
+  <rect x="35" y="352" width="690" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="380" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155">В Mitchell1 и Alldata отдельный раздел «Power Distribution» всегда стоит первым — начинайте поиск с него!</text>
+</svg>

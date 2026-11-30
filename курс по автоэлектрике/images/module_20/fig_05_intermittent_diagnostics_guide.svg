@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Шпаргалка диагностики плавающего (Intermittent) дефекта</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Что делать, когда клиент жалуется на поломку, а в тёплом боксе машина работает идеально</text>
+
+  <!-- 4 Quadrants -->
+  <rect x="24" y="72" width="346" height="146" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="24" y="72" width="346" height="30" rx="8" fill="#dbeafe"/>
+  <text x="197" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">1. Поймать точные условия (триггер)</text>
+  <text x="40" y="122" font-size="12" fill="#1e293b">• Температура: только в мороз или после 90 °C?</text>
+  <text x="40" y="142" font-size="12" fill="#1e293b">• Влага: после мойки, лужи или в сырой туман?</text>
+  <text x="40" y="162" font-size="12" fill="#1e293b">• Вибрация: на кочках, в правом повороте, при разгоне?</text>
+  <text x="40" y="182" font-size="12" fill="#1e293b">• Изучить Freeze Frame (обороты, Т, напряжение, скорость)</text>
+  <text x="40" y="204" font-size="11" font-weight="700" fill="#1e40af">Цель: научиться стабильно вызывать сбой в боксе!</text>
+
+  <rect x="390" y="72" width="346" height="146" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="390" y="72" width="346" height="30" rx="8" fill="#dcfce7"/>
+  <text x="563" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">2. Тест вибрацией (Wiggle Test)</text>
+  <text x="406" y="122" font-size="12" fill="#1e293b">• Подключить осциллограф или сканер (Live Data).</text>
+  <text x="406" y="142" font-size="12" fill="#1e293b">• Аккуратно шевелить каждый участок жгута,</text>
+  <text x="406" y="160" font-size="12" fill="#1e293b">  разъёмы ЭБУ/датчиков, блок реле, дверную гофру.</text>
+  <text x="406" y="182" font-size="12" fill="#1e293b">• Лёгкое простукивание корпуса реле / приборки.</text>
+  <text x="406" y="204" font-size="11" font-weight="700" fill="#166534">Реакция сигнала в момент касания = точка дефекта!</text>
+
+  <rect x="24" y="232" width="346" height="146" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <rect x="24" y="232" width="346" height="30" rx="8" fill="#ffedd5"/>
+  <text x="197" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">3. Температурная провокация</text>
+  <text x="40" y="282" font-size="12" fill="#1e293b">• Нагрев феном подозреваемого ДПКВ/ДПРВ, катушки</text>
+  <text x="40" y="300" font-size="12" fill="#1e293b">  или платы ЭБУ (до ~80–90 °C, не плавить пластик!).</text>
+  <text x="40" y="320" font-size="12" fill="#1e293b">• Резкое охлаждение спреем-фризером (Freeze Spray)</text>
+  <text x="40" y="338" font-size="12" fill="#1e293b">  для поиска микротрещин пайки и уходящих обмоток.</text>
+  <text x="40" y="362" font-size="11" font-weight="700" fill="#9a3412">Классика: ДПКВ умирает при 90 °C, остыл — завёлся!</text>
+
+  <rect x="390" y="232" width="346" height="146" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="390" y="232" width="346" height="30" rx="8" fill="#e0f2fe"/>
+  <text x="563" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">4. Самописец и ревизия пинов</text>
+  <text x="406" y="282" font-size="12" fill="#1e293b">• Включить Data Logging в сканере или запись</text>
+  <text x="406" y="300" font-size="12" fill="#1e293b">  4 каналов осциллографа (30/15, ДПКВ, насос, CAN).</text>
+  <text x="406" y="320" font-size="12" fill="#1e293b">• Осмотр пинов под лупой + Pin Drag Test (тест-пин).</text>
+  <text x="406" y="340" font-size="12" fill="#1e293b">• Полив водой (разбрызгивателем!) жгутов под капотом.</text>
+  <text x="406" y="362" font-size="11" font-weight="700" fill="#075985">Главное: не отдавать авто, не воспроизведя дефект!</text>
+</svg>

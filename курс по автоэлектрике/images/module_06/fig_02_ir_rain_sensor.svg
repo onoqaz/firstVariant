@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Принцип работы оптического ИК-датчика дождя на лобовом стекле</text>
+
+  <!-- Left panel: Dry Glass -->
+  <rect x="22" y="50" width="348" height="250" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="22" y="50" width="348" height="30" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="196" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#166534">1. Сухое стекло — 100% отражение</text>
+
+  <!-- Air outside -->
+  <text x="196" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">Наружный воздух (сухая поверхность)</text>
+
+  <!-- Windshield Glass -->
+  <rect x="42" y="112" width="308" height="42" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+  <text x="196" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">Лобовое стекло (триплекс)</text>
+
+  <!-- Silicone gel pad -->
+  <rect x="68" y="154" width="256" height="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+  <text x="196" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#065f46">Прозрачная силиконовая гель-линза (без пузырей!)</text>
+
+  <!-- Sensor housing -->
+  <rect x="68" y="168" width="256" height="82" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <!-- IR Emitter -->
+  <rect x="92" y="202" width="44" height="28" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="114" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">ИК-диод</text>
+  <!-- IR Receiver -->
+  <rect x="256" y="202" width="48" height="28" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="280" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e40af">Фотодиод</text>
+
+  <!-- Total Internal Reflection Beam -->
+  <polyline points="114,202 196,112 280,202" fill="none" stroke="#ef4444" stroke-width="3"/>
+  <polygon points="152,155 162,150 156,161" fill="#ef4444"/>
+  <polygon points="236,158 242,168 231,163" fill="#ef4444"/>
+
+  <text x="196" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#166534">Луч полностью отражается → сигнал 100% → Дворники СТОП</text>
+
+  <!-- Right panel: Wet Glass -->
+  <rect x="390" y="50" width="348" height="250" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="390" y="50" width="348" height="30" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="564" y="70" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">2. Капли дождя — рассеивание ИК-луча</text>
+
+  <!-- Water drops on glass -->
+  <path d="M 525 112 Q 540 90 555 112 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+  <path d="M 560 112 Q 576 86 592 112 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="645" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0284c7">Капли воды</text>
+
+  <!-- Windshield Glass -->
+  <rect x="410" y="112" width="308" height="42" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+  <text x="564" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">Лобовое стекло</text>
+
+  <!-- Silicone gel pad -->
+  <rect x="436" y="154" width="256" height="14" fill="#a7f3d0" stroke="#059669" stroke-width="1.2"/>
+  <text x="564" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#065f46">Силиконовая гель-линза</text>
+
+  <!-- Sensor housing -->
+  <rect x="436" y="168" width="256" height="82" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <rect x="460" y="202" width="44" height="28" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="482" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">ИК-диод</text>
+  <rect x="624" y="202" width="48" height="28" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="648" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e40af">Фотодиод</text>
+
+  <!-- Refracted escaping rays -->
+  <line x1="482" y1="202" x2="564" y2="112" stroke="#ef4444" stroke-width="3"/>
+  <line x1="564" y1="112" x2="545" y2="85" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,2"/>
+  <line x1="564" y1="112" x2="585" y2="83" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,2"/>
+  <line x1="564" y1="112" x2="648" y2="202" stroke="#fca5a5" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <text x="564" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">Часть света уходит наружу → сигнал упал → ВЗМАХ</text>
+
+  <!-- Bottom Interface Banner -->
+  <rect x="22" y="314" width="716" height="68" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="40" y="336" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Подключение к BCM (3 провода): <tspan fill="#dc2626">Pin 1: +12 В (Кл. 15)</tspan> · <tspan fill="#1e293b">Pin 2: GND</tspan> · <tspan fill="#2563eb">Pin 3: LIN-шина (или ШИМ) → BCM</tspan></text>
+  <text x="40" y="356" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• При замене лобового стекла обязательно меняйте гель-прокладку: пузырьки воздуха искажают преломление как капли дождя.</text>
+  <text x="40" y="372" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Проверка: режим «Auto» + распылитель воды на зону датчика + чтение статуса в Live Data BCM.</text>
+</svg>

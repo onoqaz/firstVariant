@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Диагностика утечки тока от сигнализации (норма покоя &lt; 50 мА)</text>
+  <text x="380" y="46" text-anchor="middle" font-size="12" fill="#475569">Пошаговый поиск повышенного разряда АКБ после засыпания штатных блоков</text>
+
+  <!-- Верхний этап: Замер амперметром -->
+  <rect x="24" y="64" width="712" height="84" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="380" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Шаг 1: Замер тока покоя в разрыв «−» клеммы АКБ (без разрыва питания при подключении!)</text>
+  <text x="380" y="106" text-anchor="middle" font-size="11" fill="#0f172a">1) Зажать концевик капота  2) Поставить авто в охрану  3) Ждать 20–30 минут, пока уснут BCM и все ЭБУ</text>
+  <text x="200" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a">НОРМА: 20–50 мА (0.02–0.05 А)</text>
+  <text x="560" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">УТЕЧКА: &gt; 60–100 мА (садит АКБ за 1–3 дня)</text>
+
+  <!-- Шаг 2: Предохранитель -->
+  <rect x="160" y="162" width="440" height="44" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="1.6"/>
+  <text x="380" y="181" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">Шаг 2: Вытащить предохранитель питания сигнализации (5–10 А)</text>
+  <text x="380" y="197" text-anchor="middle" font-size="10" fill="#713f12">Если ток сразу упал до 20–35 мА → причина точно в сигнализации или цепях её реле!</text>
+
+  <!-- Две основные причины снизу -->
+  <rect x="24" y="222" width="346" height="162" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="197" y="245" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">Причина 1: Залипшее / запитанное НЗ-реле</text>
+  <text x="42" y="268" font-size="11" fill="#0f172a">• Ровный повышенный ток: <tspan font-weight="700" fill="#dc2626">140–220 мА</tspan> постоянно.</text>
+  <text x="42" y="288" font-size="11" fill="#0f172a">• В охране на катушке реле висит +12 В и «−»</text>
+  <text x="52" y="304" font-size="11" fill="#0f172a">(одно реле потребляет 100–150 мА!).</text>
+  <text x="42" y="326" font-size="11" fill="#166534" font-weight="700">Как лечить:</text>
+  <text x="42" y="344" font-size="10" fill="#14532d">Питание катушки (86) перенести с +30 на IGN (+15),</text>
+  <text x="42" y="359" font-size="10" fill="#14532d">либо поменять инверсию канала блокировки в ПО.</text>
+  <text x="42" y="375" font-size="10" fill="#475569">Признак: тихий щелчок реле под торпедо в момент охраны.</text>
+
+  <rect x="390" y="222" width="346" height="162" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="563" y="245" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">Причина 2: Пробуждение CAN-шины</text>
+  <text x="408" y="268" font-size="11" fill="#0f172a">• Ток «прыгает»: <tspan font-weight="700" fill="#ea580c">30 мА ↔ 250–600 мА</tspan> циклами.</text>
+  <text x="408" y="288" font-size="11" fill="#0f172a">• CAN-модуль шлёт опросы (например, опрос уровня</text>
+  <text x="418" y="304" font-size="11" fill="#0f172a">топлива или пробега) и не даёт BCM заснуть.</text>
+  <text x="408" y="326" font-size="11" fill="#166534" font-weight="700">Как лечить:</text>
+  <text x="408" y="344" font-size="10" fill="#14532d">Отключить в ПО чтение лишних CAN-параметров в охране,</text>
+  <text x="408" y="359" font-size="10" fill="#14532d">обновить прошивку CAN, проверить нештатный GSM/GPS.</text>
+  <text x="408" y="375" font-size="10" fill="#475569">Проверка: осциллографом на CAN-H/L в охране (должна спать!).</text>
+</svg>

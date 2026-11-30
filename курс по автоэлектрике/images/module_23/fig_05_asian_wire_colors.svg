@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Цвета проводов и массы японско-корейской школы</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему L — это синий (Light/bLue), W-B — масса Toyota, а B-W — не всегда земля!</text>
+
+  <!-- Left panel: Wire Colors -->
+  <rect x="30" y="68" width="435" height="310" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="247" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Коды цветов (Toyota, Honda, Hyundai/Kia)</text>
+
+  <!-- Col 1 -->
+  <rect x="48" y="110" width="26" height="18" rx="3" fill="#2563eb"/>
+  <text x="82" y="123" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">L — Синий (bLue!)</text>
+
+  <rect x="48" y="138" width="26" height="18" rx="3" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="82" y="151" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">W — Белый (White)</text>
+
+  <rect x="48" y="166" width="26" height="18" rx="3" fill="#1e293b"/>
+  <text x="82" y="179" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">B — Чёрный (Black)</text>
+
+  <rect x="48" y="194" width="26" height="18" rx="3" fill="#dc2626"/>
+  <text x="82" y="207" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">R — Красный (Red)</text>
+
+  <rect x="48" y="222" width="26" height="18" rx="3" fill="#16a34a"/>
+  <text x="82" y="235" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">G — Зелёный (Green)</text>
+
+  <rect x="48" y="250" width="26" height="18" rx="3" fill="#eab308"/>
+  <text x="82" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Y — Жёлтый (Yellow)</text>
+
+  <!-- Col 2 -->
+  <rect x="245" y="110" width="26" height="18" rx="3" fill="#38bdf8"/>
+  <text x="279" y="123" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">SB — Голубой (Sky Blue)</text>
+
+  <rect x="245" y="138" width="26" height="18" rx="3" fill="#84cc16"/>
+  <text x="279" y="151" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">LG — Салатовый (Lt Green)</text>
+
+  <rect x="245" y="166" width="26" height="18" rx="3" fill="#7c3aed"/>
+  <text x="279" y="179" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">V — Фиолетовый (Violet)</text>
+
+  <rect x="245" y="194" width="26" height="18" rx="3" fill="#ea580c"/>
+  <text x="279" y="207" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">O — Оранжевый (Orange)</text>
+
+  <rect x="245" y="222" width="26" height="18" rx="3" fill="#ec4899"/>
+  <text x="279" y="235" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">P — Розовый (Pink)</text>
+
+  <rect x="245" y="250" width="26" height="18" rx="3" fill="#78350f"/>
+  <text x="279" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">BR — Коричн., GR — Серый</text>
+
+  <!-- Two-color wire example -->
+  <rect x="48" y="286" width="398" height="74" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="247" y="307" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Пример двухцветного провода: B-W</text>
+  <rect x="85" y="320" width="90" height="16" rx="3" fill="#1e293b"/>
+  <line x1="85" y1="328" x2="175" y2="328" stroke="#ffffff" stroke-width="4"/>
+  <text x="190" y="333" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f172a">Чёрный с БЕЛОЙ полосой (часто IG/питание!)</text>
+  <text x="247" y="352" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#b91c1c">В Toyota именно W-B (белый с чёрной полосой) — кузовная МАССА!</text>
+
+  <!-- Right panel: Grounds -->
+  <rect x="480" y="68" width="250" height="310" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="605" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Обозначения масс</text>
+
+  <text x="495" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Toyota / Lexus:</text>
+  <text x="495" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• E1 — силовая масса ЭБУ (ГБЦ)</text>
+  <text x="495" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• E2 — сигнальная масса датчиков</text>
+  <text x="495" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• E01 / E02 — массы ключей</text>
+  <text x="495" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• EC, ED, EA — точки на кузове</text>
+  <text x="495" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b91c1c">Внимание: E2 нельзя сажать на</text>
+  <text x="495" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b91c1c">кузов напрямую — пойдут помехи!</text>
+
+  <line x1="495" y1="244" x2="715" y2="244" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="495" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0284c7">Hyundai / Kia (GDS / KDS):</text>
+  <text x="495" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• G01 … G30 — болты массы</text>
+  <text x="495" y="304" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">  (G10–G19 моторный, G20+ салон)</text>
+
+  <line x1="495" y1="320" x2="715" y2="320" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="495" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#7c3aed">Honda:</text>
+  <text x="495" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• G101 (ДВС/термостат — критична!)</text>
+</svg>

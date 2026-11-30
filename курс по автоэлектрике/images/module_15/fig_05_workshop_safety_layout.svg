@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Схема охраны труда, пожарной безопасности и экологии в боксе</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Обязательный стандарт оснащения рабочего поста автоэлектрика-диагноста</text>
+
+  <!-- 1. Electrical safety 220V -->
+  <rect x="24" y="72" width="346" height="146" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="24" y="72" width="346" height="32" rx="8" fill="#dbeafe"/>
+  <text x="197" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">1. ЭЛЕКТРОБЕЗОПАСНОСТЬ ПОСТА (220/380 В)</text>
+  <text x="40" y="124" font-size="12" font-weight="700" fill="#0f172a">• Щит питания: УЗО 30 мА + заземление PE</text>
+  <text x="40" y="144" font-size="12" fill="#334155">• Паяльная станция, БП 50 А, осциллограф — с развязкой</text>
+  <text x="40" y="164" font-size="12" fill="#334155">• Запрет работы сетевым инструментом на мокром полу</text>
+  <text x="40" y="184" font-size="12" font-weight="600" fill="#ea580c">• Зона HV (EV/гибрид): перчатки кл. 0 (1000 В), 2 человека</text>
+  <text x="40" y="204" font-size="12" fill="#334155">• Снятие АКБ: (–) первым, перед SRS пауза 10–15 мин</text>
+
+  <!-- 2. Exhaust & Air -->
+  <rect x="390" y="72" width="346" height="146" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="390" y="72" width="346" height="32" rx="8" fill="#e0f2fe"/>
+  <text x="563" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">2. ВЫТЯЖКА ОГ И ВЕНТИЛЯЦИЯ</text>
+  <text x="406" y="124" font-size="12" font-weight="700" fill="#0f172a">• Вытяжной шланг на выхлопную трубу при работе ДВС</text>
+  <text x="406" y="144" font-size="12" fill="#334155">• Угарный газ (CO) без запаха — опасен за минуты</text>
+  <text x="406" y="164" font-size="12" fill="#334155">• Вытяжка над паяльным столом (нейтрализация флюса)</text>
+  <text x="406" y="184" font-size="12" fill="#334155">• СИЗ: очки, перчатки, респиратор при работе с химией</text>
+  <text x="406" y="204" font-size="12" fill="#334155">• Подъёмник: только со страховкой / стойками, без «голого» домкрата</text>
+
+  <!-- 3. Fire safety -->
+  <rect x="24" y="234" width="346" height="146" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="24" y="234" width="346" height="32" rx="8" fill="#fee2e2"/>
+  <text x="197" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">3. ПОЖАРНАЯ БЕЗОПАСНОСТЬ</text>
+  <text x="40" y="286" font-size="12" font-weight="700" fill="#0f172a">• Огнетушители ОУ (углекислотный) и ОП (порошковый)</text>
+  <text x="40" y="306" font-size="12" font-weight="700" fill="#dc2626">✕ НЕ тушить водой проводку под напряжением и топливо!</text>
+  <text x="40" y="326" font-size="12" fill="#334155">• Возле топливной рампы — без искр и паяльников</text>
+  <text x="40" y="346" font-size="12" fill="#334155">• Пожар Li-Ion ВВБ: эвакуация + охлаждение с дистанции</text>
+  <text x="40" y="366" font-size="12" fill="#334155">• Промасленная ветошь хранится в закрытом металл-баке</text>
+
+  <!-- 4. Ecology & Utilization -->
+  <rect x="390" y="234" width="346" height="146" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="390" y="234" width="346" height="32" rx="8" fill="#dcfce7"/>
+  <text x="563" y="255" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">4. ЭКОЛОГИЯ И РАЗДЕЛЬНАЯ УТИЛИЗАЦИЯ</text>
+  <text x="406" y="286" font-size="12" font-weight="700" fill="#0f172a">• АКБ (свинец/Li-Ion) → спецприёмка (переработка ~99%)</text>
+  <text x="406" y="306" font-size="12" fill="#334155">• Фреон R134a / R1234yf → только станция рекуперации</text>
+  <text x="406" y="326" font-size="12" font-weight="600" fill="#b45309">  (R1234yf горюч! Запрещено стравливать в атмосферу)</text>
+  <text x="406" y="346" font-size="12" fill="#334155">• Ксенон (HID) — пары ртути: не бить, сдавать отдельно</text>
+  <text x="406" y="366" font-size="12" fill="#334155">• Старые платы, припой, фильтры — лицензированный вывоз</text>
+</svg>

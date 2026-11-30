@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Алгоритм №1: Известная конкретная неисправность</text>
+  <text x="380" y="48" text-anchor="middle" font-size="12" fill="#475569">Когда не работает конкретный узел (стартер, фара, насос, вентилятор, стеклоподъёмник)</text>
+
+  <!-- Step 1 -->
+  <rect x="28" y="68" width="210" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="133" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">1. Опрос и воспроизведение</text>
+  <text x="133" y="103" text-anchor="middle" font-size="10" fill="#334155">Фиксируем точный симптом</text>
+
+  <line x1="238" y1="90" x2="270" y2="90" stroke="#475569" stroke-width="2"/>
+  <polygon points="274,90 266,85 266,95" fill="#475569"/>
+
+  <!-- Step 2 -->
+  <rect x="274" y="68" width="210" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="379" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">2. Быстрый осмотр</text>
+  <text x="379" y="103" text-anchor="middle" font-size="10" fill="#334155">Пред (под нагрузкой), гофры, фишки</text>
+
+  <line x1="484" y1="90" x2="516" y2="90" stroke="#475569" stroke-width="2"/>
+  <polygon points="520,90 512,85 512,95" fill="#475569"/>
+
+  <!-- Step 3 -->
+  <rect x="520" y="68" width="212" height="44" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="626" y="87" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">3. Схема по VIN</text>
+  <text x="626" y="103" text-anchor="middle" font-size="10" fill="#334155">Выписать 30/15, 31, пины, точки замера</text>
+
+  <!-- Arrow down to Step 4 -->
+  <path d="M626 112 L626 128 L133 128 L133 142" fill="none" stroke="#475569" stroke-width="2"/>
+  <polygon points="133,146 128,138 138,138" fill="#475569"/>
+
+  <!-- Step 4: Power check -->
+  <rect x="28" y="146" width="210" height="52" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="133" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">4. Есть питание +12 В</text>
+  <text x="133" y="186" text-anchor="middle" font-size="11" fill="#1e293b">на узле ПОД НАГРУЗКОЙ?</text>
+
+  <!-- Step 4 NO branch -->
+  <line x1="133" y1="198" x2="133" y2="232" stroke="#dc2626" stroke-width="2"/>
+  <polygon points="133,236 128,228 138,228" fill="#dc2626"/>
+  <text x="150" y="220" font-size="11" font-weight="700" fill="#dc2626">НЕТ</text>
+  <rect x="28" y="236" width="210" height="62" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="133" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Ищем обрыв/КЗ в питании:</text>
+  <text x="133" y="276" text-anchor="middle" font-size="11" fill="#1e293b">Пред → реле (подмена) →</text>
+  <text x="133" y="290" text-anchor="middle" font-size="11" fill="#1e293b">жгут (половинное деление)</text>
+
+  <!-- Step 4 YES -> Step 5 -->
+  <line x1="238" y1="172" x2="270" y2="172" stroke="#16a34a" stroke-width="2"/>
+  <polygon points="274,172 266,167 266,177" fill="#16a34a"/>
+  <text x="255" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#16a34a">ДА</text>
+
+  <!-- Step 5: Ground check -->
+  <rect x="274" y="146" width="210" height="52" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <text x="379" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">5. Масса (31) в норме?</text>
+  <text x="379" y="186" text-anchor="middle" font-size="11" fill="#1e293b">(падение ΔU &lt; 0,1–0,2 В)</text>
+
+  <!-- Step 5 NO branch -->
+  <line x1="379" y1="198" x2="379" y2="232" stroke="#dc2626" stroke-width="2"/>
+  <polygon points="379,236 374,228 384,228" fill="#dc2626"/>
+  <text x="396" y="220" font-size="11" font-weight="700" fill="#dc2626">НЕТ</text>
+  <rect x="274" y="236" width="210" height="62" rx="6" fill="#e2e8f0" stroke="#1e293b"/>
+  <text x="379" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Ремонт цепи массы 31:</text>
+  <text x="379" y="276" text-anchor="middle" font-size="11" fill="#1e293b">Зачистка болта до металла</text>
+  <text x="379" y="290" text-anchor="middle" font-size="11" fill="#1e293b">или обжим провода массы</text>
+
+  <!-- Step 5 YES -> Step 6 -->
+  <line x1="484" y1="172" x2="516" y2="172" stroke="#16a34a" stroke-width="2"/>
+  <polygon points="520,172 512,167 512,177" fill="#16a34a"/>
+  <text x="501" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#16a34a">ДА</text>
+
+  <!-- Step 6: Control signal -->
+  <rect x="520" y="146" width="212" height="52" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="626" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">6. Есть сигнал управления?</text>
+  <text x="626" y="186" text-anchor="middle" font-size="11" fill="#1e293b">(кнопка, ШИМ, LIN / CAN)</text>
+
+  <!-- Step 6 NO branch -->
+  <line x1="626" y1="198" x2="626" y2="232" stroke="#dc2626" stroke-width="2"/>
+  <polygon points="626,236 621,228 631,228" fill="#dc2626"/>
+  <text x="644" y="220" font-size="11" font-weight="700" fill="#dc2626">НЕТ</text>
+  <rect x="520" y="236" width="212" height="62" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="626" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Ищем источник команды:</text>
+  <text x="626" y="276" text-anchor="middle" font-size="11" fill="#1e293b">Кнопка / предохранитель /</text>
+  <text x="626" y="290" text-anchor="middle" font-size="11" fill="#1e293b">шина LIN-CAN / выход ЭБУ</text>
+
+  <!-- Bottom finale: Step 7 & 8 -->
+  <rect x="28" y="316" width="704" height="66" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="380" y="338" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">7. Если питание (4), масса (5) и управление (6) ЕСТЬ → тест самого узла (R / прямая подача 12 В) → Замена!</text>
+  <text x="380" y="362" text-anchor="middle" font-size="12" fill="#1e293b">8. После любого ремонта: повторный замер под нагрузкой + тест работы + стирание DTC + проверка Pending Codes.</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Цветовая маркировка проводов: немецкая (DIN) vs английская (ISO/SAE)</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Пример записи: «1.5 RT/BR» = сечение 1,5 мм², основной цвет красный (RT) с коричневой (BR) полосой</text>
+
+  <!-- Table headers -->
+  <rect x="24" y="72" width="712" height="32" rx="6" fill="#1e293b"/>
+  <text x="80" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Цвет</text>
+  <text x="200" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Немецкий (VAG / MB / BMW)</text>
+  <text x="390" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Английский (USA / Asia)</text>
+  <text x="595" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Где встречается чаще всего</text>
+
+  <!-- Row 1: Black -->
+  <rect x="24" y="106" width="712" height="32" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="38" y="114" width="24" height="16" rx="3" fill="#0f172a"/>
+  <text x="72" y="127" font-size="12" font-weight="700" fill="#0f172a">Чёрный</text>
+  <text x="200" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">SW (Schwarz)</text>
+  <text x="390" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">BK / B (Black)</text>
+  <text x="480" y="127" font-size="11" fill="#334155">VAG: клемма 15 (+зажигание)! Азия: масса</text>
+
+  <!-- Row 2: White -->
+  <rect x="24" y="138" width="712" height="32" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="38" y="146" width="24" height="16" rx="3" fill="#ffffff" stroke="#64748b"/>
+  <text x="72" y="159" font-size="12" font-weight="700" fill="#0f172a">Белый</text>
+  <text x="200" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">WS (Weiß)</text>
+  <text x="390" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">WH / W (White)</text>
+  <text x="480" y="159" font-size="11" fill="#334155">Сигнальные цепи, CAN-L (часто с полосой)</text>
+
+  <!-- Row 3: Brown -->
+  <rect x="24" y="170" width="712" height="32" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="38" y="178" width="24" height="16" rx="3" fill="#78350f"/>
+  <text x="72" y="191" font-size="12" font-weight="700" fill="#0f172a">Коричневый</text>
+  <text x="200" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">BR (Braun)</text>
+  <text x="390" y="191" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">BR / BN (Brown)</text>
+  <text x="480" y="191" font-size="11" fill="#334155">Немцы (VAG/BMW/MB): клемма 31 (МАССА!)</text>
+
+  <!-- Row 4: Red -->
+  <rect x="24" y="202" width="712" height="32" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="38" y="210" width="24" height="16" rx="3" fill="#dc2626"/>
+  <text x="72" y="223" font-size="12" font-weight="700" fill="#0f172a">Красный</text>
+  <text x="200" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">RT / RO (Rot)</text>
+  <text x="390" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">RD / R (Red)</text>
+  <text x="480" y="223" font-size="11" fill="#334155">Клемма 30 (постоянный +12 В от АКБ)</text>
+
+  <!-- Row 5: Blue -->
+  <rect x="24" y="234" width="712" height="32" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="38" y="242" width="24" height="16" rx="3" fill="#2563eb"/>
+  <text x="72" y="255" font-size="12" font-weight="700" fill="#0f172a">Синий</text>
+  <text x="200" y="255" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">BL (Blau)</text>
+  <text x="390" y="255" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">BL / BU (Blue)</text>
+  <text x="480" y="255" font-size="11" fill="#334155">Возбуждение генератора D+, датчики</text>
+
+  <!-- Row 6: Green -->
+  <rect x="24" y="266" width="712" height="32" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="38" y="274" width="24" height="16" rx="3" fill="#16a34a"/>
+  <text x="72" y="287" font-size="12" font-weight="700" fill="#0f172a">Зелёный</text>
+  <text x="200" y="287" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">GN (Grün)</text>
+  <text x="390" y="287" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">GN / G (Green)</text>
+  <text x="480" y="287" font-size="11" fill="#334155">Сигналы датчиков, шина CAN</text>
+
+  <!-- Row 7: Yellow -->
+  <rect x="24" y="298" width="712" height="32" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="38" y="306" width="24" height="16" rx="3" fill="#eab308"/>
+  <text x="72" y="319" font-size="12" font-weight="700" fill="#0f172a">Жёлтый</text>
+  <text x="200" y="319" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">GE (Gelb)</text>
+  <text x="390" y="319" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">YL / Y (Yellow)</text>
+  <text x="480" y="319" font-size="11" fill="#334155">Жгуты подушек SRS (жёлтая гофра!)</text>
+
+  <!-- Warning banner -->
+  <rect x="24" y="342" width="712" height="44" rx="6" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="380" y="362" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">ЛОЖНАЯ ДРУЖБА БУКВ: на немецких схемах SW = Чёрный (Schwarz), WS = Белый (Weiß) — не путайте!</text>
+  <text x="380" y="378" text-anchor="middle" font-size="11" fill="#1e293b">А у VAG/BMW коричневый (BR) — это масса 31, а чёрный (SW) — это часто +15 зажигания!</text>
+</svg>
