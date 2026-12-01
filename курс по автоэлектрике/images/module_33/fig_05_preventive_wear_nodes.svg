@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Узлы превентивного контроля до отказа на трассе</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Четыре точки, где профилактика за 3–5 тыс. ₽ предотвращает эвакуатор и ремонт мотора/муфты</text>
+
+  <!-- Quadrant 1: Alternator Brushes & OAP -->
+  <rect x="22" y="64" width="348" height="150" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="36" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">1. Генератор: щётки, кольца и шкив OAP</text>
+  <text x="36" y="106" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• К 120–150 тыс. км щётки стираются до &lt;= 4–5 мм,</text>
+  <text x="46" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">а на медных кольцах ротора появляется канавка.</text>
+  <text x="36" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">• Заклинившая обгонная муфта (OAP) вызывает</text>
+  <text x="46" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">вибрацию натяжителя и обрыв ремня на ходу.</text>
+  <rect x="36" y="168" width="320" height="34" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="196" y="189" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Замена щёток/подшипников: 3–5 тыс. ₽</text>
+
+  <!-- Quadrant 2: MAF & PCV -->
+  <rect x="390" y="64" width="348" height="150" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="404" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">2. Датчик MAF и клапан PCV / ВКГ</text>
+  <text x="404" y="106" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">• ЗАПРЕТ: касаться нити/плёнки MAF кисточкой,</text>
+  <text x="414" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">ватной палочкой или карбклинером (убивает элемент).</text>
+  <text x="404" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">• ТОЛЬКО профильный спрей MAF Cleaner!</text>
+  <text x="404" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Трещина мембраны PCV → подсос воздуха,</text>
+  <text x="414" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">свист сальников и бедная смесь (P0171).</text>
+  <text x="404" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Интервал контроля: каждые 30–60 тыс. км</text>
+
+  <!-- Quadrant 3: Haldex Filter Screen -->
+  <rect x="22" y="228" width="348" height="152" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="36" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">3. Сетка насоса Haldex (полный привод)</text>
+  <text x="36" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Продукты износа фрикционов забивают сетку</text>
+  <text x="46" y="285" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">приёмника масла за 40–60 тыс. км.</text>
+  <!-- Load bars -->
+  <text x="36" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a">Чистая сетка:  ток насоса 2.5–4.0 А</text>
+  <text x="36" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Забитая сетка: ток &gt; 10–15 А → сгорают щётки/блок!</text>
+  <rect x="36" y="338" width="320" height="30" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1"/>
+  <text x="196" y="357" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Чистка сетки + масло каждые 40–60 тыс. км</text>
+
+  <!-- Quadrant 4: Timing Chain Oscilloscope -->
+  <rect x="390" y="228" width="348" height="152" rx="10" fill="#1e293b" stroke="#16a34a" stroke-width="2"/>
+  <text x="404" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#4ade80">4. Контроль цепи ГРМ: ДПКВ + ДПРВ</text>
+  <!-- Mini Scope Grid -->
+  <rect x="404" y="262" width="320" height="82" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="412" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">ДПКВ</text>
+  <polyline points="452,282 468,282 468,270 482,270 482,282 498,282 498,270 512,270 512,282 544,282 544,270 558,270 558,282 574,282 574,270 588,270 588,282 620,282" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <text x="412" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#4ade80">Эталон</text>
+  <polyline points="452,312 496,312 496,298 542,298 542,312 620,312" fill="none" stroke="#4ade80" stroke-width="2"/>
+  <text x="412" y="335" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#f87171">Растяж.</text>
+  <polyline points="452,336 520,336 520,322 566,322 566,336 620,336" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="496" y1="266" x2="496" y2="340" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 2"/>
+  <line x1="520" y1="266" x2="520" y2="340" stroke="#f87171" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="632" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fbbf24">Сдвиг Δφ</text>
+  <text x="404" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0">Сверка фаз к 100–150 тыс. км до перескока цепи</text>
+</svg>

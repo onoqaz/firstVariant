@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Датчик разрежения во впуске (Dx) на прокрутке стартером</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Экспресс-поиск прогоревшего, зажатого или негерметичного клапана без выкручивания свечей</text>
+
+  <!-- Top graph: Normal Dx -->
+  <rect x="25" y="62" width="710" height="125" rx="7" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="40" y="82" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">1. Норма: ровная симметричная синусоида разрежения (все 4 цилиндра всасывают одинаково)</text>
+  <line x1="45" y1="100" x2="715" y2="100" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="45" y1="168" x2="715" y2="168" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <path d="M 45 134 Q 75 100 105 134 T 165 134 T 225 134 T 285 134 T 345 134 T 405 134 T 465 134 T 525 134 T 585 134 T 645 134 T 705 134" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="135" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#166534">Ц1</text>
+  <text x="255" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#166534">Ц3</text>
+  <text x="375" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#166534">Ц4</text>
+  <text x="495" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#166534">Ц2</text>
+  <text x="615" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#166534">Ц1</text>
+
+  <!-- Bottom graph: Faulty valve Dx -->
+  <rect x="25" y="200" width="710" height="135" rx="7" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="40" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">2. Дефект клапана в Ц2: прогар / зажатие (нарушение герметичности и вакуума)</text>
+  <line x1="45" y1="238" x2="715" y2="238" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="45" y1="306" x2="715" y2="306" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+
+  <!-- Normal peaks for C1, C3, C4, distorted/high peak at C2 -->
+  <path d="M 45 272 Q 75 238 105 272 T 165 272 T 225 272 T 285 272 T 345 272 T 405 272 Q 435 288 465 270 Q 495 224 525 272 T 585 272 T 645 272 T 705 272" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+
+  <circle cx="495" cy="248" r="14" fill="none" stroke="#ea580c" stroke-width="2"/>
+  <text x="495" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Ц2: слабый вдох + выброс газов во впуск!</text>
+  <text x="135" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Ц1 (OK)</text>
+  <text x="255" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Ц3 (OK)</text>
+  <text x="375" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Ц4 (OK)</text>
+  <text x="615" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Ц1 (OK)</text>
+
+  <!-- Bottom rule -->
+  <rect x="25" y="346" width="710" height="40" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="380" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Условия теста Dx на прокрутке: отключить форсунки/катушки, вкрутить Dx в штуцер ресивера, дроссель закрыт (крутим 3–4 сек)</text>
+</svg>

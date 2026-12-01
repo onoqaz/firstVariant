@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Две главные «перекупские» ловушки в системе SRS (Airbag)</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему потухшая при запуске лампочка на приборке ещё не означает наличие живых подушек безопасности</text>
+
+  <!-- LEFT PANEL: Parallel lamp -->
+  <rect x="22" y="64" width="348" height="270" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="22" y="64" width="348" height="32" rx="10" fill="#dc2626"/>
+  <rect x="22" y="84" width="348" height="12" fill="#dc2626"/>
+  <text x="196" y="85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Ловушка 1: Запараллеленная / заглушенная лампа</text>
+
+  <!-- Schematic inside left panel -->
+  <rect x="38" y="110" width="98" height="46" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="87" y="129" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Блок SRS</text>
+  <text x="87" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Crash / Ошибка!</text>
+
+  <!-- Cut wire -->
+  <line x1="136" y1="133" x2="165" y2="133" stroke="#1e293b" stroke-width="2"/>
+  <line x1="162" y1="125" x2="174" y2="141" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="174" y1="125" x2="162" y2="141" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="168" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">Дорожка перерезана</text>
+
+  <!-- Instrument cluster box -->
+  <rect x="196" y="108" width="158" height="96" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="275" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Плата приборной панели</text>
+  <circle cx="232" cy="148" r="14" fill="#ea580c"/>
+  <text x="232" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff">ABS</text>
+  <circle cx="318" cy="148" r="14" fill="#dc2626"/>
+  <text x="318" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff">SRS</text>
+  <!-- Jumper wire -->
+  <path d="M 246 148 Q 275 178 304 148" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4,2"/>
+  <text x="275" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">Перемычка / таймер NE555</text>
+  <text x="275" y="196" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">Или диод заклеен чёрной изолентой</text>
+
+  <!-- Detection checklist left -->
+  <rect x="38" y="216" width="316" height="104" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="48" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Как вскрыть за 2 минуты:</text>
+  <text x="48" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">1. Включите зажигание: лампы ABS, Check и SRS должны</text>
+  <text x="60" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">гаснуть <tspan font-weight="700">в разное время</tspan> (не в одну миллисекунду!).</text>
+  <text x="48" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">2. Подключите сканер: в блоке SRS висят активные DTC</text>
+  <text x="60" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">или блок вообще не отвечает по CAN/K-Line.</text>
+  <text x="48" y="313" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">3. Тест отключения фишки под сиденьем — лампа обязана зажечься.</text>
+
+  <!-- RIGHT PANEL: 2.2 Ohm Resistor -->
+  <rect x="390" y="64" width="348" height="270" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <rect x="390" y="64" width="348" height="32" rx="10" fill="#ea580c"/>
+  <rect x="390" y="84" width="348" height="12" fill="#ea580c"/>
+  <text x="564" y="85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Ловушка 2: Резистор-обманка 2.2–2.7 Ом</text>
+
+  <!-- Schematic inside right panel -->
+  <rect x="406" y="110" width="96" height="58" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="454" y="129" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">Блок SRS</text>
+  <text x="454" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Тест цепи:</text>
+  <text x="454" y="159" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a">R = 2.2 Ом (ОК!)</text>
+
+  <!-- Two wires to resistor -->
+  <line x1="502" y1="126" x2="554" y2="126" stroke="#1e293b" stroke-width="2"/>
+  <line x1="502" y1="152" x2="554" y2="152" stroke="#1e293b" stroke-width="2"/>
+  <line x1="554" y1="126" x2="554" y2="152" stroke="#1e293b" stroke-width="2"/>
+  <!-- Resistor symbol -->
+  <rect x="545" y="131" width="18" height="16" rx="2" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+  <text x="554" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ea580c">2.2 Ом (0.25 Вт)</text>
+
+  <!-- Missing airbag -->
+  <rect x="610" y="108" width="112" height="60" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="666" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#64748b">Руль / Торпедо</text>
+  <text x="666" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">ПОДУШКИ НЕТ!</text>
+  <text x="666" y="159" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#64748b">Муляж или зашпаклёвано</text>
+
+  <text x="564" y="196" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Почему сканер молчит? Сопротивление 2.2 Ом в допуске (1.8–3.2 Ом)!</text>
+
+  <!-- Detection checklist right -->
+  <rect x="406" y="216" width="316" height="104" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="416" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">Косвенные признаки обманки:</text>
+  <text x="416" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">1. Счётчик срабатываний / <tspan font-weight="700">Crash Data</tspan> в истории блока SRS.</text>
+  <text x="416" y="269" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">2. Другой <tspan font-weight="700">VIN</tspan>, дата выпуска или номер блока SRS (б/у с разборки).</text>
+  <text x="416" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">3. В Live Data подозрительно «идеально ровные» <tspan font-weight="700">2.20 Ом</tspan> без дрейфа</text>
+  <text x="428" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">и скрутки / изолента у жёлтой фишки под сиденьем или в руле.</text>
+  <text x="416" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">4. Визуальный осмотр шлейфа, пиропатрона ремней, накладки руля.</text>
+
+  <!-- Bottom dark bar -->
+  <rect x="22" y="344" width="716" height="42" rx="8" fill="#1e293b"/>
+  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Запомните: сканер с обманкой 2.2 Ом покажет «Ошибок нет, 2.2 Ом — норма». Безопасность проверяют комплексно:</text>
+  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">раздельное погасание ламп + сверка VIN/даты блока SRS + счётчик Crash + осмотр жёлтых разъёмов и заглушек.</text>
+</svg>

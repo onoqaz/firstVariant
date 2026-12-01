@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Почему горит P0420 при ИСПРАВНОМ катализаторе</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Перед заменой дорогого катализатора обязательно исключите 4 внешние причины</text>
+
+  <!-- Exhaust pipe diagram -->
+  <rect x="30" y="64" width="700" height="86" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <!-- Engine block -->
+  <rect x="48" y="82" width="84" height="50" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="90" y="105" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Двигатель</text>
+  <text x="90" y="120" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Выпуск</text>
+
+  <!-- Pipe segment 1 -->
+  <rect x="132" y="99" width="175" height="16" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+  <!-- DK1 -->
+  <rect x="182" y="72" width="16" height="27" rx="3" fill="#2563eb"/>
+  <text x="190" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">ДК1</text>
+
+  <!-- Flex pipe / leak spot -->
+  <rect x="242" y="95" width="44" height="24" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="264" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">Подсос O2 (гофра)</text>
+
+  <!-- Catalyst -->
+  <polygon points="307,99 332,80 462,80 487,99 487,115 462,134 332,134 307,115" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="397" y="104" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">КАТАЛИЗАТОР</text>
+  <text x="397" y="120" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#166534">Соты чистые, но тест провален</text>
+
+  <!-- Pipe segment 2 -->
+  <rect x="487" y="99" width="185" height="16" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+  <!-- DK2 -->
+  <rect x="540" y="72" width="16" height="27" rx="3" fill="#dc2626"/>
+  <text x="548" y="67" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">ДК2</text>
+
+  <!-- Exhaust flow arrow -->
+  <path d="M 678 107 L 710 107" stroke="#475569" stroke-width="2"/>
+  <polygon points="710,102 720,107 710,112" fill="#475569"/>
+  <text x="698" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Выхлоп</text>
+
+  <!-- 4 Cards -->
+  <!-- Card 1 -->
+  <rect x="30" y="164" width="340" height="88" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="30" y="164" width="340" height="24" rx="8" fill="#fffbeb"/>
+  <text x="42" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">1. Подсос воздуха до ДК2 (эффект Вентури)</text>
+  <text x="42" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Трещина коллектора, прогоревшая прокладка, рваная гофра.</text>
+  <text x="42" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Пульсации выхлопа затягивают воздух из атмосферы (O2 21%).</text>
+  <text x="42" y="237" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">• ДК2 видит лишний O2 и падает в 0.1 В, как при мёртвом кате!</text>
+
+  <!-- Card 2 -->
+  <rect x="390" y="164" width="340" height="88" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="390" y="164" width="340" height="24" rx="8" fill="#fef2f2"/>
+  <text x="402" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">2. Пропуски зажигания и переобогащение</text>
+  <text x="402" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• При P0300/льющей форсунке топливо+O2 догорают в сотах.</text>
+  <text x="402" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Катализатор перегревается (&gt; 950 °C) и теряет способность</text>
+  <text x="402" y="237" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">  сглаживать пульсации — сначала лечите зажигание и топливо!</text>
+
+  <!-- Card 3 -->
+  <rect x="30" y="264" width="340" height="88" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="30" y="264" width="340" height="24" rx="8" fill="#eff6ff"/>
+  <text x="42" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e40af">3. «Ленивый» ДК1 (медленный фронт &gt; 300 мс)</text>
+  <text x="42" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Изношенный ДК1 переключается слишком медленно или узко.</text>
+  <text x="42" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• ЭБУ глубже раскачивает STFT в богатую и бедную зоны.</text>
+  <text x="42" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">• Буфер OSC переполняется — меняется ДК1, а не катализатор!</text>
+
+  <!-- Card 4 -->
+  <rect x="390" y="264" width="340" height="88" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
+  <rect x="390" y="264" width="340" height="24" rx="8" fill="#f1f5f9"/>
+  <text x="402" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">4. Жор масла, антифриз и «левый» бензин</text>
+  <text x="402" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Присадки масла (Zn, P) и силикаты покрывают соты глазурью.</text>
+  <text x="402" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Противодавление в норме, соты целы, но катализатор</text>
+  <text x="402" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">  химически «отравлен» и не хранит кислород (OSC падает).</text>
+
+  <!-- Bottom note -->
+  <rect x="30" y="362" width="700" height="26" rx="5" fill="#e2e8f0"/>
+  <text x="380" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Алгоритм мастера: дымогенератор в выхлоп → проверка STFT/LTFT → тест скорости ДК1 → эндоскоп сот → и только потом приговор кату!</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400">
+  <rect width="760" height="400" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="34" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">
+    Маршруты газов в ДВС: ВКГ (PCV) против EGR
+  </text>
+
+  <!-- Впуск и MAF -->
+  <rect x="30" y="60" width="130" height="58" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="95" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0c4a6e">Датчик MAF</text>
+  <text x="95" y="103" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0369a1">Учёт воздуха</text>
+
+  <rect x="205" y="60" width="210" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="310" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Впускной коллектор</text>
+  <text x="310" y="103" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1d4ed8">(после MAF и дросселя)</text>
+
+  <line x1="160" y1="89" x2="198" y2="89" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="198,84 206,89 198,94" fill="#2563eb"/>
+
+  <!-- Цилиндр -->
+  <rect x="240" y="160" width="140" height="72" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="310" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#92400e">Цилиндр ДВС</text>
+  <text x="310" y="207" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b45309">Сгорание (50–150 бар)</text>
+  <text x="310" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#92400e">T &gt; 1800 °C → NOx</text>
+
+  <line x1="310" y1="118" x2="310" y2="152" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="305,152 310,160 315,152" fill="#2563eb"/>
+
+  <!-- Картер (слева/снизу) -->
+  <rect x="30" y="265" width="180" height="72" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="120" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#713f12">Картер ДВС</text>
+  <text x="120" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#854d0e">Прорыв газов мимо колец</text>
+  <text x="120" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#854d0e">+ масляный туман</text>
+
+  <path d="M 240 212 L 120 212 L 120 258" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <polygon points="115,257 120,265 125,257" fill="#ca8a04"/>
+
+  <!-- Клапан ВКГ / PCV -->
+  <rect x="30" y="152" width="165" height="48" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="112" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Маслоотделитель + ВКГ</text>
+  <text x="112" y="189" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#166534">Мембрана (PCV)</text>
+
+  <path d="M 75 265 L 75 207" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <polygon points="70,208 75,200 80,208" fill="#16a34a"/>
+  <path d="M 112 152 L 112 132 L 220 132 L 220 124" fill="none" stroke="#16a34a" stroke-width="3"/>
+  <polygon points="215,125 220,118 225,125" fill="#16a34a"/>
+
+  <!-- Выпуск + EGR (справа) -->
+  <rect x="445" y="265" width="160" height="62" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="525" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Выпускной коллектор</text>
+  <text x="525" y="309" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b91c1c">ОГ (почти нет O₂)</text>
+
+  <path d="M 380 202 L 525 202 L 525 257" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="520,257 525,265 530,257" fill="#dc2626"/>
+
+  <!-- Охладитель и Клапан EGR -->
+  <rect x="470" y="128" width="195" height="58" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="567" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">Охладитель + Клапан EGR</text>
+  <text x="567" y="167" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#b91c1c">ШИМ-привод + датчик штока</text>
+  <text x="567" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">На ХХ и WOT строго 0%!</text>
+
+  <path d="M 567 265 L 567 194" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="562,194 567,186 572,194" fill="#dc2626"/>
+  <path d="M 470 157 L 435 157 L 435 89 L 422 89" fill="none" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="423,84 415,89 423,94" fill="#dc2626"/>
+
+  <!-- Нижние выводы-акценты -->
+  <rect x="30" y="349" width="335" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="197" y="371" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#14532d">
+    ВКГ: воздух + масло → при порванной мембране БЕДНИТ смесь (P0171)
+  </text>
+
+  <rect x="385" y="349" width="345" height="36" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="557" y="371" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#7f1d1d">
+    EGR: выхлоп без O₂ → при зависании открытым ДУШИТ мотор на ХХ
+  </text>
+</svg>

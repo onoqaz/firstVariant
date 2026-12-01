@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Забитые дренажи жабо и люка: путь воды к ЭБУ и BCM</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему прочистка стоков после покупки спасает электронику на сотни тысяч рублей в первый же ливень</text>
+
+  <!-- Zone 1: Roof/Sunroof Drain -->
+  <rect x="24" y="68" width="224" height="236" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="136" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb">1. Дренаж люка / панорамы</text>
+  <!-- Drain tube graphic -->
+  <rect x="44" y="106" width="184" height="32" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="136" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Углы рамки люка (4 трубки)</text>
+
+  <line x1="136" y1="138" x2="136" y2="178" stroke="#2563eb" stroke-width="4"/>
+  <rect x="116" y="152" width="40" height="14" rx="3" fill="#ea580c"/>
+  <text x="136" y="163" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff">ПРОБКА</text>
+
+  <rect x="44" y="182" width="184" height="50" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="136" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Вода идёт по стойке A</text>
+  <text x="136" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">прямо на блок BCM и разъёмы</text>
+
+  <text x="136" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#16a34a" font-weight="700">Чистка: гибкий тросик + тёплая вода</text>
+  <text x="136" y="268" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Не дуть 8 бар — сорвёт трубку</text>
+  <text x="136" y="283" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">со штуцера под обшивкой крыши!</text>
+
+  <!-- Zone 2: Windshield Cowl (Жабо) -->
+  <rect x="268" y="68" width="224" height="236" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="380" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ea580c">2. Ниша жабо (под стеклом)</text>
+
+  <rect x="288" y="106" width="184" height="32" rx="4" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="380" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Листва + иголки + пыль</text>
+
+  <line x1="380" y1="138" x2="380" y2="178" stroke="#ea580c" stroke-width="4"/>
+  <rect x="350" y="152" width="60" height="14" rx="3" fill="#dc2626"/>
+  <text x="380" y="163" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff">АКВАРИУМ</text>
+
+  <rect x="288" y="182" width="184" height="50" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="380" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Затопление ЭБУ / трапеции</text>
+  <text x="380" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">и перелив в заборник печки!</text>
+
+  <text x="380" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#16a34a" font-weight="700">Чистка: снять поводки и жабо</text>
+  <text x="380" y="268" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Выгрести перегной, промыть</text>
+  <text x="380" y="283" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">резиновые клапаны-«утконосы»</text>
+
+  <!-- Zone 3: Floor / Sills / Connectors -->
+  <rect x="512" y="68" width="224" height="236" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="624" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">3. Зона риска под ковром</text>
+
+  <rect x="532" y="106" width="184" height="44" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="624" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Блок комфорта / TCM / AMP</text>
+  <text x="624" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Под ногами водителя/пассажира</text>
+
+  <rect x="532" y="160" width="184" height="44" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="624" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Штатные скрутки в порогах</text>
+  <text x="624" y="194" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">CAN-шина, плюсовые спайки +12 В</text>
+
+  <rect x="532" y="214" width="184" height="42" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="624" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">Последствия через 2 недели:</text>
+  <text x="624" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Зелёные пины, Bus Off, труп блока</text>
+
+  <text x="624" y="276" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16a34a">Проверка: пощупать поролон под</text>
+  <text x="624" y="291" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#16a34a">ковролином и заглушки порогов</text>
+
+  <!-- Bottom footer -->
+  <rect x="24" y="318" width="712" height="66" rx="8" fill="#1e293b"/>
+  <text x="40" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ea580c">Связанная механико-электрическая профилактика:</text>
+  <text x="40" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f8fafc">• Пока сняты поводки и жабо — проверьте гофры дверей/багажника (трещины проводов CAN и обогрева стекла).</text>
+  <text x="40" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#86efac">• Заодно проверьте дренаж кондиционера (конденсат в ноги пассажира тоже топит блоки) и состояние свечей/дросселя.</text>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Аудит ключей в иммобилайзере (IMMO) и защита от угона</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему 2 ключа на руках и 3 ключа в памяти блока IMMO — критический риск в первую неделю</text>
+
+  <!-- Left: What buyer holds -->
+  <rect x="24" y="70" width="206" height="190" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="127" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb">На руках у владельца</text>
+
+  <rect x="44" y="112" width="166" height="46" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="127" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Ключ №1 (Основной)</text>
+  <text x="127" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">ID: A1-4F-90-12 • Новая CR2032</text>
+
+  <rect x="44" y="170" width="166" height="46" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="127" y="191" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Ключ №2 (Запасной)</text>
+  <text x="127" y="207" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">ID: B7-22-1C-08 • Жало проверено</text>
+
+  <text x="127" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Итого на руках: 2 шт.</text>
+
+  <!-- Arrow to IMMO -->
+  <line x1="230" y1="165" x2="270" y2="165" stroke="#1e293b" stroke-width="2.5"/>
+  <polygon points="270,160 280,165 270,170" fill="#1e293b"/>
+
+  <!-- Center: IMMO Memory -->
+  <rect x="282" y="70" width="234" height="190" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="399" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">Память блока IMMO / BCM</text>
+  <text x="399" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Live Data: Number of Learned Keys = 3</text>
+
+  <rect x="298" y="124" width="202" height="28" rx="4" fill="#ecfdf5" stroke="#86efac" stroke-width="1"/>
+  <text x="399" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#16a34a">Slot 1: A1-4F-90-12 (Ваш ключ №1)</text>
+
+  <rect x="298" y="158" width="202" height="28" rx="4" fill="#ecfdf5" stroke="#86efac" stroke-width="1"/>
+  <text x="399" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#16a34a">Slot 2: B7-22-1C-08 (Ваш ключ №2)</text>
+
+  <rect x="298" y="192" width="202" height="52" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="399" y="210" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Slot 3: F9-8E-33-01 — ЛИШНИЙ!</text>
+  <text x="399" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">У прошлого владельца / в обходчике</text>
+  <text x="399" y="239" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">автозапуска под торпедо!</text>
+
+  <!-- Arrow to Action -->
+  <line x1="516" y1="165" x2="550" y2="165" stroke="#16a34a" stroke-width="2.5"/>
+  <polygon points="550,160 560,165 550,170" fill="#16a34a"/>
+
+  <!-- Right: Action -->
+  <rect x="562" y="70" width="174" height="190" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="649" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#16a34a">Решение мастера</text>
+  <text x="574" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">1. Стереть все ключи</text>
+  <text x="574" y="134" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">или удалить Slot 3 через</text>
+  <text x="574" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">сервисную функцию IMMO</text>
+
+  <text x="574" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">2. Прописать заново</text>
+  <text x="574" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">только 2 реальных ключа,</text>
+  <text x="574" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">что лежат на столе</text>
+
+  <rect x="574" y="216" width="150" height="32" rx="5" fill="#16a34a"/>
+  <text x="649" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Итог: Keys = 2 (Норма)</text>
+
+  <!-- Bottom mechanical & battery checklist -->
+  <rect x="24" y="276" width="712" height="108" rx="8" fill="#1e293b"/>
+  <text x="40" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ea580c">Что ещё обязательно сделать с ключами в первый же день:</text>
+  <text x="40" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f8fafc">• Поменять батарейки (CR2032 / CR2025) в ОБОИХ брелоках на свежие брендовые (старые текут и сажают кейлесс).</text>
+  <text x="40" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f8fafc">• Вытащить механическое жало из брелока и проверить, открывает ли оно личинку водительской двери (разработать WD/смазкой).</text>
+  <text x="40" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#86efac">• Зачем: если сядет АКБ или закисла личинка после смены двери — без проверки жала вы узнаете об этом на морозе с запертой машиной.</text>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Графики Boost Requested vs Actual в Live Data (разгон в пол)</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Абсолютное давление MAP/TMAP (100 кПа = атмосфера, 220 кПа = 1.2 бар избытка)</text>
+
+  <!-- 3 Chart Boxes -->
+  <!-- Chart 1: Normal -->
+  <rect x="20" y="62" width="230" height="245" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="20" y="62" width="230" height="28" rx="8" fill="#ecfdf5"/>
+  <text x="135" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#15803d">1. Норма (исправно)</text>
+
+  <!-- Axes 1 -->
+  <line x1="55" y1="105" x2="55" y2="255" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="55" y1="255" x2="235" y2="255" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="55" y1="220" x2="235" y2="220" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="55" y1="135" x2="235" y2="135" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="50" y="224" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">100</text>
+  <text x="50" y="139" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">230</text>
+  <text x="36" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="600" fill="#475569">кПа</text>
+  <text x="225" y="270" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">Время (с)</text>
+
+  <!-- Requested (dashed blue) -->
+  <polyline points="55,220 75,220 95,135 225,135" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <!-- Actual (solid green) -->
+  <path d="M 55 220 L 75 220 C 90 218, 102 155, 118 130 C 126 125, 134 136, 150 136 L 225 135" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="140" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Допускается лёгкий</text>
+  <text x="140" y="300" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">перехлёст 0.5–1 с на спуле</text>
+
+  <!-- Chart 2: P0299 Underboost -->
+  <rect x="265" y="62" width="230" height="245" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <rect x="265" y="62" width="230" height="28" rx="8" fill="#fffbeb"/>
+  <text x="380" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#b45309">2. P0299 — Недодув</text>
+
+  <!-- Axes 2 -->
+  <line x1="300" y1="105" x2="300" y2="255" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="300" y1="255" x2="480" y2="255" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="300" y1="220" x2="480" y2="220" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="300" y1="135" x2="480" y2="135" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="295" y="224" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">100</text>
+  <text x="295" y="139" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">230</text>
+
+  <!-- Requested -->
+  <polyline points="300,220 320,220 340,135 470,135" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <!-- Actual Underboost -->
+  <path d="M 300 220 L 320 220 C 345 215, 375 190, 415 178 L 470 175" fill="none" stroke="#d97706" stroke-width="2.5"/>
+  <!-- Delta arrow -->
+  <line x1="435" y1="138" x2="435" y2="173" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="435" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626" transform="translate(22,0)">Δ &gt; 40 кПа</text>
+
+  <text x="380" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Дыра в интеркулере, DV,</text>
+  <text x="380" y="300" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">нет вакуума на N75, забит кат.</text>
+
+  <!-- Chart 3: P0234 Overboost -->
+  <rect x="510" y="62" width="230" height="245" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="510" y="62" width="230" height="28" rx="8" fill="#fef2f2"/>
+  <text x="625" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">3. P0234 — Передув</text>
+
+  <!-- Axes 3 -->
+  <line x1="545" y1="105" x2="545" y2="255" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="545" y1="255" x2="725" y2="255" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="545" y1="220" x2="725" y2="220" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="545" y1="135" x2="725" y2="135" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="540" y="224" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">100</text>
+  <text x="540" y="139" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">230</text>
+  <text x="540" y="112" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626">270</text>
+
+  <!-- Requested -->
+  <polyline points="545,220 565,220 585,135 660,135 665,220 715,220" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <!-- Actual Overboost + Limp drop -->
+  <path d="M 545 220 L 565 220 C 580 185, 595 108, 625 108 L 655 110 L 668 215 L 715 215" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="618" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626">Пик передува!</text>
+  <text x="692" y="202" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#7f1d1d">Limp</text>
+  <text x="692" y="212" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#7f1d1d">Mode</text>
+
+  <text x="625" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Сажа заклинила VNT / WG,</text>
+  <text x="625" y="300" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">N75 не сбрасывает вакуум.</text>
+
+  <!-- Legend -->
+  <rect x="20" y="320" width="720" height="65" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="40" y1="340" x2="75" y2="340" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <text x="82" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Boost Requested (Заданное ЭБУ)</text>
+  <line x1="305" y1="340" x2="340" y2="340" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="348" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">Boost Actual (Фактическое по TMAP)</text>
+  <text x="40" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Важно: при передуве (3–5 сек выше цели) ЭБУ рубит наддув в Limp Mode — после перезапуска зажигания тяга на время возвращается!</text>
+</svg>

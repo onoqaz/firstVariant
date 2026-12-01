@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Алгоритм комплексного осмотра б/у автомобиля перед покупкой</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">4 последовательных этапа: от утреннего холодного пуска до анализа логов в движении</text>
+
+  <!-- Stage 1 -->
+  <rect x="20" y="68" width="166" height="264" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="20" y="68" width="166" height="36" rx="10" fill="#2563eb"/>
+  <rect x="20" y="90" width="166" height="14" fill="#2563eb"/>
+  <text x="103" y="91" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">1. Холодный пуск</text>
+  <text x="30" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• АКБ в покое:</text>
+  <text x="38" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">12.4–12.7 В (тест вилкой)</text>
+  <text x="30" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Просадка стартера:</text>
+  <text x="38" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">не ниже 9.8–10.0 В</text>
+  <text x="30" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Лампа масла / звук:</text>
+  <text x="38" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">гаснет &lt; 2 с, нет стука ГРМ</text>
+  <text x="30" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Смесь и форсунки:</text>
+  <text x="38" y="247" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">STFT/LTFT в ±5%, баланс</text>
+  <text x="38" y="261" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">диз. форсунок ±1.0 мг/ц</text>
+  <text x="30" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Клапаны EGR / ВКГ:</text>
+  <text x="38" y="297" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">нет подсосов и дыма</text>
+  <rect x="30" y="307" width="146" height="18" rx="4" fill="#eff6ff"/>
+  <text x="103" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#2563eb">ОЖ ≈ t° улицы!</text>
+
+  <!-- Arrow 1->2 -->
+  <polygon points="189,194 198,200 189,206" fill="#1e293b"/>
+
+  <!-- Stage 2 -->
+  <rect x="202" y="68" width="166" height="264" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <rect x="202" y="68" width="166" height="36" rx="10" fill="#ea580c"/>
+  <rect x="202" y="90" width="166" height="14" fill="#ea580c"/>
+  <text x="285" y="91" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">2. Скан всех блоков</text>
+  <text x="212" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Полная топология:</text>
+  <text x="220" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">все блоки выходят на связь</text>
+  <text x="212" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Сверка VIN:</text>
+  <text x="220" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">ECU / TCU / ABS / BCM / SRS</text>
+  <text x="212" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Поиск скрутки:</text>
+  <text x="220" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">моточасы, DSG, ABS, DPF</text>
+  <text x="212" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Readiness и PID 31:</text>
+  <text x="220" y="247" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">мониторы Complete, пробег</text>
+  <text x="220" y="261" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">после сброса не 5 км</text>
+  <text x="212" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• SRS и CVN:</text>
+  <text x="220" y="297" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">нет Crash и DTC Off</text>
+  <rect x="212" y="307" width="146" height="18" rx="4" fill="#fff7ed"/>
+  <text x="285" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#ea580c">Сохранить полный отчёт!</text>
+
+  <!-- Arrow 2->3 -->
+  <polygon points="371,194 380,200 371,206" fill="#1e293b"/>
+
+  <!-- Stage 3 -->
+  <rect x="384" y="68" width="166" height="264" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="384" y="68" width="166" height="36" rx="10" fill="#16a34a"/>
+  <rect x="384" y="90" width="166" height="14" fill="#16a34a"/>
+  <text x="467" y="91" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">3. Проверка нагрузки</text>
+  <text x="394" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Зарядка под нагрузкой:</text>
+  <text x="402" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a" font-weight="700">13.8–14.4 В (фары + печка)</text>
+  <text x="394" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Подогревы по току:</text>
+  <text x="402" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">заднее стекло, зеркала, сиденья</text>
+  <text x="394" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Климат и муфта A/C:</text>
+  <text x="402" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">давление фреона, вентиляторы</text>
+  <text x="394" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Свет и кузов:</text>
+  <text x="402" y="247" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">4 стеклоподъёмника, корректор</text>
+  <text x="402" y="261" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">фар, парктроники, камеры</text>
+  <text x="394" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Пороги / следы воды:</text>
+  <text x="402" y="297" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">купорос в фишках, болты</text>
+  <rect x="394" y="307" width="146" height="18" rx="4" fill="#f0fdf4"/>
+  <text x="467" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#16a34a">Без провалов напряжения!</text>
+
+  <!-- Arrow 3->4 -->
+  <polygon points="553,194 562,200 553,206" fill="#1e293b"/>
+
+  <!-- Stage 4 -->
+  <rect x="566" y="68" width="174" height="264" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="566" y="68" width="174" height="36" rx="10" fill="#dc2626"/>
+  <rect x="566" y="90" width="174" height="14" fill="#dc2626"/>
+  <text x="653" y="91" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">4. Дорожный лог</text>
+  <text x="576" y="124" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Турбонаддув (лог):</text>
+  <text x="584" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">давление факт vs цель</text>
+  <text x="576" y="160" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Коробка (АКПП/DSG):</text>
+  <text x="584" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">затягивания, пинки на горячую</text>
+  <text x="576" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• График ДК1 + ДК2:</text>
+  <text x="584" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">ДК2 ровная 0.65–0.75 В (кат жив)</text>
+  <text x="576" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Пропуски (Mode 06):</text>
+  <text x="584" y="247" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">под нагрузкой счётчики = 0</text>
+  <text x="576" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">• Температуры ОЖ и ATF:</text>
+  <text x="584" y="283" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">стабильный прогрев, нет перегрева</text>
+  <rect x="576" y="307" width="154" height="18" rx="4" fill="#fef2f2"/>
+  <text x="653" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626">Повторный скан после теста!</text>
+
+  <!-- Bottom dark bar -->
+  <rect x="20" y="344" width="720" height="42" rx="8" fill="#1e293b"/>
+  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Золотое правило осмотра: после 15-минутного дорожного теста обязательно сделайте повторный опрос всех блоков!</text>
+  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Именно после пробной поездки и прогрева ATF/катализатора вылезают отложенные коды (Pending DTC) и скрытые дефекты.</text>
+</svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Оптическое кольцо MOST и поиск обрыва кольцевой заглушкой</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Свет идёт по кругу от мастера (HU) через каждый блок; отказ одного узла разрывает всю сеть</text>
+
+  <defs>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- LEFT PANEL: Broken Ring -->
+  <rect x="20" y="64" width="350" height="275" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="195" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">1. Авария: сгорел усилитель (AMP)</text>
+
+  <!-- Head Unit (Master) -->
+  <rect x="130" y="102" width="130" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="195" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">Головное устр. (HU)</text>
+  <text x="195" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Мастер кольца (TX/RX)</text>
+
+  <!-- Amplifier (DEAD) -->
+  <rect x="238" y="182" width="116" height="48" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="296" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b91c1c">Усилитель (AMP)</text>
+  <text x="296" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">СГОРЕЛ / ЗАЛИТ</text>
+
+  <!-- Combox / Telematics -->
+  <rect x="130" y="266" width="130" height="44" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="195" y="285" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Телематика / TV</text>
+  <text x="195" y="301" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Свет не доходит</text>
+
+  <!-- Instrument Cluster -->
+  <rect x="34" y="182" width="106" height="48" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="87" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#334155">Приборка</text>
+  <text x="87" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Нет связи MOST</text>
+
+  <!-- Fiber paths LEFT -->
+  <!-- HU -> AMP (Light ON) -->
+  <path d="M 260 124 L 296 124 L 296 176" fill="none" stroke="#dc2626" stroke-width="3" marker-end="url(#arrowRed)"/>
+  <text x="315" y="146" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">Красный</text>
+  <text x="315" y="157" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">луч есть</text>
+
+  <!-- AMP -> Combox (DARK) -->
+  <path d="M 296 230 L 296 288 L 266 288" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowGray)"/>
+  <text x="328" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#64748b">ТЕМНОТА</text>
+
+  <!-- Combox -> Cluster (DARK) -->
+  <path d="M 130 288 L 87 288 L 87 236" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowGray)"/>
+
+  <!-- Cluster -> HU (DARK) -->
+  <path d="M 87 182 L 87 124 L 124 124" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4" marker-end="url(#arrowGray)"/>
+  <text x="64" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#64748b">Обрыв</text>
+  <text x="64" y="159" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#64748b">кольца!</text>
+
+  <!-- RIGHT PANEL: Bypass Loop Test -->
+  <rect x="390" y="64" width="350" height="275" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="565" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">2. Проверка: оптическая заглушка (Bypass)</text>
+
+  <!-- HU -->
+  <rect x="500" y="102" width="130" height="44" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="565" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Головное устр. (HU)</text>
+  <text x="565" y="137" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">Кольцо ОЖИЛО!</text>
+
+  <!-- Bypass Loop instead of AMP -->
+  <rect x="615" y="182" width="110" height="48" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="670" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#854d0e">Заглушка</text>
+  <text x="670" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#854d0e">RX замкнут на TX</text>
+
+  <!-- Combox -->
+  <rect x="500" y="266" width="130" height="44" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="565" y="285" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Телематика / TV</text>
+  <text x="565" y="301" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">Работает!</text>
+
+  <!-- Cluster -->
+  <rect x="404" y="182" width="106" height="48" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="457" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Приборка</text>
+  <text x="457" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">Связь есть!</text>
+
+  <!-- Fiber paths RIGHT (Green active ring) -->
+  <path d="M 630 124 L 670 124 L 670 176" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <path d="M 670 230 L 670 288 L 636 288" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <path d="M 500 288 L 457 288 L 457 236" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen)"/>
+  <path d="M 457 182 L 457 124 L 494 124" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+  <!-- Bottom Step-by-step Diagnostic Box -->
+  <rect x="20" y="350" width="720" height="56" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="35" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">Алгоритм мастера:</text>
+  <text x="150" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">1) Снять фишку MOST с блока и посмотреть в волокно: на входе должен мигать красный свет (650 нм).</text>
+  <text x="35" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">2) Поочерёдно ставить оптическую заглушку (Loop) вместо подозрительных блоков (часто AMP в багажнике) и проверять +12В/массу блока.</text>
+</svg>

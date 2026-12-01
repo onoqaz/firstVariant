@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Ревизия силовой цепи и АКБ сразу после покупки</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">4 обязательных замера: остаточный ресурс (SOH/CCA), падение напряжения (ΔU) и ток покоя</text>
+
+  <!-- Block 1: Battery + SOH/CCA + Date -->
+  <rect x="24" y="68" width="220" height="145" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="134" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb">1. Паспорт и тест АКБ</text>
+  <rect x="42" y="102" width="184" height="42" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="134" y="119" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Дата выпуска на корпусе</text>
+  <text x="134" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Старше 4–5 лет → риск перед зимой</text>
+  <text x="36" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Тестер проводимости (SOH / CCA):</text>
+  <text x="44" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">  Норма: SOH &gt;= 70%, Uxx &gt;= 12.6 В</text>
+  <text x="44" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">  Замена: SOH &lt; 50% или провал &lt; 9.6 В</text>
+
+  <!-- Block 2: Voltage Drop Plus & Minus -->
+  <rect x="264" y="68" width="242" height="145" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="385" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">2. Voltage Drop (ΔU) под нагрузкой</text>
+
+  <!-- Plus path -->
+  <rect x="280" y="102" width="210" height="46" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="290" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Плюс (+): Генератор → АКБ / Стартер</text>
+  <text x="290" y="137" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">При нагрузке (фары + печка): норма &lt;= 0.20 В</text>
+
+  <!-- Minus path -->
+  <rect x="280" y="156" width="210" height="46" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="290" y="174" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Масса (−): АКБ → Кузов → ДВС</text>
+  <text x="290" y="191" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">При пуске / нагрузке: норма &lt;= 0.10–0.20 В</text>
+
+  <!-- Block 3: Parasitic Draw -->
+  <rect x="526" y="68" width="210" height="145" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="631" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#16a34a">3. Ток утечки (покой)</text>
+  <text x="538" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">1. Защёлкнуть замок капота</text>
+  <text x="538" y="131" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">2. Поставить на штатную охрану</text>
+  <text x="538" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">3. Ждать сна CAN 15–30 минут</text>
+  <rect x="538" y="160" width="186" height="42" rx="5" fill="#ecfdf5" stroke="#86efac" stroke-width="1"/>
+  <text x="631" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Норма: 15–50 мА (0.015–0.05 А)</text>
+  <text x="631" y="193" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">&gt; 80 мА → искать неспящий блок/колхоз</text>
+
+  <!-- Schematic chain in middle-bottom -->
+  <rect x="24" y="230" width="712" height="82" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="380" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Схема замера падения напряжения (мультиметр в режиме V DC в разрыв не включать — подключать параллельно цепи!)</text>
+
+  <rect x="44" y="264" width="110" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="99" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Генератор B+</text>
+
+  <line x1="154" y1="282" x2="214" y2="282" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="214,277 224,282 214,287" fill="#dc2626"/>
+  <text x="186" y="275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">ΔU &lt;= 0.2 В</text>
+
+  <rect x="226" y="264" width="120" height="36" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="286" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Клемма АКБ (+ / −)</text>
+
+  <line x1="346" y1="282" x2="424" y2="282" stroke="#1e293b" stroke-width="3"/>
+  <polygon points="424,277 434,282 424,287" fill="#1e293b"/>
+  <text x="387" y="275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">ΔU &lt;= 0.1 В</text>
+
+  <rect x="436" y="264" width="110" height="36" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="491" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Кузов (лонжерон)</text>
+
+  <line x1="546" y1="282" x2="614" y2="282" stroke="#1e293b" stroke-width="3"/>
+  <polygon points="614,277 624,282 614,287" fill="#1e293b"/>
+  <text x="582" y="275" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">ΔU &lt;= 0.1 В</text>
+
+  <rect x="626" y="264" width="94" height="36" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="673" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Блок ДВС</text>
+
+  <!-- Bottom rule bar -->
+  <rect x="24" y="324" width="712" height="60" rx="8" fill="#1e293b"/>
+  <text x="40" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ea580c">Правило чистки клемм и масс после покупки:</text>
+  <text x="40" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f8fafc">1. Зачистить металл до блеска (без смазки внутри пятна контакта!) → 2. Затянуть болт/клемму нужным моментом →</text>
+  <text x="40" y="380" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#86efac">3. Нанести защитную смазку (литол/технический вазелин/лак для клемм) СНАРУЖИ для герметизации от влаги и реагентов.</text>
+</svg>

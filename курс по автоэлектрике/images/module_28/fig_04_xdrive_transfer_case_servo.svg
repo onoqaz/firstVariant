@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Серводвигатель раздатки (BMW xDrive ATC / Kia-Hyundai TOD)</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Износ пластиковой шестерни, датчик положения (Холла) и калибровка угла зацепления</text>
+
+  <!-- Left: Transfer case actuator -->
+  <rect x="24" y="66" width="420" height="276" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+  <rect x="24" y="66" width="420" height="28" rx="8" fill="#f1f5f9"/>
+  <text x="234" y="85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Устройство сервопривода раздаточной коробки</text>
+
+  <!-- VTG ECU -->
+  <rect x="40" y="108" width="118" height="120" rx="6" fill="#1e293b"/>
+  <text x="99" y="132" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">Блок VTG / 4WD</text>
+  <text x="99" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#93c5fd">H-мост (реверс</text>
+  <text x="99" y="166" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#93c5fd">мотора по ШИМ)</text>
+  <text x="99" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#fde047">+5 В / GND / Сигнал</text>
+  <text x="99" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#fde047">датчика Холла</text>
+
+  <!-- Motor + Worm -->
+  <rect x="190" y="108" width="110" height="58" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="245" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Мотор DC</text>
+  <text x="245" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">2 силовых пина</text>
+  <text x="245" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">Ток 5–15 А, стальной червяк</text>
+
+  <!-- Hall Sensor -->
+  <rect x="190" y="176" width="110" height="52" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="245" y="195" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#15803d">Датчик Холла</text>
+  <text x="245" y="210" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">Считает угол/обороты</text>
+  <text x="245" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#166534">(+ инкрементный диск)</text>
+
+  <!-- Plastic Gear -->
+  <circle cx="372" cy="168" r="46" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+  <circle cx="372" cy="168" r="16" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <path d="M 396 130 A 46 46 0 0 1 410 194" fill="none" stroke="#dc2626" stroke-width="4"/>
+  <text x="372" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#92400e">Пластиковая</text>
+  <text x="372" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#92400e">шестерня</text>
+  <text x="372" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">Срезает зубья в рабочем секторе!</text>
+
+  <!-- Lines -->
+  <line x1="158" y1="137" x2="190" y2="137" stroke="#dc2626" stroke-width="2"/>
+  <line x1="158" y1="202" x2="190" y2="202" stroke="#16a34a" stroke-width="2"/>
+  <line x1="300" y1="137" x2="332" y2="146" stroke="#2563eb" stroke-width="2"/>
+
+  <!-- Classic Resistor Note -->
+  <rect x="40" y="256" width="388" height="72" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="52" y="275" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Классификационный резистор на сервоприводе BMW ATC:</text>
+  <text x="52" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">• В разъёме сервопривода стоит прецизионный резистор (указывает</text>
+  <text x="52" y="307" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">  допуск фрикционов). После снятия мотора или замены масла:</text>
+  <text x="52" y="321" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#b45309">  обязательна калибровка раздатки (слышны щелчки упора в крайние точки)!</text>
+
+  <!-- Right: Symptoms and Checklist -->
+  <rect x="460" y="66" width="276" height="276" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <rect x="460" y="66" width="276" height="28" rx="8" fill="#fef2f2"/>
+  <text x="598" y="85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">Симптомы и диагностика</text>
+
+  <text x="474" y="114" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1. Гирлянда 4x4 + ABS + DSC:</text>
+  <text x="474" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Моторчик щёлкает при глушении ДВС</text>
+  <text x="474" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">(проскакивает срезанный сектор шестерни).</text>
+
+  <text x="474" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">2. Коды старения масла (54C6 BMW):</text>
+  <text x="474" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Не горит чек на приборке, но есть толчки</text>
+  <text x="474" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">при повороте! Сбрасывается после замены.</text>
+
+  <text x="474" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">3. Проверка проводки и датчика:</text>
+  <text x="474" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Осциллограмма Холла: 0–5 В при ручном</text>
+  <text x="474" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">  вращении; мотор звонится ~0.5–2 Ом.</text>
+
+  <rect x="472" y="274" width="252" height="54" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="598" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e40af">Важно про резину на AWD!</text>
+  <text x="598" y="309" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#1e3a8a">Разная высота протектора осей (&gt; 1%)</text>
+  <text x="598" y="322" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#1e3a8a">вызывает рывки и перегрев муфты!</text>
+
+  <!-- Footer -->
+  <rect x="24" y="354" width="712" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="380" y="375" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">На электромуфтах Toyota/Hyundai/Renault (без насоса) 2-пиновая катушка (2–4 Ом) питается ШИМ: обрыв в разъёме у заднего редуктора — болезнь!</text>
+</svg>

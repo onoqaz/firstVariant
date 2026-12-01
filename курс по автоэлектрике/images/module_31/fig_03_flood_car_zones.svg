@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Карта зон проверки «утопленника» и аварийной проводки</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Салон и моторный отсек могут блестеть после химчистки, но нижние точки кузова всегда хранят следы воды и ДТП</text>
+
+  <!-- Left: Car Top-Down Schematic -->
+  <rect x="24" y="64" width="320" height="270" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="184" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">Ключевые точки осмотра на кузове</text>
+
+  <!-- Stylized Top-Down Car Outline -->
+  <rect x="108" y="98" width="152" height="218" rx="34" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <!-- Windshield & rear glass -->
+  <path d="M 124 148 L 244 148 L 236 172 L 132 172 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+  <path d="M 132 260 L 236 260 L 242 282 L 126 282 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+  <!-- Seats -->
+  <rect x="130" y="182" width="40" height="38" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="198" y="182" width="40" height="38" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <!-- Steering wheel -->
+  <circle cx="150" cy="164" r="10" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <text x="184" y="120" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#475569">ПЕРЕД / МОТОРНЫЙ ОТСЕК</text>
+  <text x="184" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#475569">БАГАЖНИК / НИШИ</text>
+
+  <!-- Marker 1: Front Harness (DTP) -->
+  <circle cx="132" cy="108" r="11" fill="#ea580c"/>
+  <text x="132" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">1</text>
+
+  <!-- Marker 2: Steering column / pedals -->
+  <circle cx="150" cy="164" r="11" fill="#dc2626"/>
+  <text x="150" y="168" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">2</text>
+
+  <!-- Marker 3: Seat rails / bolts -->
+  <circle cx="218" cy="202" r="11" fill="#dc2626"/>
+  <text x="218" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">3</text>
+
+  <!-- Marker 4: Sill connectors -->
+  <circle cx="112" cy="212" r="11" fill="#16a34a"/>
+  <text x="112" y="216" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">4</text>
+
+  <!-- Marker 5: Trunk / BCM / AMP niches -->
+  <circle cx="232" cy="288" r="11" fill="#2563eb"/>
+  <text x="232" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">5</text>
+
+  <!-- Right: 5 Detailed Zone Cards -->
+  <!-- Card 1 -->
+  <rect x="358" y="64" width="380" height="48" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <circle cx="376" cy="88" r="10" fill="#ea580c"/>
+  <text x="376" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">1</text>
+  <text x="394" y="83" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">Передние жгуты под фарами и лонжеронами (след ДТП)</text>
+  <text x="394" y="100" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Нештатная ПВХ-изолента, грубые скрутки, неродные пины, сломанные фишки</text>
+
+  <!-- Card 2 -->
+  <rect x="358" y="119" width="380" height="48" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <circle cx="376" cy="143" r="10" fill="#dc2626"/>
+  <text x="376" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">2</text>
+  <text x="394" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Усилитель торпедо, педальный узел и рулевая колонка</text>
+  <text x="394" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Неокрашенные стальные кронштейны и болты покрыты рыжим налётом ржавчины</text>
+
+  <!-- Card 3 -->
+  <rect x="358" y="174" width="380" height="48" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <circle cx="376" cy="198" r="10" fill="#dc2626"/>
+  <text x="376" y="202" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">3</text>
+  <text x="394" y="193" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Болты и салазки сидений, жёлтые разъёмы SRS под креслами</text>
+  <text x="394" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Ржавчина на болтах, ил/песок внутри салазок и окислы на контактах подогрева</text>
+
+  <!-- Card 4 -->
+  <rect x="358" y="229" width="380" height="48" rx="7" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <circle cx="376" cy="253" r="10" fill="#16a34a"/>
+  <text x="376" y="257" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">4</text>
+  <text x="394" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Нижние разъёмы в порогах и у ног водителя/пассажира</text>
+  <text x="394" y="265" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">«Зелёный купорос» на медных пинах, солевые разводы, влага в поролоне под ковром</text>
+
+  <!-- Card 5 -->
+  <rect x="358" y="284" width="380" height="48" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <circle cx="376" cy="308" r="10" fill="#2563eb"/>
+  <text x="376" y="312" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">5</text>
+  <text x="394" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">Ниши BCM, усилителя AMP, блока парктроников и запаски</text>
+  <text x="394" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Ватерлиния грязи на пластике, белый налёт на алюминиевых корпусах блоков</text>
+
+  <!-- Bottom dark bar -->
+  <rect x="24" y="344" width="714" height="42" rx="8" fill="#1e293b"/>
+  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Лайфхак 5 минут: оттяните уплотнитель двери у порога или загляните с фонариком под педали и под запаску.</text>
+  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Затхлый запах + зелёные пины в нижних разъёмах + рыжие болты сидений — повод немедленно уйти от покупки.</text>
+</svg>

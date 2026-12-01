@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Широкополосный датчик кислорода Bosch LSU 4.9 (LAF)</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Принцип работы (ячейка Нернста Vs + насосная ячейка Ip) и распиновка 6-пинового разъёма (5 проводов)</text>
+
+  <!-- Left panel: Internal structure -->
+  <rect x="22" y="62" width="388" height="296" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="22" y="62" width="388" height="28" rx="8" fill="#eff6ff"/>
+  <text x="216" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1e40af">Внутренняя физика: баланс двух ячеек</text>
+
+  <!-- Exhaust gas zone -->
+  <rect x="36" y="102" width="78" height="122" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="75" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Выхлоп</text>
+  <text x="75" y="156" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">газы</text>
+  <text x="75" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(O2 / CO)</text>
+
+  <!-- Diffusion barrier -->
+  <rect x="114" y="132" width="24" height="62" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>
+  <text x="126" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#475569">Поры</text>
+
+  <!-- Pump cell Ip -->
+  <rect x="138" y="102" width="90" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="183" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Насосная</text>
+  <text x="183" y="136" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">ячейка (Ip)</text>
+
+  <!-- Measuring chamber -->
+  <rect x="138" y="146" width="90" height="34" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="183" y="161" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0369a1">Камера замера</text>
+  <text x="183" y="173" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#0369a1">λ = 1.0 (Vs = 450 мВ)</text>
+
+  <!-- Nernst cell Vs -->
+  <rect x="138" y="180" width="90" height="44" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="183" y="199" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Ячейка Нернста</text>
+  <text x="183" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">(Vs = 450 мВ)</text>
+
+  <!-- ECU feedback loop -->
+  <rect x="260" y="110" width="136" height="106" rx="6" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="328" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Контроллер ЭБУ</text>
+  <text x="328" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">1. Видит отклонение Vs</text>
+  <text x="328" y="163" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">2. Меняет ток Ip,</text>
+  <text x="328" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">возвращая Vs к 450 мВ</text>
+  <text x="328" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a">Ток Ip = точная λ!</text>
+
+  <line x1="228" y1="202" x2="260" y2="202" stroke="#2563eb" stroke-width="2"/>
+  <line x1="260" y1="124" x2="228" y2="124" stroke="#d97706" stroke-width="2"/>
+
+  <!-- Heater -->
+  <rect x="36" y="236" width="360" height="30" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="216" y="255" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">Нагреватель (ШИМ от ЭБУ): рабочая температура керамики ~750–800 °C</text>
+
+  <!-- Current Ip chart summary -->
+  <rect x="36" y="276" width="360" height="70" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="48" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Как ЭБУ читает ток насосной ячейки (Ip):</text>
+  <text x="48" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dc2626">• Богатая смесь (λ &lt; 1.0): Ip отрицательный (-1.0 ... -2.5 мА)</text>
+  <text x="48" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#16a34a">• Стейхиометрия (λ = 1.0): Ip = 0 мА (напряжение на сигнале ~1.5 В)</text>
+  <text x="48" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0284c7">• Бедная смесь (λ &gt; 1.0): Ip положительный (+1.0 ... +3.5 мА)</text>
+
+  <!-- Right panel: 6-pin connector -->
+  <rect x="424" y="62" width="314" height="296" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+  <rect x="424" y="62" width="314" height="28" rx="8" fill="#f1f5f9"/>
+  <text x="581" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Распиновка 6-пинового разъёма LSU 4.9</text>
+
+  <!-- Pins list -->
+  <rect x="438" y="102" width="286" height="32" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="448" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Пин 1 (APE / Ip)</text>
+  <text x="556" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Ток насосной ячейки (красный)</text>
+
+  <rect x="438" y="140" width="286" height="38" rx="4" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="448" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Пин 2 (Rcal)</text>
+  <text x="556" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Калибровочный резистор</text>
+  <text x="448" y="171" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#166534">Запаян прямо в корпусе фишки (30–300 Ом)!</text>
+
+  <rect x="438" y="184" width="286" height="32" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="1"/>
+  <text x="448" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Пин 3 (H-)</text>
+  <text x="556" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">ШИМ-управление на массу (белый)</text>
+
+  <rect x="438" y="222" width="286" height="32" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="448" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Пин 4 (H+)</text>
+  <text x="556" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">+12 В питание нагрева (3–9 Ом)</text>
+
+  <rect x="438" y="260" width="286" height="32" rx="4" fill="#f0f9ff" stroke="#0284c7" stroke-width="1"/>
+  <text x="448" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0369a1">Пин 5 (VM / COM)</text>
+  <text x="556" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Виртуальная масса (~2.5–3.0 В)</text>
+
+  <rect x="438" y="298" width="286" height="32" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+  <text x="448" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Пин 6 (Vs+ / UN)</text>
+  <text x="556" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Сигнал Нернста (VM + 0.45 В)</text>
+
+  <text x="581" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">В самом кабеле 5 проводов (пин 2-6 связан с Rcal в фишке)</text>
+
+  <!-- Bottom warning -->
+  <rect x="22" y="370" width="716" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="380" y="386" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">ЗАПРЕЩЕНО отрезать заводской разъём и скручивать/паять провода! В разъёме стоит калибровочный резистор Rcal,</text>
+  <text x="380" y="400" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f1d1d">а мультиметр в режиме «вольтметра» на клеммах Ip/Vs показывает мало — смотрите параметры λ / ток Ip (мА) по сканеру!</text>
+</svg>

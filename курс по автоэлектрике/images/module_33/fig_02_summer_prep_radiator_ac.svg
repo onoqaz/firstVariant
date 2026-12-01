@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Весеннее ТО перед летом: радиаторы A/C и нижние жгуты</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему «войлок» в сотах убивает ШИМ-вентилятор, а зимние реагенты гноят разъёмы снизу</text>
+
+  <!-- Left Panel: Radiator Sandwich -->
+  <rect x="22" y="64" width="420" height="316" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="232" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">«Бутерброд» радиаторов и нагрузка на ШИМ</text>
+
+  <!-- Airflow arrow -->
+  <text x="34" y="128" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">Воздух</text>
+  <line x1="34" y1="142" x2="72" y2="142" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="72,136 84,142 72,148" fill="#2563eb"/>
+
+  <!-- Condenser -->
+  <rect x="90" y="102" width="54" height="86" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="117" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Конденсор</text>
+  <text x="117" y="153" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#2563eb">A/C</text>
+
+  <!-- Felt / Fluff -->
+  <rect x="150" y="100" width="44" height="90" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 2"/>
+  <text x="172" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">Пух и</text>
+  <text x="172" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">войлок</text>
+  <text x="172" y="166" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#dc2626">ЗАТОР!</text>
+
+  <!-- Main Radiator -->
+  <rect x="200" y="102" width="60" height="86" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="230" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Радиатор</text>
+  <text x="230" y="153" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">ОЖ ДВС</text>
+
+  <!-- PWM Fan -->
+  <rect x="274" y="108" width="150" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="349" y="129" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Вентилятор ШИМ</text>
+  <text x="349" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Работает на 100%</text>
+  <text x="349" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">Ток 25–40 А → перегрев</text>
+
+  <!-- Consequence Chain -->
+  <rect x="36" y="204" width="392" height="84" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="48" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">Цепная реакция в первую майскую пробку:</text>
+  <text x="48" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">1. Давление фреона взлетает: HP &gt; 22–25 бар (норма 12–16 бар)</text>
+  <text x="48" y="261" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">2. ШИМ-блок вентилятора молотит на 100% и сгорает от тока</text>
+  <text x="48" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626">3. Итог: отключение A/C + перегрев мотора + ремонт 25–45 тыс. ₽</text>
+
+  <!-- Prevention Box -->
+  <rect x="36" y="298" width="392" height="68" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="48" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">Правильная весенняя профилактика:</text>
+  <text x="48" y="336" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Мойка сот строго с раздвижением/снятием (не снаружи!)</text>
+  <text x="48" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Активный тест скоростей вентилятора + замер LP/HP A/C</text>
+
+  <!-- Right Panel: Undercarriage & Drains -->
+  <rect x="456" y="64" width="282" height="316" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="597" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#fbbf24">Ревизия снизу после зимы</text>
+  <text x="597" y="106" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Отмывка реагентов, сушка и смазка</text>
+
+  <rect x="472" y="120" width="250" height="40" rx="6" fill="#334155"/>
+  <text x="484" y="137" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">1. Датчики ABS и жгуты арок</text>
+  <text x="484" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#93c5fd">Поиск надломов и «зелени» в разъёмах</text>
+
+  <rect x="472" y="168" width="250" height="40" rx="6" fill="#334155"/>
+  <text x="484" y="185" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">2. Разъёмы ЭУР на рейке</text>
+  <text x="484" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#fca5a5">Соль разрушает уплотнители и CAN-пины</text>
+
+  <rect x="472" y="216" width="250" height="40" rx="6" fill="#334155"/>
+  <text x="484" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">3. Компрессор пневмоподвески</text>
+  <text x="484" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#fdba74">Осушитель силикагеля + клапан сброса</text>
+
+  <rect x="472" y="264" width="250" height="40" rx="6" fill="#334155"/>
+  <text x="484" y="281" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">4. Нижние массы на лонжеронах</text>
+  <text x="484" y="296" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#86efac">Зачистка + защита диэлектриком/мовилем</text>
+
+  <rect x="472" y="312" width="250" height="52" rx="6" fill="#0f172a" stroke="#16a34a" stroke-width="1"/>
+  <text x="484" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#4ade80">5. Очистка дренажей (жабо, люк)</text>
+  <text x="484" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#e2e8f0">Листья и грязь весной топят блок BCM</text>
+  <text x="484" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#e2e8f0">и моторчик трапеции стеклоочистителя</text>
+</svg>

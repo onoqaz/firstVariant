@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Матрица провокаций для ловли плавающих (intermittent) дефектов</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">В боксе машина работает идеально? Воссоздайте условие поломки под контролем осциллографа и логера</text>
+
+  <!-- Quadrant 1: Heat / Cold -->
+  <rect x="24" y="66" width="346" height="128" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="24" y="66" width="346" height="28" rx="6" fill="#dc2626"/>
+  <text x="197" y="85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">1. Температура (Фен + Фризер)</text>
+  <text x="38" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Жалоба: «Глохнет после 20 мин пробки / не заводится в мороз»</text>
+  <text x="38" y="131" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Греем строй. феном (до 70–90 °C): ДПКВ, ДПРВ, катушки, плату ЭБУ.</text>
+  <text x="38" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Охлаждаем баллончиком-фризером (-40 °C): проверяем трещины пайки.</text>
+  <text x="38" y="167" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Ловим: обрыв катушки ДПКВ или микротрещину BGA в ЭБУ при нагреве.</text>
+  <text x="38" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Осторожно: не плавьте пластик и изоляцию феном!</text>
+
+  <!-- Quadrant 2: Moisture -->
+  <rect x="390" y="66" width="346" height="128" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+  <rect x="390" y="66" width="346" height="28" rx="6" fill="#0284c7"/>
+  <text x="563" y="85" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">2. Влага (Пульверизатор с водой)</text>
+  <text x="404" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Жалоба: «В дождь / после мойки троит или падает CAN»</text>
+  <text x="404" y="131" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Брызгаем точечно (подсоленная вода — крайний случай для ВВ).</text>
+  <text x="404" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Проверяем: катушки, ДПКВ внизу мотора, разъёмы под жабо, блоки в нишах.</text>
+  <text x="404" y="167" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0284c7">Ловим: микротрещину изоляции, пробой колпачка катушки, утечку по грязи.</text>
+  <text x="404" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Параллельно смотрим пропуски зажигания и сигнал CAN на осциллографе.</text>
+
+  <!-- Quadrant 3: Vibration / Wiggle test -->
+  <rect x="24" y="208" width="346" height="128" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <rect x="24" y="208" width="346" height="28" rx="6" fill="#d97706"/>
+  <text x="197" y="227" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">3. Вибрация и изгиб (Wiggle Test)</text>
+  <text x="38" y="254" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Жалоба: «На кочках моргает панель / глохнет при разгоне»</text>
+  <text x="38" y="273" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Шевелим, тянем и изгибаем жгуты по секциям (по 15–20 см).</text>
+  <text x="38" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Лёгкое простукивание ручкой отвёртки по реле, ЭБУ, разъёмам.</text>
+  <text x="38" y="309" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b45309">Ловим: внутренний обрыв жилы под целой изоляцией, ослабленный пин.</text>
+  <text x="38" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Трогаем жгут около опор ДВС, гофр дверей и крышки багажника.</text>
+
+  <!-- Quadrant 4: Load / Logging -->
+  <rect x="390" y="208" width="346" height="128" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="390" y="208" width="346" height="28" rx="6" fill="#16a34a"/>
+  <text x="563" y="227" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">4. Нагрузка и запись логов на ходу</text>
+  <text x="404" y="254" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Жалоба: «Раз в день на трассе падает в аварию на обгоне»</text>
+  <text x="404" y="273" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Нагружаем цепь лампой 21–55 Вт (проверка падения напряжения).</text>
+  <text x="404" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Едем с клиентом + пишем 6–8 ключевых PID в лог (топливо, наддув, 5 В).</text>
+  <text x="404" y="309" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Ловим: просадку опорного +5 В, падение давления в рейке, пробуксовку.</text>
+  <text x="404" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Многоканальный осциллограф в режиме самописца — лучший свидетель.</text>
+
+  <!-- Bottom Rule -->
+  <rect x="24" y="350" width="712" height="54" rx="6" fill="#1e293b"/>
+  <text x="380" y="372" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24">Главный принцип: никогда не шевелите сразу весь жгут целиком и не делайте 3 провокации одновременно!</text>
+  <text x="380" y="391" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0">Действуйте пошагово: 1 зона → 1 провокация → фиксация провала на графике осциллографа или сканера.</text>
+</svg>

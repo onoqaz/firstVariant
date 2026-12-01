@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Осеннее ТО перед зимой: где прячутся причины эвакуатора</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Энергобаланс в мороз, холодный пуск, ток утечки и проверка зимних потребителей</text>
+
+  <!-- Card 1: Battery & Short Trips -->
+  <rect x="22" y="64" width="348" height="148" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="36" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">1. АКБ и короткие поездки (-15 °C)</text>
+  <text x="36" y="106" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• За 15 мин в городе: подогревы + свет забирают</text>
+  <text x="46" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">ток, а холодный AGM/EFB плохо принимает заряд.</text>
+  <text x="36" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">• Химический порог при -15 °C: электролит густеет.</text>
+  <rect x="36" y="152" width="320" height="48" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="46" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Профилактика перед морозами:</text>
+  <text x="46" y="187" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Тест SOH/CCA, плотность 1.27–1.28 + дозаряд ЗУ.</text>
+
+  <!-- Card 2: Cold Start -->
+  <rect x="390" y="64" width="348" height="148" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="404" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#c2410c">2. Система холодного пуска</text>
+  <rect x="404" y="98" width="320" height="48" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1"/>
+  <text x="414" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Дизель: свечи накала и блок розжига</text>
+  <text x="414" y="133" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#2563eb">Ток каждой свечи 8–15 А (0.5–1.5 Ом) + реле</text>
+  <rect x="404" y="154" width="320" height="48" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1"/>
+  <text x="414" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Бензин: зажигание в сырость и мороз</text>
+  <text x="414" y="189" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626">Зазор свечей, трещины и пробои наконечников</text>
+
+  <!-- Card 3: Parasitic Draw -->
+  <rect x="22" y="226" width="348" height="154" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="36" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#dc2626">3. Ток утечки: почему зима не прощает</text>
+  <text x="36" y="268" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Утечка 120 мА (норма сна: &lt;= 30–50 мА):</text>
+  <!-- Summer bar -->
+  <text x="36" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Лето (+20 °C):</text>
+  <rect x="130" y="280" width="160" height="14" rx="4" fill="#16a34a"/>
+  <text x="298" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">4–5 дней</text>
+  <!-- Winter bar -->
+  <text x="36" y="317" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Зима (-25 °C):</text>
+  <rect x="130" y="306" width="55" height="14" rx="4" fill="#dc2626"/>
+  <text x="193" y="317" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">~2 дня → отказ пуска!</text>
+  <text x="36" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">При -25 °C доступная ёмкость АКБ падает на 40–50%,</text>
+  <text x="36" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">а стартер требует в 2 раза больший пусковой ток.</text>
+
+  <!-- Card 4: Heaters & Webasto -->
+  <rect x="390" y="226" width="348" height="154" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="404" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#15803d">4. Обогревы и Webasto / Eberspächer</text>
+  <text x="404" y="269" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Нити заднего стекла, зеркала (термоэлементы)</text>
+  <text x="404" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Подогревы сидений, руля и форсунок омывателя</text>
+  <rect x="404" y="298" width="320" height="70" rx="6" fill="#1e293b"/>
+  <text x="416" y="317" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fbbf24">Автономный подогреватель (прогон осенью):</text>
+  <text x="416" y="335" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0">1) Штифт накала  2) Нагнетатель воздуха</text>
+  <text x="416" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0">3) Насос ОЖ  4) Снятие блокировки (после 3 сбоев)</text>
+</svg>

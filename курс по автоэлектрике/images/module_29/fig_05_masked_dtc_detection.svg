@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Как вычислить «кривую» прошивку и стёртую маску ошибок (DTC Off)</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Симптом: мотор троит, дымит или не тянет, а сканер радостно рапортует «Ошибок нет (0 DTC)»</text>
+
+  <!-- Step 1: Provocation test -->
+  <rect x="22" y="66" width="228" height="196" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="22" y="66" width="228" height="30" rx="6" fill="#2563eb"/>
+  <text x="136" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">1. Провокационный тест</text>
+  <text x="136" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Снимите фишку с MAF / ДТОЖ</text>
+  <text x="136" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(или с клапана EGR / лямбды)</text>
+  <rect x="34" y="146" width="204" height="46" rx="4" fill="#ecfdf5" stroke="#16a34a"/>
+  <text x="136" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Сток: сразу появляется P0118/P0102</text>
+  <text x="136" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">и загорается Check Engine</text>
+  <rect x="34" y="200" width="204" height="50" rx="4" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="136" y="219" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Затёртая маска: по сканеру 0 DTC!</text>
+  <text x="136" y="234" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">А в Live Data температура -40 °C</text>
+
+  <!-- Step 2: Mode 01 Readiness & Mode 09 CVN -->
+  <rect x="266" y="66" width="228" height="196" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <rect x="266" y="66" width="228" height="30" rx="6" fill="#d97706"/>
+  <text x="380" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">2. Режим OBD Mode 01 и 09</text>
+  <text x="380" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Readiness Monitors (Mode 01)</text>
+  <text x="380" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Мониторы CAT / O2 / EGR / DPF:</text>
+  <rect x="278" y="144" width="204" height="48" rx="4" fill="#fefce8" stroke="#ca8a04"/>
+  <text x="380" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#854d0e">Вечный статус «Not Ready» или</text>
+  <text x="380" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">«Unsupported» на штатных системах</text>
+  <rect x="278" y="200" width="204" height="50" rx="4" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="380" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">CVN / CAL ID (Mode 09):</text>
+  <text x="380" y="233" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Контрольная сумма CVN не бьётся</text>
+  <text x="380" y="245" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">с заводской (если её не подменили)</text>
+
+  <!-- Step 3: Live Data anomalies -->
+  <rect x="510" y="66" width="228" height="196" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="510" y="66" width="228" height="30" rx="6" fill="#15803d"/>
+  <text x="624" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">3. Аномалии в Live Data</text>
+  <text x="624" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Признаки «кривого» софта:</text>
+  <text x="522" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Зависшая 2-я лямбда (ровно 0,45 В)</text>
+  <text x="522" y="156" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Недоступны STFT / LTFT коррекции</text>
+  <text x="522" y="174" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Завышенный запрос наддува при</text>
+  <text x="530" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">заглушенных лимитах EGT (перегрев!)</text>
+  <text x="522" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Кривой DPF-off: мотор льёт солярку</text>
+  <text x="530" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">в масло, пытаясь запустить регенерацию</text>
+  <text x="522" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626" font-weight="700">• Несовпадение расчётного крут. момента</text>
+
+  <!-- Bottom Action Plan -->
+  <rect x="22" y="276" width="716" height="128" rx="8" fill="#1e293b"/>
+  <text x="380" y="300" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Правило диагноста: «Диагностируем ТОЛЬКО на стоке!»</text>
+  <text x="42" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0">1. Если в моторе физический дефект (подсос, пропуски, умершая форсунка), а маска DTC полностью вырезана («0000» по всему блоку) —</text>
+  <text x="58" y="343" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#fbbf24" font-weight="700">вы будете искать проблему вслепую, пока не зальёте заводскую прошивку (Stock)!</text>
+  <text x="42" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#e2e8f0">2. Откат на Stock сразу возвращает все реальные ошибки (пропуски P030x, бедную смесь P0171, недодув P0299).</text>
+  <text x="42" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#86efac">3. Важно: перед откатом на Stock предупредите владельца, если катализатор/сажевый фильтр физически уже удалены!</text>
+</svg>

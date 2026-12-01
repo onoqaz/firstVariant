@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Архитектура классической АКПП / TCU: датчики и соленоиды</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Входные сигналы, шина CAN и силовое управление гидроплитой (аварийный режим: обычно 3-я или 4-я передача)</text>
+
+  <!-- Left column: Inputs -->
+  <rect x="24" y="68" width="218" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="34" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">ISS и OSS (Холл / индуктивные)</text>
+  <text x="34" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Обороты входного и выходного валов</text>
+  <text x="34" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#2563eb">Передаточное число = контроль букса!</text>
+
+  <rect x="24" y="138" width="218" height="66" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="34" y="157" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Датчик температуры ATF (NTC)</text>
+  <text x="34" y="173" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">При обрыве (-40 °C) или КЗ (+150 °C):</text>
+  <text x="34" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#dc2626">TCU запрещает блокировку ГДТ (TCC)</text>
+  <text x="34" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#7f1d1d">и уводит коробку в аварийный режим!</text>
+
+  <rect x="24" y="216" width="218" height="58" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="34" y="236" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0369a1">Селектор TR (ингибитор P-R-N-D)</text>
+  <text x="34" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Запрет стартера вне P/N, фонари ЗХ.</text>
+  <text x="34" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">При окислении — прочерк на приборке</text>
+
+  <rect x="24" y="286" width="218" height="54" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="34" y="305" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">CAN-шина (от ECM / ABS)</text>
+  <text x="34" y="321" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Крутящий момент ДВС, педаль газа,</text>
+  <text x="34" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">скорость колёс (если нет OSS).</text>
+
+  <!-- Center: TCU -->
+  <rect x="288" y="114" width="184" height="176" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+  <text x="380" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Блок TCU</text>
+  <text x="380" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#cbd5e1">(снаружи или на</text>
+  <text x="380" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#cbd5e1">плате внутри АКПП)</text>
+
+  <rect x="304" y="192" width="152" height="40" rx="5" fill="#334155"/>
+  <text x="380" y="209" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fca5a5">+12 В (кл. 15 / 30) и GND</text>
+  <text x="380" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#e2e8f0">Авария: все соленоиды обесточены</text>
+
+  <rect x="304" y="242" width="152" height="36" rx="5" fill="#334155"/>
+  <text x="380" y="258" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#93c5fd">Адаптации наполнения</text>
+  <text x="380" y="271" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#cbd5e1">Давление (мбар) и время (мс)</text>
+
+  <!-- Connection lines left -> TCU -->
+  <line x1="242" y1="97" x2="288" y2="145" stroke="#2563eb" stroke-width="2"/>
+  <line x1="242" y1="171" x2="288" y2="180" stroke="#dc2626" stroke-width="2"/>
+  <line x1="242" y1="245" x2="288" y2="220" stroke="#0284c7" stroke-width="2"/>
+  <line x1="242" y1="313" x2="288" y2="260" stroke="#f59e0b" stroke-width="2"/>
+
+  <!-- Right column: Actuators -->
+  <rect x="518" y="68" width="218" height="80" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="528" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Линейные соленоиды (EPC / SLT)</text>
+  <text x="528" y="105" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">ШИМ-управление по ТОКУ (0.1–1.0 А)!</text>
+  <text x="528" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">Сопротивление катушки: 3–6 Ом.</text>
+  <text x="528" y="137" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#16a34a">Задают мягкость и давление сжатия</text>
+
+  <rect x="518" y="162" width="218" height="80" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="528" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Шифт-соленоиды (S1–S4, вкл/выкл)</text>
+  <text x="528" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Переключают золотники передач 1–6.</text>
+  <text x="528" y="215" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">Сопротивление: обычно 11–20 Ом.</text>
+  <text x="528" y="231" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Проверка: омметр + ток клещами на жгуте</text>
+
+  <rect x="518" y="256" width="218" height="84" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"/>
+  <text x="528" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#9a3412">Блокировка ГДТ (TCC / Lock-Up)</text>
+  <text x="528" y="293" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Жёстко связывает мотор и коробку.</text>
+  <text x="528" y="309" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">Вибрация на 60–80 км/ч — износ фрикциона</text>
+  <text x="528" y="325" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#ea580c">или заклинил соленоид TCC (глохнет на D!)</text>
+
+  <!-- Connection lines TCU -> Actuators -->
+  <line x1="472" y1="150" x2="518" y2="108" stroke="#16a34a" stroke-width="2"/>
+  <line x1="472" y1="202" x2="518" y2="202" stroke="#2563eb" stroke-width="2"/>
+  <line x1="472" y1="255" x2="518" y2="298" stroke="#ea580c" stroke-width="2"/>
+
+  <!-- Bottom note -->
+  <rect x="24" y="354" width="712" height="34" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="380" y="375" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Совет диагноста: при пинках сравнивайте в сканере целевой ток (мА) и фактический ток линейных соленоидов, а также коррекции пакетов!</text>
+</svg>

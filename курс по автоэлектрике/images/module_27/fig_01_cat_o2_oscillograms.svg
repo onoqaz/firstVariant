@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Диагностика катализатора по ДК1 (до) и ДК2 (после): норма vs P0420</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Осциллограмма узкополосных циркониевых датчиков на прогретом двигателе (2000 об/мин)</text>
+
+  <!-- Left panel: Healthy cat -->
+  <rect x="22" y="64" width="346" height="278" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <rect x="22" y="64" width="346" height="30" rx="8" fill="#ecfdf5"/>
+  <text x="195" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">Живой катализатор (OSC в норме)</text>
+
+  <!-- Graph 1A: DK1 -->
+  <text x="36" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">ДК1 (до катализатора): 0.1 – 0.9 В (1–3 Гц)</text>
+  <line x1="58" y1="122" x2="58" y2="192" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="58" y1="192" x2="350" y2="192" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="58" y1="157" x2="350" y2="157" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="53" y="128" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.9В</text>
+  <text x="53" y="160" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#64748b">0.45</text>
+  <text x="53" y="191" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.1В</text>
+  <path d="M 60 185 C 72 185, 76 127, 88 127 C 100 127, 104 185, 116 185 C 128 185, 132 127, 144 127 C 156 127, 160 185, 172 185 C 184 185, 188 127, 200 127 C 212 127, 216 185, 228 185 C 240 185, 244 127, 256 127 C 268 127, 272 185, 284 185 C 296 185, 300 127, 312 127 C 324 127, 328 185, 342 185" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+
+  <!-- Graph 1B: DK2 -->
+  <text x="36" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">ДК2 (после катализатора): ровно 0.62 – 0.72 В</text>
+  <line x1="58" y1="226" x2="58" y2="296" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="58" y1="296" x2="350" y2="296" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="58" y1="261" x2="350" y2="261" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="53" y="232" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.9В</text>
+  <text x="53" y="264" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#64748b">0.45</text>
+  <text x="53" y="295" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.1В</text>
+  <path d="M 60 245 Q 110 242, 160 246 T 260 244 T 342 246" fill="none" stroke="#16a34a" stroke-width="2.8"/>
+
+  <rect x="34" y="308" width="322" height="24" rx="5" fill="#dcfce7"/>
+  <text x="195" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">O2 буферизуется в церии (CeO2) — колебания сглажены</text>
+
+  <!-- Right panel: Dead cat -->
+  <rect x="392" y="64" width="346" height="278" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <rect x="392" y="64" width="346" height="30" rx="8" fill="#fef2f2"/>
+  <text x="565" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#991b1b">Мёртвый / пустой катализатор (P0420 / P0430)</text>
+
+  <!-- Graph 2A: DK1 -->
+  <text x="406" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">ДК1 (до катализатора): 0.1 – 0.9 В (1–3 Гц)</text>
+  <line x1="428" y1="122" x2="428" y2="192" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="428" y1="192" x2="720" y2="192" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="428" y1="157" x2="720" y2="157" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="423" y="128" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.9В</text>
+  <text x="423" y="160" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#64748b">0.45</text>
+  <text x="423" y="191" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.1В</text>
+  <path d="M 430 185 C 442 185, 446 127, 458 127 C 470 127, 474 185, 486 185 C 498 185, 502 127, 514 127 C 526 127, 530 185, 542 185 C 554 185, 558 127, 570 127 C 582 127, 586 185, 598 185 C 610 185, 614 127, 626 127 C 638 127, 642 185, 654 185 C 666 185, 670 127, 682 127 C 694 127, 698 185, 712 185" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+
+  <!-- Graph 2B: DK2 -->
+  <text x="406" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">ДК2 (после катализатора): повторяет ДК1 (0.15 – 0.8 В)</text>
+  <line x1="428" y1="226" x2="428" y2="296" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="428" y1="296" x2="720" y2="296" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="428" y1="261" x2="720" y2="261" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="423" y="232" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.9В</text>
+  <text x="423" y="264" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#64748b">0.45</text>
+  <text x="423" y="295" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">0.1В</text>
+  <path d="M 434 287 C 446 287, 450 233, 462 233 C 474 233, 478 287, 490 287 C 502 287, 506 233, 518 233 C 530 233, 534 287, 546 287 C 558 287, 562 233, 574 233 C 586 233, 590 287, 602 287 C 614 287, 618 233, 630 233 C 642 233, 646 287, 658 287 C 670 287, 674 233, 686 233 C 698 233, 702 287, 714 287" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+
+  <rect x="404" y="308" width="322" height="24" rx="5" fill="#fee2e2"/>
+  <text x="565" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">Ёмкость OSC близка к 0 — ЭБУ фиксирует P0420 / P0430</text>
+
+  <!-- Bottom note -->
+  <rect x="22" y="352" width="716" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="380" y="368" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Проверка: прогрейте катализатор до &gt; 400 °C и держите 2000–2500 об/мин 1–2 минуты (на ХХ исправный кат иногда остывает).</text>
+  <text x="380" y="383" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#475569">Порог сравнения в ЭБУ: отношение амплитуд или задержка отклика ДК2 к ДК1 (если ДК1 широкополосный, сравнивают расчётную λ с ДК2).</text>
+</svg>

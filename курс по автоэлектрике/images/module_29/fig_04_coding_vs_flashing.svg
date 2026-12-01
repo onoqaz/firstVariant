@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Пирамида программных работ: от Адаптации до Flashing</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">С ростом уровня вмешательства растёт риск «положить» блок — бэкап и стабильное питание обязательны</text>
+
+  <!-- Level 1 (Bottom / Widest): Adaptation -->
+  <polygon points="80,335 450,335 422,272 108,272" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="265" y="298" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">1. АДАПТАЦИЯ (Adaptation / Базовые установки)</text>
+  <text x="265" y="317" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Обучение крайних положений: дроссель, датчик руля SAS, сцепление</text>
+
+  <!-- Level 2: Coding -->
+  <polygon points="112,266 418,266 390,203 140,203" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="265" y="229" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">2. КОДИРОВАНИЕ (Coding / Комплектация)</text>
+  <text x="265" y="248" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Переключатели галочек: круиз, LED-фары, фаркоп, автозапирание</text>
+
+  <!-- Level 3: Parameterization -->
+  <polygon points="144,197 386,197 358,134 172,134" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="265" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#854d0e">3. ПАРАМЕТРИЯ (Datasets)</text>
+  <text x="265" y="179" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Таблицы кривых под кузов: руль, пневма, свет</text>
+
+  <!-- Level 4 (Top): Flashing -->
+  <polygon points="176,128 354,128 315,66 215,66" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="265" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#b91c1c">4. FLASHING</text>
+  <text x="265" y="112" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">Полная перезапись ПО</text>
+
+  <!-- Risk arrow on the left -->
+  <line x1="48" y1="325" x2="48" y2="75" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="42,80 48,66 54,80" fill="#dc2626"/>
+  <text x="36" y="200" text-anchor="middle" transform="rotate(-90 36 200)" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">РИСК И СЛОЖНОСТЬ</text>
+
+  <!-- Right Side Safety Checklist Box -->
+  <rect x="470" y="68" width="270" height="267" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <rect x="470" y="68" width="270" height="34" rx="8" fill="#1e293b"/>
+  <text x="605" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Правила выживания мастера</text>
+
+  <text x="485" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">1. Питание — только со стабилизатором!</text>
+  <text x="485" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Стабилизированный источник 13,5–14,0 В</text>
+  <text x="485" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">(30–50 А). Просадка ниже 11,5 В при</text>
+  <text x="485" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Flashing превращает ЭБУ в «кирпич».</text>
+
+  <line x1="485" y1="178" x2="725" y2="178" stroke="#e2e8f0"/>
+
+  <text x="485" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">2. Всегда делай БЭКАП до клика</text>
+  <text x="485" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Сохраняй исходную кодировку (Long Coding,</text>
+  <text x="485" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">As-Built, FA/VO) и полный Full-дамп</text>
+  <text x="485" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">(Flash + EEPROM) до начала работ.</text>
+
+  <line x1="485" y1="254" x2="725" y2="254" stroke="#e2e8f0"/>
+
+  <text x="485" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">3. При замене блока (БУ/новый):</text>
+  <text x="485" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Часто недостаточно перелить только софт:</text>
+  <text x="485" y="304" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">нужны иммо-данные (EEPROM/CS/ISN),</text>
+  <text x="485" y="318" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">кодировка, параметрия и адаптация.</text>
+
+  <!-- Bottom note -->
+  <rect x="24" y="350" width="716" height="54" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="382" y="372" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">Типовая ловушка: после Flashing блока рулевой рейки или фары слетает параметрия (Dataset) —</text>
+  <text x="382" y="390" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">блок живой, ошибок по железу нет, но висит «Нет базовой настройки / Неверный набор данных».</text>
+</svg>

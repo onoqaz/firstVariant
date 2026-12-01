@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Сверка VIN и пробега по электронным блокам автомобиля</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">На одометре «98 000 км», но дублирующие контроллеры выдают реальный пробег и замену блоков</text>
+
+  <!-- Central IPC (Instrument Cluster) -->
+  <rect x="24" y="138" width="166" height="122" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="107" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">IPC (Приборка)</text>
+  <text x="107" y="184" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e293b">98 000 км</text>
+  <text x="107" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">VIN: XW8ZZZ...1234</text>
+  <rect x="38" y="218" width="138" height="28" rx="6" fill="#dc2626"/>
+  <text x="107" y="236" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">ПОДМЕНЕНА / СКРУЧЕНА</text>
+
+  <!-- CAN Bus vertical trunk -->
+  <line x1="190" y1="199" x2="232" y2="199" stroke="#2563eb" stroke-width="3"/>
+  <line x1="232" y1="98" x2="232" y2="296" stroke="#2563eb" stroke-width="3"/>
+  <rect x="200" y="182" width="64" height="20" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="232" y="196" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">CAN-шина</text>
+
+  <!-- Connectors to 2 columns of blocks -->
+  <line x1="232" y1="98" x2="274" y2="98" stroke="#2563eb" stroke-width="2"/>
+  <line x1="232" y1="199" x2="274" y2="199" stroke="#2563eb" stroke-width="2"/>
+  <line x1="232" y1="296" x2="274" y2="296" stroke="#2563eb" stroke-width="2"/>
+
+  <!-- Column 1: ECU, TCU, ABS -->
+  <!-- ECU -->
+  <rect x="274" y="64" width="218" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="286" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">ECU (Блок двигателя)</text>
+  <text x="286" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Пробег в EEPROM: <tspan font-weight="700" fill="#dc2626">194 000 км</tspan></text>
+  <text x="286" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Моточасы: <tspan font-weight="700">4 850 ч</tspan> (ср. 40 км/ч)</text>
+  <text x="286" y="131" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">VIN: XW8ZZZ...1234 (родной)</text>
+
+  <!-- TCU / DSG -->
+  <rect x="274" y="162" width="218" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="286" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">TCU / DSG (Коробка передач)</text>
+  <text x="286" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Пробег КПП: <tspan font-weight="700" fill="#dc2626">194 120 км</tspan></text>
+  <text x="286" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Счётчик запусков / адаптаций: <tspan font-weight="700">7 420</tspan></text>
+  <text x="286" y="229" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">VIN: XW8ZZZ...1234 (совпадает)</text>
+
+  <!-- ABS / ESP -->
+  <rect x="274" y="260" width="218" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="286" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2563eb">ABS / ESP (Тормозная система)</text>
+  <text x="286" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Одометр ABS: <tspan font-weight="700" fill="#dc2626">194 050 км</tspan></text>
+  <text x="286" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Время работы блока: <tspan font-weight="700">4 855 ч</tspan></text>
+  <text x="286" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#ea580c">Внимание: при замене ABS VIN тоже сверяют!</text>
+
+  <!-- Links from Col 1 to Col 2 -->
+  <line x1="492" y1="98" x2="516" y2="98" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="492" y1="199" x2="516" y2="199" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="492" y1="296" x2="516" y2="296" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- Column 2: SRS, BCM/BMS, DPF/FreezeFrame -->
+  <!-- SRS -->
+  <rect x="516" y="64" width="220" height="72" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="528" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ea580c">SRS (Подушки безопасности)</text>
+  <text x="528" y="102" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Часы включения зажигания: <tspan font-weight="700">4 860 ч</tspan></text>
+  <text x="528" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Если VIN чужой: <tspan font-weight="700" fill="#dc2626">блок меняли после ДТП</tspan></text>
+  <text x="528" y="131" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Проверка истории Crash / даты выпуска</text>
+
+  <!-- BCM / BMS -->
+  <rect x="516" y="162" width="220" height="72" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="528" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#16a34a">BCM / BMS (Кузов и АКБ)</text>
+  <text x="528" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Прописка новой АКБ: <tspan font-weight="700" fill="#dc2626">162 400 км</tspan></text>
+  <text x="528" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">История ключей / VIN в BCM</text>
+  <text x="528" y="229" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Хранит пробег последнего обслуживания</text>
+
+  <!-- DPF & Freeze Frame -->
+  <rect x="516" y="260" width="220" height="72" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+  <text x="528" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">DPF и Freeze Frame</text>
+  <text x="528" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Прожигов DPF: <tspan font-weight="700">245 × 790 км = 193 т.км</tspan></text>
+  <text x="528" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Стоп-кадр ошибки: <tspan font-weight="700" fill="#dc2626">178 400 км</tspan></text>
+  <text x="528" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">«Забытые» архивные коды в блоках дверей/фар</text>
+
+  <!-- Bottom summary bar -->
+  <rect x="24" y="344" width="712" height="42" rx="8" fill="#1e293b"/>
+  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Правило расчёта по моточасам: Средняя скорость в городе 25–35 км/ч, в смешанном цикле 35–45 км/ч.</text>
+  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Если на приборке 98 000 км, а в ЭБУ 4 850 моточасов (98 000 / 4850 = 20,2 км/ч) — перед вами явная скрутка примерно вдвое!</text>
+</svg>

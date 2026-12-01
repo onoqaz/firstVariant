@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">«Цифровой паспорт» авто и связка ТО с электроникой</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Завершение послепокупного ТО: сброс электронных счётчиков, адаптации и сохранение эталонов</text>
+
+  <!-- Left column: Mandatory electronic procedures after mechanical maintenance -->
+  <rect x="24" y="68" width="352" height="236" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="200" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#2563eb">1. Электроника после «механического» ТО</text>
+
+  <rect x="38" y="104" width="324" height="36" rx="5" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="48" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Замена масла ДВС → сброс ТО + счётчик DPF</text>
+  <text x="48" y="134" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">На дизеле без сброса «Oil Dilution» упадёт в аварию</text>
+
+  <rect x="38" y="146" width="324" height="36" rx="5" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="48" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Новая АКБ → прописка ёмкости/типа в BMS (IBS)</text>
+  <text x="48" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Иначе генератор перезарядит AGM или недозарядит EFB</text>
+
+  <rect x="38" y="188" width="324" height="36" rx="5" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="48" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Задние колодки → сервисный режим EPB</text>
+  <text x="48" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Механическое вкручивание ломает редуктор электроручника</text>
+
+  <rect x="38" y="230" width="324" height="36" rx="5" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="48" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Масло АКПП/DSG/Haldex + Дроссель → адаптация</text>
+  <text x="48" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Обучение крайних упоров заслонки и точек касания</text>
+
+  <text x="200" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">Любое ТО без сканера сегодня = незавершённый ремонт!</text>
+
+  <!-- Right column: Digital Passport -->
+  <rect x="392" y="68" width="344" height="236" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="564" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#16a34a">2. Создание «Цифрового паспорта» авто</text>
+
+  <rect x="406" y="104" width="316" height="58" rx="6" fill="#ecfdf5" stroke="#86efac" stroke-width="1.5"/>
+  <text x="418" y="123" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">А. Полный бэкап кодировок (Backup Coding)</text>
+  <text x="418" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Сохранить Long Coding, адаптации и SW ID всех блоков</text>
+  <text x="418" y="153" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Спасёт при слёте кодировки ABS/BCM или замене блока</text>
+
+  <rect x="406" y="170" width="316" height="68" rx="6" fill="#ecfdf5" stroke="#86efac" stroke-width="1.5"/>
+  <text x="418" y="189" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#2563eb">Б. Эталонный лог Live Data (Baseline)</text>
+  <text x="418" y="205" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Записать на прогретом ХХ и при 2500 об/мин:</text>
+  <text x="418" y="219" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">• LTFT / STFT (коррекции), MAF/MAP, давление рампы</text>
+  <text x="418" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">• Коррекции форсунок, зарядка (В), фазы (град.)</text>
+
+  <rect x="406" y="246" width="316" height="44" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="418" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">В. Запись PIN / номера краски / VIN блоков</text>
+  <text x="418" y="279" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Хранить в облаке: VIN, код магнитолы, история пробега</text>
+
+  <!-- Bottom note -->
+  <rect x="24" y="318" width="712" height="66" rx="8" fill="#1e293b"/>
+  <text x="40" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#86efac">Зачем нужен эталонный лог (Baseline) через год?</text>
+  <text x="40" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f8fafc">Когда мотор начнёт плохо заводиться или поджирать топливо, вы откроете архив: раньше MAF на ХХ показывал 2.3 г/с,</text>
+  <text x="40" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f8fafc">а LTFT был −1.2%, а сейчас MAF 3.1 г/с и LTFT +11% — диагноз «устающий ДМРВ / подсос» виден за 2 минуты без гадания.</text>
+</svg>

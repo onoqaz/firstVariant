@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Опрессовка турбовпуска дымом под давлением 1.0–1.5 бар</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему атмосферный дымогенератор (0.1 бар) не находит трещину, которая раскрывается только под наддувом</text>
+
+  <!-- Smoke + Pressure Adapter -->
+  <rect x="22" y="72" width="135" height="92" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="89" y="93" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Дымогенератор</text>
+  <text x="89" y="109" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1d4ed8">+ Редуктор с</text>
+  <text x="89" y="123" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1d4ed8">манометром</text>
+  <rect x="44" y="133" width="90" height="22" rx="4" fill="#dc2626"/>
+  <text x="89" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">1.0–1.5 бар!</text>
+
+  <!-- MAF Warning -->
+  <rect x="22" y="182" width="135" height="62" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="89" y="201" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">ПОСЛЕ ДМРВ (MAF)!</text>
+  <text x="89" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Масляный дым и давление</text>
+  <text x="89" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">убьют корпус/плёнку MAF</text>
+
+  <!-- Plug + Pipe flow -->
+  <rect x="172" y="98" width="22" height="40" rx="3" fill="#475569"/>
+  <line x1="157" y1="118" x2="172" y2="118" stroke="#2563eb" stroke-width="4"/>
+  <text x="183" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#334155">Заглушка</text>
+
+  <!-- Turbo Compressor -->
+  <circle cx="242" cy="118" r="30" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+  <text x="242" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Холодная</text>
+  <text x="242" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">улитка</text>
+  <line x1="194" y1="118" x2="212" y2="118" stroke="#2563eb" stroke-width="6"/>
+
+  <!-- Bypass DV -->
+  <rect x="292" y="64" width="110" height="44" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="347" y="83" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309">Байпас (DV)</text>
+  <text x="347" y="98" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#92400e">Рваная мембрана</text>
+  <line x1="347" y1="118" x2="347" y2="108" stroke="#d97706" stroke-width="3"/>
+
+  <!-- Pipe to Intercooler -->
+  <polyline points="272,118 425,118 425,195" fill="none" stroke="#2563eb" stroke-width="8" opacity="0.35"/>
+  <polyline points="272,118 425,118 425,195" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+  <!-- Intercooler -->
+  <rect x="365" y="195" width="160" height="72" rx="6" fill="#eff6ff" stroke="#0284c7" stroke-width="2"/>
+  <line x1="382" y1="212" x2="508" y2="212" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="382" y1="224" x2="508" y2="224" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="382" y1="236" x2="508" y2="236" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="382" y1="248" x2="508" y2="248" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="445" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">Интеркулер</text>
+
+  <!-- Smoke leaks markers -->
+  <!-- Leak 1: Lower silicone hose -->
+  <circle cx="425" cy="162" r="7" fill="#dc2626"/>
+  <text x="342" y="155" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Трещина патрубка</text>
+  <text x="342" y="168" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#991b1b">(на 0.1 бар закрыта!)</text>
+  <line x1="395" y1="162" x2="418" y2="162" stroke="#dc2626" stroke-width="1.5"/>
+
+  <!-- Leak 2: Intercooler endtank -->
+  <circle cx="525" cy="231" r="7" fill="#dc2626"/>
+  <text x="538" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Завальцовка бачка</text>
+  <text x="538" y="241" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#991b1b">и пробитые соты</text>
+
+  <!-- Pipe from Intercooler to Throttle & Intake -->
+  <polyline points="525,212 580,212 580,118 625,118" fill="none" stroke="#2563eb" stroke-width="8" opacity="0.35"/>
+  <polyline points="525,212 580,212 580,118 625,118" fill="none" stroke="#2563eb" stroke-width="2"/>
+
+  <!-- Leak 3: Quick-connect O-ring -->
+  <circle cx="580" cy="155" r="7" fill="#dc2626"/>
+  <text x="515" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Кольцо</text>
+  <text x="515" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">быстросъёма</text>
+  <line x1="548" y1="155" x2="573" y2="155" stroke="#dc2626" stroke-width="1.5"/>
+
+  <!-- Throttle + Manifold -->
+  <rect x="625" y="88" width="112" height="62" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="681" y="110" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Дроссель +</text>
+  <text x="681" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Коллектор</text>
+  <text x="681" y="141" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#15803d">TMAP / Форсунки</text>
+
+  <!-- Leak 4: PCV / Seals -->
+  <rect x="625" y="170" width="112" height="58" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="681" y="189" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#c2410c">Внимание на ВКГ!</text>
+  <text x="681" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">Не забудьте заглушить</text>
+  <text x="681" y="217" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">или проконтролировать PCV</text>
+
+  <!-- Bottom comparison -->
+  <rect x="22" y="286" width="715" height="96" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="38" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Правило безопасной опрессовки турбомотора:</text>
+  <text x="38" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">1. Подавайте <tspan font-weight="700" fill="#16a34a">1.0–1.5 бар</tspan> через редуктор (не напрямую 6 бар с компрессора — разорвёте кулер или выдавите сальники!).</text>
+  <text x="38" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">2. Если давление не растёт — где-то большая дыра. Если держит 1.3 бар — брызгайте мыльным раствором и шевелите патрубки.</text>
+  <text x="38" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">3. Обязательно снимите крышку маслозаливной горловины или отсеките ВКГ, если в картере поднимается давление.</text>
+</svg>

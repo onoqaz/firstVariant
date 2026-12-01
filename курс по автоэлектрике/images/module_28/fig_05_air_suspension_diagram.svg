@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Пневмоподвеска и адаптивные амортизаторы (CDC / ADS)</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Компрессор, залипание реле при утечке, блок клапанов, 4 датчика высоты и калибровка уровня кузова</text>
+
+  <!-- ECU -->
+  <rect x="285" y="66" width="190" height="84" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+  <text x="380" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff">ЭБУ Пневмоподвески</text>
+  <text x="380" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#cbd5e1">(Level Control / Airmatic)</text>
+  <text x="380" y="125" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#fbbf24">CAN (скорость, двери, тормоз)</text>
+  <text x="380" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#93c5fd">Калибровка высоты (мм)</text>
+
+  <!-- Left: Power Relay + Compressor -->
+  <rect x="24" y="66" width="224" height="106" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="136" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">Силовое реле + пред 40 А</text>
+  <text x="36" y="105" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Ток компрессора: 20 – 35 А!</text>
+  <text x="36" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">• При утечке в баллоне реле</text>
+  <text x="36" y="137" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">  сваривается и НЕ размыкается —</text>
+  <text x="36" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">  компрессор сгорает за 10 минут!</text>
+  <text x="36" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#991b1b">Менять компрессор ТОЛЬКО с новым реле!</text>
+
+  <rect x="24" y="186" width="224" height="94" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="136" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Компрессор + осушитель</text>
+  <text x="36" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Даёт до 12–16 бар в ресивер.</text>
+  <text x="36" y="240" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Клапан сброса N111 (стравливает</text>
+  <text x="36" y="254" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">  воздух обратно через силикагель).</text>
+  <text x="36" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">• Датчик t°: отключение при &gt; 120 °C.</text>
+
+  <!-- Center: Valve block -->
+  <rect x="285" y="176" width="190" height="104" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="380" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e40af">Блок клапанов (6 катушек)</text>
+  <text x="298" y="217" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• 4 клапана на стойки (FL, FR, RL, RR)</text>
+  <text x="298" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• 1 клапан ресивера (аккумулятор)</text>
+  <text x="298" y="249" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Встроенный датчик давления</text>
+  <text x="298" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#2563eb">Травит внутри = падает на 1 ось ночью</text>
+
+  <!-- Right: 4 Height sensors + CDC dampers -->
+  <rect x="512" y="66" width="224" height="106" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="624" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">4 датчика уровня (Холл + тяга)</text>
+  <text x="524" y="105" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Питание 5 В, масса, сигнал 0.5–4.5 В.</text>
+  <text x="524" y="121" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Закисла тяга = сломан кронштейн,</text>
+  <text x="524" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">  машина «перекошена» на 1 угол!</text>
+  <text x="524" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#166534">• После замены: адаптация рулеткой</text>
+  <text x="524" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#166534">  (центр ступицы — арка крыла в мм).</text>
+
+  <rect x="512" y="186" width="224" height="94" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="624" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">Адаптивные амортизаторы (CDC)</text>
+  <text x="524" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Пропорциональные клапаны на стойках.</text>
+  <text x="524" y="240" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Управление ШИМ по току (0.3–1.8 А).</text>
+  <text x="524" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Обрыв провода у колеса = подвеска</text>
+  <text x="524" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0284c7">  встаёт в «максимальную жёсткость»!</text>
+
+  <!-- Connections -->
+  <line x1="248" y1="114" x2="285" y2="108" stroke="#dc2626" stroke-width="2"/>
+  <line x1="136" y1="172" x2="136" y2="186" stroke="#dc2626" stroke-width="2.5"/>
+  <line x1="248" y1="228" x2="285" y2="228" stroke="#d97706" stroke-width="2.5"/>
+  <line x1="380" y1="150" x2="380" y2="176" stroke="#2563eb" stroke-width="2"/>
+  <line x1="475" y1="108" x2="512" y2="108" stroke="#16a34a" stroke-width="2"/>
+  <line x1="475" y1="136" x2="512" y2="210" stroke="#0284c7" stroke-width="2"/>
+
+  <!-- Bottom 4 air struts + leak test -->
+  <rect x="24" y="296" width="712" height="58" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+  <text x="380" y="315" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Как отличить дырявый пневмобаллон от неисправного блока клапанов за 1 ночь:</text>
+  <text x="380" y="333" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Переведите авто в режим «Домкрат» (Jack Mode — блок закрывает все клапаны и засыпает) или снимите пред пневмы на ночь.</text>
+  <text x="380" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#2563eb">Упало одно колесо — травит баллон/штуцер стойки. Упали оба колеса оси — травит блок клапанов или магистраль!</text>
+
+  <!-- Footer -->
+  <rect x="24" y="366" width="712" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="380" y="388" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Помните: при открытой двери или поднятии на подъёмнике без режима «Домкрат» блок может полностью сдуть стойки или сломать баллон!</text>
+</svg>

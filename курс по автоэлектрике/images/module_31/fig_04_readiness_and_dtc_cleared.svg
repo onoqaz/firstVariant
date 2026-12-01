@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
+  <rect x="2" y="2" width="756" height="396" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Мониторы готовности (Readiness) и Distance since DTCs cleared</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Три сценария, которые видит диагност в OBD Mode 01 (PID 01 и PID 31) и проверке CVN</text>
+
+  <!-- Column headers -->
+  <rect x="24" y="62" width="166" height="28" rx="6" fill="#1e293b"/>
+  <text x="107" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Состояние авто</text>
+
+  <rect x="198" y="62" width="170" height="28" rx="6" fill="#1e293b"/>
+  <text x="283" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">PID 31 (После сброса DTC)</text>
+
+  <rect x="376" y="62" width="188" height="28" rx="6" fill="#1e293b"/>
+  <text x="470" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Readiness Monitors (PID 01)</text>
+
+  <rect x="572" y="62" width="164" height="28" rx="6" fill="#1e293b"/>
+  <text x="654" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Вывод диагноста</text>
+
+  <!-- ROW 1: Normal -->
+  <rect x="24" y="98" width="712" height="74" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="107" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#16a34a">1. ЧЕСТНЫЙ АВТО</text>
+  <text x="107" y="145" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">Ошибки давно не тёрли,</text>
+  <text x="107" y="159" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1e293b">прошивка заводская</text>
+
+  <line x1="194" y1="106" x2="194" y2="164" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="283" y="127" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#16a34a">4 250 км</text>
+  <text x="283" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Warm-ups: 180+ циклов</text>
+  <text x="283" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(или от 200–500 км)</text>
+
+  <line x1="372" y1="106" x2="372" y2="164" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="470" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#16a34a">ALL COMPLETE (Готовы)</text>
+  <text x="470" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Catalyst: OK | O2 Sensor: OK</text>
+  <text x="470" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">EVAP / EGR: OK | CVN: Сток</text>
+
+  <line x1="568" y1="106" x2="568" y2="164" stroke="#bbf7d0" stroke-width="1.5"/>
+  <text x="654" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">Система прошла все</text>
+  <text x="654" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">самопроверки ЭБУ</text>
+  <text x="654" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Скрытого сброса нет</text>
+
+  <!-- ROW 2: Cleared before showing -->
+  <rect x="24" y="180" width="712" height="74" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="107" y="208" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ea580c">2. СБРОС ПЕРЕД</text>
+  <text x="107" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ea580c">ОСМОТРОМ</text>
+  <text x="107" y="241" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Стерли ELM327 или клеммой</text>
+
+  <line x1="194" y1="188" x2="194" y2="246" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="283" y="209" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ea580c">3 км</text>
+  <text x="283" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Warm-ups: 0–1 цикл</text>
+  <text x="283" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Сброс 15 минут назад!</text>
+
+  <line x1="372" y1="188" x2="372" y2="246" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="470" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ea580c">INCOMPLETE (Не готовы)</text>
+  <text x="470" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Catalyst: INC | O2 Sensor: INC</text>
+  <text x="470" y="239" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">EVAP: INC | Ошибок пока: 0</text>
+
+  <line x1="568" y1="188" x2="568" y2="246" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="654" y="208" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">Требуется длинный</text>
+  <text x="654" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ea580c">дорожный тест + логи</text>
+  <text x="654" y="240" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Ищите P0420 / пропуски</text>
+
+  <!-- ROW 3: DTC Off -->
+  <rect x="24" y="262" width="712" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="107" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">3. КРИВАЯ ПРОШИВКА</text>
+  <text x="107" y="306" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">(DTC OFF)</text>
+  <text x="107" y="323" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Маска ошибок затёрта в софте</text>
+
+  <line x1="194" y1="270" x2="194" y2="328" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="283" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">Любой (напр. 12 000)</text>
+  <text x="283" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Снять фишку с ДК2 / ДМРВ:</text>
+  <text x="283" y="322" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Check НЕ загорается!</text>
+
+  <line x1="372" y1="270" x2="372" y2="328" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="470" y="287" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Аномалия мониторов и кодов</text>
+  <text x="470" y="305" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Вечный INC или Not Supported</text>
+  <text x="470" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Код P0000 | CVN ≠ заводской</text>
+
+  <line x1="568" y1="270" x2="568" y2="328" stroke="#fecaca" stroke-width="1.5"/>
+  <text x="654" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Критичный риск!</text>
+  <text x="654" y="306" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Под «пустым» сканером</text>
+  <text x="654" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">прячутся детонация / бедная смесь</text>
+
+  <!-- Bottom dark bar -->
+  <rect x="24" y="346" width="712" height="40" rx="8" fill="#1e293b"/>
+  <text x="380" y="363" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Совет продавцу при честной подготовке: после ремонта снимите ошибку и обязательно проедьте ездовой цикл,</text>
+  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">чтобы все Readiness Monitors перешли в статус Complete — это сразу снимает любые подозрения у покупателя.</text>
+</svg>
