@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   Flame,
+  Play,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -11,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
+import { CarSoundEngine } from '../car3d/soundEngine';
 
 type CardStatus = 'idle' | 'disaster' | 'safe';
 
@@ -125,9 +127,34 @@ const SCENARIOS: MistakeScenario[] = [
   },
 ];
 
-const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status }) => {
+const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }> = ({
+  id,
+  status,
+  animSeed,
+}) => {
   const isDisaster = status === 'disaster';
   const isSafe = status === 'safe';
+  const [t, setT] = useState(0);
+
+  useEffect(() => {
+    if (!isDisaster) {
+      setT(0);
+      return;
+    }
+    let rafId = 0;
+    const start = performance.now();
+    const duration = 2200;
+    const tick = (now: number) => {
+      const next = Math.min(1, (now - start) / duration);
+      setT(next);
+      if (next < 1) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    setT(0);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isDisaster, animSeed]);
 
   return (
     <div className="relative rounded-xl bg-slate-100 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 overflow-hidden p-2">
@@ -149,20 +176,31 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
               SRS Модуль
             </text>
             {/* Wires */}
-            <path d="M 130 70 L 205 70 M 130 90 L 205 90" stroke="#eab308" strokeWidth="3.5" />
+            <path d="M 130 70 L 205 70 M 130 90 L 205 90" stroke={isDisaster ? '#ef4444' : '#eab308'} strokeWidth="3.5" />
             {/* Multimeter */}
             <rect x="215" y="42" width="105" height="74" rx="10" className="fill-amber-500/20 stroke-amber-500" strokeWidth="2" />
             <rect x="228" y="52" width="79" height="24" rx="4" className="fill-slate-900" />
             <text x="267" y="68" textAnchor="middle" className="fill-emerald-400 text-[11px] font-mono font-bold">
-              {isDisaster ? 'BOOM!' : isSafe ? 'SCAN OK' : 'Ω  2.2'}
+              {isDisaster ? (t > 0.45 ? 'BOOM!' : `${Math.round(t * 62)} мА!`) : isSafe ? 'SCAN OK' : 'Ω  2.2'}
             </text>
             <text x="267" y="99" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-bold">
               {isSafe ? 'Имитатор 2.2 Ω' : 'Омметр (Ω)'}
             </text>
-            {isDisaster && (
-              <g className="animate-pulse">
-                <circle cx="82" cy="46" r="34" fill="#f97316" fillOpacity="0.45" />
-                <path d="M 54 44 Q 82 4 110 44 Z" fill="#f8fafc" stroke="#ef4444" strokeWidth="2.5" />
+            {isDisaster && t > 0.35 && (
+              <g>
+                <circle
+                  cx="82"
+                  cy="44"
+                  r={12 + Math.min(1, (t - 0.35) / 0.65) * 30}
+                  fill="#f97316"
+                  fillOpacity={0.55 * (1 - (t - 0.35) * 0.4)}
+                />
+                <path
+                  d={`M ${82 - 28 * Math.min(1, (t - 0.35) * 2)} 46 Q 82 ${46 - 42 * Math.min(1, (t - 0.35) * 2)} ${82 + 28 * Math.min(1, (t - 0.35) * 2)} 46 Z`}
+                  fill="#f8fafc"
+                  stroke="#ef4444"
+                  strokeWidth="2.5"
+                />
                 <text x="82" y="34" textAnchor="middle" className="fill-rose-600 text-[11px] font-black">
                   БАХ!
                 </text>
@@ -182,9 +220,9 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
             {/* Injector body */}
             <rect x="108" y="46" width="34" height="58" rx="4" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
             <rect x="142" y="54" width="26" height="16" rx="3" className={isDisaster ? 'fill-rose-500' : 'fill-sky-500'} />
-            {/* Connector pulled off */}
+            {/* Connector sliding off smoothly */}
             <rect
-              x={isDisaster ? 202 : 168}
+              x={isDisaster ? 168 + Math.min(1, t * 2) * 38 : 168}
               y="52"
               width="44"
               height="20"
@@ -192,16 +230,20 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
               className="fill-amber-500/80 stroke-amber-600"
               strokeWidth="1.5"
             />
-            <path d={isDisaster ? 'M 246 62 L 320 62' : 'M 212 62 L 320 62'} stroke="#38bdf8" strokeWidth="3" />
+            <path d={isDisaster ? `M ${212 + Math.min(1, t * 2) * 38} 62 L 320 62` : 'M 212 62 L 320 62'} stroke="#38bdf8" strokeWidth="3" />
             <text x="280" y="52" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-bold">
               ЭБУ 130 В
             </text>
             {/* Piston cylinder */}
             <rect x="92" y="108" width="66" height="36" rx="4" className="fill-slate-200 dark:fill-slate-900 stroke-slate-500" strokeWidth="1.5" />
-            {isDisaster && (
-              <g className="animate-pulse">
-                <path d="M 125 104 L 108 138 L 142 138 Z" fill="#ef4444" fillOpacity="0.85" />
-                <text x="240" y="125" className="fill-rose-500 text-[11px] font-black">
+            {isDisaster && t > 0.3 && (
+              <g>
+                <path
+                  d={`M 125 104 L ${125 - 18 * Math.min(1, (t - 0.3) * 2)} ${104 + 34 * Math.min(1, (t - 0.3) * 2)} L ${125 + 18 * Math.min(1, (t - 0.3) * 2)} ${104 + 34 * Math.min(1, (t - 0.3) * 2)} Z`}
+                  fill="#ef4444"
+                  fillOpacity="0.85"
+                />
+                <text x="242" y="125" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
                   ИГЛА ЗАВИСЛА ОТКРЫТОЙ!
                 </text>
               </g>
@@ -219,11 +261,14 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
           <g>
             {/* Battery + */}
             <rect x="24" y="48" width="60" height="58" rx="8" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
-            <text x="54" y="81" textAnchor="middle" className="fill-rose-500 text-[13px] font-black">
+            <text x="54" y="75" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
               +12В
             </text>
+            <text x="54" y="92" textAnchor="middle" className="fill-amber-400 text-[10px] font-mono font-bold">
+              {isDisaster ? `${Math.round(8 + t * 18)} А` : '0.8 А'}
+            </text>
             {/* Wire to fuse */}
-            <path d="M 84 77 L 135 77" stroke={isDisaster ? '#ef4444' : '#f59e0b'} strokeWidth="5" />
+            <path d="M 84 77 L 135 77" stroke={isDisaster && t > 0.35 ? '#ef4444' : '#f59e0b'} strokeWidth={isDisaster ? 3 + t * 4 : 4} />
             {/* Fuse block */}
             <rect
               x="135"
@@ -231,30 +276,35 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
               width="66"
               height="50"
               rx="8"
-              className={isDisaster ? 'fill-rose-500/30 stroke-rose-500' : 'fill-sky-500/20 stroke-sky-500'}
+              className={isDisaster ? 'fill-emerald-500/20 stroke-emerald-500' : 'fill-sky-500/20 stroke-sky-500'}
               strokeWidth="2"
             />
-            <text x="168" y="82" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[13px] font-black">
+            <text x="168" y="76" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-black">
               {isDisaster ? '30 А' : isSafe ? 'Лампа H4' : '10 А → ?'}
             </text>
-            {/* Wire to BCM */}
+            {isDisaster && (
+              <text x="168" y="92" textAnchor="middle" className="fill-emerald-400 text-[9px] font-bold">
+                НЕ ГОРИТ!
+              </text>
+            )}
+            {/* Overheated wire to BCM */}
             <path
               d="M 201 77 L 265 77"
-              stroke={isDisaster ? '#ef4444' : '#38bdf8'}
-              strokeWidth={isDisaster ? 6 : 3}
-              className={isDisaster ? 'animate-pulse' : ''}
+              stroke={isDisaster ? (t > 0.5 ? '#ef4444' : '#f97316') : '#38bdf8'}
+              strokeWidth={isDisaster ? 3 + t * 5 : 3}
             />
             {/* BCM */}
-            <rect x="265" y="45" width="72" height="64" rx="8" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
+            <rect x="265" y="45" width="72" height="64" rx="8" className={isDisaster && t > 0.7 ? 'fill-rose-500/30 stroke-rose-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
             <text x="301" y="81" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[12px] font-bold">
               BCM
             </text>
-            {isDisaster && (
-              <g className="animate-bounce">
-                <circle cx="232" cy="54" r="14" fill="#64748b" fillOpacity="0.6" />
-                <circle cx="295" cy="36" r="16" fill="#ef4444" fillOpacity="0.5" />
-                <text x="232" y="132" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
-                  ДЫМ! ПЛАВИТСЯ ЖГУТ 0.75 мм²
+            {isDisaster && t > 0.3 && (
+              <g>
+                <circle cx="222" cy={64 - t * 28} r={6 + t * 10} fill="#94a3b8" fillOpacity={0.65 - t * 0.25} />
+                <circle cx="242" cy={58 - t * 22} r={8 + t * 11} fill="#64748b" fillOpacity={0.7 - t * 0.2} />
+                {t > 0.65 && <circle cx="295" cy="40" r={10 + (t - 0.65) * 30} fill="#ef4444" fillOpacity="0.55" />}
+                <text x="232" y="135" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
+                  {t > 0.7 ? 'ДЫМ! СГОРЕЛ ЖГУТ 0.75 мм² И BCM' : 'НАГРЕВ ИЗОЛЯЦИИ...'}
                 </text>
               </g>
             )}
@@ -265,24 +315,24 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
         {id === 'truck-24v' && (
           <g>
             {/* Batt 1 */}
-            <rect x="28" y="38" width="90" height="62" rx="8" className={isDisaster ? 'fill-rose-500/25 stroke-rose-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
+            <rect x="28" y="38" width="90" height="62" rx="8" className={isDisaster && t > 0.5 ? 'fill-rose-500/25 stroke-rose-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
             <text x="73" y="64" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
               АКБ №1
             </text>
             <text x="73" y="84" textAnchor="middle" className={`text-[13px] font-black ${isDisaster ? 'fill-rose-500' : 'fill-emerald-500'}`}>
-              {isDisaster ? '15.8 В!' : '14.0 В'}
+              {isDisaster ? `${(14.0 + t * 1.8).toFixed(1)} В!` : '14.0 В'}
             </text>
 
             {/* Series link */}
             <path d="M 118 69 L 154 69" stroke="#f59e0b" strokeWidth="4" />
 
             {/* Batt 2 */}
-            <rect x="154" y="38" width="90" height="62" rx="8" className={isDisaster ? 'fill-amber-500/25 stroke-amber-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
+            <rect x="154" y="38" width="90" height="62" rx="8" className={isDisaster && t > 0.5 ? 'fill-amber-500/25 stroke-amber-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
             <text x="199" y="64" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
               АКБ №2
             </text>
             <text x="199" y="84" textAnchor="middle" className={`text-[13px] font-black ${isDisaster ? 'fill-amber-500' : 'fill-emerald-500'}`}>
-              {isDisaster ? '11.1 В!' : '14.0 В'}
+              {isDisaster ? `${(12.6 - t * 1.5).toFixed(1)} В!` : '14.0 В'}
             </text>
 
             {/* Load or DC-DC */}
@@ -294,9 +344,13 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
               {isSafe ? '24→12 В' : 'Перекос'}
             </text>
             {isDisaster && (
-              <text x="180" y="128" textAnchor="middle" className="fill-rose-500 text-[11px] font-black animate-pulse">
-                АКБ №1 КИПИТ · АКБ №2 СУЛЬФАТИРУЕТСЯ
-              </text>
+              <g>
+                <circle cx="52" cy={40 - ((t * 45) % 24)} r="4" fill="#f97316" fillOpacity="0.8" />
+                <circle cx="88" cy={42 - ((t * 60 + 10) % 24)} r="5" fill="#ef4444" fillOpacity="0.7" />
+                <text x="180" y="128" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
+                  АКБ №1 КИПИТ · АКБ №2 СУЛЬФАТИРУЕТСЯ
+                </text>
+              </g>
             )}
           </g>
         )}
@@ -305,16 +359,19 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
         {id === 'clockspring-rack' && (
           <g>
             {/* Clockspring spiral */}
-            <circle
-              cx="115"
-              cy="76"
-              r="46"
-              fill="none"
-              className={isDisaster ? 'stroke-rose-500 animate-pulse' : 'stroke-sky-500'}
-              strokeWidth="4"
-              strokeDasharray={isDisaster ? '10 6' : undefined}
-            />
-            <circle cx="115" cy="76" r="28" fill="none" className="stroke-amber-500" strokeWidth="3" />
+            <g transform={`rotate(${isDisaster ? Math.round(t * 540) : 0} 115 76)`}>
+              <circle
+                cx="115"
+                cy="76"
+                r="46"
+                fill="none"
+                className={isDisaster && t > 0.6 ? 'stroke-rose-500' : 'stroke-sky-500'}
+                strokeWidth="4"
+                strokeDasharray={isDisaster && t > 0.6 ? '10 6' : undefined}
+              />
+              <circle cx="115" cy="76" r="28" fill="none" className="stroke-amber-500" strokeWidth="3" />
+              <line x1="115" y1="30" x2="115" y2="76" stroke="#94a3b8" strokeWidth="3" />
+            </g>
             <circle cx="115" cy="76" r="12" className="fill-slate-400 dark:fill-slate-700" />
             <text x="115" y="139" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-bold">
               Шлейф Clockspring + SAS
@@ -323,7 +380,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
             {/* Status Box */}
             <rect x="190" y="38" width="145" height="76" rx="10" className="fill-slate-200 dark:fill-slate-900 stroke-slate-500" strokeWidth="1.5" />
             <text x="262" y="65" textAnchor="middle" className={`text-[12px] font-black ${isDisaster ? 'fill-rose-500' : isSafe ? 'fill-emerald-500' : 'fill-amber-500'}`}>
-              {isDisaster ? 'ОБРЫВ ЛЕНТЫ!' : isSafe ? 'РУЛЬ ЗАФИКСИРОВАН' : 'ПРОВЕРЬ 0°'}
+              {isDisaster ? (t > 0.65 ? 'ОБРЫВ ЛЕНТЫ!' : `КРУТИТ: ${Math.round(t * 720)}°`) : isSafe ? 'РУЛЬ ЗАФИКСИРОВАН' : 'ПРОВЕРЬ 0°'}
             </text>
             <text x="262" y="86" textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 text-[10px]">
               {isDisaster ? 'SRS + ESP Error' : isSafe ? 'Пауза 15 мин + SAS 0°' : 'Не вращать вал!'}
@@ -336,8 +393,11 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
           <g>
             {/* Battery 12V */}
             <rect x="26" y="45" width="76" height="60" rx="8" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
-            <text x="64" y="79" textAnchor="middle" className="fill-rose-500 text-[13px] font-black">
+            <text x="64" y="75" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
               +12.6 В
+            </text>
+            <text x="64" y="92" textAnchor="middle" className="fill-amber-400 text-[10px] font-mono font-bold">
+              {isDisaster ? `P = ${(1 + t * 7).toFixed(1)}×` : 'ШИМ 4.4В'}
             </text>
             <path d="M 102 75 L 185 75" stroke={isDisaster ? '#ef4444' : isSafe ? '#22c55e' : '#eab308'} strokeWidth="4" strokeDasharray={isSafe ? '6 4' : undefined} />
             {/* Glow plug */}
@@ -345,17 +405,28 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
             <rect
               x="263"
               y="68"
-              width="52"
+              width={isDisaster && t > 0.72 ? 32 : 52}
               height="14"
               rx="6"
-              className={isDisaster ? 'fill-rose-500 animate-ping' : isSafe ? 'fill-amber-400' : 'fill-slate-500'}
+              fill={isDisaster ? (t > 0.45 ? '#fef08a' : '#f97316') : isSafe ? '#fbbf24' : '#64748b'}
             />
+            {/* Falling broken ceramic tip */}
+            {isDisaster && t > 0.72 && (
+              <rect
+                x="300"
+                y={72 + (t - 0.72) * 140}
+                width="16"
+                height="10"
+                rx="3"
+                fill="#ef4444"
+              />
+            )}
             <text x="224" y="50" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold">
               Свеча 4.4 В (Керамика)
             </text>
             <text x="180" y="130" textAnchor="middle" className={`text-[11px] font-black ${isDisaster ? 'fill-rose-500' : isSafe ? 'fill-emerald-500' : 'fill-slate-500'}`}>
               {isDisaster
-                ? 'ПЕРЕКАЛ ×8! ОБЛОМОК УПАЛ В ГБЦ'
+                ? (t > 0.72 ? 'ПЕРЕКАЛ ×8! ОБЛОМОК УПАЛ В ГБЦ' : 'ТЕМПЕРАТУРА > 1400 °C!')
                 : isSafe
                 ? 'Замер Ом + токовые клещи на ШИМ'
                 : 'ШИМ 4.4 В ≠ 12 В напрямую'}
@@ -377,6 +448,15 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus }> = ({ id, status 
 
 export const MistakesLabPage: React.FC = () => {
   const { state, completeMission } = useProgress();
+  const soundRef = useRef<CarSoundEngine | null>(null);
+
+  useEffect(() => {
+    soundRef.current = new CarSoundEngine();
+    return () => {
+      soundRef.current?.dispose();
+      soundRef.current = null;
+    };
+  }, []);
 
   // Initialize from completedMissions so saved progress stays visible
   const [statuses, setStatuses] = useState<Record<string, CardStatus>>(() => {
@@ -388,10 +468,13 @@ export const MistakesLabPage: React.FC = () => {
   });
 
   const [disasterHistory, setDisasterHistory] = useState<Record<string, boolean>>({});
+  const [animSeeds, setAnimSeeds] = useState<Record<string, number>>({});
 
   const handleRisk = (scenario: MistakeScenario) => {
+    soundRef.current?.playDisasterPop();
     setStatuses((prev) => ({ ...prev, [scenario.id]: 'disaster' }));
     setDisasterHistory((prev) => ({ ...prev, [scenario.id]: true }));
+    setAnimSeeds((prev) => ({ ...prev, [scenario.id]: (prev[scenario.id] ?? 0) + 1 }));
   };
 
   const handleSafe = (scenario: MistakeScenario) => {
@@ -509,7 +592,7 @@ export const MistakesLabPage: React.FC = () => {
                 </div>
 
                 {/* Animated SVG scene */}
-                <ScenarioSvg id={scenario.id} status={status} />
+                <ScenarioSvg id={scenario.id} status={status} animSeed={animSeeds[scenario.id] ?? 0} />
 
                 {/* Outcome panel */}
                 {status === 'disaster' && (
@@ -579,6 +662,18 @@ export const MistakesLabPage: React.FC = () => {
                   <Wrench className="w-4 h-4 shrink-0" />
                   {scenario.safeActionLabel}
                 </button>
+
+                {status === 'disaster' && (
+                  <button
+                    type="button"
+                    onClick={() => handleRisk(scenario)}
+                    title="Повторить анимацию аварии"
+                    className="inline-flex items-center gap-1 px-2.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-bold"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Повтор
+                  </button>
+                )}
 
                 {status !== 'idle' && (
                   <button

@@ -190,7 +190,7 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -245,9 +245,29 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
     scene.add(pad);
 
     const interactiveObjects: THREE.Object3D[] = [];
+    const thermalEntries: {
+      compId: ComponentId;
+      mat: THREE.MeshStandardMaterial;
+      origColor: number;
+      origEmissive: number;
+      origEmissiveInt: number;
+    }[] = [];
+
     const registerInteractive = (obj: THREE.Object3D, componentId: ComponentId) => {
       obj.traverse((child) => {
         child.userData.componentId = componentId;
+        if ((child as THREE.Mesh).isMesh) {
+          const mat = (child as THREE.Mesh).material;
+          if (mat instanceof THREE.MeshStandardMaterial) {
+            thermalEntries.push({
+              compId: componentId,
+              mat,
+              origColor: mat.color.getHex(),
+              origEmissive: mat.emissive.getHex(),
+              origEmissiveInt: mat.emissiveIntensity,
+            });
+          }
+        }
       });
       interactiveObjects.push(obj);
     };
@@ -913,17 +933,36 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
     });
     ro.observe(container);
 
+    const steamParticles: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; phase: number }[] = [];
+    for (let i = 0; i < 10; i++) {
+      const sMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.45 });
+      const sm = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), sMat);
+      sm.visible = false;
+      carGroup.add(sm);
+      steamParticles.push({ mesh: sm, mat: sMat, phase: i / 10 });
+    }
+
     // ---- ANIMATION LOOP ----
     let rafId = 0;
-    const clock = new THREE.Clock();
+    let prevMs = performance.now();
+    const startMs = prevMs;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      const nowMs = performance.now();
+      const dt = Math.min((nowMs - prevMs) / 1000, 0.05);
+      prevMs = nowMs;
+      const elapsed = (nowMs - startMs) / 1000;
 
       const { hwState: hw, solution: sol, toolMode: mode, redProbe: rTp, blackProbe: bTp, selectedComponent: selComp } =
         latestRef.current;
+
+      // Scene background & fog switch for Thermal FLIR camera
+      const targetBgHex = hw.thermalMode ? 0x070414 : 0x0b1120;
+      if ((scene.background as THREE.Color).getHex() !== targetBgHex) {
+        (scene.background as THREE.Color).setHex(targetBgHex);
+        (scene.fog as THREE.Fog).color.setHex(targetBgHex);
+      }
 
       // Smooth camera transition
       if (cameraAnimRef.current.active) {
@@ -943,19 +982,29 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
       fuseLid.position.y += (targetLidY - fuseLid.position.y) * 0.16;
       fuseLid.position.x = hw.fuseLidOpen ? -0.18 : 0;
 
-      // X-Ray body transparency
+      // X-Ray or Thermal body transparency
+      const hideBodyShell = hw.xrayMode || hw.thermalMode;
       bodyMeshes.forEach((m) => {
         const mat = m.material as THREE.MeshStandardMaterial;
-        const targetOpacity = hw.xrayMode ? 0.14 : mat === glassMat ? 0.35 : 0.92;
+        const targetOpacity = hideBodyShell ? 0.12 : mat === glassMat ? 0.35 : 0.92;
         mat.opacity += (targetOpacity - mat.opacity) * 0.15;
-        mat.depthWrite = !hw.xrayMode;
+        mat.depthWrite = !hideBodyShell;
       });
       wireOverlayMeshes.forEach((e) => {
-        (e.material as THREE.LineBasicMaterial).opacity = hw.xrayMode ? 0.42 : 0.12;
+        (e.material as THREE.LineBasicMaterial).opacity = hw.thermalMode ? 0.35 : hw.xrayMode ? 0.42 : 0.12;
       });
 
       // Battery negative clamp lift
       negClamp.position.y = hw.batteryNegConnected ? 0.155 : 0.22;
+
+      // Restore static material base colors before per-frame & thermal pass
+      if (!hw.thermalMode) {
+        thermalEntries.forEach((entry) => {
+          entry.mat.color.setHex(entry.origColor);
+          entry.mat.emissive.setHex(entry.origEmissive);
+          entry.mat.emissiveIntensity = entry.origEmissiveInt;
+        });
+      }
 
       // Ground oxidation colors
       gndChassisMat.color.setHex(hw.chassisGroundOxidized ? 0x84cc16 : 0xd97706);
@@ -965,14 +1014,15 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
       fanOxideMesh.visible = hw.connectors.FAN.oxidized;
       fanConnGroup.position.x = hw.connectors.FAN.connected ? -0.30 : -0.38;
 
-      // Fuses & relays visuals
+      // Fuses & relays visuals (hide blown appearance while inserted so user must pull or probe!)
       (Object.keys(fuseMeshes) as FuseId[]).forEach((fid) => {
         const fm = fuseMeshes[fid];
         const fState = hw.fuses[fid];
         fm.group.position.y = fState.inserted ? 0.08 : 0.16;
-        fm.mat.color.setHex(fState.blown ? 0x78350f : fid === 'F1_MAIN' || fid === 'F2_FAN' ? 0x22c55e : 0x3b82f6);
-        fm.mat.emissive.setHex(fState.blown ? 0xef4444 : 0x000000);
-        fm.mat.emissiveIntensity = fState.blown ? 0.25 : 0;
+        const revealBlown = fState.blown && !fState.inserted;
+        fm.mat.color.setHex(revealBlown ? 0x78350f : fid === 'F1_MAIN' || fid === 'F2_FAN' ? 0x22c55e : 0x3b82f6);
+        fm.mat.emissive.setHex(revealBlown ? 0xef4444 : 0x000000);
+        fm.mat.emissiveIntensity = revealBlown ? 0.3 : 0;
       });
 
       (Object.keys(relayMeshes) as RelayId[]).forEach((rid) => {
@@ -998,18 +1048,57 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
         cm.emissiveIntensity = pulse;
       });
 
-      // Fan rotation
+      // Fan rotation & Overheat Steam
       if (sol.fanRunning) {
         fanHub.rotation.z += dt * 16;
       }
+      const overheatingSteam = hw.fanTestOn && !sol.fanRunning && sol.ecuAlive;
+      steamParticles.forEach((sp) => {
+        sp.mesh.visible = overheatingSteam;
+        if (overheatingSteam) {
+          const p = (elapsed * 0.55 + sp.phase) % 1;
+          sp.mesh.position.set(
+            -0.08 + Math.sin(elapsed * 2.5 + sp.phase * 6) * 0.14,
+            0.76 + p * 0.65,
+            1.90 + Math.cos(elapsed * 1.8 + sp.phase * 4) * 0.05
+          );
+          sp.mesh.scale.setScalar(0.6 + p * 1.4);
+          sp.mat.opacity = 0.42 * (1 - p);
+        }
+      });
 
-      // Headlights, ECU LED, Fuel Pump Ring, BCM fault tracker
-      headlightMat.emissiveIntensity = sol.headlightsLit ? 1.8 : 0;
+      // Headlights dim realistically under voltage drop, ECU LED, Fuel Pump Ring, BCM fault tracker
+      const bcmV = Math.max(0, sol.nodeVoltages.TP_BCM_PWR - sol.nodeVoltages.TP_CHASSIS_GND);
+      headlightMat.emissiveIntensity = sol.headlightsLit ? Math.max(0.35, Math.min(2.0, (bcmV / 12.6) * 1.9)) : 0;
       ecuLedMat.emissiveIntensity = sol.ecuAlive ? 1.4 : 0;
       ecuGroup.position.x = hw.connectors.ECU.connected ? -0.50 : -0.56;
       pumpLedMat.emissiveIntensity = sol.fuelPumpRunning ? 1.3 : 0;
       trackerBox.visible = hw.bcmAwakeFault;
       trackerMat.emissiveIntensity = hw.bcmAwakeFault ? 0.6 + 0.6 * Math.sin(elapsed * 6) : 0;
+
+      // FLIR Thermal Overlay Pass (recolors every component by I²R dissipation in Watts)
+      if (hw.thermalMode) {
+        thermalEntries.forEach((entry) => {
+          const watts = sol.hotspots[entry.compId] ?? 0;
+          if (watts >= 10) {
+            entry.mat.color.setHex(0xfef08a);
+            entry.mat.emissive.setHex(0xfacc15);
+            entry.mat.emissiveIntensity = 0.85;
+          } else if (watts >= 3.0) {
+            entry.mat.color.setHex(0xf97316);
+            entry.mat.emissive.setHex(0xea580c);
+            entry.mat.emissiveIntensity = 0.65;
+          } else if (watts >= 0.7) {
+            entry.mat.color.setHex(0xc026d3);
+            entry.mat.emissive.setHex(0xa855f7);
+            entry.mat.emissiveIntensity = 0.4;
+          } else {
+            entry.mat.color.setHex(0x1e1b4b);
+            entry.mat.emissive.setHex(0x312e81);
+            entry.mat.emissiveIntensity = 0.2;
+          }
+        });
+      }
 
       // Current flow particles
       wireParticleSystems.forEach(({ def, curve, particles }) => {

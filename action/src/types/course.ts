@@ -17,12 +17,28 @@ export interface CourseModule {
   content: string;
 }
 
+export type QuizFormatTag = 'error-hunt' | 'contrast' | 'case' | 'theory';
+
+export interface QuizContrast {
+  left: string;
+  right: string;
+}
+
 export interface QuizItem {
   id: string;
   number: number;
   question: string;
   answer: string;
   isPractical: boolean;
+  formatTag: QuizFormatTag;
+  hint?: string;
+  norms?: string;
+  mnemonic?: string;
+  trap?: string;
+  contrast?: QuizContrast;
+  extractedNorms: string[];
+  image?: CourseImage;
+  hasRichAnchors: boolean;
 }
 
 export interface ModuleQuiz {

@@ -1,0 +1,12 @@
+.git
+.gitignore
+.vscode
+.idea
+**/node_modules
+action/dist
+action/package-lock.json
+action/public/course-images
+action/src/data/*.json
+*.log
+.DS_Store
+Thumbs.db

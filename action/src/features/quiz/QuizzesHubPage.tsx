@@ -63,7 +63,7 @@ export const QuizzesHubPage: React.FC = () => {
               Тесты по всем {quizzes.length} модулям ({summary.total} вопросов)
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Открывайте разбор логики ответа и честно оценивайте себя: система сама соберёт слабые места в очередь повторения.
+              Используйте пошаговые подсказки, схемы и 4 якоря памяти (цифра-эталон, мнемоника, ловушка новичка и контраст A vs B). Промахи автоматически попадут в очередь повторения.
             </p>
           </div>
 
@@ -114,11 +114,12 @@ export const QuizzesHubPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Сетка из 25 тестов */}
+      {/* Сетка тестов по всем модулям */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {quizzes.map((quiz) => {
           const mod = moduleMap.get(quiz.moduleId);
           const total = quiz.items.length;
+          const hasAnchors = quiz.items.some((item) => item.hasRichAnchors);
           let known = 0;
           let unsure = 0;
           let wrong = 0;
@@ -143,9 +144,16 @@ export const QuizzesHubPage: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-400">
-                    Модуль {quiz.moduleId}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                      Модуль {quiz.moduleId}
+                    </span>
+                    {hasAnchors && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                        <Sparkles className="w-3 h-3" />4 якоря
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     {total} вопр. · {practicalCount} задач
                   </span>

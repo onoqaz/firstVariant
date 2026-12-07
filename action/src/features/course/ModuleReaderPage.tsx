@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
+import { InlineModuleLab } from './InlineModuleLab';
 import courseData from '../../data/courseData.json';
 import quizzesData from '../../data/quizzes.json';
 import type { CourseModule, ModuleQuiz } from '../../types/course';
@@ -331,7 +332,7 @@ export const ModuleReaderPage: React.FC = () => {
             Модуль {mod.id}
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            Уровень {mod.level}: {mod.level === 1 ? 'Ядро' : 'Специализация'}
+            Уровень {mod.level}: {mod.level === 1 ? 'Ядро' : mod.level === 2 ? 'Специализация' : 'Профи-диагност'}
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
             {mod.track}
@@ -354,6 +355,9 @@ export const ModuleReaderPage: React.FC = () => {
 
       {/* Верхняя панель действий */}
       {renderActionBar()}
+
+      {/* Интерактивная микро-лаборатория прямо внутри урока */}
+      <InlineModuleLab moduleId={mod.id} />
 
       {/* Контент учебника */}
       <article className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-8 shadow-sm">

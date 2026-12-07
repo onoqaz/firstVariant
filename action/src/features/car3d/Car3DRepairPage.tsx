@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Activity,
   ArrowLeftRight,
@@ -15,13 +16,18 @@ import {
   Lightbulb,
   Moon,
   RotateCcw,
+  Search,
   ShieldAlert,
   Sparkles,
+  Thermometer,
+  Volume2,
+  VolumeX,
   Wrench,
   Zap,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
 import { CarScene3D } from './CarScene3D';
+import { CarSoundEngine } from './soundEngine';
 import {
   REPAIR_MISSIONS,
   TEST_POINTS,
@@ -74,8 +80,15 @@ function cloneState(s: CarHardwareState): CarHardwareState {
 
 export const Car3DRepairPage: React.FC = () => {
   const { state: progress, completeMission } = useProgress();
+  const [searchParams] = useSearchParams();
 
-  const [missionId, setMissionId] = useState<MissionId>('m1-engine-ground');
+  const initialMissionId = useMemo<MissionId>(() => {
+    const param = searchParams.get('mission') as MissionId | null;
+    if (param && REPAIR_MISSIONS.some((m) => m.id === param)) return param;
+    return 'm1-engine-ground';
+  }, [searchParams]);
+
+  const [missionId, setMissionId] = useState<MissionId>(initialMissionId);
   const currentMission = useMemo(
     () => REPAIR_MISSIONS.find((m) => m.id === missionId) ?? REPAIR_MISSIONS[0],
     [missionId]
@@ -85,21 +98,70 @@ export const Car3DRepairPage: React.FC = () => {
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>(currentMission.defaultCamera);
   const [cameraTrigger, setCameraTrigger] = useState(0);
   const [toolMode, setToolMode] = useState<ToolMode>('hand');
-  const [mmMode, setMmMode] = useState<MultimeterMode>('VDC');
+  const [mmMode, setMmMode] = useState<MultimeterMode>(initialMissionId === 'm4-parasitic-bcm' ? 'mVDC' : 'VDC');
   const [redProbe, setRedProbe] = useState<TestPointId>('TP_BAT_POS');
   const [blackProbe, setBlackProbe] = useState<TestPointId>('TP_BAT_NEG');
-  const [selectedComponent, setSelectedComponent] = useState<ComponentId | null>('GND_ENGINE');
+  const [selectedComponent, setSelectedComponent] = useState<ComponentId | null>(null);
   const [hoverLabel, setHoverLabel] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [revealedMap, setRevealedMap] = useState<Partial<Record<ComponentId, boolean>>>({});
   const [verifyBanner, setVerifyBanner] = useState<{ solved: boolean; items: { text: string; ok: boolean }[] } | null>(
     null
   );
+
+  const soundRef = useRef<CarSoundEngine | null>(null);
+  useEffect(() => {
+    const engine = new CarSoundEngine();
+    soundRef.current = engine;
+    return () => {
+      engine.dispose();
+      soundRef.current = null;
+    };
+  }, []);
 
   const solution = useMemo(() => solveCarCircuit(hwState), [hwState]);
   const mmReading = useMemo(
     () => measureMultimeter(hwState, solution, mmMode, redProbe, blackProbe),
     [hwState, solution, mmMode, redProbe, blackProbe]
   );
+
+  // Sync audio loop with live mechanical/electrical engine state
+  useEffect(() => {
+    soundRef.current?.updateLoop({
+      enabled: soundEnabled,
+      starterActive: solution.starterActive,
+      starterRpm: solution.starterRpm,
+      engineRunning: solution.engineRunning,
+      fanRunning: solution.fanRunning,
+    });
+  }, [
+    soundEnabled,
+    solution.starterActive,
+    solution.starterRpm,
+    solution.engineRunning,
+    solution.fanRunning,
+  ]);
+
+  // Thermal camera automatically reveals hot fault components (> 1.5 W)
+  useEffect(() => {
+    if (!hwState.thermalMode) return;
+    setRevealedMap((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      (Object.keys(solution.hotspots) as ComponentId[]).forEach((cid) => {
+        if ((solution.hotspots[cid] ?? 0) >= 1.5 && !next[cid]) {
+          next[cid] = true;
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [hwState.thermalMode, solution.hotspots]);
+
+  const revealComponent = (cid: ComponentId) => {
+    setRevealedMap((prev) => (prev[cid] ? prev : { ...prev, [cid]: true }));
+  };
 
   // Auto-catch from START into RUN if starter cranks fast enough + ECU + Fuel pump alive
   useEffect(() => {
@@ -119,6 +181,7 @@ export const Car3DRepairPage: React.FC = () => {
     setCameraTrigger((c) => c + 1);
     setVerifyBanner(null);
     setShowHint(false);
+    setRevealedMap({});
     setRedProbe('TP_BAT_POS');
     setBlackProbe('TP_BAT_NEG');
     setMmMode(id === 'm4-parasitic-bcm' ? 'mVDC' : 'VDC');
@@ -140,9 +203,14 @@ export const Car3DRepairPage: React.FC = () => {
   const resetCurrentMission = () => {
     setHwState(cloneState(currentMission.initialState));
     setVerifyBanner(null);
+    setRevealedMap({});
   };
 
   const handleIgnition = (mode: IgnitionMode) => {
+    soundRef.current?.playRelayClick();
+    if (mode === 'IGN' && hwState.ignition === 'OFF' && !hwState.fuses.F3_FUEL.blown && hwState.fuses.F3_FUEL.inserted) {
+      soundRef.current?.playFuelPumpPrime();
+    }
     setHwState((prev) => ({
       ...prev,
       ignition: mode,
@@ -154,11 +222,14 @@ export const Car3DRepairPage: React.FC = () => {
     const check = currentMission.checkSolved(hwState, solution);
     setVerifyBanner({ solved: check.solved, items: check.checklist });
     if (check.solved && currentMission.id !== 'free') {
+      soundRef.current?.playProbeBeep(true);
       completeMission(`car3d-${currentMission.id}`, currentMission.rewardXp);
     }
   };
 
   const handlePlaceProbe = (which: 'red' | 'black', tp: TestPointId) => {
+    soundRef.current?.playProbeBeep(false);
+    revealComponent(TEST_POINTS[tp].componentId);
     if (which === 'red') setRedProbe(tp);
     else setBlackProbe(tp);
   };
@@ -409,6 +480,16 @@ export const Car3DRepairPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setHwState((p) => ({ ...p, thermalMode: !p.thermalMode }))}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 ${
+                    hwState.thermalMode ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  <Thermometer className="w-3.5 h-3.5" />
+                  Тепловизор
+                </button>
+                <button
+                  type="button"
                   onClick={() => setHwState((p) => ({ ...p, hoodOpen: !p.hoodOpen }))}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
                     hwState.hoodOpen ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
@@ -434,6 +515,21 @@ export const Car3DRepairPage: React.FC = () => {
                 >
                   <Zap className="w-3.5 h-3.5" />
                   Ток
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !soundEnabled;
+                    setSoundEnabled(next);
+                    soundRef.current?.setEnabled(next);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 ${
+                    soundEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
+                  }`}
+                  title="Синтез звука работы ДВС, стартера и реле"
+                >
+                  {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                  Звук
                 </button>
               </div>
             </div>
@@ -757,7 +853,7 @@ export const Car3DRepairPage: React.FC = () => {
                         <div className="flex gap-1 shrink-0">
                           <button
                             type="button"
-                            onClick={() => setRedProbe(tp.id)}
+                            onClick={() => handlePlaceProbe('red', tp.id)}
                             className={`px-2 py-1 rounded-lg text-[10px] font-extrabold ${
                               redProbe === tp.id
                                 ? 'bg-rose-500 text-white'
@@ -768,7 +864,7 @@ export const Car3DRepairPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setBlackProbe(tp.id)}
+                            onClick={() => handlePlaceProbe('black', tp.id)}
                             className={`px-2 py-1 rounded-lg text-[10px] font-extrabold ${
                               blackProbe === tp.id
                                 ? 'bg-slate-700 text-white'
@@ -783,7 +879,29 @@ export const Car3DRepairPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Component Specific Physical Actions */}
+                {/* No-Spoiler Diagnostic Gate in Missions */}
+                {missionId !== 'free' && !revealedMap[selectedComponent] && (
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs space-y-2">
+                    <div className="font-bold text-amber-600 dark:text-amber-300">
+                      Состояние узла не определено
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Проверьте пины мультиметром выше, включите тепловизор или осмотрите узел глазами перед заменой.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => revealComponent(selectedComponent)}
+                      className="w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Search className="w-3.5 h-3.5" />
+                      Осмотреть узел вблизи
+                    </button>
+                  </div>
+                )}
+
+                {/* Component Specific Physical Actions (visible once inspected or in Free Sandbox) */}
+                {(missionId === 'free' || Boolean(revealedMap[selectedComponent])) && (
+                  <>
                 {selectedComponent === 'BATTERY' && (
                   <div className="space-y-2">
                     <div className="text-xs text-slate-500 flex items-center gap-1.5">
@@ -1019,6 +1137,8 @@ export const Car3DRepairPage: React.FC = () => {
                       {hwState.connectors.ALTERNATOR.connected ? 'Отключить фишку/провод генератора' : 'Подключить генератор'}
                     </button>
                   </div>
+                )}
+                  </>
                 )}
               </div>
             )}

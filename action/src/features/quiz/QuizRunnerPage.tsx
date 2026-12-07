@@ -1,20 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Eye,
-  HelpCircle,
+  Flame,
+  MousePointerClick,
   RotateCcw,
   Sparkles,
   Wrench,
+  Zap,
 } from 'lucide-react';
 import { useProgress, type QuestionRating } from '../../store/useProgressStore';
+import { VisualQuizChallenges, VISUAL_CHALLENGES } from './VisualQuizChallenges';
+import { SmartQuizCard } from './SmartQuizCard';
 import quizzesData from '../../data/quizzes.json';
 import courseData from '../../data/courseData.json';
 import type { CourseModule, ModuleQuiz } from '../../types/course';
@@ -22,19 +22,14 @@ import type { CourseModule, ModuleQuiz } from '../../types/course';
 const quizzes = quizzesData as ModuleQuiz[];
 const modules = courseData as CourseModule[];
 
-type QuizMode = 'all' | 'practical';
-
-const RATING_LABELS: Record<QuestionRating, string> = {
-  known: 'Знал чётко',
-  unsure: 'Сомневался',
-  wrong: 'Ошибся',
-};
+type QuizMode = 'all' | 'practical' | 'weak' | 'visual';
 
 export const QuizRunnerPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { state, rateQuestion } = useProgress();
 
   const [mode, setMode] = useState<QuizMode>('all');
+  const [weakIdsSnapshot, setWeakIdsSnapshot] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [isFinished, setIsFinished] = useState<boolean>(false);
@@ -56,13 +51,32 @@ export const QuizRunnerPage: React.FC = () => {
     [quiz]
   );
 
+  const liveWeakItems = useMemo(() => {
+    if (!quiz) return [];
+    return quiz.items.filter((item) => {
+      const r = state.questionStats[item.id]?.rating;
+      return r === 'wrong' || r === 'unsure';
+    });
+  }, [quiz, state.questionStats]);
+
+  const matchingVisualCount = useMemo(() => {
+    if (!quiz) return 0;
+    return VISUAL_CHALLENGES.filter((c) => c.modules.includes(quiz.moduleId)).length;
+  }, [quiz]);
+
   const activeItems = useMemo(() => {
     if (!quiz) return [];
-    return mode === 'practical' ? practicalItems : quiz.items;
-  }, [quiz, mode, practicalItems]);
+    if (mode === 'practical') return practicalItems;
+    if (mode === 'weak') {
+      const idSet = new Set(weakIdsSnapshot);
+      return quiz.items.filter((item) => idSet.has(item.id));
+    }
+    return quiz.items;
+  }, [quiz, mode, practicalItems, weakIdsSnapshot]);
 
   useEffect(() => {
     setMode('all');
+    setWeakIdsSnapshot([]);
     setCurrentIndex(0);
     setShowAnswer(false);
     setIsFinished(false);
@@ -70,6 +84,10 @@ export const QuizRunnerPage: React.FC = () => {
   }, [id]);
 
   const handleModeChange = (nextMode: QuizMode) => {
+    if (nextMode === 'weak') {
+      const ids = liveWeakItems.map((item) => item.id);
+      setWeakIdsSnapshot(ids);
+    }
     setMode(nextMode);
     setCurrentIndex(0);
     setShowAnswer(false);
@@ -78,6 +96,9 @@ export const QuizRunnerPage: React.FC = () => {
   };
 
   const handleRestart = () => {
+    if (mode === 'weak') {
+      setWeakIdsSnapshot(liveWeakItems.map((item) => item.id));
+    }
     setCurrentIndex(0);
     setShowAnswer(false);
     setIsFinished(false);
@@ -202,11 +223,37 @@ export const QuizRunnerPage: React.FC = () => {
               }`}
             >
               <Wrench className="w-3.5 h-3.5" />
-              Только практические задачи ({practicalItems.length})
+              Практические ({practicalItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('weak')}
+              disabled={liveWeakItems.length === 0}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                mode === 'weak'
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              Слабые ({liveWeakItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('visual')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                mode === 'visual'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              }`}
+            >
+              <MousePointerClick className="w-3.5 h-3.5" />
+              Ткни в дефект ({VISUAL_CHALLENGES.length} SVG
+              {matchingVisualCount > 0 ? ` · ${matchingVisualCount} по теме` : ''})
             </button>
           </div>
 
-          {!isFinished && totalCount > 0 && (
+          {mode !== 'visual' && !isFinished && totalCount > 0 && (
             <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
               Вопрос {currentIndex + 1} из {totalCount}
             </div>
@@ -214,7 +261,7 @@ export const QuizRunnerPage: React.FC = () => {
         </div>
 
         {/* Прогресс-бар */}
-        {totalCount > 0 && (
+        {mode !== 'visual' && totalCount > 0 && (
           <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
@@ -225,10 +272,14 @@ export const QuizRunnerPage: React.FC = () => {
       </div>
 
       {/* Тело вопроса или итог */}
-      {totalCount === 0 ? (
+      {mode === 'visual' ? (
+        <VisualQuizChallenges moduleId={quiz.moduleId} />
+      ) : totalCount === 0 ? (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-3">
           <div className="text-lg font-bold">
-            В этом режиме нет вопросов
+            {mode === 'weak'
+              ? 'В этом модуле пока нет промахов или сомнений!'
+              : 'В этом режиме нет вопросов'}
           </div>
           <button
             type="button"
@@ -277,19 +328,29 @@ export const QuizRunnerPage: React.FC = () => {
             </div>
           </div>
 
-          {(sessionStats.wrong > 0 || sessionStats.unsure > 0) && (
+          {liveWeakItems.length > 0 && (
             <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="text-sm">
                 <span className="font-bold">Есть вопросы для закрепления:</span>{' '}
-                {sessionStats.wrong + sessionStats.unsure} шт. Они уже добавлены в очередь повторения.
+                {liveWeakItems.length} шт. в этом модуле ещё не доведены до уверенного уровня.
               </div>
-              <Link
-                to="/review"
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shrink-0"
-              >
-                <Sparkles className="w-4 h-4" />
-                Разобрать слабые места
-              </Link>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleModeChange('weak')}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white"
+                >
+                  <Flame className="w-4 h-4" />
+                  Добить промахи ({liveWeakItems.length})
+                </button>
+                <Link
+                  to="/review"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Общая очередь долгов
+                </Link>
+              </div>
             </div>
           )}
 
@@ -320,108 +381,15 @@ export const QuizRunnerPage: React.FC = () => {
       ) : (
         currentItem && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 dark:bg-slate-800">
-                  Вопрос #{currentItem.number}
-                </span>
-                {currentItem.isPractical && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                    <Wrench className="w-3.5 h-3.5" />
-                    Практическая задача
-                  </span>
-                )}
-              </div>
-
-              {(selectedInSession || savedBefore) && (
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Статус:{' '}
-                  <strong className="text-slate-800 dark:text-slate-200">
-                    {RATING_LABELS[selectedInSession || savedBefore!]}
-                  </strong>
-                </span>
-              )}
-            </div>
-
-            {/* Текст вопроса */}
-            <div className="course-markdown text-base md:text-lg font-semibold leading-relaxed">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {currentItem.question}
-              </ReactMarkdown>
-            </div>
-
-            {/* Ответ */}
-            {!showAnswer ? (
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAnswer(true)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition-colors"
-                >
-                  <Eye className="w-4 h-4" />
-                  Показать ответ и разбор логики
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-5 pt-4 border-t border-slate-200 dark:border-slate-800">
-                <div className="p-4 md:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-2">
-                    Эталонный ответ и разбор логики
-                  </div>
-                  <div className="course-markdown text-sm md:text-base">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {currentItem.answer}
-                    </ReactMarkdown>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5">
-                    Оцените свой ответ (сохранится и откроет следующий вопрос):
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleRate('known')}
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold border transition-colors ${
-                        selectedInSession === 'known'
-                          ? 'bg-emerald-600 text-white border-emerald-500'
-                          : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                      }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      Знал чётко
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRate('unsure')}
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold border transition-colors ${
-                        selectedInSession === 'unsure'
-                          ? 'bg-amber-500 text-slate-950 border-amber-400'
-                          : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-500/40'
-                      }`}
-                    >
-                      <HelpCircle className="w-4 h-4" />
-                      Сомневался
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleRate('wrong')}
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold border transition-colors ${
-                        selectedInSession === 'wrong'
-                          ? 'bg-rose-600 text-white border-rose-500'
-                          : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/40'
-                      }`}
-                    >
-                      <AlertCircle className="w-4 h-4" />
-                      Ошибся
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            <SmartQuizCard
+              moduleId={quiz.moduleId}
+              item={currentItem}
+              showAnswer={showAnswer}
+              onRevealAnswer={() => setShowAnswer(true)}
+              onRate={handleRate}
+              selectedInSession={selectedInSession}
+              savedBefore={savedBefore}
+            />
 
             {/* Навигация */}
             <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">

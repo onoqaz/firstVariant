@@ -127,11 +127,152 @@ for (const file of moduleFiles) {
 
 modules.sort((a, b) => sortModuleId(a.id, b.id));
 
+const moduleImagesById = new Map(modules.map((m) => [m.id, m.images]));
+
+const IMAGE_KEYWORD_HINTS = [
+  { re: /(ом|закон ома|мощност|ватт|сечени|сопротивлен|токоогранич|резистор)/i, fileRe: /ohm|power/i },
+  { re: /(voltage drop|падени|масс|стартер|лонджерон|фары|плюсов)/i, fileRe: /voltage_drop|ground|starter/i },
+  { re: /(pull-up|подтяжк|делител|дтож|термистор|опорн|5\.00?\s*в|5\s*в)/i, fileRe: /divider|pullup/i },
+  { re: /(low-side|high-side|h-мост|h-bridge|форсунк|дроссел|транзистор|эдс|самоиндукц)/i, fileRe: /high_low|hbridge|etc_hbridge/i },
+  { re: /(шим|pwm|скважност|duty|осциллограф|аналогов|ацп|цифров)/i, fileRe: /pwm|duty|scope|waveform/i },
+  { re: /(реле|предохранител|жучок|85|86|30|87|диод|скрут|термоусад|обжим)/i, fileRe: /relay|fuse|oversized/i },
+  { re: /(нрц|ocv|soc|нагрузочн|ареометр|сульфат|agm|efb)/i, fileRe: /ocv|soc|load_test/i },
+  { re: /(генератор|диодн|мост|пульсац|регулятор|возбужден|14\.2|14\.4)/i, fileRe: /alternator|ripple/i },
+  { re: /(24\s*в|камаз|груз|перемычк|баланс|плеч)/i, fileRe: /24v|truck/i },
+  { re: /(утечк|милливольт|мв|сон|спящ|паразитн)/i, fileRe: /leak|parasitic/i },
+  { re: /(dis|cop|катуш|свеч|зазор|искр|пробо|горен|затухан|накоплен|dwell|детонац|уоз)/i, fileRe: /dis|cop|ignition|timing_advance/i },
+  { re: /(mpi|gdi|fsi|tsi|нагар|впускн.*клапан)/i, fileRe: /mpi_vs_gdi/i },
+  { re: /(stft|ltft|коррекц|p0171|p0172|подсос|стехиометр|open loop|closed loop)/i, fileRe: /fuel_trim/i },
+  { re: /(evap|адсорбер|азс|пары|продувк|purge)/i, fileRe: /evap/i },
+  { re: /(common rail|тнвд|zme|imv|frp|бар|обратк|шприц|пьезо|мегаомметр|ima|c2i)/i, fileRe: /common_rail|leakback|piezo/i },
+  { re: /(pcv|вкг|egr|егр|мембран|картерн)/i, fileRe: /pcv|egr/i },
+  { re: /(дпкв|дпрв|ckp|cmp|синхронизац|индуктив|холл)/i, fileRe: /ckp_cmp|sync/i },
+  { re: /(maf|map|дмрв|дад|tps|дпдз)/i, fileRe: /maf_map_tps/i },
+  { re: /(лямбд|кислород|широкополос|afr|уоз|катализат|p0420)/i, fileRe: /lambda/i },
+  { re: /(can|терминатор|60\s*ом|120\s*ом|recessive|dominant|lin)/i, fileRe: /can|lin/i },
+  { re: /(obd|dlc|распиновк|k-line|pin\s*16)/i, fileRe: /obd/i },
+  { re: /(компресс|relative compression|прокрут)/i, fileRe: /compression/i },
+  { re: /(шестишаг|6 шагов|половин|half-split|плавающ|алгоритм)/i, fileRe: /six_step|algo|intermittent|rule_of_three/i },
+  { re: /(пин|разъём|болт массы|под краск|волосок|перепут)/i, fileRe: /pushed_out|painted_ground|rotten_wire|can_swap/i },
+];
+
+function matchBestModuleImage(moduleId, question, answer, explicitImagePath) {
+  const imgs = moduleImagesById.get(moduleId) || [];
+  if (explicitImagePath) {
+    const cleanRel = explicitImagePath.replace(/^`+|`+$/g, '').trim();
+    const expectedSrc = cleanRel.startsWith('/course-images/')
+      ? cleanRel
+      : `/${cleanRel.replace(/^images\//, 'course-images/')}`;
+    const found = imgs.find((im) => im.src === expectedSrc);
+    if (found) return found;
+    return { alt: `Схема к модулю ${moduleId}`, src: expectedSrc };
+  }
+  if (imgs.length === 0) return undefined;
+
+  const haystack = `${question} ${answer}`.toLowerCase();
+  let bestImg = imgs[0];
+  let bestScore = -1;
+
+  for (const img of imgs) {
+    let score = 0;
+    const altTokens = img.alt
+      .toLowerCase()
+      .split(/[^a-zа-яё0-9-]+/i)
+      .filter((t) => t.length >= 3);
+    for (const tok of altTokens) {
+      if (haystack.includes(tok)) score += 2;
+    }
+    const fileTokens = img.src
+      .toLowerCase()
+      .replace(/^.*\//, '')
+      .replace(/\.svg$/, '')
+      .split(/[_-]+/)
+      .filter((t) => t.length >= 3 && !/^fig\d*$/.test(t));
+    for (const tok of fileTokens) {
+      if (haystack.includes(tok)) score += 2;
+    }
+    for (const rule of IMAGE_KEYWORD_HINTS) {
+      if (rule.re.test(haystack) && rule.fileRe.test(img.src)) {
+        score += 5;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestImg = img;
+    }
+  }
+
+  return bestScore > 0 ? bestImg : undefined;
+}
+
+function extractNormsFromText(text) {
+  if (!text) return [];
+  const matches = new Set();
+  const patterns = [
+    /[<>≤≥±~]?\s*\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?\s*(?:мВ|мА|мкс|мс|кГц|Гц|кОм|МОм|Ом|бар|кПа|мм²|Вт|А|В|°C|%|об\/мин)/g,
+    /\b[PCBU][0123]\d{3}\b/g,
+  ];
+  for (const re of patterns) {
+    const found = text.match(re) || [];
+    for (const item of found) {
+      const cleaned = item.replace(/\s+/g, ' ').trim();
+      if (cleaned.length >= 2 && cleaned.length <= 24) {
+        matches.add(cleaned);
+      }
+      if (matches.size >= 5) break;
+    }
+    if (matches.size >= 5) break;
+  }
+  return [...matches];
+}
+
+function buildFallbackHint(question, image) {
+  const q = question.toLowerCase();
+  if (/voltage drop|падени|масс|стартер|фара|окисл/.test(q)) {
+    return 'Подсказка: по закону Ома U = I × R потеря напряжения видна только при включённой нагрузке (когда течёт рабочий ток). Проверь, где именно теряются вольты — на плюсе или на массе.';
+  }
+  if (/stft|ltft|p0171|p0172|подсос|смесь/.test(q)) {
+    return 'Подсказка: сравни коррекции на холостом ходу (максимальное разрежение) и на 3000 об/мин под расходом воздуха — поведение на оборотах сразу отсекает подсос от топливоподачи.';
+  }
+  if (/can|lin|шина|терминатор|60\s*ом|120\s*ом/.test(q)) {
+    return 'Подсказка: вспомни симметрию CAN-H / CAN-L относительно опорных 2.5 В и правило двух параллельных терминаторов по 120 Ом на обесточенной шине.';
+  }
+  if (/common rail|форсун|давлен|тнвд|дозатор|обратк/.test(q)) {
+    return 'Подсказка: при прокрутке ЭБУ ждёт минимальный порог давления в рампе (200–250 бар), а любая утечка в обратку или открытый слив валит всю рампу.';
+  }
+  if (/pull-up|опорн|делител|дтож|датчик/.test(q)) {
+    return 'Подсказка: мысленно отключи фишку датчика — на проводе должно остаться опорное напряжение подтяжки от ЭБУ, если провод не замкнут на массу и не оборван.';
+  }
+  if (/реле|предохранител|диод|85|86|30|87|h-мост|low-side/.test(q)) {
+    return 'Подсказка: отдели силовую цепь (30–87) от управляющей (85–86) и проверь, с какой стороны нагрузка подключается к плюсу или к массе.';
+  }
+  if (image) {
+    return `Подсказка: открой схему-подсказку «${image.alt}» и проследи цепочку от источника до потребителя / ЭБУ.`;
+  }
+  return 'Подсказка: назови ключевой замер (напряжение под нагрузкой, ток или осциллограмму) и допустимый порог нормы для этого узла.';
+}
+
+function detectFormatTag(question, isPractical, hasContrast) {
+  const q = question.toLowerCase();
+  if (/стажёр|механик решил|ошибся|неправ|грубая ошибка|по старинке|жучок|утверждает|говорит:/i.test(q)) {
+    return 'error-hunt';
+  }
+  if (hasContrast || /\bvs\b|в чём разница|чем принципиально отлич|наоборот|нормально открыт.*нормально закрыт/i.test(q)) {
+    return 'contrast';
+  }
+  if (isPractical) {
+    return 'case';
+  }
+  return 'theory';
+}
+
 // 3. Parse quizzes
 const questionFiles = allFiles.filter((f) => /^Module_\d+[a-z]?_.+_questions\.md$/i.test(f));
 const quizzes = [];
 let totalQuestions = 0;
 let totalAnswers = 0;
+let richAnchorQuestions = 0;
+let withSvgQuestions = 0;
 
 for (const file of questionFiles) {
   const matchId = file.match(/^Module_(\d+[a-z]?)_/i);
@@ -159,20 +300,85 @@ for (const file of questionFiles) {
   }
 
   const answers = {};
+  let currentAnswerNum = null;
   for (const line of answersPart.split('\n')) {
     const aMatch = line.match(/^-\s+\*\*Вопрос\s+(\d+):\*\*\s*(.+)$/);
     if (aMatch) {
-      answers[Number(aMatch[1])] = aMatch[2].trim();
+      currentAnswerNum = Number(aMatch[1]);
+      answers[currentAnswerNum] = {
+        text: aMatch[2].trim(),
+        hint: undefined,
+        norms: undefined,
+        mnemonic: undefined,
+        trap: undefined,
+        contrast: undefined,
+        imagePath: undefined,
+      };
+      continue;
+    }
+
+    if (currentAnswerNum !== null) {
+      const subMatch = line.match(/^\s{2,}-\s+(.+)$/);
+      if (subMatch) {
+        const subText = subMatch[1].trim();
+        const entry = answers[currentAnswerNum];
+        const hintM = subText.match(/^💡\s*\*\*Подсказка:\*\*\s*(.+)$/i);
+        const normsM = subText.match(/^📏\s*\*\*(?:Цифра-эталон|Цифры):\*\*\s*(.+)$/i);
+        const memM = subText.match(/^🧠\s*\*\*(?:Якорь памяти|Якорь):\*\*\s*(.+)$/i);
+        const trapM = subText.match(/^⚠️?\s*\*\*(?:Ловушка новичка|Ловушка):\*\*\s*(.+)$/i);
+        const contrastM = subText.match(/^⚖️?\s*\*\*Контраст:\*\*\s*(.+)$/i);
+        const imgM = subText.match(/^🖼️?\s*\*\*Схема:\*\*\s*(.+)$/i);
+
+        if (hintM) entry.hint = hintM[1].trim();
+        else if (normsM) entry.norms = normsM[1].trim();
+        else if (memM) entry.mnemonic = memM[1].trim();
+        else if (trapM) entry.trap = trapM[1].trim();
+        else if (contrastM) {
+          const parts = contrastM[1].split('|').map((s) => s.trim());
+          if (parts.length >= 2) {
+            entry.contrast = { left: parts[0], right: parts.slice(1).join(' | ') };
+          }
+        } else if (imgM) {
+          entry.imagePath = imgM[1].trim();
+        }
+      }
     }
   }
 
-  const items = questions.map((q) => ({
-    id: `${id}-q${q.number}`,
-    number: q.number,
-    question: q.text,
-    answer: answers[q.number] || 'Ответ в процессе уточнения.',
-    isPractical: q.isPractical,
-  }));
+  const modImgs = moduleImagesById.get(id) || [];
+
+  const items = questions.map((q) => {
+    const ansObj = answers[q.number];
+    const answerText = ansObj?.text || 'Ответ в процессе уточнения.';
+    let matchedImage = matchBestModuleImage(id, q.text, answerText, ansObj?.imagePath);
+    if (!matchedImage && modImgs.length > 0) {
+      matchedImage = modImgs[(q.number - 1) % modImgs.length];
+    }
+    const extractedNorms = extractNormsFromText(ansObj?.norms || answerText);
+    const hasRichAnchors = Boolean(ansObj?.norms || ansObj?.mnemonic || ansObj?.trap || ansObj?.contrast);
+    const hint = ansObj?.hint || buildFallbackHint(q.text, matchedImage);
+    const formatTag = detectFormatTag(q.text, q.isPractical, Boolean(ansObj?.contrast));
+
+    if (hasRichAnchors) richAnchorQuestions++;
+    if (matchedImage) withSvgQuestions++;
+
+    return {
+      id: `${id}-q${q.number}`,
+      number: q.number,
+      question: q.text,
+      answer: answerText,
+      isPractical: q.isPractical,
+      formatTag,
+      hint,
+      ...(ansObj?.norms ? { norms: ansObj.norms } : {}),
+      ...(ansObj?.mnemonic ? { mnemonic: ansObj.mnemonic } : {}),
+      ...(ansObj?.trap ? { trap: ansObj.trap } : {}),
+      ...(ansObj?.contrast ? { contrast: ansObj.contrast } : {}),
+      extractedNorms,
+      ...(matchedImage ? { image: matchedImage } : {}),
+      hasRichAnchors,
+    };
+  });
 
   totalQuestions += items.length;
   totalAnswers += Object.keys(answers).length;
@@ -237,5 +443,5 @@ fs.writeFileSync(path.join(DATA_DIR, 'quizzes.json'), JSON.stringify(quizzes, nu
 fs.writeFileSync(path.join(DATA_DIR, 'blindCases.json'), JSON.stringify(blindCases, null, 2), 'utf8');
 
 console.log(
-  `Synced: ${modules.length} modules, ${quizzes.length} quizzes (${totalQuestions} questions, ${totalAnswers} answers), ${blindCases.length} blind cases, ${svgCount} SVGs.`
+  `Synced: ${modules.length} modules, ${quizzes.length} quizzes (${totalQuestions} questions, ${totalAnswers} answers, rich anchors: ${richAnchorQuestions}, with SVG: ${withSvgQuestions}), ${blindCases.length} blind cases, ${svgCount} SVGs.`
 );

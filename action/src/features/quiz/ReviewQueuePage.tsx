@@ -1,19 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import {
   AlertCircle,
   BookOpen,
-  CheckCircle2,
-  Eye,
   Flame,
   HelpCircle,
   RefreshCw,
   Sparkles,
   Trophy,
-  Wrench,
 } from 'lucide-react';
+import { SmartQuizCard } from './SmartQuizCard';
 import {
   useProgress,
   type QuestionProgress,
@@ -227,7 +223,7 @@ export const ReviewQueuePage: React.FC = () => {
                   to="/quizzes"
                   className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
-                  Все 25 тестов
+                  Все {quizzes.length} тестов
                 </Link>
               </div>
             </>
@@ -266,49 +262,28 @@ export const ReviewQueuePage: React.FC = () => {
       ) : (
         currentEntry && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
-            {/* Прогресс и бейджи */}
+            {/* Прогресс и модуль */}
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-lg font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-400">
                     Модуль {currentEntry.moduleId}
                   </span>
-                  {currentEntry.prevRating === 'wrong' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      Была ошибка
-                    </span>
-                  )}
-                  {currentEntry.prevRating === 'unsure' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                      <HelpCircle className="w-3.5 h-3.5" />
-                      Были сомнения
-                    </span>
-                  )}
-                  {currentEntry.item.isPractical && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                      <Wrench className="w-3.5 h-3.5" />
-                      Практическая задача
-                    </span>
-                  )}
+                  <span className="font-semibold">{currentEntry.moduleTitle}</span>
                 </div>
 
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Карточка {queueIndex + 1} из {sessionQueue.length}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-                <span>
-                  {currentEntry.moduleTitle} · Вопрос #{currentEntry.item.number}
-                </span>
-                <Link
-                  to={`/course/${currentEntry.moduleId}`}
-                  className="inline-flex items-center gap-1 font-bold text-sky-600 dark:text-sky-400 hover:underline shrink-0"
-                >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  Теория модуля
-                </Link>
+                <div className="flex items-center gap-3">
+                  <Link
+                    to={`/course/${currentEntry.moduleId}`}
+                    className="inline-flex items-center gap-1 font-bold text-sky-600 dark:text-sky-400 hover:underline shrink-0"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Теория модуля
+                  </Link>
+                  <span className="font-bold">
+                    Карточка {queueIndex + 1} из {sessionQueue.length}
+                  </span>
+                </div>
               </div>
 
               <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -323,69 +298,33 @@ export const ReviewQueuePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Вопрос */}
-            <div className="course-markdown text-base md:text-lg font-semibold leading-relaxed">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {currentEntry.item.question}
-              </ReactMarkdown>
-            </div>
-
-            {/* Ответ и самооценка */}
-            {!showAnswer ? (
-              <button
-                type="button"
-                onClick={() => setShowAnswer(true)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white transition-colors"
-              >
-                <Eye className="w-4 h-4" />
-                Показать ответ и разбор логики
-              </button>
-            ) : (
-              <div className="space-y-5 pt-4 border-t border-slate-200 dark:border-slate-800">
-                <div className="p-4 md:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-2">
-                    Эталонный ответ
-                  </div>
-                  <div className="course-markdown text-sm md:text-base">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {currentEntry.item.answer}
-                    </ReactMarkdown>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2.5">
-                    Как ответили сейчас?
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleRate('known')}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 transition-colors"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      Знал чётко (закрыть)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRate('unsure')}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition-colors"
-                    >
-                      <HelpCircle className="w-4 h-4" />
-                      Сомневался (повторить)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRate('wrong')}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-500/40 transition-colors"
-                    >
-                      <AlertCircle className="w-4 h-4" />
-                      Ошибся (повторить)
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            <SmartQuizCard
+              moduleId={currentEntry.moduleId}
+              item={currentEntry.item}
+              showAnswer={showAnswer}
+              onRevealAnswer={() => setShowAnswer(true)}
+              onRate={handleRate}
+              knowButtonLabel="Знал чётко (закрыть)"
+              unsureButtonLabel="Сомневался (повторить)"
+              wrongButtonLabel="Ошибся (повторить)"
+              ratingPromptText="Как ответили сейчас?"
+              headerExtra={
+                <>
+                  {currentEntry.prevRating === 'wrong' && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      Была ошибка
+                    </span>
+                  )}
+                  {currentEntry.prevRating === 'unsure' && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      <HelpCircle className="w-3.5 h-3.5" />
+                      Были сомнения
+                    </span>
+                  )}
+                </>
+              }
+            />
           </div>
         )
       )}

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -181,6 +181,46 @@ const SIMULATORS = [
 
 export const SkillTreePage: React.FC = () => {
   const { state, rank } = useProgress();
+  const [dailyIdx, setDailyIdx] = useState(0);
+
+  const DAILY_CASES = [
+    {
+      missionId: 'm1-engine-ground',
+      title: 'Задача в боксе №1: «АКБ новая, но стартер еле крутит»',
+      badges: ['START → 0 об/мин', 'АКБ: 12.6 В', 'Тепловизор / ΔU'],
+      desc: 'Войди в 3D-машину, поставь щупы мультиметра на двигатель и зачисти неисправный контакт за 2 минуты.',
+      theoryModule: '01',
+    },
+    {
+      missionId: 'm2-fuel-fuse',
+      title: 'Задача в боксе №2: «Стартер крутит бодро, мотор не схватывает»',
+      badges: ['START → 280 об/мин', 'Check IGN OK', 'Насос молчит'],
+      desc: 'Открой крышку монтажного блока в 3D, вытащи сгоревший пред (его не видно снаружи!) и запусти двигатель.',
+      theoryModule: '04',
+    },
+    {
+      missionId: 'm3-fan-corrosion',
+      title: 'Задача в боксе №3: «Кипит в пробке, пар из-под капота»',
+      badges: ['Пар из радиатора', 'Тест Вент: тишина', 'Фан 0 об/мин'],
+      desc: 'Включи тепловизор FLIR или замерь напряжение до и после разъёма вентилятора на 3D-стенде.',
+      theoryModule: '07',
+    },
+    {
+      missionId: 'm4-parasitic-bcm',
+      title: 'Задача в боксе №4: «За 2 ночи новая АКБ садится в ноль»',
+      badges: ['Режим Сон', 'Утечка > 400 мА', 'Замер в мВ!'],
+      desc: 'Не вынимая преды, поймай утечку 2.31 мВ на блоке предохранителей и включи X-Ray кузова, чтобы найти нештатный трекер.',
+      theoryModule: '02',
+    },
+    {
+      missionId: 'm5-efi-relay',
+      title: 'Задача в боксе №5: «Нет связи с ЭБУ, Check при IGN не горит»',
+      badges: ['Check OFF', 'F1 целый', 'Реле K1 EFI'],
+      desc: 'Проверь клеммы 30 и 87 главного реле в 3D и оживи блок управления двигателем.',
+      theoryModule: '09',
+    },
+  ];
+  const dailyCase = DAILY_CASES[dailyIdx % DAILY_CASES.length];
 
   const moduleMap = useMemo(() => {
     const map = new Map<string, CourseModule>();
@@ -249,6 +289,55 @@ export const SkillTreePage: React.FC = () => {
 
   return (
     <div className="space-y-8">
+      {/* Сначала практика: Задача дня в 3D-боксе */}
+      <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950 border border-sky-500/40 p-5 md:p-6 text-white shadow-lg">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500 text-slate-950">
+                Сначала практика · 3D-бокс
+              </span>
+              {dailyCase.badges.map((b) => (
+                <span key={b} className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold bg-white/10 text-sky-200">
+                  {b}
+                </span>
+              ))}
+            </div>
+            <h2 className="text-lg md:text-2xl font-black tracking-tight">
+              {dailyCase.title}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {dailyCase.desc}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to={`/car-3d?mission=${dailyCase.missionId}`}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-black text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md transition-colors"
+            >
+              <Box className="w-4 h-4" />
+              <span>Открыть капот в 3D</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to={`/course/${dailyCase.theoryModule}`}
+              className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl font-bold text-xs bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Сначала теория (М{dailyCase.theoryModule})</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDailyIdx((i) => i + 1)}
+              className="px-3 py-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+            >
+              Другой кейс
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* Панель мастера */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">

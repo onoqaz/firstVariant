@@ -252,6 +252,7 @@ export interface CarHardwareState {
   hoodOpen: boolean;
   fuseLidOpen: boolean;
   xrayMode: boolean;
+  thermalMode: boolean;
   showCurrentFlow: boolean;
   batteryNegConnected: boolean;
   chassisGroundOxidized: boolean;
@@ -294,6 +295,7 @@ export interface CircuitSolution {
   dashCheckLamp: boolean;
   dashBatteryLamp: boolean;
   batteryVoltage: number;
+  hotspots: Partial<Record<ComponentId, number>>;
 }
 
 export interface MissionCheckItem {
@@ -333,6 +335,7 @@ export function createHealthyState(): CarHardwareState {
     hoodOpen: true,
     fuseLidOpen: true,
     xrayMode: false,
+    thermalMode: false,
     showCurrentFlow: true,
     batteryNegConnected: true,
     chassisGroundOxidized: false,
@@ -766,6 +769,27 @@ export function solveCarCircuit(state: CarHardwareState): CircuitSolution {
 
   const batteryVoltage = v.TP_BAT_POS - v.TP_BAT_NEG;
 
+  const rChassis = state.chassisGroundOxidized ? 0.35 : 0.0012;
+  const rEngineGnd = state.engineGroundOxidized ? 0.65 : 0.0015;
+  const engineGndA = Math.abs(v.TP_ENGINE_GND - v.TP_CHASSIS_GND) / rEngineGnd;
+  const rFanConn = state.connectors.FAN.oxidized ? 18 : 0.015;
+  const fanDropIn = Math.max(0, v.TP_FAN_IN - v.TP_FAN_MOTOR);
+  const fanConnHeat = state.connectors.FAN.connected ? (fanDropIn * fanDropIn) / rFanConn : 0;
+
+  const hotspots: Partial<Record<ComponentId, number>> = {
+    GND_CHASSIS: Number((chassisReturnA * chassisReturnA * rChassis).toFixed(2)),
+    GND_ENGINE: Number((engineGndA * engineGndA * rEngineGnd).toFixed(2)),
+    FAN_CONN: Number(fanConnHeat.toFixed(2)),
+    STARTER: state.ignition === 'START' ? Number((starterA * 1.4).toFixed(1)) : 0,
+    ENGINE: engineRunning ? 28 : 0,
+    ALTERNATOR: engineRunning && state.connectors.ALTERNATOR.connected ? 18 : 0,
+    BCM: state.bcmAwakeFault ? Number((bcmA * bcmDrop).toFixed(2)) : 0.2,
+    F1_MAIN: Number(((ecuA * ecuA) * state.fuses.F1_MAIN.shuntOhm).toFixed(4)),
+    F2_FAN: Number(((fanA * fanA) * state.fuses.F2_FAN.shuntOhm).toFixed(4)),
+    F3_FUEL: Number(((fuelA * fuelA) * state.fuses.F3_FUEL.shuntOhm).toFixed(4)),
+    F4_BCM: Number(((bcmA * bcmA) * state.fuses.F4_BCM.shuntOhm).toFixed(4)),
+  };
+
   return {
     nodeVoltages: v,
     currents: {
@@ -789,6 +813,7 @@ export function solveCarCircuit(state: CarHardwareState): CircuitSolution {
     dashCheckLamp: state.ignition === 'IGN' && ecuAlive,
     dashBatteryLamp: (state.ignition === 'IGN' || (state.ignition === 'RUN' && !state.connectors.ALTERNATOR.connected)) && batteryVoltage > 7,
     batteryVoltage,
+    hotspots,
   };
 }
 
