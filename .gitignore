@@ -31,3 +31,6 @@ Thumbs.db
 Desktop.ini
 *.swp
 *.swo
+
+# Local third-party agent skills
+.agents/skills/visualize/

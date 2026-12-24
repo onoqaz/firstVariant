@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Box, CheckCircle2, Sliders, Wrench } from 'lucide-react';
+import { ArrowRight, Box, CheckCircle2, ExternalLink, Microscope, Sliders, Wrench } from 'lucide-react';
 import { OhmKirchhoffInfographic } from './OhmKirchhoffInfographic';
 import { BatteryWinterInfographic } from './infographics/BatteryWinterInfographic';
 import { EngineAirFuelInfographic } from './infographics/EngineAirFuelInfographic';
@@ -145,6 +145,9 @@ export const InlineModuleLab: React.FC<InlineModuleLabProps> = ({ moduleId }) =>
   // M27 catalyst health %
   const [catHealth, setCatHealth] = useState(25);
 
+  // M02 Visualize Studio 3D starter cutaway toggle
+  const [showStarter3D, setShowStarter3D] = useState(false);
+
   const cta = CONTEXT_CTA[moduleId];
 
   // Computed M09 values
@@ -162,7 +165,53 @@ export const InlineModuleLab: React.FC<InlineModuleLabProps> = ({ moduleId }) =>
       {moduleId === '01' && <OhmKirchhoffInfographic />}
 
       {/* MODULE 02 & 33: Battery Winter Physics & Fuse mV Parasitic Leak */}
-      {moduleId === '02' && <BatteryWinterInfographic defaultTab="mv" />}
+      {moduleId === '02' && (
+        <>
+          <div className="bg-slate-900 text-slate-100 border border-amber-500/40 rounded-2xl p-4 md:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-amber-400">
+                  <Microscope className="w-4 h-4" />
+                  3D-разрез узла (Studio) · Проверено
+                </div>
+                <div className="text-sm font-extrabold">
+                  Стартер и двухобмоточное втягивающее реле
+                </div>
+                <p className="text-xs text-slate-400">
+                  Крутите 3D-разрез, сравните исправный пуск, «пулемётные щелчки» при севшей АКБ и зачистите окисленную массу в панели Tune.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowStarter3D((v) => !v)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors"
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  <span>{showStarter3D ? 'Свернуть 3D-разрез' : 'Открыть 3D-разрез здесь'}</span>
+                </button>
+                <a
+                  href="/studio-labs/automotive-starter.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 transition-colors"
+                >
+                  <span>На весь экран</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+            {showStarter3D && (
+              <iframe
+                src="/studio-labs/automotive-starter.html"
+                className="w-full h-[680px] rounded-xl border border-slate-700 bg-slate-950"
+                title="3D-разрез стартера и втягивающего реле"
+              />
+            )}
+          </div>
+          <BatteryWinterInfographic defaultTab="mv" />
+        </>
+      )}
       {moduleId === '33' && <BatteryWinterInfographic defaultTab="winter" />}
 
       {/* MODULE 03: Ignition Waveform & COP 2/3/4-pin */}
