@@ -18,7 +18,7 @@ export const CanAndKeysInfographic: React.FC = () => {
             Инфографика · Сети и силовые ключи ЭБУ
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
-            Магия витой пары CAN против помех, Low-Side ключи и H-мост
+            Защита витой пары CAN от помех, Low-Side ключи и H-мост
           </div>
         </div>
         <div className="flex gap-1.5">
@@ -167,7 +167,7 @@ export const CanAndKeysInfographic: React.FC = () => {
                 </strong>
               </div>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[12px] text-slate-400">
               Вот почему в покое на обоих проводах форсунки мультиметр видит +12 В: тока нет, падения на обмотке нет!
             </p>
           </div>
@@ -191,7 +191,7 @@ export const CanAndKeysInfographic: React.FC = () => {
                     key={d.id}
                     type="button"
                     onClick={() => setHDir(d.id)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-bold ${
+                    className={`px-2 py-1 rounded-lg text-[12px] font-bold ${
                       hDir === d.id ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-300'
                     }`}
                   >
@@ -207,7 +207,7 @@ export const CanAndKeysInfographic: React.FC = () => {
                   {hDir === 'fwd' ? 'Q1 (+ левый) + Q4 (− правый)' : hDir === 'rev' ? 'Q2 (+ правый) + Q3 (− левый)' : 'Все 4 транзистора закрыты'}
                 </strong>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[12px] text-slate-400">
                 Полярность на моторчике: {hDir === 'fwd' ? '+ слева / − справа (вращение ↻)' : hDir === 'rev' ? '− слева / + справа (вращение ↺)' : 'Мотор остановлен'}
               </div>
             </div>

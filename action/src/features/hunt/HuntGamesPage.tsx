@@ -178,7 +178,7 @@ const LEAK_SCENARIOS: LeakScenario[] = [
   },
 ];
 
-// ==================== CAN HUNT DATA ====================
+// Данные поиска неисправностей CAN
 
 type CanFaultKind = 'short-gnd' | 'short-h-l' | 'open-terminator';
 
@@ -328,11 +328,11 @@ function computeCanMetrics(
   };
 }
 
-export const HuntGamesPage: React.FC = () => {
+export const HuntGamesPage: React.FC<{ initialTab?: HuntTab }> = ({ initialTab }) => {
   const { state, completeMission } = useProgress();
-  const [activeTab, setActiveTab] = useState<HuntTab>('leak');
+  const [activeTab, setActiveTab] = useState<HuntTab>(initialTab ?? 'leak');
 
-  // ==================== STATE: LEAK HUNT ====================
+  // Состояние: поиск утечки
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const scenario = LEAK_SCENARIOS[scenarioIdx];
   const [probeMode, setProbeMode] = useState<ProbeMode>('mv');
@@ -407,7 +407,7 @@ export const HuntGamesPage: React.FC = () => {
   const lastProbedFuse = scenario.fuses.find((f) => f.slot === lastProbedSlot) || null;
   const lastProbedMv = lastProbedSlot ? measuredMv[lastProbedSlot] : undefined;
 
-  // ==================== STATE: CAN HUNT ====================
+  // Состояние: поиск неисправности CAN
   const [canLevelIdx, setCanLevelIdx] = useState(0);
   const canLevel = CAN_LEVELS[canLevelIdx];
   const [branchConnected, setBranchConnected] = useState<{ A: boolean; B: boolean }>({
@@ -555,7 +555,7 @@ export const HuntGamesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ==================== TAB 1: LEAK HUNT ==================== */}
+      {/* Вкладка 1: Поиск утечки */}
       {activeTab === 'leak' && (
         <div className="space-y-6">
           {/* Scenario selector */}
@@ -593,7 +593,7 @@ export const HuntGamesPage: React.FC = () => {
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
                 <span>Общий ток на минусе АКБ</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] ${
+                  className={`px-2 py-0.5 rounded-full text-[12px] ${
                     awakeMode
                       ? 'bg-rose-500/15 text-rose-500'
                       : 'bg-sky-500/15 text-sky-500'
@@ -653,7 +653,7 @@ export const HuntGamesPage: React.FC = () => {
                     }`}
                   >
                     <div className="text-xs font-extrabold">Щупы мВ (200 mV)</div>
-                    <div className="text-[11px] opacity-80">Не будит блоки · 0 мин</div>
+                    <div className="text-[12px] opacity-80">Не будит блоки · 0 мин</div>
                   </button>
                   <button
                     type="button"
@@ -665,18 +665,18 @@ export const HuntGamesPage: React.FC = () => {
                     }`}
                   >
                     <div className="text-xs font-extrabold">Выдернуть пред</div>
-                    <div className="text-[11px] opacity-80">Будит CAN · +30 мин</div>
+                    <div className="text-[12px] opacity-80">Будит CAN · +30 мин</div>
                   </button>
                 </div>
               </div>
-              <div className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="mt-3 text-[12px] text-slate-500 dark:text-slate-400">
                 Кликайте по предохранителям ниже, чтобы снять падение напряжения прямо на выводах сверху.
               </div>
             </div>
 
             {/* Live mV meter */}
             <div className="bg-slate-950 text-emerald-400 border border-slate-800 rounded-2xl p-4 font-mono flex flex-col justify-between">
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
+              <div className="flex items-center justify-between text-[12px] text-slate-400">
                 <span>МУЛЬТИМЕТР · ПРЕДЕЛ 200 mV DC</span>
                 <Gauge className="w-4 h-4 text-emerald-400" />
               </div>
@@ -690,7 +690,7 @@ export const HuntGamesPage: React.FC = () => {
                     : 'Ткните щупами в любой предохранитель'}
                 </div>
               </div>
-              <div className="text-[11px] text-amber-400">
+              <div className="text-[12px] text-amber-400">
                 Формула: I (мА) = (U мВ / R мОм) × 1000
               </div>
             </div>
@@ -766,14 +766,14 @@ export const HuntGamesPage: React.FC = () => {
                               {fuse.slot} ·{' '}
                               <span className={color.text}>{color.label}</span>
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            <div className="text-[12px] text-slate-500 dark:text-slate-400">
                               Тип {fuse.type}
                             </div>
                           </div>
                         </div>
                         {mv !== undefined && (
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold ${
+                            className={`px-2 py-0.5 rounded-md text-[12px] font-mono font-bold ${
                               isHighDrop
                                 ? 'bg-rose-500 text-white'
                                 : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -785,7 +785,7 @@ export const HuntGamesPage: React.FC = () => {
                       </div>
                       <div className="mt-2 text-xs font-bold truncate">{fuse.circuit}</div>
                       {isPulled && (
-                        <div className="mt-1 text-[10px] font-bold text-rose-500">
+                        <div className="mt-1 text-[11px] font-bold text-rose-500">
                           ВЫДЕРНУТ (шина проснулась!)
                         </div>
                       )}
@@ -884,7 +884,7 @@ export const HuntGamesPage: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== TAB 2: CAN BUS HUNT ==================== */}
+      {/* Вкладка 2: Поиск неисправности CAN */}
       {activeTab === 'can' && (
         <div className="space-y-6">
           {/* Level selector */}
@@ -945,7 +945,7 @@ export const HuntGamesPage: React.FC = () => {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
               <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
-                <div className="text-[11px] text-slate-400">Сопротивление CAN-H ↔ L</div>
+                <div className="text-[12px] text-slate-400">Сопротивление CAN-H ↔ L</div>
                 <div
                   className={`text-2xl font-black mt-1 ${
                     canMetrics.resistanceHL === '60.0 Ом'
@@ -959,7 +959,7 @@ export const HuntGamesPage: React.FC = () => {
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
-                <div className="text-[11px] text-slate-400">CAN-H на массу</div>
+                <div className="text-[12px] text-slate-400">CAN-H на массу</div>
                 <div
                   className={`text-2xl font-black mt-1 ${
                     canMetrics.resistanceHGnd === '0.4 Ом' ? 'text-rose-400' : 'text-emerald-400'
@@ -969,11 +969,11 @@ export const HuntGamesPage: React.FC = () => {
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
-                <div className="text-[11px] text-slate-400">Напряжение CAN-H</div>
+                <div className="text-[12px] text-slate-400">Напряжение CAN-H</div>
                 <div className="text-2xl font-black mt-1 text-sky-400">{canMetrics.voltageH}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
-                <div className="text-[11px] text-slate-400">Напряжение CAN-L</div>
+                <div className="text-[12px] text-slate-400">Напряжение CAN-L</div>
                 <div className="text-2xl font-black mt-1 text-violet-400">{canMetrics.voltageL}</div>
               </div>
             </div>
@@ -1033,9 +1033,9 @@ export const HuntGamesPage: React.FC = () => {
                   >
                     <div>
                       <div className="text-xs font-black">Ветка A (Моторная)</div>
-                      <div className="text-[11px] opacity-80">ECU · ABS · TCU · BCM</div>
+                      <div className="text-[12px] opacity-80">ECU · ABS · TCU · BCM</div>
                     </div>
-                    <span className="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/70 dark:bg-slate-900">
+                    <span className="px-2 py-1 rounded-lg text-[12px] font-bold bg-white/70 dark:bg-slate-900">
                       {branchConnected.A ? 'Подключена' : 'Отключена'}
                     </span>
                   </button>
@@ -1051,9 +1051,9 @@ export const HuntGamesPage: React.FC = () => {
                   >
                     <div>
                       <div className="text-xs font-black">Ветка B (Салон / Руль)</div>
-                      <div className="text-[11px] opacity-80">Приборка · ЭУР · Климат · SRS</div>
+                      <div className="text-[12px] opacity-80">Приборка · ЭУР · Климат · SRS</div>
                     </div>
-                    <span className="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/70 dark:bg-slate-900">
+                    <span className="px-2 py-1 rounded-lg text-[12px] font-bold bg-white/70 dark:bg-slate-900">
                       {branchConnected.B ? 'Подключена' : 'Отключена'}
                     </span>
                   </button>
@@ -1096,12 +1096,12 @@ export const HuntGamesPage: React.FC = () => {
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-sm font-black">{node.name}</span>
                               {node.hasTerminator && (
-                                <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold">
+                                <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold">
                                   120 Ом
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                            <div className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                               {node.fullName}
                             </div>
 
@@ -1109,7 +1109,7 @@ export const HuntGamesPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => toggleNodePlug(node.id)}
-                                className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                                className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[12px] font-bold transition-colors ${
                                   isPlugged
                                     ? 'bg-slate-100 hover:bg-rose-500/15 hover:text-rose-500 dark:bg-slate-800'
                                     : 'bg-amber-500 text-slate-950'
@@ -1123,7 +1123,7 @@ export const HuntGamesPage: React.FC = () => {
                                 onClick={() => probeStubDirectly(node.id)}
                                 disabled={isPlugged && isBranchOnline}
                                 title="Для прямого замера сопротивления блока снимите фишку или отключите ветку"
-                                className="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 disabled:opacity-35 hover:bg-sky-500/25"
+                                className="px-2 py-1.5 rounded-lg text-[12px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 disabled:opacity-35 hover:bg-sky-500/25"
                               >
                                 Замер
                               </button>

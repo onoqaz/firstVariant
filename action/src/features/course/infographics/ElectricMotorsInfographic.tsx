@@ -164,7 +164,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono font-bold text-slate-200">Средний ток: {r.avgA}</span>
                 <span className="font-mono font-bold text-sky-300">{r.rpm}</span>
-                <span className={`px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${r.badgeClass}`}>
+                <span className={`px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${r.badgeClass}`}>
                   {r.badge}
                 </span>
               </div>
@@ -219,11 +219,11 @@ export const ElectricMotorsInfographic: React.FC = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-[11px] text-slate-400">Питание АКБ</div>
+              <div className="text-[12px] text-slate-400">Питание АКБ</div>
               <div className="text-lg font-black font-mono text-sky-400">{uSupply.toFixed(1)} В</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="text-[11px] text-slate-400">Противо-ЭДС (E_прот)</div>
+              <div className="text-[12px] text-slate-400">Противо-ЭДС (E_прот)</div>
               <div className="text-lg font-black font-mono text-emerald-400">{eBack.toFixed(1)} В</div>
             </div>
             <div
@@ -235,7 +235,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
                     : 'bg-slate-950 border-slate-800 text-slate-100'
               }`}
             >
-              <div className="text-[11px] opacity-80">Ток I = (U − E) / 0.5Ω</div>
+              <div className="text-[12px] opacity-80">Ток I = (U − E) / 0.5Ω</div>
               <div className="text-lg font-black font-mono">{currentA.toFixed(1)} А</div>
             </div>
             <div
@@ -247,7 +247,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
                     : 'bg-slate-950 border-slate-800 text-slate-100'
               }`}
             >
-              <div className="text-[11px] opacity-80">Нагрев P = I² · R</div>
+              <div className="text-[12px] opacity-80">Нагрев P = I² · R</div>
               <div className="text-lg font-black font-mono">{heatW} Вт</div>
             </div>
           </div>
@@ -305,7 +305,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
                   key={opt.id}
                   type="button"
                   onClick={() => setTesterFault(opt.id as TesterFault)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold border ${
                     testerFault === opt.id
                       ? 'bg-sky-500/20 border-sky-400 text-sky-200'
                       : 'bg-slate-950 border-slate-800 text-slate-400'
@@ -333,7 +333,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
                       : 'bg-slate-950 border-slate-800 text-emerald-300'
                   }`}
                 >
-                  <div className="text-[11px] text-slate-400 font-sans">{item.k}</div>
+                  <div className="text-[12px] text-slate-400 font-sans">{item.k}</div>
                   <div className="text-base font-black mt-0.5">{item.v}</div>
                 </div>
               ))}
@@ -354,7 +354,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
                       : 'bg-slate-950 border-slate-800 text-orange-300'
                   }`}
                 >
-                  <div className="text-[11px] text-slate-400 font-sans">{item.k}</div>
+                  <div className="text-[12px] text-slate-400 font-sans">{item.k}</div>
                   <div className="text-base font-black mt-0.5">{item.v}</div>
                 </div>
               ))}

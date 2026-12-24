@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autoelectric-lab-v4';
+const CACHE_NAME = 'autoelectric-lab-v7';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -23,8 +23,8 @@ self.addEventListener('fetch', (event) => {
 
   // Always fetch fresh HTML navigation first so Docker rebuilds update immediately
   if (event.request.mode === 'navigate') {
-    const isStudioLab = url.pathname.startsWith('/studio-labs/');
-    const cacheKey = isStudioLab ? event.request : '/index.html';
+    const isModel3d = url.pathname.startsWith('/models-3d/');
+    const cacheKey = isModel3d ? event.request : '/index.html';
     event.respondWith(
       fetch(event.request)
         .then((response) => {
@@ -42,7 +42,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
+      const fetchReq = url.pathname.startsWith('/assets/')
+        ? event.request
+        : new Request(event.request.url, { cache: 'reload' });
+      return fetch(fetchReq).then((response) => {
         if (response && response.status === 200) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));

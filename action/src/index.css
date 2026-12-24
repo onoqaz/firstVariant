@@ -15,6 +15,10 @@
     --text-primary: #f8fafc;
   }
 
+  html {
+    font-size: 17px;
+  }
+
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);

@@ -1,10 +1,20 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sliders, Zap } from 'lucide-react';
 
-type InfographicTab = 'ohm' | 'k1' | 'k2' | 'relay' | 'pwm' | 'ntc';
+export type InfographicTab = 'ohm' | 'k1' | 'k2' | 'relay' | 'pwm' | 'ntc';
 
-export const OhmKirchhoffInfographic: React.FC = () => {
-  const [tab, setTab] = useState<InfographicTab>('ohm');
+interface OhmKirchhoffInfographicProps {
+  defaultTab?: InfographicTab;
+}
+
+export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = ({
+  defaultTab = 'ohm',
+}) => {
+  const [tab, setTab] = useState<InfographicTab>(defaultTab);
+
+  useEffect(() => {
+    setTab(defaultTab);
+  }, [defaultTab]);
 
   // Tab 1: Ohm's law
   const [voltage, setVoltage] = useState(12.0);
@@ -191,10 +201,10 @@ export const OhmKirchhoffInfographic: React.FC = () => {
               </svg>
             </div>
 
-            {/* Magic Triangle */}
+            {/* Треугольник закона Ома */}
             <div className="lg:col-span-5 p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col justify-between gap-2.5">
               <div>
-                <div className="text-xs font-extrabold">Волшебный треугольник — нажми нужную букву:</div>
+                <div className="text-xs font-extrabold">Треугольник закона Ома — нажми нужную величину:</div>
               </div>
               <div className="flex justify-center">
                 <svg viewBox="0 0 260 175" className="w-56 h-auto select-none">
@@ -220,7 +230,7 @@ export const OhmKirchhoffInfographic: React.FC = () => {
                 </svg>
               </div>
               <div className="p-2.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-center">
-                <div className="text-[11px] text-sky-300 font-bold">
+                <div className="text-[12px] text-sky-300 font-bold">
                   {triTarget === 'U'
                     ? 'Ищем U: перемножаем I × R'
                     : triTarget === 'I'

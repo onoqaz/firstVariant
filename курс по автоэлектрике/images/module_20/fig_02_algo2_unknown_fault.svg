@@ -83,5 +83,5 @@
   <text x="626" y="310" text-anchor="middle" font-size="10" fill="#166534">контроль Pending DTC = 0</text>
 
   <rect x="24" y="338" width="712" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="380" y="365" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Золотое правило: сначала собираем факты (АКБ, Freeze Frame, Live Data), и только потом берём в руки ключи</text>
+  <text x="380" y="365" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Главное правило: сначала собираем факты (АКБ, Freeze Frame, Live Data), и только потом берём в руки ключи</text>
 </svg>

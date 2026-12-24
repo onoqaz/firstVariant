@@ -143,7 +143,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div className="font-sans text-slate-400">Лампа H4:</div>
               <div className={`text-xl font-black mt-0.5 ${benchShort ? 'text-yellow-300' : 'text-slate-500'}`}>
-                {benchShort ? 'ГОРИТ ЯРКО 💡' : 'Тёмная (холодная)'}
+                {benchShort ? 'ГОРИТ ЯРКО' : 'Тёмная (холодная)'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-sans">

@@ -152,9 +152,9 @@ function pickRandomScenario(excludeId?: ScenarioId): ScenarioId {
   return pool[Math.floor(Math.random() * pool.length)]?.id ?? 'vacuum_leak';
 }
 
-export const FuelTrimsPage: React.FC = () => {
+export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode }) => {
   const { state, completeMission } = useProgress();
-  const [mode, setMode] = useState<Mode>('study');
+  const [mode, setMode] = useState<Mode>(initialMode ?? 'study');
   const [studyScenarioId, setStudyScenarioId] = useState<ScenarioId>('vacuum_leak');
   const [examScenarioId, setExamScenarioId] = useState<ScenarioId>(() => pickRandomScenario());
   const [throttle, setThrottle] = useState<number>(0); // 0 = 750 rpm, 50 = 2500 rpm, 85 = 3500 rpm
@@ -306,7 +306,7 @@ export const FuelTrimsPage: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+        <div className="flex justify-between text-[11px] text-slate-400 font-mono">
           <span>-25% (Богато: убавить)</span>
           <span>0%</span>
           <span>+25% (Бедно: добавить)</span>
@@ -395,39 +395,39 @@ export const FuelTrimsPage: React.FC = () => {
           {/* 6 Telemetry Tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="text-[11px] font-bold uppercase text-slate-500">RPM (Обороты)</div>
+              <div className="text-[12px] font-bold uppercase text-slate-500">RPM (Обороты)</div>
               <div className="text-2xl font-mono font-black mt-1 text-sky-500">
                 {telemetry.rpm}
               </div>
-              <div className="text-[11px] text-slate-400">об/мин (норма ХХ ~750)</div>
+              <div className="text-[12px] text-slate-400">об/мин (норма ХХ ~750)</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="text-[11px] font-bold uppercase text-slate-500">MAF (ДМРВ)</div>
+              <div className="text-[12px] font-bold uppercase text-slate-500">MAF (ДМРВ)</div>
               <div className="text-2xl font-mono font-black mt-1">
                 {telemetry.maf.toFixed(1)} <span className="text-sm font-bold text-slate-400">г/с</span>
               </div>
-              <div className="text-[11px] text-slate-400">Эталон ХХ ~2.6 г/с</div>
+              <div className="text-[12px] text-slate-400">Эталон ХХ ~2.6 г/с</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="text-[11px] font-bold uppercase text-slate-500">MAP (Давление)</div>
+              <div className="text-[12px] font-bold uppercase text-slate-500">MAP (Давление)</div>
               <div className="text-2xl font-mono font-black mt-1">
                 {telemetry.map} <span className="text-sm font-bold text-slate-400">кПа</span>
               </div>
-              <div className="text-[11px] text-slate-400">Эталон ХХ ~30–32 кПа</div>
+              <div className="text-[12px] text-slate-400">Эталон ХХ ~30–32 кПа</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="text-[11px] font-bold uppercase text-slate-500">O2 B1S1 (Лямбда)</div>
+              <div className="text-[12px] font-bold uppercase text-slate-500">O2 B1S1 (Лямбда)</div>
               <div className="text-2xl font-mono font-black mt-1 text-amber-500">
                 {telemetry.o2.toFixed(2)} <span className="text-sm font-bold text-slate-400">В</span>
               </div>
-              <div className="text-[11px] text-slate-400">&lt;0.45 бедно · &gt;0.45 богато</div>
+              <div className="text-[12px] text-slate-400">&lt;0.45 бедно · &gt;0.45 богато</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="text-[11px] font-bold uppercase text-slate-500">STFT (Краткая)</div>
+              <div className="text-[12px] font-bold uppercase text-slate-500">STFT (Краткая)</div>
               <div
                 className={`text-2xl font-mono font-black mt-1 ${
                   Math.abs(telemetry.stft) >= 12
@@ -439,11 +439,11 @@ export const FuelTrimsPage: React.FC = () => {
               >
                 {telemetry.stft > 0 ? `+${telemetry.stft}%` : `${telemetry.stft}%`}
               </div>
-              <div className="text-[11px] text-slate-400">Быстрая реакция ЭБУ</div>
+              <div className="text-[12px] text-slate-400">Быстрая реакция ЭБУ</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="text-[11px] font-bold uppercase text-slate-500">LTFT (Долгая)</div>
+              <div className="text-[12px] font-bold uppercase text-slate-500">LTFT (Долгая)</div>
               <div
                 className={`text-2xl font-mono font-black mt-1 ${
                   Math.abs(telemetry.ltft) >= 12
@@ -455,7 +455,7 @@ export const FuelTrimsPage: React.FC = () => {
               >
                 {telemetry.ltft > 0 ? `+${telemetry.ltft}%` : `${telemetry.ltft}%`}
               </div>
-              <div className="text-[11px] text-slate-400">Накопленная память</div>
+              <div className="text-[12px] text-slate-400">Накопленная память</div>
             </div>
           </div>
 
@@ -477,15 +477,15 @@ export const FuelTrimsPage: React.FC = () => {
             <svg viewBox="0 0 320 105" className="w-full h-28 overflow-visible">
               {/* Stoichiometric 0.45V line */}
               <line x1="0" y1="57" x2="320" y2="57" stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
-              <text x="4" y="53" className="fill-slate-400 text-[9px] font-mono">
+              <text x="4" y="53" className="fill-slate-400 text-[10px] font-mono">
                 0.45 В (Стехиометрия)
               </text>
               <line x1="0" y1="18" x2="320" y2="18" stroke="#1e293b" strokeWidth="1" />
-              <text x="4" y="14" className="fill-slate-500 text-[9px] font-mono">
+              <text x="4" y="14" className="fill-slate-500 text-[10px] font-mono">
                 0.9 В (Богатая)
               </text>
               <line x1="0" y1="90" x2="320" y2="90" stroke="#1e293b" strokeWidth="1" />
-              <text x="4" y="102" className="fill-slate-500 text-[9px] font-mono">
+              <text x="4" y="102" className="fill-slate-500 text-[10px] font-mono">
                 0.1 В (Бедная)
               </text>
               <polyline
@@ -584,7 +584,7 @@ export const FuelTrimsPage: React.FC = () => {
                       }`}
                     >
                       <span className="text-sm font-bold">{sc.title}</span>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
                         {sc.badge}
                       </span>
                     </button>
@@ -687,7 +687,7 @@ export const FuelTrimsPage: React.FC = () => {
           )}
 
           {/* Quick reference footer */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[12px] text-slate-500 dark:text-slate-400">
             <strong>Шпаргалка:</strong> +STFT/+LTFT = ЭБУ <em>добавляет</em> топливо (смесь бедная). -STFT/-LTFT = ЭБУ <em>убавляет</em> топливо (смесь богатая).
           </div>
         </div>

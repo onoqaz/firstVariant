@@ -104,7 +104,7 @@ export const ThreeSchoolTranslatorInfographic: React.FC<ThreeSchoolProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => setBusMode(m.id)}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-bold ${
+                  className={`px-2 py-1 rounded-lg text-[12px] font-bold ${
                     busMode === m.id ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
                   }`}
                 >
@@ -176,7 +176,7 @@ export const ThreeSchoolTranslatorInfographic: React.FC<ThreeSchoolProps> = ({
               ))}
             </div>
           </div>
-          <div className="text-[11px] text-slate-400">
+          <div className="text-[12px] text-slate-400">
             Смотришь в торец фишки — счёт 1→2→3 слева направо; заходишь иголкой сзади (со стороны проводов) — ряд зеркалится 3→2→1!
           </div>
         </div>

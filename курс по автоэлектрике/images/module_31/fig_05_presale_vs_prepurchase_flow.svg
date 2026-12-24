@@ -89,6 +89,6 @@
 
   <!-- Bottom dark bar -->
   <rect x="20" y="344" width="720" height="42" rx="8" fill="#1e293b"/>
-  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Золотое правило осмотра: после 15-минутного дорожного теста обязательно сделайте повторный опрос всех блоков!</text>
+  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Главное правило осмотра: после 15-минутного дорожного теста обязательно сделайте повторный опрос всех блоков!</text>
   <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#cbd5e1">Именно после пробной поездки и прогрева ATF/катализатора вылезают отложенные коды (Pending DTC) и скрытые дефекты.</text>
 </svg>

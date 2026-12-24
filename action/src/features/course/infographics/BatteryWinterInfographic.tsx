@@ -164,9 +164,9 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
                     : 'bg-slate-950 border-slate-800 text-emerald-300'
                 }`}
               >
-                <div className="text-[11px] font-sans font-bold text-slate-300">{f.name}</div>
+                <div className="text-[12px] font-sans font-bold text-slate-300">{f.name}</div>
                 <div className="text-lg font-black mt-1">{f.mv}</div>
-                <div className="text-[10px] opacity-80">Ток ветки: {f.ma}</div>
+                <div className="text-[11px] opacity-80">Ток ветки: {f.ma}</div>
               </div>
             ))}
           </div>

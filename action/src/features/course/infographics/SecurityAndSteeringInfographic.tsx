@@ -10,7 +10,7 @@ const KEY_BUTTONS = [
   { id: 'vol+', label: 'Громкость +', ohm: '330 Ом', v: '0.62 В' },
   { id: 'vol-', label: 'Громкость −', ohm: '680 Ом', v: '1.10 В' },
   { id: 'next', label: 'Трек ▶▶', ohm: '1.2 кОм', v: '1.65 В' },
-  { id: 'mute', label: 'Mute 🔇', ohm: '2.2 кОм', v: '2.24 В' },
+  { id: 'mute', label: 'Mute', ohm: '2.2 кОм', v: '2.24 В' },
 ];
 
 export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfographicProps> = ({

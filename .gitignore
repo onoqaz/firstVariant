@@ -32,8 +32,5 @@ Desktop.ini
 *.swp
 *.swo
 
-# Local third-party agent skills
-.agents/skills/visualize/
-
 # SQLite persistent progress database
 data/

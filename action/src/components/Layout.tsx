@@ -1,37 +1,31 @@
-import React, { useMemo, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Activity,
+  ArrowLeft,
   Award,
+  BookMarked,
   BookOpen,
-  Box,
-  CheckSquare,
-  Compass,
-  Cpu,
   Database,
   Download,
-  Flame,
-  Gauge,
+  Lock,
   Menu,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
   Search,
-  Sparkles,
   Sun,
-  Wrench,
   X,
   Zap,
-  AlertTriangle,
-  Cable,
 } from 'lucide-react';
 import { useProgress } from '../store/useProgressStore';
 import courseData from '../data/courseData.json';
-import quizzesData from '../data/quizzes.json';
-import type { CourseModule, ModuleQuiz } from '../types/course';
+import { GlossaryModal } from '../features/course/GlossaryModal';
+import { getModuleSequenceInfo } from '../features/course/courseSequence';
+import type { CourseModule } from '../types/course';
 
 const modules = courseData as CourseModule[];
-const quizzes = quizzesData as ModuleQuiz[];
-const totalQuestionsCount = quizzes.reduce((acc, q) => acc + q.items.length, 0);
+const SIDEBAR_STORAGE_KEY = 'autoelectric-lab-sidebar-collapsed';
 
 interface NavItem {
   to: string;
@@ -44,45 +38,38 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Обучение',
     items: [
-      { to: '/', label: 'Карта навыков', icon: Compass },
       { to: '/course', label: `Учебник (${modules.length} модулей)`, icon: BookOpen },
-      { to: '/quizzes', label: `Тесты (${totalQuestionsCount} вопросов)`, icon: CheckSquare },
-      { to: '/review', label: 'Разбор долгов', icon: Sparkles },
-    ],
-  },
-  {
-    title: 'Тренажёры и симуляторы',
-    items: [
-      { to: '/car-3d', label: '3D Автомобиль (Three.js)', badge: '3D', icon: Box },
-      { to: '/probe', label: 'Мультиметр на схеме', badge: 'Lab', icon: Zap },
-      { to: '/garage-sim', label: 'Симулятор бокса', badge: '15', icon: Wrench },
-      { to: '/scope', label: 'Веб-осциллограф', icon: Activity },
-      { to: '/xray', label: 'Схемы X-Ray (3 школы)', icon: Cable },
-      { to: '/fuel-trims', label: 'Тренажёр STFT / LTFT', icon: Gauge },
-      { to: '/hunt', label: 'Охота: Утечка и CAN', icon: Cpu },
-      { to: '/mistakes', label: 'Полигон факапов', icon: AlertTriangle },
-      { to: '/workbench', label: 'Домашний стенд (М21)', icon: Flame },
     ],
   },
   {
     title: 'В гараже',
-    items: [{ to: '/tools', label: 'Полевой режим (PWA)', icon: Award }],
+    items: [{ to: '/tools', label: 'Полевой режим', icon: Award }],
   },
 ];
 
 export const Layout: React.FC = () => {
   const { state, rank, syncStatus, toggleTheme, resetAllProgress } = useProgress();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromModule = searchParams.get('fromModule');
 
-  const reviewCount = useMemo(
-    () =>
-      Object.values(state.questionStats).filter(
-        (q) => q.rating === 'wrong' || q.rating === 'unsure'
-      ).length,
-    [state.questionStats]
-  );
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      // игнорируем ошибки хранилища
+    }
+  }, [sidebarCollapsed]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -102,7 +89,7 @@ export const Layout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-slate-100 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100">
-      {/* Mobile overlay */}
+      {/* Затемнение фона на мобильных */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/60 lg:hidden"
@@ -110,33 +97,46 @@ export const Layout: React.FC = () => {
         />
       )}
 
-      {/* Sidebar */}
+      {/* Левая колонка-меню */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 transform bg-white dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 transform bg-white dark:bg-[#111827] border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        } ${
+          sidebarCollapsed ? 'lg:fixed lg:-translate-x-full' : 'lg:static lg:translate-x-0'
         }`}
       >
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-500">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-500 shrink-0">
               <Zap className="w-5 h-5" />
             </div>
-            <div>
-              <div className="font-extrabold text-sm tracking-tight">АвтоЭлектрик Lab</div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">{modules.length} модулей · 11 тренажёров</div>
+            <div className="min-w-0">
+              <div className="font-extrabold text-sm tracking-tight truncate">АвтоЭлектрик Lab</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                {modules.length} модулей · Пошаговый курс
+              </div>
             </div>
           </div>
           <button
             type="button"
+            onClick={() => setSidebarCollapsed(true)}
+            className="hidden lg:inline-flex p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0"
+            title="Свернуть меню"
+            aria-label="Свернуть меню"
+          >
+            <PanelLeftClose className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"
+            className="lg:hidden p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 shrink-0"
             aria-label="Закрыть меню"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Rank card */}
+        {/* Карточка ранга */}
         <div className="p-3.5 mx-3 mt-3 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="text-amber-500">{rank.title}</span>
@@ -148,11 +148,11 @@ export const Layout: React.FC = () => {
               style={{ width: `${xpProgress}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-2 flex items-center justify-between text-[12px] text-slate-500 dark:text-slate-400">
             <span>Модули: {state.completedModules.length}/{modules.length}</span>
             <span>Бюджет: {state.garageBalance.toLocaleString('ru-RU')} ₽</span>
           </div>
-          <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+          <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
             <span
               className={`inline-flex items-center gap-1 font-semibold ${
                 syncStatus === 'saved'
@@ -198,18 +198,73 @@ export const Layout: React.FC = () => {
           </div>
         </div>
 
-        {/* Nav */}
+        {/* Поиск по курсу */}
+        <div className="px-3 mt-3 relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-6 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="course-sidebar-search"
+            name="courseSearch"
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск по курсу..."
+            className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-sky-500"
+          />
+          {searchResults.length > 0 && (
+            <div className="absolute left-3 right-3 mt-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-y-auto max-h-72 z-50">
+              {searchResults.map((m) => {
+                const seq = getModuleSequenceInfo(m.id, state);
+                const unlocked = Boolean(seq?.unlocked);
+                return unlocked ? (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => {
+                      navigate(`/course/${m.id}`);
+                      setQuery('');
+                      setSidebarOpen(false);
+                    }}
+                    className="w-full text-left px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-b last:border-b-0 border-slate-100 dark:border-slate-800"
+                  >
+                    <div className="text-sm font-semibold">
+                      Модуль {m.id}. {m.shortTitle}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      {m.track} · {m.images.length} схем
+                    </div>
+                  </button>
+                ) : (
+                  <div
+                    key={m.id}
+                    className="w-full text-left px-3.5 py-2.5 bg-slate-50/70 dark:bg-slate-900/50 border-b last:border-b-0 border-slate-100 dark:border-slate-800 text-slate-400 cursor-not-allowed"
+                  >
+                    <div className="text-sm font-semibold flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Модуль {m.id}. {m.shortTitle}
+                      </span>
+                    </div>
+                    <div className="text-xs truncate">
+                      Закрыт · изучите М{seq?.blockingMod?.id}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Навигация */}
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
-              <div className="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="px-2.5 mb-1.5 text-[12px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {group.title}
               </div>
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const badge =
-                    item.to === '/review' && reviewCount > 0 ? String(reviewCount) : item.badge;
+                  const badge = item.badge;
                   return (
                     <NavLink
                       key={item.to}
@@ -229,19 +284,32 @@ export const Layout: React.FC = () => {
                         <span className="truncate">{item.label}</span>
                       </span>
                       {badge && (
-                        <span className="ml-2 px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                        <span className="ml-2 px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400">
                           {badge}
                         </span>
                       )}
                     </NavLink>
                   );
                 })}
+                {group.title === 'Обучение' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGlossaryOpen(true);
+                      setSidebarOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors text-left"
+                  >
+                    <BookMarked className="w-4 h-4 shrink-0 text-sky-500" />
+                    <span className="truncate">Словарь</span>
+                  </button>
+                )}
               </div>
             </div>
           ))}
         </nav>
 
-        {/* Footer theme switch */}
+        {/* Переключатель темы */}
         <div className="p-3 border-t border-slate-200 dark:border-slate-800">
           <button
             type="button"
@@ -263,9 +331,13 @@ export const Layout: React.FC = () => {
         </div>
       </aside>
 
-      {/* Main area */}
+      {/* Основная область */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-14 px-4 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur flex items-center gap-3">
+        <header
+          className={`sticky top-0 z-30 h-14 px-4 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur flex items-center gap-3 ${
+            !sidebarCollapsed && !fromModule ? 'lg:hidden' : ''
+          }`}
+        >
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -275,48 +347,37 @@ export const Layout: React.FC = () => {
             <Menu className="w-5 h-5" />
           </button>
 
-          {/* Search */}
-          <div className="relative flex-1 max-w-xl">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Поиск по курсу: Common Rail, Voltage Drop, CAN, P0171, DIN..."
-              className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-sky-500"
-            />
-            {searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 mt-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-50">
-                {searchResults.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      navigate(`/course/${m.id}`);
-                      setQuery('');
-                    }}
-                    className="w-full text-left px-3.5 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 border-b last:border-b-0 border-slate-100 dark:border-slate-800"
-                  >
-                    <div className="text-sm font-semibold">
-                      Модуль {m.id}. {m.shortTitle}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {m.track} · {m.images.length} схем
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(false)}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors shrink-0"
+              title="Развернуть меню"
+              aria-label="Развернуть меню"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+              <span>Меню</span>
+            </button>
+          )}
 
-          <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            <span className="px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-500">
-              Offline Ready
-            </span>
-          </div>
+          {fromModule && (
+            <Link
+              to={`/course/${fromModule}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>К модулю {fromModule}</span>
+            </Link>
+          )}
         </header>
 
-        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <GlossaryModal open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
+
+        <main
+          className={`flex-1 p-4 md:p-6 lg:p-8 w-full mx-auto transition-all duration-200 ${
+            sidebarCollapsed ? 'max-w-[1440px]' : 'max-w-6xl'
+          }`}
+        >
           <Outlet />
         </main>
       </div>

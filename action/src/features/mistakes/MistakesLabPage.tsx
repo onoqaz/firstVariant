@@ -172,7 +172,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
           <g>
             {/* Dashboard / Steering hub */}
             <rect x="35" y="48" width="95" height="62" rx="12" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
-            <text x="82" y="83" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
+            <text x="82" y="83" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[12px] font-bold">
               SRS Модуль
             </text>
             {/* Wires */}
@@ -180,10 +180,10 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
             {/* Multimeter */}
             <rect x="215" y="42" width="105" height="74" rx="10" className="fill-amber-500/20 stroke-amber-500" strokeWidth="2" />
             <rect x="228" y="52" width="79" height="24" rx="4" className="fill-slate-900" />
-            <text x="267" y="68" textAnchor="middle" className="fill-emerald-400 text-[11px] font-mono font-bold">
+            <text x="267" y="68" textAnchor="middle" className="fill-emerald-400 text-[12px] font-mono font-bold">
               {isDisaster ? (t > 0.45 ? 'BOOM!' : `${Math.round(t * 62)} мА!`) : isSafe ? 'SCAN OK' : 'Ω  2.2'}
             </text>
-            <text x="267" y="99" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-bold">
+            <text x="267" y="99" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold">
               {isSafe ? 'Имитатор 2.2 Ω' : 'Омметр (Ω)'}
             </text>
             {isDisaster && t > 0.35 && (
@@ -201,7 +201,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
                   stroke="#ef4444"
                   strokeWidth="2.5"
                 />
-                <text x="82" y="34" textAnchor="middle" className="fill-rose-600 text-[11px] font-black">
+                <text x="82" y="34" textAnchor="middle" className="fill-rose-600 text-[12px] font-black">
                   БАХ!
                 </text>
               </g>
@@ -214,7 +214,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
           <g>
             {/* Fuel Rail */}
             <rect x="30" y="24" width="190" height="22" rx="6" className="fill-slate-400 dark:fill-slate-700 stroke-slate-500" strokeWidth="2" />
-            <text x="125" y="39" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-bold">
+            <text x="125" y="39" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[11px] font-bold">
               Common Rail: 1200 BAR
             </text>
             {/* Injector body */}
@@ -231,7 +231,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
               strokeWidth="1.5"
             />
             <path d={isDisaster ? `M ${212 + Math.min(1, t * 2) * 38} 62 L 320 62` : 'M 212 62 L 320 62'} stroke="#38bdf8" strokeWidth="3" />
-            <text x="280" y="52" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-bold">
+            <text x="280" y="52" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold">
               ЭБУ 130 В
             </text>
             {/* Piston cylinder */}
@@ -243,13 +243,13 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
                   fill="#ef4444"
                   fillOpacity="0.85"
                 />
-                <text x="242" y="125" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
+                <text x="242" y="125" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
                   ИГЛА ЗАВИСЛА ОТКРЫТОЙ!
                 </text>
               </g>
             )}
             {isSafe && (
-              <text x="245" y="125" textAnchor="middle" className="fill-emerald-500 text-[11px] font-bold">
+              <text x="245" y="125" textAnchor="middle" className="fill-emerald-500 text-[12px] font-bold">
                 Мотор заглушен · Баланс со сканера
               </text>
             )}
@@ -261,10 +261,10 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
           <g>
             {/* Battery + */}
             <rect x="24" y="48" width="60" height="58" rx="8" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
-            <text x="54" y="75" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
+            <text x="54" y="75" textAnchor="middle" className="fill-rose-500 text-[13px] font-black">
               +12В
             </text>
-            <text x="54" y="92" textAnchor="middle" className="fill-amber-400 text-[10px] font-mono font-bold">
+            <text x="54" y="92" textAnchor="middle" className="fill-amber-400 text-[11px] font-mono font-bold">
               {isDisaster ? `${Math.round(8 + t * 18)} А` : '0.8 А'}
             </text>
             {/* Wire to fuse */}
@@ -279,11 +279,11 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
               className={isDisaster ? 'fill-emerald-500/20 stroke-emerald-500' : 'fill-sky-500/20 stroke-sky-500'}
               strokeWidth="2"
             />
-            <text x="168" y="76" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-black">
+            <text x="168" y="76" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[13px] font-black">
               {isDisaster ? '30 А' : isSafe ? 'Лампа H4' : '10 А → ?'}
             </text>
             {isDisaster && (
-              <text x="168" y="92" textAnchor="middle" className="fill-emerald-400 text-[9px] font-bold">
+              <text x="168" y="92" textAnchor="middle" className="fill-emerald-400 text-[10px] font-bold">
                 НЕ ГОРИТ!
               </text>
             )}
@@ -295,7 +295,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
             />
             {/* BCM */}
             <rect x="265" y="45" width="72" height="64" rx="8" className={isDisaster && t > 0.7 ? 'fill-rose-500/30 stroke-rose-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
-            <text x="301" y="81" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[12px] font-bold">
+            <text x="301" y="81" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[13px] font-bold">
               BCM
             </text>
             {isDisaster && t > 0.3 && (
@@ -303,7 +303,7 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
                 <circle cx="222" cy={64 - t * 28} r={6 + t * 10} fill="#94a3b8" fillOpacity={0.65 - t * 0.25} />
                 <circle cx="242" cy={58 - t * 22} r={8 + t * 11} fill="#64748b" fillOpacity={0.7 - t * 0.2} />
                 {t > 0.65 && <circle cx="295" cy="40" r={10 + (t - 0.65) * 30} fill="#ef4444" fillOpacity="0.55" />}
-                <text x="232" y="135" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
+                <text x="232" y="135" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
                   {t > 0.7 ? 'ДЫМ! СГОРЕЛ ЖГУТ 0.75 мм² И BCM' : 'НАГРЕВ ИЗОЛЯЦИИ...'}
                 </text>
               </g>
@@ -316,10 +316,10 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
           <g>
             {/* Batt 1 */}
             <rect x="28" y="38" width="90" height="62" rx="8" className={isDisaster && t > 0.5 ? 'fill-rose-500/25 stroke-rose-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
-            <text x="73" y="64" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
+            <text x="73" y="64" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[12px] font-bold">
               АКБ №1
             </text>
-            <text x="73" y="84" textAnchor="middle" className={`text-[13px] font-black ${isDisaster ? 'fill-rose-500' : 'fill-emerald-500'}`}>
+            <text x="73" y="84" textAnchor="middle" className={`text-[14px] font-black ${isDisaster ? 'fill-rose-500' : 'fill-emerald-500'}`}>
               {isDisaster ? `${(14.0 + t * 1.8).toFixed(1)} В!` : '14.0 В'}
             </text>
 
@@ -328,26 +328,26 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
 
             {/* Batt 2 */}
             <rect x="154" y="38" width="90" height="62" rx="8" className={isDisaster && t > 0.5 ? 'fill-amber-500/25 stroke-amber-500' : 'fill-slate-300 dark:fill-slate-800 stroke-slate-500'} strokeWidth="2" />
-            <text x="199" y="64" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
+            <text x="199" y="64" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[12px] font-bold">
               АКБ №2
             </text>
-            <text x="199" y="84" textAnchor="middle" className={`text-[13px] font-black ${isDisaster ? 'fill-amber-500' : 'fill-emerald-500'}`}>
+            <text x="199" y="84" textAnchor="middle" className={`text-[14px] font-black ${isDisaster ? 'fill-amber-500' : 'fill-emerald-500'}`}>
               {isDisaster ? `${(12.6 - t * 1.5).toFixed(1)} В!` : '14.0 В'}
             </text>
 
             {/* Load or DC-DC */}
             <rect x="266" y="42" width="76" height="54" rx="8" className={isSafe ? 'fill-emerald-500/20 stroke-emerald-500' : 'fill-sky-500/20 stroke-sky-500'} strokeWidth="2" />
-            <text x="304" y="66" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-bold">
+            <text x="304" y="66" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[11px] font-bold">
               {isSafe ? 'DC-DC' : 'Печка 12В'}
             </text>
-            <text x="304" y="82" textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 text-[10px]">
+            <text x="304" y="82" textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 text-[11px]">
               {isSafe ? '24→12 В' : 'Перекос'}
             </text>
             {isDisaster && (
               <g>
                 <circle cx="52" cy={40 - ((t * 45) % 24)} r="4" fill="#f97316" fillOpacity="0.8" />
                 <circle cx="88" cy={42 - ((t * 60 + 10) % 24)} r="5" fill="#ef4444" fillOpacity="0.7" />
-                <text x="180" y="128" textAnchor="middle" className="fill-rose-500 text-[11px] font-black">
+                <text x="180" y="128" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
                   АКБ №1 КИПИТ · АКБ №2 СУЛЬФАТИРУЕТСЯ
                 </text>
               </g>
@@ -373,16 +373,16 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
               <line x1="115" y1="30" x2="115" y2="76" stroke="#94a3b8" strokeWidth="3" />
             </g>
             <circle cx="115" cy="76" r="12" className="fill-slate-400 dark:fill-slate-700" />
-            <text x="115" y="139" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[10px] font-bold">
+            <text x="115" y="139" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold">
               Шлейф Clockspring + SAS
             </text>
 
             {/* Status Box */}
             <rect x="190" y="38" width="145" height="76" rx="10" className="fill-slate-200 dark:fill-slate-900 stroke-slate-500" strokeWidth="1.5" />
-            <text x="262" y="65" textAnchor="middle" className={`text-[12px] font-black ${isDisaster ? 'fill-rose-500' : isSafe ? 'fill-emerald-500' : 'fill-amber-500'}`}>
+            <text x="262" y="65" textAnchor="middle" className={`text-[13px] font-black ${isDisaster ? 'fill-rose-500' : isSafe ? 'fill-emerald-500' : 'fill-amber-500'}`}>
               {isDisaster ? (t > 0.65 ? 'ОБРЫВ ЛЕНТЫ!' : `КРУТИТ: ${Math.round(t * 720)}°`) : isSafe ? 'РУЛЬ ЗАФИКСИРОВАН' : 'ПРОВЕРЬ 0°'}
             </text>
-            <text x="262" y="86" textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 text-[10px]">
+            <text x="262" y="86" textAnchor="middle" className="fill-slate-600 dark:fill-slate-400 text-[11px]">
               {isDisaster ? 'SRS + ESP Error' : isSafe ? 'Пауза 15 мин + SAS 0°' : 'Не вращать вал!'}
             </text>
           </g>
@@ -393,10 +393,10 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
           <g>
             {/* Battery 12V */}
             <rect x="26" y="45" width="76" height="60" rx="8" className="fill-slate-300 dark:fill-slate-800 stroke-slate-500" strokeWidth="2" />
-            <text x="64" y="75" textAnchor="middle" className="fill-rose-500 text-[12px] font-black">
+            <text x="64" y="75" textAnchor="middle" className="fill-rose-500 text-[13px] font-black">
               +12.6 В
             </text>
-            <text x="64" y="92" textAnchor="middle" className="fill-amber-400 text-[10px] font-mono font-bold">
+            <text x="64" y="92" textAnchor="middle" className="fill-amber-400 text-[11px] font-mono font-bold">
               {isDisaster ? `P = ${(1 + t * 7).toFixed(1)}×` : 'ШИМ 4.4В'}
             </text>
             <path d="M 102 75 L 185 75" stroke={isDisaster ? '#ef4444' : isSafe ? '#22c55e' : '#eab308'} strokeWidth="4" strokeDasharray={isSafe ? '6 4' : undefined} />
@@ -421,10 +421,10 @@ const ScenarioSvg: React.FC<{ id: string; status: CardStatus; animSeed: number }
                 fill="#ef4444"
               />
             )}
-            <text x="224" y="50" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold">
+            <text x="224" y="50" textAnchor="middle" className="fill-slate-700 dark:fill-slate-300 text-[12px] font-bold">
               Свеча 4.4 В (Керамика)
             </text>
-            <text x="180" y="130" textAnchor="middle" className={`text-[11px] font-black ${isDisaster ? 'fill-rose-500' : isSafe ? 'fill-emerald-500' : 'fill-slate-500'}`}>
+            <text x="180" y="130" textAnchor="middle" className={`text-[12px] font-black ${isDisaster ? 'fill-rose-500' : isSafe ? 'fill-emerald-500' : 'fill-slate-500'}`}>
               {isDisaster
                 ? (t > 0.72 ? 'ПЕРЕКАЛ ×8! ОБЛОМОК УПАЛ В ГБЦ' : 'ТЕМПЕРАТУРА > 1400 °C!')
                 : isSafe
@@ -514,7 +514,7 @@ export const MistakesLabPage: React.FC = () => {
               <ShieldAlert className="w-4 h-4" />
               Модуль 19 · Краш-тест без реального ущерба
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight">Полигон безопасных факапов</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight">Полигон типовых ошибок</h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
               Проверьте на виртуальном стенде, во сколько обходится спешка в автосервисе, и отработайте правильные протоколы (+30 XP за каждый).
             </p>
@@ -522,7 +522,7 @@ export const MistakesLabPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
             <div className="px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
                 <Wallet className="w-3.5 h-3.5" />
                 Спасённый бюджет
               </div>
@@ -532,7 +532,7 @@ export const MistakesLabPage: React.FC = () => {
             </div>
 
             <div className="px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/30">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-rose-600 dark:text-rose-400">
+              <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase text-rose-600 dark:text-rose-400">
                 <Flame className="w-3.5 h-3.5" />
                 Виртуальный ущерб
               </div>
@@ -542,7 +542,7 @@ export const MistakesLabPage: React.FC = () => {
             </div>
 
             <div className="px-4 py-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-sky-600 dark:text-sky-400">
+              <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase text-sky-600 dark:text-sky-400">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Протоколов сдано
               </div>
@@ -584,7 +584,7 @@ export const MistakesLabPage: React.FC = () => {
                   </div>
 
                   {isMissionCompleted && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[12px] font-bold shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       +30 XP
                     </span>
@@ -624,7 +624,7 @@ export const MistakesLabPage: React.FC = () => {
                     <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
                       {scenario.safeProtocol.map((step, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             {idx + 1}
                           </span>
                           <span>{step}</span>

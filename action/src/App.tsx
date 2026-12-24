@@ -1,12 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProgressProvider } from './store/useProgressStore';
 import { Layout } from './components/Layout';
-import { SkillTreePage } from './features/skillTree/SkillTreePage';
 import { CourseListPage } from './features/course/CourseListPage';
 import { ModuleReaderPage } from './features/course/ModuleReaderPage';
-import { QuizzesHubPage } from './features/quiz/QuizzesHubPage';
 import { QuizRunnerPage } from './features/quiz/QuizRunnerPage';
-import { ReviewQueuePage } from './features/quiz/ReviewQueuePage';
 import { MultimeterProbePage } from './features/probe/MultimeterProbePage';
 import { GarageSimPage } from './features/garageSim/GarageSimPage';
 import { OscilloscopePage } from './features/scope/OscilloscopePage';
@@ -24,12 +21,12 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Layout />}>
-            <Route index element={<SkillTreePage />} />
+            <Route index element={<Navigate to="/course" replace />} />
             <Route path="course" element={<CourseListPage />} />
             <Route path="course/:id" element={<ModuleReaderPage />} />
-            <Route path="quizzes" element={<QuizzesHubPage />} />
+            <Route path="quizzes" element={<Navigate to="/course" replace />} />
             <Route path="quiz/:id" element={<QuizRunnerPage />} />
-            <Route path="review" element={<ReviewQueuePage />} />
+            <Route path="review" element={<Navigate to="/course" replace />} />
             <Route path="probe" element={<MultimeterProbePage />} />
             <Route path="garage-sim" element={<GarageSimPage />} />
             <Route path="scope" element={<OscilloscopePage />} />
@@ -40,7 +37,7 @@ export function App() {
             <Route path="workbench" element={<WorkbenchPage />} />
             <Route path="car-3d" element={<Car3DRepairPage />} />
             <Route path="tools" element={<GarageToolsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/course" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

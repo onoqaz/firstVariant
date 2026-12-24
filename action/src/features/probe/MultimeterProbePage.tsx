@@ -743,15 +743,15 @@ export const MultimeterProbePage: React.FC = () => {
           <path d="M285 75 V175 H515 V235" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 4" className="text-sky-500/70" />
           {/* Реле рамка */}
           <rect x="360" y="50" width="190" height="150" rx="14" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 4" className="text-amber-500/60" />
-          <text x="455" y="132" textAnchor="middle" className="fill-amber-500 text-[11px] font-bold">РЕЛЕ 4-PIN</text>
+          <text x="455" y="132" textAnchor="middle" className="fill-amber-500 text-[12px] font-bold">РЕЛЕ 4-PIN</text>
           {/* Предохранитель */}
           <rect x="208" y="61" width="54" height="28" rx="6" className="fill-slate-100 dark:fill-slate-800 stroke-amber-500" strokeWidth="2" />
-          <text x="235" y="79" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          <text x="235" y="79" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {simResult.blownFuse ? 'СГОРЕЛ!' : '15A'}
           </text>
           {/* Лампа */}
           <circle cx="645" cy="155" r="24" className={simResult.currentMa > 1500 ? 'fill-amber-400/35 stroke-amber-400' : 'fill-slate-100 dark:fill-slate-800 stroke-slate-400'} strokeWidth="2.5" />
-          <text x="645" y="159" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          <text x="645" y="159" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {unplugged ? 'ОТКЛ' : 'H7 55W'}
           </text>
         </>
@@ -764,11 +764,11 @@ export const MultimeterProbePage: React.FC = () => {
           <path d="M70 75 V175 H635 L590 315" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-sky-500/70" />
           <path d="M335 175 V315" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="5 4" className="text-slate-400 dark:text-slate-600" />
           <rect x="248" y="154" width="66" height="42" rx="8" className="fill-slate-100 dark:fill-slate-800 stroke-sky-500" strokeWidth="2" />
-          <text x="281" y="179" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">P / N</text>
+          <text x="281" y="179" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">P / N</text>
           <rect x="435" y="112" width="80" height="42" rx="8" className="fill-slate-100 dark:fill-slate-800 stroke-amber-500" strokeWidth="2" />
-          <text x="475" y="137" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">РЕЛЕ СТ.</text>
+          <text x="475" y="137" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">РЕЛЕ СТ.</text>
           <circle cx="590" cy="245" r="28" className={simResult.currentMa > 5000 ? 'fill-emerald-500/25 stroke-emerald-400' : 'fill-slate-100 dark:fill-slate-800 stroke-slate-400'} strokeWidth="2.5" />
-          <text x="590" y="249" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">СТАРТЕР</text>
+          <text x="590" y="249" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">СТАРТЕР</text>
         </>
       );
     }
@@ -776,17 +776,17 @@ export const MultimeterProbePage: React.FC = () => {
       return (
         <>
           <rect x="55" y="55" width="295" height="250" rx="16" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="6 4" className="text-sky-500/60" />
-          <text x="200" y="76" textAnchor="middle" className="fill-sky-500 text-[11px] font-bold">ЭБУ ДВС (ECU)</text>
+          <text x="200" y="76" textAnchor="middle" className="fill-sky-500 text-[12px] font-bold">ЭБУ ДВС (ECU)</text>
           <path d="M110 95 H540 V265 H110" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400 dark:text-slate-600" />
           {/* Pull-up 10k */}
           <rect x="175" y="81" width="62" height="28" rx="6" className="fill-slate-100 dark:fill-slate-800 stroke-sky-500" strokeWidth="2" />
-          <text x="206" y="99" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">10 кОм</text>
+          <text x="206" y="99" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">10 кОм</text>
           {/* NTC */}
           <rect x="505" y="150" width="70" height="54" rx="10" className="fill-slate-100 dark:fill-slate-800 stroke-amber-500" strokeWidth="2.5" />
-          <text x="540" y="174" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+          <text x="540" y="174" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
             {unplugged ? 'ОТКЛ' : 'NTC ДТОЖ'}
           </text>
-          <text x="540" y="191" textAnchor="middle" className="fill-amber-500 text-[10px] font-bold">
+          <text x="540" y="191" textAnchor="middle" className="fill-amber-500 text-[11px] font-bold">
             {unplugged ? 'OL' : loadOn ? '300 Ом' : '2.5 кОм'}
           </text>
         </>
@@ -797,14 +797,14 @@ export const MultimeterProbePage: React.FC = () => {
       <>
         <path d="M70 80 H485 L635 195 L425 305 H70" fill="none" stroke="currentColor" strokeWidth="3" className="text-slate-400 dark:text-slate-600" />
         <rect x="132" y="59" width="76" height="42" rx="8" className="fill-slate-100 dark:fill-slate-800 stroke-amber-500" strokeWidth="2" />
-        <text x="170" y="84" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">ГЛ. РЕЛЕ</text>
+        <text x="170" y="84" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">ГЛ. РЕЛЕ</text>
         <rect x="515" y="112" width="90" height="48" rx="10" className={simResult.currentMa > 400 ? 'fill-emerald-500/20 stroke-emerald-400' : 'fill-slate-100 dark:fill-slate-800 stroke-sky-500'} strokeWidth="2.5" />
-        <text x="560" y="135" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+        <text x="560" y="135" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
           {unplugged ? 'ОТКЛ' : 'ФОРСУНКА'}
         </text>
-        <text x="560" y="150" textAnchor="middle" className="fill-sky-500 text-[10px] font-bold">12 Ом</text>
+        <text x="560" y="150" textAnchor="middle" className="fill-sky-500 text-[11px] font-bold">12 Ом</text>
         <rect x="370" y="255" width="110" height="36" rx="8" className="fill-slate-100 dark:fill-slate-800 stroke-rose-500/70" strokeWidth="2" />
-        <text x="425" y="277" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[10px] font-bold">
+        <text x="425" y="277" textAnchor="middle" className="fill-slate-800 dark:fill-slate-100 text-[11px] font-bold">
           Low-Side {loadOn && ignOn ? 'ON' : 'OFF'}
         </text>
       </>
@@ -995,7 +995,7 @@ export const MultimeterProbePage: React.FC = () => {
                         x={node.x}
                         y={node.y - 22}
                         textAnchor="middle"
-                        className="fill-slate-800 dark:fill-slate-100 text-[11px] font-extrabold"
+                        className="fill-slate-800 dark:fill-slate-100 text-[12px] font-extrabold"
                       >
                         {node.label}
                       </text>
@@ -1004,7 +1004,7 @@ export const MultimeterProbePage: React.FC = () => {
                           x={node.x}
                           y={node.y + 30}
                           textAnchor="middle"
-                          className="fill-slate-500 dark:fill-slate-400 text-[10px]"
+                          className="fill-slate-500 dark:fill-slate-400 text-[11px]"
                         >
                           {node.subLabel}
                         </text>
@@ -1247,7 +1247,7 @@ export const MultimeterProbePage: React.FC = () => {
                           {solved && <Award className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
                         </div>
                         {active && (
-                          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 font-normal">
+                          <p className="text-[12px] text-slate-600 dark:text-slate-400 mt-1 font-normal">
                             {s.description}
                           </p>
                         )}

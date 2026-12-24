@@ -1109,13 +1109,16 @@ function generateMirrorQuestion(connectorId: '6pin' | '8pin' | 'obd16'): MirrorQ
   };
 }
 
-export const XRaySchematicsPage: React.FC = () => {
+export const XRaySchematicsPage: React.FC<{ initialTab?: TabId; initialSchool?: SchoolId }> = ({
+  initialTab,
+  initialSchool,
+}) => {
   const { state, completeMission } = useProgress();
-  const [tab, setTab] = useState<TabId>('schools');
+  const [tab, setTab] = useState<TabId>(initialTab ?? 'schools');
 
   // Tab 1 state
   const [circuit, setCircuit] = useState<CircuitId>('fuel');
-  const [school, setSchool] = useState<SchoolId>('vag');
+  const [school, setSchool] = useState<SchoolId>(initialSchool ?? 'vag');
   const [selectedId, setSelectedId] = useState<string>('j271');
   const [visitedSchools, setVisitedSchools] = useState<Record<SchoolId, boolean>>({
     vag: true,
@@ -1218,7 +1221,7 @@ export const XRaySchematicsPage: React.FC = () => {
     return (
       <div className="flex flex-col items-center">
         {/* Locking tab indicator */}
-        <div className="px-4 py-1 rounded-t-lg bg-slate-300 dark:bg-slate-700 border border-b-0 border-slate-400 dark:border-slate-600 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+        <div className="px-4 py-1 rounded-t-lg bg-slate-300 dark:bg-slate-700 border border-b-0 border-slate-400 dark:border-slate-600 text-[12px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
           Защёлка сверху (ключ)
         </div>
 
@@ -1286,7 +1289,7 @@ export const XRaySchematicsPage: React.FC = () => {
                     </span>
 
                     {!quizActive && preset.cols <= 4 && (
-                      <span className="text-[9px] leading-none opacity-75 truncate max-w-full px-1">
+                      <span className="text-[10px] leading-none opacity-75 truncate max-w-full px-1">
                         {preset.pinNames[pinNumber - 1]}
                       </span>
                     )}
@@ -1451,7 +1454,7 @@ export const XRaySchematicsPage: React.FC = () => {
                   }`}
                 >
                   {s.label}
-                  {visitedSchools[s.id] && <span className="ml-1.5 text-[10px] opacity-80">✓</span>}
+                  {visitedSchools[s.id] && <span className="ml-1.5 text-[11px] opacity-80">✓</span>}
                 </button>
               ))}
             </div>
@@ -1493,7 +1496,7 @@ export const XRaySchematicsPage: React.FC = () => {
                             x={tr.x}
                             y={498}
                             textAnchor="middle"
-                            className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold"
+                            className="fill-slate-700 dark:fill-slate-300 text-[12px] font-bold"
                           >
                             {tr.text}
                           </text>
@@ -1531,7 +1534,7 @@ export const XRaySchematicsPage: React.FC = () => {
                           <text
                             x={node.x + 12}
                             y={node.y + 18}
-                            className="fill-slate-700 dark:fill-slate-300 text-[11px] font-bold"
+                            className="fill-slate-700 dark:fill-slate-300 text-[12px] font-bold"
                           >
                             {node.title}
                           </text>
@@ -1540,7 +1543,7 @@ export const XRaySchematicsPage: React.FC = () => {
                               x={node.x + node.w - 12}
                               y={node.y + 18}
                               textAnchor="end"
-                              className="fill-slate-500 dark:fill-slate-400 text-[10px]"
+                              className="fill-slate-500 dark:fill-slate-400 text-[11px]"
                             >
                               {node.subtitle}
                             </text>
@@ -1606,7 +1609,7 @@ export const XRaySchematicsPage: React.FC = () => {
                           <text
                             x={wire.labelX}
                             y={wire.labelY}
-                            className={`text-[10px] font-bold ${
+                            className={`text-[11px] font-bold ${
                               isSelected
                                 ? 'fill-sky-500'
                                 : 'fill-slate-700 dark:fill-slate-300'
@@ -1672,7 +1675,7 @@ export const XRaySchematicsPage: React.FC = () => {
                             x={node.x + node.w / 2}
                             y={node.subtitle ? node.y + node.h / 2 - 4 : node.y + node.h / 2 + 4}
                             textAnchor="middle"
-                            className="fill-slate-900 dark:fill-slate-100 text-[12px] font-extrabold"
+                            className="fill-slate-900 dark:fill-slate-100 text-[13px] font-extrabold"
                           >
                             {node.title}
                           </text>
@@ -1681,7 +1684,7 @@ export const XRaySchematicsPage: React.FC = () => {
                               x={node.x + node.w / 2}
                               y={node.y + node.h / 2 + 13}
                               textAnchor="middle"
-                              className="fill-slate-600 dark:fill-slate-400 text-[10px] font-medium"
+                              className="fill-slate-600 dark:fill-slate-400 text-[11px] font-medium"
                             >
                               {node.subtitle}
                             </text>
@@ -1704,7 +1707,7 @@ export const XRaySchematicsPage: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-bold uppercase">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[12px] font-bold uppercase">
                         <Zap className="w-3.5 h-3.5" />
                         Расшифровка X-Ray
                       </span>
@@ -1721,7 +1724,7 @@ export const XRaySchematicsPage: React.FC = () => {
 
                   {activeItem.wireCode && (
                     <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Код и цвет провода
                       </div>
                       <div className="font-mono font-bold text-sm mt-1 text-sky-600 dark:text-sky-400">
@@ -1744,13 +1747,13 @@ export const XRaySchematicsPage: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                      <div className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                      <div className="text-[12px] font-bold uppercase text-slate-500 dark:text-slate-400">
                         Напряжение (покой)
                       </div>
                       <div className="text-sm font-bold mt-1">{activeItem.voltageIdle}</div>
                     </div>
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                      <div className="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                      <div className="text-[12px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
                         В работе (IGN / Нагрузка)
                       </div>
                       <div className="text-sm font-bold mt-1">{activeItem.voltageActive}</div>
@@ -1771,7 +1774,7 @@ export const XRaySchematicsPage: React.FC = () => {
 
               {/* Quick clickable chips */}
               <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                <div className="text-[12px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                   Кликните по любому элементу или проводу на схеме:
                 </div>
                 <div className="flex flex-wrap gap-1.5">
