@@ -604,7 +604,7 @@ export const GarageSimPage: React.FC = () => {
           <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
             <Wallet className="w-5 h-5 text-emerald-500" />
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Баланс сервиса</div>
+              <div className="text-[12px] text-slate-500 dark:text-slate-400">Баланс сервиса</div>
               <div className="font-extrabold text-sm">{liveBalance.toLocaleString('ru-RU')} ₽</div>
             </div>
           </div>
@@ -612,7 +612,7 @@ export const GarageSimPage: React.FC = () => {
           <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
             <AlertCircle className="w-5 h-5 text-rose-500" />
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Лишние запчасти</div>
+              <div className="text-[12px] text-slate-500 dark:text-slate-400">Лишние запчасти</div>
               <div className="font-extrabold text-sm text-rose-500">
                 {wastedSpent.toLocaleString('ru-RU')} ₽
               </div>
@@ -622,7 +622,7 @@ export const GarageSimPage: React.FC = () => {
           <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
             <Award className="w-5 h-5 text-amber-500" />
             <div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Закрыто кейсов</div>
+              <div className="text-[12px] text-slate-500 dark:text-slate-400">Закрыто кейсов</div>
               <div className="font-extrabold text-sm">
                 {solvedCount}/15 <span className="text-xs text-emerald-500">({cleanCount} чисто)</span>
               </div>
@@ -656,7 +656,7 @@ export const GarageSimPage: React.FC = () => {
                 }`}
               >
                 <span>#{c.number}</span>
-                <span className="text-[10px] font-normal opacity-80">
+                <span className="text-[11px] font-normal opacity-80">
                   {res?.cleanFix ? 'Чисто' : res?.solved ? 'Решён' : 'Новый'}
                 </span>
               </button>
@@ -693,7 +693,7 @@ export const GarageSimPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Step 1: DTC */}
+          {/* Коды DTC */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 font-bold text-sm">
@@ -717,7 +717,7 @@ export const GarageSimPage: React.FC = () => {
             )}
           </div>
 
-          {/* Step 2: Live Data */}
+          {/* Live Data */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 font-bold text-sm">
@@ -741,7 +741,7 @@ export const GarageSimPage: React.FC = () => {
             )}
           </div>
 
-          {/* Step 3: Measurements */}
+          {/* Замеры */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-bold text-sm">

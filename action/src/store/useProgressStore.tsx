@@ -14,12 +14,21 @@ export interface GarageCaseResult {
   spent: number;
 }
 
+export interface ModuleGameResult {
+  completed: boolean;
+  stars: 1 | 2 | 3;
+  mistakes: number;
+  updatedAt: number;
+}
+
 export interface ProgressState {
   theme: 'dark' | 'light';
   xp: number;
   garageBalance: number;
   completedModules: string[];
+  completedChapters: Record<string, string[]>;
   questionStats: Record<string, QuestionProgress>;
+  gameResults: Record<string, ModuleGameResult>;
   solvedCases: Record<string, GarageCaseResult>;
   completedLabs: string[];
   completedMissions: string[];
@@ -34,7 +43,9 @@ const DEFAULT_STATE: ProgressState = {
   xp: 0,
   garageBalance: 50000,
   completedModules: [],
+  completedChapters: {},
   questionStats: {},
+  gameResults: {},
   solvedCases: {},
   completedLabs: [],
   completedMissions: [],
@@ -46,7 +57,9 @@ function hasMeaningfulProgress(s: ProgressState): boolean {
     s.xp > 0 ||
     s.garageBalance !== 50000 ||
     s.completedModules.length > 0 ||
+    Object.values(s.completedChapters).some((arr) => arr.length > 0) ||
     Object.keys(s.questionStats).length > 0 ||
+    Object.keys(s.gameResults).length > 0 ||
     Object.keys(s.solvedCases).length > 0 ||
     s.completedLabs.length > 0 ||
     s.completedMissions.length > 0 ||
@@ -87,10 +100,13 @@ interface ProgressContextValue {
   lastSavedAt: number | null;
   toggleTheme: () => void;
   toggleModuleComplete: (moduleId: string) => void;
+  completeSubchapter: (moduleId: string, chapterId: string, totalChapters: number) => void;
   rateQuestion: (questionId: string, rating: QuestionRating) => void;
+  recordGameResult: (moduleId: string, stars: 1 | 2 | 3, mistakes: number) => void;
   recordCaseResult: (caseId: string, result: GarageCaseResult, rewardXp: number) => void;
   toggleLabComplete: (labId: string) => void;
   completeMission: (missionId: string, rewardXp?: number) => void;
+  completeLevelBoss: (level: 1 | 2 | 3) => void;
   toggleChecklistItem: (listId: string, index: number, total: number) => void;
   resetChecklist: (listId: string, total: number) => void;
   resetAllProgress: () => void;
@@ -277,6 +293,33 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
+  const completeSubchapter = (moduleId: string, chapterId: string, totalChapters: number) => {
+    setState((prev) => {
+      const current = prev.completedChapters[moduleId] || [];
+      const alreadyDone = current.includes(chapterId);
+      const nextChapters = alreadyDone ? current : [...current, chapterId];
+      let xpGain = alreadyDone ? 0 : 10;
+      let nextModules = prev.completedModules;
+
+      if (totalChapters > 0 && nextChapters.length >= totalChapters && !prev.completedModules.includes(moduleId)) {
+        nextModules = [...prev.completedModules, moduleId];
+        xpGain += 50;
+      }
+
+      if (alreadyDone && nextModules === prev.completedModules) return prev;
+
+      return {
+        ...prev,
+        xp: prev.xp + xpGain,
+        completedModules: nextModules,
+        completedChapters: {
+          ...prev.completedChapters,
+          [moduleId]: nextChapters,
+        },
+      };
+    });
+  };
+
   const rateQuestion = (questionId: string, rating: QuestionRating) => {
     setState((prev) => {
       const hadBefore = Boolean(prev.questionStats[questionId]);
@@ -287,6 +330,39 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         questionStats: {
           ...prev.questionStats,
           [questionId]: { rating, updatedAt: Date.now() },
+        },
+      };
+    });
+  };
+
+  const recordGameResult = (moduleId: string, stars: 1 | 2 | 3, mistakes: number) => {
+    setState((prev) => {
+      const existing = prev.gameResults[moduleId];
+      const bestStars = (existing ? Math.max(existing.stars, stars) : stars) as 1 | 2 | 3;
+      const bestMistakes = existing ? Math.min(existing.mistakes, mistakes) : mistakes;
+
+      let xpGain = 0;
+      let balanceGain = 0;
+      if (!existing?.completed) {
+        xpGain = stars === 3 ? 80 : 60;
+        balanceGain = stars === 3 ? 3500 : 2500;
+      } else if (stars === 3 && existing.stars < 3) {
+        xpGain = 20;
+        balanceGain = 1000;
+      }
+
+      return {
+        ...prev,
+        xp: prev.xp + xpGain,
+        garageBalance: prev.garageBalance + balanceGain,
+        gameResults: {
+          ...prev.gameResults,
+          [moduleId]: {
+            completed: true,
+            stars: bestStars,
+            mistakes: bestMistakes,
+            updatedAt: Date.now(),
+          },
         },
       };
     });
@@ -329,6 +405,19 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ...prev,
         completedMissions: [...prev.completedMissions, missionId],
         xp: prev.xp + rewardXp,
+      };
+    });
+  };
+
+  const completeLevelBoss = (level: 1 | 2 | 3) => {
+    const missionId = `level-boss-${level}`;
+    setState((prev) => {
+      if (prev.completedMissions.includes(missionId)) return prev;
+      return {
+        ...prev,
+        completedMissions: [...prev.completedMissions, missionId],
+        xp: prev.xp + 150,
+        garageBalance: prev.garageBalance + 7500,
       };
     });
   };
@@ -391,10 +480,13 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         lastSavedAt,
         toggleTheme,
         toggleModuleComplete,
+        completeSubchapter,
         rateQuestion,
+        recordGameResult,
         recordCaseResult,
         toggleLabComplete,
         completeMission,
+        completeLevelBoss,
         toggleChecklistItem,
         resetChecklist,
         resetAllProgress,

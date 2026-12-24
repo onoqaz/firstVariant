@@ -82,7 +82,7 @@
 
   <!-- Bottom Safety Strip -->
   <rect x="24" y="322" width="712" height="74" rx="10" fill="#1e293b"/>
-  <text x="380" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fbbf24">Золотое правило безопасности на шаге 3 (прямой запуск)</text>
+  <text x="380" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fbbf24">Главное правило безопасности на шаге 3 (прямой запуск)</text>
   <text x="380" y="369" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f1f5f9">Сначала снимите штатную фишку, чтобы не пустить встречные +12 В в драйвер ЭБУ (H-мост)!</text>
   <text x="380" y="385" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#94a3b8">Для моторов BLDC и шаговых прямой пуск от АКБ запрещён — проверяем сигнал управления и фазы.</text>
 </svg>

@@ -57,7 +57,7 @@
   <text x="406" y="280" font-size="11" fill="#dc2626">  нити жгута → задымление и пожар под торпедо!</text>
 
   <rect x="404" y="302" width="318" height="62" rx="6" fill="#dbeafe"/>
-  <text x="416" y="322" font-size="11" font-weight="700" fill="#1e40af">Железное правило автоэлектрика:</text>
+  <text x="416" y="322" font-size="11" font-weight="700" fill="#1e40af">Правило автоэлектрика:</text>
   <text x="416" y="340" font-size="11" fill="#1e293b">Предохранитель защищает ПРОВОДКУ, а не прибор!</text>
   <text x="416" y="356" font-size="11" fill="#1e293b">При частых пробоях — ставим лампу 21 Вт и ищем КЗ.</text>
 </svg>

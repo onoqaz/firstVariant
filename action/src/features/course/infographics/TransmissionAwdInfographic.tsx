@@ -68,14 +68,14 @@ export const TransmissionAwdInfographic: React.FC = () => {
               <div className={`text-xl font-black mt-0.5 ${haldexDead ? 'text-rose-400' : 'text-emerald-400'}`}>
                 {pumpCurrentA} А
               </div>
-              <div className="font-sans text-[11px] text-slate-400">Норма: 1.5 – 2.5 А</div>
+              <div className="font-sans text-[12px] text-slate-400">Норма: 1.5 – 2.5 А</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div className="font-sans text-slate-400">Давление сжатия фрикционов:</div>
               <div className={`text-xl font-black mt-0.5 ${haldexDead ? 'text-rose-400' : 'text-sky-400'}`}>
                 {oilBar} бар
               </div>
-              <div className="font-sans text-[11px] text-slate-400">Для 4WD нужно 20–34 бар</div>
+              <div className="font-sans text-[12px] text-slate-400">Для 4WD нужно 20–34 бар</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-sans">
               <div className="font-bold text-slate-300">Итог на приборке:</div>

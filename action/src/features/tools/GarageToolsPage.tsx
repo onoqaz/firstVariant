@@ -187,7 +187,7 @@ const FREE_OBD_APPS: FreeResource[] = [
   },
 ];
 
-// ==================== 1. FUSE mV CALCULATOR ====================
+// 1. Калькулятор утечки по предохранителю (мВ)
 
 type FuseType = 'Mini' | 'ATO' | 'Maxi';
 type FuseRating = 5 | 7.5 | 10 | 15 | 20 | 25 | 30;
@@ -210,7 +210,7 @@ const FUSE_RES_MOHM: Record<FuseType, Record<FuseRating, number>> = {
   Maxi: { 5: 16.0, 7.5: 10.2, 10: 7.5, 15: 4.5, 20: 3.1, 25: 2.3, 30: 1.8 },
 };
 
-// ==================== 2. WIRE & FUSE CALCULATOR ====================
+// 2. Калькулятор сечения провода и предохранителя
 
 const STANDARD_FUSES = [5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100];
 const STANDARD_SECTIONS = [0.35, 0.5, 0.75, 1.0, 1.5, 2.5, 4.0, 6.0, 10.0, 16.0, 25.0];
@@ -229,7 +229,7 @@ const SECTION_MAX_CURRENT: Record<number, number> = {
   25.0: 135,
 };
 
-// ==================== 3. WIRE COLOR TRANSLATOR ====================
+// 3. Переводчик цветов проводов
 
 type WireSchool = 'all' | 'DIN/VAG' | 'Toyota/Hyundai' | 'USA/Ford/GM';
 
@@ -403,7 +403,7 @@ const QUICK_WIRE_CODES = [
   'BLK/PNK',
 ];
 
-// ==================== 4. CHECKLISTS ====================
+// 4. Чек-листы
 
 interface ChecklistDef {
   id: string;
@@ -644,7 +644,7 @@ export const GarageToolsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* ==================== 1. FUSE mV CALCULATOR ==================== */}
+      {/* 1. Калькулятор утечки по предохранителю (мВ) */}
       {activeSection === 'fuse' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-6">
           <div>
@@ -783,7 +783,7 @@ export const GarageToolsPage: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== 2. WIRE & FUSE CALCULATOR ==================== */}
+      {/* 2. Калькулятор сечения провода и предохранителя */}
       {activeSection === 'wire' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-6">
           <div>
@@ -947,7 +947,7 @@ export const GarageToolsPage: React.FC = () => {
                 Рекомендуемый предохранитель
               </div>
               <div className="text-3xl font-black font-mono mt-1">{wireCalc.recFuse} А</div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+              <div className="text-[12px] text-slate-600 dark:text-slate-400 mt-1">
                 С запасом ~35% от рабочего тока {wireCalc.currentA.toFixed(1)} А
               </div>
             </div>
@@ -957,7 +957,7 @@ export const GarageToolsPage: React.FC = () => {
                 Минимальное сечение меди
               </div>
               <div className="text-3xl font-black font-mono mt-1">{wireCalc.recSection} мм²</div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+              <div className="text-[12px] text-slate-600 dark:text-slate-400 mt-1">
                 {wireCalc.lenM > 3
                   ? `Усилено с учётом длинной трассы ${wireCalc.lenM} м (> 3 м)`
                   : 'Оптимально по нагреву и потерям'}
@@ -971,7 +971,7 @@ export const GarageToolsPage: React.FC = () => {
               <div className="text-3xl font-black font-mono mt-1">
                 {wireCalc.voltageDrop.toFixed(2)} В
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+              <div className="text-[12px] text-slate-600 dark:text-slate-400 mt-1">
                 Потеря {wireCalc.dropPercent.toFixed(1)}% на длине {wireCalc.totalConductorM.toFixed(1)} м
               </div>
             </div>
@@ -979,7 +979,7 @@ export const GarageToolsPage: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== 3. WIRE COLOR TRANSLATOR ==================== */}
+      {/* 3. Переводчик цветов проводов */}
       {activeSection === 'colors' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-5">
           <div>
@@ -1049,7 +1049,7 @@ export const GarageToolsPage: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 mb-1">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 mb-1">
                         Школа: {w.school}
                       </span>
                       <div className="text-lg font-extrabold">
@@ -1118,7 +1118,7 @@ export const GarageToolsPage: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== 4. INTERACTIVE CHECKLISTS ==================== */}
+      {/* 4. Интерактивные чек-листы */}
       {activeSection === 'checklists' && (
         <div className="space-y-5">
           {CHECKLISTS.map((list) => {
@@ -1202,7 +1202,7 @@ export const GarageToolsPage: React.FC = () => {
         </div>
       )}
 
-      {/* ==================== 5. FREE SCHEMATICS & OBD-II SOFTWARE ==================== */}
+      {/* 5. Бесплатные схемы и ПО OBD-II */}
       {activeSection === 'resources' && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1263,7 +1263,7 @@ export const GarageToolsPage: React.FC = () => {
                     key={chip}
                     type="button"
                     onClick={() => setResourceQuery(resourceQuery === chip ? '' : chip)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-[12px] font-bold border transition-colors ${
                       resourceQuery.toLowerCase() === chip.toLowerCase()
                         ? 'bg-amber-500 text-slate-950 border-amber-500'
                         : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-300 hover:border-slate-400'
@@ -1286,11 +1286,11 @@ export const GarageToolsPage: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-extrabold text-sky-600 dark:text-sky-400">{item.name}</div>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300">
                       {item.platform}
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <div className="text-[12px] font-bold text-emerald-600 dark:text-emerald-400">
                     Охват: {item.coverage}
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.notes}</p>
@@ -1314,11 +1314,11 @@ export const GarageToolsPage: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">{item.name}</div>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                    <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-300">
                       {item.platform}
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-sky-600 dark:text-sky-400">
+                  <div className="text-[12px] font-bold text-sky-600 dark:text-sky-400">
                     Марки: {item.coverage}
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.notes}</p>

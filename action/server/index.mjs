@@ -32,12 +32,29 @@ db.exec(`
     PRIMARY KEY (profile_id, module_id)
   );
 
+  CREATE TABLE IF NOT EXISTS completed_chapters (
+    profile_id TEXT NOT NULL,
+    module_id TEXT NOT NULL,
+    chapter_id TEXT NOT NULL,
+    completed_at INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, module_id, chapter_id)
+  );
+
   CREATE TABLE IF NOT EXISTS question_progress (
     profile_id TEXT NOT NULL,
     question_id TEXT NOT NULL,
     rating TEXT NOT NULL,
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (profile_id, question_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS game_results (
+    profile_id TEXT NOT NULL,
+    module_id TEXT NOT NULL,
+    stars INTEGER NOT NULL,
+    mistakes INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (profile_id, module_id)
   );
 
   CREATE TABLE IF NOT EXISTS solved_cases (
@@ -84,7 +101,9 @@ db.exec(`
 const stmts = {
   getProfile: db.prepare('SELECT id, theme, xp, garage_balance, updated_at FROM user_profile WHERE id = ?'),
   getModules: db.prepare('SELECT module_id FROM completed_modules WHERE profile_id = ? ORDER BY module_id'),
+  getChapters: db.prepare('SELECT module_id, chapter_id FROM completed_chapters WHERE profile_id = ? ORDER BY module_id, chapter_id'),
   getQuestions: db.prepare('SELECT question_id, rating, updated_at FROM question_progress WHERE profile_id = ?'),
+  getGames: db.prepare('SELECT module_id, stars, mistakes, updated_at FROM game_results WHERE profile_id = ?'),
   getCases: db.prepare('SELECT case_id, solved, clean_fix, spent FROM solved_cases WHERE profile_id = ?'),
   getLabs: db.prepare('SELECT lab_id FROM completed_labs WHERE profile_id = ? ORDER BY lab_id'),
   getMissions: db.prepare('SELECT mission_id FROM completed_missions WHERE profile_id = ? ORDER BY mission_id'),
@@ -102,8 +121,14 @@ const stmts = {
   delModules: db.prepare('DELETE FROM completed_modules WHERE profile_id = ?'),
   insModule: db.prepare('INSERT OR REPLACE INTO completed_modules (profile_id, module_id, completed_at) VALUES (?, ?, ?)'),
 
+  delChapters: db.prepare('DELETE FROM completed_chapters WHERE profile_id = ?'),
+  insChapter: db.prepare('INSERT OR REPLACE INTO completed_chapters (profile_id, module_id, chapter_id, completed_at) VALUES (?, ?, ?, ?)'),
+
   delQuestions: db.prepare('DELETE FROM question_progress WHERE profile_id = ?'),
   insQuestion: db.prepare('INSERT OR REPLACE INTO question_progress (profile_id, question_id, rating, updated_at) VALUES (?, ?, ?, ?)'),
+
+  delGames: db.prepare('DELETE FROM game_results WHERE profile_id = ?'),
+  insGame: db.prepare('INSERT OR REPLACE INTO game_results (profile_id, module_id, stars, mistakes, updated_at) VALUES (?, ?, ?, ?, ?)'),
 
   delCases: db.prepare('DELETE FROM solved_cases WHERE profile_id = ?'),
   insCase: db.prepare('INSERT OR REPLACE INTO solved_cases (profile_id, case_id, solved, clean_fix, spent, updated_at) VALUES (?, ?, ?, ?, ?, ?)'),
@@ -189,6 +214,14 @@ function sanitizeState(input) {
   const completedLabs = sanitizeIdList(input.completedLabs);
   const completedMissions = sanitizeIdList(input.completedMissions);
 
+  const completedChapters = {};
+  if (input.completedChapters && typeof input.completedChapters === 'object' && !Array.isArray(input.completedChapters)) {
+    for (const [mId, arr] of Object.entries(input.completedChapters)) {
+      if (mId.length > 64 || !Array.isArray(arr)) continue;
+      completedChapters[mId] = sanitizeIdList(arr).slice(0, 50);
+    }
+  }
+
   const questionStats = {};
   if (input.questionStats && typeof input.questionStats === 'object' && !Array.isArray(input.questionStats)) {
     for (const [qId, entry] of Object.entries(input.questionStats)) {
@@ -196,6 +229,18 @@ function sanitizeState(input) {
       const rating = VALID_RATINGS.has(entry.rating) ? entry.rating : 'unsure';
       const updatedAt = Number.isFinite(Number(entry.updatedAt)) ? Math.floor(Number(entry.updatedAt)) : Date.now();
       questionStats[qId] = { rating, updatedAt };
+    }
+  }
+
+  const gameResults = {};
+  if (input.gameResults && typeof input.gameResults === 'object' && !Array.isArray(input.gameResults)) {
+    for (const [mId, entry] of Object.entries(input.gameResults)) {
+      if (mId.length > 64 || !entry || typeof entry !== 'object') continue;
+      const rawStars = Math.floor(Number(entry.stars) || 1);
+      const stars = Math.max(1, Math.min(3, rawStars));
+      const mistakes = Math.max(0, Math.min(1000, Math.floor(Number(entry.mistakes) || 0)));
+      const updatedAt = Number.isFinite(Number(entry.updatedAt)) ? Math.floor(Number(entry.updatedAt)) : Date.now();
+      gameResults[mId] = { completed: Boolean(entry.completed), stars, mistakes, updatedAt };
     }
   }
 
@@ -224,7 +269,9 @@ function sanitizeState(input) {
     xp,
     garageBalance,
     completedModules,
+    completedChapters,
     questionStats,
+    gameResults,
     solvedCases,
     completedLabs,
     completedMissions,
@@ -237,6 +284,11 @@ function loadProgress(profileId) {
   if (!profile) return { exists: false, updatedAt: null, state: null };
 
   const completedModules = stmts.getModules.all(profileId).map((r) => r.module_id);
+  const completedChapters = {};
+  for (const row of stmts.getChapters.all(profileId)) {
+    if (!completedChapters[row.module_id]) completedChapters[row.module_id] = [];
+    completedChapters[row.module_id].push(row.chapter_id);
+  }
   const completedLabs = stmts.getLabs.all(profileId).map((r) => r.lab_id);
   const completedMissions = stmts.getMissions.all(profileId).map((r) => r.mission_id);
 
@@ -244,6 +296,16 @@ function loadProgress(profileId) {
   for (const row of stmts.getQuestions.all(profileId)) {
     questionStats[row.question_id] = {
       rating: row.rating,
+      updatedAt: row.updated_at,
+    };
+  }
+
+  const gameResults = {};
+  for (const row of stmts.getGames.all(profileId)) {
+    gameResults[row.module_id] = {
+      completed: true,
+      stars: Math.max(1, Math.min(3, Number(row.stars) || 1)),
+      mistakes: Math.max(0, Number(row.mistakes) || 0),
       updatedAt: row.updated_at,
     };
   }
@@ -275,7 +337,9 @@ function loadProgress(profileId) {
       xp: profile.xp,
       garageBalance: profile.garage_balance,
       completedModules,
+      completedChapters,
       questionStats,
+      gameResults,
       solvedCases,
       completedLabs,
       completedMissions,
@@ -295,9 +359,23 @@ function saveProgress(profileId, state) {
       stmts.insModule.run(profileId, moduleId, now);
     }
 
+    stmts.delChapters.run(profileId);
+    for (const [moduleId, chList] of Object.entries(state.completedChapters || {})) {
+      for (const chapterId of chList) {
+        stmts.insChapter.run(profileId, moduleId, chapterId, now);
+      }
+    }
+
     stmts.delQuestions.run(profileId);
     for (const [questionId, entry] of Object.entries(state.questionStats)) {
       stmts.insQuestion.run(profileId, questionId, entry.rating, entry.updatedAt);
+    }
+
+    stmts.delGames.run(profileId);
+    for (const [moduleId, entry] of Object.entries(state.gameResults || {})) {
+      if (entry?.completed) {
+        stmts.insGame.run(profileId, moduleId, entry.stars, entry.mistakes, entry.updatedAt);
+      }
     }
 
     stmts.delCases.run(profileId);
@@ -320,7 +398,7 @@ function saveProgress(profileId, state) {
       stmts.insChecklist.run(profileId, listId, JSON.stringify(items), now);
     }
 
-    const summary = `xp=${state.xp}, modules=${state.completedModules.length}, questions=${Object.keys(state.questionStats).length}, cases=${Object.keys(state.solvedCases).length}`;
+    const summary = `xp=${state.xp}, modules=${state.completedModules.length}, games=${Object.keys(state.gameResults || {}).length}, cases=${Object.keys(state.solvedCases).length}`;
     stmts.insLog.run(profileId, 'save', summary, now);
     stmts.pruneLog.run(profileId, profileId);
 
@@ -337,7 +415,9 @@ function resetProgress(profileId) {
   db.exec('BEGIN');
   try {
     stmts.delModules.run(profileId);
+    stmts.delChapters.run(profileId);
     stmts.delQuestions.run(profileId);
+    stmts.delGames.run(profileId);
     stmts.delCases.run(profileId);
     stmts.delLabs.run(profileId);
     stmts.delMissions.run(profileId);

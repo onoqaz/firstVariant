@@ -449,7 +449,7 @@ export const WorkbenchPage: React.FC = () => {
           </button>
         </div>
 
-        {/* ==================== LAB 1: OHM'S LAW & H4 ==================== */}
+        {/* Опыт 1: Закон Ома и лампа H4 */}
         {activeLab === 'lab1' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800">
@@ -563,7 +563,7 @@ export const WorkbenchPage: React.FC = () => {
                   onChange={(e) => setLab1Voltage(Number(e.target.value))}
                   className="w-full accent-amber-500"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400">
+                <div className="flex justify-between text-[12px] text-slate-400">
                   <span>9.0 В (севшая АКБ)</span>
                   <span>12.2 В</span>
                   <span>14.5 В (генератор)</span>
@@ -607,7 +607,7 @@ export const WorkbenchPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================== LAB 2: BAD GROUND ==================== */}
+        {/* Опыт 2: Плохая масса */}
         {activeLab === 'lab2' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800">
@@ -758,7 +758,7 @@ export const WorkbenchPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================== LAB 3: HIGH-SIDE VS LOW-SIDE ==================== */}
+        {/* Опыт 3: High-Side и Low-Side */}
         {activeLab === 'lab3' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800">
@@ -870,7 +870,7 @@ export const WorkbenchPage: React.FC = () => {
                   }`}
                 >
                   <div className="text-xs font-black">Low-Side (по минусу)</div>
-                  <div className="text-[11px] opacity-80">Стандарт ЭБУ (86 на +12В)</div>
+                  <div className="text-[12px] opacity-80">Стандарт ЭБУ (86 на +12В)</div>
                 </button>
                 <button
                   type="button"
@@ -882,7 +882,7 @@ export const WorkbenchPage: React.FC = () => {
                   }`}
                 >
                   <div className="text-xs font-black">High-Side (по плюсу)</div>
-                  <div className="text-[11px] opacity-80">85 на массе, ключ на 86</div>
+                  <div className="text-[12px] opacity-80">85 на массе, ключ на 86</div>
                 </button>
               </div>
 
@@ -927,7 +927,7 @@ export const WorkbenchPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================== LAB 4: 5-PIN RELAY REVERSE ==================== */}
+        {/* Опыт 4: Реверс на 5-контактном реле */}
         {activeLab === 'lab4' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800">
@@ -1082,7 +1082,7 @@ export const WorkbenchPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================== LAB 5: VOLTAGE DIVIDER & NTC ==================== */}
+        {/* Опыт 5: Делитель напряжения и NTC */}
         {activeLab === 'lab5' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800">
@@ -1169,7 +1169,7 @@ export const WorkbenchPage: React.FC = () => {
                   onChange={(e) => setLab5NtcKOhm(Number(e.target.value))}
                   className="w-full accent-emerald-500"
                 />
-                <div className="flex justify-between text-[11px] text-slate-400">
+                <div className="flex justify-between text-[12px] text-slate-400">
                   <span>0.2 кОм (горячий)</span>
                   <span>2.5 кОм (+25°C)</span>
                   <span>20 кОм (мороз)</span>
@@ -1199,7 +1199,7 @@ export const WorkbenchPage: React.FC = () => {
           </div>
         )}
 
-        {/* ==================== LAB 6: PULL-UP ECU INPUT ==================== */}
+        {/* Опыт 6: Вход ЭБУ с подтяжкой Pull-Up */}
         {activeLab === 'lab6' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800">
@@ -1330,7 +1330,7 @@ export const WorkbenchPage: React.FC = () => {
         )}
       </div>
 
-      {/* ==================== PART 2: REAL BENCH VALIDATOR ==================== */}
+      {/* Часть 2: Проверка замеров на реальном стенде */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-5">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
@@ -1358,7 +1358,7 @@ export const WorkbenchPage: React.FC = () => {
                     <label className="text-sm font-extrabold">{row.label}</label>
                     {done && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{row.hint}</p>
+                  <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">{row.hint}</p>
 
                   <div className="mt-2.5 flex items-center gap-2">
                     <input

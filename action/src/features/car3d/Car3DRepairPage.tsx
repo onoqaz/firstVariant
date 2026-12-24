@@ -78,15 +78,16 @@ function cloneState(s: CarHardwareState): CarHardwareState {
   return JSON.parse(JSON.stringify(s)) as CarHardwareState;
 }
 
-export const Car3DRepairPage: React.FC = () => {
+export const Car3DRepairPage: React.FC<{ initialMission?: MissionId }> = ({ initialMission }) => {
   const { state: progress, completeMission } = useProgress();
   const [searchParams] = useSearchParams();
 
   const initialMissionId = useMemo<MissionId>(() => {
+    if (initialMission && REPAIR_MISSIONS.some((m) => m.id === initialMission)) return initialMission;
     const param = searchParams.get('mission') as MissionId | null;
     if (param && REPAIR_MISSIONS.some((m) => m.id === param)) return param;
     return 'm1-engine-ground';
-  }, [searchParams]);
+  }, [initialMission, searchParams]);
 
   const [missionId, setMissionId] = useState<MissionId>(initialMissionId);
   const currentMission = useMemo(
@@ -456,7 +457,7 @@ export const Car3DRepairPage: React.FC = () => {
                       setCameraPreset(cam.id);
                       setCameraTrigger((c) => c + 1);
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-[12px] font-bold transition-colors ${
                       cameraPreset === cam.id
                         ? 'bg-sky-500 text-white'
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -471,7 +472,7 @@ export const Car3DRepairPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setHwState((p) => ({ ...p, xrayMode: !p.xrayMode }))}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold inline-flex items-center gap-1 ${
                     hwState.xrayMode ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-300'
                   }`}
                 >
@@ -481,7 +482,7 @@ export const Car3DRepairPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setHwState((p) => ({ ...p, thermalMode: !p.thermalMode }))}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold inline-flex items-center gap-1 ${
                     hwState.thermalMode ? 'bg-orange-500 text-white' : 'bg-slate-800 text-slate-300'
                   }`}
                 >
@@ -491,7 +492,7 @@ export const Car3DRepairPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setHwState((p) => ({ ...p, hoodOpen: !p.hoodOpen }))}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold ${
                     hwState.hoodOpen ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
                   }`}
                 >
@@ -500,7 +501,7 @@ export const Car3DRepairPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setHwState((p) => ({ ...p, fuseLidOpen: !p.fuseLidOpen }))}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold ${
                     hwState.fuseLidOpen ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
                   }`}
                 >
@@ -509,7 +510,7 @@ export const Car3DRepairPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setHwState((p) => ({ ...p, showCurrentFlow: !p.showCurrentFlow }))}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold inline-flex items-center gap-1 ${
                     hwState.showCurrentFlow ? 'bg-yellow-400 text-slate-950' : 'bg-slate-800 text-slate-300'
                   }`}
                 >
@@ -523,7 +524,7 @@ export const Car3DRepairPage: React.FC = () => {
                     setSoundEnabled(next);
                     soundRef.current?.setEnabled(next);
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 ${
+                  className={`px-2.5 py-1 rounded-lg text-[12px] font-bold inline-flex items-center gap-1 ${
                     soundEnabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
                   }`}
                   title="Синтез звука работы ДВС, стартера и реле"
@@ -552,7 +553,7 @@ export const Car3DRepairPage: React.FC = () => {
 
               {/* Hover status overlay */}
               <div className="pointer-events-none absolute top-3 left-3 flex flex-col gap-1.5">
-                <div className="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700 text-[11px] text-slate-200 font-semibold backdrop-blur-sm">
+                <div className="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700 text-[12px] text-slate-200 font-semibold backdrop-blur-sm">
                   {hoverLabel ?? 'Крути сцену мышкой · Кликни по узлу или жёлтой точке замера'}
                 </div>
               </div>
@@ -593,7 +594,7 @@ export const Car3DRepairPage: React.FC = () => {
                 </div>
 
                 {/* Live Mini Dash */}
-                <div className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-[11px] font-bold text-slate-200 backdrop-blur-sm">
+                <div className="pointer-events-auto flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-[12px] font-bold text-slate-200 backdrop-blur-sm">
                   <span className={solution.engineRunning ? 'text-emerald-400' : 'text-slate-400'}>
                     {solution.engineRpm} об/мин
                   </span>
@@ -612,7 +613,7 @@ export const Car3DRepairPage: React.FC = () => {
 
           {/* Quick Component Strip */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+            <div className="text-[12px] font-bold uppercase tracking-wider text-slate-400 mb-2">
               Быстрый выбор узла в 3D (для осмотра, ремонта или пинов)
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -649,7 +650,7 @@ export const Car3DRepairPage: React.FC = () => {
                     key={m}
                     type="button"
                     onClick={() => setMmMode(m)}
-                    className={`px-2 py-1 rounded-lg text-[11px] font-extrabold ${
+                    className={`px-2 py-1 rounded-lg text-[12px] font-extrabold ${
                       mmMode === m
                         ? 'bg-amber-500 text-slate-950'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
@@ -663,7 +664,7 @@ export const Car3DRepairPage: React.FC = () => {
 
             {/* LCD Screen */}
             <div className="rounded-xl bg-[#1a2e22] border-2 border-slate-700 p-3 font-mono text-right shadow-inner">
-              <div className="flex items-center justify-between text-[11px] text-emerald-300/80 mb-1">
+              <div className="flex items-center justify-between text-[12px] text-emerald-300/80 mb-1">
                 <span>
                   {mmMode === 'VDC'
                     ? 'ПОСТ. НАПРЯЖЕНИЕ DC'
@@ -680,7 +681,7 @@ export const Car3DRepairPage: React.FC = () => {
                 <span className="text-base font-bold text-emerald-400">{mmReading.unit}</span>
               </div>
               {mmReading.warning && (
-                <div className="mt-1.5 text-[11px] text-rose-300 text-left font-sans font-semibold">
+                <div className="mt-1.5 text-[12px] text-rose-300 text-left font-sans font-semibold">
                   {mmReading.warning}
                 </div>
               )}
@@ -689,7 +690,7 @@ export const Car3DRepairPage: React.FC = () => {
             {/* Probe Selectors */}
             <div className="grid grid-cols-1 gap-2 text-xs">
               <div>
-                <label className="block text-[11px] font-bold text-rose-500 mb-1">
+                <label className="block text-[12px] font-bold text-rose-500 mb-1">
                   Красный щуп (+)
                 </label>
                 <select
@@ -706,7 +707,7 @@ export const Car3DRepairPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-[12px] font-bold text-slate-500 dark:text-slate-400 mb-1">
                   Чёрный щуп (COM)
                 </label>
                 <select
@@ -727,7 +728,7 @@ export const Car3DRepairPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setBlackProbe('TP_BAT_NEG')}
-                className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold"
+                className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[12px] font-bold"
               >
                 COM → АКБ (-)
               </button>
@@ -738,7 +739,7 @@ export const Car3DRepairPage: React.FC = () => {
                   setRedProbe(blackProbe);
                   setBlackProbe(r);
                 }}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold inline-flex items-center gap-1"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[12px] font-bold inline-flex items-center gap-1"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
                 Поменять
@@ -838,7 +839,7 @@ export const Car3DRepairPage: React.FC = () => {
                 {/* Pin Probe Shortcuts */}
                 {componentTestPoints.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="text-[12px] font-bold uppercase tracking-wider text-slate-400">
                       Быстро поставить щуп на пин узла
                     </div>
                     {componentTestPoints.map((tp) => (
@@ -848,13 +849,13 @@ export const Car3DRepairPage: React.FC = () => {
                       >
                         <div className="min-w-0">
                           <div className="font-bold truncate">{tp.label}</div>
-                          <div className="text-[10px] text-slate-500 truncate">{tp.description}</div>
+                          <div className="text-[11px] text-slate-500 truncate">{tp.description}</div>
                         </div>
                         <div className="flex gap-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => handlePlaceProbe('red', tp.id)}
-                            className={`px-2 py-1 rounded-lg text-[10px] font-extrabold ${
+                            className={`px-2 py-1 rounded-lg text-[11px] font-extrabold ${
                               redProbe === tp.id
                                 ? 'bg-rose-500 text-white'
                                 : 'bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'
@@ -865,7 +866,7 @@ export const Car3DRepairPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handlePlaceProbe('black', tp.id)}
-                            className={`px-2 py-1 rounded-lg text-[10px] font-extrabold ${
+                            className={`px-2 py-1 rounded-lg text-[11px] font-extrabold ${
                               blackProbe === tp.id
                                 ? 'bg-slate-700 text-white'
                                 : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
@@ -885,7 +886,7 @@ export const Car3DRepairPage: React.FC = () => {
                     <div className="font-bold text-amber-600 dark:text-amber-300">
                       Состояние узла не определено
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                    <p className="text-[12px] text-slate-600 dark:text-slate-300">
                       Проверьте пины мультиметром выше, включите тепловизор или осмотрите узел глазами перед заменой.
                     </p>
                     <button

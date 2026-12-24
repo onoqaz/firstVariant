@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { CheckCircle2, MousePointerClick, ShieldAlert, Sparkles } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
 
-type ChallengeKind =
+export type ChallengeKind =
   | 'relay'
   | 'fuses'
   | 'trims'
@@ -22,7 +22,7 @@ type ChallengeKind =
   | 'motor_ripple'
   | 'bldc_phases';
 
-interface HotspotOption {
+export interface HotspotOption {
   id: string;
   label: string;
   sub?: string;
@@ -30,7 +30,7 @@ interface HotspotOption {
   feedback: string;
 }
 
-interface VisualChallenge {
+export interface VisualChallenge {
   id: string;
   modules: string[];
   title: string;
@@ -39,7 +39,7 @@ interface VisualChallenge {
   options: HotspotOption[];
 }
 
-const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) => {
+export const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) => {
   switch (kind) {
     case 'relay':
       return (
@@ -454,7 +454,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
     id: 'v3-stft-vac',
     modules: ['04', '25'],
     title: 'Подсос воздуха (ВКГ / впуск) на Live Data',
-    prompt: 'Какой снимок коррекций STFT+LTFT указывает именно на ПОДСOС воздуха после ДМРВ (например, рваная мембрана ВКГ)?',
+    prompt: 'Какой снимок коррекций STFT+LTFT указывает именно на ПОДСОС воздуха после ДМРВ (например, рваная мембрана ВКГ)?',
     kind: 'trims',
     options: [
       {
@@ -1000,7 +1000,7 @@ export const VisualQuizChallenges: React.FC<VisualQuizChallengesProps> = ({ modu
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   {matchesThisModule && (
-                    <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-500 text-[10px] font-extrabold uppercase">
+                    <span className="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-500 text-[11px] font-extrabold uppercase">
                       К модулю {moduleId}
                     </span>
                   )}
@@ -1038,7 +1038,7 @@ export const VisualQuizChallenges: React.FC<VisualQuizChallengesProps> = ({ modu
                     >
                       <div className="text-xs font-extrabold">{opt.label}</div>
                       {opt.sub && (
-                        <div className="text-[11px] font-mono opacity-80 mt-0.5">{opt.sub}</div>
+                        <div className="text-[12px] font-mono opacity-80 mt-0.5">{opt.sub}</div>
                       )}
                     </button>
                   );

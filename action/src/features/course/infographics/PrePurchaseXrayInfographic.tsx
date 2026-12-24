@@ -149,7 +149,7 @@ export const PrePurchaseXrayInfographic: React.FC = () => {
                 key={z.id}
                 type="button"
                 onClick={() => setActiveId(z.id)}
-                className={`px-2 py-1 rounded-lg text-[11px] font-bold ${
+                className={`px-2 py-1 rounded-lg text-[12px] font-bold ${
                   z.id === active.id ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
                 }`}
               >

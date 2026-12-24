@@ -5,425 +5,367 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Flame,
-  MousePointerClick,
+  ExternalLink,
+  Gamepad2,
+  Lock,
   RotateCcw,
-  Sparkles,
-  Wrench,
-  Zap,
+  Star,
+  Trophy,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
-import { useProgress, type QuestionRating } from '../../store/useProgressStore';
-import { VisualQuizChallenges, VISUAL_CHALLENGES } from './VisualQuizChallenges';
-import { SmartQuizCard } from './SmartQuizCard';
-import quizzesData from '../../data/quizzes.json';
+import { useProgress } from '../../store/useProgressStore';
+import { getModuleSequenceInfo } from '../course/courseSequence';
 import courseData from '../../data/courseData.json';
-import type { CourseModule, ModuleQuiz } from '../../types/course';
+import { GENRE_META, getModuleGame } from '../games/registry';
+import { gameSfx } from '../games/gameSfx';
+import { RestorationBenchEngine } from '../games/engines/RestorationBenchEngine';
+import { PointAndClickEngine } from '../games/engines/PointAndClickEngine';
+import { InteractivePuzzleEngine } from '../games/engines/InteractivePuzzleEngine';
+import { SimulatorMissionEngine } from '../games/engines/SimulatorMissionEngine';
+import type { CourseModule } from '../../types/course';
 
-const quizzes = quizzesData as ModuleQuiz[];
 const modules = courseData as CourseModule[];
-
-type QuizMode = 'all' | 'practical' | 'weak' | 'visual';
 
 export const QuizRunnerPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { state, rateQuestion } = useProgress();
+  const { state, recordGameResult } = useProgress();
 
-  const [mode, setMode] = useState<QuizMode>('all');
-  const [weakIdsSnapshot, setWeakIdsSnapshot] = useState<string[]>([]);
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const [showAnswer, setShowAnswer] = useState<boolean>(false);
-  const [isFinished, setIsFinished] = useState<boolean>(false);
-  const [sessionRatings, setSessionRatings] = useState<
-    Record<string, QuestionRating>
-  >({});
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [runKey, setRunKey] = useState(0);
+  const [outcome, setOutcome] = useState<{ stars: 1 | 2 | 3; mistakes: number } | null>(null);
 
-  const quiz = useMemo(
-    () => quizzes.find((q) => q.moduleId === id),
-    [id]
-  );
-  const mod = useMemo(
-    () => modules.find((m) => m.id === id),
-    [id]
-  );
+  const game = useMemo(() => getModuleGame(id), [id]);
+  const mod = useMemo(() => modules.find((m) => m.id === id), [id]);
 
-  const practicalItems = useMemo(
-    () => (quiz ? quiz.items.filter((item) => item.isPractical) : []),
-    [quiz]
-  );
+  const seq = useMemo(() => (mod ? getModuleSequenceInfo(mod.id, state) : undefined), [mod, state]);
+  const nextMod = seq?.nextMod;
 
-  const liveWeakItems = useMemo(() => {
-    if (!quiz) return [];
-    return quiz.items.filter((item) => {
-      const r = state.questionStats[item.id]?.rating;
-      return r === 'wrong' || r === 'unsure';
-    });
-  }, [quiz, state.questionStats]);
-
-  const matchingVisualCount = useMemo(() => {
-    if (!quiz) return 0;
-    return VISUAL_CHALLENGES.filter((c) => c.modules.includes(quiz.moduleId)).length;
-  }, [quiz]);
-
-  const activeItems = useMemo(() => {
-    if (!quiz) return [];
-    if (mode === 'practical') return practicalItems;
-    if (mode === 'weak') {
-      const idSet = new Set(weakIdsSnapshot);
-      return quiz.items.filter((item) => idSet.has(item.id));
-    }
-    return quiz.items;
-  }, [quiz, mode, practicalItems, weakIdsSnapshot]);
+  const totalChapters = mod?.subchapters?.length ?? 0;
+  const closedChapters = state.completedChapters[id ?? ''] ?? [];
+  const isUnlocked = totalChapters > 0 && closedChapters.length >= totalChapters;
 
   useEffect(() => {
-    setMode('all');
-    setWeakIdsSnapshot([]);
-    setCurrentIndex(0);
-    setShowAnswer(false);
-    setIsFinished(false);
-    setSessionRatings({});
+    setOutcome(null);
+    setRunKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [id]);
 
-  const handleModeChange = (nextMode: QuizMode) => {
-    if (nextMode === 'weak') {
-      const ids = liveWeakItems.map((item) => item.id);
-      setWeakIdsSnapshot(ids);
-    }
-    setMode(nextMode);
-    setCurrentIndex(0);
-    setShowAnswer(false);
-    setIsFinished(false);
-    setSessionRatings({});
-  };
+  useEffect(() => {
+    gameSfx.setEnabled(soundEnabled);
+  }, [soundEnabled]);
 
   const handleRestart = () => {
-    if (mode === 'weak') {
-      setWeakIdsSnapshot(liveWeakItems.map((item) => item.id));
-    }
-    setCurrentIndex(0);
-    setShowAnswer(false);
-    setIsFinished(false);
-    setSessionRatings({});
+    gameSfx.playClick();
+    setOutcome(null);
+    setRunKey((k) => k + 1);
   };
 
-  if (!quiz) {
+  const handleComplete = (stars: 1 | 2 | 3, mistakes: number) => {
+    if (!game) return;
+    recordGameResult(game.moduleId, stars, mistakes);
+    setOutcome({ stars, mistakes });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  if (!game || !mod) {
     return (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-4">
-        <h1 className="text-2xl font-extrabold">Тест не найден</h1>
+        <h1 className="text-2xl font-extrabold">Игра для модуля не найдена</h1>
         <p className="text-sm text-slate-600 dark:text-slate-400">
-          Тест для модуля «{id}» отсутствует в базе.
+          Модуль «{id}» отсутствует в учебнике.
         </p>
         <Link
-          to="/quizzes"
+          to="/course"
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-sky-600 text-white hover:bg-sky-500"
         >
           <ArrowLeft className="w-4 h-4" />
-          К списку тестов
+          К учебнику
         </Link>
       </div>
     );
   }
 
-  const currentItem = activeItems[currentIndex];
-  const totalCount = activeItems.length;
-  const progressPct =
-    totalCount > 0
-      ? Math.round(
-          ((isFinished ? totalCount : currentIndex + 1) / totalCount) * 100
-        )
-      : 0;
-
-  const sessionStats = useMemo(() => {
-    let known = 0;
-    let unsure = 0;
-    let wrong = 0;
-    for (const item of activeItems) {
-      const r = sessionRatings[item.id];
-      if (r === 'known') known++;
-      else if (r === 'unsure') unsure++;
-      else if (r === 'wrong') wrong++;
-    }
-    return { known, unsure, wrong };
-  }, [activeItems, sessionRatings]);
-
-  const handleRate = (rating: QuestionRating) => {
-    if (!currentItem) return;
-    rateQuestion(currentItem.id, rating);
-    setSessionRatings((prev) => ({ ...prev, [currentItem.id]: rating }));
-    setShowAnswer(false);
-
-    if (currentIndex + 1 < totalCount) {
-      setCurrentIndex((i) => i + 1);
-    } else {
-      setIsFinished(true);
-    }
-  };
-
-  const selectedInSession = currentItem
-    ? sessionRatings[currentItem.id]
-    : undefined;
-  const savedBefore = currentItem
-    ? state.questionStats[currentItem.id]?.rating
-    : undefined;
-
-  return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      {/* Верхняя панель */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold">
+  // Жёсткая проверка: модуль закрыт, пока не изучены предыдущие
+  if (seq && !seq.unlocked && seq.blockingMod) {
+    const blockingMod = seq.blockingMod;
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white dark:bg-slate-900 border border-amber-500/40 rounded-2xl p-6 md:p-8 text-center space-y-5 shadow-lg">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+            <Lock className="w-8 h-8" />
+          </div>
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Модуль {mod.id} · {mod.shortTitle}
+            </div>
+            <h1 className="text-2xl font-extrabold">Модуль {mod.id} пока закрыт</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
+              Сначала изучи модуль {blockingMod.id} «{blockingMod.shortTitle}» и предыдущие модули курса — игра откроется после прохождения теории модуля {mod.id}.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
-              to="/quizzes"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+              to={`/course/${blockingMod.id}`}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-500 text-white transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Все тесты
+              <BookOpen className="w-4 h-4" />
+              <span>Перейти к модулю {blockingMod.id}</span>
             </Link>
-            <span className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400">
-              Модуль {quiz.moduleId}
-            </span>
+            <Link
+              to="/course"
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              К учебнику
+            </Link>
           </div>
-
-          <Link
-            to={`/course/${quiz.moduleId}`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            Открыть учебник модуля
-          </Link>
         </div>
-
-        <div>
-          <h1 className="text-xl md:text-2xl font-extrabold">
-            {mod ? mod.shortTitle : quiz.title}
-          </h1>
-        </div>
-
-        {/* Переключатель режима */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => handleModeChange('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-                mode === 'all'
-                  ? 'bg-sky-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              Все {quiz.items.length} вопросов
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeChange('practical')}
-              disabled={practicalItems.length === 0}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                mode === 'practical'
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Wrench className="w-3.5 h-3.5" />
-              Практические ({practicalItems.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeChange('weak')}
-              disabled={liveWeakItems.length === 0}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                mode === 'weak'
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5" />
-              Слабые ({liveWeakItems.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeChange('visual')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-                mode === 'visual'
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              <MousePointerClick className="w-3.5 h-3.5" />
-              Ткни в дефект ({VISUAL_CHALLENGES.length} SVG
-              {matchingVisualCount > 0 ? ` · ${matchingVisualCount} по теме` : ''})
-            </button>
-          </div>
-
-          {mode !== 'visual' && !isFinished && totalCount > 0 && (
-            <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
-              Вопрос {currentIndex + 1} из {totalCount}
-            </div>
-          )}
-        </div>
-
-        {/* Прогресс-бар */}
-        {mode !== 'visual' && totalCount > 0 && (
-          <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        )}
       </div>
+    );
+  }
 
-      {/* Тело вопроса или итог */}
-      {mode === 'visual' ? (
-        <VisualQuizChallenges moduleId={quiz.moduleId} />
-      ) : totalCount === 0 ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-3">
-          <div className="text-lg font-bold">
-            {mode === 'weak'
-              ? 'В этом модуле пока нет промахов или сомнений!'
-              : 'В этом режиме нет вопросов'}
+  // Hard gate: game opens ONLY after every subchapter in the module is confirmed
+  if (!isUnlocked) {
+    const pct = totalChapters > 0 ? Math.round((closedChapters.length / totalChapters) * 100) : 0;
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white dark:bg-slate-900 border border-amber-500/40 rounded-2xl p-6 md:p-8 text-center space-y-5 shadow-lg">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+            <Lock className="w-8 h-8" />
           </div>
-          <button
-            type="button"
-            onClick={() => handleModeChange('all')}
-            className="px-4 py-2 rounded-xl text-sm font-bold bg-sky-600 text-white hover:bg-sky-500"
-          >
-            Переключиться на все вопросы
-          </button>
-        </div>
-      ) : isFinished ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8" />
+
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Модуль {mod.id} · {mod.shortTitle}
             </div>
-            <h2 className="text-2xl font-extrabold">Тест завершён!</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Пройдено вопросов в этой сессии: {totalCount}
+            <h1 className="text-2xl font-extrabold">
+              Игра откроется после прочтения модуля {mod.id}
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
+              Прочитай каждую подглаву по порядку и подтверди понимание ответами на 2 коротких вопроса. Как только все подглавы будут закрыты, здесь откроется практическая игра.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center">
-              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                Знал чётко
-              </div>
-              <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
-                {sessionStats.known}
-              </div>
+          <div className="max-w-md mx-auto space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="text-slate-500 dark:text-slate-400">Закрыто подглав</span>
+              <span className="text-amber-500">
+                {closedChapters.length} из {totalChapters}
+              </span>
             </div>
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center">
-              <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
-                Сомневался
-              </div>
-              <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">
-                {sessionStats.unsure}
-              </div>
-            </div>
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-center">
-              <div className="text-xs font-bold text-rose-600 dark:text-rose-400">
-                Ошибся
-              </div>
-              <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">
-                {sessionStats.wrong}
-              </div>
+            <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
+                style={{ width: `${pct}%` }}
+              />
             </div>
           </div>
 
-          {liveWeakItems.length > 0 && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="text-sm">
-                <span className="font-bold">Есть вопросы для закрепления:</span>{' '}
-                {liveWeakItems.length} шт. в этом модуле ещё не доведены до уверенного уровня.
-              </div>
-              <div className="flex flex-wrap gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleModeChange('weak')}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white"
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              to={`/course/${mod.id}`}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-500 text-white transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Перейти к чтению модуля {mod.id}</span>
+            </Link>
+            <Link
+              to="/course"
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              К учебнику
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const meta = GENRE_META[game.genre];
+  const saved = state.gameResults[game.moduleId];
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-5">
+      {/* Top bar */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <Link
+              to={`/course/${game.moduleId}`}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              К модулю {game.moduleId}
+            </Link>
+            <span className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400">
+              Модуль {game.moduleId}
+            </span>
+            <span className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border ${meta.badgeClass}`}>
+              <Gamepad2 className="w-3.5 h-3.5" />
+              {meta.shortLabel}
+            </span>
+            {saved?.completed && (
+              <span className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                {[1, 2, 3].map((n) => (
+                  <Star
+                    key={n}
+                    className={`w-3.5 h-3.5 ${
+                      n <= saved.stars ? 'text-amber-400 fill-amber-400' : 'text-slate-400/40'
+                    }`}
+                  />
+                ))}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((v) => !v)}
+              className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+              title={soundEnabled ? 'Выключить звуки' : 'Включить звуки'}
+              aria-label="Переключить звук"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-500" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Заново
+            </button>
+            <Link
+              to={`/course/${game.moduleId}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-500/10 hover:bg-sky-500/20"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Учебник
+            </Link>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <h1 className="text-xl md:text-2xl font-extrabold">{game.title}</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{game.briefing}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <p className="text-xs italic text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-1.5">
+              Клиент: {game.clientQuote}
+            </p>
+            {game.externalLink &&
+              (game.externalLink.external ? (
+                <a
+                  href={game.externalLink.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-amber-300 border border-amber-500/40 hover:bg-slate-800"
                 >
-                  <Flame className="w-4 h-4" />
-                  Добить промахи ({liveWeakItems.length})
-                </button>
+                  <span>{game.externalLink.label}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              ) : (
                 <Link
-                  to="/review"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950"
+                  to={game.externalLink.href}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  Общая очередь долгов
+                  <span>{game.externalLink.label}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </Link>
-              </div>
+              ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Victory screen OR Active Game Engine */}
+      {outcome ? (
+        <div className="bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 md:p-8 space-y-6 text-center shadow-lg">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+            <Trophy className="w-9 h-9" />
+          </div>
+
+          <div className="space-y-1">
+            <h2 className="text-2xl md:text-3xl font-extrabold">Работа сдана!</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Модуль {mod.id}: {mod.shortTitle}
+            </p>
+          </div>
+
+          <div className="flex items-center justify-center gap-2">
+            {[1, 2, 3].map((n) => (
+              <Star
+                key={n}
+                className={`w-10 h-10 transition-transform ${
+                  n <= outcome.stars
+                    ? 'text-amber-400 fill-amber-400 scale-110'
+                    : 'text-slate-300 dark:text-slate-700'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-extrabold">
+            <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              Ошибок: {outcome.mistakes}
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+              {outcome.stars === 3 ? 'Безупречный ремонт (+80 XP · +3 500 ₽)' : 'Засчитано (+60 XP · +2 500 ₽)'}
+            </span>
+          </div>
+
+          <div className="max-w-2xl mx-auto text-left bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Что закрепили на практике
             </div>
-          )}
+            {game.takeaways.map((t) => (
+              <div key={t} className="flex items-start gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <span>{t}</span>
+              </div>
+            ))}
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
               type="button"
               onClick={handleRestart}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <RotateCcw className="w-4 h-4" />
-              Пройти заново
+              Переиграть
             </button>
+            {nextMod && (
+              <Link
+                to={`/course/${nextMod.id}`}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-500 text-white"
+              >
+                <span>К следующему модулю (М{nextMod.id})</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
             <Link
-              to={`/course/${quiz.moduleId}`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+              to="/course"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90"
             >
-              <BookOpen className="w-4 h-4" />
-              Читать модуль {quiz.moduleId}
-            </Link>
-            <Link
-              to="/quizzes"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              К списку тестов
+              К учебнику
             </Link>
           </div>
         </div>
       ) : (
-        currentItem && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
-            <SmartQuizCard
-              moduleId={quiz.moduleId}
-              item={currentItem}
-              showAnswer={showAnswer}
-              onRevealAnswer={() => setShowAnswer(true)}
-              onRate={handleRate}
-              selectedInSession={selectedInSession}
-              savedBefore={savedBefore}
-            />
-
-            {/* Навигация */}
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <button
-                type="button"
-                disabled={currentIndex === 0}
-                onClick={() => {
-                  setCurrentIndex((i) => Math.max(0, i - 1));
-                  setShowAnswer(false);
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Предыдущий
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAnswer(false);
-                  if (currentIndex + 1 < totalCount) {
-                    setCurrentIndex((i) => i + 1);
-                  } else {
-                    setIsFinished(true);
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                {currentIndex + 1 < totalCount ? 'Пропустить' : 'Завершить'}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )
+        <div key={`${game.moduleId}-${runKey}`}>
+          {game.genre === 'restoration' && (
+            <RestorationBenchEngine config={game} onComplete={handleComplete} />
+          )}
+          {game.genre === 'point-and-click' && (
+            <PointAndClickEngine config={game} onComplete={handleComplete} />
+          )}
+          {game.genre === 'puzzle' && (
+            <InteractivePuzzleEngine config={game} onComplete={handleComplete} />
+          )}
+          {game.genre === 'simulator' && (
+            <SimulatorMissionEngine config={game} onComplete={handleComplete} />
+          )}
+        </div>
       )}
     </div>
   );

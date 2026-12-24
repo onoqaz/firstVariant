@@ -128,18 +128,19 @@ interface SignalStats {
   periodMs: number;
 }
 
-export const OscilloscopePage: React.FC = () => {
-  const [presetId, setPresetId] = useState<PresetId>('ignition');
+export const OscilloscopePage: React.FC<{ initialPreset?: PresetId }> = ({ initialPreset }) => {
+  const initialMeta = PRESETS.find((p) => p.id === initialPreset) ?? PRESETS[0];
+  const [presetId, setPresetId] = useState<PresetId>(initialMeta.id);
   const [running, setRunning] = useState(true);
 
   const [ch1Enabled, setCh1Enabled] = useState(true);
   const [ch2Enabled, setCh2Enabled] = useState(true);
-  const [ch1VDiv, setCh1VDiv] = useState<number>(2);
-  const [ch2VDiv, setCh2VDiv] = useState<number>(5);
-  const [timeMsDiv, setTimeMsDiv] = useState<number>(0.5);
+  const [ch1VDiv, setCh1VDiv] = useState<number>(initialMeta.defaultCh1VDiv);
+  const [ch2VDiv, setCh2VDiv] = useState<number>(initialMeta.defaultCh2VDiv);
+  const [timeMsDiv, setTimeMsDiv] = useState<number>(initialMeta.defaultTimeMs);
   const [coupling, setCoupling] = useState<CouplingMode>('DC');
-  const [probe10x, setProbe10x] = useState(true);
-  const [triggerLevel, setTriggerLevel] = useState<number>(3.0);
+  const [probe10x, setProbe10x] = useState(initialMeta.defaultProbe10x);
+  const [triggerLevel, setTriggerLevel] = useState<number>(initialMeta.defaultTrigger);
 
   // Fault / interactive parameters
   const [ignFault, setIgnFault] = useState<IgnitionFault>('normal');
@@ -597,31 +598,13 @@ export const OscilloscopePage: React.FC = () => {
             );
           }
 
-          // Draw CH2 (#38bdf8)
-          if (ch2Enabled) {
-            ctx.save();
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2.2;
-            ctx.shadowColor = '#38bdf8';
-            ctx.shadowBlur = 8;
-            ctx.beginPath();
-            for (let i = 0; i < frame.pts2.length; i++) {
-              const x = (i / (frame.pts2.length - 1)) * width;
-              const y = Math.max(2, Math.min(height - 2, zeroY2 - (frame.pts2[i] / ch2VDiv) * cellH));
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // Draw CH1 (#facc15)
+          // Draw CH1 (#facc15) underneath so CH2 stays visible when traces overlap
           if (ch1Enabled) {
             ctx.save();
             ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 2.0;
             ctx.shadowColor = '#facc15';
-            ctx.shadowBlur = 10;
+            ctx.shadowBlur = 5;
             ctx.beginPath();
             for (let i = 0; i < frame.pts1.length; i++) {
               const x = (i / (frame.pts1.length - 1)) * width;
@@ -629,6 +612,24 @@ export const OscilloscopePage: React.FC = () => {
                 2,
                 Math.min(height - 2, zeroY1 - (frame.pts1[i] / ch1EffectiveVDiv) * cellH)
               );
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Draw CH2 (#38bdf8) on top for crisp visibility
+          if (ch2Enabled) {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.4;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 7;
+            ctx.beginPath();
+            for (let i = 0; i < frame.pts2.length; i++) {
+              const x = (i / (frame.pts2.length - 1)) * width;
+              const y = Math.max(2, Math.min(height - 2, zeroY2 - (frame.pts2[i] / ch2VDiv) * cellH));
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
@@ -783,7 +784,7 @@ export const OscilloscopePage: React.FC = () => {
               }`}
             >
               <div className="font-bold text-xs">{p.title}</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+              <div className="text-[12px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
                 {p.subtitle}
               </div>
             </button>
@@ -839,25 +840,25 @@ export const OscilloscopePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-4 gap-2 text-center font-mono">
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Vpp</div>
+                  <div className="text-[11px] text-slate-500">Vpp</div>
                   <div className="text-xs font-bold">
                     {stats.ch1.vpp.toFixed(2)} {ch1Unit}
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Vmax</div>
+                  <div className="text-[11px] text-slate-500">Vmax</div>
                   <div className="text-xs font-bold">
                     {stats.ch1.vmax.toFixed(2)} {ch1Unit}
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Vmin</div>
+                  <div className="text-[11px] text-slate-500">Vmin</div>
                   <div className="text-xs font-bold">
                     {stats.ch1.vmin.toFixed(2)} {ch1Unit}
                   </div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[11px] text-slate-500">
                     {presetId === 'compression' ? 'Пик тока' : 'Частота / T'}
                   </div>
                   <div className="text-xs font-bold">
@@ -876,19 +877,19 @@ export const OscilloscopePage: React.FC = () => {
               </div>
               <div className="grid grid-cols-4 gap-2 text-center font-mono">
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Vpp</div>
+                  <div className="text-[11px] text-slate-500">Vpp</div>
                   <div className="text-xs font-bold">{stats.ch2.vpp.toFixed(2)} В</div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Vmax</div>
+                  <div className="text-[11px] text-slate-500">Vmax</div>
                   <div className="text-xs font-bold">{stats.ch2.vmax.toFixed(2)} В</div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Vmin</div>
+                  <div className="text-[11px] text-slate-500">Vmin</div>
                   <div className="text-xs font-bold">{stats.ch2.vmin.toFixed(2)} В</div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-50 dark:bg-slate-950/70">
-                  <div className="text-[10px] text-slate-500">Период</div>
+                  <div className="text-[11px] text-slate-500">Период</div>
                   <div className="text-xs font-bold">{stats.ch2.periodMs.toFixed(2)} мс</div>
                 </div>
               </div>
@@ -961,7 +962,7 @@ export const OscilloscopePage: React.FC = () => {
                   onChange={(e) => setChainStretchTeeth(Number(e.target.value))}
                   className="w-full accent-amber-500"
                 />
-                <div className="flex justify-between text-[11px] text-slate-500">
+                <div className="flex justify-between text-[12px] text-slate-500">
                   <span>0 (Норма)</span>
                   <span>1.5 зуба</span>
                   <span>3 зуба (Перескок)</span>
@@ -1042,7 +1043,7 @@ export const OscilloscopePage: React.FC = () => {
                   onChange={(e) => setPwmDuty(Number(e.target.value))}
                   className="w-full accent-amber-500"
                 />
-                <div className="flex justify-between text-[11px] text-slate-500">
+                <div className="flex justify-between text-[12px] text-slate-500">
                   <span>10%</span>
                   <span>50%</span>
                   <span>90%</span>
@@ -1127,7 +1128,7 @@ export const OscilloscopePage: React.FC = () => {
                   />
                   CH1 Вкл
                 </label>
-                <div className="text-[11px] text-slate-500">CH1 В/дел</div>
+                <div className="text-[12px] text-slate-500">CH1 В/дел</div>
                 <select
                   value={ch1VDiv}
                   onChange={(e) => setCh1VDiv(Number(e.target.value))}
@@ -1151,7 +1152,7 @@ export const OscilloscopePage: React.FC = () => {
                   />
                   CH2 Вкл
                 </label>
-                <div className="text-[11px] text-slate-500">CH2 В/дел</div>
+                <div className="text-[12px] text-slate-500">CH2 В/дел</div>
                 <select
                   value={ch2VDiv}
                   onChange={(e) => setCh2VDiv(Number(e.target.value))}

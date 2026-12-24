@@ -72,6 +72,6 @@
 
   <!-- Bottom takeaway -->
   <rect x="22" y="362" width="716" height="44" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="380" y="380" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Золотое правило газоанализа:</text>
+  <text x="380" y="380" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Главное правило газоанализа:</text>
   <text x="380" y="396" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">1) Высокий CO + низкий O2 = перелив. 2) Запредельный CH + высокий O2 = пропуск зажигания. 3) Норма CH + высокий O2 = дыра в выхлопе.</text>
 </svg>

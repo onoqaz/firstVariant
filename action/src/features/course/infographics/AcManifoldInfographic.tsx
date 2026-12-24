@@ -86,7 +86,7 @@ export const AcManifoldInfographic: React.FC = () => {
           <div className="h-3.5 rounded-full bg-slate-800 overflow-hidden">
             <div className="h-full bg-sky-500 transition-all" style={{ width: `${Math.min(100, (d.lp / 7) * 100)}%` }} />
           </div>
-          <div className="text-[11px] text-slate-400">Норма в работе: 1.8 – 2.5 бар</div>
+          <div className="text-[12px] text-slate-400">Норма в работе: 1.8 – 2.5 бар</div>
         </div>
 
         <div className="p-3.5 rounded-xl bg-slate-950 border border-rose-500/40 space-y-2">
@@ -102,7 +102,7 @@ export const AcManifoldInfographic: React.FC = () => {
               style={{ width: `${Math.min(100, (d.hp / 28) * 100)}%` }}
             />
           </div>
-          <div className="text-[11px] text-slate-400">Норма в работе: 11 – 16 бар (выше 22 — авария)</div>
+          <div className="text-[12px] text-slate-400">Норма в работе: 11 – 16 бар (выше 22 — авария)</div>
         </div>
       </div>
 

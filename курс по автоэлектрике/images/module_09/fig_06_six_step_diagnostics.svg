@@ -72,7 +72,7 @@
 
   <!-- Bottom Ladder: Bottom-Up Principle -->
   <rect x="24" y="298" width="712" height="84" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-  <text x="380" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Золотое правило «снизу вверх» по стоимости (80% поломок — в первых трёх ступенях!):</text>
+  <text x="380" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Главное правило «снизу вверх» по стоимости (80% поломок — в первых трёх ступенях!):</text>
 
   <!-- 7 steps bar -->
   <rect x="38" y="334" width="94" height="32" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
