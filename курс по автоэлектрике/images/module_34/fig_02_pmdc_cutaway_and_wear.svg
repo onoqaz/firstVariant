@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Устройство коллекторного DC-мотора (PMDC) и 5 зон износа</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Схематичный разрез типового мотора печки, дворников, стеклоподъёмника или бензонасоса</text>
+
+  <!-- Outer Motor Housing -->
+  <rect x="175" y="132" width="320" height="156" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+  <!-- Stator Magnets -->
+  <rect x="215" y="142" width="150" height="24" rx="4" fill="#dc2626" opacity="0.88"/>
+  <text x="290" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">МАГНИТ N (статор)</text>
+  <rect x="215" y="254" width="150" height="24" rx="4" fill="#2563eb" opacity="0.88"/>
+  <text x="290" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">МАГНИТ S (статор)</text>
+
+  <!-- Shaft -->
+  <rect x="115" y="201" width="465" height="18" rx="3" fill="#64748b" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Left Bushing / Bearing -->
+  <rect x="164" y="191" width="22" height="38" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+  <!-- Right Bushing / Bearing -->
+  <rect x="484" y="191" width="22" height="38" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+
+  <!-- Armature / Rotor -->
+  <rect x="225" y="176" width="130" height="68" rx="8" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+  <path d="M 235 186 L 345 186 M 235 196 L 345 196 M 235 224 L 345 224 M 235 234 L 345 234" stroke="#f59e0b" stroke-width="3"/>
+  <text x="290" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#f8fafc">Якорь (обмотка)</text>
+
+  <!-- Commutator Bars -->
+  <rect x="385" y="185" width="42" height="50" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+  <line x1="385" y1="195" x2="427" y2="195" stroke="#451a03" stroke-width="1.5"/>
+  <line x1="385" y1="205" x2="427" y2="205" stroke="#451a03" stroke-width="1.5"/>
+  <line x1="385" y1="215" x2="427" y2="215" stroke="#451a03" stroke-width="1.5"/>
+  <line x1="385" y1="225" x2="427" y2="225" stroke="#451a03" stroke-width="1.5"/>
+
+  <!-- Brushes -->
+  <rect x="396" y="160" width="20" height="25" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+  <rect x="396" y="235" width="20" height="25" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="406" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">+12 В</text>
+  <text x="406" y="274" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">− (масса)</text>
+
+  <!-- Worm Gear / Gearbox -->
+  <rect x="520" y="162" width="125" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <path d="M 526 200 L 538 220 M 538 200 L 550 220 M 550 200 L 562 220 M 562 200 L 574 220" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="598" cy="210" r="24" fill="#cbd5e1" stroke="#475569" stroke-width="2" stroke-dasharray="6,4"/>
+  <circle cx="598" cy="210" r="8" fill="#475569"/>
+  <text x="582" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#5b21b6">Червяк + шестерня</text>
+
+  <!-- Callout 1: Bushings -->
+  <rect x="20" y="70" width="180" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="30" y="89" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309">1. Втулки / подшипники</text>
+  <text x="30" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Свист в мороз, люфт вала,</text>
+  <text x="30" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">клин → рост тока в 2–3×.</text>
+  <line x1="145" y1="120" x2="173" y2="191" stroke="#d97706" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Callout 2: Magnets & Armature -->
+  <rect x="215" y="70" width="165" height="50" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="225" y="89" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">2. Магниты и якорь</text>
+  <text x="225" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Отклейка магнита, обрыв</text>
+  <text x="225" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">или межвитковое КЗ секции.</text>
+  <line x1="295" y1="120" x2="295" y2="142" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Callout 3: Brushes -->
+  <rect x="396" y="70" width="175" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="406" y="89" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">3. Щётки и пружины</text>
+  <text x="406" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Износ в ноль, зависание:</text>
+  <text x="406" y="115" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">«стукнул — поехал».</text>
+  <line x1="425" y1="120" x2="408" y2="160" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Callout 4: Commutator -->
+  <rect x="275" y="314" width="215" height="56" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="285" y="333" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">4. Ламели коллектора</text>
+  <text x="285" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Борозды, прогар 1–2 ламелей, медь</text>
+  <text x="285" y="361" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">забивает зазоры (нужна продорожка).</text>
+  <line x1="406" y1="314" x2="406" y2="235" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Callout 5: Gearbox -->
+  <rect x="520" y="314" width="215" height="56" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="530" y="333" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#6d28d9">5. Редуктор и влага</text>
+  <text x="530" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Срезанные пластиковые зубья, густая</text>
+  <text x="530" y="361" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">старая смазка, окислы парковки.</text>
+  <line x1="598" y1="314" x2="598" y2="258" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4,3"/>
+
+  <!-- Bottom Legend Box -->
+  <rect x="20" y="314" width="232" height="56" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="32" y="333" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Быстрый тест «жив ли якорь»</text>
+  <text x="32" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Покрутить вал рукой (тугой ход?)</text>
+  <text x="32" y="361" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">и снять осциллограмму пульсаций тока.</text>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Универсальный алгоритм диагностики любого электромотора</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">4 шага от простого к сложному: никогда не покупаем новый мотор до проверки питания под нагрузкой</text>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1 -->
+  <rect x="24" y="72" width="160" height="106" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="104" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">ШАГ 1 · Питание</text>
+  <text x="104" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Нагрузочная лампа H4</text>
+  <text x="104" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">или Voltage Drop</text>
+  <text x="104" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">на «+» и «−» разъёма</text>
+  <text x="104" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">Норма: &lt; 0.3 В / &lt; 0.1 В</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="184" y1="125" x2="210" y2="125" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="197" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#16a34a">ОК</text>
+
+  <!-- Branch 1 fail -->
+  <line x1="104" y1="178" x2="104" y2="220" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="122" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">НЕТ</text>
+  <rect x="24" y="224" width="160" height="72" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="104" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">Мотор не виноват!</text>
+  <text x="104" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Ищем пред, реле,</text>
+  <text x="104" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">«ёжик» или массу</text>
+
+  <!-- Step 2 -->
+  <rect x="214" y="72" width="160" height="106" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="294" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">ШАГ 2 · Ток (А)</text>
+  <text x="294" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Токовые клещи DC</text>
+  <text x="294" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">на проводе питания</text>
+  <text x="294" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">0 А = обрыв / щётки</text>
+  <text x="294" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">2–3× выше = клин / КЗ</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="374" y1="125" x2="400" y2="125" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Branch 2 -->
+  <line x1="294" y1="178" x2="294" y2="220" stroke="#ea580c" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="214" y="224" width="160" height="72" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="294" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b45309">Тест лёгким стуком</text>
+  <text x="294" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Если ожил при 0 А —</text>
+  <text x="294" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">точно щётки / ламель!</text>
+
+  <!-- Step 3 -->
+  <rect x="404" y="72" width="160" height="106" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="484" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#6d28d9">ШАГ 3 · Прямой пуск</text>
+  <text x="484" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Отцепить разъём!</text>
+  <text x="484" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Подать 12 В через</text>
+  <text x="484" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">лампу H4 или ЛБП</text>
+  <text x="484" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#6d28d9">только для PMDC!</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="564" y1="125" x2="590" y2="125" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Branch 3 -->
+  <line x1="484" y1="178" x2="484" y2="220" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="404" y="224" width="160" height="72" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="484" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#6d28d9">Осциллограф тока</text>
+  <text x="484" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Снять «расчёску»</text>
+  <text x="484" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">пульсаций (см. рис. 3)</text>
+
+  <!-- Step 4 -->
+  <rect x="594" y="72" width="142" height="106" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="665" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">ШАГ 4 · Решение</text>
+  <text x="665" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Разборка и дефектовка</text>
+  <text x="665" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">щёток, коллектора,</text>
+  <text x="665" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">втулок и редуктора</text>
+  <text x="665" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Ремонт или замена</text>
+
+  <!-- Branch 4 -->
+  <line x1="665" y1="178" x2="665" y2="220" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="594" y="224" width="142" height="72" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="665" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">После сборки</text>
+  <text x="665" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Адаптация упоров</text>
+  <text x="665" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">и повторный замер А</text>
+
+  <!-- Bottom Safety Strip -->
+  <rect x="24" y="322" width="712" height="74" rx="10" fill="#1e293b"/>
+  <text x="380" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#fbbf24">Золотое правило безопасности на шаге 3 (прямой запуск)</text>
+  <text x="380" y="369" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#f1f5f9">Сначала снимите штатную фишку, чтобы не пустить встречные +12 В в драйвер ЭБУ (H-мост)!</text>
+  <text x="380" y="385" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#94a3b8">Для моторов BLDC и шаговых прямой пуск от АКБ запрещён — проверяем сигнал управления и фазы.</text>
+</svg>

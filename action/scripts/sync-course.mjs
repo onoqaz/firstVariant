@@ -26,7 +26,7 @@ function sortModuleId(a, b) {
 
 function getModuleMeta(id) {
   const level2 = new Set(['10', '11', '12', '13', '14', '17b']);
-  const level3 = new Set(['25', '26', '27', '28', '29', '30', '31', '32', '33']);
+  const level3 = new Set(['25', '26', '27', '28', '29', '30', '31', '32', '33', '34']);
   const level = level3.has(id) ? 3 : level2.has(id) ? 2 : 1;
 
   if (level === 3) {
@@ -154,6 +154,11 @@ const IMAGE_KEYWORD_HINTS = [
   { re: /(компресс|relative compression|прокрут)/i, fileRe: /compression/i },
   { re: /(шестишаг|6 шагов|половин|half-split|плавающ|алгоритм)/i, fileRe: /six_step|algo|intermittent|rule_of_three/i },
   { re: /(пин|разъём|болт массы|под краск|волосок|перепут)/i, fileRe: /pushed_out|painted_ground|rotten_wire|can_swap/i },
+  { re: /(пульсац.*ток|current ripple|расчёск|ламел.*провал|8-й|обрыв.*секц)/i, fileRe: /current_ripple/i },
+  { re: /(bldc|бесщёточ|3-фаз|u–v–w|шагов|рхх|биполярн|катушк.*a|изоляц.*корпус)/i, fileRe: /bldc_and_stepper/i },
+  { re: /(медно-графит|болгарк|продорож|термопредохранител|ёжик|mosfet|втулк.*wd-40|608-2rs|браковк)/i, fileRe: /brush_commutator/i },
+  { re: /(щётк|коллектор|якор|магнит|втулк|червяч|редуктор|3-щёточ)/i, fileRe: /pmdc_cutaway|brush_commutator/i },
+  { re: /(противо-эдс|back-emf|классифик|lin-заслонк|карта электродвигател)/i, fileRe: /car_motors_map|motor_diag_flowchart/i },
 ];
 
 function matchBestModuleImage(moduleId, question, answer, explicitImagePath) {

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Осциллограмма пульсаций тока (Current Ripple) без разборки</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Токовые клещи DC на плюсовом проводе: 1 оборот якоря = 8 горбов (для 8-ламельного коллектора)</text>
+
+  <!-- Chart 1: Normal -->
+  <rect x="24" y="64" width="712" height="102" rx="8" fill="#0f172a" stroke="#16a34a" stroke-width="2"/>
+  <text x="38" y="84" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#4ade80">1. ЭТАЛОН — ровная «расчёска» (пример: бензонасос, средний ток 5.8 А)</text>
+  <line x1="38" y1="126" x2="540" y2="126" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="548" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">~5.8 А</text>
+  <path d="M 40 130 Q 55 106, 70 130 Q 85 106, 100 130 Q 115 106, 130 130 Q 145 106, 160 130 Q 175 106, 190 130 Q 205 106, 220 130 Q 235 106, 250 130 Q 265 106, 280 130 Q 295 106, 310 130 Q 325 106, 340 130 Q 355 106, 370 130 Q 385 106, 400 130 Q 415 106, 430 130 Q 445 106, 460 130 Q 475 106, 490 130 Q 505 106, 520 130" fill="none" stroke="#22c55e" stroke-width="2.6"/>
+  <line x1="40" y1="146" x2="280" y2="146" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="160" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#38bdf8">1 оборот якоря (8 ламелей = 8 одинаковых пиков)</text>
+  <rect x="595" y="78" width="128" height="74" rx="6" fill="#064e3b" stroke="#22c55e" stroke-width="1"/>
+  <text x="659" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#a7f3d0">ВЕРДИКТ:</text>
+  <text x="659" y="120" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#ecfdf5">Коллектор, щётки</text>
+  <text x="659" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#ecfdf5">и обмотки в норме</text>
+
+  <!-- Chart 2: Dead commutator bar -->
+  <rect x="24" y="182" width="712" height="102" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="38" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24">2. ВЫГОРЕЛА ЛАМЕЛЬ / ОБРЫВ СЕКЦИИ — провал на каждой 8-й пульсации!</text>
+  <line x1="38" y1="242" x2="540" y2="242" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="548" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">~4.9 А</text>
+  <path d="M 40 245 Q 55 220, 70 245 Q 85 220, 100 245 Q 115 220, 130 245 Q 145 220, 160 245 Q 175 220, 190 245 L 200 272 L 210 272 L 220 245 Q 235 220, 250 245 Q 265 220, 280 245 Q 295 220, 310 245 Q 325 220, 340 245 Q 355 220, 370 245 Q 385 220, 400 245 Q 415 220, 430 245 L 440 272 L 450 272 L 460 245 Q 475 220, 490 245 Q 505 220, 520 245" fill="none" stroke="#f59e0b" stroke-width="2.6"/>
+  <circle cx="205" cy="272" r="5" fill="#ef4444"/>
+  <circle cx="445" cy="272" r="5" fill="#ef4444"/>
+  <text x="325" y="276" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fca5a5">регулярный провал до ~0 А (ровно раз за оборот)</text>
+  <rect x="595" y="196" width="128" height="74" rx="6" fill="#78350f" stroke="#f59e0b" stroke-width="1"/>
+  <text x="659" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fde68a">ВЕРДИКТ:</text>
+  <text x="659" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#fffbeb">Насос «встанет»</text>
+  <text x="659" y="253" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#fffbeb">в мёртвой точке!</text>
+
+  <!-- Chart 3: Seizing bushing / Shorted turn -->
+  <rect x="24" y="300" width="712" height="102" rx="8" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+  <text x="38" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f87171">3. КЛИН ВТУЛОК ИЛИ МЕЖВИТКОВОЕ КЗ — ток выше нормы (10–14 А вместо 5.8 А)</text>
+  <line x1="38" y1="364" x2="540" y2="364" stroke="#475569" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="548" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">норма 5.8 А</text>
+  <path d="M 40 344 Q 55 322, 70 346 Q 85 328, 100 344 Q 115 316, 130 348 L 145 310 L 160 345 Q 175 325, 190 346 Q 205 320, 220 344 Q 235 324, 250 345 Q 265 320, 280 345 L 295 310 L 310 344 Q 325 322, 340 346 Q 355 320, 370 344 Q 385 320, 400 346 L 415 310 L 430 345 Q 445 322, 460 346 Q 475 320, 490 345 Q 505 325, 520 344" fill="none" stroke="#ef4444" stroke-width="2.6"/>
+  <text x="295" y="388" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fca5a5">общий сдвиг графика вверх (клин) + резкий всплеск раз за оборот (межвитковое КЗ)</text>
+  <rect x="595" y="314" width="128" height="74" rx="6" fill="#7f1d1d" stroke="#ef4444" stroke-width="1"/>
+  <text x="659" y="338" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fecaca">ВЕРДИКТ:</text>
+  <text x="659" y="356" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#fef2f2">Сгорел пред /</text>
+  <text x="659" y="371" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#fef2f2">перегрев MOSFET</text>
+</svg>

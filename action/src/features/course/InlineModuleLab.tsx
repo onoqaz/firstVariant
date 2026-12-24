@@ -19,6 +19,7 @@ import { ThreeSchoolTranslatorInfographic } from './infographics/ThreeSchoolTran
 import { DiagFlowAndProjectInfographic } from './infographics/DiagFlowAndProjectInfographic';
 import { LifehacksAndMistakesInfographic } from './infographics/LifehacksAndMistakesInfographic';
 import { TsbAndBusinessInfographic } from './infographics/TsbAndBusinessInfographic';
+import { ElectricMotorsInfographic } from './infographics/ElectricMotorsInfographic';
 
 interface InlineModuleLabProps {
   moduleId: string;
@@ -135,6 +136,12 @@ const CONTEXT_CTA: Record<
     desc: 'Полевой чек-лист подготовки АКБ, радиаторов и гибридов.',
     to: '/tools',
     ctaLabel: 'Открыть Полевой режим',
+  },
+  '34': {
+    title: 'Закрепи пульсации тока и прозвонку BLDC в квизе',
+    desc: '20 вопросов с 4 якорями памяти и 2 интерактивные SVG-задачи по электродвигателям.',
+    to: '/quiz/34',
+    ctaLabel: 'Открыть Тест 34',
   },
 };
 
@@ -269,6 +276,9 @@ export const InlineModuleLab: React.FC<InlineModuleLabProps> = ({ moduleId }) =>
 
       {/* MODULE 31 & 32: Pre-purchase & Post-purchase Car X-Ray */}
       {(moduleId === '31' || moduleId === '32') && <PrePurchaseXrayInfographic />}
+
+      {/* MODULE 34: Electric Motors — Current Ripple, Back-EMF & BLDC/Stepper Tester */}
+      {moduleId === '34' && <ElectricMotorsInfographic />}
 
       {/* MODULE 09: Half-Split Method Clicker */}
       {moduleId === '09' && (

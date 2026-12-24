@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Диагностика BLDC (3 фазы) и шагового мотора (4 провода)</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Безопасная проверка обмоток омметром, мегаомметром и осциллографом без риска сжечь драйвер</text>
+
+  <!-- Left Panel: BLDC -->
+  <rect x="22" y="64" width="352" height="334" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="198" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#15803d">BLDC / PMSM — 3 фазы (U, V, W)</text>
+
+  <!-- Star diagram -->
+  <circle cx="198" cy="176" r="10" fill="#15803d"/>
+  <text x="198" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff">N</text>
+  <!-- U phase -->
+  <line x1="198" y1="166" x2="198" y2="118" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="198" cy="112" r="13" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="198" y="116" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b91c1c">U</text>
+  <!-- V phase -->
+  <line x1="190" y1="181" x2="132" y2="215" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="122" cy="221" r="13" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="122" y="225" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">V</text>
+  <!-- W phase -->
+  <line x1="206" y1="181" x2="264" y2="215" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="274" cy="221" r="13" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="274" y="225" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b45309">W</text>
+
+  <!-- Checks Box -->
+  <rect x="38" y="246" width="320" height="82" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="50" y="265" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1. Баланс фаз (омметр / миллиомметр):</text>
+  <text x="50" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">R(U–V) ≈ R(V–W) ≈ R(U–W) · разброс &lt; 5%</text>
+  <text x="50" y="299" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">2. Изоляция на корпус (мегаомметр):</text>
+  <text x="50" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626">U/V/W → корпус &gt; 10 МОм (не путать с нормой фаз!)</text>
+
+  <!-- 3-phase mini sine -->
+  <rect x="38" y="336" width="320" height="50" rx="6" fill="#0f172a"/>
+  <text x="50" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#94a3b8">3. Крутим вал рукой → 3 равные синусоиды AC (120°):</text>
+  <path d="M 52 372 Q 72 354, 92 372 T 132 372 T 172 372 T 212 372 T 252 372 T 292 372 T 332 372" fill="none" stroke="#ef4444" stroke-width="2"/>
+  <path d="M 65 372 Q 85 354, 105 372 T 145 372 T 185 372 T 225 372 T 265 372 T 305 372 T 345 372" fill="none" stroke="#3b82f6" stroke-width="2"/>
+  <path d="M 78 372 Q 98 354, 118 372 T 158 372 T 198 372 T 238 372 T 278 372 T 318 372" fill="none" stroke="#f59e0b" stroke-width="2"/>
+
+  <!-- Right Panel: Stepper -->
+  <rect x="386" y="64" width="352" height="334" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="562" y="88" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#c2410c">Шаговый мотор — 4 провода (2 катушки)</text>
+
+  <!-- Stepper coil diagram -->
+  <rect x="448" y="114" width="228" height="114" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="2"/>
+  <!-- Coil A -->
+  <rect x="478" y="132" width="168" height="30" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="562" y="151" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Обмотка A: 20–80 Ом</text>
+  <line x1="414" y1="147" x2="478" y2="147" stroke="#d97706" stroke-width="3"/>
+  <line x1="646" y1="147" x2="710" y2="147" stroke="#d97706" stroke-width="3"/>
+  <text x="412" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#92400e">A+</text>
+  <text x="698" y="141" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#92400e">A−</text>
+
+  <!-- Isolation gap -->
+  <text x="562" y="177" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">↕ между A и B: OL (обрыв, изоляция!)</text>
+
+  <!-- Coil B -->
+  <rect x="478" y="186" width="168" height="30" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="562" y="205" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Обмотка B: 20–80 Ом</text>
+  <line x1="414" y1="201" x2="478" y2="201" stroke="#2563eb" stroke-width="3"/>
+  <line x1="646" y1="201" x2="710" y2="201" stroke="#2563eb" stroke-width="3"/>
+  <text x="412" y="195" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e40af">B+</text>
+  <text x="698" y="195" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e40af">B−</text>
+
+  <!-- Stepper Checks -->
+  <rect x="402" y="246" width="320" height="82" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="414" y="265" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1. Обе катушки равны по сопротивлению:</text>
+  <text x="414" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Типично 20–80 Ом (РХХ часто ~40–55 Ом).</text>
+  <text x="414" y="299" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">2. Типовые поломки:</text>
+  <text x="414" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Обрыв 1 катушки (OL), межвитковое, закисший шток.</text>
+
+  <!-- Warning Box -->
+  <rect x="402" y="336" width="320" height="50" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="562" y="356" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">ВНИМАНИЕ: Встроенный драйвер BLDC</text>
+  <text x="562" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">Если к мотору идут «+», «−» и тонкий LIN/PWM — проверяем</text>
+  <text x="562" y="384" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">питание под нагрузкой и сигнал управления осциллографом!</text>
+</svg>

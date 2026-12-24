@@ -97,6 +97,7 @@ const LEVEL_3_IDS: { id: string; tag: string }[] = [
   { id: '31', tag: 'Предпродажка и осмотр б/у' },
   { id: '32', tag: 'ТО после покупки' },
   { id: '33', tag: 'Сезонное и регламентное ТО' },
+  { id: '34', tag: 'Электродвигатели и ремонт' },
 ];
 
 const SIMULATORS = [
@@ -643,11 +644,11 @@ export const SkillTreePage: React.FC = () => {
               </h2>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                 <Gauge className="w-3.5 h-3.5" />
-                Высшая лига (Модули 25–33)
+                Высшая лига (Модули 25–34)
               </span>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Переход от автоэлектрика к системному диагносту: турбонаддув, мотор-тестер, газоанализ, АКПП/AWD, CAN-FD/DoIP, TSB, предпродажный осмотр, ТО после покупки и профилактика
+              Переход от автоэлектрика к системному диагносту: турбонаддув, мотор-тестер, газоанализ, АКПП/AWD, CAN-FD/DoIP, TSB, предпродажный осмотр, ТО после покупки, профилактика и диагностика электродвигателей
             </p>
           </div>
         </div>

@@ -18,7 +18,9 @@ type ChallengeKind =
   | 'ground'
   | 'abs'
   | 'crimp'
-  | 'turbo';
+  | 'turbo'
+  | 'motor_ripple'
+  | 'bldc_phases';
 
 interface HotspotOption {
   id: string;
@@ -327,6 +329,47 @@ const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) => {
           <polyline points="28,118 90,118 145,42 205,36 245,40 245,96 360,96" fill="none" stroke="#ef4444" strokeWidth="2.5" />
           <text x="175" y="28" fill="#fca5a5" fontSize="9" fontWeight="800">Actual: 2.65 бар (передув → отсечка!)</text>
           <text x="305" y="116" fill="#f59e0b" fontSize="9" fontWeight="700">Упало в Limp Mode</text>
+        </svg>
+      );
+
+    case 'motor_ripple':
+      return (
+        <svg viewBox="0 0 420 155" className="w-full h-auto rounded-xl bg-slate-950 border border-slate-800">
+          <text x="14" y="20" fill="#94a3b8" fontSize="10" fontWeight="700">ТОКОВЫЕ КЛЕЩИ DC · ПУЛЬСАЦИИ ТОКА БЕНЗОНАСОСА (8 ЛАМЕЛЕЙ)</text>
+          <line x1="18" y1="74" x2="402" y2="74" stroke="#334155" strokeDasharray="4,4" />
+          <text x="18" y="42" fill="#64748b" fontSize="9">8 А</text>
+          <text x="18" y="70" fill="#64748b" fontSize="9">5 А</text>
+          <text x="18" y="120" fill="#64748b" fontSize="9">0 А</text>
+          <path
+            d="M 42 74 Q 52 50, 62 74 Q 72 50, 82 74 Q 92 50, 102 74 Q 112 50, 122 74 L 128 118 L 136 118 L 142 74 Q 152 50, 162 74 Q 172 50, 182 74 Q 192 50, 202 74 Q 212 50, 222 74 Q 232 50, 242 74 Q 252 50, 262 74 Q 272 50, 282 74 L 288 118 L 296 118 L 302 74 Q 312 50, 322 74 Q 332 50, 342 74 Q 352 50, 362 74 Q 372 50, 382 74"
+            fill="none"
+            stroke="#f59e0b"
+            strokeWidth="2.5"
+          />
+          <circle cx="132" cy="118" r="5" fill="#ef4444" />
+          <circle cx="292" cy="118" r="5" fill="#ef4444" />
+          <line x1="132" y1="132" x2="292" y2="132" stroke="#38bdf8" strokeWidth="1.5" />
+          <text x="212" y="145" fill="#38bdf8" fontSize="9" fontWeight="700" textAnchor="middle">ровно каждые 8 горбов (1 оборот = 10 мс)</text>
+        </svg>
+      );
+
+    case 'bldc_phases':
+      return (
+        <svg viewBox="0 0 420 155" className="w-full h-auto rounded-xl bg-slate-950 border border-slate-800">
+          <text x="14" y="20" fill="#94a3b8" fontSize="10" fontWeight="700">ПРОЗВОНКА 3-ФАЗНОГО BLDC (U, V, W) И ИЗОЛЯЦИИ</text>
+          {[
+            { x: 18, k: 'U — V', v: '0.42 Ом', col: '#10b981', txt: '#6ee7b7' },
+            { x: 118, k: 'V — W', v: '0.41 Ом', col: '#10b981', txt: '#6ee7b7' },
+            { x: 218, k: 'U — W', v: '0.42 Ом', col: '#10b981', txt: '#6ee7b7' },
+            { x: 318, k: 'U → Корпус', v: '12 Ом!', col: '#ef4444', txt: '#fca5a5' },
+          ].map((b) => (
+            <g key={b.k}>
+              <rect x={b.x} y="44" width="84" height="66" rx="8" fill="#0f172a" stroke={b.col} strokeWidth="2" />
+              <text x={b.x + 42} y="68" fill="#cbd5e1" fontSize="10" fontWeight="700" textAnchor="middle">{b.k}</text>
+              <text x={b.x + 42} y="92" fill={b.txt} fontSize="12" fontWeight="800" textAnchor="middle">{b.v}</text>
+            </g>
+          ))}
+          <text x="210" y="136" fill="#fbbf24" fontSize="10" fontWeight="700" textAnchor="middle">Норма изоляции на корпус: &gt; 10 МОм · разброс фаз: &lt; 5%</text>
         </svg>
       );
   }
@@ -824,6 +867,66 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
         sub: 'Нехватка входа',
         isCorrect: false,
         feedback: 'Забитый воздушный фильтр душит компрессор и снижает реальный наддув на высоких оборотах, передув он вызвать не может.',
+      },
+    ],
+  },
+  {
+    id: 'v17-motor-ripple',
+    modules: ['34', '06', '07', '08'],
+    title: 'Осциллограмма тока бензонасоса (Current Ripple)',
+    prompt: 'Машина иногда глохнет и не заводится, пока не стукнешь по баку. На графике тока — чёткий провал до 0 А ровно на каждом 8-м горбе. Диагноз?',
+    kind: 'motor_ripple',
+    options: [
+      {
+        id: 'filter',
+        label: 'Забитый топливный фильтр / сетка в баке',
+        sub: 'Механическое сопротивление',
+        isCorrect: false,
+        feedback: 'Забитый фильтр даёт общий сдвиг графика ВВЕРХ (например, 9–11 А вместо 5.8 А) при ровных горбах без провалов до 0 А.',
+      },
+      {
+        id: 'bar',
+        label: 'Выгоревшая ламель коллектора или обрыв 1 секции якоря',
+        sub: 'Мёртвая точка на каждом обороте',
+        isCorrect: true,
+        feedback: 'Точно! 8 горбов = 8 ламелей коллектора. Один глубокий провал за оборот означает обрыв/прогар одной ламели — насос «встанет» именно на ней.',
+      },
+      {
+        id: 'short_turn',
+        label: 'Межвитковое КЗ в одной секции обмотки',
+        sub: 'Замыкание витков',
+        isCorrect: false,
+        feedback: 'Межвитковое КЗ даёт резкий всплеск тока ВВЕРХ раз за оборот (падает сопротивление секции и противо-ЭДС), а не провал до 0 А.',
+      },
+    ],
+  },
+  {
+    id: 'v18-bldc-phases',
+    modules: ['34', '10', '14'],
+    title: 'Ловушка прозвонки 3-фазного BLDC-мотора',
+    prompt: 'Все три фазы звонятся почти идеально (0.42 / 0.41 / 0.42 Ом), но между фазой U и корпусом прибор показал 12 Ом. Можно ли ставить мотор?',
+    kind: 'bldc_phases',
+    options: [
+      {
+        id: 'ok',
+        label: 'Да, баланс фаз отличный (разброс меньше 5%)',
+        sub: 'Смело ставим на авто',
+        isCorrect: false,
+        feedback: 'Опаснейшая ошибка! Даже идеальное равенство между U–V–W не спасает, если провод обмотки лёг на корпус — инвертор уйдёт в защиту или сгорит.',
+      },
+      {
+        id: 'ground',
+        label: 'Нет — пробой изоляции обмотки на корпус',
+        sub: 'Вместо > 10 МОм всего 12 Ом',
+        isCorrect: true,
+        feedback: 'В точку! Изоляция фаз относительно корпуса обязана быть > 10 МОм (для EV — ещё выше). 12 Ом на массу — гарантированный приговор мотору.',
+      },
+      {
+        id: 'open',
+        label: 'Оборвана фаза W',
+        sub: 'Разрыв обмотки',
+        isCorrect: false,
+        feedback: 'При обрыве фазы W пары V–W и U–W показали бы бесконечность (OL). Здесь все пары между собой целы.',
       },
     ],
   },

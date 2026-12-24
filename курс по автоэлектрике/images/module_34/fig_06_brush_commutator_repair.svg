@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Ремонт коллекторного мотора: щётки, продорожка и браковка</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему нельзя ставить щётки от болгарки 220 В, как чистить ламели и когда узел строго меняют</text>
+
+  <!-- Box 1: Brushes comparison -->
+  <rect x="22" y="64" width="352" height="154" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="198" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">1. Выбор щёток: 12 В ≠ 220 В</text>
+  <rect x="36" y="98" width="154" height="106" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="113" y="117" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">МЕДНО-ГРАФИТОВЫЕ</text>
+  <text x="113" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">(для авто 12 / 24 В)</text>
+  <text x="44" y="153" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Низкое сопротивление</text>
+  <text x="44" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Держат большой ток</text>
+  <text x="44" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Не греются, мягкие</text>
+  <text x="44" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a">✓ Верный выбор</text>
+
+  <rect x="206" y="98" width="154" height="106" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="283" y="117" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">ГРАФИТ (ОТ 220 В)</text>
+  <text x="283" y="133" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">(болгарка, дрель)</text>
+  <text x="214" y="153" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Высокое сопротивление</text>
+  <text x="214" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Падает 2–3 В на щётке!</text>
+  <text x="214" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Искрят и жгут ламели</text>
+  <text x="214" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">✗ Убьют коллектор</text>
+
+  <!-- Box 2: Undercutting commutator -->
+  <rect x="386" y="64" width="352" height="154" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="562" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">2. Продорожка коллектора и притирка</text>
+  <!-- Cross section of commutator -->
+  <rect x="424" y="140" width="60" height="32" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+  <rect x="502" y="140" width="60" height="32" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+  <rect x="580" y="140" width="60" height="32" rx="2" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+  <rect x="424" y="172" width="216" height="22" fill="#334155"/>
+  <!-- Mica undercut highlight -->
+  <rect x="484" y="154" width="18" height="18" fill="#cbd5e1"/>
+  <rect x="562" y="154" width="18" height="18" fill="#cbd5e1"/>
+  <line x1="493" y1="140" x2="493" y2="154" stroke="#dc2626" stroke-width="2"/>
+  <text x="532" y="131" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">глубина продорожки 0.5–0.8 мм</text>
+  <text x="454" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#451a03">Медь</text>
+  <text x="532" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#451a03">Медь</text>
+  <text x="610" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#451a03">Медь</text>
+  <text x="532" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#f8fafc">Изоляция основания (текстолит)</text>
+  <text x="404" y="209" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">После проточки — снять заусенцы, прочистить пазы и притереть щётки.</text>
+
+  <!-- Matrix: Repair vs Replace -->
+  <rect x="22" y="236" width="352" height="162" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="198" y="260" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">✓ ЧИНИМ С ГАРАНТИЕЙ</text>
+  <text x="38" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Стёрлись щётки (если медь ламелей жива)</text>
+  <text x="38" y="305" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Свист / люфт втулок или подшипников (608-2RS)</text>
+  <text x="38" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Загрязнение контактов парковки дворников</text>
+  <text x="38" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Термопредохранитель резистора (ТОЛЬКО ОБЖИМ!)</text>
+  <text x="38" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Перепайка пробитого MOSFET в «ёжике» печки</text>
+  <text x="38" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Важно: не лить WD-40 в пористую бронзовую втулку!</text>
+
+  <rect x="386" y="236" width="352" height="162" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="562" y="260" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#b91c1c">✗ СТРОГО ПОД ЗАМЕНУ</text>
+  <text x="402" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Коллектор протёрт до пластика / отрыв ламели</text>
+  <text x="402" y="305" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Межвитковое КЗ, почерневший лак, запах гари</text>
+  <text x="402" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Треснувшие или отпавшие статорные магниты</text>
+  <text x="402" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Залитый компаундом сгоревший BLDC-драйвер</text>
+  <text x="402" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Узлы безопасности: моторы ABS/ESP, ЭУР (EPS)</text>
+  <text x="402" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Скупой платит дважды: бензонасос меняем узлом!</text>
+</svg>
