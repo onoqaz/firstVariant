@@ -8,10 +8,13 @@ import {
   CheckSquare,
   Compass,
   Cpu,
+  Database,
+  Download,
   Flame,
   Gauge,
   Menu,
   Moon,
+  RotateCcw,
   Search,
   Sparkles,
   Sun,
@@ -68,7 +71,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 ];
 
 export const Layout: React.FC = () => {
-  const { state, rank, toggleTheme } = useProgress();
+  const { state, rank, syncStatus, toggleTheme, resetAllProgress } = useProgress();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
@@ -148,6 +151,50 @@ export const Layout: React.FC = () => {
           <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Модули: {state.completedModules.length}/{modules.length}</span>
             <span>Бюджет: {state.garageBalance.toLocaleString('ru-RU')} ₽</span>
+          </div>
+          <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+            <span
+              className={`inline-flex items-center gap-1 font-semibold ${
+                syncStatus === 'saved'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : syncStatus === 'saving'
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : syncStatus === 'loading'
+                      ? 'text-sky-600 dark:text-sky-400'
+                      : 'text-slate-500 dark:text-slate-400'
+              }`}
+              title="Статус синхронизации с базой SQLite3"
+            >
+              <Database className="w-3 h-3 shrink-0" />
+              {syncStatus === 'saved' && 'SQLite · Сохранено'}
+              {syncStatus === 'saving' && 'SQLite · Сохранение...'}
+              {syncStatus === 'loading' && 'SQLite · Загрузка...'}
+              {syncStatus === 'offline' && 'Офлайн (локально)'}
+            </span>
+            <div className="flex items-center gap-1">
+              <a
+                href="/api/progress/export"
+                download="autoelectric-progress.json"
+                className="p-1 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400"
+                title="Скачать бэкап прогресса (JSON)"
+                aria-label="Скачать бэкап прогресса"
+              >
+                <Download className="w-3 h-3" />
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Сбросить весь сохранённый прогресс в базе SQLite3?')) {
+                    resetAllProgress();
+                  }
+                }}
+                className="p-1 rounded-md hover:bg-rose-500/15 text-slate-500 hover:text-rose-500 dark:text-slate-400"
+                title="Сбросить прогресс"
+                aria-label="Сбросить прогресс"
+              >
+                <RotateCcw className="w-3 h-3" />
+              </button>
+            </div>
           </div>
         </div>
 

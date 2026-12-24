@@ -1,10 +1,24 @@
 services:
+  api:
+    image: node:22-slim
+    working_dir: /app
+    environment:
+      - DB_PATH=/app/data/progress.db
+      - PORT=3001
+    volumes:
+      - ./action/server:/app/server:ro
+      - ./data:/app/data
+    command: ["node", "--no-warnings=ExperimentalWarning", "/app/server/index.mjs"]
+    restart: unless-stopped
+
   web:
     build:
       context: .
       dockerfile: action/Dockerfile
     ports:
       - "8080:80"
+    depends_on:
+      - api
     restart: unless-stopped
 
   web-dev:

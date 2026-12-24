@@ -1,19 +1,191 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Battery,
+  BookOpen,
   Cable,
   CheckSquare,
   ClipboardCheck,
   Palette,
   RotateCcw,
+  Search,
   ShieldAlert,
   Wrench,
   Zap,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
 
-type ToolSection = 'fuse' | 'wire' | 'colors' | 'checklists';
+type ToolSection = 'fuse' | 'wire' | 'colors' | 'checklists' | 'resources';
+type ResourceTab = 'schematics' | 'obd' | 'elm';
+
+interface FreeResource {
+  name: string;
+  platform: string;
+  coverage: string;
+  notes: string;
+  tags: string[];
+}
+
+const FREE_SCHEMATICS: FreeResource[] = [
+  {
+    name: 'Carmin (Carmin Std)',
+    platform: 'Android / iOS',
+    coverage: 'Европа, Азия, США',
+    notes: 'Огромная база схем, распиновок ЭБУ и блоков предохранителей (бесплатно с короткой рекламой — №1 у капота).',
+    tags: ['android', 'ios', 'мобильное', 'распиновка', 'предохранители'],
+  },
+  {
+    name: 'Operation CHARM (charm.li)',
+    platform: 'Веб (браузер)',
+    coverage: '1982–2013 гг. (рынок США)',
+    notes: 'Открытый бесплатный архив заводских мануалов и электросхем: Toyota, Honda, Nissan, Hyundai, Ford, GM, VW, BMW.',
+    tags: ['toyota', 'honda', 'nissan', 'hyundai', 'ford', 'gm', 'vw', 'bmw', 'веб'],
+  },
+  {
+    name: 'VWTS.ru',
+    platform: 'Веб (на русском)',
+    coverage: 'VW, Audi, Skoda, Seat',
+    notes: 'Бесплатная библиотека заводских схем, программ самообучения (SSP) и руководств по ремонту группы VAG.',
+    tags: ['vag', 'vw', 'audi', 'skoda', 'seat', 'русский'],
+  },
+  {
+    name: 'Kolhosniki.ru',
+    platform: 'Веб (на русском)',
+    coverage: 'VAG, Mercedes, BMW, Toyota',
+    notes: 'Онлайн-материалы ElsaWin / WIS и руководства (базовые разделы бесплатны).',
+    tags: ['vag', 'mercedes', 'bmw', 'toyota', 'elsawin', 'wis'],
+  },
+  {
+    name: 'StartMyCar / Fuse-Box.info / VsePredohraniteli.ru',
+    platform: 'Веб (браузер)',
+    coverage: 'Почти все марки',
+    notes: 'Интерактивные схемы блоков предохранителей и реле с номиналами по годам выпуска.',
+    tags: ['предохранители', 'реле', 'все марки'],
+  },
+  {
+    name: 'Cardiagn / Manualslib / Workshop-Manuals',
+    platform: 'Веб / PDF',
+    coverage: 'Международные модели',
+    notes: 'Бесплатные PDF заводских мануалов (FSM, раздел Wiring Diagrams).',
+    tags: ['pdf', 'fsm', 'мануалы'],
+  },
+  {
+    name: 'Chiptuner.ru / Autoelectric.ru',
+    platform: 'Веб (на русском)',
+    coverage: 'ВАЗ / Lada, ГАЗ, УАЗ',
+    notes: 'Бесплатные электросхемы и распиновки ЭБУ (Январь, Bosch, М74 / М86).',
+    tags: ['ваз', 'lada', 'газ', 'уаз', 'январь', 'м74', 'м86'],
+  },
+  {
+    name: 'DRIVE2.ru / Autoprogs.ru / MHH Auto',
+    platform: 'Форумы и сообщества',
+    coverage: 'Любые марки',
+    notes: 'Поиск по коду двигателя и запрос нужного листа схемы по VIN в темах взаимопомощи.',
+    tags: ['форум', 'vin', 'drive2'],
+  },
+];
+
+const FREE_OBD_APPS: FreeResource[] = [
+  {
+    name: 'Car Scanner ELM OBD2',
+    platform: 'Android / iOS (ELM327)',
+    coverage: 'Универсальное + профили марок',
+    notes: 'Лучший бесплатный старт: графики Live Data, Freeze Frame, тесты готовности, часто читает ABS/АКПП/гибриды.',
+    tags: ['android', 'ios', 'elm327', 'все марки', 'abs', 'гибрид'],
+  },
+  {
+    name: 'Torque Lite',
+    platform: 'Android (ELM327)',
+    coverage: 'Базовый OBD-II (ДВС)',
+    notes: 'Чтение/сброс ошибок P0xxx, настраиваемые приборы, запись логов.',
+    tags: ['android', 'elm327', 'обд', 'двс'],
+  },
+  {
+    name: 'Infocar',
+    platform: 'Android / iOS (ELM327)',
+    coverage: 'Базовый OBD-II (ДВС)',
+    notes: 'Современный бесплатный интерфейс для ошибок ДВС и мониторинга параметров.',
+    tags: ['android', 'ios', 'elm327'],
+  },
+  {
+    name: 'OpenDiag Mobile / OpenDiagFree',
+    platform: 'Android / Windows',
+    coverage: 'ВАЗ / Lada, ГАЗ, УАЗ, ЗАЗ',
+    notes: 'Лучший бесплатный инструмент для отечественных авто: ЭБУ, ABS, ЭУР, SRS, климат.',
+    tags: ['android', 'windows', 'пк', 'ваз', 'lada', 'газ', 'уаз', 'kkl', 'elm327'],
+  },
+  {
+    name: 'Motordata OBD',
+    platform: 'Android / iOS (ELM327)',
+    coverage: 'OBD-II + Азия (JP/KR)',
+    notes: 'Базовый бесплатный OBD-II, расшифровка кодов и индикаторов панели приборов.',
+    tags: ['android', 'ios', 'toyota', 'hyundai', 'kia', 'nissan', 'япония'],
+  },
+  {
+    name: 'FORScan',
+    platform: 'Windows (ELM327 USB / ELS27)',
+    coverage: 'Ford, Mazda, Lincoln, Mercury',
+    notes: 'Уровень дилера: все блоки, осциллограф параметров, тесты; расширенная 2-мес. лицензия тоже бесплатна.',
+    tags: ['windows', 'пк', 'ford', 'mazda', 'els27', 'elm327'],
+  },
+  {
+    name: 'PyClip / PyRen',
+    platform: 'Android / ПК (ELM327)',
+    coverage: 'Renault, Dacia, Largus, Vesta',
+    notes: 'Бесплатная диагностика уровня дилерского CanClip.',
+    tags: ['android', 'windows', 'пк', 'renault', 'dacia', 'largus', 'vesta', 'lada'],
+  },
+  {
+    name: 'DDT4All',
+    platform: 'Windows / Linux / macOS',
+    coverage: 'Renault, Nissan, Dacia',
+    notes: 'Бесплатное инженерное ПО (осторожно: правка параметров без опыта может повредить блок!).',
+    tags: ['windows', 'linux', 'пк', 'renault', 'nissan', 'dacia'],
+  },
+  {
+    name: 'Hybrid Assistant / Dr. Prius / LeafSpy Lite',
+    platform: 'Android / iOS',
+    coverage: 'Гибриды Toyota/Lexus, Nissan Leaf',
+    notes: 'Бесплатный контроль ячеек ВВБ, температур и инвертора.',
+    tags: ['android', 'ios', 'toyota', 'lexus', 'nissan', 'leaf', 'гибрид', 'ev'],
+  },
+  {
+    name: 'VAG DPF Free / VCDS-Lite (Free)',
+    platform: 'Android / Windows (KKL 409.1)',
+    coverage: 'VAG (VW, Audi, Skoda, Seat)',
+    notes: 'VAG DPF — мониторинг сажевого фильтра; VCDS-Lite — базовое чтение старых VAG (до ~2005 г.) по K-line.',
+    tags: ['android', 'windows', 'пк', 'vag', 'vw', 'audi', 'skoda', 'dpf', 'kkl'],
+  },
+  {
+    name: 'CVTz50 Demo',
+    platform: 'Android (ELM327)',
+    coverage: 'Вариаторы Jatco (Nissan, Mitsubishi, Renault)',
+    notes: 'Счётчик старения масла, температуры и давления вариатора CVT.',
+    tags: ['android', 'nissan', 'mitsubishi', 'renault', 'cvt', 'вариатор'],
+  },
+  {
+    name: 'MultiECUScan (Free) / AlfaOBD Demo / OBD JScan',
+    platform: 'Windows / Android / iOS',
+    coverage: 'Fiat, Alfa Romeo, Jeep, Chrysler, Dodge',
+    notes: 'Чтение блоков и параметров (в MultiECUScan сессия ограничена 20 минутами).',
+    tags: ['fiat', 'alfa', 'jeep', 'chrysler', 'dodge', 'android', 'windows'],
+  },
+  {
+    name: 'FreeSSM / RomRaider',
+    platform: 'Windows / Linux (KKL / Tactrix)',
+    coverage: 'Subaru',
+    notes: 'Открытое бесплатное ПО для диагностики и записи логов Subaru.',
+    tags: ['subaru', 'windows', 'пк', 'kkl'],
+  },
+  {
+    name: 'OBD Auto Doctor (Free) / EasyOBDII',
+    platform: 'Windows (ELM327 USB)',
+    coverage: 'Все марки по OBD-II',
+    notes: 'Базовое чтение стандартных ошибок ДВС и Live Data на ноутбуке.',
+    tags: ['windows', 'пк', 'elm327', 'все марки'],
+  },
+];
 
 // ==================== 1. FUSE mV CALCULATOR ====================
 
@@ -404,6 +576,28 @@ export const GarageToolsPage: React.FC = () => {
     [colorQuery, schoolFilter]
   );
 
+  // Tool 5: Free schematics & OBD-II apps state
+  const [resourceTab, setResourceTab] = useState<ResourceTab>('schematics');
+  const [resourceQuery, setResourceQuery] = useState('');
+  const filteredSchematics = useMemo(() => {
+    const q = resourceQuery.trim().toLowerCase();
+    if (!q) return FREE_SCHEMATICS;
+    return FREE_SCHEMATICS.filter((item) =>
+      `${item.name} ${item.platform} ${item.coverage} ${item.notes} ${item.tags.join(' ')}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [resourceQuery]);
+  const filteredObdApps = useMemo(() => {
+    const q = resourceQuery.trim().toLowerCase();
+    if (!q) return FREE_OBD_APPS;
+    return FREE_OBD_APPS.filter((item) =>
+      `${item.name} ${item.platform} ${item.coverage} ${item.notes} ${item.tags.join(' ')}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [resourceQuery]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -421,12 +615,13 @@ export const GarageToolsPage: React.FC = () => {
         </p>
 
         {/* Big touch-friendly nav tabs */}
-        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="mt-5 grid grid-cols-2 lg:grid-cols-5 gap-2.5">
           {[
             { id: 'fuse' as ToolSection, label: 'Утечка по мВ', icon: Battery },
             { id: 'wire' as ToolSection, label: 'Сечение и пред', icon: Cable },
             { id: 'colors' as ToolSection, label: 'Цвета проводов', icon: Palette },
             { id: 'checklists' as ToolSection, label: 'Чеклисты бокса', icon: ClipboardCheck },
+            { id: 'resources' as ToolSection, label: 'Схемы и OBD-II', icon: BookOpen },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeSection === tab.id;
@@ -1004,6 +1199,181 @@ export const GarageToolsPage: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* ==================== 5. FREE SCHEMATICS & OBD-II SOFTWARE ==================== */}
+      {activeSection === 'resources' && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold">Бесплатные электросхемы и программы OBD-II</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Быстрый справочник у капота. Подробные разборы — в{' '}
+                <Link to="/course/18" className="text-sky-500 font-bold hover:underline">
+                  Модуле 18 (Схемы)
+                </Link>{' '}
+                и{' '}
+                <Link to="/course/09" className="text-sky-500 font-bold hover:underline">
+                  Модуле 9 (OBD-II)
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* Sub-tabs */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {[
+              { id: 'schematics' as ResourceTab, label: `Бесплатные схемы (${FREE_SCHEMATICS.length})` },
+              { id: 'obd' as ResourceTab, label: `Бесплатные OBD-II (${FREE_OBD_APPS.length})` },
+              { id: 'elm' as ResourceTab, label: 'Выбор ELM327 и поиск PDF' },
+            ].map((st) => (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setResourceTab(st.id)}
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                  resourceTab === st.id
+                    ? 'bg-sky-500 text-slate-950 border-sky-500'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search Filter for schematics & obd tabs */}
+          {resourceTab !== 'elm' && (
+            <div className="space-y-2">
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={resourceQuery}
+                  onChange={(e) => setResourceQuery(e.target.value)}
+                  placeholder="Фильтр по марке или платформе (например: Ford, VAG, Lada, Renault, Android)..."
+                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['VAG', 'Ford', 'Toyota', 'Renault', 'Lada', 'Android', 'Windows', 'предохранители'].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setResourceQuery(resourceQuery === chip ? '' : chip)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                      resourceQuery.toLowerCase() === chip.toLowerCase()
+                        ? 'bg-amber-500 text-slate-950 border-amber-500'
+                        : 'bg-slate-100 dark:bg-slate-800 border-transparent text-slate-600 dark:text-slate-300 hover:border-slate-400'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* List: Schematics */}
+          {resourceTab === 'schematics' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filteredSchematics.map((item) => (
+                <div
+                  key={item.name}
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm font-extrabold text-sky-600 dark:text-sky-400">{item.name}</div>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                      {item.platform}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                    Охват: {item.coverage}
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.notes}</p>
+                </div>
+              ))}
+              {filteredSchematics.length === 0 && (
+                <div className="col-span-full p-6 text-center text-sm text-slate-500">
+                  Ничего не найдено по запросу «{resourceQuery}». Попробуйте очистить фильтр.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* List: OBD-II apps */}
+          {resourceTab === 'obd' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filteredObdApps.map((item) => (
+                <div
+                  key={item.name}
+                  className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm font-extrabold text-amber-600 dark:text-amber-400">{item.name}</div>
+                    <span className="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+                      {item.platform}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-sky-600 dark:text-sky-400">
+                    Марки: {item.coverage}
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.notes}</p>
+                </div>
+              ))}
+              {filteredObdApps.length === 0 && (
+                <div className="col-span-full p-6 text-center text-sm text-slate-500">
+                  Ничего не найдено по запросу «{resourceQuery}». Попробуйте очистить фильтр.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tips: ELM327 & PDF search */}
+          {resourceTab === 'elm' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs sm:text-sm">
+                <div className="font-extrabold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                  <AlertTriangle className="w-4 h-4" />
+                  Выбор правильного ELM327
+                </div>
+                <ul className="list-disc list-inside space-y-1.5 text-slate-700 dark:text-slate-300">
+                  <li>
+                    Берите строго <strong>ELM327 v1.5 на чипе PIC18F25K80</strong> (или{' '}
+                    <code>vLinker MC+/FD+</code>, <code>OBDLink</code>, <code>ELS27</code>).
+                  </li>
+                  <li>
+                    Избегайте дешёвых синих подделок <strong>v2.1</strong> — у них урезаны AT-команды,
+                    они не работают с <code>PyClip</code>, <code>OpenDiag</code>, <code>FORScan</code> и
+                    марочными профилями <code>Car Scanner</code>.
+                  </li>
+                  <li>
+                    Бесплатные программы закрывают чтение DTC, Live Data и базовые тесты, но не заменяют
+                    дилерское ПО для онлайн-кодирования и привязки ключей.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-2 text-xs sm:text-sm">
+                <div className="font-extrabold text-sky-700 dark:text-sky-400">
+                  Точные запросы для поиска бесплатных PDF-схем
+                </div>
+                <div className="space-y-1.5 font-mono text-xs">
+                  <div className="p-2 rounded-lg bg-slate-900 text-sky-300">&quot;&lt;Модель&gt; &lt;Год&gt; EWD pdf&quot;</div>
+                  <div className="p-2 rounded-lg bg-slate-900 text-sky-300">&quot;&lt;Модель&gt; &lt;Год&gt; wiring diagram pdf&quot;</div>
+                  <div className="p-2 rounded-lg bg-slate-900 text-sky-300">&quot;&lt;Модель&gt; &lt;Код ЭБУ&gt; pinout&quot;</div>
+                  <div className="p-2 rounded-lg bg-slate-900 text-sky-300">&quot;&lt;Модель&gt; FSM pdf&quot;</div>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Всегда сверяйте рынок сбыта (EU / US / JP / RU), год и код двигателя — американская и
+                  европейская схемы одной модели могут отличаться по цветам и пинам.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

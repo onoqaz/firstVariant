@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export type QuestionRating = 'known' | 'unsure' | 'wrong';
+export type SyncStatus = 'loading' | 'saved' | 'saving' | 'offline';
 
 export interface QuestionProgress {
   rating: QuestionRating;
@@ -26,6 +27,7 @@ export interface ProgressState {
 }
 
 const STORAGE_KEY = 'autoelectric-lab-progress-v1';
+const API_URL = '/api/progress';
 
 const DEFAULT_STATE: ProgressState = {
   theme: 'dark',
@@ -38,6 +40,31 @@ const DEFAULT_STATE: ProgressState = {
   completedMissions: [],
   checklists: {},
 };
+
+function hasMeaningfulProgress(s: ProgressState): boolean {
+  return (
+    s.xp > 0 ||
+    s.garageBalance !== 50000 ||
+    s.completedModules.length > 0 ||
+    Object.keys(s.questionStats).length > 0 ||
+    Object.keys(s.solvedCases).length > 0 ||
+    s.completedLabs.length > 0 ||
+    s.completedMissions.length > 0 ||
+    Object.values(s.checklists).some((arr) => arr.some(Boolean))
+  );
+}
+
+function readLocalState(): ProgressState {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_STATE;
+}
 
 export interface RankInfo {
   title: string;
@@ -56,6 +83,8 @@ const RANKS: RankInfo[] = [
 interface ProgressContextValue {
   state: ProgressState;
   rank: RankInfo;
+  syncStatus: SyncStatus;
+  lastSavedAt: number | null;
   toggleTheme: () => void;
   toggleModuleComplete: (moduleId: string) => void;
   rateQuestion: (questionId: string, rating: QuestionRating) => void;
@@ -70,18 +99,19 @@ interface ProgressContextValue {
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [state, setState] = useState<ProgressState>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return { ...DEFAULT_STATE, ...JSON.parse(saved) };
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return DEFAULT_STATE;
-  });
+  const [state, setState] = useState<ProgressState>(readLocalState);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('loading');
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
 
+  const hydratedRef = useRef(false);
+  const skipNextSaveRef = useRef(false);
+  const pendingSaveRef = useRef(false);
+  const latestStateRef = useRef<ProgressState>(state);
+  const saveTimerRef = useRef<number | null>(null);
+
+  latestStateRef.current = state;
+
+  // Apply theme & mirror to localStorage immediately
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -95,6 +125,130 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       root.classList.remove('dark');
     }
   }, [state]);
+
+  // Initial load from SQLite3 API (with seamless migration from localStorage)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function hydrate() {
+      try {
+        const res = await fetch(API_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as {
+          exists: boolean;
+          updatedAt: number | null;
+          state: Partial<ProgressState> | null;
+        };
+        if (cancelled) return;
+
+        if (data.exists && data.state) {
+          const merged: ProgressState = { ...DEFAULT_STATE, ...data.state };
+          skipNextSaveRef.current = true;
+          hydratedRef.current = true;
+          setState(merged);
+          setLastSavedAt(data.updatedAt ?? Date.now());
+          setSyncStatus('saved');
+          return;
+        }
+
+        // Fresh SQLite DB: migrate non-empty localStorage progress automatically
+        const local = readLocalState();
+        hydratedRef.current = true;
+        if (hasMeaningfulProgress(local)) {
+          setSyncStatus('saving');
+          const putRes = await fetch(API_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(local),
+          });
+          if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
+          const putData = (await putRes.json()) as { updatedAt?: number };
+          if (cancelled) return;
+          setLastSavedAt(putData.updatedAt ?? Date.now());
+        }
+        setSyncStatus('saved');
+      } catch {
+        if (cancelled) return;
+        hydratedRef.current = true;
+        setSyncStatus('offline');
+      }
+    }
+
+    hydrate();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Debounced persist to SQLite3 on state change
+  useEffect(() => {
+    if (!hydratedRef.current) return;
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
+    }
+
+    pendingSaveRef.current = true;
+    setSyncStatus('saving');
+
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+
+    saveTimerRef.current = window.setTimeout(async () => {
+      saveTimerRef.current = null;
+      const snapshot = latestStateRef.current;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snapshot),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { updatedAt?: number };
+        pendingSaveRef.current = false;
+        setLastSavedAt(data.updatedAt ?? Date.now());
+        setSyncStatus('saved');
+      } catch {
+        setSyncStatus('offline');
+      }
+    }, 300);
+
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+  }, [state]);
+
+  // Flush unsaved changes on tab hide/close using sendBeacon
+  useEffect(() => {
+    const flushBeacon = () => {
+      if (!hydratedRef.current || !pendingSaveRef.current) return;
+      try {
+        const blob = new Blob([JSON.stringify(latestStateRef.current)], {
+          type: 'application/json',
+        });
+        if (navigator.sendBeacon(API_URL, blob)) {
+          pendingSaveRef.current = false;
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushBeacon();
+    };
+
+    window.addEventListener('pagehide', flushBeacon);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushBeacon);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   const rank = useMemo(() => {
     let current = RANKS[0];
@@ -206,7 +360,26 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const resetAllProgress = () => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    pendingSaveRef.current = false;
+    skipNextSaveRef.current = true;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     setState(DEFAULT_STATE);
+    setSyncStatus('saving');
+    fetch(API_URL, { method: 'DELETE' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setLastSavedAt(Date.now());
+        setSyncStatus('saved');
+      })
+      .catch(() => setSyncStatus('offline'));
   };
 
   return (
@@ -214,6 +387,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       value={{
         state,
         rank,
+        syncStatus,
+        lastSavedAt,
         toggleTheme,
         toggleModuleComplete,
         rateQuestion,
