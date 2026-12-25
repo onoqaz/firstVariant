@@ -26,6 +26,7 @@ import { useProgress } from '../../store/useProgressStore';
 import { getModuleSequenceInfo, isModuleUnlocked } from './courseSequence';
 import { getSubchapterPractice } from './subchapterPractice';
 import { SubchapterInlineWidget } from './SubchapterInlineWidget';
+import { ContextualSimulatorCard } from '../simulators/ContextualSimulatorCard';
 import { SubchapterCheckBlock } from './SubchapterCheckBlock';
 import { WarmupWidget } from './WarmupWidget';
 import { highlightGlossaryInChildren } from './GlossaryTerm';
@@ -503,7 +504,7 @@ export const ModuleReaderPage: React.FC = () => {
               );
             })}
 
-            {allChaptersClosed ? (
+            {allChaptersClosed && moduleGame ? (
               <Link
                 to={`/quiz/${mod.id}`}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
@@ -567,6 +568,15 @@ export const ModuleReaderPage: React.FC = () => {
             chapterContent={activeChapter.content}
           />
 
+          {/* Контекстный вызов интерактивного симулятора */}
+          <ContextualSimulatorCard
+            key={`sim-${activeChapter.id}`}
+            moduleId={mod.id}
+            chapterIndex={activeChapter.index}
+            chapterTitle={activeChapter.title}
+            chapterContent={activeChapter.content}
+          />
+
           {/* Разгадка загадки из начала подглавы */}
           <SubchapterRiddleAnswer riddle={activeChapter.riddle} />
 
@@ -575,14 +585,14 @@ export const ModuleReaderPage: React.FC = () => {
         </article>
       )}
 
-      {/* Вопрос по модулю+ Ситуационная практика */}
+      {/* Проверка подглавы + Ситуационная практика */}
       {activeChapter && (
         <section className="bg-white dark:bg-slate-900 border-2 border-sky-500/35 rounded-2xl p-5 md:p-6 space-y-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                 <ShieldCheck className="w-4 h-4" />
-                Вопрос по модулю{activeChapter.index}
+                Проверка подглавы {activeChapter.index}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 {isActiveChapterClosed

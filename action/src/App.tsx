@@ -14,6 +14,7 @@ import { HuntGamesPage } from './features/hunt/HuntGamesPage';
 import { WorkbenchPage } from './features/workbench/WorkbenchPage';
 import { GarageToolsPage } from './features/tools/GarageToolsPage';
 import { Car3DRepairPage } from './features/car3d/Car3DRepairPage';
+import { SimulatorsPage } from './features/simulators/SimulatorsPage';
 
 export function App() {
   return (
@@ -36,6 +37,7 @@ export function App() {
             <Route path="hunt" element={<HuntGamesPage />} />
             <Route path="workbench" element={<WorkbenchPage />} />
             <Route path="car-3d" element={<Car3DRepairPage />} />
+            <Route path="simulators" element={<SimulatorsPage />} />
             <Route path="tools" element={<GarageToolsPage />} />
             <Route path="*" element={<Navigate to="/course" replace />} />
           </Route>

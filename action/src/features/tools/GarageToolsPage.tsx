@@ -7,6 +7,7 @@ import {
   Cable,
   CheckSquare,
   ClipboardCheck,
+  Lock,
   Palette,
   RotateCcw,
   Search,
@@ -15,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
+import { isModuleUnlocked } from '../course/courseSequence';
 
 type ToolSection = 'fuse' | 'wire' | 'colors' | 'checklists' | 'resources';
 type ResourceTab = 'schematics' | 'obd' | 'elm';
@@ -1210,13 +1212,33 @@ export const GarageToolsPage: React.FC = () => {
               <h2 className="text-lg font-extrabold">Бесплатные электросхемы и программы OBD-II</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Быстрый справочник у капота. Подробные разборы — в{' '}
-                <Link to="/course/18" className="text-sky-500 font-bold hover:underline">
-                  Модуле 18 (Схемы)
-                </Link>{' '}
+                {isModuleUnlocked('18', state) ? (
+                  <Link to="/course/18" className="text-sky-500 font-bold hover:underline">
+                    Модуле 18 (Схемы)
+                  </Link>
+                ) : (
+                  <span
+                    className="inline-flex items-center gap-0.5 text-slate-400 font-semibold cursor-not-allowed"
+                    title="Модуль откроется по ходу курса"
+                  >
+                    <Lock className="w-3 h-3" />
+                    Модуле 18 (Схемы)
+                  </span>
+                )}{' '}
                 и{' '}
-                <Link to="/course/09" className="text-sky-500 font-bold hover:underline">
-                  Модуле 9 (OBD-II)
-                </Link>
+                {isModuleUnlocked('09', state) ? (
+                  <Link to="/course/09" className="text-sky-500 font-bold hover:underline">
+                    Модуле 09 (OBD-II)
+                  </Link>
+                ) : (
+                  <span
+                    className="inline-flex items-center gap-0.5 text-slate-400 font-semibold cursor-not-allowed"
+                    title="Модуль откроется по ходу курса"
+                  >
+                    <Lock className="w-3 h-3" />
+                    Модуле 09 (OBD-II)
+                  </span>
+                )}
                 .
               </p>
             </div>

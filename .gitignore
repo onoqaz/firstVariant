@@ -33,4 +33,4 @@ Desktop.ini
 *.swo
 
 # SQLite persistent progress database
-data/
+/data/

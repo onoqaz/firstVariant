@@ -14,6 +14,7 @@ import {
   PanelLeftOpen,
   RotateCcw,
   Search,
+  Sliders,
   Sun,
   X,
   Zap,
@@ -22,6 +23,7 @@ import { useProgress } from '../store/useProgressStore';
 import courseData from '../data/courseData.json';
 import { GlossaryModal } from '../features/course/GlossaryModal';
 import { getModuleSequenceInfo } from '../features/course/courseSequence';
+import { SIMULATOR_TABS } from '../features/simulators/simulatorsMeta';
 import type { CourseModule } from '../types/course';
 
 const modules = courseData as CourseModule[];
@@ -43,7 +45,10 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   },
   {
     title: 'В гараже',
-    items: [{ to: '/tools', label: 'Полевой режим', icon: Award }],
+    items: [
+      { to: '/simulators', label: `Симуляторы (${SIMULATOR_TABS.length})`, icon: Sliders },
+      { to: '/tools', label: 'Полевой режим', icon: Award },
+    ],
   },
 ];
 
@@ -61,7 +66,9 @@ export const Layout: React.FC = () => {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const fromModule = searchParams.get('fromModule');
+  const fromModuleRaw = searchParams.get('fromModule');
+  const fromModule =
+    fromModuleRaw && modules.some((m) => m.id === fromModuleRaw) ? fromModuleRaw : null;
 
   useEffect(() => {
     try {

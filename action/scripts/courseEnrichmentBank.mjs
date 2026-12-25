@@ -1,4 +1,4 @@
-// Structured enrichment bank for all 35 automotive electrics modules.
+// Structured enrichment bank for all 38 automotive electrics modules (01–37 + 17b).
 // Contains real work orders, cross-module links, 3-level deep dives,
 // curated numeric & order checks, and visual challenge bindings.
 

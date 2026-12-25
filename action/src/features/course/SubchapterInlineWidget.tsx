@@ -36,6 +36,7 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   const [probedNodes, setProbedNodes] = useState<Record<string, boolean>>({});
   const [catHealth, setCatHealth] = useState(25);
   const [showStarter3D, setShowStarter3D] = useState(false);
+  const [showAlternator3D, setShowAlternator3D] = useState(false);
 
   const title = chapterTitle.toLowerCase();
   const sample = `${chapterTitle} ${chapterContent.slice(0, 600)}`.toLowerCase();
@@ -103,6 +104,52 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
               src="/models-3d/automotive-starter.html"
               className="w-full h-[640px] rounded-xl border border-slate-700 bg-slate-950"
               title="3D-разрез стартера и втягивающего реле"
+            />
+          )}
+        </div>
+      );
+    }
+    if (/генератор|система зарядки|регулятор/.test(title)) {
+      return (
+        <div className="bg-slate-900 text-slate-100 border border-amber-500/40 rounded-2xl p-4 md:p-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase text-amber-400">
+                <Microscope className="w-4 h-4" />
+                3D-разрез узла прямо к этой подглаве
+              </div>
+              <div className="text-sm font-extrabold">
+                Генератор 12 В, диодный мост и LIN-регулятор
+              </div>
+              <p className="text-xs text-slate-400">
+                Покрути 3D-разрез и сравни норму, пробой диода (пульсации AC) и режим «умного» LIN-регулятора.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowAlternator3D((v) => !v)}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors"
+              >
+                <Box className="w-3.5 h-3.5" />
+                <span>{showAlternator3D ? 'Свернуть 3D-разрез' : 'Открыть 3D-разрез здесь'}</span>
+              </button>
+              <a
+                href="/models-3d/automotive-alternator.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 transition-colors"
+              >
+                <span>На весь экран</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+          {showAlternator3D && (
+            <iframe
+              src="/models-3d/automotive-alternator.html"
+              className="w-full h-[640px] rounded-xl border border-slate-700 bg-slate-950"
+              title="3D-разрез генератора, диодного моста и LIN-регулятора"
             />
           )}
         </div>

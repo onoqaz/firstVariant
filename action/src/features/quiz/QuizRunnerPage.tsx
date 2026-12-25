@@ -266,7 +266,11 @@ export const QuizRunnerPage: React.FC = () => {
                 </a>
               ) : (
                 <Link
-                  to={game.externalLink.href}
+                  to={
+                    game.externalLink.href.includes('fromModule=')
+                      ? game.externalLink.href
+                      : `${game.externalLink.href}${game.externalLink.href.includes('?') ? '&' : '?'}fromModule=${encodeURIComponent(game.moduleId)}`
+                  }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
                 >
                   <span>{game.externalLink.label}</span>

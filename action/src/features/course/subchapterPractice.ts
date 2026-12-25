@@ -1,3 +1,5 @@
+import { matchContextualSimulator } from '../simulators/ContextualSimulatorCard';
+
 export interface SubchapterPracticeItem {
   id: string;
   title: string;
@@ -19,6 +21,7 @@ export function getSubchapterPractice(
 ): SubchapterPracticeItem[] {
   const text = `${chapterTitle} ${chapterContent}`.toLowerCase();
   const titleLow = chapterTitle.toLowerCase();
+  const inlineSimTab = matchContextualSimulator(moduleId, chapterTitle, chapterContent)?.tab ?? null;
   const items: SubchapterPracticeItem[] = [];
 
   const push = (item: SubchapterPracticeItem) => {
@@ -39,6 +42,59 @@ export function getSubchapterPractice(
       badge: '3D-разрез',
       to: '/models-3d/automotive-starter.html',
       external: true,
+    });
+  }
+  if (moduleId === '02' && /генератор|система зарядки|регулятор/i.test(titleLow)) {
+    push({
+      id: 'alternator-3d',
+      title: '3D-разрез генератора, диодного моста и LIN-регулятора',
+      reason: 'Покрути разрез, сравни норму, пробой диода (пульсации AC) и режим «умного» LIN-регулятора.',
+      badge: '3D-разрез',
+      to: '/models-3d/automotive-alternator.html',
+      external: true,
+    });
+  }
+
+  // Contextual simulators (circuit, relay, 3-phase motor)
+  if (
+    inlineSimTab !== 'motor' &&
+    ((moduleId === '34' && /физик|классифик|диагностик|практич/i.test(titleLow)) ||
+      /электродвигател|bldc|скольжен|заклиниван|крутящ.*момент/i.test(titleLow))
+  ) {
+    push({
+      id: 'sim-motor',
+      title: 'Симулятор трёхфазного электродвигателя',
+      reason: 'Покрути ток, КПД и обороты вала: сравни номинальный режим и заклинивание (0 об/мин).',
+      badge: 'Симулятор',
+      to: '/simulators?tab=motor',
+    });
+  }
+
+  if (
+    inlineSimTab !== 'relay' &&
+    /реле|85[–-]86|30[–-]87|порог срабатыван|блокировк|обогрев.*стекл/i.test(titleLow)
+  ) {
+    push({
+      id: 'sim-relay',
+      title: 'Симулятор реле (85–86 → 30–87)',
+      reason: 'Проверь порог срабатывания катушки, КЗ обмотки и переключение силовой цепи.',
+      badge: 'Симулятор',
+      to: '/simulators?tab=relay',
+    });
+  }
+
+  if (
+    inlineSimTab !== 'circuit' &&
+    /сечени.*провод|падени.*напряж|предохранител|24\s*в|розжиг.*автоном|циклограмм.*запуск|стандарт.*монтаж|математик/i.test(
+      titleLow
+    )
+  ) {
+    push({
+      id: 'sim-circuit',
+      title: 'Симулятор автомобильной цепи (ΔU и пред)',
+      reason: 'Задай длину, сечение провода и сопротивление — проверь падение напряжения и порог КЗ.',
+      badge: 'Симулятор',
+      to: '/simulators?tab=circuit',
     });
   }
 
@@ -227,7 +283,10 @@ export function getSubchapterPractice(
       '25': { id: 'fb-trims25', title: 'Тренажёр STFT / LTFT: воздух и топливо', reason: 'Сравни показания MAF/MAP и коррекций под нагрузкой.', badge: 'STFT/LTFT', to: '/fuel-trims' },
       '26': { id: 'fb-scope26', title: 'Веб-осциллограф: скрипты Px и ГРМ', reason: 'Покрути пресеты мотор-тестера и найди дефект.', badge: 'Осциллограф', to: '/scope' },
       '27': { id: 'fb-scope27', title: 'Веб-осциллограф: ДК1 + ДК2 (P0420)', reason: 'Сравни живой и мёртвый катализатор на графике.', badge: 'Осциллограф', to: '/scope' },
-      '34': { id: 'fb-probe34', title: 'Мультиметр на схеме: цепи стартера и нагрузки', reason: 'Проверь просадку напряжения и ток на силовой нагрузке.', badge: 'Мультиметр', to: '/probe' },
+      '34': { id: 'fb-motor34', title: 'Симулятор трёхфазного электродвигателя', reason: 'Сравни подводимую мощность, момент, скольжение и режим клина 0 об/мин.', badge: 'Симулятор', to: '/simulators?tab=motor' },
+      '35': { id: 'fb-sim35', title: 'Симулятор автомобильной цепи (24 В)', reason: 'Проверь падение напряжения и загрузку предохранителя на длинных жгутах.', badge: 'Симулятор', to: '/simulators?tab=circuit' },
+      '36': { id: 'fb-sim36', title: 'Симулятор реле (подогревы 12/24 В)', reason: 'Отработай схему подключения мощной нагрузки через контакты 30–87.', badge: 'Симулятор', to: '/simulators?tab=relay' },
+      '37': { id: 'fb-tools37', title: 'Полевой режим: чек-листы адаптаций и ТО', reason: 'Используй шпаргалки и полевые чек-листы при обслуживании автомобиля.', badge: 'Полевой', to: '/tools' },
     };
     const fallback = byModule[moduleId] ?? {
       id: 'fb-garage',

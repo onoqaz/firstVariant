@@ -218,7 +218,7 @@ export const CourseListPage: React.FC = () => {
             </div>
             <h2 className="text-2xl font-extrabold mt-1">{LEVEL_TITLES[levelFilter]}</h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Изучено на этом уровне: {levelCompletedCount} из {levelModules.length}. Читай подглавы по порядку, отвечай на вопросы и открывай практику и игру модуля.
+              Всего в курсе: {modules.length} модулей (01–37 и 17b) · Изучено на этом уровне: {levelCompletedCount} из {levelModules.length}. Читай подглавы по порядку, отвечай на вопросы и открывай практику и игру модуля.
             </p>
           </div>
         </div>
@@ -436,11 +436,11 @@ export const CourseListPage: React.FC = () => {
                         <span>{gameUnlocked ? 'Перечитать' : 'Читать'}</span>
                       </Link>
                     )}
-                    {gameUnlocked ? (
+                    {gameUnlocked && game ? (
                       <Link
                         to={`/quiz/${mod.id}`}
                         className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
-                        title={game?.title}
+                        title={game.title}
                       >
                         <Gamepad2 className="w-3.5 h-3.5" />
                         <span>{gameRes?.completed ? 'Переиграть' : 'Игра'}</span>

@@ -129,7 +129,11 @@ export const SimulatorMissionEngine: React.FC<Props> = ({ config, onComplete }) 
               {showSim ? 'Свернуть тренажёр' : 'Показать тренажёр'}
             </button>
             <Link
-              to={config.fullPageRoute}
+              to={
+                config.fullPageRoute.includes('fromModule=')
+                  ? config.fullPageRoute
+                  : `${config.fullPageRoute}${config.fullPageRoute.includes('?') ? '&' : '?'}fromModule=${encodeURIComponent(config.moduleId)}`
+              }
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white"
             >
               <span>{config.fullPageLabel}</span>
