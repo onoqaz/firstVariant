@@ -81,6 +81,7 @@ export interface ModuleSubchapter {
 
 export interface CourseModule {
   id: string;
+  order?: number;
   fullTitle: string;
   shortTitle: string;
   summary: string;
@@ -134,6 +135,7 @@ export interface CourseModuleWorkOrderSummary {
 
 export interface CourseModuleIndexItem {
   id: string;
+  order?: number;
   fullTitle: string;
   shortTitle: string;
   summary: string;

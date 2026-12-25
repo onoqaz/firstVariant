@@ -3,18 +3,20 @@ import type { ProgressState } from '../../store/useProgressStore';
 import type { CourseModuleIndexItem } from '../../types/course';
 
 export type SequenceModule = Pick<CourseModuleIndexItem, 'id' | 'level' | 'shortTitle'> & {
+  order?: number;
   subchapterCount?: number;
   subchapters?: { length: number };
 };
 
 function getOrderedModules(modules?: readonly SequenceModule[]): readonly SequenceModule[] {
   const source = modules ?? getCourseIndexSync();
-  return [
-    ...source.filter((m) => m.level === 1),
-    ...source.filter((m) => m.level === 2),
-    ...source.filter((m) => m.level === 3),
-    ...source.filter((m) => m.level === 4),
-  ];
+  return [...source].sort((a, b) => {
+    const ao = a.order ?? 999;
+    const bo = b.order ?? 999;
+    if (ao !== bo) return ao - bo;
+    if (a.level !== b.level) return a.level - b.level;
+    return a.id.localeCompare(b.id, undefined, { numeric: true });
+  });
 }
 
 function isModuleStudied(mod: SequenceModule, state: ProgressState): boolean {

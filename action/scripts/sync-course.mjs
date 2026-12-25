@@ -34,27 +34,67 @@ function sortModuleId(a, b) {
   return sa.localeCompare(sb);
 }
 
+const CURRICULUM_PLAN = [
+  // Уровень 1 — Водитель (9 модулей)
+  { id: '01', level: 1, track: 'База и безопасность' },
+  { id: '02', level: 1, track: 'База и безопасность' },
+  { id: '04', level: 1, track: 'База и безопасность' },
+  { id: '05', level: 1, track: 'Эксплуатация авто' },
+  { id: '06', level: 1, track: 'Эксплуатация авто' },
+  { id: '07', level: 1, track: 'Эксплуатация авто' },
+  { id: '14', level: 1, track: 'Покупка и профилактика' },
+  { id: '15', level: 1, track: 'Покупка и профилактика' },
+  { id: '37', level: 1, track: 'Покупка и профилактика' },
+
+  // Уровень 2 — Диагност (11 модулей)
+  { id: '25', level: 2, track: 'Инструменты и методика' },
+  { id: '16', level: 2, track: 'Инструменты и методика' },
+  { id: '21', level: 2, track: 'Электроника ДВС' },
+  { id: '22', level: 2, track: 'Электроника ДВС' },
+  { id: '23', level: 2, track: 'Электроника ДВС' },
+  { id: '24', level: 2, track: 'Электроника ДВС' },
+  { id: '26', level: 2, track: 'Диагностика и адаптации' },
+  { id: '27', level: 2, track: 'Диагностика и адаптации' },
+  { id: '28', level: 2, track: 'Глубокая диагностика ДВС' },
+  { id: '29', level: 2, track: 'Глубокая диагностика ДВС' },
+  { id: '30', level: 2, track: 'Глубокая диагностика ДВС' },
+
+  // Уровень 3 — Автоэлектрик (11 модулей)
+  { id: '03', level: 3, track: 'Ремонт и схемы' },
+  { id: '10', level: 3, track: 'Ремонт и схемы' },
+  { id: '11', level: 3, track: 'Школы схем' },
+  { id: '12', level: 3, track: 'Школы схем' },
+  { id: '13', level: 3, track: 'Школы схем' },
+  { id: '08', level: 3, track: 'Агрегаты и климат' },
+  { id: '09', level: 3, track: 'Агрегаты и климат' },
+  { id: '17', level: 3, track: 'Дооснащение и охрана' },
+  { id: '18', level: 3, track: 'Дооснащение и охрана' },
+  { id: '19', level: 3, track: 'Дооснащение и охрана' },
+  { id: '20', level: 3, track: 'Дооснащение и охрана' },
+
+  // Уровень 4 — Мастер-эксперт (8 модулей)
+  { id: '31', level: 4, track: 'Сложные системы' },
+  { id: '32', level: 4, track: 'Сложные системы' },
+  { id: '33', level: 4, track: 'Специализации' },
+  { id: '34', level: 4, track: 'Специализации' },
+  { id: '35', level: 4, track: 'Высшая лига' },
+  { id: '36', level: 4, track: 'Высшая лига' },
+  { id: '38', level: 4, track: 'Экспертиза и финал' },
+  { id: '39', level: 4, track: 'Экспертиза и финал' },
+];
+
+const CURRICULUM_META_BY_ID = new Map(
+  CURRICULUM_PLAN.map((entry, idx) => [entry.id, { ...entry, order: idx + 1 }])
+);
+
 function getModuleMeta(id) {
-  const n = Number(id);
-  if (n >= 1 && n <= 10) {
-    return { level: 1, track: n <= 4 ? 'Фундамент' : 'Базовые системы' };
-  }
-  if (n >= 11 && n <= 20) {
-    return {
-      level: 2,
-      track: n <= 13 ? 'Школы схем' : n <= 16 ? 'Сервис и практика' : 'Дооснащение и охрана',
-    };
-  }
-  if (n >= 21 && n <= 30) {
-    return {
-      level: 3,
-      track: n <= 24 ? 'Электроника ДВС' : n <= 27 ? 'Диагностика и адаптации' : 'Глубокая диагностика ДВС',
-    };
-  }
-  return {
-    level: 4,
-    track: n <= 32 ? 'Сложные системы' : n <= 34 ? 'Специализации' : n <= 36 ? 'Высшая лига' : 'Экспертиза и финал',
-  };
+  return (
+    CURRICULUM_META_BY_ID.get(id) || {
+      order: 999,
+      level: 4,
+      track: 'Экспертиза и финал',
+    }
+  );
 }
 
 function copyDirRecursive(src, dest) {
@@ -120,10 +160,11 @@ for (const file of moduleFiles) {
 
   const words = (raw.match(/\S+/g) || []).length;
   const readingMinutes = Math.max(3, Math.round(words / 180));
-  const { level, track } = getModuleMeta(id);
+  const { order, level, track } = getModuleMeta(id);
 
   modules.push({
     id,
+    order,
     file,
     fullTitle,
     shortTitle,
@@ -136,7 +177,7 @@ for (const file of moduleFiles) {
   });
 }
 
-modules.sort((a, b) => sortModuleId(a.id, b.id));
+modules.sort((a, b) => a.order - b.order || sortModuleId(a.id, b.id));
 
 function detectFormatTag(question, isPractical, hasContrast) {
   const q = question.toLowerCase();
@@ -819,6 +860,7 @@ for (const legacyFile of ['courseData.json', 'quizzes.json', 'blindCases.json'])
 
 const courseIndex = clientModules.map((m) => ({
   id: m.id,
+  order: m.order,
   fullTitle: m.fullTitle,
   shortTitle: m.shortTitle,
   summary: m.summary,

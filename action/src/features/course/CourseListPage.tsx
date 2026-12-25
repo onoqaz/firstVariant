@@ -26,9 +26,9 @@ import { LevelBossModal } from './LevelBossModal';
 type LevelFilter = 1 | 2 | 3 | 4;
 
 const LEVEL_TITLES: Record<LevelFilter, string> = {
-  1: 'Уровень 1: Стажёр',
-  2: 'Уровень 2: Автоэлектрик',
-  3: 'Уровень 3: Диагност',
+  1: 'Уровень 1: Водитель',
+  2: 'Уровень 2: Диагност',
+  3: 'Уровень 3: Автоэлектрик',
   4: 'Уровень 4: Мастер-эксперт',
 };
 
@@ -238,7 +238,7 @@ export const CourseListPage: React.FC = () => {
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                Уровень 1: Стажёр ({modules.filter((m) => m.level === 1).length})
+                Уровень 1: Водитель ({modules.filter((m) => m.level === 1).length})
               </button>
               <button
                 type="button"
@@ -250,7 +250,7 @@ export const CourseListPage: React.FC = () => {
                 }`}
               >
                 {!level2Unlocked && <Lock className="w-3.5 h-3.5 opacity-80" />}
-                <span>Уровень 2: Автоэлектрик ({modules.filter((m) => m.level === 2).length})</span>
+                <span>Уровень 2: Диагност ({modules.filter((m) => m.level === 2).length})</span>
               </button>
               <button
                 type="button"
@@ -262,7 +262,7 @@ export const CourseListPage: React.FC = () => {
                 }`}
               >
                 {!level3Unlocked && <Lock className="w-3.5 h-3.5 opacity-80" />}
-                <span>Уровень 3: Диагност ({modules.filter((m) => m.level === 3).length})</span>
+                <span>Уровень 3: Автоэлектрик ({modules.filter((m) => m.level === 3).length})</span>
               </button>
               <button
                 type="button"
@@ -368,7 +368,7 @@ export const CourseListPage: React.FC = () => {
                               : 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
                         }`}
                       >
-                        Модуль {mod.id}
+                        Модуль {String(mod.order ?? mod.id).padStart(2, '0')}
                       </span>
                       <span className="px-2 py-0.5 rounded-md text-[12px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         {mod.track}

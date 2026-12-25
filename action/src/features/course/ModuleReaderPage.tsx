@@ -40,6 +40,9 @@ import { getModuleGame } from '../games/registry';
 import { gameSfx } from '../games/gameSfx';
 import { useCourseIndex, useModule } from '../../shared/api/courseRepo';
 import { PageSkeleton } from '../../components/PageSkeleton';
+import { InteractiveFigure } from '../simulators/embedded/InteractiveFigure';
+import { SVG_REPLACEMENT_REGISTRY } from '../simulators/embedded/svgReplacementRegistry';
+import type { SimulatorSpec } from '../simulators/embedded/types';
 
 let mermaidPromise: Promise<typeof import('mermaid').default> | null = null;
 function loadMermaid() {
@@ -216,7 +219,7 @@ export const ModuleReaderPage: React.FC = () => {
             : cls != null
               ? String(cls).split(/\s+/)
               : [];
-          if (classes.includes('language-mermaid')) {
+          if (classes.includes('language-mermaid') || classes.includes('language-sim')) {
             return <>{children}</>;
           }
         }
@@ -227,6 +230,24 @@ export const ModuleReaderPage: React.FC = () => {
           const chartText = String(children).replace(/\n$/, '');
           return <MermaidBlock chart={chartText} theme={state.theme} />;
         }
+        if (className && className.includes('language-sim')) {
+          const rawJson = String(children).replace(/\n$/, '');
+          try {
+            const parsed = JSON.parse(rawJson) as SimulatorSpec & { fallbackSvg?: string };
+            if (parsed && typeof parsed.engine === 'string') {
+              return (
+                <InteractiveFigure
+                  spec={parsed}
+                  fallbackSvg={parsed.fallbackSvg}
+                  caption={parsed.title || 'Интерактивный симулятор'}
+                  moduleId={mod?.id}
+                />
+              );
+            }
+          } catch {
+            // Fall through to raw code block if JSON is invalid
+          }
+        }
         return (
           <code className={className} {...props}>
             {children}
@@ -236,6 +257,21 @@ export const ModuleReaderPage: React.FC = () => {
       img: ({ src, alt }) => {
         const imgSrc = src || '';
         const imgAlt = alt || 'Иллюстрация к модулю';
+        const simSpec = SVG_REPLACEMENT_REGISTRY[imgSrc];
+        if (simSpec) {
+          return (
+            <InteractiveFigure
+              spec={simSpec}
+              fallbackSvg={imgSrc}
+              caption={imgAlt}
+              moduleId={mod?.id}
+              onZoomFallback={() => {
+                setZoom(1);
+                setLightbox({ src: imgSrc, alt: imgAlt });
+              }}
+            />
+          );
+        }
         return (
           <span className="block my-6">
             <span className="block bg-white p-2 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
@@ -582,14 +618,18 @@ export const ModuleReaderPage: React.FC = () => {
             chapterContent={activeChapter.content}
           />
 
-          {/* Контекстный вызов интерактивного симулятора */}
-          <ContextualSimulatorCard
-            key={`sim-${activeChapter.id}`}
-            moduleId={mod.id}
-            chapterIndex={activeChapter.index}
-            chapterTitle={activeChapter.title}
-            chapterContent={activeChapter.content}
-          />
+          {/* Контекстный вызов интерактивного симулятора (скрыт, если в подглаве уже есть встроенная замена SVG) */}
+          {!Object.keys(SVG_REPLACEMENT_REGISTRY).some((svgPath) =>
+            renderedChapterContent.includes(svgPath)
+          ) && (
+            <ContextualSimulatorCard
+              key={`sim-${activeChapter.id}`}
+              moduleId={mod.id}
+              chapterIndex={activeChapter.index}
+              chapterTitle={activeChapter.title}
+              chapterContent={activeChapter.content}
+            />
+          )}
 
           {/* Разгадка загадки из начала подглавы */}
           <SubchapterRiddleAnswer riddle={activeChapter.riddle} />

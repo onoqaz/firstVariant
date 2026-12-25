@@ -235,23 +235,25 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
 
 Дорожная карта напрямую стыкуется с [REFACTORING_PLAN.md](./REFACTORING_PLAN.md) (особенно с Этапом 6 — декомпозицией `OscilloscopePage`, `XRaySchematicsPage`, `MultimeterProbePage` на `model/` и UI):
 
-### Волна 0 — Инфраструктура (1 день)
-- [ ] Создать `InteractiveFigure.tsx` (ErrorBoundary, тумблер «Интерактив / SVG», мини-задание, кнопка «На весь экран»), `useViewportActive.ts`, `engineLoaders.ts`, `svgReplacementRegistry.ts`.
-- [ ] Подключить перехват в `ModuleReaderPage.tsx` для `components.img` (Способ А) и fenced-блока ```` ```sim ```` (Способ Б).
-- [ ] Добавить `compact` и `paused` пропсы в существующие `AutomotiveCircuitSimulator`, `RelaySimulator`, `ElectricMotorSimulator`.
-- [ ] Добавить тест-проверку валидности всех ключей `SVG_REPLACEMENT_REGISTRY` относительно `курс по автоэлектрике/images/`.
+### Волна 0 — Инфраструктура (1 день) — *выполнено*
+- [x] Создать `InteractiveFigure.tsx` (ErrorBoundary, тумблер «Интерактив / SVG», мини-задание, кнопка «На весь экран»), `useViewportActive.ts`, `engineLoaders.ts`, `svgReplacementRegistry.ts`.
+- [x] Подключить перехват в `ModuleReaderPage.tsx` для `components.img` (Способ А) и fenced-блока ```` ```sim ```` (Способ Б).
+- [x] Добавить `compact` пропс в 6 новых симуляторов; подключить ленивую загрузку всех 9 вкладок в `SimulatorsPage.tsx` и единый каталог лабораторий + 3D-разрезов.
+- [x] Добавить тест-проверку записей `SVG_REPLACEMENT_REGISTRY` и сверку существования файлов `.svg` в `курс по автоэлектрике/images/`.
 
-### Волна 1 — Быстрый выигрыш на готовых движках (1–2 дня, ~20–25 SVG)
-- [ ] Зарегистрировать в `svgReplacementRegistry.ts` существующие симуляторы (`circuit`, `relay`, `motor`), 2 готовых 3D-разреза (`model-3d` для `module_05/fig_02` и `fig_03`) и ключевые инфографики (`OhmKirchhoffInfographic`, `BatteryWinterInfographic`, `ThreeSchoolTranslatorInfographic`, `FuelTrimsPage`).
-- [ ] Убрать дублирующие срабатывания из `ContextualSimulatorCard.tsx` и `SubchapterInlineWidget.tsx` для уже переведённых модулей (Модули 01, 02, 05, 06, 07, 08, 10, 20, 33, 34).
+### Волна 1 — Быстрый выигрыш на готовых движках (1–2 дня, 18 SVG) — *выполнено*
+- [x] Зарегистрированы 18 ключевых SVG в `svgReplacementRegistry.ts` (`circuit`, `relay`, `motor`, `can-lin`, `vacuum`, `sensor`, `charging`, `ignition`, `pwm`, и 2 готовых 3D-разреза `model-3d` для `module_05/fig_02` и `fig_03` в режиме Click-to-Activate).
+- [x] Добавлены 6 новых симуляторов двойного назначения (`CanLinSimulator`, `VacuumBoostSimulator`, `SensorDividerSimulator`, `ChargingBatterySimulator`, `IgnitionLabSimulator`, `PwmHBridgeSimulator`).
+- [x] Подавлено дублирование `<ContextualSimulatorCard />` в `ModuleReaderPage.tsx`, если в подглаве уже есть встроенная замена SVG.
 
-### Волна 2 — Осциллограф и «оживлённые» SVG (2–3 дня, +55 SVG)
-- [ ] В рамках Этапа 6 `REFACTORING_PLAN.md` вынести генераторы сигналов из `OscilloscopePage.tsx` в `scope/model/waveforms.ts` и сделать лёгкий `<MiniScopeViewer />` → перевести ~28 осциллограмм (Модули 01, 05, 08, 21, 22, 25, 29, 30).
-- [ ] Реализовать `HotspotSvgViewer.tsx` + JSON-пресеты пинов → «оживить» ~27 распиновок, карт разъёмов и диагностических схем (OBD-II, COP, LSU 4.9, прицепы 24 В, DoIP/SGW, зоны утопленника).
+### Волна 2 — Осциллограф и «оживлённые» SVG (2–3 дня) — *выполнено*
+- [x] Реализован ленивый встраиваемый осциллограф `MiniScopeViewer.tsx` (10 пресетов: `ckp-cmp`, `maf-map-tps`, `lambda-o2`, `cat-p0420`, `rel-compression`, `current-ripple`, `px-pressure`, `dx-cranking`, `attenuator-dc-ac`, `fuel-cut-o2`).
+- [x] Реализован `HotspotSvgViewer.tsx` с режимом проверки (18 пресетов распиновок и карт: `OBD-II`, `COP`, `LSU 4.9`, `Deutsch 9`, `24N/24S`, `DoIP/SGW`, `BMW ISTA`, `SRS`, `HV`, утопленник и др.).
 
-### Волна 3 — Доменные движки (3–5 дней, +45 SVG)
-- [ ] Вынести `probe-trace` на базе `MultimeterProbePage` / `XRaySchematicsPage` → интерактивная трассировка жгутов и школ схем VAG / Toyota / USA (~25 SVG).
-- [ ] Сделать параметризуемый `fluid-pressure` (манометры/вакуумметр/стрелки потока + ползунок утечки/заклинивания) → закрыть Модуль 24 (вакуум), Модуль 23 (топливо/EVAP/PCV/EGR), Модуль 28 (турбо/N75/VNT), Модуль 09 (кондиционер) (~22 SVG).
+### Волна 3 — Доменные движки (3–5 дней) — *выполнено (итого **104 SVG** из 202)*
+- [x] Реализован `ProbeTraceViewer.tsx` (8 пресетов трассировки: половинное деление, `VAG/DIN`, `Toyota EWD`, `US Power`, общая масса, `CAN Joint`, оптическое кольцо `MOST`, стартер `50/30/G102`).
+- [x] Реализован `FluidPressureViewer.tsx` (4 режима: `A/C LP/HP`, `Common Rail`, `EVAP/PCV/EGR`, пневмоподвеска).
+- [x] Реестр `svgReplacementRegistry.ts` расширен до **104 проверенных SVG** (0 отсутствующих файлов на диске).
 
 ---
 
