@@ -6,6 +6,7 @@
 action/dist
 action/package-lock.json
 action/public/course-images
+action/public/data
 action/src/data/*.json
 *.log
 .DS_Store

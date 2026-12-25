@@ -17,14 +17,11 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
-import courseData from '../../data/courseData.json';
+import { useCourseIndex } from '../../shared/api/courseRepo';
 import { getModuleGame } from '../games/registry';
 import { getModuleSequenceInfo, isLevelUnlocked } from './courseSequence';
 import { LEVEL_BOSS_CASES } from './levelBossData';
 import { LevelBossModal } from './LevelBossModal';
-import type { CourseModule } from '../../types/course';
-
-const modules = courseData as CourseModule[];
 
 type LevelFilter = 1 | 2 | 3 | 4;
 
@@ -37,6 +34,7 @@ const LEVEL_TITLES: Record<LevelFilter, string> = {
 
 export const CourseListPage: React.FC = () => {
   const { state, rank, completeLevelBoss } = useProgress();
+  const { data: modules } = useCourseIndex();
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(1);
   const [trackFilter, setTrackFilter] = useState<string>('all');
   const [showJournal, setShowJournal] = useState(false);
@@ -48,7 +46,7 @@ export const CourseListPage: React.FC = () => {
       if (m.level === levelFilter) set.add(m.track);
     }
     return Array.from(set);
-  }, [levelFilter]);
+  }, [modules, levelFilter]);
 
   const filteredModules = useMemo(() => {
     return modules.filter((m) => {
@@ -56,26 +54,26 @@ export const CourseListPage: React.FC = () => {
       if (trackFilter !== 'all' && m.track !== trackFilter) return false;
       return true;
     });
-  }, [levelFilter, trackFilter]);
+  }, [modules, levelFilter, trackFilter]);
 
   const levelModules = useMemo(
     () => modules.filter((m) => m.level === levelFilter),
-    [levelFilter]
+    [modules, levelFilter]
   );
 
   const levelCompletedCount = useMemo(
     () =>
       levelModules.filter((m) => {
-        const totalCh = m.subchapters?.length ?? 0;
+        const totalCh = m.subchapterCount;
         const doneCh = (state.completedChapters[m.id] || []).length;
         return state.completedModules.includes(m.id) || (totalCh > 0 && doneCh >= totalCh);
       }).length,
     [levelModules, state.completedChapters, state.completedModules]
   );
 
-  const level2Unlocked = isLevelUnlocked(2, state);
-  const level3Unlocked = isLevelUnlocked(3, state);
-  const level4Unlocked = isLevelUnlocked(4, state);
+  const level2Unlocked = isLevelUnlocked(2, state, modules);
+  const level3Unlocked = isLevelUnlocked(3, state, modules);
+  const level4Unlocked = isLevelUnlocked(4, state, modules);
 
   const bossCase = LEVEL_BOSS_CASES[levelFilter];
   const bossUnlocked = levelCompletedCount >= levelModules.length && levelModules.length > 0;
@@ -83,8 +81,8 @@ export const CourseListPage: React.FC = () => {
 
   // Career stats
   const totalSubchapters = useMemo(
-    () => modules.reduce((acc, m) => acc + (m.subchapters?.length ?? 0), 0),
-    []
+    () => modules.reduce((acc, m) => acc + m.subchapterCount, 0),
+    [modules]
   );
   const closedSubchapters = useMemo(
     () => Object.values(state.completedChapters).reduce((acc, arr) => acc + arr.length, 0),
@@ -101,7 +99,7 @@ export const CourseListPage: React.FC = () => {
       modules.filter(
         (m) => state.completedModules.includes(m.id) || state.gameResults[m.id]?.completed
       ),
-    [state.completedModules, state.gameResults]
+    [modules, state.completedModules, state.gameResults]
   );
 
   const handleLevelChange = (next: LevelFilter) => {
@@ -193,9 +191,11 @@ export const CourseListPage: React.FC = () => {
                   >
                     <div className="min-w-0">
                       <div className="font-bold truncate">
-                        М{m.id} · {m.workOrder?.car}
+                        М{m.id} · {m.workOrderSummary?.car}
                       </div>
-                      <div className="text-[11px] text-slate-400 truncate">{m.workOrder?.rootCause}</div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {m.workOrderSummary?.rootCause}
+                      </div>
                     </div>
                     <span className="text-[11px] font-mono font-bold text-emerald-300 shrink-0">
                       {state.gameResults[m.id]?.completed
@@ -332,13 +332,13 @@ export const CourseListPage: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredModules.map((mod) => {
-            const seq = getModuleSequenceInfo(mod.id, state);
+            const seq = getModuleSequenceInfo(mod.id, state, modules);
             const isLocked = !seq?.unlocked;
             const isCompleted = state.completedModules.includes(mod.id);
             const isCurrent = !isLocked && !isCompleted && seq?.currentMod?.id === mod.id;
             const game = getModuleGame(mod.id);
             const gameRes = state.gameResults[mod.id];
-            const totalCh = mod.subchapters?.length ?? 0;
+            const totalCh = mod.subchapterCount;
             const doneCh = (state.completedChapters[mod.id] || []).length;
             const chPct = totalCh > 0 ? Math.min(100, Math.round((doneCh / totalCh) * 100)) : 0;
             const gameUnlocked = !isLocked && totalCh > 0 && doneCh >= totalCh;
@@ -389,14 +389,14 @@ export const CourseListPage: React.FC = () => {
 
                   <h3 className="mt-3 text-lg font-extrabold leading-snug">{mod.shortTitle}</h3>
 
-                  {mod.workOrder && (
+                  {mod.workOrderSummary && (
                     <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2 text-[12px]">
                       <span className="inline-flex items-center gap-1.5 truncate font-semibold text-slate-700 dark:text-slate-300">
                         <Car className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                        <span className="truncate">{mod.workOrder.car}</span>
+                        <span className="truncate">{mod.workOrderSummary.car}</span>
                       </span>
                       <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                        +{mod.workOrder.rewardRub.toLocaleString('ru-RU')} ₽
+                        +{mod.workOrderSummary.rewardRub.toLocaleString('ru-RU')} ₽
                       </span>
                     </div>
                   )}
@@ -414,7 +414,7 @@ export const CourseListPage: React.FC = () => {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <ImageIcon className="w-3.5 h-3.5" />
-                      {mod.images.length} схем
+                      {mod.imageCount} схем
                     </span>
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
                       {gameUnlocked && gameRes?.completed

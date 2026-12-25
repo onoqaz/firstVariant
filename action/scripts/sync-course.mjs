@@ -15,9 +15,11 @@ const __dirname = path.dirname(__filename);
 const ACTION_DIR = path.resolve(__dirname, '..');
 const COURSE_DIR = path.resolve(ACTION_DIR, '..', 'курс по автоэлектрике');
 const DATA_DIR = path.join(ACTION_DIR, 'src', 'data');
+const PUBLIC_DATA_DIR = path.join(ACTION_DIR, 'public', 'data');
+const PUBLIC_MODULES_DIR = path.join(PUBLIC_DATA_DIR, 'modules');
+const PUBLIC_QUIZZES_DIR = path.join(PUBLIC_DATA_DIR, 'quizzes');
 const PUBLIC_IMAGES_DIR = path.join(ACTION_DIR, 'public', 'course-images');
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(PUBLIC_IMAGES_DIR, { recursive: true });
 
 function sortModuleId(a, b) {
@@ -804,10 +806,68 @@ const clientQuizzes = quizzes.map(({ moduleId, items }) => ({
   })),
 }));
 
-fs.writeFileSync(path.join(DATA_DIR, 'courseData.json'), JSON.stringify(clientModules, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_DIR, 'quizzes.json'), JSON.stringify(clientQuizzes, null, 2), 'utf8');
-fs.writeFileSync(path.join(DATA_DIR, 'blindCases.json'), JSON.stringify(blindCases, null, 2), 'utf8');
+// Clean and recreate public/data output directories
+fs.rmSync(PUBLIC_DATA_DIR, { recursive: true, force: true });
+fs.mkdirSync(PUBLIC_MODULES_DIR, { recursive: true });
+fs.mkdirSync(PUBLIC_QUIZZES_DIR, { recursive: true });
 
+// Remove legacy monolithic JSONs from src/data if present
+for (const legacyFile of ['courseData.json', 'quizzes.json', 'blindCases.json']) {
+  const p = path.join(DATA_DIR, legacyFile);
+  if (fs.existsSync(p)) fs.rmSync(p, { force: true });
+}
+
+const courseIndex = clientModules.map((m) => ({
+  id: m.id,
+  fullTitle: m.fullTitle,
+  shortTitle: m.shortTitle,
+  summary: m.summary,
+  level: m.level,
+  track: m.track,
+  readingMinutes: m.readingMinutes,
+  imageCount: m.images.length,
+  subchapterCount: m.subchapters.length,
+  subchapterTitles: m.subchapters.map((s) => s.title),
+  ...(m.workOrder
+    ? {
+        workOrderSummary: {
+          car: m.workOrder.car,
+          rewardRub: m.workOrder.rewardRub,
+          rootCause: m.workOrder.rootCause,
+        },
+      }
+    : {}),
+}));
+
+const searchIndex = clientModules.map((m) => ({
+  id: m.id,
+  text: cleanMarkdown(m.content).toLowerCase(),
+}));
+
+fs.writeFileSync(
+  path.join(PUBLIC_DATA_DIR, 'course-index.json'),
+  JSON.stringify(courseIndex),
+  'utf8'
+);
+fs.writeFileSync(
+  path.join(PUBLIC_DATA_DIR, 'search-index.json'),
+  JSON.stringify(searchIndex),
+  'utf8'
+);
+fs.writeFileSync(
+  path.join(PUBLIC_DATA_DIR, 'blind-cases.json'),
+  JSON.stringify(blindCases),
+  'utf8'
+);
+
+for (const m of clientModules) {
+  fs.writeFileSync(path.join(PUBLIC_MODULES_DIR, `${m.id}.json`), JSON.stringify(m), 'utf8');
+}
+for (const q of clientQuizzes) {
+  fs.writeFileSync(path.join(PUBLIC_QUIZZES_DIR, `${q.moduleId}.json`), JSON.stringify(q), 'utf8');
+}
+
+const indexKb = (fs.statSync(path.join(PUBLIC_DATA_DIR, 'course-index.json')).size / 1024).toFixed(1);
 console.log(
-  `Synced: ${modules.length} modules (${totalSubchapters} subchapters, ${totalSubchapterQuestions} checks: mcq=${formatStats.mcq}, numeric=${formatStats.numeric}, visual=${formatStats.visual}, order=${formatStats.order}), ${quizzes.length} quizzes (${totalQuestions} questions, ${totalAnswers} answers, rich anchors: ${richAnchorQuestions}), ${blindCases.length} blind cases, ${svgCount} SVGs.`
+  `Synced to public/data: ${modules.length} modules (index=${indexKb} KB, ${totalSubchapters} subchapters, ${totalSubchapterQuestions} checks: mcq=${formatStats.mcq}, numeric=${formatStats.numeric}, visual=${formatStats.visual}, order=${formatStats.order}), ${quizzes.length} quizzes (${totalQuestions} questions, ${totalAnswers} answers, rich anchors: ${richAnchorQuestions}), ${blindCases.length} blind cases, ${svgCount} SVGs.`
 );

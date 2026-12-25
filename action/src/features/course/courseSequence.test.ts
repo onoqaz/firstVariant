@@ -1,8 +1,45 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { resetCourseRepoCache, seedCourseIndexCache } from '../../shared/api/courseRepo';
 import { DEFAULT_STATE } from '../../store/useProgressStore';
+import type { CourseModuleIndexItem } from '../../types/course';
 import { getModuleSequenceInfo, isLevelUnlocked, isModuleUnlocked } from './courseSequence';
 
+const TEST_INDEX: CourseModuleIndexItem[] = [
+  ...Array.from({ length: 10 }, (_, i) => {
+    const id = String(i + 1).padStart(2, '0');
+    return {
+      id,
+      fullTitle: `Модуль ${id}`,
+      shortTitle: `Тема ${id}`,
+      summary: '',
+      level: 1 as const,
+      track: 'Фундамент',
+      readingMinutes: 5,
+      imageCount: 2,
+      subchapterCount: 3,
+      subchapterTitles: ['A', 'B', 'C'],
+    };
+  }),
+  {
+    id: '11',
+    fullTitle: 'Модуль 11',
+    shortTitle: 'Тема 11',
+    summary: '',
+    level: 2,
+    track: 'Школы схем',
+    readingMinutes: 6,
+    imageCount: 2,
+    subchapterCount: 3,
+    subchapterTitles: ['A', 'B', 'C'],
+  },
+];
+
 describe('courseSequence', () => {
+  beforeEach(() => {
+    resetCourseRepoCache();
+    seedCourseIndexCache(TEST_INDEX);
+  });
+
   it('unlocks module 01 initially and locks module 02 behind 01', () => {
     expect(isModuleUnlocked('01', DEFAULT_STATE)).toBe(true);
     expect(isModuleUnlocked('02', DEFAULT_STATE)).toBe(false);

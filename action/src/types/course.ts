@@ -125,3 +125,28 @@ export interface BlindCase {
   logic: string;
   rootCause: string;
 }
+
+export interface CourseModuleWorkOrderSummary {
+  car: string;
+  rewardRub: number;
+  rootCause: string;
+}
+
+export interface CourseModuleIndexItem {
+  id: string;
+  fullTitle: string;
+  shortTitle: string;
+  summary: string;
+  level: 1 | 2 | 3 | 4;
+  track: string;
+  readingMinutes: number;
+  imageCount: number;
+  subchapterCount: number;
+  subchapterTitles: string[];
+  workOrderSummary?: CourseModuleWorkOrderSummary;
+}
+
+export interface CourseSearchEntry {
+  id: string;
+  text: string;
+}

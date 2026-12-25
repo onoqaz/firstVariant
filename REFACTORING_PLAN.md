@@ -54,25 +54,26 @@
 
 ---
 
-## Этап 2. Производительность загрузки (2–3 дня) — *наибольший эффект*
+## Этап 2. Производительность загрузки (2–3 дня) — *выполнено*
 
 ### 2.1 Ленивые маршруты
-- [ ] Все страницы в `App.tsx` → `React.lazy` + `<Suspense fallback={<PageSkeleton/>}>`.
-- [ ] Вынести таблицу маршрутов в `src/app/routes.tsx` (один источник для роутера и навигации `Layout` `NAV_GROUPS`).
-- [ ] `mermaid` — динамический `import('mermaid')` только при наличии диаграммы в модуле.
-- [ ] `three` — остаётся только в чанке `car3d`.
+- [x] Все страницы в `App.tsx` → `React.lazy` + `<Suspense fallback={<PageSkeleton/>}>` (`src/components/PageSkeleton.tsx`).
+- [x] Вынесена таблица маршрутов в `src/app/routes.tsx` (один источник для роутера и навигации `Layout` `getNavGroups`).
+- [x] `mermaid` — динамический `import('mermaid')` только при наличии диаграммы в модуле (`mermaid.core`: отдельный чанк **678,14 КБ / 166,03 КБ gzip**).
+- [x] `three` — остаётся только в асинхронном чанке `Car3DRepairPage` (**639,95 КБ / 161,90 КБ gzip**).
 
 ### 2.2 Данные курса вне бандла
-- [ ] `sync-course.mjs` генерирует в `public/data/`:
-  - `course-index.json` — лёгкий индекс (id, заголовки, уровень, трек, минуты, кол-во подглав) — **десятки КБ**;
+- [x] `sync-course.mjs` генерирует в `public/data/` (в `.gitignore` и `.dockerignore`, раздаётся nginx с gzip и `Cache-Control: public, must-revalidate`):
+  - `course-index.json` — лёгкий индекс (**50,0 КБ** raw);
+  - `search-index.json` — индекс для ленивого полнотекстового поиска в сайдбаре;
   - `modules/<id>.json` — полный контент модуля;
   - `quizzes/<id>.json`, `blind-cases.json`.
-- [ ] Слой доступа `src/shared/api/courseRepo.ts`: `getIndex()`, `getModule(id)`, `getQuiz(id)` с in-memory кэшем.
-- [ ] Хук `useCourseIndex()` / `useModule(id)` (Suspense или `{data, loading, error}`).
-- [ ] Перевести `Layout`, `CourseListPage`, `ModuleReaderPage`, `QuizRunnerPage`, `WarmupWidget`, `GarageSimPage`, `courseSequence.ts`.
-- [ ] Убрать `src/data/*.json` из импортов полностью.
+- [x] Слой доступа `src/shared/api/courseRepo.ts`: `getCourseIndex()`, `getSearchIndex()`, `getModule(id)`, `getQuiz(id)`, `getBlindCases()` с in-memory кэшем и дедупликацией запросов.
+- [x] Хуки `useCourseIndex()`, `useModule(id)`, `useBlindCases()`.
+- [x] Переведены `Layout`, `CourseListPage`, `ModuleReaderPage`, `QuizRunnerPage`, `WarmupWidget`, `GarageSimPage`, `courseSequence.ts`.
+- [x] Статические импорты `src/data/*.json` полностью удалены; устаревшие монолитные файлы удаляются в `sync-course.mjs`.
 
-**Критерий:** главный чанк < 300 КБ gzip; `courseData` не попадает в JS.
+**Критерий выполнен:** главный чанк `index-*.js` снижен с **7 757,40 КБ (1 894,75 КБ gzip)** → **322,11 КБ (102,91 КБ gzip)** (**−94,6 % gzip**, цель `< 300 КБ gzip` перевыполнена почти в 3 раза). `courseData` не попадает в JS.
 
 ---
 
@@ -208,7 +209,7 @@ flowchart LR
 
 ## Целевые метрики
 
-- Главный JS-чанк: **< 300 КБ gzip** (сейчас **1,90 МБ gzip / 7,76 МБ**; `courseData.json` + `quizzes.json` дают ~4,8 МБ несжатого JSON в бандле).
+- Главный JS-чанк: **< 300 КБ gzip** (было **1,90 МБ gzip / 7,76 МБ**, стало **102,91 КБ gzip / 322,11 КБ** — выполнено на этапе 2).
 - Ни одного файла компонента > **400 строк**.
 - Покрытие тестами `model/` и редьюсера прогресса: **≥ 80 %**.
 - 0 ручных дублирований типа `ProgressState`.

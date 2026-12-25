@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import mermaid from 'mermaid';
 import {
   ArrowLeft,
   ArrowRight,
@@ -39,10 +38,16 @@ import {
 } from './SubchapterExtras';
 import { getModuleGame } from '../games/registry';
 import { gameSfx } from '../games/gameSfx';
-import courseData from '../../data/courseData.json';
-import type { CourseModule } from '../../types/course';
+import { useCourseIndex, useModule } from '../../shared/api/courseRepo';
+import { PageSkeleton } from '../../components/PageSkeleton';
 
-const modules = courseData as CourseModule[];
+let mermaidPromise: Promise<typeof import('mermaid').default> | null = null;
+function loadMermaid() {
+  if (!mermaidPromise) {
+    mermaidPromise = import('mermaid').then((m) => m.default);
+  }
+  return mermaidPromise;
+}
 
 interface LightboxImage {
   src: string;
@@ -65,6 +70,7 @@ const MermaidBlock: React.FC<MermaidBlockProps> = ({ chart, theme }) => {
 
     const renderDiagram = async () => {
       try {
+        const mermaid = await loadMermaid();
         mermaid.initialize({
           startOnLoad: false,
           theme: theme === 'dark' ? 'dark' : 'default',
@@ -121,13 +127,17 @@ export const ModuleReaderPage: React.FC = () => {
   const [activeChIndex, setActiveChIndex] = useState<number>(0);
   const [justUnlockedGame, setJustUnlockedGame] = useState<boolean>(false);
 
-  const mod = useMemo(() => modules.find((m) => m.id === id), [id]);
-  const seq = useMemo(() => (mod ? getModuleSequenceInfo(mod.id, state) : undefined), [mod, state]);
+  const { data: modules } = useCourseIndex();
+  const { data: mod, loading: modLoading } = useModule(id);
+  const seq = useMemo(
+    () => (mod ? getModuleSequenceInfo(mod.id, state, modules) : undefined),
+    [mod, modules, state]
+  );
   const prevMod = seq?.prevMod;
   const nextMod = seq?.nextMod;
 
   const moduleGame = useMemo(() => (mod ? getModuleGame(mod.id) : undefined), [mod]);
-  const subchapters = mod?.subchapters ?? [];
+  const subchapters = useMemo(() => mod?.subchapters ?? [], [mod]);
   const closedChapterIds = useMemo(
     () => (mod ? state.completedChapters[mod.id] || [] : []),
     [mod, state.completedChapters]
@@ -274,7 +284,7 @@ export const ModuleReaderPage: React.FC = () => {
         if (targetHref.startsWith('/quiz/')) {
           const linkModId = targetHref.replace(/^\/quiz\//, '').split(/[?#]/)[0];
           const linkMod = modules.find((m) => m.id === linkModId);
-          const linkTotal = linkMod?.subchapters?.length ?? 0;
+          const linkTotal = linkMod?.subchapterCount ?? 0;
           const linkClosed = (state.completedChapters[linkModId] || []).length;
           if (linkTotal === 0 || linkClosed < linkTotal) {
             return (
@@ -315,6 +325,10 @@ export const ModuleReaderPage: React.FC = () => {
     // Пересоздаём набор терминов словаря при смене подглавы или темы
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeChapter?.id, state.completedChapters, state.completedModules, state.theme]);
+
+  if (modLoading) {
+    return <PageSkeleton />;
+  }
 
   if (!mod) {
     return (

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
 import { getModuleSequenceInfo } from '../course/courseSequence';
-import courseData from '../../data/courseData.json';
+import { useCourseIndex } from '../../shared/api/courseRepo';
 import { GENRE_META, getModuleGame } from '../games/registry';
 import { gameSfx } from '../games/gameSfx';
 import { isPassingStars, PASS_MAX_MISTAKES } from '../games/gameUtils';
@@ -25,9 +25,6 @@ import { RestorationBenchEngine } from '../games/engines/RestorationBenchEngine'
 import { PointAndClickEngine } from '../games/engines/PointAndClickEngine';
 import { InteractivePuzzleEngine } from '../games/engines/InteractivePuzzleEngine';
 import { SimulatorMissionEngine } from '../games/engines/SimulatorMissionEngine';
-import type { CourseModule } from '../../types/course';
-
-const modules = courseData as CourseModule[];
 
 export const QuizRunnerPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -37,13 +34,17 @@ export const QuizRunnerPage: React.FC = () => {
   const [runKey, setRunKey] = useState(0);
   const [outcome, setOutcome] = useState<{ stars: 1 | 2 | 3; mistakes: number } | null>(null);
 
+  const { data: modules } = useCourseIndex();
   const game = useMemo(() => getModuleGame(id), [id]);
-  const mod = useMemo(() => modules.find((m) => m.id === id), [id]);
+  const mod = useMemo(() => modules.find((m) => m.id === id), [modules, id]);
 
-  const seq = useMemo(() => (mod ? getModuleSequenceInfo(mod.id, state) : undefined), [mod, state]);
+  const seq = useMemo(
+    () => (mod ? getModuleSequenceInfo(mod.id, state, modules) : undefined),
+    [mod, modules, state]
+  );
   const nextMod = seq?.nextMod;
 
-  const totalChapters = mod?.subchapters?.length ?? 0;
+  const totalChapters = mod?.subchapterCount ?? 0;
   const closedChapters = state.completedChapters[id ?? ''] ?? [];
   const isUnlocked = totalChapters > 0 && closedChapters.length >= totalChapters;
 

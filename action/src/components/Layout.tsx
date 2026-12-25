@@ -1,10 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Award,
   BookMarked,
-  BookOpen,
   Database,
   Download,
   Lock,
@@ -14,45 +12,28 @@ import {
   PanelLeftOpen,
   RotateCcw,
   Search,
-  Sliders,
   Sun,
   X,
   Zap,
 } from 'lucide-react';
+import { getNavGroups } from '../app/routes';
 import { useProgress } from '../store/useProgressStore';
-import courseData from '../data/courseData.json';
 import { GlossaryModal } from '../features/course/GlossaryModal';
 import { getModuleSequenceInfo } from '../features/course/courseSequence';
-import { SIMULATOR_TABS } from '../features/simulators/simulatorsMeta';
-import type { CourseModule } from '../types/course';
+import { getSearchIndex, useCourseIndex } from '../shared/api/courseRepo';
+import type { CourseSearchEntry } from '../types/course';
+import { PageSkeleton } from './PageSkeleton';
 
-const modules = courseData as CourseModule[];
 const SIDEBAR_STORAGE_KEY = 'autoelectric-lab-sidebar-collapsed';
-
-interface NavItem {
-  to: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
-const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
-  {
-    title: 'Обучение',
-    items: [
-      { to: '/course', label: `Учебник (${modules.length} модулей)`, icon: BookOpen },
-    ],
-  },
-  {
-    title: 'В гараже',
-    items: [
-      { to: '/simulators', label: `Симуляторы (${SIMULATOR_TABS.length})`, icon: Sliders },
-      { to: '/tools', label: 'Полевой режим', icon: Award },
-    ],
-  },
-];
 
 export const Layout: React.FC = () => {
   const { state, rank, syncStatus, toggleTheme, resetAllProgress } = useProgress();
+  const {
+    data: modules,
+    loading: indexLoading,
+    error: indexError,
+    reload: reloadIndex,
+  } = useCourseIndex();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
@@ -63,11 +44,14 @@ export const Layout: React.FC = () => {
   });
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [searchEntries, setSearchEntries] = useState<CourseSearchEntry[] | null>(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fromModuleRaw = searchParams.get('fromModule');
   const fromModule =
     fromModuleRaw && modules.some((m) => m.id === fromModuleRaw) ? fromModuleRaw : null;
+
+  const navGroups = useMemo(() => getNavGroups(modules.length), [modules.length]);
 
   useEffect(() => {
     try {
@@ -77,17 +61,40 @@ export const Layout: React.FC = () => {
     }
   }, [sidebarCollapsed]);
 
+  useEffect(() => {
+    if (query.trim().length < 2 || searchEntries !== null) return;
+    let cancelled = false;
+    getSearchIndex()
+      .then((entries) => {
+        if (!cancelled) setSearchEntries(entries);
+      })
+      .catch(() => {
+        // Fallback to index metadata search if full-text index fails
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [query, searchEntries]);
+
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return [];
+    const textById = searchEntries
+      ? new Map(searchEntries.map((entry) => [entry.id, entry.text]))
+      : null;
     return modules
       .filter(
         (m) =>
           m.shortTitle.toLowerCase().includes(q) ||
-          m.content.toLowerCase().includes(q)
+          m.fullTitle.toLowerCase().includes(q) ||
+          m.summary.toLowerCase().includes(q) ||
+          m.track.toLowerCase().includes(q) ||
+          m.subchapterTitles.some((t) => t.toLowerCase().includes(q)) ||
+          Boolean(m.workOrderSummary?.car.toLowerCase().includes(q)) ||
+          Boolean(textById?.get(m.id)?.includes(q))
       )
       .slice(0, 6);
-  }, [query]);
+  }, [modules, query, searchEntries]);
 
   const xpProgress = rank.nextXp
     ? Math.min(100, Math.round(((state.xp - rank.minXp) / (rank.nextXp - rank.minXp)) * 100))
@@ -219,7 +226,7 @@ export const Layout: React.FC = () => {
           {searchResults.length > 0 && (
             <div className="absolute left-3 right-3 mt-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl overflow-y-auto max-h-72 z-50">
               {searchResults.map((m) => {
-                const seq = getModuleSequenceInfo(m.id, state);
+                const seq = getModuleSequenceInfo(m.id, state, modules);
                 const unlocked = Boolean(seq?.unlocked);
                 return unlocked ? (
                   <button
@@ -236,7 +243,7 @@ export const Layout: React.FC = () => {
                       Модуль {m.id}. {m.shortTitle}
                     </div>
                     <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                      {m.track} · {m.images.length} схем
+                      {m.track} · {m.imageCount} схем
                     </div>
                   </button>
                 ) : (
@@ -262,7 +269,7 @@ export const Layout: React.FC = () => {
 
         {/* Навигация */}
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.title}>
               <div className="px-2.5 mb-1.5 text-[12px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {group.title}
@@ -377,7 +384,25 @@ export const Layout: React.FC = () => {
             sidebarCollapsed ? 'max-w-[1440px]' : 'max-w-6xl'
           }`}
         >
-          <Outlet />
+          {indexLoading && modules.length === 0 ? (
+            <PageSkeleton />
+          ) : indexError && modules.length === 0 ? (
+            <div className="bg-white dark:bg-slate-900 border border-rose-500/40 rounded-2xl p-8 text-center space-y-4">
+              <h1 className="text-xl font-extrabold">Не удалось загрузить индекс курса</h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400">{indexError}</p>
+              <button
+                type="button"
+                onClick={reloadIndex}
+                className="px-4 py-2 rounded-xl text-sm font-bold bg-sky-600 text-white hover:bg-sky-500"
+              >
+                Повторить
+              </button>
+            </div>
+          ) : (
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          )}
         </main>
       </div>
     </div>

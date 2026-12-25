@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Brain,
   CheckCircle2,
@@ -10,12 +10,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useProgress } from '../../store/useProgressStore';
-import quizzesData from '../../data/quizzes.json';
+import { getQuiz } from '../../shared/api/courseRepo';
 import { gameSfx } from '../games/gameSfx';
 import type { ModuleQuiz, QuizItem } from '../../types/course';
 
-const quizzes = quizzesData as ModuleQuiz[];
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_WARMUP_MODULES = 5;
 
 interface WarmupWidgetProps {
   currentModuleId: string;
@@ -34,25 +34,56 @@ export const WarmupWidget: React.FC<WarmupWidgetProps> = ({ currentModuleId }) =
   const missionKey = `warmup-mod-${currentModuleId}`;
   const bonusClaimed = state.completedMissions.includes(missionKey);
 
-  // Build list of previously studied module IDs (excluding current module)
+  // Build list of previously studied module IDs (prioritize modules with wrong/unsure stats, then recent)
   const prevModuleIds = useMemo(() => {
     const ids = new Set<string>(state.completedModules);
     for (const [mId, chs] of Object.entries(state.completedChapters)) {
       if (chs.length > 0) ids.add(mId);
     }
     ids.delete(currentModuleId);
-    return [...ids];
-  }, [currentModuleId, state.completedChapters, state.completedModules]);
+
+    const priorityIds = new Set<string>();
+    for (const [qId, stat] of Object.entries(state.questionStats)) {
+      if (stat.rating === 'wrong' || stat.rating === 'unsure') {
+        const modMatch = qId.match(/^(\d+[a-z]?)-/i);
+        if (modMatch && ids.has(modMatch[1])) priorityIds.add(modMatch[1]);
+      }
+    }
+
+    const prioritized = [...priorityIds];
+    const rest = [...ids].filter((id) => !priorityIds.has(id)).reverse();
+    return [...prioritized, ...rest].slice(0, MAX_WARMUP_MODULES);
+    // Snapshot once per module visit so answering doesn't re-fetch quizzes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentModuleId]);
+
+  const [loadedQuizzes, setLoadedQuizzes] = useState<ModuleQuiz[]>([]);
+
+  useEffect(() => {
+    if (prevModuleIds.length === 0) {
+      setLoadedQuizzes([]);
+      return;
+    }
+
+    let cancelled = false;
+    Promise.all(prevModuleIds.map((mId) => getQuiz(mId).catch(() => null))).then((results) => {
+      if (!cancelled) {
+        setLoadedQuizzes(results.filter((q): q is ModuleQuiz => q !== null));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [prevModuleIds]);
 
   // Select 3 spaced-repetition questions (prioritize wrong/unsure/stale > unseen rich-anchor items)
   const items = useMemo<{ moduleId: string; item: QuizItem }[]>(() => {
-    if (prevModuleIds.length === 0) return [];
+    if (loadedQuizzes.length === 0) return [];
     const now = Date.now();
     const candidates: { moduleId: string; item: QuizItem; score: number }[] = [];
 
-    for (const mId of prevModuleIds) {
-      const q = quizzes.find((x) => x.moduleId === mId);
-      if (!q) continue;
+    for (const q of loadedQuizzes) {
       for (const item of q.items) {
         const stat = state.questionStats[item.id];
         let score = 0;
@@ -61,15 +92,15 @@ export const WarmupWidget: React.FC<WarmupWidgetProps> = ({ currentModuleId }) =
         else if (!stat) score = item.hasRichAnchors ? 65 : 45;
         else if (now - stat.updatedAt > SEVEN_DAYS_MS) score = 55;
         else score = 5;
-        candidates.push({ moduleId: mId, item, score });
+        candidates.push({ moduleId: q.moduleId, item, score });
       }
     }
 
     candidates.sort((a, b) => b.score - a.score);
     return candidates.slice(0, 3).map(({ moduleId, item }) => ({ moduleId, item }));
-    // Snapshot once per module visit so answering doesn't shuffle the card out from under the user
+    // Snapshot once per quiz load so answering doesn't shuffle the card out from under the user
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentModuleId, prevModuleIds.join(',')]);
+  }, [loadedQuizzes]);
 
   if (items.length === 0) return null;
 

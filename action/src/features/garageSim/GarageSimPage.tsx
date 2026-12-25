@@ -13,11 +13,9 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react';
-import blindCasesData from '../../data/blindCases.json';
 import { useProgress } from '../../store/useProgressStore';
-import type { BlindCase } from '../../types/course';
-
-const blindCases = blindCasesData as BlindCase[];
+import { useBlindCases } from '../../shared/api/courseRepo';
+import { PageSkeleton } from '../../components/PageSkeleton';
 
 interface RepairOption {
   id: string;
@@ -502,7 +500,8 @@ function renderFormattedText(text: string) {
 
 export const GarageSimPage: React.FC = () => {
   const { state, recordCaseResult } = useProgress();
-  const [selectedId, setSelectedId] = useState<string>(blindCases[0]?.id ?? 'case-1');
+  const { data: blindCases, loading: casesLoading, error: casesError } = useBlindCases();
+  const [selectedId, setSelectedId] = useState<string>('case-1');
 
   const [dtcOpen, setDtcOpen] = useState(false);
   const [liveDataOpen, setLiveDataOpen] = useState(false);
@@ -518,13 +517,28 @@ export const GarageSimPage: React.FC = () => {
 
   const currentCase = useMemo(
     () => blindCases.find((c) => c.id === selectedId) ?? blindCases[0],
-    [selectedId]
+    [blindCases, selectedId]
   );
 
   const options = useMemo(
-    () => REPAIR_OPTIONS_BY_CASE[currentCase.id] ?? [],
-    [currentCase.id]
+    () => (currentCase ? (REPAIR_OPTIONS_BY_CASE[currentCase.id] ?? []) : []),
+    [currentCase]
   );
+
+  if (casesLoading) {
+    return <PageSkeleton />;
+  }
+
+  if (casesError || !currentCase) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-rose-500/40 rounded-2xl p-8 text-center space-y-3">
+        <h1 className="text-xl font-extrabold">Кейсы симулятора не загрузились</h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          {casesError ?? 'Список слепых кейсов пуст.'}
+        </p>
+      </div>
+    );
+  }
 
   const selectCase = (id: string) => {
     setSelectedId(id);
