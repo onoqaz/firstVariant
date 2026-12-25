@@ -25,6 +25,8 @@ services:
     profiles: ["dev"]
     image: node:22-slim
     working_dir: /workspace/action
+    environment:
+      - VITE_API_TARGET=http://api:3001
     ports:
       - "5173:5173"
     volumes:

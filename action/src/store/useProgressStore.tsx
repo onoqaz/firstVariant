@@ -39,14 +39,14 @@ const STORAGE_KEY = 'autoelectric-lab-progress-v2';
 const LEGACY_STORAGE_KEY = 'autoelectric-lab-progress-v1';
 const API_URL = '/api/progress';
 
-const LEGACY_OLD_TO_NEW: Record<string, string> = {
+export const LEGACY_OLD_TO_NEW: Record<string, string> = {
   '01': '01', '21': '02', '15': '03', '19': '04', '02': '05', '05': '06', '06': '07', '34': '08', '07': '09', '18': '10',
   '22': '11', '23': '12', '24': '13', '33': '14', '32': '15', '17': '16', '13': '17', '14': '18', '11': '19', '12': '20',
   '08': '21', '03': '22', '04': '23', '38': '24', '09': '25', '37': '26', '20': '27', '25': '28', '26': '29', '27': '30',
   '28': '31', '10': '32', '35': '33', '36': '34', '29': '35', '17b': '36', '31': '37', '30': '38', '16': '39',
 };
 
-function migrateLegacyProgress(raw: Partial<ProgressState>): ProgressState {
+export function migrateLegacyProgress(raw: Partial<ProgressState>): ProgressState {
   const mapMod = (id: string) => LEGACY_OLD_TO_NEW[id] ?? id;
   const completedModules = [...new Set((raw.completedModules ?? []).map(mapMod))];
   const completedChapters: Record<string, string[]> = {};
@@ -76,7 +76,7 @@ function migrateLegacyProgress(raw: Partial<ProgressState>): ProgressState {
   };
 }
 
-const DEFAULT_STATE: ProgressState = {
+export const DEFAULT_STATE: ProgressState = {
   theme: 'dark',
   xp: 0,
   garageBalance: 50000,
@@ -129,7 +129,7 @@ export interface RankInfo {
   nextXp: number | null;
 }
 
-const RANKS: RankInfo[] = [
+export const RANKS: RankInfo[] = [
   { title: 'Стажёр', minXp: 0, nextXp: 250 },
   { title: 'Ученик автоэлектрика', minXp: 250, nextXp: 800 },
   { title: 'Базовый диагност', minXp: 800, nextXp: 1800 },

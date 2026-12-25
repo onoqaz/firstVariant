@@ -31,26 +31,26 @@
 
 ---
 
-## Этап 1. Страховочная сетка (1–2 дня) — *делать первым*
+## Этап 1. Страховочная сетка (1–2 дня) — *выполнено*
 
 **Цель:** чтобы дальнейшие изменения были безопасными.
 
-- [ ] Добавить **ESLint** (flat config, `typescript-eslint`, `eslint-plugin-react-hooks`) + **Prettier**; скрипты `lint`, `format`, `typecheck`.
-- [ ] Добавить **Vitest** + `@testing-library/react` + `jsdom`.
-- [ ] Первые тесты (характеризационные, фиксируют текущее поведение):
+- [x] Добавить **ESLint** (flat config, `typescript-eslint`, `eslint-plugin-react-hooks`) + **Prettier**; скрипты `lint`, `format`, `typecheck`.
+- [x] Добавить **Vitest** + `@testing-library/react` + `jsdom`.
+- [x] Первые тесты (характеризационные, фиксируют текущее поведение — **8 файлов, 35 тестов зелёные**):
   - `games/gameUtils.ts` (звёзды, порог прохождения `< 2★`, перемешивание);
   - миграция localStorage `v1 → v2` (переименование id модулей);
   - редьюсеры прогресса (XP за подглаву/модуль/игру/кейс, ранги);
-  - `sanitizeState` сервера;
+  - `sanitizeState` сервера (вынесен в `server/sanitizeState.mjs`);
   - чистые функции: `decodeWireCode`, `checkULamp`/`checkDeltaUGnd`/…, `circuitEngine.ts`, `courseSequence.ts`;
   - smoke-тест: каждый маршрут рендерится без ошибок.
-- [ ] `rollup-plugin-visualizer` — зафиксировать базовый размер бандла (метрика «до»).
-- [ ] GitHub Actions: `npm ci → lint → typecheck → test → build`.
-- [ ] `vite.config.ts`: прокси из env `VITE_API_TARGET` (дефолт `http://localhost:3001`; сейчас жёстко `http://api:3001`).
-- [ ] Возможность запускать `npm ci && npm run typecheck` локально (или `docker compose run web-dev npm run typecheck`) — без полной сборки образа.
+- [x] `rollup-plugin-visualizer` — зафиксирован базовый размер бандла (метрика «до»): главный чанк `index-*.js` = **7 757,40 КБ (1 894,75 КБ gzip)**.
+- [x] GitHub Actions: `npm ci → sync → lint → typecheck → test → build` (`.github/workflows/ci.yml`).
+- [x] `vite.config.ts`: прокси из env `VITE_API_TARGET` (дефолт `http://localhost:3001`; в `docker-compose.yml` задано `http://api:3001`).
+- [x] Запуск проверок через Docker: `docker compose run --rm --no-deps --entrypoint sh web-dev -c "npm run lint && npm run typecheck && npm test"`.
 - [x] ~~`noUnusedLocals` / `noUnusedParameters`~~ — сделано.
 
-**Критерий готовности:** CI зелёный, есть отчёт о размере бандла.
+**Критерий готовности:** CI-пайплайн настроен, все проверки зелёные (0 lint errors, 35/35 tests), есть отчёт `dist/stats.html` о размере бандла.
 
 ---
 

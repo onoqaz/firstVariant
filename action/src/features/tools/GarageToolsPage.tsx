@@ -347,7 +347,7 @@ function getWireTrapNote(
   return 'Американская маркировка: сокращения английских названий цветов (DK = тёмный, LT = светлый).';
 }
 
-function decodeWireCode(rawInput: string, preferredSchool: WireSchool): DecodedWire[] {
+export function decodeWireCode(rawInput: string, preferredSchool: WireSchool): DecodedWire[] {
   const cleaned = rawInput.trim().toUpperCase().replace(/\s+/g, ' ');
   if (!cleaned) return [];
 

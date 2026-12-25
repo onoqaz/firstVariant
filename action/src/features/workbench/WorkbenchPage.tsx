@@ -80,7 +80,7 @@ function parseNumericInput(raw: string): number | null {
   return Number.isFinite(val) ? val : null;
 }
 
-function checkULamp(raw: string): ValidatorCheckResult {
+export function checkULamp(raw: string): ValidatorCheckResult {
   const v = parseNumericInput(raw);
   if (v === null) return { status: 'idle', message: '' };
   if (v >= 11.2 && v <= 13.4) {
@@ -107,7 +107,7 @@ function checkULamp(raw: string): ValidatorCheckResult {
   };
 }
 
-function checkDeltaUGnd(raw: string): ValidatorCheckResult {
+export function checkDeltaUGnd(raw: string): ValidatorCheckResult {
   const v = parseNumericInput(raw);
   if (v === null) return { status: 'idle', message: '' };
   if (v >= 2.8 && v <= 5.8) {
@@ -140,7 +140,7 @@ function checkDeltaUGnd(raw: string): ValidatorCheckResult {
   };
 }
 
-function checkUDivider(raw: string): ValidatorCheckResult {
+export function checkUDivider(raw: string): ValidatorCheckResult {
   const v = parseNumericInput(raw);
   if (v === null) return { status: 'idle', message: '' };
   if (v >= 5.5 && v <= 6.7) {
@@ -167,7 +167,7 @@ function checkUDivider(raw: string): ValidatorCheckResult {
   };
 }
 
-function checkDeltaUFuse(raw: string): ValidatorCheckResult {
+export function checkDeltaUFuse(raw: string): ValidatorCheckResult {
   const v = parseNumericInput(raw);
   if (v === null) return { status: 'idle', message: '' };
   if (v >= 0.7 && v <= 1.5) {
