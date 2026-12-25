@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Карта сервисных процедур: SAS/ESP, АКПП/CVT, BMS, EPB, IMA, DPF</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Шпаргалка обязательных адаптаций после ремонта, ТО и замены компонентов</text>
+
+  <!-- Row 1 -->
+  <rect x="20" y="66" width="230" height="156" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="77" width="150" height="22" rx="5" fill="#2563eb"/>
+  <text x="107" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Угол руля SAS / ESP</text>
+  <text x="34" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• После развала, рейки, тяг, руля</text>
+  <text x="34" y="136" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">Toyota VSC:</tspan> обнуление рыскания</text>
+  <text x="42" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#1e3a8a">и замедления (P, ровно, руль 0°;</text>
+  <text x="42" y="167" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#1e3a8a">сканер или перемычка <tspan font-weight="700">TS–CG</tspan>)</text>
+  <text x="34" y="187" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">Hyundai/Kia, Веста:</tspan> сканер SAS</text>
+  <text x="34" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#1d4ed8">Сначала проверь коды колёс ABS!</text>
+
+  <rect x="265" y="66" width="230" height="156" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="277" y="77" width="160" height="22" rx="5" fill="#16a34a"/>
+  <text x="357" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">АКПП и вариатор CVT</text>
+  <text x="279" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">1-й шаг всегда:</tspan> уровень по T°!</text>
+  <text x="279" y="136" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">Hyundai/Kia A6:</tspan> сброс GDS,</text>
+  <text x="287" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#166534">10 с ВЫКЛ → обучающая поездка</text>
+  <text x="279" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">Toyota U660/760:</tspan> Reset Memory</text>
+  <text x="279" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">Nissan CVT:</tspan> CONSULT + счётчик</text>
+  <text x="287" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#166534">старения масла (по бюллетеню)</text>
+
+  <rect x="510" y="66" width="230" height="156" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="522" y="77" width="166" height="22" rx="5" fill="#ea580c"/>
+  <text x="605" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Электроручник (EPB / ЭСТ)</text>
+  <text x="524" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Замена колодок <tspan font-weight="700">ТОЛЬКО</tspan> через</text>
+  <text x="532" y="134" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#c2410c">сервисный режим сканера!</text>
+  <text x="524" y="155" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Развести → заменить → свести →</text>
+  <text x="532" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">калибровка и проверка тормозов</text>
+  <rect x="522" y="182" width="206" height="28" rx="5" fill="#fee2e2"/>
+  <text x="625" y="200" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#991b1b">Вдавить силой = сломать редуктор!</text>
+
+  <!-- Row 2 -->
+  <rect x="20" y="238" width="230" height="162" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="32" y="249" width="166" height="22" rx="5" fill="#7c3aed"/>
+  <text x="115" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Регистрация АКБ (BMS)</text>
+  <text x="34" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Start-Stop и умная зарядка</text>
+  <text x="34" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Прописать сканером:</text>
+  <text x="44" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5b21b6">— тип (<tspan font-weight="700">AGM / EFB / SLI</tspan>)</text>
+  <text x="44" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5b21b6">— ёмкость (А·ч)</text>
+  <text x="44" y="364" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#5b21b6">— сброс счётчика износа</text>
+  <text x="34" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#dc2626">Без прописки новая умрёт за год!</text>
+
+  <rect x="265" y="238" width="230" height="162" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <rect x="277" y="249" width="174" height="22" rx="5" fill="#d97706"/>
+  <text x="364" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Форсунки CR (IMA / IQA)</text>
+  <text x="279" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Каждая имеет свой код пролива:</text>
+  <text x="289" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#92400e">IMA / IQA / ISA / C2i / C3i</text>
+  <text x="279" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Прописать под нужный цилиндр</text>
+  <text x="279" y="349" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Обучение нулевой подачи</text>
+  <text x="279" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Без кода — дым, стук, троение!</text>
+  <text x="279" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#78350f">Сфотографируйте коды до монтажа!</text>
+
+  <rect x="510" y="238" width="230" height="162" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <rect x="522" y="249" width="174" height="22" rx="5" fill="#334155"/>
+  <text x="609" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Сброс DPF и ТО-интервала</text>
+  <text x="524" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Новый/мытый <tspan font-weight="700">DPF:</tspan> сбросить сажу</text>
+  <text x="532" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">и золу (реген. НЕ на забитом</text>
+  <text x="532" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#dc2626">и НЕ при высоком уровне масла!)</text>
+  <text x="524" y="346" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• <tspan font-weight="700">ТО:</tspan> Toyota/VW — мануал/сканер;</text>
+  <text x="524" y="364" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Hyundai/Kia — общий сброс настроек</text>
+  <text x="524" y="380" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" font-weight="700" fill="#334155">НЕ обнуляет напоминание о ТО!</text>
+</svg>

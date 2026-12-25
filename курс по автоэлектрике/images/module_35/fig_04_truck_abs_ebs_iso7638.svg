@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">ABS / EBS грузовика, разъём ISO 7638 и контроль пневмосистемы</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Пороги давления и сопротивления датчиков для безопасной диагностики 24 В</text>
+
+  <!-- Card 1: Wheel sensor -->
+  <rect x="20" y="64" width="230" height="218" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="75" width="160" height="22" rx="5" fill="#2563eb"/>
+  <text x="112" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Датчик колеса (индуктивный)</text>
+  <text x="34" y="119" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">2 провода, без питания</text>
+  <text x="34" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Сопротивление: <tspan font-weight="700">900–2000 Ом</tspan></text>
+  <text x="34" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• На корпус: <tspan font-weight="700">OL (бесконечность)</tspan></text>
+  <text x="34" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Вращение ~1 об/с: <tspan font-weight="700">≥ 0.25 В AC</tspan></text>
+  <rect x="32" y="198" width="206" height="72" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="42" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400e">Типовая ловушка после ступицы:</text>
+  <text x="42" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#78350f">Омы в норме, а переменки нет →</text>
+  <text x="42" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#78350f">датчик отошёл от кольца (люфт!).</text>
+  <text x="42" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#78350f">Вдвинуть до упора + проверить люфт</text>
+
+  <!-- Card 2: Modulator -->
+  <rect x="265" y="64" width="230" height="218" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="277" y="75" width="160" height="22" rx="5" fill="#16a34a"/>
+  <text x="357" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Модулятор (клапан ABS)</text>
+  <text x="279" y="119" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">2 обмотки: впуск + выпуск</text>
+  <text x="279" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Общий провод + 2 управляющих</text>
+  <text x="279" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• Норма Haldex: <tspan font-weight="700">3.5–9 Ом</tspan> каждая</text>
+  <text x="279" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">• На корпус: <tspan font-weight="700">OL (бесконечность)</tspan></text>
+  <rect x="277" y="198" width="206" height="72" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="287" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">Безопасность тормозов:</text>
+  <text x="287" y="233" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#14532d">Противооткатные упоры обязательны.</text>
+  <text x="287" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#14532d">Не разбирать энергоаккумуляторы!</text>
+  <text x="287" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#14532d">Стравить воздух перед разборкой.</text>
+
+  <!-- Card 3: ISO 7638 -->
+  <rect x="510" y="64" width="230" height="218" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="522" y="75" width="166" height="22" rx="5" fill="#7c3aed"/>
+  <text x="605" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">ISO 7638 · 7 pin (ABS/EBS)</text>
+  <text x="524" y="119" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">1</tspan> — +24 В клапаны (пост., толст.)</text>
+  <text x="524" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">2</tspan> — +24 В электроника (кл. 15)</text>
+  <text x="524" y="161" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">3</tspan> — Масса электроники</text>
+  <text x="524" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">4</tspan> — Масса клапанов</text>
+  <text x="524" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">5</tspan> — Лампа ABS прицепа</text>
+  <text x="524" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#6d28d9">6 — CAN-H · 7 — CAN-L</text>
+  <text x="524" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">(протокол прицепа ISO 11992)</text>
+  <text x="524" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">15-pin для ABS/EBS не годится!</text>
+
+  <!-- Bottom bar: Pneumatic thresholds & heater -->
+  <rect x="20" y="296" width="720" height="106" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="380" y="318" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">Контрольные пороги пневмосистемы и электрика осушителя (CDL / ГОСТ 33997)</text>
+
+  <rect x="36" y="330" width="166" height="58" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="119" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Накачка / регулятор</text>
+  <text x="119" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">6.9 → 8.6 бар (100→125 psi)</text>
+  <text x="119" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">5.9→6.9 бар за ≤ 45 с</text>
+
+  <rect x="212" y="330" width="166" height="58" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="295" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Утечка (ГОСТ / CDL)</text>
+  <text x="295" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">ГОСТ: ≤ 0.5 бар за 15 мин</text>
+  <text x="295" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">CDL: &lt; 0.14–0.21 бар/мин</text>
+
+  <rect x="388" y="330" width="166" height="58" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="471" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#991b1b">Аварийные пороги</text>
+  <text x="471" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#991b1b">Лампа: раньше 3.8 бар (55 psi)</text>
+  <text x="471" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#991b1b">Робот КПП: не ниже 5.5 бар!</text>
+
+  <rect x="564" y="330" width="160" height="58" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="644" y="348" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">Осушитель зимой</text>
+  <text x="644" y="364" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">Проверить 24 В и массу</text>
+  <text x="644" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">на подогревателе (не 12 В!)</text>
+</svg>

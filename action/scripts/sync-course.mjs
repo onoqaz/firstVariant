@@ -34,7 +34,7 @@ function sortModuleId(a, b) {
 
 function getModuleMeta(id) {
   const level2 = new Set(['10', '11', '12', '13', '14', '17b']);
-  const level3 = new Set(['25', '26', '27', '28', '29', '30', '31', '32', '33', '34']);
+  const level3 = new Set(['25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37']);
   const level = level3.has(id) ? 3 : level2.has(id) ? 2 : 1;
 
   if (level === 3) {
@@ -167,6 +167,21 @@ const IMAGE_KEYWORD_HINTS = [
   { re: /(медно-графит|болгарк|продорож|термопредохранител|ёжик|mosfet|втулк.*wd-40|608-2rs|браковк)/i, fileRe: /brush_commutator/i },
   { re: /(щётк|коллектор|якор|магнит|втулк|червяч|редуктор|3-щёточ)/i, fileRe: /pmdc_cutaway|brush_commutator/i },
   { re: /(противо-эдс|back-emf|классифик|lin-заслонк|карта электродвигател)/i, fileRe: /car_motors_map|motor_diag_flowchart/i },
+  { re: /(24\s*в|разбаланс|перемычк|adr|выключател.*масс|газел)/i, fileRe: /24v_dual_battery/i },
+  { re: /(j1939|deutsch|spn|fmi|4294967295|gps-трекер)/i, fileRe: /j1939_deutsch9/i },
+  { re: /(24n|24s|15-pin|12098|1185|3731|прицеп.*свет|поворотник.*прицеп)/i, fileRe: /trailer_connectors/i },
+  { re: /(iso\s*7638|модулятор|осушител|пневмо|psi|еаэс|гост\s*33997|колес.*abs)/i, fileRe: /abs_ebs_iso7638/i },
+  { re: /(nox|adblue|denoxtronic|решётк|эфу|эфир|daf|paccar|dpf.*стояноч)/i, fileRe: /scr_nox_coldstart/i },
+  { re: /(циклограмм|продувк|прикуривател|розжиг.*напряж|30–40\s*ма)/i, fileRe: /parking_heater_startup/i },
+  { re: /(hcalory|vevor|fjh|belief|e-03|e-08|миган.*пульт)/i, fileRe: /chinese_heater_error/i },
+  { re: /(свеч.*накал.*автоном|штифт|насос-дозатор|сетк.*планар|нагар|мензурк|выпуск.*500)/i, fileRe: /heater_glowpin_pump/i },
+  { re: /(парафин|птф|бандаж|заборник|магистрал|отсечк|70\s*вт)/i, fileRe: /diesel_winter_heating/i },
+  { re: /(220\s*в|узо|30\s*ма|северс|лунфей|defa|помп.*подогрев|воздушн.*пробк)/i, fileRe: /220v_heater_wiring/i },
+  { re: /(ltft|stft|сброс ошибок.*адаптац|кодирован.*отлич)/i, fileRe: /adaptation_decision/i },
+  { re: /(доводчик|auto.*стекл|панорамн.*люк|снят.*акб.*обуч)/i, fileRe: /post_battery_reset/i },
+  { re: /(дроссел.*theta|p0315|ckp relearn|p0638|techstream)/i, fileRe: /throttle_and_p0315/i },
+  { re: /(tpms|давлени.*шин|set.*миган|косвенн.*tpms|прям.*tpms)/i, fileRe: /tpms_direct_vs_indirect/i },
+  { re: /(ts–cg|vsc|epb|эст|bms|ima|iqa|c2i|a6.*сброс|jatco)/i, fileRe: /sas_epb_bms_at/i },
 ];
 
 function matchBestModuleImage(moduleId, question, answer, explicitImagePath) {

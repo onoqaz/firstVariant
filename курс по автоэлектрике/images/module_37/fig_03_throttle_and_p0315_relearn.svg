@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Адаптация дросселя по моделям и обучение ДПКВ (P0315)</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Не верьте «10 раз ключом из интернета» · перед обучением уберите подсос и ошибки датчиков!</text>
+
+  <!-- Left: Throttle by models -->
+  <rect x="20" y="64" width="448" height="252" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="244" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">Дроссель / ХХ: что подтверждено документами</text>
+
+  <rect x="34" y="98" width="420" height="48" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="44" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Kia Theta 2.0 / 2.4 (бюллетень 2014)</text>
+  <text x="44" y="134" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#78350f">Сброс сканером → заж. ВЫКЛ <tspan font-weight="700">10 с</tspan> → ВКЛ ждать <tspan font-weight="700">≥ 5 с</tspan> → пуск (рано = P0638/P2110!)</text>
+
+  <rect x="34" y="153" width="420" height="36" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="44" y="175" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">Toyota (2ZR, 2AR):</tspan> только сканер (Techstream); клемма АКБ НЕ сбрасывает!</text>
+
+  <rect x="34" y="196" width="420" height="36" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="44" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a"><tspan font-weight="700">Chevrolet Aveo 1.6 (GM):</tspan> обучение ХХ по процедуре руководства GM</text>
+
+  <rect x="34" y="239" width="420" height="62" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="44" y="259" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e3a8a">Lada (Гранта/Веста/Приора) · Logan 2 · Rio 3 / Solaris · Focus 2:</text>
+  <text x="44" y="277" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#1e40af">Официальной «ручной» схемы нет → <tspan font-weight="700">сканером</tspan> (сброс адаптации /</text>
+  <text x="44" y="293" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#1e40af">обучение дросселя), затем прогрев ~10 мин на ХХ без нагрузок.</text>
+
+  <!-- Right: CKP Relearn P0315 -->
+  <rect x="484" y="64" width="256" height="252" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <rect x="496" y="75" width="166" height="22" rx="5" fill="#7c3aed"/>
+  <text x="579" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">CKP Relearn · Код P0315</text>
+  <text x="498" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#5b21b6">Не «сломан датчик»!</text>
+  <text x="498" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">«Неравномерность вращения</text>
+  <text x="498" y="153" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e293b">коленвала не обучена» (CASE).</text>
+
+  <text x="498" y="179" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Когда нужно:</text>
+  <text x="498" y="197" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• замена ДПКВ или задающего диска</text>
+  <text x="498" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• замена / прошивка ЭБУ</text>
+  <text x="498" y="231" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• капремонт в районе шкива</text>
+
+  <rect x="496" y="246" width="232" height="56" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="506" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#5b21b6">Как делают сканером:</text>
+  <text x="506" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">Прогретый мотор → разгон до задан.</text>
+  <text x="506" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#334155">об/мин → сброс газа в ноль (ПХХ).</text>
+
+  <!-- Bottom safety bar -->
+  <rect x="20" y="330" width="720" height="72" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="380" y="352" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">Обязательные условия и безопасность перед адаптацией дросселя</text>
+  <text x="380" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f1d1d">• Чистить заслонку <tspan font-weight="700">ТОЛЬКО на выключенном зажигании</tspan> и не отжимать силой отвёрткой (ломаются шестерни!)</text>
+  <text x="380" y="392" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f1d1d">• Нет подсосов воздуха · нет ошибок TPS/MAF/MAP/ECT · АКБ заряжена · мотор прогрет · потребители ВЫКЛ</text>
+</svg>

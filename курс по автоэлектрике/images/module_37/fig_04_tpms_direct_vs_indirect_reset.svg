@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">TPMS (давление в шинах): прямые vs косвенные и сброс по маркам</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Сброс выполняют ТОЛЬКО после выставления давления по табличке на ХОЛОДНЫХ шинах!</text>
+
+  <!-- Direct vs Indirect -->
+  <rect x="20" y="64" width="352" height="148" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="32" y="75" width="166" height="22" rx="5" fill="#2563eb"/>
+  <text x="115" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Прямой TPMS (датчики)</text>
+  <text x="34" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• В каждом колесе радиодатчик с батарейкой</text>
+  <text x="34" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Блок знает уникальные <tspan font-weight="700">ID</tspan> каждого колеса</text>
+  <text x="34" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Новый датчик → <tspan font-weight="700">прописка ID</tspan> (TPMS-прибор / сканер)</text>
+  <rect x="34" y="170" width="324" height="30" rx="5" fill="#dbeafe"/>
+  <text x="196" y="189" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e3a8a">Зимние диски без датчиков → мигает 1 мин и горит!</text>
+
+  <rect x="388" y="64" width="352" height="148" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="400" y="75" width="176" height="22" rx="5" fill="#16a34a"/>
+  <text x="488" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Косвенный TPMS (ABS)</text>
+  <text x="402" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Отдельных датчиков в колёсах НЕТ</text>
+  <text x="402" y="138" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Давление вычисляется по <tspan font-weight="700">скорости вращения ABS</tspan></text>
+  <text x="402" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• После подкачки / смены резины — калибровка / SET</text>
+  <rect x="402" y="170" width="324" height="30" rx="5" fill="#dcfce7"/>
+  <text x="564" y="189" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#166534">Дешевле в обслуживании, но не видит равный спуск 4 колёс</text>
+
+  <!-- 3 Brand cards -->
+  <rect x="20" y="228" width="228" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="134" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d4ed8">Toyota (напр. Camry / RAV4)</text>
+  <text x="32" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">1. Давление на холодных (+ запаска!)</text>
+  <text x="32" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">2. Заж. ON, машина стоит</text>
+  <text x="32" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">3. Держать <tspan font-weight="700">SET</tspan> до <tspan font-weight="700">3 миганий</tspan> лампы</text>
+  <text x="32" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#475569">На новых моделях — через меню на руле</text>
+
+  <rect x="266" y="228" width="228" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#c2410c">Hyundai (офиц. мануал)</text>
+  <text x="278" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">1. Норма на холодных, машина стоит</text>
+  <text x="278" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">2. Меню: «Давление в шинах» →</text>
+  <text x="278" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">   держать <tspan font-weight="700">OK → Set</tspan> (мигнёт ~4 с)</text>
+  <text x="278" y="328" font-family="Segoe UI, Arial, sans-serif" font-size="9.8" fill="#475569">Без датчика: > 25 км/ч ~10 мин → горит!</text>
+
+  <rect x="512" y="228" width="228" height="122" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="626" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#6d28d9">Kia (офиц. мануал)</text>
+  <text x="524" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Колесо без датчика (запаска) →</text>
+  <text x="534" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">лампа TPMS горит в движении</text>
+  <text x="524" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">• Вернули колесо с датчиком →</text>
+  <text x="534" y="329" font-family="Segoe UI, Arial, sans-serif" font-size="10.2" fill="#0f172a">гаснет через несколько минут езды</text>
+
+  <!-- Bottom note -->
+  <rect x="20" y="362" width="720" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="380" y="387" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Лампа мигает ~1 мин, затем горит постоянно = неисправность системы / севшая батарейка / нет датчика!</text>
+</svg>

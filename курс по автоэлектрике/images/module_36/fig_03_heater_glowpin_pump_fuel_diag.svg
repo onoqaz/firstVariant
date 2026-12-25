@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Диагностика узлов автономки: свеча накала, насос-дозатор и нагар</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Точные нормы сопротивлений и токов · НЕ подавайте +12 В напрямую на свечу 8/9 В или насос!</text>
+
+  <!-- Card 1: Glow pin -->
+  <rect x="20" y="64" width="352" height="196" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="32" y="75" width="190" height="22" rx="5" fill="#dc2626"/>
+  <text x="127" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Свеча / керамический штифт</text>
+  <text x="34" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Webasto Air Top 2000:</tspan> 12 В = 0.26–0.32 Ом · 24 В = 1.13–1.38 Ом</text>
+  <text x="34" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Webasto Evo 40/55:</tspan> 12 В = 0.19–0.25 Ом · 24 В = 0.74–0.94 Ом</text>
+  <text x="34" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Eberspächer D2/D4:</tspan> 12 В = 0.50±0.05 Ом · 24 В = 2.0±0.2 Ом</text>
+  <text x="34" y="173" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">  (проверка током: <tspan font-weight="700">8 В → ~9 А</tspan> / <tspan font-weight="700">18 В → ~4 А</tspan> через 40 с)</text>
+  <text x="34" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Планар / Бинар-5S:</tspan> проверка током (Бинар-5S — <tspan font-weight="700">СТРОГО 9 В!</tspan>)</text>
+  <rect x="32" y="206" width="328" height="42" rx="6" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="44" y="223" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#991b1b">Сетку свечи (Планар) повторно НЕ ставят — только новую!</text>
+  <text x="44" y="239" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f1d1d">Свечи 12 В и 24 В, а также GP / без GP (Бинар) не взаимозаменяемы.</text>
+
+  <!-- Card 2: Metering pump -->
+  <rect x="388" y="64" width="352" height="196" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="400" y="75" width="190" height="22" rx="5" fill="#2563eb"/>
+  <text x="495" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Насос-дозатор и топливо</text>
+  <text x="402" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Eberspächer D2:</tspan> катушка 10 Ом (12 В) / 36 Ом (24 В)</text>
+  <text x="402" y="135" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Подача за 90 с (D2):</tspan> 3.7–4.3 мл в мензурку</text>
+  <text x="402" y="154" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Угол монтажа:</tspan> выходом вверх 15–35° (у бака!)</text>
+  <text x="402" y="173" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Заборник выше дна:</tspan> 10–15 мм (Autoterm) / 50 мм (Ebersp.)</text>
+  <text x="402" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">Щелчки</tspan> ≠ топливо дошло! Смотреть пузыри в трубке</text>
+  <rect x="400" y="206" width="328" height="42" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="412" y="223" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e3a8a">ЗАПРЕТ: не подавать постоянные +12 В на насос-дозатор!</text>
+  <text x="412" y="239" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1e40af">От постоянного тока катушка сгорит — только импульсная проверка.</text>
+
+  <!-- Bottom: Soot root causes & exhaust rules -->
+  <rect x="20" y="276" width="720" height="126" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="380" y="298" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">Нагар — это следствие! Ищем первопричину до чистки камеры</text>
+
+  <rect x="34" y="312" width="166" height="42" rx="6" fill="#ffffff" stroke="#fdba74"/>
+  <text x="117" y="329" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Питание и воздух</text>
+  <text x="117" y="344" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">просадка U↓ · забит забор</text>
+
+  <rect x="210" y="312" width="166" height="42" rx="6" fill="#ffffff" stroke="#fdba74"/>
+  <text x="293" y="329" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Выхлоп и всас</text>
+  <text x="293" y="344" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Ø 22–24 мм · ≥ 20 см разнос</text>
+
+  <rect x="386" y="312" width="166" height="42" rx="6" fill="#ffffff" stroke="#fdba74"/>
+  <text x="469" y="329" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Топливо и пузыри</text>
+  <text x="469" y="344" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">летнее ДТ / воздух / застой</text>
+
+  <rect x="562" y="312" width="164" height="42" rx="6" fill="#ffffff" stroke="#fdba74"/>
+  <text x="644" y="329" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Малая мощность</text>
+  <text x="644" y="344" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">&gt;50% на ур. 1–3 → зарастает!</text>
+
+  <text x="380" y="382" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#7c2d12">После заправки зимним ДТ дайте автономке поработать 15 мин · выхлоп > 500 °C прожигает теплообменник (риск CO!)</text>
+</svg>

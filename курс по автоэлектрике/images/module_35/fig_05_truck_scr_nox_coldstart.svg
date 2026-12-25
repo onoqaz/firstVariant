@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Экология грузовика (SCR / DPF) и зимний пуск 24 В</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Порядок поиска ошибки AdBlue без «эмуляторов» + схемы подогрева воздуха на впуске</text>
+
+  <!-- Top: SCR chain -->
+  <rect x="20" y="64" width="720" height="156" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="380" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">Система SCR / AdBlue — диагностика от дешёвого к дорогому</text>
+
+  <rect x="34" y="100" width="110" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="89" y="119" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">1. Жидкость</text>
+  <text x="89" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">31.8–33.2 %</text>
+  <text x="89" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">замерзает −11 °C</text>
+
+  <line x1="144" y1="129" x2="159" y2="129" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="159,125 166,129 159,133" fill="#2563eb"/>
+
+  <rect x="166" y="100" width="110" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="221" y="119" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">2. Питание</text>
+  <text x="221" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">пред. NOx и реле</text>
+  <text x="221" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">нагревателей</text>
+
+  <line x1="276" y1="129" x2="291" y2="129" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="291,125 298,129 291,133" fill="#2563eb"/>
+
+  <rect x="298" y="100" width="122" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="359" y="119" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">3. Насос (модуль)</text>
+  <text x="359" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">Denoxtronic 2.2:</text>
+  <text x="359" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1d4ed8">9 бар + фильтр</text>
+
+  <line x1="420" y1="129" x2="435" y2="129" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="435,125 442,129 435,133" fill="#2563eb"/>
+
+  <rect x="442" y="100" width="122" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="503" y="119" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">4. Дозатор</text>
+  <text x="503" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">кристаллы в трубе</text>
+  <text x="503" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#334155">(смыть тёплой водой)</text>
+
+  <line x1="564" y1="129" x2="579" y2="129" stroke="#2563eb" stroke-width="2"/>
+  <polygon points="579,125 586,129 579,133" fill="#2563eb"/>
+
+  <rect x="586" y="100" width="140" height="58" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="656" y="119" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#15803d">5. NOx вход/выход</text>
+  <text x="656" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#166534">SPN 3216 / 3226</text>
+  <text x="656" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#166534">J1939 + прогрев!</text>
+
+  <rect x="34" y="170" width="692" height="36" rx="6" fill="#dbeafe"/>
+  <text x="380" y="192" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e3a8a"><tspan font-weight="700">ISO 22241:</tspan> преломление 1.3814–1.3843 · плотность 1.087–1.093 г/см³ · <tspan font-weight="700">Стояночная регенерация DPF (Cummins):</tspan> ручник + N + ОЖ ≥ 71 °C</text>
+
+  <!-- Bottom left: Cold start -->
+  <rect x="20" y="236" width="352" height="166" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="196" y="258" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">Подогрев воздуха при пуске в мороз</text>
+  <text x="34" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">1. Решётка («грид», Cummins):</tspan> силовое реле, ~200 А</text>
+  <text x="46" y="299" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">залипло реле → перегрев и высаженные АКБ</text>
+  <text x="34" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a"><tspan font-weight="700">2. ЭФУ (КамАЗ):</tspan> термореле → реле → 24 В клапан</text>
+  <text x="46" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">свечи накала + подача дизеля факелом (до −25 °C)</text>
+  <rect x="34" y="352" width="324" height="36" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="196" y="374" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">ЗАПРЕТ: никакой «эфир» с решёткой или ЭФУ!</text>
+
+  <!-- Bottom right: ECU & LCV -->
+  <rect x="388" y="236" width="352" height="166" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="564" y="258" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#6d28d9">ЭБУ грузовиков и отличие 12 В (ГАЗель)</text>
+  <text x="402" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">• <tspan font-weight="700">DAF (PACCAR MX):</tspan> износ демпферов → трещины пайки</text>
+  <text x="402" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">• <tspan font-weight="700">КамАЗ (Cummins):</tspan> вибрация, вода, просадка на пуске</text>
+  <text x="402" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">• <tspan font-weight="700">MAN/Volvo/Scania:</tspan> влага в кабинных блоках, массы</text>
+  <text x="402" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">• <tspan font-weight="700">Перед сваркой:</tspan> отключить АКБ и разъёмы ЭБУ</text>
+  <rect x="402" y="352" width="324" height="36" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="564" y="374" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#5b21b6">1 АКБ (14 В) = 12 В (ГАЗель) · 2 АКБ (28 В) = 24 В</text>
+</svg>

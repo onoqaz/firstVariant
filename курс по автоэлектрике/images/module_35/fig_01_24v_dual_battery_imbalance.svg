@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Бортовая сеть 24 В: два АКБ, перекос заряда и масса рамы</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему отбор 12 В с «нижней» батареи убивает обе АКБ за один сезон</text>
+
+  <!-- Left panel: Correct scheme -->
+  <rect x="20" y="64" width="352" height="225" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="32" y="75" width="150" height="22" rx="5" fill="#16a34a"/>
+  <text x="107" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">НОРМА · СБАЛАНСИРОВАНО</text>
+
+  <!-- Battery 1 (Lower) -->
+  <rect x="44" y="122" width="110" height="72" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="99" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">АКБ 1 (нижняя)</text>
+  <text x="99" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d">Покой: 12.6–12.9 В</text>
+  <text x="99" y="179" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d">Заряд: 13.7–14.3 В</text>
+  <text x="56" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">−</text>
+  <text x="138" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">+</text>
+
+  <!-- Jumper -->
+  <line x1="142" y1="122" x2="142" y2="108" stroke="#dc2626" stroke-width="3"/>
+  <line x1="142" y1="108" x2="218" y2="108" stroke="#dc2626" stroke-width="3"/>
+  <line x1="218" y1="108" x2="218" y2="122" stroke="#dc2626" stroke-width="3"/>
+  <text x="180" y="103" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#475569">Перемычка</text>
+
+  <!-- Battery 2 (Upper) -->
+  <rect x="206" y="122" width="110" height="72" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="261" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">АКБ 2 (верхняя)</text>
+  <text x="261" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d">Покой: 12.6–12.9 В</text>
+  <text x="261" y="179" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d">Заряд: 13.7–14.3 В</text>
+  <text x="218" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">−</text>
+  <text x="300" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">+</text>
+
+  <!-- Pair summary -->
+  <rect x="44" y="208" width="304" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text x="196" y="229" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#166534">Пара: покой 25.2–25.8 В · генератор 27.5–28.5 В (Δ &lt; 0.2 В)</text>
+
+  <!-- DC-DC box -->
+  <rect x="44" y="248" width="304" height="30" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="196" y="267" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">12 В техника (рация, магнитола) → ТОЛЬКО через DC-DC 24→12 В</text>
+
+  <!-- Right panel: Imbalance fault -->
+  <rect x="388" y="64" width="352" height="225" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <rect x="400" y="75" width="166" height="22" rx="5" fill="#dc2626"/>
+  <text x="483" y="90" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">ОШИБКА · ПЕРЕКОС ЗАРЯДА</text>
+
+  <!-- Battery 1 starved -->
+  <rect x="412" y="122" width="110" height="72" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="467" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#9a3412">АКБ 1 (голодает)</text>
+  <text x="467" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#c2410c">Покой: 12.0 В</text>
+  <text x="467" y="179" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">Заряд: 13.0 В (недозаряд)</text>
+
+  <!-- Jumper -->
+  <line x1="510" y1="122" x2="510" y2="108" stroke="#dc2626" stroke-width="3"/>
+  <line x1="510" y1="108" x2="586" y2="108" stroke="#dc2626" stroke-width="3"/>
+  <line x1="586" y1="108" x2="586" y2="122" stroke="#dc2626" stroke-width="3"/>
+  <!-- Illegal tap -->
+  <circle cx="548" cy="108" r="5" fill="#dc2626"/>
+  <line x1="548" y1="108" x2="548" y2="95" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2"/>
+  <text x="618" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Рация / 12 В напрямую!</text>
+
+  <!-- Battery 2 boiling -->
+  <rect x="574" y="122" width="110" height="72" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="629" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#991b1b">АКБ 2 (кипит!)</text>
+  <text x="629" y="162" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b91c1c">Покой: 13.4 В</text>
+  <text x="629" y="179" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">Заряд: 15.0 В (выкипает)</text>
+
+  <rect x="412" y="208" width="304" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="564" y="229" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Общий замер «врёт»: 13.0 + 15.0 = 28.0 В (как норма!)</text>
+
+  <rect x="412" y="248" width="304" height="30" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="564" y="267" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Менять АКБ строго ПАРОЙ (одинаковые ёмкость и возраст)</text>
+
+  <!-- Bottom bar: Ground chain -->
+  <rect x="20" y="304" width="720" height="98" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="380" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">Цепь массы грузовика 24 В (проверять падением напряжения ≤ 0.3–0.5 В под нагрузкой)</text>
+
+  <rect x="38" y="340" width="124" height="44" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="100" y="359" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Минус пары АКБ</text>
+  <text x="100" y="375" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">клемма + перемычка</text>
+
+  <line x1="162" y1="362" x2="188" y2="362" stroke="#2563eb" stroke-width="2.5"/>
+  <polygon points="188,357 198,362 188,367" fill="#2563eb"/>
+
+  <rect x="198" y="340" width="142" height="44" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="269" y="359" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#92400e">Выключатель массы</text>
+  <text x="269" y="375" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#92400e">первая точка поиска!</text>
+
+  <line x1="340" y1="362" x2="366" y2="362" stroke="#2563eb" stroke-width="2.5"/>
+  <polygon points="366,357 376,362 366,367" fill="#2563eb"/>
+
+  <rect x="376" y="340" width="110" height="44" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="431" y="359" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Рама шасси</text>
+  <text x="431" y="375" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">соль, ржавчина, ADR*</text>
+
+  <line x1="486" y1="362" x2="512" y2="362" stroke="#2563eb" stroke-width="2.5"/>
+  <polygon points="512,357 522,362 512,367" fill="#2563eb"/>
+
+  <rect x="522" y="340" width="200" height="44" rx="7" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="622" y="359" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Перемычки: ДВС · КПП · Кабина</text>
+  <text x="622" y="375" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">*на ADR масса изолированная (по схеме!)</text>
+</svg>
