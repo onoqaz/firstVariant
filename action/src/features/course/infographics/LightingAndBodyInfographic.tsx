@@ -32,7 +32,7 @@ export const LightingAndBodyInfographic: React.FC<LightingAndBodyInfographicProp
               tab === 'lighting' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Масса фонаря (М05)
+            Масса фонаря (М06)
           </button>
           <button
             type="button"
@@ -41,7 +41,7 @@ export const LightingAndBodyInfographic: React.FC<LightingAndBodyInfographicProp
               tab === 'body' ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Дворники и гофра (М06)
+            Дворники и гофра (М07)
           </button>
         </div>
       </div>

@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { gameSfx } from '../gameSfx';
+import { calculateStars, PASS_MAX_MISTAKES, shuffleArray } from '../gameUtils';
 import { RestorationArtwork } from './RestorationArtwork';
 import type { RestorationGameConfig, RestorationToolDef } from '../types';
 
@@ -60,7 +61,11 @@ function ToolIcon({ iconKey, className }: { iconKey: RestorationToolDef['iconKey
 
 export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) => {
   const [stepIndex, setStepIndex] = useState(0);
-  const [selectedToolId, setSelectedToolId] = useState<string>(config.tools[0]?.id ?? '');
+  const [shuffledTools, setShuffledTools] = useState<RestorationToolDef[]>(() => shuffleArray(config.tools));
+  const [shuffledBonusOptions, setShuffledBonusOptions] = useState(() =>
+    config.bonusQuiz ? shuffleArray(config.bonusQuiz.options) : []
+  );
+  const [selectedToolId, setSelectedToolId] = useState<string | null>(null);
   const [cleanPct, setCleanPct] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [feedback, setFeedback] = useState<{ tone: 'info' | 'ok' | 'bad'; text: string } | null>({
@@ -69,7 +74,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
   });
   const [readyToVerify, setReadyToVerify] = useState(false);
   const [powered, setPowered] = useState(false);
-  const [bonusAnswer, setBonusAnswer] = useState<string | null>(null);
+  const [wrongBonusIds, setWrongBonusIds] = useState<string[]>([]);
   const [bonusDone, setBonusDone] = useState(!config.bonusQuiz);
   const [isDrawing, setIsDrawing] = useState(false);
 
@@ -127,12 +132,14 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
   useEffect(() => {
     paintDirtLayer();
     setStepIndex(0);
-    setSelectedToolId(config.tools[0]?.id ?? '');
+    setShuffledTools(shuffleArray(config.tools));
+    setShuffledBonusOptions(config.bonusQuiz ? shuffleArray(config.bonusQuiz.options) : []);
+    setSelectedToolId(null);
     setCleanPct(0);
     setMistakes(0);
     setReadyToVerify(false);
     setPowered(false);
-    setBonusAnswer(null);
+    setWrongBonusIds([]);
     setBonusDone(!config.bonusQuiz);
     setFeedback({ tone: 'info', text: config.steps[0]?.instruction ?? '' });
   }, [config, paintDirtLayer]);
@@ -160,6 +167,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
   const handleTrapTool = (tool: RestorationToolDef) => {
     gameSfx.playZapError();
     setMistakes((m) => m + 1);
+    setSelectedToolId(null);
     setFeedback({
       tone: 'bad',
       text: `Ошибка технологии! ${tool.trapMessage ?? 'Этот инструмент нельзя применять здесь.'}`,
@@ -167,21 +175,12 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
   };
 
   const handleSelectTool = (tool: RestorationToolDef) => {
-    if (tool.isTrap) {
-      handleTrapTool(tool);
-      return;
-    }
     gameSfx.playClick();
     setSelectedToolId(tool.id);
-    if (currentStep && currentStep.toolId === tool.id) {
-      setFeedback({
-        tone: 'info',
-        text:
-          currentStep.kind === 'scrub'
-            ? `Выбран «${tool.label}». Проводите курсором или пальцем по загрязнённой зоне на верстаке!`
-            : `Выбран «${tool.label}». Нажмите прямо на рабочую область верстака, чтобы выполнить шаг.`,
-      });
-    }
+    setFeedback({
+      tone: 'info',
+      text: `Инструмент «${tool.label}» в руках — примени его на рабочей области верстака.`,
+    });
   };
 
   const scrubAtClientPoint = useCallback(
@@ -236,6 +235,14 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (allStepsDone || !currentStep) return;
 
+    if (!selectedToolId) {
+      setFeedback({
+        tone: 'info',
+        text: 'Сначала выбери инструмент на панели ниже.',
+      });
+      return;
+    }
+
     const tool = config.tools.find((t) => t.id === selectedToolId);
     if (!tool) return;
 
@@ -249,7 +256,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
       setMistakes((m) => m + 1);
       setFeedback({
         tone: 'bad',
-        text: `Сейчас нужен другой инструмент для шага «${currentStep.title}». Подсказка: ${currentStep.instruction}`,
+        text: `Инструмент «${tool.label}» сейчас не подходит для этапа «${currentStep.title}». Проверь правильную технологическую последовательность.`,
       });
       return;
     }
@@ -287,7 +294,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
     setPowered(true);
     gameSfx.playVictory();
     setFeedback({ tone: 'ok', text: config.finalSuccessText });
-    const stars: 1 | 2 | 3 = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+    const stars = calculateStars(mistakes);
     window.setTimeout(() => onComplete(stars, mistakes), 900);
   };
 
@@ -295,14 +302,16 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
     if (!config.bonusQuiz || bonusDone) return;
     const opt = config.bonusQuiz.options.find((o) => o.id === optId);
     if (!opt) return;
-    setBonusAnswer(optId);
     if (opt.isCorrect) {
       gameSfx.playSuccessStep();
       setBonusDone(true);
       setFeedback({ tone: 'ok', text: opt.feedback });
     } else {
       gameSfx.playZapError();
-      setMistakes((m) => m + 1);
+      if (!wrongBonusIds.includes(optId)) {
+        setMistakes((m) => m + 1);
+        setWrongBonusIds((prev) => [...prev, optId]);
+      }
       setFeedback({ tone: 'bad', text: opt.feedback });
     }
   };
@@ -345,9 +354,18 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
           <div className="text-xl font-black font-mono mt-0.5 text-sky-400">
             {Math.round(totalProgress * 100)}%
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Ошибок: {mistakes}</div>
+          <div className={`text-[11px] font-bold mt-0.5 ${mistakes > PASS_MAX_MISTAKES ? 'text-rose-400' : 'text-slate-400'}`}>
+            Ошибок: {mistakes} / {PASS_MAX_MISTAKES}
+          </div>
         </div>
       </div>
+
+      {mistakes > PASS_MAX_MISTAKES && (
+        <div className="rounded-xl px-4 py-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>Превышен лимит ошибок ({'>'} {PASS_MAX_MISTAKES}): можно дойти до конца для тренировки, но работу придётся пересдать.</span>
+        </div>
+      )}
 
       {/* Main Workbench Canvas */}
       <div className="rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 shadow-lg">
@@ -411,11 +429,11 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
       {/* Tool Belt */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
         <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Инструменты на верстаке (будь осторожен с ловушками!)
+          Инструменты на верстаке
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-          {config.tools.map((tool) => {
-            const active = selectedToolId === tool.id && !tool.isTrap;
+          {shuffledTools.map((tool) => {
+            const active = selectedToolId === tool.id;
             return (
               <button
                 key={tool.id}
@@ -424,9 +442,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
                 className={`p-2.5 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                   active
                     ? 'bg-amber-500/20 border-amber-500 text-amber-900 dark:text-amber-200 ring-2 ring-amber-500/30'
-                    : tool.isTrap
-                      ? 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-rose-400'
-                      : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                    : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-sky-400'
                 }`}
               >
                 <div
@@ -459,6 +475,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
           {config.steps.map((s, idx) => {
             const done = idx < stepIndex;
             const current = idx === stepIndex;
+            const hidden = idx > stepIndex;
             return (
               <div
                 key={s.id}
@@ -473,7 +490,7 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
                 <div className="font-extrabold flex items-center gap-1.5">
                   <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${done ? 'opacity-100' : 'opacity-30'}`} />
                   <span>
-                    {idx + 1}. {s.title}
+                    {hidden ? `Шаг ${idx + 1}. Откроется после выполнения предыдущего этапа` : `${idx + 1}. ${s.title}`}
                   </span>
                 </div>
               </div>
@@ -489,13 +506,13 @@ export const RestorationBenchEngine: React.FC<Props> = ({ config, onComplete }) 
             Контрольный замер мастера: {config.bonusQuiz.prompt}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            {config.bonusQuiz.options.map((opt) => (
+            {shuffledBonusOptions.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => handleBonusPick(opt.id)}
                 className={`p-3 rounded-xl border text-left text-xs font-bold transition-colors ${
-                  bonusAnswer === opt.id && !opt.isCorrect
+                  wrongBonusIds.includes(opt.id)
                     ? 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300'
                     : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-amber-500'
                 }`}

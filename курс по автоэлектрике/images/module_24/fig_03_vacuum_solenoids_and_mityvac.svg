@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">3-ходовой ШИМ-соленоид (N75 / N18 / VSV) и проверка Mityvac</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Диагностика всегда делится на ДВЕ половины: электрическую (обмотка + ШИМ) и пневматическую (вакуум + мембрана)</text>
+
+  <!-- Main Solenoid Schematic -->
+  <rect x="24" y="64" width="712" height="178" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+
+  <!-- Left: VAC source -->
+  <rect x="46" y="106" width="128" height="58" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="110" y="129" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">Вакуум-насос</text>
+  <text x="110" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#1d4ed8">−0.8…−0.9 бар (VAC)</text>
+
+  <line x1="174" y1="135" x2="250" y2="135" stroke="#2563eb" stroke-width="4"/>
+  <text x="212" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">VAC</text>
+
+  <!-- Center: 3-way solenoid body -->
+  <rect x="250" y="88" width="186" height="114" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2.2"/>
+  <text x="343" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">3-ходовой соленоид</text>
+  <text x="343" y="123" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">N75 / N18 / VSV / VIS</text>
+
+  <!-- Coil box inside -->
+  <rect x="272" y="136" width="142" height="34" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="343" y="157" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#92400e">Обмотка 14–40 Ом (ШИМ)</text>
+
+  <!-- ATM port down -->
+  <line x1="343" y1="202" x2="343" y2="224" stroke="#64748b" stroke-width="4"/>
+  <rect x="260" y="210" width="166" height="24" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+  <text x="343" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b">ATM — фильтр-сапун (НЕ глушить!)</text>
+
+  <!-- ECU PWM wire top -->
+  <path d="M 343 76 L 343 88" stroke="#dc2626" stroke-width="2.5"/>
+  <rect x="278" y="68" width="130" height="18" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="343" y="81" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#991b1b">ЭБУ: +12 В + ШИМ-масса</text>
+
+  <!-- Right: OUT to Actuator -->
+  <line x1="436" y1="135" x2="520" y2="135" stroke="#059669" stroke-width="4"/>
+  <text x="478" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#059669">OUT</text>
+
+  <!-- Actuator -->
+  <rect x="520" y="96" width="188" height="86" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="614" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#065f46">Мембранный актуатор</text>
+  <line x1="540" y1="138" x2="688" y2="138" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 2"/>
+  <rect x="606" y="138" width="16" height="36" fill="#475569"/>
+  <text x="614" y="196" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">Шток VGT / EGR / заслонки</text>
+
+  <!-- Trap callout -->
+  <text x="110" y="186" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">Забит сапун ATM →</text>
+  <text x="110" y="200" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#78350f">вакуум не сбрасывается</text>
+  <text x="110" y="213" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#78350f">(передув VGT / завис EGR!)</text>
+
+  <!-- Bottom 2 check blocks -->
+  <rect x="24" y="256" width="346" height="142" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="197" y="278" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d4ed8">1. Электрическая проверка соленоида</text>
+  <text x="38" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Сопротивление обмотки: обычно <tspan font-weight="700">14–40 Ом</tspan>.</text>
+  <text x="38" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• <tspan font-weight="700">OL</tspan> = обрыв катушки; <tspan font-weight="700">0–2 Ом</tspan> = межвитковое КЗ.</text>
+  <text x="38" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Проверить <tspan font-weight="700">+12 В</tspan> на питающем пине под нагрузкой.</text>
+  <text x="38" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• На втором пине — <tspan font-weight="700">ШИМ-управление массой</tspan> от ЭБУ</text>
+  <text x="48" y="373" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">(осциллограф: прямоугольник 0 ↔ 12 В, ~150–300 Гц).</text>
+
+  <rect x="390" y="256" width="346" height="142" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="563" y="278" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#166534">2. Пневмопроверка пистолетом Mityvac</text>
+  <text x="404" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Снять шланг с актуатора и подключить <tspan font-weight="700">Mityvac</tspan>.</text>
+  <text x="404" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Откачать до <tspan font-weight="700">−0.6…−0.7 бар</tspan> и наблюдать стрелку:</text>
+  <text x="414" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#166534">– <tspan font-weight="700">Держит 1–2 мин</tspan>, шток идёт плавно = мембрана OK.</text>
+  <text x="414" y="355" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#991b1b">– <tspan font-weight="700">Стрелка падает</tspan> = порвана мембрана актуатора!</text>
+  <text x="404" y="376" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">• Также проверить <tspan font-weight="700">VAC на входе</tspan> соленоида и трубку</text>
+  <text x="414" y="390" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">на растрескивание (силиконовые шланги долговечнее).</text>
+</svg>

@@ -109,7 +109,7 @@ export const ElectricMotorsInfographic: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-400">
             <Cpu className="w-4 h-4" />
-            Интерактивная лаборатория · Электродвигатели авто (Модуль 34)
+            Интерактивная лаборатория · Электродвигатели авто (Модуль 08)
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             Осциллограмма пульсаций тока, физика клина (Back-EMF) и тестер BLDC / шагового

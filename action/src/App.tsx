@@ -25,9 +25,7 @@ export function App() {
             <Route index element={<Navigate to="/course" replace />} />
             <Route path="course" element={<CourseListPage />} />
             <Route path="course/:id" element={<ModuleReaderPage />} />
-            <Route path="quizzes" element={<Navigate to="/course" replace />} />
             <Route path="quiz/:id" element={<QuizRunnerPage />} />
-            <Route path="review" element={<Navigate to="/course" replace />} />
             <Route path="probe" element={<MultimeterProbePage />} />
             <Route path="garage-sim" element={<GarageSimPage />} />
             <Route path="scope" element={<OscilloscopePage />} />

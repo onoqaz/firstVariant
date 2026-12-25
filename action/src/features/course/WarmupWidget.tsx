@@ -109,7 +109,6 @@ export const WarmupWidget: React.FC<WarmupWidgetProps> = ({ currentModuleId }) =
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 truncate"></p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">

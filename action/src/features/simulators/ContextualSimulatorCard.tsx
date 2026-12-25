@@ -52,7 +52,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 05: Система освещения
-  if (moduleId === '05' && /мерцан|масс/.test(title)) {
+  if (moduleId === '06' && /мерцан|масс/.test(title)) {
     return {
       tab: 'circuit',
       title: 'Симулятор автомобильной цепи — падение ΔU на лампах фар',
@@ -63,7 +63,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 06: Электрооборудование кузова (обогрев заднего стекла)
-  if (moduleId === '06' && /обогрев.*стекл/.test(title)) {
+  if (moduleId === '07' && /обогрев.*стекл/.test(title)) {
     return {
       tab: 'relay',
       title: 'Симулятор реле — цепь обогрева заднего стекла',
@@ -74,7 +74,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 09: Диагностика (падение напряжения и утечка)
-  if (moduleId === '09' && /утечк|падени/.test(title)) {
+  if (moduleId === '25' && /утечк|падени/.test(title)) {
     return {
       tab: 'circuit',
       title: 'Симулятор автомобильной цепи — проверка падения ΔU',
@@ -85,7 +85,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 10: Специальные системы (гибриды и EV)
-  if (moduleId === '10' && /гибрид|\bev\b|высоковольт|инвертор/.test(title)) {
+  if (moduleId === '32' && /гибрид|\bev\b|высоковольт|инвертор/.test(title)) {
     return {
       tab: 'motor',
       title: 'Симулятор трёхфазного электродвигателя (P_вх, P_вала, момент)',
@@ -95,7 +95,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 12: Сигнализации (подключение и реле блокировки)
-  if (moduleId === '12' && /блокировк|подключен/.test(title)) {
+  if (moduleId === '20' && /блокировк|подключен/.test(title)) {
     return {
       tab: 'relay',
       title: 'Симулятор реле — логика реле блокировки',
@@ -105,7 +105,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 15: Практические навыки (стандарты монтажа)
-  if (moduleId === '15' && /монтаж|стандарт/.test(title)) {
+  if (moduleId === '03' && /монтаж|стандарт/.test(title)) {
     return {
       tab: 'circuit',
       title: 'Симулятор автомобильной цепи — подбор сечения провода',
@@ -116,7 +116,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 18: Работа со схемами (DIN 72552)
-  if (moduleId === '18' && /din\s*72552|обозначен/.test(title)) {
+  if (moduleId === '10' && /din\s*72552|обозначен/.test(title)) {
     return {
       tab: 'relay',
       title: 'Симулятор реле — клеммы DIN 72552 (85, 86, 30, 87)',
@@ -126,7 +126,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 21: Домашний стенд и лабораторные работы
-  if (moduleId === '21' && /лабораторн/.test(title)) {
+  if (moduleId === '02' && /лабораторн/.test(title)) {
     return {
       tab: 'circuit',
       title: 'Симулятор автомобильной цепи — виртуальный аналог лаб. работ',
@@ -136,7 +136,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 34: Электродвигатели в автомобиле
-  if (moduleId === '34' && /классифик/.test(title)) {
+  if (moduleId === '08' && /классифик/.test(title)) {
     return {
       tab: 'motor',
       title: 'Симулятор трёхфазного электродвигателя — мощность, момент и клин',
@@ -146,7 +146,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 35: Грузовая автоэлектрика 24 В
-  if (moduleId === '35' && /архитектур|24\s*в/.test(title)) {
+  if (moduleId === '33' && /архитектур|24\s*в/.test(title)) {
     return {
       tab: 'circuit',
       title: 'Симулятор автомобильной цепи — преднастройка сети 24 В',
@@ -163,7 +163,7 @@ export function matchContextualSimulator(
   }
 
   // Модуль 36: Автономные отопители и системы подогрева
-  if (moduleId === '36') {
+  if (moduleId === '34') {
     if (/циклограмм|питани/.test(title)) {
       return {
         tab: 'circuit',

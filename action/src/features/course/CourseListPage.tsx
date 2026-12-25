@@ -26,12 +26,13 @@ import type { CourseModule } from '../../types/course';
 
 const modules = courseData as CourseModule[];
 
-type LevelFilter = 1 | 2 | 3;
+type LevelFilter = 1 | 2 | 3 | 4;
 
 const LEVEL_TITLES: Record<LevelFilter, string> = {
-  1: 'Уровень 1: Ядро',
-  2: 'Уровень 2: Специализации',
-  3: 'Уровень 3: Профессиональный диагност',
+  1: 'Уровень 1: Стажёр',
+  2: 'Уровень 2: Автоэлектрик',
+  3: 'Уровень 3: Диагност',
+  4: 'Уровень 4: Мастер-эксперт',
 };
 
 export const CourseListPage: React.FC = () => {
@@ -39,7 +40,7 @@ export const CourseListPage: React.FC = () => {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(1);
   const [trackFilter, setTrackFilter] = useState<string>('all');
   const [showJournal, setShowJournal] = useState(false);
-  const [openBossLevel, setOpenBossLevel] = useState<1 | 2 | 3 | null>(null);
+  const [openBossLevel, setOpenBossLevel] = useState<1 | 2 | 3 | 4 | null>(null);
 
   const tracks = useMemo(() => {
     const set = new Set<string>();
@@ -74,6 +75,7 @@ export const CourseListPage: React.FC = () => {
 
   const level2Unlocked = isLevelUnlocked(2, state);
   const level3Unlocked = isLevelUnlocked(3, state);
+  const level4Unlocked = isLevelUnlocked(4, state);
 
   const bossCase = LEVEL_BOSS_CASES[levelFilter];
   const bossUnlocked = levelCompletedCount >= levelModules.length && levelModules.length > 0;
@@ -218,7 +220,7 @@ export const CourseListPage: React.FC = () => {
             </div>
             <h2 className="text-2xl font-extrabold mt-1">{LEVEL_TITLES[levelFilter]}</h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Всего в курсе: {modules.length} модулей (01–37 и 17b) · Изучено на этом уровне: {levelCompletedCount} из {levelModules.length}. Читай подглавы по порядку, отвечай на вопросы и открывай практику и игру модуля.
+              Всего в курсе: {modules.length} модулей (01–39) · Изучено на этом уровне: {levelCompletedCount} из {levelModules.length}. Читай подглавы по порядку, отвечай на вопросы и открывай практику и игру модуля.
             </p>
           </div>
         </div>
@@ -236,7 +238,7 @@ export const CourseListPage: React.FC = () => {
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                Уровень 1: Ядро ({modules.filter((m) => m.level === 1).length})
+                Уровень 1: Стажёр ({modules.filter((m) => m.level === 1).length})
               </button>
               <button
                 type="button"
@@ -248,7 +250,7 @@ export const CourseListPage: React.FC = () => {
                 }`}
               >
                 {!level2Unlocked && <Lock className="w-3.5 h-3.5 opacity-80" />}
-                <span>Уровень 2: Специализации ({modules.filter((m) => m.level === 2).length})</span>
+                <span>Уровень 2: Автоэлектрик ({modules.filter((m) => m.level === 2).length})</span>
               </button>
               <button
                 type="button"
@@ -261,6 +263,18 @@ export const CourseListPage: React.FC = () => {
               >
                 {!level3Unlocked && <Lock className="w-3.5 h-3.5 opacity-80" />}
                 <span>Уровень 3: Диагност ({modules.filter((m) => m.level === 3).length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleLevelChange(4)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  levelFilter === 4
+                    ? 'bg-violet-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {!level4Unlocked && <Lock className="w-3.5 h-3.5 opacity-80" />}
+                <span>Уровень 4: Мастер-эксперт ({modules.filter((m) => m.level === 4).length})</span>
               </button>
             </div>
           </div>

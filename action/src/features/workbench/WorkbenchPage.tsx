@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -195,7 +195,7 @@ function checkDeltaUFuse(raw: string): ValidatorCheckResult {
 }
 
 export const WorkbenchPage: React.FC = () => {
-  const { state, toggleLabComplete } = useProgress();
+  const { state, toggleLabComplete, completeMission } = useProgress();
   const [activeLab, setActiveLab] = useState<LabId>('lab1');
 
   // Lab 1 state
@@ -324,6 +324,16 @@ export const WorkbenchPage: React.FC = () => {
   const rDeltaGnd = useMemo(() => checkDeltaUGnd(valDeltaGnd), [valDeltaGnd]);
   const rUDivider = useMemo(() => checkUDivider(valUDivider), [valUDivider]);
   const rDeltaFuse = useMemo(() => checkDeltaUFuse(valDeltaFuse), [valDeltaFuse]);
+
+  const verifiedValidatorCount = [rULamp, rDeltaGnd, rUDivider, rDeltaFuse].filter(
+    (r) => r.status === 'ok'
+  ).length;
+
+  useEffect(() => {
+    if (verifiedValidatorCount >= 2 && !state.completedMissions.includes('workbench-verified-2')) {
+      completeMission('workbench-verified-2', 30);
+    }
+  }, [verifiedValidatorCount, state.completedMissions, completeMission]);
 
   const currentLabMeta = LABS.find((l) => l.id === activeLab)!;
   const isCurrentLabDone = state.completedLabs.includes(currentLabMeta.storeId);

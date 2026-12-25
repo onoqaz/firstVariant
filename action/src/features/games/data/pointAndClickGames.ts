@@ -2,12 +2,10 @@ import type { PointAndClickGameConfig } from '../types';
 
 export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
   {
-    moduleId: '03',
+    moduleId: '22',
     title: 'Охота за троением COP',
     subtitle: 'Найди масляный колодец и катушку без затухающих колебаний на осциллограмме',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 3,
     clientQuote: '«На разгоне мотор дёргается и моргает Check Engine (P0303). Уже поменял свечи — не помогло!»',
     briefing:
       'Осмотри все 4 цилиндра глазами, сними вторичку COP осциллографом и проверь жгут. Не меняй исправные катушки — найди истинную причину пропусков!',
@@ -42,7 +40,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         x: 380, y: 128, w: 96, h: 112,
         isCulprit: true,
         repairFeedback: 'Колодец Ц3 осушен, прокладка заменена, пробитая катушка Ц3 заменена — мотор шепчет!',
-        defaultReaction: { readingTitle: 'Питание есть', readingValue: '12.5 В', status: 'warning', log: 'На фишке питание 12.5 В и масса в норме. Проверь глазами и осциллографом!' },
+        defaultReaction: { readingTitle: 'Питание на фишке', readingValue: '12.5 В', status: 'normal', log: 'На разъёме напряжение питания 12.5 В и масса в норме. Этим прибором дефект не выявлен.' },
         reactions: {
           eye: {
             readingTitle: 'Масло в колодце Ц3!',
@@ -88,12 +86,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     ],
   },
   {
-    moduleId: '06',
+    moduleId: '07',
     title: 'Тайна мёртвой двери',
     subtitle: 'Вскрой гофру стойки A и найди перелом силового провода под изоляцией',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 3,
     clientQuote: '«Водительский стеклоподъёмник, динамик и замок умирают, когда открываешь дверь шире 45°!»',
     briefing:
       'Симптом зависит от угла открытия двери — проверь питание, осмотри гофру и не меняй дорогой блок кнопок, пока не проверишь жгут на изгибе.',
@@ -112,7 +108,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         x: 160, y: 148, w: 120, h: 68,
         isCulprit: true,
         repairFeedback: 'Замена участка на гибкий силиконовый провод со смещёнными стыками вне зоны изгиба!',
-        defaultReaction: { readingTitle: 'Подозрительный изгиб', readingValue: 'Дёргай дверь!', status: 'warning', log: 'Сними гофру осмотром или нагрузи линию контрольной лампой.' },
+        defaultReaction: { readingTitle: 'Без явных отклонений', readingValue: 'Изгиб', status: 'normal', log: 'Этим прибором устойчивого отклонения на узле в покое не зафиксировано.' },
         reactions: {
           eye: {
             readingTitle: 'Перелом 2 проводов!',
@@ -166,12 +162,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     ],
   },
   {
-    moduleId: '12',
+    moduleId: '20',
     title: 'Гнездо под торпедо',
     subtitle: 'Разбери «бороду» скруток после гаражной сигналки и найди реле блокировки',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 3,
     clientQuote: '«Машина то не заводится вообще, то за ночь высаживает аккумулятор в ноль после прошлого хозяина!»',
     briefing:
       'Под панелью пучок чужеродных красных и синих скруток. Прозвони цепи в покое, найди скрытую блокировку бензонасоса и спящего «вампира» (GPS-трекер), затем демонтируй виновника.',
@@ -198,7 +192,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         x: 284, y: 102, w: 152, h: 92,
         isCulprit: true,
         repairFeedback: 'Окисленное реле блокировки удалено, штатный провод бензонасоса обжат гильзой ГМЛ!',
-        defaultReaction: { readingTitle: 'Нештатная скрутка!', readingValue: 'Подозрительно', status: 'warning', log: 'К проводам штатного жгута примотано китайское реле — проверь контролькой!' },
+        defaultReaction: { readingTitle: 'Отклонений не видно', readingValue: 'Врезка', status: 'normal', log: 'Штатная обвязка рядом с этим узлом в порядке. Этим прибором причина не подтверждена.' },
         reactions: {
           lamp: {
             readingTitle: 'Обрыв в контактах реле!',
@@ -221,7 +215,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'tracker',
         label: 'GPS-маяк',
         x: 504, y: 108, w: 142, h: 92,
-        defaultReaction: { readingTitle: 'Постоянный плюс', readingValue: '12.5 В', status: 'warning', log: 'Проверь потребление в покое клещами!' },
+        defaultReaction: { readingTitle: 'Постоянный плюс', readingValue: '12.5 В', status: 'normal', log: 'На линии присутствует постоянное напряжение 12.5 В. Этим прибором утечка не зафиксирована.' },
         reactions: {
           meter: {
             readingTitle: 'Утечка 260 мА!',
@@ -260,12 +254,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     ],
   },
   {
-    moduleId: '17',
+    moduleId: '16',
     title: 'Полевой Макгайвер',
     subtitle: 'Найди глухое КЗ одной лампой H4 и перегретое реле пирометром',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 3,
     clientQuote: '«Я спалил уже пачку предохранителей F14 — сгорают мгновенно при включении зажигания!»',
     briefing:
       'Тратить ещё десять предохранителей бессмысленно. Используй лампу H4 (55 Вт) как ограничитель тока вместо преда, пробей пирометром блок реле и найди точку КЗ!',
@@ -282,7 +274,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'f14',
         label: 'Гнездо F14',
         x: 72, y: 110, w: 170, h: 104,
-        defaultReaction: { readingTitle: 'Поставь H4!', readingValue: 'СГОРЕЛ', status: 'warning', log: 'Предохранитель выбивает — вставь сюда лампу H4 вместо преда!' },
+        defaultReaction: { readingTitle: 'Гнездо обесточено', readingValue: 'СГОРЕЛ', status: 'normal', log: 'Предохранитель перегорел, цепь разомкнута. Этим прибором локализовать КЗ дальше не удалось.' },
         reactions: {
           lamp: {
             readingTitle: 'Лампа горит В ПОЛНЫЙ НАКАЛ!',
@@ -298,7 +290,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'relay',
         label: 'Реле K3',
         x: 275, y: 110, w: 170, h: 104,
-        defaultReaction: { readingTitle: 'Крышка тёплая', readingValue: 'OK?', status: 'warning', log: 'Проверь температуру пирометром!' },
+        defaultReaction: { readingTitle: 'Корпус тёплый', readingValue: 'В работе', status: 'normal', log: 'Этим прибором явного обрыва или следов гари не видно.' },
         reactions: {
           temp: {
             readingTitle: 'Нагрев +86 °C!',
@@ -325,7 +317,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         x: 120, y: 246, w: 215, h: 92,
         isCulprit: true,
         repairFeedback: 'Перетёртый провод восстановлен и отведён в гофре — лампа H4 погасла, ставим штатный пред!',
-        defaultReaction: { readingTitle: 'Жгут лежит на металле', readingValue: 'Пошевели!', status: 'warning', log: 'Проверь реакцию при шевелении жгута!' },
+        defaultReaction: { readingTitle: 'Визуально целый', readingValue: 'В гофре', status: 'normal', log: 'Жгут проходит рядом с кронштейном, внешне в покое контакта не видно.' },
         reactions: {
           eye: {
             readingTitle: 'Лампа H4 МИГНУЛА И ПОГАСЛА!',
@@ -355,12 +347,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     ],
   },
   {
-    moduleId: '17b',
+    moduleId: '36',
     title: 'Тайные приёмы профи: Common Rail',
     subtitle: 'Поставь 4 шприца на обратку и поймай форсунку, сливающую всю рампу',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 3,
     clientQuote: '«На холодную ещё схватывает, а на горячую кручу по 10 секунд — и ни одной вспышки!»',
     briefing:
       'У дизеля Common Rail общая рампа (Common). Если одна форсунка льёт в обратку, давление не дотягивает до пусковых 250 бар и ЭБУ молчит на ВСЕ цилиндры. Подключи шприцы и найди виновницу!',
@@ -376,7 +366,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'rail',
         label: 'Рампа и датчик',
         x: 96, y: 102, w: 528, h: 32,
-        defaultReaction: { readingTitle: 'Померь сканером', readingValue: '?', status: 'warning', log: 'Посмотри давление при прокрутке стартером.' },
+        defaultReaction: { readingTitle: 'Датчик на месте', readingValue: 'Подключён', status: 'normal', log: 'Разъём и корпус датчика без повреждений. Этим прибором причину не подтвердить.' },
         reactions: {
           obd: {
             readingTitle: 'Давление всего 135 бар!',
@@ -414,7 +404,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         x: 382, y: 156, w: 84, h: 122,
         isCulprit: true,
         repairFeedback: 'Форсунка Ц3 заменена и прописана IMA-кодом! Рампа мгновенно набирает 310 бар — запуск с пол-оборота!',
-        defaultReaction: { readingTitle: 'Подключи шприцы!', readingValue: '?', status: 'warning', log: 'Поставь набор шприцев на обратку!' },
+        defaultReaction: { readingTitle: 'Ц3: корпус сухой', readingValue: 'Осмотр', status: 'normal', log: 'Снаружи топливных подтёков и обрыва фишки Ц3 нет. Этим прибором дефект не выявлен.' },
         reactions: {
           syringe: {
             readingTitle: 'ШПРИЦ Ц3 ПОЛНЫЙ: 38 мл!',
@@ -447,12 +437,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     ],
   },
   {
-    moduleId: '25',
+    moduleId: '28',
     title: 'Опрессовка дымом и передув',
     subtitle: 'Найди свистящую дыру патрубка интеркулера и сверь Target vs Actual Boost',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 3,
     clientQuote: '«При обгоне на 110 км/ч машина вдруг тупеет и падает в аварию! После перезапуска едет снова.»',
     briefing:
       'В логе наддува виден провал и дым/недодув (или отсечка по передуву). Подключи дымогенератор, проверь клапан N75 и устрани реальную утечку воздуха.',
@@ -487,7 +475,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         x: 318, y: 196, w: 165, h: 100,
         isCulprit: true,
         repairFeedback: 'Треснувший патрубок интеркулера заменён на усиленный силикон — наддув 2.20 = 2.20 бар!',
-        defaultReaction: { readingTitle: 'Масляный налёт', readingValue: 'Подай дым!', status: 'warning', log: 'Внизу патрубка есть запотевание маслом — верный признак утечки наддува.' },
+        defaultReaction: { readingTitle: 'Масляное запотевание', readingValue: 'В покое', status: 'normal', log: 'В статике трещину снизу патрубка не разглядеть. Этим прибором утечка не подтверждена.' },
         reactions: {
           smoke: {
             readingTitle: 'ГУСТОЙ ДЫМ ИЗ ТРЕЩИНЫ!',
@@ -518,12 +506,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     ],
   },
   {
-    moduleId: '31',
+    moduleId: '37',
     title: 'Антиперекуп за 10 минут',
     subtitle: 'Осмотри б/у машину с толщиномером и OBD и разоблачи свежий сброс ошибок',
     genre: 'point-and-click',
-    genreLabel: 'Point-and-Click',
-    estimatedMinutes: 4,
     clientQuote: '«Машина идеальная, от дедушки, только с полировки! Задаток нужно оставить прямо сейчас!»',
     briefing:
       'Твоя задача — найти минимум 4 реальных подвоха перед покупкой: свежий сброс ошибок в OBD, шпаклёвку на стойке, скрученный пробег в АКПП и следы ремонта лонжерона.',
@@ -540,7 +526,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'obd-port',
         label: 'OBD / Салон',
         x: 245, y: 118, w: 170, h: 72,
-        defaultReaction: { readingTitle: 'Подключи OBD!', readingValue: '?', status: 'warning', log: 'Прочитай мониторы готовности и пробег в блоках!' },
+        defaultReaction: { readingTitle: 'Осмотр салона', readingValue: 'Чисто', status: 'normal', log: 'Органы управления и панель без явных потёртостей. Этим прибором скрытые факты не выявить.' },
         reactions: {
           obd: {
             readingTitle: 'DTC cleared: 4 км!',
@@ -555,7 +541,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'hood',
         label: 'Капот / Лонжерон',
         x: 495, y: 145, w: 155, h: 80,
-        defaultReaction: { readingTitle: 'Проверь болты и АКБ', readingValue: '?', status: 'warning', log: 'Осмотри фонариком, толщиномером и померь вольты!' },
+        defaultReaction: { readingTitle: 'Отклонений не найдено', readingValue: 'ОК?', status: 'normal', log: 'Этим прибором критичных дефектов в моторном отсеке не обнаружено.' },
         reactions: {
           eye: {
             readingTitle: 'Срезаны болты крыла',
@@ -576,7 +562,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'pillar',
         label: 'Средняя стойка',
         x: 375, y: 105, w: 110, h: 120,
-        defaultReaction: { readingTitle: 'Замерь ЛКП!', readingValue: '?', status: 'warning', log: 'Приложи толщиномер к стойке и крыше.' },
+        defaultReaction: { readingTitle: 'Внешне ровно', readingValue: 'Осмотр', status: 'normal', log: 'Зазоры двери выглядят аккуратно. Этим прибором толщину покрытия и шпаклёвку не проверить.' },
         reactions: {
           paint: {
             readingTitle: '1450 микрон!!',
@@ -591,7 +577,7 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
         id: 'rear',
         label: 'Заднее крыло',
         x: 92, y: 168, w: 145, h: 86,
-        defaultReaction: { readingTitle: 'Осмотри зазоры', readingValue: '?', status: 'warning', log: 'Пройдись толщиномером по арке.' },
+        defaultReaction: { readingTitle: 'Внешне аккуратно', readingValue: 'Осмотр', status: 'normal', log: 'Видимых потёков лака и царапин издалека нет. Выбери подходящий способ проверки.' },
         reactions: {
           paint: {
             readingTitle: 'Вторичный окрас',
@@ -608,9 +594,10 @@ export const POINT_AND_CLICK_GAMES: PointAndClickGameConfig[] = [
     verdict: {
       prompt: 'Собраны все улики! Какой честный вердикт ты дашь покупателю?',
       options: [
-        { id: 'a', label: 'Брать срочно, машина «огонь» — генератор же 14.2 В!', isCorrect: false, feedback: 'Нельзя смотреть только на вольтметр — кузов после сильных ударов, пробег скручен вдвое!' },
+        { id: 'a', label: 'Рекомендовать к покупке: по электрике заряд 14.2 В в норме, остальное — мелочи возраста', isCorrect: false, feedback: 'Нельзя опираться только на вольтметр — кузов после сильных ударов, а пробег скручен вдвое!' },
         { id: 'b', label: 'Отказаться от покупки: скрученный пробег, свежий сброс DTC и шпаклёвка на стойке', isCorrect: true, feedback: 'Браво! Ты спас клиенту миллион рублей и безопасность.' },
-        { id: 'c', label: 'Сторговать 10 000 ₽ на полировку и купить', isCorrect: false, feedback: 'При ударе в силовую стойку и пробеге 214 тыс. вместо 98 тыс. мелкий торг не решает рисков.' },
+        { id: 'c', label: 'Купить с небольшим торгом на косметику заднего крыла и замену расходников', isCorrect: false, feedback: 'При ударе в силовую стойку и пробеге 214 тыс. вместо 98 тыс. мелкий торг не решает рисков.' },
+        { id: 'd', label: 'Взять машину с условием скидки на чистку катализатора — мониторы просто не успели завершиться после замены АКБ', isCorrect: false, feedback: 'Свежий сброс DTC (4 км назад) вместе с разницей пробега 214 vs 98 тыс. и 1450 мкм на стойке — явные признаки предпродажной маскировки.' },
       ],
     },
     winHint: 'Readiness Incomplete + DTC cleared 4 км — железное доказательство сброса ошибок прямо перед показом.',

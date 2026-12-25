@@ -81,13 +81,11 @@ export interface ModuleSubchapter {
 
 export interface CourseModule {
   id: string;
-  file: string;
   fullTitle: string;
   shortTitle: string;
   summary: string;
-  level: 1 | 2 | 3;
+  level: 1 | 2 | 3 | 4;
   track: string;
-  words: number;
   readingMinutes: number;
   images: CourseImage[];
   content: string;
@@ -96,8 +94,6 @@ export interface CourseModule {
   subchapters: ModuleSubchapter[];
 }
 
-export type QuizFormatTag = 'error-hunt' | 'contrast' | 'case' | 'theory';
-
 export interface QuizContrast {
   left: string;
   right: string;
@@ -105,24 +101,16 @@ export interface QuizContrast {
 
 export interface QuizItem {
   id: string;
-  number: number;
   question: string;
   answer: string;
-  isPractical: boolean;
-  formatTag: QuizFormatTag;
-  hint?: string;
   norms?: string;
   mnemonic?: string;
   trap?: string;
-  contrast?: QuizContrast;
-  extractedNorms: string[];
-  image?: CourseImage;
   hasRichAnchors: boolean;
 }
 
 export interface ModuleQuiz {
   moduleId: string;
-  title: string;
   items: QuizItem[];
 }
 

@@ -7,7 +7,7 @@ interface LevelBossModalProps {
   boss: LevelBossCase | null;
   alreadyCompleted: boolean;
   onClose: () => void;
-  onComplete: (level: 1 | 2 | 3) => void;
+  onComplete: (level: 1 | 2 | 3 | 4) => void;
 }
 
 export const LevelBossModal: React.FC<LevelBossModalProps> = ({

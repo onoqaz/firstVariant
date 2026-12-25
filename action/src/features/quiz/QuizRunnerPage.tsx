@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -19,6 +20,7 @@ import { getModuleSequenceInfo } from '../course/courseSequence';
 import courseData from '../../data/courseData.json';
 import { GENRE_META, getModuleGame } from '../games/registry';
 import { gameSfx } from '../games/gameSfx';
+import { isPassingStars, PASS_MAX_MISTAKES } from '../games/gameUtils';
 import { RestorationBenchEngine } from '../games/engines/RestorationBenchEngine';
 import { PointAndClickEngine } from '../games/engines/PointAndClickEngine';
 import { InteractivePuzzleEngine } from '../games/engines/InteractivePuzzleEngine';
@@ -63,7 +65,9 @@ export const QuizRunnerPage: React.FC = () => {
 
   const handleComplete = (stars: 1 | 2 | 3, mistakes: number) => {
     if (!game) return;
-    recordGameResult(game.moduleId, stars, mistakes);
+    if (isPassingStars(stars)) {
+      recordGameResult(game.moduleId, stars, mistakes);
+    }
     setOutcome({ stars, mistakes });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -204,6 +208,9 @@ export const QuizRunnerPage: React.FC = () => {
               <Gamepad2 className="w-3.5 h-3.5" />
               {meta.shortLabel}
             </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              Зачёт: ≥ 2★ (≤ {PASS_MAX_MISTAKES} ошибок)
+            </span>
             {saved?.completed && (
               <span className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30">
                 {[1, 2, 3].map((n) => (
@@ -281,80 +288,136 @@ export const QuizRunnerPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Victory screen OR Active Game Engine */}
+      {/* Victory / Retake screen OR Active Game Engine */}
       {outcome ? (
-        <div className="bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 md:p-8 space-y-6 text-center shadow-lg">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
-            <Trophy className="w-9 h-9" />
-          </div>
-
-          <div className="space-y-1">
-            <h2 className="text-2xl md:text-3xl font-extrabold">Работа сдана!</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Модуль {mod.id}: {mod.shortTitle}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-center gap-2">
-            {[1, 2, 3].map((n) => (
-              <Star
-                key={n}
-                className={`w-10 h-10 transition-transform ${
-                  n <= outcome.stars
-                    ? 'text-amber-400 fill-amber-400 scale-110'
-                    : 'text-slate-300 dark:text-slate-700'
-                }`}
-              />
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-extrabold">
-            <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              Ошибок: {outcome.mistakes}
-            </span>
-            <span className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              {outcome.stars === 3 ? 'Безупречный ремонт (+80 XP · +3 500 ₽)' : 'Засчитано (+60 XP · +2 500 ₽)'}
-            </span>
-          </div>
-
-          <div className="max-w-2xl mx-auto text-left bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Что закрепили на практике
+        isPassingStars(outcome.stars) ? (
+          <div className="bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 md:p-8 space-y-6 text-center shadow-lg">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <Trophy className="w-9 h-9" />
             </div>
-            {game.takeaways.map((t) => (
-              <div key={t} className="flex items-start gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                <span>{t}</span>
-              </div>
-            ))}
-          </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Переиграть
-            </button>
-            {nextMod && (
-              <Link
-                to={`/course/${nextMod.id}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-500 text-white"
+            <div className="space-y-1">
+              <h2 className="text-2xl md:text-3xl font-extrabold">Работа сдана!</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Модуль {mod.id}: {mod.shortTitle}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-center gap-2">
+              {[1, 2, 3].map((n) => (
+                <Star
+                  key={n}
+                  className={`w-10 h-10 transition-transform ${
+                    n <= outcome.stars
+                      ? 'text-amber-400 fill-amber-400 scale-110'
+                      : 'text-slate-300 dark:text-slate-700'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-extrabold">
+              <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                Ошибок: {outcome.mistakes}
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                {outcome.stars === 3 ? 'Безупречный ремонт (+80 XP · +3 500 ₽)' : 'Засчитано (+60 XP · +2 500 ₽)'}
+              </span>
+            </div>
+
+            <div className="max-w-2xl mx-auto text-left bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Что закрепили на практике
+              </div>
+              {game.takeaways.map((t) => (
+                <div key={t} className="flex items-start gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>{t}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                <span>К следующему модулю (М{nextMod.id})</span>
-                <ArrowRight className="w-4 h-4" />
+                <RotateCcw className="w-4 h-4" />
+                Переиграть
+              </button>
+              {nextMod && (
+                <Link
+                  to={`/course/${nextMod.id}`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-500 text-white"
+                >
+                  <span>К следующему модулю (М{nextMod.id})</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
+              <Link
+                to="/course"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90"
+              >
+                К учебнику
               </Link>
-            )}
-            <Link
-              to="/course"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:opacity-90"
-            >
-              К учебнику
-            </Link>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-white dark:bg-slate-900 border border-rose-500/40 rounded-2xl p-6 md:p-8 space-y-6 text-center shadow-lg">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+              <AlertTriangle className="w-9 h-9" />
+            </div>
+
+            <div className="space-y-1">
+              <h2 className="text-2xl md:text-3xl font-extrabold">Работа не принята — нужна пересдача</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Модуль {mod.id}: {mod.shortTitle}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-center gap-2">
+              {[1, 2, 3].map((n) => (
+                <Star
+                  key={n}
+                  className={`w-10 h-10 transition-transform ${
+                    n <= 1
+                      ? 'text-rose-400 fill-rose-400'
+                      : 'text-slate-300 dark:text-slate-700'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-extrabold">
+              <span className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                Ошибок: {outcome.mistakes} (для зачёта допускается не более {PASS_MAX_MISTAKES})
+              </span>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
+              Слишком много ошибок для допуска. Звёзды и XP не начислены — повтори теорию и пересдай практику (порядок вариантов обновится).
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={handleRestart}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-rose-600 hover:bg-rose-500 text-white"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Пересдать практику
+              </button>
+              <Link
+                to={`/course/${mod.id}`}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <BookOpen className="w-4 h-4" />
+                Повторить теорию модуля
+              </Link>
+            </div>
+          </div>
+        )
       ) : (
         <div key={`${game.moduleId}-${runKey}`}>
           {game.genre === 'restoration' && (

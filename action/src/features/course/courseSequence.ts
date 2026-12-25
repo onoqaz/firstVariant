@@ -4,14 +4,15 @@ import type { CourseModule } from '../../types/course';
 
 const allModules = courseData as CourseModule[];
 
-// Единый порядок прохождения курса: Уровень 1 → Уровень 2 → Уровень 3
-export const ORDERED_COURSE_MODULES: CourseModule[] = [
+// Единый порядок прохождения курса: Уровень 1 → Уровень 2 → Уровень 3 → Уровень 4
+const ORDERED_COURSE_MODULES: CourseModule[] = [
   ...allModules.filter((m) => m.level === 1),
   ...allModules.filter((m) => m.level === 2),
   ...allModules.filter((m) => m.level === 3),
+  ...allModules.filter((m) => m.level === 4),
 ];
 
-export function isModuleStudied(mod: CourseModule, state: ProgressState): boolean {
+function isModuleStudied(mod: CourseModule, state: ProgressState): boolean {
   if (state.completedModules.includes(mod.id)) return true;
   const totalCh = mod.subchapters?.length ?? 0;
   const doneCh = (state.completedChapters[mod.id] || []).length;
@@ -30,7 +31,7 @@ export function isModuleUnlocked(moduleId: string, state: ProgressState): boolea
   return true;
 }
 
-export function isLevelUnlocked(level: 1 | 2 | 3, state: ProgressState): boolean {
+export function isLevelUnlocked(level: 1 | 2 | 3 | 4, state: ProgressState): boolean {
   const firstOfLevel = ORDERED_COURSE_MODULES.find((m) => m.level === level);
   if (!firstOfLevel) return false;
   return isModuleUnlocked(firstOfLevel.id, state);

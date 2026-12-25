@@ -52,15 +52,14 @@ const ALL_UNSORTED: ModuleGameConfig[] = [
 ];
 
 function sortKey(id: string): number {
-  const num = parseInt(id, 10);
-  return num * 10 + (id.endsWith('b') ? 5 : 0);
+  return parseInt(id, 10);
 }
 
-export const MODULE_GAMES: ModuleGameConfig[] = [...ALL_UNSORTED].sort(
+const MODULE_GAMES: ModuleGameConfig[] = [...ALL_UNSORTED].sort(
   (a, b) => sortKey(a.moduleId) - sortKey(b.moduleId)
 );
 
-export const MODULE_GAME_BY_ID: Record<string, ModuleGameConfig> = Object.fromEntries(
+const MODULE_GAME_BY_ID: Record<string, ModuleGameConfig> = Object.fromEntries(
   MODULE_GAMES.map((g) => [g.moduleId, g])
 );
 

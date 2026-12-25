@@ -8,6 +8,7 @@ import {
   Sliders,
   Zap,
 } from 'lucide-react';
+import { useProgress } from '../../store/useProgressStore';
 
 type PresetId = 'ignition' | 'timing' | 'can' | 'compression' | 'pwm_lin' | 'px_pressure' | 'cat_o2';
 type CouplingMode = 'DC' | 'AC';
@@ -129,8 +130,12 @@ interface SignalStats {
 }
 
 export const OscilloscopePage: React.FC<{ initialPreset?: PresetId }> = ({ initialPreset }) => {
+  const { state, completeMission } = useProgress();
   const initialMeta = PRESETS.find((p) => p.id === initialPreset) ?? PRESETS[0];
   const [presetId, setPresetId] = useState<PresetId>(initialMeta.id);
+  const [sawTimingStretch, setSawTimingStretch] = useState(false);
+  const [sawPxOrComp, setSawPxOrComp] = useState(false);
+  const [sawDeadCat, setSawDeadCat] = useState(false);
   const [running, setRunning] = useState(true);
 
   const [ch1Enabled, setCh1Enabled] = useState(true);
@@ -150,6 +155,27 @@ export const OscilloscopePage: React.FC<{ initialPreset?: PresetId }> = ({ initi
   const [pwmDuty, setPwmDuty] = useState<number>(45);
   const [pxFault, setPxFault] = useState<PxFault>('normal');
   const [catFault, setCatFault] = useState<CatFault>('normal');
+
+  useEffect(() => {
+    if (presetId === 'timing' && chainStretchTeeth > 0) {
+      setSawTimingStretch(true);
+    }
+    if ((presetId === 'px_pressure' && pxFault !== 'normal') || (presetId === 'compression' && compFault !== 'normal')) {
+      setSawPxOrComp(true);
+    }
+    if (presetId === 'cat_o2' && catFault === 'dead_cat') {
+      setSawDeadCat(true);
+    }
+  }, [presetId, chainStretchTeeth, pxFault, compFault, catFault]);
+
+  useEffect(() => {
+    if (sawTimingStretch && sawPxOrComp && !state.completedMissions.includes('scope-timing-lab')) {
+      completeMission('scope-timing-lab', 30);
+    }
+    if (sawDeadCat && !state.completedMissions.includes('scope-cat-lab')) {
+      completeMission('scope-cat-lab', 30);
+    }
+  }, [sawTimingStretch, sawPxOrComp, sawDeadCat, state.completedMissions, completeMission]);
 
   const [stats, setStats] = useState<{ ch1: SignalStats; ch2: SignalStats }>({
     ch1: { vpp: 0, vmax: 0, vmin: 0, freqHz: 0, periodMs: 0 },

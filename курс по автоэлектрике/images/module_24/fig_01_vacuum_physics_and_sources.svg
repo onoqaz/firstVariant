@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Физика разрежения: шкала MAP vs Вакуум и источники разрежения</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Абсолютное давление (сканер MAP) всегда ≥ 0 кПа · Относительный вакуум (стрелка) отсчитывается ниже атмосферы</text>
+
+  <!-- Scale bar -->
+  <rect x="24" y="64" width="712" height="122" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="380" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d4ed8">Шкала перевода единиц давления (при P_атм ≈ 100 кПа / 1.0 бар)</text>
+
+  <!-- Colored bar -->
+  <rect x="52" y="96" width="160" height="28" rx="5" fill="#cbd5e1"/>
+  <rect x="212" y="96" width="168" height="28" fill="#86efac"/>
+  <rect x="380" y="96" width="166" height="28" fill="#fde68a"/>
+  <rect x="546" y="96" width="162" height="28" rx="5" fill="#bfdbfe"/>
+  <rect x="52" y="96" width="656" height="28" rx="5" fill="none" stroke="#475569" stroke-width="1.5"/>
+
+  <!-- Zone labels inside bar -->
+  <text x="132" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#334155">ПХХ (накат)</text>
+  <text x="296" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#14532d">НОРМА ХХ (бенз.)</text>
+  <text x="463" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400e">Подсос / нагрузка</text>
+  <text x="627" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e3a8a">Заглушен / WOT</text>
+
+  <!-- Tick marks -->
+  <line x1="52" y1="124" x2="52" y2="134" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="212" y1="124" x2="212" y2="134" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="380" y1="124" x2="380" y2="134" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="546" y1="124" x2="546" y2="134" stroke="#0f172a" stroke-width="1.5"/>
+  <line x1="708" y1="124" x2="708" y2="134" stroke="#0f172a" stroke-width="1.5"/>
+
+  <text x="52" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">0–15 кПа</text>
+  <text x="212" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">28–36 кПа</text>
+  <text x="380" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b45309">45–60 кПа</text>
+  <text x="546" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e40af">75–90 кПа</text>
+  <text x="708" y="147" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">100 кПа</text>
+
+  <text x="52" y="161" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">−0.85…−1.0 бар</text>
+  <text x="212" y="161" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#166534">−0.64…−0.72 бар</text>
+  <text x="380" y="161" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#92400e">−0.40…−0.55 бар</text>
+  <text x="546" y="161" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#1e40af">−0.10…−0.25 бар</text>
+  <text x="708" y="161" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">0.0 бар (атм.)</text>
+
+  <text x="52" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#64748b">25–29 inHg</text>
+  <text x="212" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#166534">18–21 inHg</text>
+  <text x="380" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#92400e">12–16 inHg</text>
+  <text x="546" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#1e40af">3–7 inHg</text>
+  <text x="708" y="175" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#64748b">0 inHg (0 мм рт.)</text>
+
+  <!-- Two sources comparison -->
+  <!-- Left: Naturally Aspirated Gasoline -->
+  <rect x="24" y="200" width="346" height="196" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <rect x="36" y="212" width="225" height="22" rx="5" fill="#16a34a"/>
+  <text x="148" y="227" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">1. Атмосферный бензиновый ДВС</text>
+
+  <!-- Mini schematic -->
+  <rect x="42" y="246" width="84" height="44" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="84" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#14532d">Дроссель</text>
+  <text x="84" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#166534">почти закрыт</text>
+
+  <line x1="126" y1="268" x2="152" y2="268" stroke="#15803d" stroke-width="2.5"/>
+  <polygon points="152,263 162,268 152,273" fill="#15803d"/>
+
+  <rect x="162" y="246" width="96" height="44" rx="6" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="210" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#14532d">Коллектор</text>
+  <text x="210" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#166534">−0.65…−0.72 бар</text>
+
+  <line x1="258" y1="268" x2="282" y2="268" stroke="#15803d" stroke-width="2.5"/>
+  <rect x="282" y="246" width="72" height="44" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="318" y="265" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">ВУТ / EVAP</text>
+  <text x="318" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">обр. клапан</text>
+
+  <text x="38" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Поршни «тянут» воздух через прикрытый дроссель.</text>
+  <text x="38" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Макс. вакуум — на <tspan font-weight="700">ХХ</tspan> и торможении двигателем.</text>
+  <text x="38" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• При «газ в пол» (WOT) разрежение падает к <tspan font-weight="700">0 бар</tspan>.</text>
+  <text x="38" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#166534">Формула: ΔP_разреж = P_атм − MAP (напр. 100 − 32 = 68 кПа)</text>
+  <text x="38" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Пересчёт: 1 бар ≈ 29.5 inHg ≈ 750 мм рт. ст. ≈ 100 кПа</text>
+
+  <!-- Right: Diesel / Turbo / GDI -->
+  <rect x="390" y="200" width="346" height="196" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <rect x="402" y="212" width="248" height="22" rx="5" fill="#ea580c"/>
+  <text x="526" y="227" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">2. Дизель, Турбо и GDI / Start-Stop</text>
+
+  <rect x="406" y="246" width="90" height="44" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="451" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#7c2d12">Вакуум-насос</text>
+  <text x="451" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#9a3412">мех. / электр.</text>
+
+  <line x1="496" y1="268" x2="518" y2="268" stroke="#c2410c" stroke-width="2.5"/>
+  <rect x="518" y="246" width="84" height="44" rx="6" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="560" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#7c2d12">Ресивер</text>
+  <text x="560" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#9a3412">−0.8…−0.9 бар</text>
+
+  <line x1="602" y1="268" x2="626" y2="268" stroke="#c2410c" stroke-width="2.5"/>
+  <rect x="626" y="246" width="94" height="44" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="673" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b">ВУТ + N75</text>
+  <text x="673" y="276" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">N18 / опоры</text>
+
+  <text x="404" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• У дизеля нет дросселя на ХХ; у турбо — <tspan font-weight="700">избыток</tspan> бар.</text>
+  <text x="404" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• Отдельный насос даёт стабильные <tspan font-weight="700">−0.8…−0.9 бар</tspan>.</text>
+  <text x="404" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0f172a">• На <tspan font-weight="700">гибридах / Start-Stop</tspan> ставят электровакуум-насос.</text>
+  <text x="404" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#9a3412">Утечка в любой трубке N75 роняет вакуум и на ВУТ!</text>
+  <text x="404" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Ресивер и обратный клапан сглаживают пульсации и держат запас</text>
+</svg>

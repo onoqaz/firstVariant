@@ -35,8 +35,46 @@ export interface ProgressState {
   checklists: Record<string, boolean[]>;
 }
 
-const STORAGE_KEY = 'autoelectric-lab-progress-v1';
+const STORAGE_KEY = 'autoelectric-lab-progress-v2';
+const LEGACY_STORAGE_KEY = 'autoelectric-lab-progress-v1';
 const API_URL = '/api/progress';
+
+const LEGACY_OLD_TO_NEW: Record<string, string> = {
+  '01': '01', '21': '02', '15': '03', '19': '04', '02': '05', '05': '06', '06': '07', '34': '08', '07': '09', '18': '10',
+  '22': '11', '23': '12', '24': '13', '33': '14', '32': '15', '17': '16', '13': '17', '14': '18', '11': '19', '12': '20',
+  '08': '21', '03': '22', '04': '23', '38': '24', '09': '25', '37': '26', '20': '27', '25': '28', '26': '29', '27': '30',
+  '28': '31', '10': '32', '35': '33', '36': '34', '29': '35', '17b': '36', '31': '37', '30': '38', '16': '39',
+};
+
+function migrateLegacyProgress(raw: Partial<ProgressState>): ProgressState {
+  const mapMod = (id: string) => LEGACY_OLD_TO_NEW[id] ?? id;
+  const completedModules = [...new Set((raw.completedModules ?? []).map(mapMod))];
+  const completedChapters: Record<string, string[]> = {};
+  for (const [oldMod, chs] of Object.entries(raw.completedChapters ?? {})) {
+    const newMod = mapMod(oldMod);
+    completedChapters[newMod] = (chs ?? []).map((ch) =>
+      ch.startsWith(`${oldMod}-ch-`) ? `${newMod}-ch-${ch.slice(oldMod.length + 4)}` : ch
+    );
+  }
+  const questionStats: Record<string, QuestionProgress> = {};
+  for (const [qId, entry] of Object.entries(raw.questionStats ?? {})) {
+    const m = qId.match(/^(\d{2}b?)-q(.+)$/);
+    const nextQId = m && LEGACY_OLD_TO_NEW[m[1]] ? `${LEGACY_OLD_TO_NEW[m[1]]}-q${m[2]}` : qId;
+    questionStats[nextQId] = entry;
+  }
+  const gameResults: Record<string, ModuleGameResult> = {};
+  for (const [oldMod, entry] of Object.entries(raw.gameResults ?? {})) {
+    gameResults[mapMod(oldMod)] = entry;
+  }
+  return {
+    ...DEFAULT_STATE,
+    ...raw,
+    completedModules,
+    completedChapters,
+    questionStats,
+    gameResults,
+  };
+}
 
 const DEFAULT_STATE: ProgressState = {
   theme: 'dark',
@@ -73,6 +111,12 @@ function readLocalState(): ProgressState {
     if (saved) {
       return { ...DEFAULT_STATE, ...JSON.parse(saved) };
     }
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) {
+      const migrated = migrateLegacyProgress(JSON.parse(legacy) as Partial<ProgressState>);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
   } catch {
     // ignore storage errors
   }
@@ -97,16 +141,14 @@ interface ProgressContextValue {
   state: ProgressState;
   rank: RankInfo;
   syncStatus: SyncStatus;
-  lastSavedAt: number | null;
   toggleTheme: () => void;
-  toggleModuleComplete: (moduleId: string) => void;
   completeSubchapter: (moduleId: string, chapterId: string, totalChapters: number) => void;
   rateQuestion: (questionId: string, rating: QuestionRating) => void;
   recordGameResult: (moduleId: string, stars: 1 | 2 | 3, mistakes: number) => void;
   recordCaseResult: (caseId: string, result: GarageCaseResult, rewardXp: number) => void;
   toggleLabComplete: (labId: string) => void;
   completeMission: (missionId: string, rewardXp?: number) => void;
-  completeLevelBoss: (level: 1 | 2 | 3) => void;
+  completeLevelBoss: (level: 1 | 2 | 3 | 4) => void;
   toggleChecklistItem: (listId: string, index: number, total: number) => void;
   resetChecklist: (listId: string, total: number) => void;
   resetAllProgress: () => void;
@@ -117,7 +159,6 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
 export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<ProgressState>(readLocalState);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('loading');
-  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
 
   const hydratedRef = useRef(false);
   const skipNextSaveRef = useRef(false);
@@ -152,7 +193,6 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as {
           exists: boolean;
-          updatedAt: number | null;
           state: Partial<ProgressState> | null;
         };
         if (cancelled) return;
@@ -162,7 +202,6 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           skipNextSaveRef.current = true;
           hydratedRef.current = true;
           setState(merged);
-          setLastSavedAt(data.updatedAt ?? Date.now());
           setSyncStatus('saved');
           return;
         }
@@ -178,9 +217,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             body: JSON.stringify(local),
           });
           if (!putRes.ok) throw new Error(`PUT HTTP ${putRes.status}`);
-          const putData = (await putRes.json()) as { updatedAt?: number };
           if (cancelled) return;
-          setLastSavedAt(putData.updatedAt ?? Date.now());
         }
         setSyncStatus('saved');
       } catch {
@@ -221,9 +258,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           body: JSON.stringify(snapshot),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as { updatedAt?: number };
         pendingSaveRef.current = false;
-        setLastSavedAt(data.updatedAt ?? Date.now());
         setSyncStatus('saved');
       } catch {
         setSyncStatus('offline');
@@ -276,21 +311,6 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const toggleTheme = () => {
     setState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }));
-  };
-
-  const toggleModuleComplete = (moduleId: string) => {
-    setState((prev) => {
-      const exists = prev.completedModules.includes(moduleId);
-      const completedModules = exists
-        ? prev.completedModules.filter((id) => id !== moduleId)
-        : [...prev.completedModules, moduleId];
-      const xpDelta = exists ? -50 : 50;
-      return {
-        ...prev,
-        completedModules,
-        xp: Math.max(0, prev.xp + xpDelta),
-      };
-    });
   };
 
   const completeSubchapter = (moduleId: string, chapterId: string, totalChapters: number) => {
@@ -409,7 +429,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   };
 
-  const completeLevelBoss = (level: 1 | 2 | 3) => {
+  const completeLevelBoss = (level: 1 | 2 | 3 | 4) => {
     const missionId = `level-boss-${level}`;
     setState((prev) => {
       if (prev.completedMissions.includes(missionId)) return prev;
@@ -465,7 +485,6 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     fetch(API_URL, { method: 'DELETE' })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setLastSavedAt(Date.now());
         setSyncStatus('saved');
       })
       .catch(() => setSyncStatus('offline'));
@@ -477,9 +496,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         state,
         rank,
         syncStatus,
-        lastSavedAt,
         toggleTheme,
-        toggleModuleComplete,
         completeSubchapter,
         rateQuestion,
         recordGameResult,

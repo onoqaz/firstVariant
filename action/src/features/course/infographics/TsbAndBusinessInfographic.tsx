@@ -41,7 +41,7 @@ export const TsbAndBusinessInfographic: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
             <FileCheck2 className="w-4 h-4" />
-            Инфографика · Плавающие дефекты и экономика диагноста (М30)
+            Инфографика · Плавающие дефекты и экономика диагноста (М38)
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             Чем спровоцировать «плавающий» сбой и почему чтение ошибок ≠ диагностика

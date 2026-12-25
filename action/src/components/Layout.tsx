@@ -32,7 +32,6 @@ const SIDEBAR_STORAGE_KEY = 'autoelectric-lab-sidebar-collapsed';
 interface NavItem {
   to: string;
   label: string;
-  badge?: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -271,12 +270,10 @@ export const Layout: React.FC = () => {
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const badge = item.badge;
                   return (
                     <NavLink
                       key={item.to}
                       to={item.to}
-                      end={item.to === '/'}
                       onClick={() => setSidebarOpen(false)}
                       className={({ isActive }) =>
                         `flex items-center justify-between px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -290,11 +287,6 @@ export const Layout: React.FC = () => {
                         <Icon className="w-4 h-4 shrink-0" />
                         <span className="truncate">{item.label}</span>
                       </span>
-                      {badge && (
-                        <span className="ml-2 px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400">
-                          {badge}
-                        </span>
-                      )}
                     </NavLink>
                   );
                 })}

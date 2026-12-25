@@ -5,13 +5,11 @@
 @layer base {
   :root {
     --bg-canvas: #f1f5f9;
-    --bg-surface: #ffffff;
     --text-primary: #0f172a;
   }
 
   html.dark {
     --bg-canvas: #0b1120;
-    --bg-surface: #111827;
     --text-primary: #f8fafc;
   }
 

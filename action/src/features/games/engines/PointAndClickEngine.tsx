@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { gameSfx } from '../gameSfx';
+import { calculateStars, PASS_MAX_MISTAKES, shuffleArray } from '../gameUtils';
 import { PointAndClickSceneBackground } from './PointAndClickScenes';
 import type { PacHotspotInteraction, PacToolDef, PointAndClickGameConfig } from '../types';
 
@@ -51,13 +52,15 @@ function PacToolIcon({ iconKey, className }: { iconKey: PacToolDef['iconKey']; c
 
 export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => {
   const [selectedToolId, setSelectedToolId] = useState<string>(config.tools[0]?.id ?? '');
+  const [verdictOptions] = useState(() => (config.verdict ? shuffleArray(config.verdict.options) : []));
   const [inspectedMap, setInspectedMap] = useState<Record<string, boolean>>({});
+  const [checkedPairs, setCheckedPairs] = useState<string[]>([]);
   const [clues, setClues] = useState<string[]>([]);
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
   const [log, setLog] = useState<{ hotspot: string; tool: string; data: PacHotspotInteraction }[]>([]);
   const [lastReading, setLastReading] = useState<{ hotspot: string; tool: string; data: PacHotspotInteraction } | null>(null);
-  const [verdictPick, setVerdictPick] = useState<string | null>(null);
+  const [wrongVerdictIds, setWrongVerdictIds] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
 
   const selectedTool = useMemo(
@@ -65,12 +68,14 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
     [config.tools, selectedToolId]
   );
 
+  const parChecks = Math.max(config.requiredClues + 2, config.hotspots.length + 1);
+  const diagChecks = checkedPairs.length;
   const enoughClues = clues.length >= config.requiredClues;
 
   const triggerWin = (finalMistakes: number) => {
     setSolved(true);
     gameSfx.playVictory();
-    const stars: 1 | 2 | 3 = finalMistakes === 0 ? 3 : finalMistakes <= 2 ? 2 : 1;
+    const stars = calculateStars(finalMistakes);
     window.setTimeout(() => onComplete(stars, finalMistakes), 850);
   };
 
@@ -83,14 +88,15 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
     if (selectedTool.isRepair) {
       if (!enoughClues) {
         gameSfx.playZapError();
+        setMistakes((m) => m + 1);
         setLastReading({
           hotspot: hs.label,
           tool: selectedTool.label,
           data: {
-            readingTitle: 'Рано менять детали!',
+            readingTitle: 'Рано менять детали! (+1 ошибка)',
             readingValue: `Улик: ${clues.length}/${config.requiredClues}`,
-            status: 'warning',
-            log: 'Сначала подтверди неисправность замерами! Настоящий диагност не гадает заменой деталей.',
+            status: 'danger',
+            log: 'Нельзя менять детали без подтверждённых замеров! Настоящий диагност сначала доказывает неисправность (+1 ошибка).',
           },
         });
         return;
@@ -133,11 +139,25 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
 
     // Diagnostic tool logic
     const reaction = hs.reactions[selectedTool.id] ?? hs.defaultReaction;
+    const pairKey = `${hs.id}::${selectedTool.id}`;
+    const isNewPair = !checkedPairs.includes(pairKey);
+    const nextChecks = isNewPair ? checkedPairs.length + 1 : checkedPairs.length;
+    const overBudgetPenalty = isNewPair && nextChecks > parChecks && (nextChecks - parChecks) % 2 === 1;
+
+    if (isNewPair) {
+      setCheckedPairs((prev) => [...prev, pairKey]);
+    }
+    if (overBudgetPenalty) {
+      setMistakes((m) => m + 1);
+    }
+
     setInspectedMap((m) => ({ ...m, [hs.id]: true }));
 
     if (reaction.revealsClue) {
       gameSfx.playSuccessStep();
       setClues((prev) => (prev.includes(reaction.revealsClue!) ? prev : [...prev, reaction.revealsClue!]));
+    } else if (overBudgetPenalty) {
+      gameSfx.playZapError();
     } else if (selectedTool.iconKey === 'meter' || selectedTool.iconKey === 'scope') {
       gameSfx.playProbeBeep();
     } else {
@@ -148,7 +168,15 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
       setActiveTags((prev) => (prev.includes(reaction.visualTag!) ? prev : [...prev, reaction.visualTag!]));
     }
 
-    const entry = { hotspot: hs.label, tool: selectedTool.label, data: reaction };
+    const displayData: PacHotspotInteraction = overBudgetPenalty
+      ? {
+          ...reaction,
+          status: 'warning',
+          log: `${reaction.log} Перерасход замеров (${nextChecks}/${parChecks}): бессистемный перебор приборов тратит время клиента (+1 ошибка)!`,
+        }
+      : reaction;
+
+    const entry = { hotspot: hs.label, tool: selectedTool.label, data: displayData };
     setLastReading(entry);
     setLog((prev) => [entry, ...prev.slice(0, 6)]);
   };
@@ -157,12 +185,14 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
     if (!config.verdict || solved) return;
     const opt = config.verdict.options.find((o) => o.id === optId);
     if (!opt) return;
-    setVerdictPick(optId);
     if (opt.isCorrect) {
       triggerWin(mistakes);
     } else {
       gameSfx.playZapError();
-      setMistakes((m) => m + 1);
+      if (!wrongVerdictIds.includes(optId)) {
+        setMistakes((m) => m + 1);
+        setWrongVerdictIds((prev) => [...prev, optId]);
+      }
       setLastReading({
         hotspot: 'Вердикт',
         tool: 'Анализ',
@@ -187,9 +217,9 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
           </div>
         </div>
         <div className="rounded-xl p-3 border bg-slate-900 border-slate-700">
-          <div className="text-[12px] font-bold text-slate-400">Осмотрено зон</div>
-          <div className="text-xl font-black font-mono text-slate-200">
-            {Object.keys(inspectedMap).length} / {config.hotspots.length}
+          <div className="text-[12px] font-bold text-slate-400">Замеры (норма)</div>
+          <div className={`text-xl font-black font-mono ${diagChecks > parChecks ? 'text-amber-400' : 'text-slate-200'}`}>
+            {diagChecks} / {parChecks}
           </div>
         </div>
         <div className="rounded-xl p-3 border bg-slate-900 border-slate-700">
@@ -200,11 +230,18 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
         </div>
         <div className="rounded-xl p-3 border bg-slate-900 border-slate-700">
           <div className="text-[12px] font-bold text-slate-400">Ошибки</div>
-          <div className={`text-xl font-black font-mono ${mistakes > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-            {mistakes}
+          <div className={`text-xl font-black font-mono ${mistakes > PASS_MAX_MISTAKES ? 'text-rose-400' : mistakes > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+            {mistakes} / {PASS_MAX_MISTAKES}
           </div>
         </div>
       </div>
+
+      {mistakes > PASS_MAX_MISTAKES && (
+        <div className="rounded-xl px-4 py-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>Превышен лимит ошибок ({'>'} {PASS_MAX_MISTAKES}): можно закончить диагностику для тренировки, но работу придётся пересдать.</span>
+        </div>
+      )}
 
       {/* Main interactive scene */}
       <div className="rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 shadow-lg">
@@ -223,9 +260,6 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
           <PointAndClickSceneBackground sceneId={config.sceneId} activeTags={activeTags} />
           {config.hotspots.map((hs) => {
             const inspected = Boolean(inspectedMap[hs.id]);
-            const hasClueFromHere = Object.values(hs.reactions).some(
-              (r) => r.revealsClue && clues.includes(r.revealsClue)
-            );
             return (
               <g
                 key={hs.id}
@@ -238,20 +272,8 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
                   width={hs.w}
                   height={hs.h}
                   rx="10"
-                  fill={
-                    hasClueFromHere
-                      ? 'rgba(245, 158, 11, 0.22)'
-                      : inspected
-                        ? 'rgba(16, 185, 129, 0.14)'
-                        : 'rgba(56, 189, 248, 0.12)'
-                  }
-                  stroke={
-                    hasClueFromHere
-                      ? '#f59e0b'
-                      : inspected
-                        ? '#10b981'
-                        : '#38bdf8'
-                  }
+                  fill={inspected ? 'rgba(99, 102, 241, 0.14)' : 'rgba(56, 189, 248, 0.12)'}
+                  stroke={inspected ? '#818cf8' : '#38bdf8'}
                   strokeWidth="2.5"
                   strokeDasharray={inspected ? undefined : '6 4'}
                 />
@@ -266,20 +288,12 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
                 <text
                   x={hs.x + 14}
                   y={hs.y + 21}
-                  fill={hasClueFromHere ? '#fde68a' : inspected ? '#6ee7b7' : '#e0f2fe'}
+                  fill={inspected ? '#c7d2fe' : '#e0f2fe'}
                   fontSize="11"
                   fontWeight="800"
                 >
                   {hs.label}
                 </text>
-                {hasClueFromHere && (
-                  <g>
-                    <circle cx={hs.x + hs.w - 14} cy={hs.y + 14} r="10" fill="#f59e0b" />
-                    <text x={hs.x + hs.w - 14} y={hs.y + 18} fill="#0f172a" fontSize="13" fontWeight="900" textAnchor="middle">
-                      !
-                    </text>
-                  </g>
-                )}
               </g>
             );
           })}
@@ -435,13 +449,13 @@ export const PointAndClickEngine: React.FC<Props> = ({ config, onComplete }) => 
             {config.verdict.prompt}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {config.verdict.options.map((opt) => (
+            {verdictOptions.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => handleVerdictPick(opt.id)}
                 className={`p-3 rounded-xl border text-left text-xs font-bold transition-colors ${
-                  verdictPick === opt.id && !opt.isCorrect
+                  wrongVerdictIds.includes(opt.id)
                     ? 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300'
                     : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-amber-500'
                 }`}

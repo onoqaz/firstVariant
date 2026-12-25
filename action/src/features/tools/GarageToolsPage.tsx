@@ -1213,8 +1213,8 @@ export const GarageToolsPage: React.FC = () => {
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Быстрый справочник у капота. Подробные разборы — в{' '}
                 {isModuleUnlocked('18', state) ? (
-                  <Link to="/course/18" className="text-sky-500 font-bold hover:underline">
-                    Модуле 18 (Схемы)
+                  <Link to="/course/10" className="text-sky-500 font-bold hover:underline">
+                    Модуле 10 (Схемы)
                   </Link>
                 ) : (
                   <span
@@ -1222,13 +1222,13 @@ export const GarageToolsPage: React.FC = () => {
                     title="Модуль откроется по ходу курса"
                   >
                     <Lock className="w-3 h-3" />
-                    Модуле 18 (Схемы)
+                    Модуле 10 (Схемы)
                   </span>
                 )}{' '}
                 и{' '}
                 {isModuleUnlocked('09', state) ? (
-                  <Link to="/course/09" className="text-sky-500 font-bold hover:underline">
-                    Модуле 09 (OBD-II)
+                  <Link to="/course/25" className="text-sky-500 font-bold hover:underline">
+                    Модуле 25 (OBD-II)
                   </Link>
                 ) : (
                   <span
@@ -1236,7 +1236,7 @@ export const GarageToolsPage: React.FC = () => {
                     title="Модуль откроется по ходу курса"
                   >
                     <Lock className="w-3 h-3" />
-                    Модуле 09 (OBD-II)
+                    Модуле 25 (OBD-II)
                   </span>
                 )}
                 .

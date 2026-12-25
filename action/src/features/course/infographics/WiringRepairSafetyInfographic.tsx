@@ -31,7 +31,7 @@ export const WiringRepairSafetyInfographic: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
             <Wrench className="w-4 h-4" />
-            Инфографика · Монтаж проводки и охрана труда (М15)
+            Инфографика · Монтаж проводки и охрана труда (М03)
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             Как соединения переживают 2 зимы реагентов и правила выживания в боксе

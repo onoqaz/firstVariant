@@ -5,11 +5,9 @@ export interface BaseModuleGame {
   title: string;
   subtitle: string;
   genre: GameGenre;
-  genreLabel: string;
   briefing: string;
   clientQuote: string;
   takeaways: string[];
-  estimatedMinutes: number;
   externalLink?: {
     label: string;
     href: string;
@@ -183,7 +181,6 @@ export interface WirePatchRound {
   leftPins: WirePinDef[];
   rightPins: WirePinDef[];
   solution: Record<string, string>;
-  wireLabels?: Record<string, string>;
   wrongExplanation: Record<string, string>;
   successFeedback: string;
 }
@@ -233,7 +230,6 @@ export interface CalibrationRound {
   kind: 'calibration';
   title: string;
   instruction: string;
-  scenarioTag: string;
   controls: CalibrationControlDef[];
   gauges: CalibrationGaugeDef[];
   successFeedback: string;

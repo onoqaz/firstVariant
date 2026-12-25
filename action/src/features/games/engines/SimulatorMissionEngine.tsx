@@ -5,9 +5,12 @@ import {
   CheckCircle2,
   ExternalLink,
   Flag,
+  Lock,
   Play,
 } from 'lucide-react';
+import { useProgress, type ProgressState } from '../../../store/useProgressStore';
 import { gameSfx } from '../gameSfx';
+import { calculateStars, PASS_MAX_MISTAKES, shuffleArray } from '../gameUtils';
 import { FuelTrimsPage } from '../../fuelTrims/FuelTrimsPage';
 import { HuntGamesPage } from '../../hunt/HuntGamesPage';
 import { Car3DRepairPage } from '../../car3d/Car3DRepairPage';
@@ -23,23 +26,102 @@ interface Props {
   onComplete: (stars: 1 | 2 | 3, mistakes: number) => void;
 }
 
+function getPracticeStatus(
+  config: SimulatorMissionConfig,
+  state: ProgressState
+): { done: boolean; label: string; detail: string } {
+  switch (config.simulator) {
+    case 'fuel-trims': {
+      const done = state.completedMissions.includes('fuel-trim-exam');
+      return {
+        done,
+        label: done ? 'Экзамен STFT/LTFT пройден' : 'Нужен экзамен STFT/LTFT',
+        detail: 'Решите минимум 1 скрытый сценарий в режиме «Экзамен» на тренажёре выше.',
+      };
+    }
+    case 'hunt-can': {
+      const done = state.completedMissions.some((id) => id.startsWith('hunt-can-'));
+      return {
+        done,
+        label: done ? 'Неисправность CAN локализована' : 'Нужна локализация CAN',
+        detail: 'Локализуйте минимум 1 неисправность CAN-шины на тренажёре выше.',
+      };
+    }
+    case 'car-3d': {
+      const done = state.completedMissions.includes('car3d-m2-fuel-fuse');
+      return {
+        done,
+        label: done ? '3D-кейс «Бензонасос» пройден' : 'Нужен ремонт в 3D',
+        detail: 'Найдите и устраните обрыв бензонасоса в 3D-миссии «Кейс 2».',
+      };
+    }
+    case 'garage-sim': {
+      const done = Object.values(state.solvedCases).some((c) => c.solved);
+      return {
+        done,
+        label: done ? 'Слепой кейс в боксе решён' : 'Нужен 1 решённый кейс',
+        detail: 'Решите минимум 1 «слепой» кейс в Симуляторе бокса выше.',
+      };
+    }
+    case 'xray': {
+      const done = state.completedMissions.includes('xray-connector-mirror');
+      return {
+        done,
+        label: done ? 'Зеркало разъёма пройдено' : 'Нужна практика X-Ray',
+        detail: 'Решите задание в тренажёре «Зеркальный разворот разъёма» выше.',
+      };
+    }
+    case 'mistakes': {
+      const count = state.completedMissions.filter((id) => id.startsWith('mistake-')).length;
+      const done = count >= 3;
+      return {
+        done,
+        label: done ? '3+ сценария безопасности пройдены' : `Сценарии Полигона: ${Math.min(count, 3)}/3`,
+        detail: `Выполните безопасный протокол минимум в 3 сценариях Полигона (${Math.min(count, 3)}/3).`,
+      };
+    }
+    case 'workbench': {
+      const done = state.completedMissions.includes('workbench-verified-2');
+      return {
+        done,
+        label: done ? 'Замеры валидатором подтверждены' : 'Нужны 2 замера в валидаторе',
+        detail: 'Введите и подтвердите минимум 2 корректных замера в «Валидаторе замеров» (внизу стенда).',
+      };
+    }
+    case 'oscilloscope': {
+      if (config.initialProps?.preset === 'cat_o2') {
+        const done = state.completedMissions.includes('scope-cat-lab');
+        return {
+          done,
+          label: done ? 'Осциллограмма ДК1/ДК2 изучена' : 'Нужно проверить мёртвый катализатор',
+          detail: 'Переключите в осциллографе режим «Мёртвый катализатор» и сравните волны ДК1/ДК2.',
+        };
+      }
+      const done = state.completedMissions.includes('scope-timing-lab');
+      return {
+        done,
+        label: done ? 'Режимы ГРМ и Px/Компрессия изучены' : 'Нужно проверить ГРМ и Px/Компрессию',
+        detail: 'Проверьте растяжение цепи (> 0 зуб.) на пресете ГРМ, затем изучите неисправность в пресете Px или Компрессия.',
+      };
+    }
+  }
+}
+
 export const SimulatorMissionEngine: React.FC<Props> = ({ config, onComplete }) => {
-  const [checkedObjectives, setCheckedObjectives] = useState<boolean[]>(
-    () => config.objectives.map(() => false)
+  const { state } = useProgress();
+  const [shuffledOptionsByQ] = useState(() =>
+    Object.fromEntries(config.checkQuestions.map((q) => [q.id, shuffleArray(q.options)]))
   );
   const [answered, setAnswered] = useState<Record<string, boolean>>({});
-  const [wrongPick, setWrongPick] = useState<Record<string, string>>({});
+  const [wrongPicks, setWrongPicks] = useState<Record<string, string[]>>({});
   const [mistakes, setMistakes] = useState(0);
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null);
   const [showSim, setShowSim] = useState(true);
 
-  const toggleObjective = (idx: number) => {
-    gameSfx.playClick();
-    setCheckedObjectives((prev) => prev.map((v, i) => (i === idx ? !v : v)));
-  };
+  const practiceStatus = getPracticeStatus(config, state);
 
   const handleCheckAnswer = (qId: string, optId: string) => {
-    if (answered[qId]) return;
+    if (!practiceStatus.done || answered[qId]) return;
     const q = config.checkQuestions.find((item) => item.id === qId);
     const opt = q?.options.find((o) => o.id === optId);
     if (!q || !opt) return;
@@ -50,8 +132,11 @@ export const SimulatorMissionEngine: React.FC<Props> = ({ config, onComplete }) 
       setAnswered((prev) => ({ ...prev, [qId]: true }));
     } else {
       gameSfx.playZapError();
-      setMistakes((m) => m + 1);
-      setWrongPick((prev) => ({ ...prev, [qId]: optId }));
+      const prevWrong = wrongPicks[qId] ?? [];
+      if (!prevWrong.includes(optId)) {
+        setMistakes((m) => m + 1);
+        setWrongPicks((prev) => ({ ...prev, [qId]: [...prevWrong, optId] }));
+      }
       setFeedback({ tone: 'bad', text: opt.feedback });
     }
   };
@@ -60,7 +145,7 @@ export const SimulatorMissionEngine: React.FC<Props> = ({ config, onComplete }) 
 
   const handleFinish = () => {
     gameSfx.playVictory();
-    const stars: 1 | 2 | 3 = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+    const stars = calculateStars(mistakes);
     onComplete(stars, mistakes);
   };
 
@@ -144,22 +229,35 @@ export const SimulatorMissionEngine: React.FC<Props> = ({ config, onComplete }) 
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           {config.objectives.map((obj, idx) => (
-            <button
+            <div
               key={obj}
-              type="button"
-              onClick={() => toggleObjective(idx)}
-              className={`p-2.5 rounded-xl border text-left text-xs font-semibold flex items-start gap-2 transition-colors ${
-                checkedObjectives[idx]
-                  ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700'
-              }`}
+              className="p-2.5 rounded-xl border text-left text-xs font-semibold flex items-start gap-2 bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700"
             >
-              <CheckCircle2
-                className={`w-4 h-4 shrink-0 mt-0.5 ${checkedObjectives[idx] ? 'text-emerald-500' : 'text-slate-400'}`}
-              />
+              <span className="w-5 h-5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[11px] font-black flex items-center justify-center shrink-0">
+                {idx + 1}
+              </span>
               <span>{obj}</span>
-            </button>
+            </div>
           ))}
+        </div>
+
+        <div
+          className={`p-3 rounded-xl border text-xs font-bold flex items-start gap-2 ${
+            practiceStatus.done
+              ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+              : 'bg-amber-500/10 border-amber-500/40 text-amber-800 dark:text-amber-300'
+          }`}
+        >
+          {practiceStatus.done ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
+          ) : (
+            <Lock className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
+          )}
+          <span>
+            {practiceStatus.done
+              ? `Практика на тренажёре подтверждена ✓ (${practiceStatus.label})`
+              : `Сначала выполните практику в тренажёре выше: ${practiceStatus.detail}`}
+          </span>
         </div>
       </div>
 
@@ -179,73 +277,95 @@ export const SimulatorMissionEngine: React.FC<Props> = ({ config, onComplete }) 
               Подтверди выводы, которые ты получил прямо в тренажёре выше.
             </p>
           </div>
-          <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">
-            Ошибок: {mistakes}
+          <span className={`text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 ${mistakes > PASS_MAX_MISTAKES ? 'text-rose-500' : ''}`}>
+            Ошибок: {mistakes} / {PASS_MAX_MISTAKES}
           </span>
         </div>
 
-        {feedback && (
-          <div
-            className={`rounded-xl px-4 py-3 border text-xs font-semibold flex items-start gap-2 ${
-              feedback.tone === 'ok'
-                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-300'
-            }`}
-          >
-            {feedback.tone === 'ok' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-            ) : (
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            )}
-            <span>{feedback.text}</span>
+        {mistakes > PASS_MAX_MISTAKES && (
+          <div className="rounded-xl px-4 py-2.5 border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs font-bold flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>Превышен лимит ошибок ({'>'} {PASS_MAX_MISTAKES}): можно закончить для тренировки, но миссию придётся пересдать.</span>
           </div>
         )}
 
-        <div className="space-y-4">
-          {config.checkQuestions.map((q, idx) => (
-            <div key={q.id} className="space-y-2">
-              <div className="text-xs font-extrabold flex items-center gap-2">
-                {answered[q.id] && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
-                <span>
-                  {idx + 1}. {q.prompt}
-                </span>
+        {!practiceStatus.done ? (
+          <div className="rounded-2xl border border-dashed border-amber-500/50 bg-amber-500/5 p-6 text-center space-y-2">
+            <Lock className="w-8 h-8 text-amber-500 mx-auto" />
+            <div className="text-sm font-extrabold">Контрольные вопросы откроются после практики в тренажёре</div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
+              {practiceStatus.detail}
+            </p>
+          </div>
+        ) : (
+          <>
+            {feedback && (
+              <div
+                className={`rounded-xl px-4 py-3 border text-xs font-semibold flex items-start gap-2 ${
+                  feedback.tone === 'ok'
+                    ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-rose-500/10 border-rose-500/40 text-rose-700 dark:text-rose-300'
+                }`}
+              >
+                {feedback.tone === 'ok' ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                )}
+                <span>{feedback.text}</span>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                {q.options.map((opt) => {
-                  const isOk = answered[q.id] && opt.isCorrect;
-                  const isBad = wrongPick[q.id] === opt.id && !opt.isCorrect;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={answered[q.id]}
-                      onClick={() => handleCheckAnswer(q.id, opt.id)}
-                      className={`p-3 rounded-xl border text-left text-xs font-bold transition-colors ${
-                        isOk
-                          ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
-                          : isBad
-                            ? 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300'
-                            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-sky-500'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
+            )}
 
-        <button
-          type="button"
-          disabled={!allQuestionsCorrect}
-          onClick={handleFinish}
-          className="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-colors"
-        >
-          <Play className="w-4 h-4" />
-          <span>Завершить миссию и забрать звёзды</span>
-        </button>
+            <div className="space-y-4">
+              {config.checkQuestions.map((q, idx) => {
+                const options = shuffledOptionsByQ[q.id] ?? q.options;
+                return (
+                  <div key={q.id} className="space-y-2">
+                    <div className="text-xs font-extrabold flex items-center gap-2">
+                      {answered[q.id] && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
+                      <span>
+                        {idx + 1}. {q.prompt}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {options.map((opt) => {
+                        const isOk = answered[q.id] && opt.isCorrect;
+                        const isBad = (wrongPicks[q.id] ?? []).includes(opt.id) && !opt.isCorrect;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={answered[q.id]}
+                            onClick={() => handleCheckAnswer(q.id, opt.id)}
+                            className={`p-3 rounded-xl border text-left text-xs font-bold transition-colors ${
+                              isOk
+                                ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300'
+                                : isBad
+                                  ? 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300'
+                                  : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-sky-500'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              disabled={!allQuestionsCorrect}
+              onClick={handleFinish}
+              className="w-full py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-extrabold flex items-center justify-center gap-2 transition-colors"
+            >
+              <Play className="w-4 h-4" />
+              <span>Завершить миссию и забрать звёзды</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

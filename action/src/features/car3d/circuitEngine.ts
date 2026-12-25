@@ -326,7 +326,7 @@ export interface RepairMission {
   };
 }
 
-export function createHealthyState(): CarHardwareState {
+function createHealthyState(): CarHardwareState {
   return {
     ignition: 'OFF',
     headlightsOn: false,

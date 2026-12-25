@@ -44,7 +44,7 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
               tab === 'immo' ? 'bg-violet-500 text-white' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Иммобилайзер (М11–12)
+            Иммобилайзер (М19–20)
           </button>
           <button
             type="button"
@@ -54,7 +54,7 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
             }`}
           >
             <Radio className="w-3.5 h-3.5" />
-            Мультируль KEY1 (М13–14)
+            Мультируль KEY1 (М17–18)
           </button>
         </div>
       </div>

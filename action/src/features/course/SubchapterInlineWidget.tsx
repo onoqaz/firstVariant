@@ -62,7 +62,7 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   }
 
   // Module 02: battery winter vs parasitic mV vs 3D starter cutaway
-  if (moduleId === '02') {
+  if (moduleId === '05') {
     if (/пуск|стартер/.test(title)) {
       return (
         <div className="bg-slate-900 text-slate-100 border border-amber-500/40 rounded-2xl p-4 md:p-5 space-y-3">
@@ -165,7 +165,7 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   }
 
   // Module 09: interactive half-split widget on first or troubleshooting subchapter
-  if (moduleId === '09') {
+  if (moduleId === '25') {
     if (chapterIndex === 1 || /6 шагов|половин/.test(sample)) {
       return (
         <div className="bg-slate-900 text-slate-100 border border-sky-500/40 rounded-2xl p-4 md:p-5 space-y-3">
@@ -227,7 +227,7 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   }
 
   // Module 27: Catalyst oxygen capacity slider
-  if (moduleId === '27') {
+  if (moduleId === '30') {
     if (chapterIndex === 1 || /катализатор|p0420/.test(title)) {
       return (
         <div className="bg-slate-900 text-slate-100 border border-cyan-500/40 rounded-2xl p-4 md:p-5 space-y-3">
@@ -288,62 +288,62 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   // Remaining modules: place each infographic precisely on its matching subchapter
   const isFirst = chapterIndex === 1;
   switch (moduleId) {
-    case '03':
-      return /диагностик|осциллограмм|катуш/.test(title) ? <IgnitionSparkInfographic /> : null;
-    case '04':
-      return /коррекц|вкг|pcv|впрыск/.test(title) || isFirst ? <EngineAirFuelInfographic /> : null;
-    case '05':
-      return /диагностик|мерцан|масс|схем/.test(title) || isFirst ? <LightingAndBodyInfographic defaultTab="lighting" /> : null;
-    case '06':
-      return /стеклоочистит|двер|гофр/.test(title) || isFirst ? <LightingAndBodyInfographic defaultTab="body" /> : null;
-    case '07':
-      return /диагностик.*кондиц|манометр|работает кондиц/.test(title) ? <AcManifoldInfographic /> : null;
-    case '08':
-      return /эбу|актуатор|can|исполнитель/.test(title) || isFirst ? <CanAndKeysInfographic /> : null;
-    case '10':
-      return /гибрид|hv|abs|тормоз/.test(title) || isFirst ? <SpecialSystemsInfographic /> : null;
-    case '11':
-    case '12':
-      return isFirst || /диагностик|иммобилайзер/.test(title) ? <SecurityAndSteeringInfographic defaultTab="immo" /> : null;
-    case '13':
-    case '14':
-      return /мультирул|кнопк|шлейф|подключен/.test(title) || isFirst ? <SecurityAndSteeringInfographic defaultTab="steering" /> : null;
-    case '15':
-      return isFirst || /монтаж|стандарт/.test(title) ? <WiringRepairSafetyInfographic /> : null;
-    case '16':
-      return isFirst ? <DiagFlowAndProjectInfographic defaultTab="project" /> : null;
-    case '17':
-    case '17b':
-      return isFirst ? <LifehacksAndMistakesInfographic defaultTab="hacks" /> : null;
-    case '18':
     case '22':
-      return isFirst || /din|дорожек|схем/.test(title) ? <ThreeSchoolTranslatorInfographic defaultSchool="de" /> : null;
+      return /диагностик|осциллограмм|катуш/.test(title) ? <IgnitionSparkInfographic /> : null;
     case '23':
-      return isFirst || /junction|цвет|toyota/.test(title) ? <ThreeSchoolTranslatorInfographic defaultSchool="jp" /> : null;
-    case '24':
-      return isFirst || /power distribution|анатомия/.test(title) ? <ThreeSchoolTranslatorInfographic defaultSchool="us" /> : null;
-    case '19':
-      return isFirst || /правил/.test(title) ? <LifehacksAndMistakesInfographic defaultTab="rule3" /> : null;
-    case '20':
-      return isFirst ? <DiagFlowAndProjectInfographic defaultTab="algo" /> : null;
+      return /коррекц|вкг|pcv|впрыск/.test(title) || isFirst ? <EngineAirFuelInfographic /> : null;
+    case '06':
+      return /диагностик|мерцан|масс|схем/.test(title) || isFirst ? <LightingAndBodyInfographic defaultTab="lighting" /> : null;
+    case '07':
+      return /стеклоочистит|двер|гофр/.test(title) || isFirst ? <LightingAndBodyInfographic defaultTab="body" /> : null;
+    case '09':
+      return /диагностик.*кондиц|манометр|работает кондиц/.test(title) ? <AcManifoldInfographic /> : null;
     case '21':
-      return isFirst ? <DiagFlowAndProjectInfographic defaultTab="bench" /> : null;
-    case '25':
-      return isFirst || /p0299|наддув|опрессов/.test(title) ? <TurboAndPxInfographic mode="turbo" /> : null;
-    case '26':
-      return isFirst || /px|давлен|цеп/.test(title) ? <TurboAndPxInfographic mode="px" /> : null;
-    case '28':
-      return isFirst || /haldex|полного привода/.test(title) ? <TransmissionAwdInfographic /> : null;
-    case '29':
-      return isFirst || /сети|прошив/.test(title) ? <AdvancedNetsInfographic /> : null;
-    case '30':
-      return isFirst || /плавающ|tsb/.test(title) ? <TsbAndBusinessInfographic /> : null;
-    case '31':
+      return /эбу|актуатор|can|исполнитель/.test(title) || isFirst ? <CanAndKeysInfographic /> : null;
     case '32':
+      return /гибрид|hv|abs|тормоз/.test(title) || isFirst ? <SpecialSystemsInfographic /> : null;
+    case '19':
+    case '20':
+      return isFirst || /диагностик|иммобилайзер/.test(title) ? <SecurityAndSteeringInfographic defaultTab="immo" /> : null;
+    case '17':
+    case '18':
+      return /мультирул|кнопк|шлейф|подключен/.test(title) || isFirst ? <SecurityAndSteeringInfographic defaultTab="steering" /> : null;
+    case '03':
+      return isFirst || /монтаж|стандарт/.test(title) ? <WiringRepairSafetyInfographic /> : null;
+    case '39':
+      return isFirst ? <DiagFlowAndProjectInfographic defaultTab="project" /> : null;
+    case '16':
+    case '36':
+      return isFirst ? <LifehacksAndMistakesInfographic defaultTab="hacks" /> : null;
+    case '10':
+    case '11':
+      return isFirst || /din|дорожек|схем/.test(title) ? <ThreeSchoolTranslatorInfographic defaultSchool="de" /> : null;
+    case '12':
+      return isFirst || /junction|цвет|toyota/.test(title) ? <ThreeSchoolTranslatorInfographic defaultSchool="jp" /> : null;
+    case '13':
+      return isFirst || /power distribution|анатомия/.test(title) ? <ThreeSchoolTranslatorInfographic defaultSchool="us" /> : null;
+    case '04':
+      return isFirst || /правил/.test(title) ? <LifehacksAndMistakesInfographic defaultTab="rule3" /> : null;
+    case '27':
+      return isFirst ? <DiagFlowAndProjectInfographic defaultTab="algo" /> : null;
+    case '02':
+      return isFirst ? <DiagFlowAndProjectInfographic defaultTab="bench" /> : null;
+    case '28':
+      return isFirst || /p0299|наддув|опрессов/.test(title) ? <TurboAndPxInfographic mode="turbo" /> : null;
+    case '29':
+      return isFirst || /px|давлен|цеп/.test(title) ? <TurboAndPxInfographic mode="px" /> : null;
+    case '31':
+      return isFirst || /haldex|полного привода/.test(title) ? <TransmissionAwdInfographic /> : null;
+    case '35':
+      return isFirst || /сети|прошив/.test(title) ? <AdvancedNetsInfographic /> : null;
+    case '38':
+      return isFirst || /плавающ|tsb/.test(title) ? <TsbAndBusinessInfographic /> : null;
+    case '37':
+    case '15':
       return isFirst || /часть 2|аудит/.test(title) ? <PrePurchaseXrayInfographic /> : null;
-    case '33':
+    case '14':
       return isFirst || /зим/.test(title) ? <BatteryWinterInfographic defaultTab="winter" /> : null;
-    case '34':
+    case '08':
       return /физик|износ|диагностик/.test(title) ? <ElectricMotorsInfographic /> : null;
     default:
       return null;

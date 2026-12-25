@@ -67,7 +67,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
               tab === 'algo' ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Алгоритм (М20)
+            Алгоритм (М27)
           </button>
           <button
             type="button"
@@ -77,7 +77,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
-            Стенд с H4 (М21)
+            Стенд с H4 (М02)
           </button>
           <button
             type="button"
@@ -86,7 +86,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
               tab === 'project' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Отчёт проекта (М16)
+            Отчёт проекта (М39)
           </button>
         </div>
       </div>

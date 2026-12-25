@@ -60,7 +60,7 @@ export const LifehacksAndMistakesInfographic: React.FC<LifehacksProps> = ({
               tab === 'hacks' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Лайфхаки (М17/17b)
+            Лайфхаки (М16/М36)
           </button>
           <button
             type="button"
@@ -69,7 +69,7 @@ export const LifehacksAndMistakesInfographic: React.FC<LifehacksProps> = ({
               tab === 'rule3' ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-300'
             }`}
           >
-            Правило 3 проверок (М19)
+            Правило 3 проверок (М04)
           </button>
         </div>
       </div>

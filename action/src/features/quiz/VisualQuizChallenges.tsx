@@ -378,7 +378,7 @@ export const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) 
 export const VISUAL_CHALLENGES: VisualChallenge[] = [
   {
     id: 'v1-relay-split',
-    modules: ['01', '09', '16', '20'],
+    modules: ['01', '25', '39', '27'],
     title: 'Половинное деление: вентилятор молчит',
     prompt: 'Куда поставить красный щуп ПЕРВЫМ при поиске обрыва между АКБ, предом F2, реле K2 и вентилятором?',
     kind: 'relay',
@@ -415,7 +415,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v2-mv-leak',
-    modules: ['02', '09', '32', '33'],
+    modules: ['05', '25', '15', '14'],
     title: 'Утечка тока по милливольтам (АКБ подключена)',
     prompt: 'Машина «спит» 30 минут. Кликни предохранитель, через который утекает ~420 мА, не вынимая ни одного преда:',
     kind: 'fuses',
@@ -452,7 +452,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v3-stft-vac',
-    modules: ['04', '25'],
+    modules: ['23', '28'],
     title: 'Подсос воздуха (ВКГ / впуск) на Live Data',
     prompt: 'Какой снимок коррекций STFT+LTFT указывает именно на ПОДСОС воздуха после ДМРВ (например, рваная мембрана ВКГ)?',
     kind: 'trims',
@@ -482,7 +482,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v4-can-short',
-    modules: ['08', '09', '29'],
+    modules: ['21', '25', '35'],
     title: 'Осциллограмма CAN-шины: найди КЗ CAN-H на массу',
     prompt: 'Кликни карточку осциллограммы, где CAN-High замкнут на массу (0 В):',
     kind: 'can',
@@ -512,7 +512,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v5-timing-p0016',
-    modules: ['26', '33'],
+    modules: ['29', '14'],
     title: 'Скрипт ДПКВ + ДПРВ: растянутая цепь ГРМ',
     prompt: 'На эталоне фронт ДПРВ совпадает с 20-м зубом ДПКВ. Кликни дефект, где цепь растянута на +10° (P0016):',
     kind: 'timing',
@@ -542,7 +542,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v6-p0420',
-    modules: ['27'],
+    modules: ['30'],
     title: 'Графики ДК1 и ДК2: мёртвый катализатор (P0420)',
     prompt: 'Кликни график, который доказывает, что катализатор потерял кислородную ёмкость:',
     kind: 'catalyst',
@@ -572,7 +572,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v7-prepurchase',
-    modules: ['29', '31'],
+    modules: ['35', '37'],
     title: 'Осмотр авто перед покупкой: следы перекупов',
     prompt: 'Кликни параметр сканера, который прямо выдаёт сброс ошибок прямо перед вашим приездом:',
     kind: 'prepurchase',
@@ -602,7 +602,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v8-voltdrop',
-    modules: ['01', '02', '32'],
+    modules: ['01', '05', '15'],
     title: 'Стартер еле крутит: где прячется падение напряжения?',
     prompt: 'На клемме стартера 8.4 В, на корпусе двигателя относительно минуса АКБ +3.9 В при прокрутке. Куда тыкать ремонт?',
     kind: 'voltdrop',
@@ -632,7 +632,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v9-cop-decay',
-    modules: ['03', '26'],
+    modules: ['22', '29'],
     title: 'Осциллограмма катушки зажигания (COP)',
     prompt: 'На осциллограмме пробой 12 кВ есть, полка горения ровная, но ПОСЛЕ полки полностью исчезли затухающие колебания. Что сгорело?',
     kind: 'cop',
@@ -662,7 +662,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v10-cr-leakback',
-    modules: ['04', '17b'],
+    modules: ['23', '36'],
     title: 'Common Rail: долгий запуск на горячую (4 шприца)',
     prompt: 'Подключили 4 шприца на обратку форсунок на 20 секунд прокрутки. Почему мотор НЕ заводится вообще, хотя остальные 3 форсунки в норме?',
     kind: 'syringes',
@@ -692,7 +692,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v11-ac-ice',
-    modules: ['07'],
+    modules: ['09'],
     title: 'Манометры кондиционера A/C: LP = 0.2 бар, HP = 24 бар',
     prompt: 'Компрессор молотит, трубка до ТРВ раскалённая, а в салоне тепло. Что показывает такое сочетание манометров?',
     kind: 'ac',
@@ -722,7 +722,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v12-pullup',
-    modules: ['01', '08', '21'],
+    modules: ['01', '21', '02'],
     title: 'Диагностика ДТОЖ по схеме Pull-Up (+5 В)',
     prompt: 'Вы сняли фишку с ДТОЖ при включённом зажигании и померили сигнал относительно массы: ровно 5.00 В. Какой вердикт?',
     kind: 'pullup',
@@ -752,7 +752,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v13-tail-ground',
-    modules: ['05', '06'],
+    modules: ['06', '07'],
     title: 'Задний фонарь работает «светомузыкой»',
     prompt: 'Включили правый поворотник + габариты — габарит тускло мигает в противофазе со стопом. В чём виноват общий провод фонаря?',
     kind: 'ground',
@@ -782,7 +782,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v14-abs-active',
-    modules: ['10', '14'],
+    modules: ['32', '18'],
     title: 'Осциллограмма токового датчика ABS (7 мА / 14 мА)',
     prompt: 'Переднее левое колесо даёт ошибку по датчику скорости. При прокрутке ступицы на сигнальном проводе ровная линия 7 мА без скачков к 14 мА. Что это?',
     kind: 'abs',
@@ -812,7 +812,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v15-crimp-fail',
-    modules: ['15', '19'],
+    modules: ['03', '04'],
     title: 'Ремонт сгнившего жгута в пороге',
     prompt: 'Выберите единственный ремонт соединения, который гарантированно выдержит воду, соль в пороге и вибрацию кузова:',
     kind: 'crimp',
@@ -842,7 +842,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v16-turbo-vnt',
-    modules: ['25', '28'],
+    modules: ['28', '31'],
     title: 'График передува турбины (Target vs Actual Boost)',
     prompt: 'При разгоне «в пол» реальный наддув взлетает до 2.65 бар при норме 2.20 бар, затем мотор резко тупеет (Limp Mode). Причина?',
     kind: 'turbo',
@@ -872,7 +872,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v17-motor-ripple',
-    modules: ['34', '06', '07', '08'],
+    modules: ['08', '07', '09', '21'],
     title: 'Осциллограмма тока бензонасоса (Current Ripple)',
     prompt: 'Машина иногда глохнет и не заводится, пока не стукнешь по баку. На графике тока — чёткий провал до 0 А ровно на каждом 8-м горбе. Диагноз?',
     kind: 'motor_ripple',
@@ -902,7 +902,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v18-bldc-phases',
-    modules: ['34', '10', '14'],
+    modules: ['08', '32', '18'],
     title: 'Ловушка прозвонки 3-фазного BLDC-мотора',
     prompt: 'Все три фазы звонятся почти идеально (0.42 / 0.41 / 0.42 Ом), но между фазой U и корпусом прибор показал 12 Ом. Можно ли ставить мотор?',
     kind: 'bldc_phases',
