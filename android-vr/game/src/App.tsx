@@ -2,19 +2,21 @@ import {useEffect,useReducer,useState} from 'react';
 import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import ProtectionBench from './ProtectionBench';
+import Progress from './Progress';
 import Workshop,{type InteractId} from './Workshop';
-import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,isRelayCase,starterVoltage,FAULTS,LAMP_PRICE,type Point,type Action} from './model';
+import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,isRelayCase,starterVoltage,FAULTS,LAMP_PRICE,NPC_IDS,type NpcId,type Point,type Action} from './model';
 const SAVE='contact-save-v1';
 const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
 const init=()=>{try{return loadSave(localStorage.getItem(SAVE))||initialState();}catch{return initialState();}};
 export default function App(){
  const [s,dispatch]=useReducer(reduce,undefined,init);
- const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'>('order');
+ const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'>('order');
  const [dialog,setDialog]=useState('');
  const [benchMode,setBenchMode]=useState<'voltage'|'protection'>('voltage');
  useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{/* browser storage may be blocked */}},[s]);
  const run=(a:Action)=>{setDialog('');dispatch(a);};
  const interact=(id:InteractId)=>{
+  if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
   if(id==='recordMeter'){run({type:'measure'});return;}
   if(id==='clearMeter'){run({type:'clearProbes'});return;}
   if(id==='repairTarget'){if(s.guess)run({type:'repair',fault:s.guess});return;}
@@ -40,8 +42,8 @@ export default function App(){
    </div>
    <aside className="console" aria-label="Панель диагностики">
     <div className="phase" data-testid="phase"><span className="kicker">ЗАКАЗ № {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
-    <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button></div>
-    {tab==='inventory'?<div className="card inventory">
+    <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
+    {tab==='progress'?<Progress state={s}/>:tab==='inventory'?<div className="card inventory">
       <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
       <div className="inventory-row"><span className="item-icon lamp-icon">◉</span><div><b>Контрольная лампа 12 В</b><small data-testid="lamp-owned">{s.ownedLamp?'В твоём наборе':'Не приобретена'}</small></div></div>
@@ -83,6 +85,6 @@ export default function App(){
     <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 0.9 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 1.0 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

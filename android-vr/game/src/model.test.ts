@@ -146,3 +146,16 @@ describe('common relay power and control',()=>{
   });
  }
 });
+
+describe('persistent evidence archive and NPC encounters',()=>{
+ it('completing an order archives actual before/after readings once',()=>{
+  let s=take(0);s=reduce(s,{type:'meetNpc',npc:'master'});s=reduce(s,{type:'meetNpc',npc:'master'});
+  expect(s.knownNPCs).toEqual(['master']);
+  s=measure(s,'lampMinus','batteryMinus');s=apply(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault:'ground'},{type:'isolate'},{type:'toggleLights'});
+  s=measure(s,'lampPlus','lampMinus');s=reduce(s,{type:'finish'});
+  expect(s.history).toHaveLength(1);expect(s.history?.[0].measurements.map(x=>x.value)).toEqual([3.2,12.4]);
+  expect(s.history?.[0].measurements[1].afterRepair).toBe(true);expect(reduce(s,{type:'finish'}).history).toHaveLength(1);
+  s=apply(s,{type:'nextOrder'},{type:'start',seed:1});expect(s.history).toHaveLength(1);expect(s.knownNPCs).toEqual(['master']);
+  expect(loadSave(JSON.stringify(s))).toEqual(s);
+ });
+});

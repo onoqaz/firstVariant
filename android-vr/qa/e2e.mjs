@@ -149,6 +149,12 @@ try{
   result.tests.push(name+': supply, coil and contact evidence, both lamps retested');
  }
  await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('11-relay-campaign');
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('9/9 заказов'));
+ assert.equal(await page.locator('.archive-order').count(),9);await page.locator('.archive-order button').first().click();
+ assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
+ assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
+ await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),9);
+ result.tests.push('RPG skills, actual completed measurement archives and persistence');await click('Заказ');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
  await click('Подключить нагрузку');
