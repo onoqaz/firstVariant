@@ -153,6 +153,43 @@ export default function Workshop({state,onInteract}:Props){
   txt('МЕХАНИЧЕСКАЯ',1.15,.24,21.87,2.45,11.88,0,'#e8e2c5','#395659');marker(21.86,1.78,11.01,'busStop','Расписание автобуса');
   box(10.0,1.38,9.8,.76,1.05,.12,'#746b54');txt('ОБЪЯВЛЕНИЯ',.7,.19,10.0,1.75,9.69,0);marker(10.0,1.4,9.56,'streetNotice','Объявления улицы Мира');
   for(let x=10.5;x<22.5;x+=2.0)box(x,.16,15.1,1.9,.35,.25,'#83918a');
+  // W26: continuous eastern approach and dismantler's yard, behind the bus stop.
+  surface(box(23.3,-.10,10.35,1.6,.15,9.7,'#a8aaa0'),'asphalt',2,7);
+  surface(box(29.65,-.09,10.25,10.7,.16,9.1,'#9d9684'),'concrete',8,7);
+  for(let x=22.8;x<24.2;x+=.7)box(x,.018,7.85,.4,.018,.08,'#e0d6af');
+  const fence='#777c72';
+  occluders.push(box(24.2,.95,6.29,.18,1.9,1.38,fence),box(24.2,.95,12.25,.18,1.9,5.5,fence),
+    box(29.7,.95,5.7,11,.2+1.7,.18,fence),box(29.7,.95,15,11,1.9,.18,fence),box(35,.95,10.35,.18,1.9,9.3,fence));
+  for(const x of [24.2,26.3,28.4,30.5,32.6,34.9])for(const z of [5.7,15])box(x,1.1,z,.18,2.2,.20,'#565d55');
+  for(const z of [6.9,9.5])box(24.2,1.35,z,.2,2.7,.2,'#515f5a');
+  box(24.2,2.55,8.2,.18,.32,2.7,'#515f5a');
+  txt('ВТОРАЯ ЖИЗНЬ',2.45,.40,24.05,2.62,8.2,-Math.PI/2,'#efe2bb','#4b6059');
+  txt('РАЗБОРКА / ДОНOРЫ',1.9,.32,24.0,1.65,11.25,-Math.PI/2);
+  marker(24.72,1.62,9.85,'salvageBoard','Правила разборки');
+  txt('ПРОИСХОЖДЕНИЕ · РЕВИЗИЯ',2.1,.30,24.36,1.65,10.55,Math.PI/2);
+  const shell=(x:number,z:number,color:string,id:WorldInteract,label:string)=>{
+   const group=new T.Group();group.position.set(x,0,z);scene.add(group);
+   box(0,.45,0,1.10,.28,2.1,'#4d534d',group);box(0,.72,0,1.10,.35,2.08,color,group);
+   box(0,1.09,-.24,.86,.41,1.04,color,group);box(0,1.11,.30,.8,.29,.04,'#333f41',group);
+   for(const side of [-1,1]){box(side*.55,.92,-.26,.045,.31,.78,'#333f41',group);box(side*.37,.12,.75,.25,.22,.45,'#897b67',group);box(side*.37,.12,-.75,.25,.22,.45,'#897b67',group);}
+   for(const d of [-.35,.35]){box(d,.76,1.065,.26,.15,.045,'#615b4d',group);}
+   box(0,.73,1.08,.38,.13,.035,'#393e3c',group);
+   register(group,id,label);marker(x,1.32,z-1.10,id,label);
+   txt(label,1.18,.30,x,1.05,z-1.07,0,'#f4e4b4','#625747');
+  };
+  shell(26.6,11.6,'#986b51','donorUsed','S-17U · б/у');
+  shell(29.0,11.6,'#71857e','donor24','L-24 · маркировка');
+  // Stock rack with removable-component bins (no real dismantling procedures).
+  for(const x of [31.5,34.3])box(x,.95,11.9,.10,1.9,.70,'#485753');
+  for(const y of [.35,.83,1.33]){box(32.9,y,11.9,2.9,.09,.72,'#656c5c');for(let n=0;n<4;n++)box(31.8+n*.68,y+.18,11.9,.48,.30,.42,n%2?'#a58b67':'#74847b');}
+  txt('S-17 / S-28',2.65,.30,32.9,1.82,11.45);marker(32.2,1.35,11.32,'donorNew','S-17 · складской экземпляр');marker(33.6,1.35,11.32,'donorRevision','S-28 · ранняя ревизия');
+  surface(box(33,.86,6.58,2.65,.15,.65,'#927956'),'wood',3,1);for(const x of [31.9,34.1])box(x,.42,6.58,.10,.82,.55,'#505d57');
+  box(32.1,.99,6.58,.42,.14,.31,'#5c6c6f');box(33.4,.96,6.56,.44,.04,.34,'#d7cbb1');
+  txt('ПРИЁМ / ВОЗВРАТ',2.2,.31,33,1.65,6.22,Math.PI,'#e9dbb9','#58665e');
+  box(29.55,.40,6.55,.84,.76,.65,'#977d5e');txt('КАРАНТИН',.73,.22,29.55,.60,6.9,0,'#e9c7a4','#785e4d');
+  for(let n=0;n<4;n++)box(25.55,.12+n*.15,13.55,.60,.10,1.65,'#a88f69');
+  for(let n=0;n<3;n++)cylinder(34.0,.26+n*.28,12.6,.37,.23,'#343b39');
+  box(30,.018,9.2,8.2,.018,.07,'#b7a77e');
   // Board is inside the lot, facing the doorway.
   box(2.1,1.35,12.7,1.4,1.2,.10,'#7e7059');
   txt('СТО · БЕРЁЗОВКА',1.27,.25,2.1,1.76,12.63,Math.PI);marker(2.1,1.58,12.45,'yardBoard','Объявления у ворот');
@@ -202,7 +239,7 @@ export default function Workshop({state,onInteract}:Props){
    box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
    register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
   }
-  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b'),person(11.26,14.27,'#9b755d','tamara','Тамара · кафе','#816354'),person(12.52,12.55,'#6f8394','lena','Лена · студентка','#765f55')];
+  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b'),person(11.26,14.27,'#9b755d','tamara','Тамара · кафе','#816354'),person(12.52,12.55,'#6f8394','lena','Лена · студентка','#765f55'),person(32.4,8.9,'#a7844d','pavel','Павел · разборка','#56534b')];
   // Master: low-poly original character, fixed conversational anchor.
   const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
   box(0,1.1,0,.51,.58,.30,'#315e65',npc);

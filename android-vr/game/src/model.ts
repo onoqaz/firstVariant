@@ -14,8 +14,8 @@ export type MeterMode = 'V' | 'off';
 export type Phase = 'intro' | 'diagnose' | 'repair' | 'retest' | 'done';
 export interface Measurement { red:Point; black:Point; value:number; lights:boolean; afterRepair:boolean }
 export interface OrderRecord{seed:number;caseId:string;fault:Fault;hints:number;measurements:Measurement[];mixture?:MixtureRecord[];signal?:SignalRecord[];sleep?:SleepRecord[];charge?:ChargeRecord[];body?:BodyRecord[];sensor?:SensorRecord[]}
-export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady'|'tamara'|'lena';
-export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady','tamara','lena'];
+export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady'|'tamara'|'lena'|'pavel';
+export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady','tamara','lena','pavel'];
 export interface GameState {
   version:1; seed:number; variant:Fault; phase:Phase; lights:boolean; repaired:boolean;
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';

@@ -9,7 +9,7 @@ import {bodyRecordText} from './BodyOrder';
 import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
 import {CASES,FAULTS,POINTS,complaint,compatUnlocked,type GameState,NPC_IDS,type NpcId} from './model';
-const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка',tamara:'Тамара · кафе',lena:'Лена · студентка'};
+const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка',tamara:'Тамара · кафе',lena:'Лена · студентка',pavel:'Павел · разборка'};
 export function completedCount(s:GameState){return Math.min(FAULTS.length,Math.max(0,s.seed+(s.phase==='done'?1:0)));}
 export const skills=[
  {name:'Напряжение и падение',cases:[0,1],desc:'Сравнение питающей и обратной ветви под нагрузкой.'},

@@ -301,7 +301,19 @@ try{
  await click('Колхозим по уму');await click('Согласовать требования клиента');await page.getByTestId('compat-part-L-24').click();await click('Заполнить паспорт совместимости');
  await click('Испытать: Номинальный режим');assert.ok((await page.getByTestId('compat-message').textContent()).includes('не разрешено'));
  const compatTestAll=async()=>{for(const label of ['Номинальный режим','Переходный режим','Тепловой и циклический контроль','Выключение и ток покоя'])await click('Испытать: '+label);};
- await page.getByTestId('compat-part-S-17U').click();await click('Прямая замена');await click('Заполнить паспорт совместимости');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));
+ // Walk continuously from the workshop to the donor yard and inspect an actual shell label.
+ await walkTo(-2.8,7.5);await walkTo(9.9,7.5);await walkTo(17.85,7.5);await walkTo(23,7.8);await walkTo(26.6,8.0);
+ assert.ok((await page.getByTestId('world-zone').textContent()).includes('Вторая жизнь'));
+ await aimAt(26.6,1.32,10.50);await page.getByTestId('workshop-canvas').click();
+ await page.getByTestId('donor-record').waitFor();assert.ok((await page.getByTestId('donor-record').textContent()).includes('VZ-008'));await snap('45-salvage-shell');
+ await walkTo(30.9,8.2);await aimAt(32.4,1.51,8.9);await page.getByTestId('workshop-canvas').click();
+ await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Павел'));
+ await click('S-28 · VZ-021');assert.equal(await button('Взять карточку в текущий заказ').isDisabled(),true);
+ await click('S-17 · VZ-014');assert.ok((await page.getByTestId('donor-record').textContent()).includes('Ревизия: B'));
+ await click('S-17U · VZ-008');assert.ok((await page.getByTestId('donor-record').textContent()).includes('История нагрузки неизвестна'));await snap('46-salvage-ledger');
+ await click('Взять карточку в текущий заказ');assert.ok((await page.getByTestId('compat-part-S-17U').getAttribute('class')).includes('active-control'));
+ result.tests.push('Continuous salvage route, physical donor label, Pavel dialogue, revision and provenance, matching expert card transfer');
+ await click('Прямая замена');await click('Заполнить паспорт совместимости');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));
  await page.getByTestId('compat-part-S-17').click();await click('Прямая замена');await click('Заполнить паспорт совместимости');assert.equal(await page.getByTestId('compat-total').textContent(),'1200 ₽');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap('39-donor-direct');
  result.tests.push('Direct donor: reject voltage and worn part, full cost and four tests');
  for(const [id,setup,method,label] of [['L-31','Согласованный переходник и крепление','Обратимая адаптация','40-donor-adapter'],['V-44','Согласованный переходник и крепление','Функциональная замена','41-donor-functional'],['KIT-6','Документированный компонентный набор','Инженерная самоделка','42-donor-design']]){

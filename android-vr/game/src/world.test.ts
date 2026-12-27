@@ -39,3 +39,12 @@ it('cafe NPC bodies retain camera clearance while the doorway remains walkable',
  for(const [nx,nz] of [[12.52,12.55],[11.26,14.27]])for(let angle=0;angle<Math.PI*2;angle+=.4)expect(canWalk(nx+.60*Math.cos(angle),nz+.60*Math.sin(angle))).toBe(false);
  expect(canWalk(13.7,11.65)).toBe(true);
 });
+
+it('salvage gate connects the street to donor yard without walk-through shells or fence',()=>{
+ for(let x=21.0;x<32.0;x+=.1)expect(canWalk(x,8.0)).toBe(true);
+ for(let z=8;z<10.2;z+=.1)expect(canWalk(27.75,z)).toBe(true);
+ expect(zone(8,26)).toContain('Вторая жизнь');
+ for(const [x,z] of [[24.2,10],[26.6,11.6],[29,11.6],[32.9,11.9],[32.4,8.9],[35,8],[30,15]])expect(canWalk(x,z)).toBe(false);
+ expect(worldLine('pavel',initialState(0)).line).toContain('закрыты');
+ expect(worldLine('pavel',{...initialState(0),xp:2000,seed:20}).line).toContain('выбрать экземпляр');
+});

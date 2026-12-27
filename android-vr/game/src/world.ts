@@ -1,7 +1,7 @@
 import {complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,compatUnlocked,type GameState} from './model';
-export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena';
-export type Zone='Бокс № 1'|'Двор СТО'|'Улица Мира'|'Запчасти «Радиатор»'|'Кафе «У поворота»';
-export function zone(z:number,x=0):Zone{return x>9.1?(x>15.4&&x<20.45&&z>10.55?'Запчасти «Радиатор»':x>10.1&&x<14.55&&z>10.55?'Кафе «У поворота»':'Улица Мира'):z>5.45?'Двор СТО':'Бокс № 1';}
+export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision';
+export type Zone='Бокс № 1'|'Двор СТО'|'Улица Мира'|'Запчасти «Радиатор»'|'Кафе «У поворота»'|'Разборка «Вторая жизнь»';
+export function zone(z:number,x=0):Zone{return x>24.5?'Разборка «Вторая жизнь»':x>9.1?(x>15.4&&x<20.45&&z>10.55?'Запчасти «Радиатор»':x>10.1&&x<14.55&&z>10.55?'Кафе «У поворота»':'Улица Мира'):z>5.45?'Двор СТО':'Бокс № 1';}
 type Rect=readonly [number,number,number,number];
 // Axis-aligned footprints expanded by roughly 0.2 m for the avatar.
 const obstacles:Rect[]=[
@@ -29,7 +29,13 @@ const obstacles:Rect[]=[
  [15.05,15.45,10.35,15.0],[20.45,20.85,10.35,15.0],[15.15,20.8,14.6,15.0],
  [16.0,19.95,12.85,13.4], // shop counter
  [18.9,19.65,13.5,14.25], // merchant
- [21.4,22.3,10.6,12.3] // bus stop bench
+ [21.4,22.3,10.6,12.3], // bus stop bench
+ [24.0,24.5,5.7,6.9],[24.0,24.5,9.5,15.0], // salvage gate and fence
+ [26.0,27.2,10.3,12.9],[28.3,29.7,10.3,12.9], // two donor shells
+ [31.3,34.5,10.6,12.9], // labelled parts rack and tyres
+ [31.6,34.4,6.1,7.0], // desk and crates
+ [25.1,25.9,12.7,14.7], // pallets
+ [29.05,30.05,6.1,7.0] // return crate
 ];
 export function canWalk(x:number,z:number):boolean {
  // Two actual openings: garage door and pedestrian side gate.
@@ -37,11 +43,13 @@ export function canWalk(x:number,z:number):boolean {
  const gate=z>=5.10&&z<=5.70&&Math.abs(x)<3.91;
  const yard=z>=5.70&&z<13.50&&Math.abs(x)<8.75;
  const pedestrianGate=x>=8.7&&x<=9.5&&z>=6.9&&z<=9.4;
- const street=x>=9.5&&x<22.7&&z>=5.7&&z<15.0;
- if(!(inside||gate||yard||pedestrianGate||street))return false;
+ const street=x>=9.5&&x<24.25&&z>=5.7&&z<15.0;
+ const salvageGate=x>=24.0&&x<=24.6&&z>=6.9&&z<=9.5;
+ const salvage=x>=24.5&&x<34.8&&z>=5.95&&z<14.65;
+ if(!(inside||gate||yard||pedestrianGate||street||salvageGate||salvage))return false;
  if(x>=8.75&&x<=9.5&&(z<6.9||z>9.4))return false;
  if(z>=5.10&&z<=5.70&&Math.abs(x)>=3.91)return false;
- if([[12.52,12.55],[11.26,14.27]].some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating cafe NPCs
+ if([[12.52,12.55],[11.26,14.27],[32.4,8.9]].some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating NPCs
  return !obstacles.some(([x1,x2,z1,z2])=>x>=x1&&x<=x2&&z>=z1&&z<=z2);
 }
 export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string}{
@@ -57,9 +65,12 @@ export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string
   case 'lena':return {name:'Лена · студентка',line:s.cafeQuest?.phase==='done'?'Спасибо. Теперь я запишу условия и показания перед заменой. Могу помочь идеями для КПК.':'У моего учебного USB-адаптера пропадает питание при другом положении кабеля. Не хочу сразу покупать устройство. Проверим модель?'};
   case 'arkady':return {name:'Аркадий · калибровка',line:s.tuningCareer?.reports.length===2?'Ты умеешь не только подобрать карту, но и отказаться, если мотор неисправен. Это важнее лишней выручки.':s.xp>=900&&s.advancedBadges?.includes('tuning')?'Есть два учебных заказа. Сначала согласуем цель и эталон, ни одной реальной прошивки.':'Пройди основную диагностику до 900 XP и упражнение чип-тюнинга. Затем дам отдельные заказы.'};
   case 'shopkeeper':return {name:'Сергей · «Радиатор»',line:compatUnlocked(s)?'Теперь ты мастер. В сумке есть каталог доноров; проверим взаимозаменяемость, а не будем продавать наугад.':s.ownedLamp?'Контролька уже твоя. На учебных клеммах фары проверяй под нагрузкой, а место неисправности доказывай измерением.':'Нужна деталь или пока ищешь причину? Возьми учебную контрольную лампу, если деньги после заказа есть. Не покупай лишнего.'};
-  case 'busStop':return {name:'Остановка «Механическая»',line:'Расписание: районный автобус 07:20, 12:10, 18:30 (вымышленное игровое). Через площадь — жилой квартал. Пока маршрут закрыт на ремонт.'};
-  case 'streetNotice':return {name:'Улица Мира · объявления',line:'Местное СТО принимает ученика; магазин «Радиатор» рядом. Кафе «У поворота» открыто; поговори с Тамарой и Леной.'};
+  case 'busStop':return {name:'Остановка «Механическая»',line:'Расписание: районный автобус 07:20, 12:10, 18:30 (вымышленное игровое). Дальше по улице — разборка «Вторая жизнь». Автобус пока не ходит.'};
+  case 'streetNotice':return {name:'Улица Мира · объявления',line:'Местное СТО принимает ученика; магазин «Радиатор» рядом. Кафе «У поворота» открыто; поговори с Тамарой и Леной. За остановкой — разборка «Вторая жизнь».'};
   case 'cafeMenu':return {name:'Кафе «У поворота»',line:'На двери мелом: чай, пирожок, гречка. Зал открыт, загляни на чай и поговори с людьми.'};
+  case 'pavel':return {name:'Павел · Вторая жизнь',line:compatUnlocked(s)?'Теперь можешь выбрать экземпляр из журнала для текущего экспертного заказа. Номер детали не гарантирует состояние конкретного экземпляра.':'Смотри на маркировку, ревизию и историю. Каталог открыт для осмотра, но экспертные заказы пока закрыты.'};
+  case 'salvageBoard':return {name:'Правила разборки',line:'Снятые детали маркируют и хранят отдельно; неизвестное происхождение отмечают как неизвестное. Возвращённые детали не выдаются за проверенные. Здесь нет работ с обязательной безопасностью.'};
+  case 'donorNew':case 'donorUsed':case 'donor24':case 'donorRevision':return {name:'Журнал Павла',line:'Маркировка экземпляра связана с условным паспортом каталога; осмотр не заменяет испытания.'};
   case 'testWall':return {name:'Площадка проверки света',line:s.phase==='done'?'Заказ уже прошёл контроль. В реальном сервисе свет проверяют по регламенту и заводским данным.':'После ремонта повтори исходное условие в боксе. Эта площадка — ориентир будущего контроля света; автомобиль пока неподвижен.'};
  }
 }
