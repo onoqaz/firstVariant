@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {CASES,FAULTS,POINTS,type GameState,type NpcId} from './model';
+import {CASES,FAULTS,POINTS,complaint,type GameState,type NpcId} from './model';
 const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин'};
 export function completedCount(s:GameState){return Math.min(FAULTS.length,Math.max(0,s.seed+(s.phase==='done'?1:0)));}
 export const skills=[
@@ -8,7 +8,7 @@ export const skills=[
  {name:'Система пуска',cases:[4,5,6],desc:'Напряжение источника и силовые соединения.'},
  {name:'Управление реле',cases:[7,8],desc:'Разделение команды и силового контакта.'}
 ];
-export default function Progress({state:s}:{state:GameState}){
+export default function Progress({state:s,onPractice}:{state:GameState;onPractice:(seed:number)=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
  const complete=completedCount(s),known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
@@ -24,6 +24,7 @@ export default function Progress({state:s}:{state:GameState}){
     <g fill="#e0dfcd" fontSize="11" textAnchor="middle"><text x="44" y="31">СТО</text><text x="114" y="107">ДВОР</text><text x="185" y="33">КАФЕ</text><text x="185" y="46">закрыто</text><text x="257" y="33">РАДИАТОР</text><text x="218" y="77" fill="#263732">УЛ. МИРА</text></g>
     <circle cx="271" cy="113" r="9" fill="#d2b067"/><text x="270" y="134" fill="#d8d9c7" fontSize="10" textAnchor="middle">ОСТАНОВКА</text>
   </svg>
+  <h3>Повторение без потери прогресса</h3>{complete===0?<p>После первого закрытого заказа откроется тренировка.</p>:<div className="practice-list">{FAULTS.slice(0,complete).map((fault,seed)=><button key={fault} onClick={()=>onPractice(seed)}>Заказ {seed+1} · {complaint(fault)}</button>)}<button className="primary" onClick={()=>onPractice(Math.floor(Math.random()*complete))}>Случайная тренировка</button></div>}
   <h3>Архив доказанных диагнозов</h3>{(!s.history||!s.history.length)?<p>Здесь сохранятся завершённые заказы и измерения. Для старых сохранений доступен общий прогресс без архива прошлых замеров.</p>:s.history.map((rec,i)=><div key={rec.seed+'-'+i} className="archive-order"><button onClick={()=>setExpanded(expanded===i?null:i)}><span>№{rec.seed+1} · {CASES[rec.fault].name}</span><small>{rec.measurements.length} замеров · {rec.hints} подсказок</small></button>{expanded===i&&<ol>{rec.measurements.map((x,j)=><li key={j}><b>{x.value.toFixed(2)} В</b> {POINTS[x.red]} → {POINTS[x.black]} <small>{x.afterRepair?'после':'до'} ремонта · {x.lights?'нагрузка':'покой'}</small></li>)}</ol>}</div>)}
   {complete===FAULTS.length&&<div className="task"><b>Первый этап освоен</b><span>Дальше — управление двигателем, датчики и более сложные цепи. Это игровой прогресс, не реальная профессиональная аттестация.</span></div>}
  </div>;

@@ -9,11 +9,16 @@ const SAVE='contact-save-v1';
 const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
 const init=()=>{try{return loadSave(localStorage.getItem(SAVE))||initialState();}catch{return initialState();}};
 export default function App(){
- const [s,dispatch]=useReducer(reduce,undefined,init);
+ const [campaign,campaignDispatch]=useReducer(reduce,undefined,init);
+ const [training,trainingDispatch]=useReducer(reduce,undefined,()=>initialState());
+ const [practice,setPractice]=useState(false);
+ const s=practice?training:campaign,dispatch=practice?trainingDispatch:campaignDispatch;
  const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'>('order');
  const [dialog,setDialog]=useState('');
  const [benchMode,setBenchMode]=useState<'voltage'|'protection'>('voltage');
- useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{/* browser storage may be blocked */}},[s]);
+ useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(campaign));}catch{/* browser storage may be blocked */}},[campaign]);
+ const startPractice=(seed:number)=>{trainingDispatch({type:'practiceSetup',seed,ownedLamp:!!campaign.ownedLamp,shopKnown:!!campaign.shopKnown});setPractice(true);setDialog('');setTab('order');};
+ const exitPractice=()=>{setPractice(false);setDialog('');setTab('order');};
  const run=(a:Action)=>{setDialog('');dispatch(a);};
  const interact=(id:InteractId)=>{
   if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
@@ -34,7 +39,7 @@ export default function App(){
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
  const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
  return <main className="app">
-  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> СМЕНА 01</span><span>{s.xp>=700?'Диагност-стажёр':s.xp>=400?'Автоэлектрик-ученик':'Ученик'} <strong>{s.xp} XP</strong></span><span className="cash">{s.cash.toLocaleString('ru-RU')} ₽</span></div></header>
+  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> {practice?'ТРЕНИРОВКА':'СМЕНА 01'}</span><span>{campaign.xp>=700?'Диагност-стажёр':campaign.xp>=400?'Автоэлектрик-ученик':'Ученик'} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span></div></header>
   <div className="game-layout">
    <div className="world"><Workshop state={s} onInteract={interact}/>
     {dialog&&<div className="world-dialog" role="status"><span>{dialog}</span><button aria-label="Закрыть реплику" onClick={()=>setDialog('')}>×</button></div>}
@@ -43,7 +48,7 @@ export default function App(){
    <aside className="console" aria-label="Панель диагностики">
     <div className="phase" data-testid="phase"><span className="kicker">ЗАКАЗ № {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
     <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
-    {tab==='progress'?<Progress state={s}/>:tab==='inventory'?<div className="card inventory">
+    {tab==='progress'?<Progress state={campaign} onPractice={startPractice}/>:tab==='inventory'?<div className="card inventory">
       <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
       <div className="inventory-row"><span className="item-icon lamp-icon">◉</span><div><b>Контрольная лампа 12 В</b><small data-testid="lamp-owned">{s.ownedLamp?'В твоём наборе':'Не приобретена'}</small></div></div>
@@ -53,13 +58,14 @@ export default function App(){
      <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button>
     </div>:<>
      <div className="card order"><span className="kicker">ИГОРЬ САНЫЧ · МАСТЕР</span>
+      {practice&&<div className="task"><b>Тренировка без начисления XP</b><span>Основной заказ и архив защищены. <button className="secondary" onClick={exitPractice}>Выйти из практики</button></span></div>}
       <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2>
       <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':relay?'Клиент: «Обе фары не работают, выключатель нажимаю».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
       {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>Принять первый заказ</button>}
       {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>{relay?'Проверь питание силового контакта, выход и управляющий вход катушки при команде.':starting?'Сравни напряжение АКБ без нагрузки и при учебном пуске, затем измерь падение на силовых участках.':'Включи фары. Локализуй потери или разрыв по измерениям.'}</span></div>}
       {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>{starting?'Останови учебный пуск, сними щупы, отключи учебное питание. Устрани согласованный дефект (зелёная метка в 3D или кнопка).':'Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.'}</span></div>}
       {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>{starting?'Подключи питание, повтори учебный пуск, запиши напряжение между клеммой стартера и массой двигателя.':'Подключи питание, включи фары, измерь напряжение между точками правой фары, запиши результат.'}</span></div>}
-      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span>{s.seed<FAULTS.length-1?<button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button>:<span data-testid="campaign-end">Первые {FAULTS.length} заказов завершены. Новые системы появятся в следующих сборках. Стенд остаётся доступным.</span>}</div>}
+      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span>{practice?<button className="primary" onClick={exitPractice}>Вернуться к основной смене</button>:s.seed<FAULTS.length-1?<button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button>:<span data-testid="campaign-end">Первые {FAULTS.length} заказов завершены. Новые системы появятся в следующих сборках. Стенд остаётся доступным.</span>}</div>}
      </div>
      {s.phase!=='intro'&&s.phase!=='done'&&<>
       <div className="card controls">
@@ -82,9 +88,9 @@ export default function App(){
      </>}
     </>}
     <div role="status" className="message" data-testid="message">{dialog||s.message}</div>
-    <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
+    <footer><span>{practice?'Прогресс смены защищён':'Сохранение в браузере'}</span>{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 1.0 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 1.1 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

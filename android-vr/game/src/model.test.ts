@@ -159,3 +159,13 @@ describe('persistent evidence archive and NPC encounters',()=>{
   expect(loadSave(JSON.stringify(s))).toEqual(s);
  });
 });
+
+describe('practice state',()=>{
+ it('full practice order pays no additional XP or money and cannot advance campaign',()=>{
+  let s=reduce(initialState(),{type:'practiceSetup',seed:0,ownedLamp:true,shopKnown:true});
+  expect(s.practice).toBe(true);s=apply(s,{type:'start',seed:0},{type:'takeTool'},{type:'toggleLights'});
+  s=measure(s,'lampMinus','batteryMinus');s=apply(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault:'ground'},{type:'isolate'},{type:'toggleLights'});
+  s=measure(s,'lampPlus','lampMinus');s=reduce(s,{type:'finish'});
+  expect(s.phase).toBe('done');expect(s.xp).toBe(0);expect(s.cash).toBe(0);expect(reduce(s,{type:'nextOrder'})).toEqual(s);
+ });
+});

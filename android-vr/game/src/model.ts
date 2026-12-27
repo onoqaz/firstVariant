@@ -12,7 +12,7 @@ export interface GameState {
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';
   readings:Measurement[]; guess:Fault|null; hints:number;
   xp:number; cash:number; message:string;
-  knownNPCs?:NpcId[]; history?:OrderRecord[];
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean;
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
@@ -33,7 +33,7 @@ export const complaint=(fault:Fault)=>isRelayCase(fault)?'Обе фары не �
 export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point}
- | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
+ | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'reset';seed:number} | {type:'nextOrder'};
 
@@ -115,18 +115,20 @@ export function hasRetest(s:GameState):boolean {
 }
 export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='reset') return initialState(a.seed);
+  if(a.type==='practiceSetup')return {...initialState(a.seed),practice:true,ownedLamp:a.ownedLamp,shopKnown:a.shopKnown,message:'Тренировка: прогресс основной смены не изменится.'};
   if(a.type==='meetNpc')return {...s,knownNPCs:[...new Set([...(s.knownNPCs||[]),a.npc])]};
   if(a.type==='visitShop')return {...s,shopKnown:true,knownNPCs:[...new Set<NpcId>([...(s.knownNPCs||[]),'shopkeeper'])],message:'Сергей показал каталог. Теперь можно открыть его из сумки.'};
   if(a.type==='buyLamp'){
+    if(s.practice)return note(s,'В тренировке покупки не изменяют основной набор.');
     if(!s.shopKnown)return note(s,'Сначала познакомься с Сергеем в магазине «Радиатор».');
     if(s.ownedLamp)return note(s,'Контрольная лампа уже в твоём наборе.');
     if(s.cash<LAMP_PRICE)return note(s,'Не хватает игровых рублей. Заверши заказ; инструмент необязателен.');
     return {...s,cash:s.cash-LAMP_PRICE,ownedLamp:true,message:'Контрольная лампа добавлена в набор; покупка только за игровые рубли.'};
   }
-  if(a.type==='nextOrder') return s.phase==='done'&&s.seed<FAULTS.length-1?{...initialState(s.seed+1),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[]}:s;
+  if(a.type==='nextOrder') return s.phase==='done'&&!s.practice&&s.seed<FAULTS.length-1?{...initialState(s.seed+1),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[]}:s;
   if(a.type==='start') {
     if(s.phase!=='intro') return s;
-    return {...initialState(a.seed),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],phase:'diagnose',message:isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
+    return {...initialState(a.seed),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],practice:s.practice,phase:'diagnose',message:isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
   }
   if(s.phase==='intro') return note(s,'Сначала поговори с мастером и прими заказ.');
   if(s.phase==='done') return note(s,'Заказ закрыт. Можно начать следующий вариант.');
@@ -171,7 +173,7 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,repaired:true,phase:'retest',message:isStarterCase(s.variant)?'Учебная причина устранена. Подключи питание, включи пусковую нагрузку и измерь напряжение на стартере.':'Цепь восстановлена. Подключи учебное питание, включи свет, измерь напряжение непосредственно на фаре, сравни с исправной.'};
     case 'finish':
       if(s.phase!=='retest'||!hasRetest(s)||!s.lights) return note(s,'Нужен повторный тест под нагрузкой после ремонта.');
-      return {...s,phase:'done',history:[...(s.history||[]),{seed:s.seed,caseId:CASES[s.variant].id,fault:s.variant,hints:s.hints,measurements:s.readings.slice()}].slice(-128),lights:false,tool:false,mode:'off',red:null,black:null,next:'red',xp:s.xp+100,cash:s.cash+1500,message:'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
+      return {...s,phase:'done',history:[...(s.history||[]),{seed:s.seed,caseId:CASES[s.variant].id,fault:s.variant,hints:s.hints,measurements:s.readings.slice()}].slice(-128),lights:false,tool:false,mode:'off',red:null,black:null,next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
     case 'hint':
       return {...s,hints:s.hints+1,message:s.phase==='diagnose'?(isRelayCase(s.variant)?(s.hints%2===0?'Мастер: проверь наличие напряжения на входе силового контакта и разность между входом и выходом при команде.':'Мастер: отдельно проверь управляющий вход катушки относительно массы. Команда и силовой контакт — не одно и то же.'):isStarterCase(s.variant)?(s.hints%2===0?'Мастер: сначала напряжение АКБ без нагрузки и под учебным пуском.':'Мастер: если источник выдерживает нагрузку, измерь отдельно падение на плюсе стартера и массе двигателя.'):isOpenCase(s.variant)?(s.hints%2===0?'Мастер: проверь вход и выход F1 под нагрузкой, затем участок от выхода F1 до фары.':'Мастер: на разомкнутом участке может оказаться почти всё напряжение источника.'):(s.hints%2===0?'Мастер: сравни падение напряжения в питающем и обратном участках при включённой фаре.':'Мастер: измеряй между концами проверяемого участка. Напряжение на нагрузке не показывает, в какой ветви потеря.')) : s.phase==='repair'?'Мастер: безопасное состояние, затем восстанови только согласованный контакт.':(isStarterCase(s.variant)?'Мастер: повтори измерение на стартере под той же нагрузкой.':'Мастер: повтори измерение на самой фаре в тех же условиях.')};
     default: return s;
@@ -189,6 +191,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.red!==null&&!isPoint(d.red))||(d.black!==null&&!isPoint(d.black))||
       (d.guess!==null&&!FAULTS.includes(d.guess as Fault))||
       !Array.isArray(d.readings)||d.readings.length>80||!d.readings.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean')||
+      (d.practice!==undefined&&typeof d.practice!=='boolean')||
       (d.knownNPCs!==undefined&&(!Array.isArray(d.knownNPCs)||d.knownNPCs.length>NPC_IDS.length||!d.knownNPCs.every(n=>NPC_IDS.includes(n))))||
       (d.history!==undefined&&(!Array.isArray(d.history)||d.history.length>128||!d.history.every(h=>h&&Number.isSafeInteger(h.seed)&&typeof h.caseId==='string'&&FAULTS.includes(h.fault)&&Number.isFinite(h.hints)&&Array.isArray(h.measurements)&&h.measurements.length<=80&&h.measurements.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean'))))||
       (d.shopKnown!==undefined&&typeof d.shopKnown!=='boolean')||(d.ownedLamp!==undefined&&typeof d.ownedLamp!=='boolean')||(d.lastLamp!==undefined&&(!d.lastLamp||!Number.isFinite(d.lastLamp.voltage)||!Number.isFinite(d.lastLamp.relative)||d.lastLamp.relative<0||d.lastLamp.relative>100||!['off','dim','bright'].includes(d.lastLamp.condition)||typeof d.lastLamp.mainLoad!=='boolean'))||

@@ -154,7 +154,13 @@ try{
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
  await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),9);
- result.tests.push('RPG skills, actual completed measurement archives and persistence');await click('Заказ');
+ result.tests.push('RPG skills, actual completed measurement archives and persistence');
+ const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
+ await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
+ await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click('Восстановить согласованный контакт');await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
+ await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('900 XP'));
+ await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),9);await snap('16-practice');
+ result.tests.push('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
  await click('Подключить нагрузку');

@@ -5,7 +5,7 @@ services:
       context: ./game
       dockerfile: Dockerfile
     ports:
-      - "127.0.0.1:${CONTACT_WEB_PORT:-8082}:80"
+      - "${CONTACT_WEB_BIND:-127.0.0.1}:${CONTACT_WEB_PORT:-8082}:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/health"]
       interval: 5s
