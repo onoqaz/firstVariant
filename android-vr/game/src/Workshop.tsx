@@ -1,15 +1,16 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
+import {canWalk,zone,type WorldInteract} from './world';
 import {lampVoltage,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice';
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|WorldInteract;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
 export default function Workshop({state,onInteract}:Props){
  const host=useRef<HTMLDivElement>(null);
  const stateRef=useRef(state), actionRef=useRef(onInteract); stateRef.current=state;actionRef.current=onInteract;
- const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false);
+ const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false),[location,setLocation]=useState('Бокс № 1');
  const lockFn=useRef<()=>void>(()=>{});
  useEffect(()=>{
   const el=host.current;if(!el)return;
@@ -22,7 +23,7 @@ export default function Workshop({state,onInteract}:Props){
   el.appendChild(renderer.domElement);
   const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(-2.8,1.65,4.4);
   let yaw=-0.24,pitch=0;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
-  const targetList:Target[]=[]; const palette={
+  const targetList:Target[]=[];const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };
   const mat=(color:string,roughness=.82)=>new T.MeshStandardMaterial({color,roughness});
@@ -48,12 +49,12 @@ export default function Workshop({state,onInteract}:Props){
   // Room: open front with roll-up door fixed overhead, low-poly workshop.
   box(0,-.08,0,9.5,.16,11,palette.floor);
   for(let z=-5;z<=5;z+=1.7)box(0,.005,z,9.15,.012,.018,'#545e60');
-  box(0,1.5,-5.45,9.5,3.1,.18,palette.wall);
-  box(-4.7,1.5,0,.18,3.1,11,palette.wall);box(4.7,1.5,0,.18,3.1,11,palette.wall);
+  occluders.push(box(0,1.5,-5.45,9.5,3.1,.18,palette.wall));
+  occluders.push(box(-4.7,1.5,0,.18,3.1,11,palette.wall),box(4.7,1.5,0,.18,3.1,11,palette.wall));
   box(0,3.1,0,9.5,.15,11,'#788482');
   for(const x of [-4.45,4.45])box(x,.42,0,.08,.82,10.9,'#4c6970');
   box(0,.42,-5.31,9.3,.82,.06,'#4c6970');
-  for(const x of [-4.35,4.35])box(x,1.5,5.35,.6,3,.25,'#4c5f63');
+  for(const x of [-4.35,4.35])occluders.push(box(x,1.5,5.35,.6,3,.25,'#4c5f63'));
   box(0,2.8,5.35,8.2,.45,.24,'#415f6c');
   for(let i=0;i<7;i++)box(0,3.0,5.15-i*.12,8.1,.055,.08,'#768990');
   for(const x of [-2.7,2.7])for(const z of [-3,1,4]){
@@ -62,10 +63,27 @@ export default function Workshop({state,onInteract}:Props){
   for(const x of [-2.7,2.7]){box(x,2.15,-5.30,2.05,.95,.09,'#53808f');box(x,2.15,-5.23,.07,.95,.05,'#374e52');box(x,2.15,-5.23,2.05,.06,.05,'#374e52');}
   txt('КОНТАКТ · СТО',3.1,.6,0,2.65,-5.28);txt('ДИАГНОСТИКА',1.6,.36,-4.54,2.55,-1.8,Math.PI/2);
   txt('ПРИЁМКА',1.4,.32,4.54,2.25,3.7,-Math.PI/2);
-  // Service bay lines/road, exterior visible past the door.
+  // Service bay lines/road and walkable enclosed yard.
   for(const x of [-1.55,1.55])box(x,.018,-.5,.055,.018,6.4,'#d6ad54');
   box(0,.018,2.7,3.15,.018,.06,'#d6ad54');
-  box(0,-.1,11,24,.15,11,'#777e76');box(0,1.05,14,23,2.1,.3,'#a6a39a');
+  box(0,-.1,10,18,.15,10,'#777e76');box(0,1.05,14,18.5,2.1,.3,'#a6a39a');
+  for(const x of [-9,9]){box(x,1.05,9.7,.18,2.1,8.5,'#91968b');for(let z=6;z<14;z+=1.7)box(x,1.15,z,.20,2.3,.11,'#626861');}
+  for(const x of [-7,7]){box(x,.02,8.85,.06,.022,4.8,'#c6b784');box(x+1.65,.02,8.85,.06,.022,4.8,'#c6b784');box(x+.8,.02,11.20,1.65,.022,.06,'#c6b784');}
+  for(let i=0;i<12;i++)box(-2.6+(i%4)*1.7,.015,7+Math.floor(i/4)*2.2,.8,.012,.17,'#717c75');
+  // Puddles, hose, worn pavement and light-test markings.
+  box(1.9,.019,8.9,1.05,.018,.57,'#545f60');box(-.4,.019,11.4,.8,.018,.3,'#57666a');
+  box(0,1.45,13.78,3.2,1.55,.08,'#c7c5b4');for(const y of [.85,1.32,1.78])box(0,y,13.73,3.15,.028,.025,'#65716c');box(0,1.45,13.72,.035,1.5,.02,'#65716c');
+  txt('КОНТРОЛЬ СВЕТА',2.4,.29,0,2.12,13.70,Math.PI);marker(0,1.5,13.2,'testWall','Площадка проверки света');
+  // Fence beyond the lot, rubbish container, pallets, old tyres and distant low-poly roofs.
+  box(7.25,.68,12.2,1.55,1.32,1.05,'#4e665d');box(7.25,1.38,12.2,1.65,.12,1.18,'#6d7a63');
+  for(let j=0;j<4;j++)box(6.3,.15+j*.14,10.6,1.15,.08,.82,'#84694b');
+  box(-7.5,.46,11.4,1.6,.15,.55,'#a78c69');for(const x of [-8.1,-6.9])box(x,.22,11.4,.1,.4,.45,'#454f4b');
+  for(let j=0;j<3;j++)cylinder(-8.1,.25+j*.35,12.2,.40,.28,'#333a3b');
+  for(const [x,z,c] of [[-10,18,'#aa9274'],[5,19,'#9ba592'],[12,22,'#987e69']] as const){box(x,1.5,z,5,3,4,c);const roof=new T.Mesh(new T.ConeGeometry(3.9,1.8,4),mat('#6a6c68'));roof.rotation.y=Math.PI/4;roof.position.set(x,3.8,z);scene.add(roof);box(x,1.75,z-2.02,1.15,.9,.05,'#5d7c85');}
+  // Board is inside the lot, facing the doorway.
+  box(2.1,1.35,12.7,1.4,1.2,.10,'#7e7059');
+  txt('СТО · БЕРЁЗОВКА',1.27,.25,2.1,1.76,12.63,Math.PI);marker(2.1,1.58,12.45,'yardBoard','Объявления у ворот');
+  txt('КОНТАКТ · СТО',3.5,.55,0,2.76,5.52);
   for(let i=-10;i<=10;i+=2)box(i,1.1,13.8,.12,2.1,.12,'#6a6459');
   for(const x of [-8,7,12]){cylinder(x,1.9,12,.12,3.8,'#736a54');const m=new T.Mesh(new T.ConeGeometry(1.25,3.8,7),mat('#667c63'));m.position.set(x,3.05,12);scene.add(m);}
   // Bench on left side; shadow-free silhouettes with actual props.
@@ -90,6 +108,20 @@ export default function Workshop({state,onInteract}:Props){
   box(3.55,.85,3.65,1.55,.17,1.15,'#8a7962');box(3.55,.42,3.65,1.35,.78,.95,'#546c72');
   box(3.65,1.08,3.4,.55,.31,.18,'#26383d');box(3.65,1.1,3.5,.49,.22,.018,'#779c9e');
   box(3.1,1.0,3.9,.37,.025,.26,'#eee8d7');box(4.25,.46,4.55,.54,.08,.54,'#354b4e');box(4.25,.85,4.83,.54,.73,.12,'#354b4e');
+  // Everyday interaction props: tea, cabinet, local newspaper.
+  marker(-3.75,1.8,.72,'cabinet','Шкаф инструмента');
+  cylinder(3.9,1.03,3.92,.14,.24,'#acb4b1');marker(3.9,1.35,3.92,'kettle','Чайник');
+  marker(3.1,1.13,3.9,'newspaper','Газета Берёзовки');
+  // Three supporting NPCs with silhouettes and phase-sensitive dialogue.
+  function person(x:number,z:number,color:string,id:WorldInteract,label:string,cap:string){
+   const g=new T.Group();g.position.set(x,0,z);scene.add(g);
+   box(0,1.05,0,.46,.58,.27,color,g);
+   for(const side of [-1,1]){box(.13*side,.42,0,.19,.73,.21,'#39474a',g);box(.13*side,.08,.06,.22,.15,.34,'#263033',g);box(.31*side,1.03,0,.15,.52,.17,color,g);}
+   const head=box(0,1.51,0,.29,.30,.26,'#cba389',g);box(0,1.69,0,.32,.09,.29,cap,g);
+   box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
+   register(g,id,label);marker(x,1.83,z,id,label);return head;
+  }
+  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859')];
   // Master: low-poly original character, fixed conversational anchor.
   const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
   box(0,1.1,0,.51,.58,.30,'#315e65',npc);
@@ -147,7 +179,8 @@ export default function Workshop({state,onInteract}:Props){
    const ndc=px===undefined?new T.Vector2(0,0):new T.Vector2((px-rect.left)/rect.width*2-1,-((py!-rect.top)/rect.height*2-1));
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
    const hits=ray.intersectObjects(targetList.map(x=>x.mesh),true);
-   for(const hit of hits){if(hit.distance>6)break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
+   const wall=ray.intersectObjects(occluders,false)[0];
+   for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
    return undefined;
   }
   const mouseMove=(e:MouseEvent)=>{
@@ -170,15 +203,17 @@ export default function Workshop({state,onInteract}:Props){
   document.addEventListener('mousemove',mouseMove);document.addEventListener('pointerlockchange',change);
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);
   let raf=0,last=performance.now(),acc=0;
-  const canMove=(x:number,z:number)=>x>-4.34&&x<4.34&&z>-5.1&&z<5.1&&!(Math.abs(x)<1.15&&z>-3.1&&z<1.30);
+  let lastZone=zone(camera.position.z);
   function tick(now:number){
    const dt=Math.min((now-last)/1000,.05);last=now;const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
    const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
    const speed=2.0*dt/Math.max(1,Math.hypot(forward,side));
    const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-   if(canMove(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
-   if(canMove(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
+   if(canWalk(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
+   if(canWalk(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
    camera.rotation.set(pitch,yaw,0);
+   const newZone=zone(camera.position.z);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
+   for(let n=0;n<heads.length;n++)heads[n].rotation.y=Math.sin(now/1600+n)*.12;
    const s=stateRef.current;const p=s.lights?1:0, brightness=s.lights?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
@@ -193,5 +228,5 @@ export default function Workshop({state,onInteract}:Props){
    scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
   };
  },[]);
- return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span>СТО «Контакт» · бокс № 1</span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь / перетаскивание · E / клик'}</div></>}</section>
+ return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span>СТО «Контакт» · <span data-testid="world-zone">{location}</span></span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь / перетаскивание · E / клик'}</div></>}</section>
 }

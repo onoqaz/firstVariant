@@ -88,6 +88,24 @@ try{
  await page.getByTestId('workshop-canvas').click({position:{x:rect.width/2-.313*focal,y:rect.height/2+.041*focal}});
  await phase('Диагностика');await snap('06-world-interaction');
  result.tests.push('Real 3D click on master accepts order');
+ // Walk from the workshop through the actual opening into the yard.
+ const worldCanvas=page.getByTestId('workshop-canvas');await worldCanvas.focus();
+ await page.keyboard.down('s');
+ try{await page.waitForFunction(()=>Number(document.querySelector('canvas')?.dataset.position?.split(',')[2])>6.7,{},{timeout:25000});}finally{await page.keyboard.up('s');}
+ await page.waitForTimeout(500);
+ assert.equal(await page.getByTestId('world-zone').textContent(),'Двор СТО');
+ const [px,py,pz]=(await worldCanvas.getAttribute('data-position')).split(',').map(Number);
+ const yaw=Math.atan2(-(-3.7-px),-(8.55-pz));const fromYaw=-.24;
+ const turn=Math.atan2(Math.sin(yaw-fromYaw),Math.cos(yaw-fromYaw));
+ const pitch=Math.atan2(1.51-py,Math.hypot(-3.7-px,8.55-pz));
+ const bounds=await worldCanvas.boundingBox();const cx=bounds.x+bounds.width/2,cy=bounds.y+bounds.height/2;
+ for(let i=0;i<2;i++){
+  await page.mouse.move(cx,cy);await page.mouse.down();
+  await page.mouse.move(cx-turn/.0064,cy-pitch/.0064,{steps:12});await page.mouse.up();
+ }
+ await page.mouse.click(cx,cy);await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Дима'));
+ await snap('07-yard-dialogue');
+ result.tests.push('Workshop doorway, yard traversal, mouse look and mechanic dialogue');
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));
 }catch(e){

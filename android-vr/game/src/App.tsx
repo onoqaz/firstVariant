@@ -1,4 +1,5 @@
 import {useEffect,useReducer,useState} from 'react';
+import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import Workshop,{type InteractId} from './Workshop';
 import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,type Point,type Action} from './model';
@@ -17,7 +18,8 @@ export default function App(){
   if(id==='switch'){run({type:'toggleLights'});return;}
   if(id==='bench'){setTab('bench');setDialog('Стенд независим от автомобиля. Измени сопротивление и нагрузку.');return;}
   if(id==='notice'){setTab('order');setDialog('Текущий заказ: '+complaint(s.variant)+'. Никаких лишних замен.');return;}
-  if(id in POINTS)run({type:'probe',point:id as Point});
+  if(id in POINTS){run({type:'probe',point:id as Point});return;}
+  const dialogue=worldLine(id as WorldInteract,s);setTab('order');setDialog(dialogue.name+': '+dialogue.line);
  };
  const display=s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'— —';
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
@@ -26,6 +28,7 @@ export default function App(){
   <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> СМЕНА 01</span><span>Ученик <strong>{s.xp} XP</strong></span><span className="cash">{s.cash.toLocaleString('ru-RU')} ₽</span></div></header>
   <div className="game-layout">
    <div className="world"><Workshop state={s} onInteract={interact}/>
+    {dialog&&<div className="world-dialog" role="status"><span>{dialog}</span><button aria-label="Закрыть реплику" onClick={()=>setDialog('')}>×</button></div>}
     <div className="world-bottom"><span>Мастерская · Берёзовка</span><div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div><span>Учебная 12 В модель</span></div>
    </div>
    <aside className="console" aria-label="Панель диагностики">
@@ -64,6 +67,6 @@ export default function App(){
     <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 0.2 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 0.3 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }
