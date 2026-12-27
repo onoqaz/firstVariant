@@ -86,6 +86,7 @@ export interface CourseModule {
   shortTitle: string;
   summary: string;
   level: 1 | 2 | 3 | 4;
+  editorialReviewed?: boolean;
   track: string;
   readingMinutes: number;
   images: CourseImage[];
@@ -140,6 +141,7 @@ export interface CourseModuleIndexItem {
   shortTitle: string;
   summary: string;
   level: 1 | 2 | 3 | 4;
+  editorialReviewed?: boolean;
   track: string;
   readingMinutes: number;
   imageCount: number;

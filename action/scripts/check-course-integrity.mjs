@@ -35,6 +35,7 @@ for(const file of sourceFiles){
  const mod=JSON.parse(fs.readFileSync(path.join(data,'modules',id+'.json'),'utf8'));
  const quiz=JSON.parse(fs.readFileSync(path.join(data,'quizzes',id+'.json'),'utf8'));
  assert.equal(quiz.items.length,qids.length,'quiz sync '+id);
+ for(const chapter of mod.subchapters){assert.equal(new Set(chapter.questions.map(q=>q.id)).size,chapter.questions.length,'duplicate subchapter question id '+chapter.id);}
  assert.ok(quiz.items.every(x=>x.answer&&x.answer!=='Ответ в процессе уточнения.'),'missing parsed answer '+id);
  const row=coverage.find(m=>String(m.id).padStart(2,'0')===id);
  assert.ok(row,'missing game mapping '+id);
@@ -43,6 +44,7 @@ for(const file of sourceFiles){
  assert.equal(row.sourceSha,blobSha(path.join(course,file)),'source hash mismatch '+id);
  assert.equal(row.questionSha,blobSha(path.join(course,qfile)),'question hash mismatch '+id);
  checkedQuestions+=qids.length;
+ assert.equal(Boolean(mod.editorialReviewed),reviewed.has(id),'editorial status '+id);
  if(!reviewed.has(id))continue;
  // Validate requested/edited internal material, without claiming the other modules are reviewed.
  for(const match of text.matchAll(/\]\(((?:Module_|images\/)[^)#]+)(?:#[^)]*)?\)/g)){

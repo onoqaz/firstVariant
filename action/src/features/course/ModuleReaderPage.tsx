@@ -458,7 +458,7 @@ export const ModuleReaderPage: React.FC = () => {
             Модуль {mod.id}
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            Уровень {mod.level}: {mod.level === 1 ? 'Ядро' : mod.level === 2 ? 'Специализация' : 'Профи-диагност'}
+            Уровень {mod.level}: {mod.level === 1 ? 'Водитель' : mod.level === 2 ? 'Диагност' : mod.level === 3 ? 'Автоэлектрик' : 'Мастер-эксперт'}
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
             {mod.track}
@@ -471,6 +471,11 @@ export const ModuleReaderPage: React.FC = () => {
             <ImageIcon className="w-3.5 h-3.5" />
             {mod.images.length} схем
           </span>
+        </div>
+
+        <div className={`rounded-xl border p-3 text-xs leading-relaxed ${mod.editorialReviewed ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200'}`}>
+          <strong>{mod.editorialReviewed ? 'Первичная редакторская ревизия выполнена.' : 'Редакторская ревизия этого модуля ещё продолжается.'}</strong>{' '}
+          Учебные примеры не заменяют документацию конкретного автомобиля. Проверяйте условия, ограничения и допуск; критичные системы требуют профильной квалификации. Отметка не является профессиональной аттестацией.
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">

@@ -274,6 +274,7 @@ for (const file of questionFiles) {
 
     return {
       id: `${id}-q${q.number}`,
+      number: q.number,
       question: q.text,
       answer: answerText,
       formatTag,
@@ -557,11 +558,11 @@ function buildSmartMcq(modId, chIdx, it, allQuizItems, conciseByQId, pickedIdSet
   const fallbacks = [
     {
       text: 'Одного сообщения об ошибке достаточно, чтобы исключить все прочие причины.',
-      feedback: 'Ошибка: без замера всех плюсов (30/15), масс и шин связи замена ЭБУ почти всегда напрасна.',
+      feedback: 'Код или один признак не исключает остальные гипотезы.',
     },
     {
       text: 'Проверка условия и применяемости не влияет на вывод.',
-      feedback: 'Опасно! Предохранитель защищает проводку от пожара — увеличивать его номинал запрещено.',
+      feedback: 'Условия, применяемость и допустимый метод могут изменить вывод.',
     },
   ];
   for (const fb of fallbacks) {
@@ -827,6 +828,8 @@ const formatStats = { mcq: 0, numeric: 0, visual: 0, order: 0 };
 
 for (const mod of modules) {
   mod.workOrder = WORK_ORDERS_BY_MODULE[mod.id];
+  const reviewedQuestions = quizByModuleId.get(mod.id) || [];
+  mod.editorialReviewed = reviewedQuestions.length > 0 && reviewedQuestions.every(q => Array.isArray(EDITORIAL_DISTRACTORS[q.id]) && EDITORIAL_DISTRACTORS[q.id].length === 2);
   mod.connections = CONNECTIONS_BY_MODULE[mod.id];
   const subs = splitModuleIntoSubchapters(mod, quizByModuleId.get(mod.id) || []);
   mod.subchapters = subs;
@@ -873,6 +876,7 @@ const courseIndex = clientModules.map((m) => ({
   readingMinutes: m.readingMinutes,
   imageCount: m.images.length,
   subchapterCount: m.subchapters.length,
+  editorialReviewed: m.editorialReviewed,
   subchapterTitles: m.subchapters.map((s) => s.title),
   ...(m.workOrder
     ? {
