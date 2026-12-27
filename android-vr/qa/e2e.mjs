@@ -40,20 +40,54 @@ try{
  await click('Плохая масса');await phase('Согласованный ремонт');
  await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Выключи фары'));
- await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Контроль результата');
+ await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ assert.ok((await page.getByTestId('message').textContent()).includes('Отключи учебное питание'));
+ await click('Отключить учебное питание');await click('Восстановить согласованный контакт');await phase('Контроль результата');
  await click('Выдать автомобиль');await phase('Контроль результата');
- await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
+ await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes('100 XP'));
  result.tests.push('Ground variant: proof, safety, repair, retest, persistence');
  await click('Следующий заказ');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');
  await measure('lampPlus','lampMinus','9.20');await measure('batteryPlus','lampPlus','3.20');
  await click('Питающий контакт');await phase('Согласованный ремонт');
- await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');
- await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+ await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ assert.ok((await page.getByTestId('message').textContent()).includes('Отключи учебное питание'));
+ await click('Отключить учебное питание');await click('Восстановить согласованный контакт');
+ await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('200 XP'));
  result.tests.push('Supply variant: same symptom, distinct proof, cumulative reward');
  await snap('04-second-order');
+ for(const [name,wrong,red,black,repair,xp] of [['Разрыв в F1','Обрыв после F1','fuseIn','fuseOut','Восстановить цепь F1','300'],['Обрыв после F1','Разрыв в F1','fuseOut','lampPlus','Восстановить провод','400']]){
+  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  assert.ok((await page.locator('.order h2').textContent()).includes('не горит'));
+  await click('Включить фары');await click('Взять мультиметр');
+  assert.equal(await page.locator('.lights span').nth(1).locator('i').getAttribute('class'),'');
+  await measure('lampPlus','lampMinus','0.00');
+  await measure('batteryPlus','lampPlus','12.40');await click('Питающий контакт');await phase('Диагностика');
+  await measure(red,black,'12.40');await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
+  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+  assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(name+': distinct proof, isolation, repair, retest and cumulative reward');
+ }
+ await click('Стенд');await click('Потери');
+ assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
+ await click('Подключить нагрузку');
+ assert.ok((await page.getByTestId('bench-drop').textContent()).includes('6.00'));
+ assert.ok((await page.getByTestId('bench-current').textContent()).includes('1.00'));
+ await click('Обрыв');assert.ok((await page.getByTestId('bench-current').textContent()).includes('0.00'));
+ await snap('05-bench');await click('Заказ');await phase('Заказ выдан');
+ result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
+ // New browser save: interact with the actual master mesh through the camera.
+ await page.getByRole('button',{name:'Новая игра'}).scrollIntoViewIfNeeded();
+ page.once('dialog',d=>d.accept());await click('Новая игра');await phase('Знакомство');
+ await page.reload({waitUntil:'networkidle'});await page.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+ const rect=await page.getByTestId('workshop-canvas').boundingBox();
+ const focal=rect.height/(2*Math.tan(35*Math.PI/180));
+ await page.getByTestId('workshop-canvas').click({position:{x:rect.width/2-.313*focal,y:rect.height/2+.041*focal}});
+ await phase('Диагностика');await snap('06-world-interaction');
+ result.tests.push('Real 3D click on master accepts order');
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));
 }catch(e){

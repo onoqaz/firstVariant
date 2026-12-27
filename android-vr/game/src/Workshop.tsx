@@ -77,7 +77,7 @@ export default function Workshop({state,onInteract}:Props){
   box(-3.45,1.13,-2.04,.21,.022,.15,'#202c2c');box(-3.45,1.13,-1.91,.085,.025,.085,'#514b44');
   register(tool,'tool','Мультиметр · взять / вернуть'); marker(-3.45,1.37,-2.0,'tool','Мультиметр');
   box(-3.8,1.03,-2.85,.46,.16,.22,'#586c73');box(-3.42,1.05,-2.85,.22,.2,.22,'#894a3e');
-  const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);
+  const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(-3.8,1.8,-3.25,'bench','Учебный стенд');
   for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}
   // Drawer cabinet, old parts, shelves and notice board.
   box(-3.75,.93,.25,1.05,1.85,.82,'#426875');
@@ -125,12 +125,16 @@ export default function Workshop({state,onInteract}:Props){
   box(.58,1.03,1.17,.38,.25,.42,'#38464a',car);
   box(.68,1.19,1.3,.11,.055,.11,'#c25547',car);box(.48,1.19,1.08,.11,.055,.11,'#9aaca8',car);
   box(.54,.99,1.8,.13,.09,.15,'#c25547',car);box(.78,.99,1.8,.13,.09,.15,'#929f9d',car);
+  box(-.63,1.02,1.27,.32,.17,.32,'#292d31',car);
+  box(-.63,1.12,1.27,.23,.045,.10,'#b0764c',car);
   // Point markers in world coordinates: engine bay and front lamp. Rock-solid IDs.
   const tagNodes=[
    marker(.68,1.33,.40,'batteryPlus','АКБ +','#db6757'),
    marker(.48,1.33,.18,'batteryMinus','АКБ −','#d8e5e4'),
    marker(.42,1.10,.90,'lampPlus','Питание правой фары','#db6757'),
    marker(.88,1.10,.90,'lampMinus','Масса правой фары','#d8e5e4'),
+   marker(-.74,1.28,.37,'fuseIn','F1 вход','#db6757'),
+   marker(-.49,1.28,.37,'fuseOut','F1 выход','#e4b768'),
   ];
   marker(-1.25,1.13,-.05,'switch','Выключатель фар');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
   // Renderer resize and camera controls.
@@ -175,7 +179,7 @@ export default function Workshop({state,onInteract}:Props){
    if(canMove(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
    if(canMove(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
    camera.rotation.set(pitch,yaw,0);
-   const s=stateRef.current;const p=s.lights?1:0, brightness=s.lights?Math.max(.15,Math.pow(lampVoltage(s)/12.4,2)):0;
+   const s=stateRef.current;const p=s.lights?1:0, brightness=s.lights?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const tag of tagNodes){tag.visible=s.tool;tag.quaternion.copy(camera.quaternion);}

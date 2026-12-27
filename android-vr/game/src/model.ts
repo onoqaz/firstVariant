@@ -1,48 +1,63 @@
 // Pure, deterministic teaching model. All voltages refer to this fictional 12 V circuit.
-export type Fault = 'ground' | 'supply';
-export type Point = 'batteryPlus' | 'batteryMinus' | 'lampPlus' | 'lampMinus';
+export type Fault = 'ground' | 'supply' | 'fuse' | 'wire';
+export type Point = 'batteryPlus' | 'batteryMinus' | 'lampPlus' | 'lampMinus' | 'fuseIn' | 'fuseOut';
 export type MeterMode = 'V' | 'off';
 export type Phase = 'intro' | 'diagnose' | 'repair' | 'retest' | 'done';
 export interface Measurement { red:Point; black:Point; value:number; lights:boolean; afterRepair:boolean }
 export interface GameState {
   version:1; seed:number; variant:Fault; phase:Phase; lights:boolean; repaired:boolean;
-  tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';
+  isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';
   readings:Measurement[]; guess:Fault|null; hints:number;
   xp:number; cash:number; message:string;
 }
 export const POINTS:Record<Point,string> = {
-  batteryPlus:'АКБ +', batteryMinus:'АКБ −', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары'
+  batteryPlus:'АКБ +', batteryMinus:'АКБ −', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары', fuseIn:'Вход предохранителя F1', fuseOut:'Выход предохранителя F1'
 };
 export const CASES = {
   ground: { id:'L1-001', name:'Контакт массы', voltageDrop:3.2 },
-  supply: { id:'L1-002', name:'Питающий контакт', voltageDrop:3.2 }
+  supply: { id:'L1-002', name:'Питающий контакт', voltageDrop:3.2 },
+  fuse: { id:'L1-004', name:'Цепь предохранителя F1 разомкнута', voltageDrop:12.4 },
+  wire: { id:'L1-003', name:'Обрыв после F1', voltageDrop:12.4 }
 } as const;
+export const FAULTS:Fault[]=['ground','supply','fuse','wire'];
+export const isOpenCase=(fault:Fault)=>fault==='fuse'||fault==='wire';
+export const complaint=(fault:Fault)=>isOpenCase(fault)?'Правая фара не горит':'Правая фара светит тускло';
 export type Action =
- | {type:'start';seed:number} | {type:'toggleLights'} | {type:'takeTool'}
+ | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'reset';seed:number} | {type:'nextOrder'};
 
 const note = (s:GameState,message:string):GameState => ({...s,message});
 export function initialState(seed=0):GameState {
-  return {version:1,seed,variant:Math.abs(seed)%2===0?'ground':'supply',phase:'intro',
-    lights:false,repaired:false,tool:false,mode:'off',red:null,black:null,next:'red',
+  return {version:1,seed,variant:FAULTS[Math.abs(seed)%FAULTS.length],phase:'intro',
+    lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',
     readings:[],guess:null,hints:0,xp:0,cash:0,message:'Первый день на СТО. Познакомься с мастером.'};
 }
-export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'>):Record<Point,number> {
-  // Idealized source: 12.4 V. High series resistance drops 3.2 V only with lamp load.
-  const drop = s.lights && !s.repaired ? CASES[s.variant].voltageDrop : 0;
-  return {batteryPlus:12.4,batteryMinus:0,
-    lampPlus:12.4-(s.variant==='supply'?drop:0),lampMinus:s.variant==='ground'?drop:0};
+export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):Record<Point,number> {
+  // Ideal source 12.4 V, 3 Ω equivalent filament, 1.043478 Ω bad contact.
+  // With the switch/load off, open branches are referenced to 0 via an ideal
+  // teaching-model pull-down; real unreferenced nodes can float.
+  if(s.isolated)return {batteryPlus:0,batteryMinus:0,fuseIn:0,fuseOut:0,lampPlus:0,lampMinus:0};
+  const v=12.4, load=3, bad=load*3.2/9.2;
+  const fault=s.repaired?null:s.variant;
+  const open=fault==='fuse'||fault==='wire';
+  const current=s.lights&&!open?v/(load+(fault==='ground'||fault==='supply'?bad:0)):0;
+  const drop=current*bad;
+  const out=fault==='fuse'?0:v;
+  return {batteryPlus:v,batteryMinus:0,fuseIn:v,fuseOut:out,
+    lampPlus:open?0:out-(fault==='supply'?drop:0),lampMinus:fault==='ground'?drop:0};
 }
-export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'>,red:Point,black:Point):number {
+export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>,red:Point,black:Point):number {
   const v=voltages(s); return Math.round((v[red]-v[black])*100)/100;
 }
 export function lampVoltage(s:GameState):number { return Math.abs(voltage(s,'lampPlus','lampMinus')); }
 const pair = (m:Measurement,a:Point,b:Point) => (m.red===a&&m.black===b)||(m.red===b&&m.black===a);
 export function hasProof(s:GameState,fault:Fault):boolean {
-  const target:Point[] = fault==='ground'?['lampMinus','batteryMinus']:['batteryPlus','lampPlus'];
-  return s.readings.some(m=>m.lights&&!m.afterRepair&&pair(m,target[0],target[1])&&Math.abs(m.value)>=2.5);
+  const target:Record<Fault,[Point,Point]>={ground:['lampMinus','batteryMinus'],supply:['batteryPlus','lampPlus'],fuse:['fuseIn','fuseOut'],wire:['fuseOut','lampPlus']};
+  const [a,b]=target[fault];
+  return s.readings.some(m=>m.lights&&!m.afterRepair&&pair(m,a,b)&&
+    (isOpenCase(fault)?Math.abs(m.value)>=12.3:Math.abs(m.value)>=2.5&&Math.abs(m.value)<6));
 }
 export function hasRetest(s:GameState):boolean {
   return s.readings.some(m=>m.afterRepair&&m.lights&&pair(m,'lampPlus','lampMinus')&&Math.abs(m.value)>=12.3);
@@ -52,12 +67,15 @@ export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='nextOrder') return s.phase==='done'?{...initialState(s.seed+1),xp:s.xp,cash:s.cash}:s;
   if(a.type==='start') {
     if(s.phase!=='intro') return s;
-    return {...initialState(a.seed),xp:s.xp,cash:s.cash,phase:'diagnose',message:'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
+    return {...initialState(a.seed),xp:s.xp,cash:s.cash,phase:'diagnose',message:isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
   }
   if(s.phase==='intro') return note(s,'Сначала поговори с мастером и прими заказ.');
   if(s.phase==='done') return note(s,'Заказ закрыт. Можно начать следующий вариант.');
   switch(a.type) {
-    case 'toggleLights': return {...s,lights:!s.lights,message:!s.lights?'Фары включены. Сравни яркость.':'Фары выключены. Для ремонта цепь должна быть обесточена.'};
+    case 'toggleLights': return s.isolated?note(s,'Учебное питание отключено. Сначала восстанови питание.'):{...s,lights:!s.lights,message:!s.lights?'Фары включены. Сравни яркость.':'Фары выключены, но питание F1 ещё присутствует.'};
+    case 'isolate':
+      if(s.lights||s.red||s.black)return note(s,'Выключи фары и сними щупы перед изменением питания.');
+      return {...s,isolated:!s.isolated,message:!s.isolated?'Учебный источник отключён. Все узлы обесточены.':'Учебный источник подключён.'};
     case 'takeTool': return {...s,tool:true,mode:'V',message:'Мультиметр взят. Режим V⎓. Выбери красную и чёрную точки.'};
     case 'returnTool': return {...s,tool:false,mode:'off',red:null,black:null,next:'red',message:'Прибор возвращён.'};
     case 'mode': return s.tool?{...s,mode:a.mode,message:a.mode==='V'?'Измерение постоянного напряжения.':'Прибор выключен.'}:note(s,'Возьми мультиметр.');
@@ -75,18 +93,19 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'diagnose':
       if(s.phase!=='diagnose') return note(s,'Диагноз уже принят либо заказ не готов.');
-      if(!hasProof(s,a.fault)) return note(s,'Нет достаточного доказательства этой причины. Измерь падение под нагрузкой.');
+      if(!hasProof(s,a.fault)) return note(s,'Нет достаточного доказательства этой причины. Измерь падение под нагрузкой на нужном участке.');
       if(a.fault!==s.variant) return note(s,'Данные не подтверждают эту гипотезу.');
-      return {...s,phase:'repair',guess:a.fault,message:'Мастер согласовал учебный ремонт. Выключи свет, сними щупы, восстанови найденный контакт.'};
+      return {...s,phase:'repair',guess:a.fault,message:'Мастер согласовал учебный ремонт. Выключи свет, сними щупы, устрани доказанную неисправность.'};
     case 'repair':
       if(s.phase!=='repair'||s.guess!==a.fault) return note(s,'Сначала докажи причину и согласуй ремонт.');
       if(s.lights||s.red||s.black) return note(s,'Выключи фары и сними оба щупа перед учебным ремонтом.');
-      return {...s,repaired:true,phase:'retest',message:'Контакт восстановлен. Включи свет, измерь напряжение непосредственно на фаре, сравни с исправной.'};
+      if(!s.isolated)return note(s,'Отключи учебное питание. Выключатель фар не обесточивает F1.');
+      return {...s,repaired:true,phase:'retest',message:'Цепь восстановлена. Подключи учебное питание, включи свет, измерь напряжение непосредственно на фаре, сравни с исправной.'};
     case 'finish':
       if(s.phase!=='retest'||!hasRetest(s)||!s.lights) return note(s,'Нужен повторный тест под нагрузкой после ремонта.');
-      return {...s,phase:'done',xp:s.xp+100,cash:s.cash+1500,message:'Заказ закрыт: причина доказана, контакт восстановлен, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
+      return {...s,phase:'done',xp:s.xp+100,cash:s.cash+1500,message:'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
     case 'hint':
-      return {...s,hints:s.hints+1,message:s.phase==='diagnose'?(s.hints%2===0?'Мастер: сравни падение напряжения в питающем и обратном участках при включённой фаре.':'Мастер: измеряй между концами проверяемого участка. Напряжение на нагрузке не показывает, в какой ветви потеря.') : s.phase==='repair'?'Мастер: безопасное состояние, затем восстанови только согласованный контакт.':'Мастер: повтори измерение на самой фаре в тех же условиях.'};
+      return {...s,hints:s.hints+1,message:s.phase==='diagnose'?(isOpenCase(s.variant)?(s.hints%2===0?'Мастер: проверь вход и выход F1 под нагрузкой, затем участок от выхода F1 до фары.':'Мастер: на разомкнутом участке может оказаться почти всё напряжение источника.'):(s.hints%2===0?'Мастер: сравни падение напряжения в питающем и обратном участках при включённой фаре.':'Мастер: измеряй между концами проверяемого участка. Напряжение на нагрузке не показывает, в какой ветви потеря.')) : s.phase==='repair'?'Мастер: безопасное состояние, затем восстанови только согласованный контакт.':'Мастер: повтори измерение на самой фаре в тех же условиях.'};
     default: return s;
   }
 }
@@ -95,12 +114,12 @@ export function loadSave(raw:string|null):GameState|null {
   try {
     const d=JSON.parse(raw) as Partial<GameState>;
     const isPoint=(x:unknown):x is Point=>typeof x==='string'&&Object.hasOwn(POINTS,x);
-    if(d.version!==1||!Number.isSafeInteger(d.seed)||!['ground','supply'].includes(d.variant||'')||
+    if(d.version!==1||!Number.isSafeInteger(d.seed)||!FAULTS.includes(d.variant as Fault)||
       !['intro','diagnose','repair','retest','done'].includes(d.phase||'')||
-      typeof d.repaired!=='boolean'||typeof d.lights!=='boolean'||typeof d.tool!=='boolean'||
+      typeof d.repaired!=='boolean'||(d.isolated!==undefined&&typeof d.isolated!=='boolean')||typeof d.lights!=='boolean'||typeof d.tool!=='boolean'||
       !['V','off'].includes(d.mode||'')||!['red','black'].includes(d.next||'')||
       (d.red!==null&&!isPoint(d.red))||(d.black!==null&&!isPoint(d.black))||
-      (d.guess!==null&&!['ground','supply'].includes(d.guess||''))||
+      (d.guess!==null&&!FAULTS.includes(d.guess as Fault))||
       !Array.isArray(d.readings)||d.readings.length>80||!d.readings.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean')||
       !Number.isFinite(d.xp)||!Number.isFinite(d.cash)||!Number.isFinite(d.hints)||typeof d.message!=='string')return null;
     return d as GameState;

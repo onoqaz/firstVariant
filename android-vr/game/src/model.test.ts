@@ -31,10 +31,12 @@ describe('full order and safety',()=>{
    expect(reduce(s,{type:'diagnose',fault:fault==='ground'?'supply':'ground'}).phase).toBe('diagnose');
    s=reduce(s,{type:'diagnose',fault});expect(s.phase).toBe('repair');
    expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
-   s=apply(s,{type:'toggleLights'},{type:'clearProbes'},{type:'repair',fault});
+   s=apply(s,{type:'toggleLights'},{type:'clearProbes'});
+   expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
+   s=apply(s,{type:'isolate'},{type:'repair',fault});
    expect(s.phase).toBe('retest');expect(s.repaired).toBe(true);
    expect(reduce(s,{type:'finish'}).phase).toBe('retest');
-   s=reduce(s,{type:'toggleLights'});s=measure(s,'lampPlus','lampMinus');
+   s=apply(s,{type:'isolate'},{type:'toggleLights'});s=measure(s,'lampPlus','lampMinus');
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});
    expect(s.phase).toBe('done');expect(s.xp).toBe(100);expect(s.cash).toBe(1500);
    expect(reduce(s,{type:'finish'}).xp).toBe(100);expect(loadSave(JSON.stringify(s))).toEqual(s);
@@ -45,4 +47,26 @@ describe('full order and safety',()=>{
   const s=measure(reduce(take(0),{type:'toggleLights'}),'lampMinus','batteryMinus');
   expect(hasProof(s,'ground')).toBe(false);
  });
+});
+
+describe('Open circuits and actual isolation',()=>{
+ for(const [seed,fault,red,black,other] of [[2,'fuse','fuseIn','fuseOut','wire'],[3,'wire','fuseOut','lampPlus','fuse']] as const){
+  it('localizes '+fault+' and restores normal load',()=>{
+   let s=take(seed);
+   expect(voltage(s,'lampPlus','lampMinus')).toBe(0);
+   expect(voltage(s,'batteryPlus','batteryMinus')).toBe(12.4);
+   s=measure(s,'batteryPlus','lampPlus');
+   expect(hasProof(s,'supply')).toBe(false);
+   expect(hasProof(s,fault)).toBe(false);
+   s=measure(s,red,black);
+   expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,other)).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'clearProbes'});
+   expect(voltage(s,'fuseIn','batteryMinus')).toBe(12.4);
+   expect(reduce(s,{type:'repair',fault}).phase).toBe('repair');
+   s=apply(s,{type:'isolate'});expect(voltage(s,'fuseIn','batteryMinus')).toBe(0);
+   s=apply(s,{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=measure(s,'lampPlus','lampMinus');expect(hasRetest(s)).toBe(true);
+   expect(reduce(s,{type:'finish'}).phase).toBe('done');
+  });
+ }
 });
