@@ -93,7 +93,7 @@ try{
  assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),'1050');
  assert.equal(await button('Уже куплена').isDisabled(),true);
  await walkTo(17.85,7.5);await walkTo(13.7,7.5);await walkTo(13.7,11.65);assert.ok((await page.getByTestId('world-zone').textContent()).includes('Кафе'));
- await aimAt(12.52,1.51,12.55);await page.getByTestId('workshop-canvas').click();await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Лена'));const [[cx,,cz]]=await pose();assert.ok(Math.hypot(cx-12.52,cz-12.55)>=.64,'camera must not enter Lena mesh');await snap('25-cafe');
+ await aimAt(12.52,1.51,12.55);await page.getByTestId('workshop-canvas').click();await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Лена'));const [[cafeX,,cafeZ]]=await pose();assert.ok(Math.hypot(cafeX-12.52,cafeZ-12.55)>=.64,'camera must not enter Lena mesh');await snap('25-cafe');
  result.tests.push('Continuous shop-to-cafe route and real dialogue with Lena');
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');await click('Сумка');
  assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));await click('Вернуться к заказу');
