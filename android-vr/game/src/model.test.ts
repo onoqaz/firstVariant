@@ -223,3 +223,16 @@ it('course exercise evidence persists without advancing or paying an order',()=>
  expect(s.courseBadges).toEqual(['divider','pullup']);expect(s.xp).toBe(0);
  s=reduce(s,{type:'start',seed:0});expect(loadSave(JSON.stringify(s))?.courseBadges).toEqual(['divider','pullup']);
 });
+describe('full sleep orders',()=>{
+ for(const [seed,fault,other] of [[13,'sleepLeak','awakeModule'],[14,'awakeModule','sleepLeak']] as const){
+  it('requires waiting and independent evidence '+fault,()=>{
+   let s=apply(initialState(seed),{type:'start',seed},{type:'sleepRecord',kind:'clamp'});
+   expect(hasProof(s,fault)).toBe(false);s=apply(s,{type:'sleepWait'},{type:'sleepRecord',kind:'clamp'},{type:'sleepRecord',kind:'status'});
+   for(const branch of ['body','audio','comfort'] as const)s=reduce(s,{type:'sleepRecord',kind:'fuse',branch});
+   expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,other)).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'sleepWait'},{type:'sleepRecord',kind:'clamp'},{type:'sleepRecord',kind:'status'});
+   for(const branch of ['body','audio','comfort'] as const)s=reduce(s,{type:'sleepRecord',kind:'fuse',branch});
+   expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].sleep).toHaveLength(11);
+  });
+ }
+});

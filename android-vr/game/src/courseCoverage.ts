@@ -29,7 +29,9 @@ export const COURSE_MODULES:CourseModule[]=[
       "L1-002",
       "L1-004",
       "L1-018A",
-      "L1-018B"
+      "L1-018B",
+      "L1-015A",
+      "L1-015B"
     ],
     "labs": [
       "scope"
@@ -83,10 +85,12 @@ export const COURSE_MODULES:CourseModule[]=[
     "cases": [
       "L1-010",
       "L1-012",
-      "L1-013"
+      "L1-013",
+      "L1-015A",
+      "L1-015B"
     ],
     "labs": [],
-    "next": "Два заказа: ночная утечка и отсутствие засыпания; генератор отдельно",
+    "next": "Генератор: слабая зарядка или пульсации",
     "file": "Module_05_Автомобильный_аккумулятор.md",
     "sourceSha": "4d126e64f647ab6073f7a112471d29c5cd531449",
     "question": "Module_05_Автомобильный_аккумулятор_questions.md",
@@ -254,7 +258,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "name": "Android и мультимедиа",
     "level": 3,
     "concepts": "Постоянное питание/ACC, совместимость, декодер, сон",
-    "cases": [],
+    "cases": [
+      "L1-015B"
+    ],
     "labs": [],
     "next": "Условная магнитола разряжает батарею после выключения; проверка штатных функций",
     "file": "Module_17_Android_модули_и_мультимедиа.md",
@@ -293,7 +299,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "name": "Сигнализации",
     "level": 3,
     "concepts": "Питание, масса, датчики, влияние нештатной нагрузки на сон",
-    "cases": [],
+    "cases": [
+      "L1-015B"
+    ],
     "labs": [],
     "next": "Учебный нештатный потребитель не засыпает; не отключать защиту",
     "file": "Module_20_Сигнализации_и_охранные_системы.md",
@@ -383,7 +391,9 @@ export const COURSE_MODULES:CourseModule[]=[
       "L2-017",
       "L2-018",
       "L2-026",
-      "L2-030"
+      "L2-030",
+      "L1-015A",
+      "L1-015B"
     ],
     "labs": [
       "scope",
