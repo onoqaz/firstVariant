@@ -82,7 +82,11 @@ export default function Workshop({state,onInteract}:Props){
   for(const x of [-1.55,1.55])box(x,.018,-.5,.055,.018,6.4,'#d6ad54');
   box(0,.018,2.7,3.15,.018,.06,'#d6ad54');
   surface(box(0,-.1,10,18,.15,10,'#afb1a5'),'asphalt',14,8);box(0,1.05,14,18.5,2.1,.3,'#a6a39a');
-  for(const x of [-9,9]){box(x,1.05,9.7,.18,2.1,8.5,'#91968b');for(let z=6;z<14;z+=1.7)box(x,1.15,z,.20,2.3,.11,'#626861');}
+  occluders.push(box(-9,1.05,9.7,.18,2.1,8.5,'#91968b'),box(9,1.05,6.12,.18,2.1,1.45,'#91968b'),box(9,1.05,11.8,.18,2.1,4.5,'#91968b'));
+  for(let z=6;z<14;z+=1.7)box(-9,1.15,z,.20,2.3,.11,'#626861');
+  for(const z of [5.55,6.78,9.48,11.8,13.95])box(9,1.15,z,.25,2.3,.22,'#626861');
+  txt('УЛ. МИРА →',1.15,.30,8.88,1.85,10.15,-Math.PI/2,'#efdfad','#40555b');
+  box(9.25,.025,8.18,.9,.025,2.2,'#a9a687');
   for(const x of [-7,7]){box(x,.02,8.85,.06,.022,4.8,'#c6b784');box(x+1.65,.02,8.85,.06,.022,4.8,'#c6b784');box(x+.8,.02,11.20,1.65,.022,.06,'#c6b784');}
   for(let i=0;i<12;i++)box(-2.6+(i%4)*1.7,.015,7+Math.floor(i/4)*2.2,.8,.012,.17,'#717c75');
   // Puddles, hose, worn pavement and light-test markings.
@@ -103,6 +107,37 @@ export default function Workshop({state,onInteract}:Props){
   for(const [x,z] of [[-7,15],[2,17]] as const){cylinder(x,2.6,z,.11,5.2,'#d2cdb9');for(let j=0;j<7;j++)box(x-.02,.45+j*.6,z-.08,.17,.05,.13,'#66675f');for(let j=0;j<3;j++){const t=new T.Mesh(new T.IcosahedronGeometry(.95+j*.2,1),mat(j%2?'#7b8f66':'#607b57'));t.position.set(x+(j-1)*.65,4.6+j*.24,z);scene.add(t);}}
   cylinder(-6.25,2.9,12.9,.10,5.8,'#79725e');box(-6.25,5.4,12.9,1.1,.10,.12,'#625e55');for(const x of [-6.7,-5.8])box(x,5.51,12.9,.10,.13,.10,'#b7b6a7');
   box(-6.2,.42,7.3,.64,.77,.62,'#6b7973');box(-6.2,.84,7.3,.70,.08,.68,'#434f4c');txt('ВЕТОШЬ',.5,.14,-6.2,.55,7.62,0,'#d6cfb5','#43524d');
+  // W02 street & W06 shop: real continuous pedestrian route through the gate.
+  surface(box(15.8,-.10,10.35,13.6,.15,9.7,'#a8aaa0'),'asphalt',9,7);
+  surface(box(15.8,.005,10.0,13.6,.08,1.02,'#c1bca8'),'concrete',8,2);
+  for(let x=9.7;x<22.6;x+=1.6)box(x,.018,7.85,.70,.018,.08,'#e0d6af');
+  for(const x of [10.1,14.1,21.1]){cylinder(x,2.3,5.95,.075,4.6,'#737d7b');box(x,4.53,6.16,.12,.09,.44,'#677673');box(x,4.48,6.29,.26,.07,.43,'#dabf88');}
+  // Closed cafe has a readable window and notice; only the sign is interactive.
+  surface(box(12.35,1.5,12.65,4.65,3.0,4.45,'#b0a18a'),'paint',3,2);
+  box(12.35,3.02,12.65,4.95,.16,4.7,'#775c54');
+  txt('КАФЕ · У ПОВОРОТА',3.8,.33,12.35,2.63,10.39,0,'#ede0bd','#786254');
+  box(10.95,1.66,10.38,1.35,1.04,.09,'#576977');box(11.02,1.66,10.31,.055,.95,.025,'#bfb7a4');
+  box(13.75,.94,10.37,.87,1.78,.1,'#5f665a');txt('ЗАКРЫТО',.64,.23,13.75,1.59,10.30);
+  marker(13.75,1.55,10.03,'cafeMenu','Меню кафе');
+  // Accessible shop, entry between x=17.1 and 18.65.
+  surface(box(17.95,-.02,12.6,5.6,.10,4.7,'#b2a998'),'concrete',4,4);
+  occluders.push(surface(box(17.95,1.5,14.8,5.6,3.0,.18,'#c2beb1'),'paint',4,2),box(15.25,1.5,12.62,.16,3,4.48,'#b8b9ae'),box(20.65,1.5,12.62,.16,3,4.48,'#b8b9ae'));
+  occluders.push(box(16.2,1.5,10.48,1.92,3.0,.18,'#a9b1a2'),box(19.68,1.5,10.48,1.96,3.0,.18,'#a9b1a2'));
+  box(17.86,2.7,10.48,1.5,.6,.18,'#84958e');box(17.95,3.04,12.61,5.72,.15,4.63,'#6c7674');
+  txt('РАДИАТОР · ЗАПЧАСТИ',4.65,.45,17.95,2.66,10.34,0,'#f4e6bc','#354c50');
+  txt('ВХОД',.9,.25,17.85,2.20,10.34,0,'#f1deaf','#4a6262');
+  for(const x of [16.15,19.62]){box(x,1.55,10.34,1.2,.88,.08,'#577483');box(x,1.55,10.29,.06,.87,.03,'#bdc2b5');}
+  surface(box(17.95,.82,13.1,3.85,.18,.77,'#ad9672'),'wood',3,1);box(17.95,.4,13.1,3.7,.73,.7,'#5b777a');
+  txt('КАТАЛОГ · СОВМЕСТИМОСТЬ',2.8,.26,17.95,.68,12.70,0,'#e7daba','#52686c');
+  for(let j=0;j<4;j++){const y=.48+j*.52;box(16.15,y,14.38,1.5,.07,.60,'#637774');for(let k=0;k<3;k++)box(15.72+k*.42,y+.2,14.38,.32,.30,.4,k%2?'#a38b67':'#8d9e94');}
+  box(17.2,1.02,13.03,.32,.22,.41,'#d7ad60');box(18.1,1.03,13.03,.25,.25,.25,'#46595d');txt('12 В',.25,.12,17.2,1.03,12.82,0,'#eee3be','#836947');
+  // Bus stop and local noticeboard as inspectable world context, not travel shortcuts.
+  box(21.87,1.36,11.95,.9,2.7,.10,'#647b7d');box(21.87,2.74,11.38,1.25,.12,1.4,'#758c8c');
+  for(const x of [21.43,22.31])box(x,1.35,10.88,.09,2.7,.09,'#4d6366');
+  box(21.87,.45,11.70,.85,.12,.4,'#957c5e');
+  txt('МЕХАНИЧЕСКАЯ',1.15,.24,21.87,2.45,11.88,0,'#e8e2c5','#395659');marker(21.86,1.78,11.01,'busStop','Расписание автобуса');
+  box(10.0,1.38,9.8,.76,1.05,.12,'#746b54');txt('ОБЪЯВЛЕНИЯ',.7,.19,10.0,1.75,9.69,0);marker(10.0,1.4,9.56,'streetNotice','Объявления улицы Мира');
+  for(let x=10.5;x<22.5;x+=2.0)box(x,.16,15.1,1.9,.35,.25,'#83918a');
   // Board is inside the lot, facing the doorway.
   box(2.1,1.35,12.7,1.4,1.2,.10,'#7e7059');
   txt('СТО · БЕРЁЗОВКА',1.27,.25,2.1,1.76,12.63,Math.PI);marker(2.1,1.58,12.45,'yardBoard','Объявления у ворот');
@@ -148,7 +183,7 @@ export default function Workshop({state,onInteract}:Props){
    box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
    register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
   }
-  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859')];
+  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045')];
   // Master: low-poly original character, fixed conversational anchor.
   const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
   box(0,1.1,0,.51,.58,.30,'#315e65',npc);
@@ -238,7 +273,7 @@ export default function Workshop({state,onInteract}:Props){
   document.addEventListener('mousemove',mouseMove);document.addEventListener('pointerlockchange',change);
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);
   let raf=0,last=performance.now(),acc=0;
-  let lastZone=zone(camera.position.z);
+  let lastZone=zone(camera.position.z,camera.position.x);
   function tick(now:number){
    const dt=Math.min((now-last)/1000,.05);last=now;const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
    const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
@@ -247,7 +282,7 @@ export default function Workshop({state,onInteract}:Props){
    if(canWalk(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
    if(canWalk(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
    camera.rotation.set(pitch,yaw,0);
-   const newZone=zone(camera.position.z);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
+   const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
    const s=stateRef.current,starting=isStarterCase(s.variant);const p=s.lights&&!starting?1:0, brightness=s.lights&&!starting?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
@@ -256,7 +291,7 @@ export default function Workshop({state,onInteract}:Props){
    for(const tag of starterTags){tag.visible=s.tool&&starting;tag.quaternion.copy(camera.quaternion);}
    if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
    current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
-   acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');}
+   acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
@@ -266,5 +301,5 @@ export default function Workshop({state,onInteract}:Props){
    scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
   };
  },[]);
- return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span>СТО «Контакт» · <span data-testid="world-zone">{location}</span></span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь / перетаскивание · E / клик'}</div></>}</section>
+ return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь / перетаскивание · E / клик'}</div></>}</section>
 }

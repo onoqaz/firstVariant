@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {initialState,reduce,voltage,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
+import {initialState,reduce,voltage,controlLamp,LAMP_PRICE,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
 const apply=(s:GameState,...a:Action[])=>a.reduce(reduce,s);
 const take=(seed:number)=>apply(initialState(seed),{type:'start',seed},{type:'takeTool'},{type:'toggleLights'});
 const measure=(s:GameState,red:Point,black:Point)=>apply(s,{type:'clearProbes'},{type:'probe',point:red},{type:'probe',point:black},{type:'measure'});
@@ -96,4 +96,35 @@ describe('Starter equivalent and progression',()=>{
    if(seed===6)expect(reduce(s,{type:'nextOrder'})).toEqual(s);
   });
  }
+});
+
+describe('Shop and separate load test',()=>{
+ it('catalog requires visit, purchase requires game funds and is not duplicated',()=>{
+  let s={...initialState(0),cash:1500};
+  expect(reduce(s,{type:'buyLamp'}).ownedLamp).toBe(false);
+  s=reduce(s,{type:'visitShop'});
+  expect(reduce({...s,cash:0},{type:'buyLamp'}).ownedLamp).toBe(false);
+  s=reduce(s,{type:'buyLamp'});expect(s.ownedLamp).toBe(true);expect(s.cash).toBe(1500-LAMP_PRICE);
+  expect(reduce(s,{type:'buyLamp'}).cash).toBe(s.cash);
+  s=reduce({...s,phase:'done'},{type:'nextOrder'});expect(s.ownedLamp).toBe(true);
+  s=reduce(s,{type:'start',seed:1});expect(s.ownedLamp).toBe(true);
+  expect(loadSave(JSON.stringify(s))).toEqual(s);
+ });
+ it('control lamp loads the circuit even with main load off',()=>{
+  const s=initialState(0);
+  expect(voltage(s,'lampPlus','lampMinus')).toBe(12.4);
+  const unloadedMain=controlLamp(s);expect(unloadedMain.condition).toBe('dim');expect(unloadedMain.relative).toBeLessThan(90);
+  const loadedMain=controlLamp({...s,lights:true});expect(loadedMain.voltage).toBeLessThan(unloadedMain.voltage);
+  expect(controlLamp({...s,repaired:true}).condition).toBe('bright');
+  expect(controlLamp({...s,isolated:true}).condition).toBe('off');
+  expect(controlLamp(initialState(2)).condition).toBe('off');
+ });
+ it('control lamp never substitutes proof or works on starter',()=>{
+  let s=apply(initialState(0),{type:'start',seed:0});s={...s,ownedLamp:true};
+  s=reduce(s,{type:'testLamp'});expect(s.lastLamp?.condition).toBe('dim');expect(s.readings).toHaveLength(0);
+  expect(reduce(s,{type:'diagnose',fault:'ground'}).phase).toBe('diagnose');
+  const starter={...take(4),ownedLamp:true};expect(reduce(starter,{type:'testLamp'}).lastLamp).toBeUndefined();
+  s=apply(s,{type:'takeTool'},{type:'probe',point:'batteryPlus'});
+  expect(reduce(s,{type:'testLamp'}).message).toContain('Сними щупы');
+ });
 });

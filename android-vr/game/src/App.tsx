@@ -2,13 +2,13 @@ import {useEffect,useReducer,useState} from 'react';
 import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import Workshop,{type InteractId} from './Workshop';
-import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,starterVoltage,FAULTS,type Point,type Action} from './model';
+import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,starterVoltage,FAULTS,LAMP_PRICE,type Point,type Action} from './model';
 const SAVE='contact-save-v1';
 const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
 const init=()=>{try{return loadSave(localStorage.getItem(SAVE))||initialState();}catch{return initialState();}};
 export default function App(){
  const [s,dispatch]=useReducer(reduce,undefined,init);
- const [tab,setTab]=useState<'order'|'journal'|'bench'>('order');
+ const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'>('order');
  const [dialog,setDialog]=useState('');
  useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{/* browser storage may be blocked */}},[s]);
  const run=(a:Action)=>{setDialog('');dispatch(a);};
@@ -18,6 +18,7 @@ export default function App(){
   if(id==='switch'){run({type:'toggleLights'});return;}
   if(id==='bench'){setTab('bench');setDialog('Стенд независим от автомобиля. Измени сопротивление и нагрузку.');return;}
   if(id==='notice'){setTab('order');setDialog('Текущий заказ: '+complaint(s.variant)+'. Никаких лишних замен.');return;}
+  if(id==='shopkeeper'){dispatch({type:'visitShop'});setTab('inventory');const d=worldLine('shopkeeper',s);setDialog(d.name+': '+d.line);return;}
   if(id in POINTS){run({type:'probe',point:id as Point});return;}
   const dialogue=worldLine(id as WorldInteract,s);setTab('order');setDialog(dialogue.name+': '+dialogue.line);
  };
@@ -34,8 +35,13 @@ export default function App(){
    </div>
    <aside className="console" aria-label="Панель диагностики">
     <div className="phase" data-testid="phase"><span className="kicker">ЗАКАЗ № {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
-    <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button></div>
-    {tab==='bench'?<Bench/>:tab==='journal'?<div className="card journal">
+    <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button></div>
+    {tab==='inventory'?<div className="card inventory">
+      <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
+      <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
+      <div className="inventory-row"><span className="item-icon lamp-icon">◉</span><div><b>Контрольная лампа 12 В</b><small data-testid="lamp-owned">{s.ownedLamp?'В твоём наборе':'Не приобретена'}</small></div></div>
+      {!s.shopKnown?<p>Каталог пока закрыт. Выйди во двор, пройди через боковую калитку на улицу Мира, зайди в «Радиатор» и поговори с Сергеем.</p>:<><p>Сергей: лампа полезна для отдельной нагрузочной проверки учебной цепи фар. Она не заменяет измерение мультиметром.</p><button className="primary" disabled={!!s.ownedLamp||s.cash<LAMP_PRICE} onClick={()=>run({type:'buyLamp'})}>{s.ownedLamp?'Уже куплена':`Купить контрольную лампу · ${LAMP_PRICE} ₽`}</button>{!s.ownedLamp&&s.cash<LAMP_PRICE&&<p className="tiny">Пока не хватает игровых рублей. Заказы не требуют покупки.</p>}</>}
+      <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button></div>:tab==='bench'?<Bench/>:tab==='journal'?<div className="card journal">
      <h2>Записанные измерения</h2>{s.readings.length===0?<p>Пока нет записей. Сними показания мультиметра.</p>:<ol>{s.readings.map((m,i)=><li key={i}><strong>{m.value.toFixed(2)} В</strong><span>{POINTS[m.red]} → {POINTS[m.black]}</span><small>{m.lights?'под нагрузкой':'без нагрузки'} · {m.afterRepair?'после':'до'} ремонта</small></li>)}</ol>}
      <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button>
     </div>:<>
@@ -58,6 +64,10 @@ export default function App(){
        <p className="tiny">{starting?'Учебная модель: АКБ → силовой плюс → эквивалентная нагрузка стартера → масса двигателя. Значения не являются нормами реального автомобиля.':'Учебная схема: АКБ+ → F1 → питающий контакт → фара → масса.'}</p>
        <div className="control-grid"><button data-testid="measure" disabled={!s.tool||!s.red||!s.black} className="primary" onClick={()=>run({type:'measure'})}>Записать показание</button><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>
       </div>
+      {s.ownedLamp&&!starting&&s.phase!=='repair'&&<div className="card auxiliary"><h3>Контрольная лампа</h3><p>Отдельный пробный опыт на двух учебных клеммах правой фары. Сними щупы; сама контролька создаёт нагрузку 6 Ом и затем снимается.</p>
+       <button className="primary" onClick={()=>run({type:'testLamp'})}>Проверить контрольной лампой</button>
+       {s.lastLamp&&<div className="lamp-result" data-testid="lamp-result"><i style={{opacity:Math.max(.15,s.lastLamp.relative/100)}} className={s.lastLamp.condition}/><div><strong>{s.lastLamp.condition==='bright'?'Ярко':s.lastLamp.condition==='dim'?'Тускло':'Не горит'}</strong><small>Последний опыт: {s.lastLamp.relative}% условной мощности · основной свет {s.lastLamp.mainLoad?'вкл.':'выкл.'}</small></div></div>}
+      </div>}
       {s.phase==='diagnose'&&<div className="card decision"><h3>Диагноз</h3><div className="control-grid">{starting?<><button onClick={()=>run({type:'diagnose',fault:'battery'})}>Недозаряд учебной АКБ</button><button onClick={()=>run({type:'diagnose',fault:'starterSupply'})}>Потери по плюсу стартера</button><button onClick={()=>run({type:'diagnose',fault:'starterGround'})}>Потери по массе двигателя</button></>:<><button onClick={()=>run({type:'diagnose',fault:'ground'})}>Плохая масса</button><button onClick={()=>run({type:'diagnose',fault:'supply'})}>Питающий контакт</button><button onClick={()=>run({type:'diagnose',fault:'fuse'})}>Разрыв в F1</button><button onClick={()=>run({type:'diagnose',fault:'wire'})}>Обрыв после F1</button></>}</div></div>}
       {s.phase==='repair'&&<div className="card decision"><h3>Учебный ремонт</h3>{s.guess==='fuse'&&<p>В этой учебной задаче мастер подтвердил отсутствие перегрузки. В реальности разрыв F1 требует выяснения причины, а не простой замены.</p>}<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='battery'?'Нормализовать заряд учебной АКБ':s.guess==='starterSupply'?'Восстановить силовой плюс':s.guess==='starterGround'?'Восстановить массу двигателя':s.guess==='fuse'?'Восстановить цепь F1':s.guess==='wire'?'Восстановить провод':'Восстановить согласованный контакт'}</button></div>}
       {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
@@ -68,6 +78,6 @@ export default function App(){
     <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 0.5 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 0.6 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

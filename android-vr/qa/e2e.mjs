@@ -20,6 +20,28 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
+const pose=async()=>{
+ const c=page.getByTestId('workshop-canvas');
+ await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.yaw!==undefined);
+ return [(await c.getAttribute('data-position')).split(',').map(Number),Number(await c.getAttribute('data-yaw')),Number(await c.getAttribute('data-pitch'))];
+};
+const aimAt=async(x,y,z)=>{
+ const [[px,py,pz],yaw,pitch]=await pose();
+ const desired=Math.atan2(-(x-px),-(z-pz)),delta=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));
+ const pitchDelta=Math.atan2(y-py,Math.hypot(x-px,z-pz))-pitch;
+ const c=page.getByTestId('workshop-canvas'),b=await c.boundingBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;
+ for(let i=0;i<3;i++){
+  await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx-delta/.0096,cy-pitchDelta/.0096,{steps:10});await page.mouse.up();
+ }
+ await page.waitForTimeout(500);
+};
+const walkTo=async(x,z)=>{
+ await aimAt(x,1.65,z);const c=page.getByTestId('workshop-canvas');await c.focus();
+ await page.keyboard.down('w');
+ try{await page.waitForFunction(([tx,tz])=>{const [x,,z]=document.querySelector('canvas')?.dataset.position?.split(',').map(Number)||[];return Math.hypot(tx-x,tz-z)<.45;},[x,z],{timeout:55000});}
+ finally{await page.keyboard.up('w');}
+ await page.waitForTimeout(450);
+};
 const result={tests:[],errors};
 try{
  await page.goto(base,{waitUntil:'networkidle'});
@@ -48,7 +70,22 @@ try{
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes('100 XP'));
  result.tests.push('Ground variant: proof, safety, repair, retest, persistence');
- await click('Следующий заказ');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');
+ await click('Сумка');assert.ok((await page.locator('.inventory').textContent()).includes('Каталог пока закрыт'));await click('Вернуться к заказу');
+ await walkTo(-2.8,7.5);await walkTo(9.9,7.5);assert.equal(await page.getByTestId('world-zone').textContent(),'Улица Мира');
+ await walkTo(17.85,7.5);await walkTo(17.85,12.0);assert.ok((await page.getByTestId('world-zone').textContent()).includes('Радиатор'));
+ await aimAt(19.27,1.51,13.88);const shopCanvas=page.getByTestId('workshop-canvas');await shopCanvas.click();
+ await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Сергей'));
+ await snap('09-shop');await click('Купить контрольную лампу · 450 ₽');
+ assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));
+ assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),'1050');
+ assert.equal(await button('Уже куплена').isDisabled(),true);
+ await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');await click('Сумка');
+ assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));await click('Вернуться к заказу');
+ result.tests.push('Walk through gate and street into shop, real NPC click, inventory purchase and persistence');
+ await click('Следующий заказ');await phase('Знакомство');await click('Принять первый заказ');
+ await click('Проверить контрольной лампой');assert.ok((await page.getByTestId('lamp-result').textContent()).includes('Тускло'));
+ await click('Включить фары');await click('Проверить контрольной лампой');await snap('10-control-lamp');
+ await click('Взять мультиметр');result.tests.push('Control lamp adds independent load, does not replace recorded voltage proof');
  await measure('lampPlus','lampMinus','9.20');await measure('batteryPlus','lampPlus','3.20');
  await click('Питающий контакт');await phase('Согласованный ремонт');
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
