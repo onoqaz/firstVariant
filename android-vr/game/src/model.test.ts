@@ -212,3 +212,9 @@ describe('calibration specialization rewards',()=>{
   expect(loadSave(JSON.stringify(game))?.tuningCareer?.reports).toHaveLength(1);
  });
 });
+
+it('Lena side quest is optional and pays only once',()=>{
+ let s=initialState();expect(reduce(s,{type:'cafeQuest',action:'accept'}).cafeQuest).toBeUndefined();
+ for(const action of ['discover','accept','inspect','source','rest','move','conclude','repair','rest','move','finish'] as const)s=reduce(s,{type:'cafeQuest',action});
+ expect(s.xp).toBe(80);expect(s.cash).toBe(500);expect(reduce(s,{type:'cafeQuest',action:'finish'}).xp).toBe(80);expect(loadSave(JSON.stringify(s))?.cafeQuest?.phase).toBe('done');
+});

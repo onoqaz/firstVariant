@@ -90,6 +90,9 @@ try{
  assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));
  assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),'1050');
  assert.equal(await button('Уже куплена').isDisabled(),true);
+ await walkTo(17.85,7.5);await walkTo(13.7,7.5);await walkTo(13.7,11.65);assert.ok((await page.getByTestId('world-zone').textContent()).includes('Кафе'));
+ await aimAt(12.52,1.51,12.55);await page.getByTestId('workshop-canvas').click();await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Лена'));await snap('25-cafe');
+ result.tests.push('Continuous shop-to-cafe route and real dialogue with Lena');
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');await click('Сумка');
  assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));await click('Вернуться к заказу');
  result.tests.push('Walk through gate and street into shop, real NPC click, inventory purchase and persistence');
@@ -229,6 +232,9 @@ try{
  await click('Отказать в тюнинге, направить на диагностику');await page.getByTestId('tuning-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('1620 XP'));
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Калибровка');await page.getByTestId('tuning-career-complete').waitFor();
  result.tests.push('Two optional tuning contracts: target, conservative validation, primary fault referral and persistence');
+ await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
+ await click('Осмотреть учебный кабель');await click('Измерить учебный источник');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('1700 XP'));await snap('26-cafe-side-quest');
+ result.tests.push('Optional cafe job, before-after evidence and independent reward');
  await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
  // New browser save: interact with the actual master mesh through the camera.

@@ -3,7 +3,7 @@ import {signalRecordText} from './SignalOrder';
 import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
 import {CASES,FAULTS,POINTS,complaint,type GameState,NPC_IDS,type NpcId} from './model';
-const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка'};
+const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка',tamara:'Тамара · кафе',lena:'Лена · студентка'};
 export function completedCount(s:GameState){return Math.min(FAULTS.length,Math.max(0,s.seed+(s.phase==='done'?1:0)));}
 export const skills=[
  {name:'Напряжение и падение',cases:[0,1],desc:'Сравнение питающей и обратной ветви под нагрузкой.'},
@@ -13,7 +13,7 @@ export const skills=[
  {name:'Система питания и герметичность',cases:[9,10],desc:'Сканер, виртуальный трассер и нормализованный индекс подачи.'},
  {name:'Анализ формы сигнала и вклада цилиндров',cases:[11,12],desc:'Осциллограф, мотортестер и независимый контроль.'}
 ];
-export default function Progress({state:s,onPractice}:{state:GameState;onPractice:(seed:number)=>void}){
+export default function Progress({state:s,onPractice,onCafe}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
  const complete=completedCount(s),known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
@@ -25,10 +25,11 @@ export default function Progress({state:s,onPractice}:{state:GameState;onPractic
   <h3>Специализация · {s.advancedBadges?.length||0}/{LAB_IDS.length}</h3><ul className="known-list">{LAB_IDS.map(id=><li key={id} className={s.advancedBadges?.includes(id)?'known':''}>{s.advancedBadges?.includes(id)?'✓':'○'} {LAB_NAMES[id]}</li>)}</ul>
   <h3>Сюжетная специализация чип-тюнера</h3><p>{s.tuningCareer?.reports.length||0}/2 специальных заказов. {s.advancedBadges?.includes('tuning')&&s.xp>=900?'Допуск открыт: Стенд → Калибровка или Аркадий.':'Допуск после 900 XP и учебной лаборатории.'}</p>
   <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
+  <h3>Необязательное дело</h3>{s.cafeQuest?<button className="secondary" onClick={onCafe}>{s.cafeQuest.phase==='done'?'Задача Лены завершена':'Задача Лены · пропадает питание'}</button>:<p>Познакомься с Леной в кафе «У поворота».</p>}
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">
     <path d="M44 30V104H115V74H265" stroke="#b5afa2" strokeWidth="19" fill="none" strokeLinecap="round"/>
     <g fill="#425f61" stroke="#8ba4a0"><rect x="16" y="7" width="57" height="44" rx="4"/><rect x="82" y="83" width="65" height="42" rx="4"/><rect x="219" y="14" width="76" height="43" rx="4"/><rect x="153" y="15" width="60" height="42" rx="4"/></g>
-    <g fill="#e0dfcd" fontSize="11" textAnchor="middle"><text x="44" y="31">СТО</text><text x="114" y="107">ДВОР</text><text x="185" y="33">КАФЕ</text><text x="185" y="46">закрыто</text><text x="257" y="33">РАДИАТОР</text><text x="218" y="77" fill="#263732">УЛ. МИРА</text></g>
+    <g fill="#e0dfcd" fontSize="11" textAnchor="middle"><text x="44" y="31">СТО</text><text x="114" y="107">ДВОР</text><text x="185" y="33">КАФЕ</text><text x="185" y="46">открыто</text><text x="257" y="33">РАДИАТОР</text><text x="218" y="77" fill="#263732">УЛ. МИРА</text></g>
     <circle cx="271" cy="113" r="9" fill="#d2b067"/><text x="270" y="134" fill="#d8d9c7" fontSize="10" textAnchor="middle">ОСТАНОВКА</text>
   </svg>
   <h3>Повторение без потери прогресса</h3>{complete===0?<p>После первого закрытого заказа откроется тренировка.</p>:<div className="practice-list">{FAULTS.slice(0,complete).map((fault,seed)=><button key={fault} onClick={()=>onPractice(seed)}>Заказ {seed+1} · {complaint(fault)}</button>)}<button className="primary" onClick={()=>onPractice(Math.floor(Math.random()*complete))}>Случайная тренировка</button></div>}

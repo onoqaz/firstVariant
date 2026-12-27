@@ -114,13 +114,24 @@ export default function Workshop({state,onInteract}:Props){
   surface(box(15.8,.005,10.0,13.6,.08,1.02,'#c1bca8'),'concrete',8,2);
   for(let x=9.7;x<22.6;x+=1.6)box(x,.018,7.85,.70,.018,.08,'#e0d6af');
   for(const x of [10.1,14.1,21.1]){cylinder(x,2.3,5.95,.075,4.6,'#737d7b');box(x,4.53,6.16,.12,.09,.44,'#677673');box(x,4.48,6.29,.26,.07,.43,'#dabf88');}
-  // Closed cafe has a readable window and notice; only the sign is interactive.
-  surface(box(12.35,1.5,12.65,4.65,3.0,4.45,'#b0a18a'),'paint',3,2);
-  box(12.35,3.02,12.65,4.95,.16,4.7,'#775c54');
+  // W07 cafe interior: an open doorway and furniture that reads as a local meeting place.
+  surface(box(12.35,-.02,12.65,4.65,.10,4.45,'#b4a58b'),'wood',3,3);
+  occluders.push(surface(box(12.35,1.5,14.77,4.65,3,.16,'#c1b49f'),'paint',4,2),box(10.07,1.5,12.65,.16,3,4.45,'#b9aa95'),box(14.67,1.5,12.65,.16,3,4.45,'#b9aa95'));
+  occluders.push(box(11.52,1.5,10.48,3.04,3,.16,'#b0a18a'),box(14.49,1.5,10.48,.36,3,.16,'#b0a18a'));
+  box(13.70,2.72,10.48,1.40,.56,.16,'#9f927d');box(12.35,3.02,12.65,4.95,.16,4.7,'#775c54');
   txt('КАФЕ · У ПОВОРОТА',3.8,.33,12.35,2.63,10.39,0,'#ede0bd','#786254');
   box(10.95,1.66,10.38,1.35,1.04,.09,'#576977');box(11.02,1.66,10.31,.055,.95,.025,'#bfb7a4');
-  box(13.75,.94,10.37,.87,1.78,.1,'#5f665a');txt('ЗАКРЫТО',.64,.23,13.75,1.59,10.30);
-  marker(13.75,1.55,10.03,'cafeMenu','Меню кафе');
+  txt('ОТКРЫТО',.64,.23,13.75,2.13,10.30);marker(12.75,1.55,10.03,'cafeMenu','Меню кафе');
+  surface(box(11.4,.84,13.82,1.7,.16,.66,'#a1835b'),'wood',2,1);box(11.4,.4,13.82,1.6,.75,.6,'#776b56');
+  txt('ЧАЙ · ПИРОЖКИ',1.55,.31,11.35,2.30,14.65,0,'#e6ddba','#515e54');
+  for(const x of [11.1,11.5,11.9]){cylinder(x,1.01,13.71,.095,.15,'#cebea0');}
+  surface(box(11.3,.76,11.95,1.12,.11,.72,'#b09876'),'wood',2,1);
+  for(const x of [10.9,11.7])for(const z of [11.70,12.20])box(x,.37,z,.07,.72,.08,'#515653');
+  box(10.73,.46,11.95,.44,.10,.45,'#8b795b');box(10.52,.78,11.95,.10,.63,.45,'#8b795b');
+  box(11.5,.85,11.95,.36,.04,.25,'#3c5356');box(11.5,.98,11.82,.36,.25,.04,'#445b5c');
+  box(11.09,.87,12.06,.14,.13,.13,'#bfae95');box(12.1,1.6,14.62,.85,.60,.035,'#c5b89d');
+  txt('БЕРЁЗОВКА · 1986',.79,.15,12.1,1.76,14.58,0,'#483f32','#c5b89d');
+  const cafeLight=new T.PointLight('#f4dfae',5.5,5,2);cafeLight.position.set(12.2,2.4,12.75);scene.add(cafeLight);
   // Accessible shop, entry between x=17.1 and 18.65.
   surface(box(17.95,-.02,12.6,5.6,.10,4.7,'#b2a998'),'concrete',4,4);
   occluders.push(surface(box(17.95,1.5,14.8,5.6,3.0,.18,'#c2beb1'),'paint',4,2),box(15.25,1.5,12.62,.16,3,4.48,'#b8b9ae'),box(20.65,1.5,12.62,.16,3,4.48,'#b8b9ae'));
@@ -189,7 +200,7 @@ export default function Workshop({state,onInteract}:Props){
    box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
    register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
   }
-  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b')];
+  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b'),person(11.26,14.27,'#9b755d','tamara','Тамара · кафе','#816354'),person(12.52,12.55,'#6f8394','lena','Лена · студентка','#765f55')];
   // Master: low-poly original character, fixed conversational anchor.
   const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
   box(0,1.1,0,.51,.58,.30,'#315e65',npc);

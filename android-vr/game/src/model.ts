@@ -1,3 +1,4 @@
+import {cafeInitial,cafeReduce,validCafe,CAFE_REWARD,type CafeAction,type CafeState} from './cafeQuest';
 import {careerInitial,careerReduce,careerReward,validCareer,type CareerAction,type CareerState} from './tuningCareer';
 import {LAB_IDS,SMOKE_ZONES,mixtureScan,mixtureSmoke,mixtureFuel,mixtureProof,mixtureRetest,signalSummary,signalProof,signalRetest,type SignalRecord,type LabId,type MixtureRecord,type MixtureRegime,type SmokeZone} from './advancedModel';
 // Pure, deterministic teaching model. All voltages refer to this fictional 12 V circuit.
@@ -7,14 +8,14 @@ export type MeterMode = 'V' | 'off';
 export type Phase = 'intro' | 'diagnose' | 'repair' | 'retest' | 'done';
 export interface Measurement { red:Point; black:Point; value:number; lights:boolean; afterRepair:boolean }
 export interface OrderRecord{seed:number;caseId:string;fault:Fault;hints:number;measurements:Measurement[];mixture?:MixtureRecord[];signal?:SignalRecord[]}
-export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady';
-export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady'];
+export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady'|'tamara'|'lena';
+export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady','tamara','lena'];
 export interface GameState {
   version:1; seed:number; variant:Fault; phase:Phase; lights:boolean; repaired:boolean;
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';
   readings:Measurement[]; guess:Fault|null; hints:number;
   xp:number; cash:number; message:string;
-  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; tuningCareer?:CareerState; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[];
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; tuningCareer?:CareerState; cafeQuest?:CafeState; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[];
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
@@ -37,7 +38,7 @@ export const complaint=(fault:Fault)=>isSignalCase(fault)?'Двигатель р
 export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point}
- | {type:'recordSignal';kind:SignalRecord['kind'];timeDiv?:number;channels?:boolean} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'tuningCareer';action:CareerAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
+ | {type:'recordSignal';kind:SignalRecord['kind'];timeDiv?:number;channels?:boolean} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'reset';seed:number} | {type:'nextOrder'};
 
@@ -124,6 +125,12 @@ export function hasRetest(s:GameState):boolean {
 export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='reset') return initialState(a.seed);
   if(a.type==='practiceSetup')return {...initialState(a.seed),practice:true,ownedLamp:a.ownedLamp,shopKnown:a.shopKnown,message:'Тренировка: прогресс основной смены не изменится.'};
+  if(a.type==='cafeQuest'){
+    if(s.practice)return note(s,'Дополнительные сюжетные задачи сохраняются только в основной смене.');
+    if(!s.cafeQuest&&a.action!=='discover')return note(s,'Сначала познакомься с Леной в кафе.');
+    const before=s.cafeQuest||cafeInitial(),cafeQuest=cafeReduce(before,a.action),earned=before.phase!=='done'&&cafeQuest.phase==='done'?CAFE_REWARD:{xp:0,cash:0};
+    return {...s,cafeQuest,xp:s.xp+earned.xp,cash:s.cash+earned.cash,message:cafeQuest.message};
+  }
   if(a.type==='tuningCareer'){
     if(s.practice||s.xp<900||!s.advancedBadges?.includes('tuning'))return note(s,'Специализация требует 900 XP и пройденного учебного чип-тюнинга.');
     const before=s.tuningCareer||careerInitial(),tuningCareer=careerReduce(before,a.action);
@@ -140,10 +147,10 @@ export function reduce(s:GameState,a:Action):GameState {
     if(s.cash<LAMP_PRICE)return note(s,'Не хватает игровых рублей. Заверши заказ; инструмент необязателен.');
     return {...s,cash:s.cash-LAMP_PRICE,ownedLamp:true,message:'Контрольная лампа добавлена в набор; покупка только за игровые рубли.'};
   }
-  if(a.type==='nextOrder') return s.phase==='done'&&!s.practice&&s.seed<FAULTS.length-1?{...initialState(s.seed+1),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer}:s;
+  if(a.type==='nextOrder') return s.phase==='done'&&!s.practice&&s.seed<FAULTS.length-1?{...initialState(s.seed+1),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,cafeQuest:s.cafeQuest}:s;
   if(a.type==='start') {
     if(s.phase!=='intro') return s;
-    return {...initialState(a.seed),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,practice:s.practice,phase:'diagnose',message:isSignalCase(initialState(a.seed).variant)?'Клиент: двигатель работает неравномерно. Сравни форму сигнала до и после условного соединения, затем вклад цилиндров и независимый контроль.':isMixtureCase(initialState(a.seed).variant)?'Клиент: мотор работает неровно, сообщение о бедной смеси. Сканер показывает симптом; сравни два режима, герметичность и подачу.':isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
+    return {...initialState(a.seed),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,cafeQuest:s.cafeQuest,practice:s.practice,phase:'diagnose',message:isSignalCase(initialState(a.seed).variant)?'Клиент: двигатель работает неравномерно. Сравни форму сигнала до и после условного соединения, затем вклад цилиндров и независимый контроль.':isMixtureCase(initialState(a.seed).variant)?'Клиент: мотор работает неровно, сообщение о бедной смеси. Сканер показывает симптом; сравни два режима, герметичность и подачу.':isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
   }
   if(s.phase==='intro') return note(s,'Сначала поговори с мастером и прими заказ.');
   if(s.phase==='done') return note(s,'Заказ закрыт. Можно начать следующий вариант.');
@@ -226,6 +233,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.signal!==undefined&&(!Array.isArray(d.signal)||d.signal.length>80||!d.signal.every(x=>x&&['scope','motor','mechanical'].includes(x.kind)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.mixture!==undefined&&(!Array.isArray(d.mixture)||d.mixture.length>80||!d.mixture.every(x=>x&&['scan','smoke','fuel'].includes(x.kind)&&typeof x.target==='string'&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.advancedBadges!==undefined&&(!Array.isArray(d.advancedBadges)||d.advancedBadges.length>LAB_IDS.length||!d.advancedBadges.every(k=>LAB_IDS.includes(k))))||
+      (d.cafeQuest!==undefined&&!validCafe(d.cafeQuest))||
       (d.tuningCareer!==undefined&&!validCareer(d.tuningCareer))||
       (d.practice!==undefined&&typeof d.practice!=='boolean')||
       (d.knownNPCs!==undefined&&(!Array.isArray(d.knownNPCs)||d.knownNPCs.length>NPC_IDS.length||!d.knownNPCs.every(n=>NPC_IDS.includes(n))))||
