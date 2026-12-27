@@ -106,6 +106,6 @@ export default function App(){
     <footer><span>{practice?'Прогресс смены защищён':'Сохранение в браузере'}</span>{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 2.1 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 2.2 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

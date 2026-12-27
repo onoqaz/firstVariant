@@ -1,3 +1,4 @@
+import {advanceXZ,frameDelta} from './movement';
 import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
@@ -339,19 +340,21 @@ export default function Workshop({state,onInteract}:Props){
   renderer.domElement.addEventListener('mousedown',md);window.addEventListener('mouseup',mu);renderer.domElement.addEventListener('click',click);
   document.addEventListener('mousemove',mouseMove);document.addEventListener('pointerlockchange',change);
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);
-  let raf=0,last=performance.now(),acc=0;
+  let raf=0,last=performance.now(),acc=0,lastState:GameState|undefined,lastYaw=NaN,lastPitch=NaN;
   let lastZone=zone(camera.position.z,camera.position.x);
   function tick(now:number){
-   const dt=Math.min((now-last)/1000,.05);last=now;const held=(key:string)=>keys.has(key)||touchKeys.current.has(key);const forward=(held('w')||held('arrowup')?1:0)-(held('s')||held('arrowdown')?1:0);
+   const held=(key:string)=>keys.has(key)||touchKeys.current.has(key);const forward=(held('w')||held('arrowup')?1:0)-(held('s')||held('arrowdown')?1:0);
    const side=(held('d')||held('arrowright')?1:0)-(held('a')||held('arrowleft')?1:0);
+   const changed=stateRef.current!==lastState||yaw!==lastYaw||pitch!==lastPitch;
+   if(!forward&&!side&&!changed&&now-last<50){raf=requestAnimationFrame(tick);return;}
+   const dt=frameDelta(now-last);last=now;lastState=stateRef.current;lastYaw=yaw;lastPitch=pitch;
    const speed=2.0*dt/Math.max(1,Math.hypot(forward,side));
    const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-   if(canWalk(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
-   if(canWalk(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
+   const moved=advanceXZ({x:camera.position.x,z:camera.position.z},dx,dz,canWalk);camera.position.x=moved.x;camera.position.z=moved.z;
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const [i,tag] of tagNodes.entries()){tag.visible=s.tool&&(!starting||i<2);tag.quaternion.copy(camera.quaternion);}
