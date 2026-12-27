@@ -67,3 +67,19 @@ export function mixtureRetest(records:MixtureRecord[]):boolean{
  const after=records.filter(r=>r.afterRepair);
  return after.some(r=>r.kind==='scan'&&r.target==='idle'&&r.value<=3)&&after.some(r=>r.kind==='scan'&&r.target==='load'&&r.value<=3)&&after.some(r=>r.kind==='fuel'&&r.value===100)&&SMOKE_ZONES.every(z=>after.some(r=>r.kind==='smoke'&&r.target===z&&r.value===0));
 }
+
+// Diagnostic order fixtures: source A / received B, relative engine contribution, independent comparison.
+// These are fictional training signals and normalised indices, not an automotive specification.
+export type SignalFault='signalDropout'|'cylinderWeak';
+export type SignalRecord={kind:'scope'|'motor'|'mechanical';value:number;afterRepair:boolean};
+export function signalTrace(fault:SignalFault,repaired:boolean,t:number,ch:ScopeChannel):number{
+ if(ch==='A')return scopeLevel(0,t,'A');
+ return !repaired&&fault==='signalDropout'?scopeLevel(1,t,'A'):scopeLevel(0,t,'A');
+}
+export function signalMotor(fault:SignalFault,repaired:boolean):number[]{return !repaired&&fault==='cylinderWeak'?[99,98,61,100]:[100,98,101,99];}
+export function signalMechanical(fault:SignalFault,repaired:boolean):number{return !repaired&&fault==='cylinderWeak'?64:100;}
+export function signalSummary(fault:SignalFault,repaired:boolean,kind:SignalRecord['kind']):number{
+ return kind==='scope'?(!repaired&&fault==='signalDropout'?1:0):kind==='motor'?Math.min(...signalMotor(fault,repaired)):signalMechanical(fault,repaired);
+}
+export function signalProof(records:SignalRecord[],fault:SignalFault):boolean{return (['scope','motor','mechanical'] as const).every(kind=>records.some(r=>!r.afterRepair&&r.kind===kind&&r.value===signalSummary(fault,false,kind)));}
+export function signalRetest(records:SignalRecord[]):boolean{return (['scope','motor','mechanical'] as const).every(kind=>records.some(r=>r.afterRepair&&r.kind===kind&&r.value===signalSummary('signalDropout',true,kind)));}

@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {scopeLevel,scopeEvidence,motorSamples,smokeLeak,smokeEvidence,SMOKE_ZONES,scannerFixture,STOCK_MAP,tuneBench,tuneCanSave,mixtureScan,mixtureSmoke,mixtureFuel,mixtureProof,mixtureRetest,type MapIndex} from './advancedModel';
+import {scopeLevel,scopeEvidence,motorSamples,smokeLeak,smokeEvidence,SMOKE_ZONES,scannerFixture,STOCK_MAP,tuneBench,tuneCanSave,mixtureScan,mixtureSmoke,mixtureFuel,mixtureProof,mixtureRetest,signalTrace,signalMotor,signalMechanical,signalProof,signalRetest,type MapIndex} from './advancedModel';
 describe('specialist fixtures',()=>{
  it('scope: standard 10 ms pulse, periodic dropout and shifted B',()=>{
   expect(scopeLevel(0,2,'A')).toBe(5);expect(scopeLevel(0,6,'A')).toBe(0);
@@ -35,4 +35,13 @@ describe('multi-tool distinguishing fixtures',()=>{
   expect(mixtureFuel('fuelSupply',false)).toBe(64);
   expect(mixtureProof([], 'intakeLeak')).toBe(false);expect(mixtureRetest([])).toBe(false);
  });
+});
+
+it('different signal and cylinder fixtures',()=>{
+ expect(signalTrace('signalDropout',false,11,'A')).toBe(5);
+ expect(signalTrace('signalDropout',false,11,'B')).toBe(0);
+ expect(signalTrace('cylinderWeak',false,11,'B')).toBe(5);
+ expect(signalMotor('cylinderWeak',false).indexOf(61)).toBe(2);
+ expect(signalMechanical('cylinderWeak',false)).toBe(64);
+ expect(signalProof([], 'signalDropout')).toBe(false);expect(signalRetest([])).toBe(false);
 });

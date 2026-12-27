@@ -185,3 +185,16 @@ describe('multi-tool mixture orders',()=>{
   });
  }
 });
+
+describe('scope and motor tester orders',()=>{
+ for(const [seed,fault,wrong] of [[11,'signalDropout','cylinderWeak'],[12,'cylinderWeak','signalDropout']] as const){
+  it('requires three independent records '+fault,()=>{
+   let s=take(seed);expect(reduce(s,{type:'recordSignal',kind:'scope',timeDiv:.5,channels:false}).signal).toHaveLength(0);
+   s=apply(s,{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'});expect(hasProof(s,fault)).toBe(false);
+   s=reduce(s,{type:'recordSignal',kind:'mechanical'});expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,wrong)).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=apply(s,{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'},{type:'recordSignal',kind:'mechanical'});
+   expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].signal).toHaveLength(6);
+  });
+ }
+});
