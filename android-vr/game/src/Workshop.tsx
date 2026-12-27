@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {canWalk,zone,type WorldInteract} from './world';
-import {isStarterCase,lampVoltage,starterVoltage,type GameState,type Point} from './model';
+import {isStarterCase,isRelayCase,lampVoltage,starterVoltage,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|WorldInteract;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void}
@@ -231,6 +231,12 @@ export default function Workshop({state,onInteract}:Props){
    marker(-.74,1.28,.37,'fuseIn','F1 вход','#db6757'),
    marker(-.49,1.28,.37,'fuseOut','F1 выход','#e4b768'),
   ];
+  const relayTags=[
+   marker(-.91,1.30,.62,'relayIn','K1 вход','#db6757'),
+   marker(-.67,1.30,.62,'relayOut','K1 выход','#e4b768'),
+   marker(-.78,1.46,.55,'relayCoil','K1 катушка','#88c3bc')
+  ];
+  box(-.79,1.13,.62,.27,.22,.25,'#303638');
   const starterTags=[
    marker(-.46,1.34,.22,'starterPlus','Стартер +','#db6757'),
    marker(-.80,1.34,.22,'starterMinus','Масса двигателя','#d8e5e4')
@@ -246,8 +252,8 @@ export default function Workshop({state,onInteract}:Props){
    const rect=renderer.domElement.getBoundingClientRect();
    const ndc=px===undefined?new T.Vector2(0,0):new T.Vector2((px-rect.left)/rect.width*2-1,-((py!-rect.top)/rect.height*2-1));
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
-   const starter=isStarterCase(stateRef.current.variant);
-   const selectable=targetList.filter(t=>!['lampPlus','lampMinus','fuseIn','fuseOut','starterPlus','starterMinus'].includes(t.id)||(starter?['starterPlus','starterMinus'].includes(t.id):!['starterPlus','starterMinus'].includes(t.id)));
+   const starter=isStarterCase(stateRef.current.variant),relay=isRelayCase(stateRef.current.variant);
+   const selectable=targetList.filter(t=>!['lampPlus','lampMinus','fuseIn','fuseOut','starterPlus','starterMinus','relayIn','relayOut','relayCoil'].includes(t.id)||(starter?['starterPlus','starterMinus'].includes(t.id):!['starterPlus','starterMinus'].includes(t.id)&& (relay||!['relayIn','relayOut','relayCoil'].includes(t.id))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
@@ -284,11 +290,12 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current,starting=isStarterCase(s.variant);const p=s.lights&&!starting?1:0, brightness=s.lights&&!starting?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant);const p=s.lights&&!starting&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const [i,tag] of tagNodes.entries()){tag.visible=s.tool&&(!starting||i<2);tag.quaternion.copy(camera.quaternion);}
    for(const tag of starterTags){tag.visible=s.tool&&starting;tag.quaternion.copy(camera.quaternion);}
+   for(const tag of relayTags){tag.visible=s.tool&&relay;tag.quaternion.copy(camera.quaternion);}
    if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
    current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
    acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}

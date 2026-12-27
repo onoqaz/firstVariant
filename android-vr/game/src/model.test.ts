@@ -93,7 +93,7 @@ describe('Starter equivalent and progression',()=>{
    s=apply(s,{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
    s=measure(s,'starterPlus','starterMinus');expect(voltage(s,'starterPlus','starterMinus')).toBe(10.96);
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');
-   if(seed===6)expect(reduce(s,{type:'nextOrder'})).toEqual(s);
+   if(seed===6)expect(reduce(s,{type:'nextOrder'}).seed).toBe(7);
   });
  }
 });
@@ -127,4 +127,22 @@ describe('Shop and separate load test',()=>{
   s=apply(s,{type:'takeTool'},{type:'probe',point:'batteryPlus'});
   expect(reduce(s,{type:'testLamp'}).message).toContain('Сними щупы');
  });
+});
+
+describe('common relay power and control',()=>{
+ for(const [seed,fault,coil,other] of [[7,'relay',12.4,'relayControl'],[8,'relayControl',0,'relay']] as const){
+  it('proves '+fault+' independently',()=>{
+   let s=take(seed);
+   expect(voltage(s,'relayIn','batteryMinus')).toBe(12.4);
+   expect(voltage(s,'relayOut','batteryMinus')).toBe(0);
+   expect(voltage(s,'relayCoil','batteryMinus')).toBe(coil);
+   s=measure(s,'relayIn','relayOut');expect(hasProof(s,fault)).toBe(false);
+   s=measure(s,'relayIn','batteryMinus');expect(hasProof(s,fault)).toBe(false);
+   s=measure(s,'relayCoil','batteryMinus');expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,other)).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=measure(s,'lampPlus','lampMinus');expect(hasRetest(s)).toBe(true);expect(voltage(s,'relayCoil','batteryMinus')).toBe(12.4);
+   s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.lights).toBe(false);
+   if(seed===8)expect(reduce(s,{type:'nextOrder'})).toEqual(s);
+  });
+ }
 });

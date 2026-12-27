@@ -122,14 +122,38 @@ try{
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct starter proof, safe repair and retest');
  }
- await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('08-starter-campaign');
+ await snap('08-starter-campaign');
+ for(const [name,wrong,coil,repair,xp] of [['Не замыкается контакт K1','Нет команды катушки K1','12.40','Восстановить контакт учебного реле','800'],['Нет команды катушки K1','Не замыкается контакт K1','0.00','Восстановить командную цепь','900']]){
+  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  assert.ok((await page.locator('.order h2').textContent()).includes('Обе фары'));
+  await click('Включить фары');await click('Взять мультиметр');
+  assert.equal(await page.locator('.lights span').nth(0).locator('i').getAttribute('class'),'');
+  await measure('relayIn','relayOut','12.40');await click(name);await phase('Диагностика');
+  await measure('relayIn','batteryMinus','12.40');await measure('relayCoil','batteryMinus',coil);
+  await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click(repair);
+  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');
+  assert.equal(await page.locator('.lights span').nth(0).locator('i').getAttribute('class'),'on');
+  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(name+': supply, coil and contact evidence, both lamps retested');
+ }
+ await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('11-relay-campaign');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
  await click('Подключить нагрузку');
  assert.ok((await page.getByTestId('bench-drop').textContent()).includes('6.00'));
  assert.ok((await page.getByTestId('bench-current').textContent()).includes('1.00'));
  await click('Обрыв');assert.ok((await page.getByTestId('bench-current').textContent()).includes('0.00'));
- await snap('05-bench');await click('Заказ');await phase('Заказ выдан');
+ await snap('05-bench');
+ await click('Защита F2');await click('Восстановить F2 · 5 А');await click('Включить питание стенда');
+ assert.equal(await page.getByTestId('fuse-trips').textContent(),'1');assert.equal(await page.getByTestId('fuse-state').textContent(),'ОТКРЫТ');
+ await click('Исследовать ветвь без питания');assert.ok((await page.getByTestId('protection-message').textContent()).includes('не измеряется'));
+ await click('Отключить питание стенда');await click('Исследовать ветвь без питания');await click('Устранить учебный дефект');await click('Исследовать ветвь без питания');await click('Восстановить F2 · 5 А');await click('Включить питание стенда');
+ assert.ok((await page.getByTestId('protection-current').textContent()).includes('2.00'));
+ await click('Записать контроль защиты');await click('Завершить упражнение');
+ assert.ok((await page.getByTestId('protection-message').textContent()).includes('✓'));await snap('12-protection-bench');
+ result.tests.push('Protection stand: repeated fuse trip, isolate, prove, fix, verify without larger fuse');
+ await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
  // New browser save: interact with the actual master mesh through the camera.
  await page.getByRole('button',{name:'Новая игра'}).scrollIntoViewIfNeeded();
