@@ -15,6 +15,9 @@ export default function App(){
  useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{/* browser storage may be blocked */}},[s]);
  const run=(a:Action)=>{setDialog('');dispatch(a);};
  const interact=(id:InteractId)=>{
+  if(id==='recordMeter'){run({type:'measure'});return;}
+  if(id==='clearMeter'){run({type:'clearProbes'});return;}
+  if(id==='repairTarget'){if(s.guess)run({type:'repair',fault:s.guess});return;}
   if(id==='master'){if(s.phase==='intro')run({type:'start',seed:s.seed});else run({type:'hint'});return;}
   if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
   if(id==='switch'){run({type:'toggleLights'});return;}
@@ -52,7 +55,7 @@ export default function App(){
       <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':relay?'Клиент: «Обе фары не работают, выключатель нажимаю».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
       {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>Принять первый заказ</button>}
       {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>{relay?'Проверь питание силового контакта, выход и управляющий вход катушки при команде.':starting?'Сравни напряжение АКБ без нагрузки и при учебном пуске, затем измерь падение на силовых участках.':'Включи фары. Локализуй потери или разрыв по измерениям.'}</span></div>}
-      {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>{starting?'Останови учебный пуск, сними щупы, отключи учебное питание. Устрани согласованный дефект.':'Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.'}</span></div>}
+      {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>{starting?'Останови учебный пуск, сними щупы, отключи учебное питание. Устрани согласованный дефект (зелёная метка в 3D или кнопка).':'Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.'}</span></div>}
       {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>{starting?'Подключи питание, повтори учебный пуск, запиши напряжение между клеммой стартера и массой двигателя.':'Подключи питание, включи фары, измерь напряжение между точками правой фары, запиши результат.'}</span></div>}
       {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span>{s.seed<FAULTS.length-1?<button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button>:<span data-testid="campaign-end">Первые {FAULTS.length} заказов завершены. Новые системы появятся в следующих сборках. Стенд остаётся доступным.</span>}</div>}
      </div>
@@ -61,7 +64,7 @@ export default function App(){
        <div className="control-grid"><button className={s.lights?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{starting?(s.lights?'Остановить учебный пуск':'Включить учебный пуск'):(s.lights?'Выключить фары':'Включить фары')}</button><button className={s.tool?'active-control':''} onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button></div>
        <div className="meter"><div className="meter-top"><span>МУЛЬТИМЕТР <b>V⎓</b></span><span>{s.tool?'● ВЗЯТ':'○ НА ВЕРСТАКЕ'}</span></div><div className="lcd" data-testid="meter-reading">{display}<small> В</small></div><div className="meter-probes"><span className="red">● {s.red?POINTS[s.red]:'Красный щуп'}</span><span className="black">● {s.black?POINTS[s.black]:'Чёрный щуп'}</span></div></div>
        <button className="secondary" onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить учебное питание':'Отключить учебное питание'}</button>
-       <p className="tiny">Выбери точки в 3D или ниже. Сейчас: <strong>{s.next==='red'?'красный':'чёрный'} щуп.</strong></p>
+       <p className="tiny">Выбери точки в 3D или ниже. R — записать, Q — снять щупы. Сейчас: <strong>{s.next==='red'?'красный':'чёрный'} щуп.</strong></p>
        <div className="points"><button data-testid="point-batteryPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryPlus'})}>АКБ +</button><button data-testid="point-batteryMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryMinus'})}>АКБ −</button>{starting?<><button data-testid="point-starterPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'starterPlus'})}>Стартер +</button><button data-testid="point-starterMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'starterMinus'})}>Масса ДВС</button></>:<><button data-testid="point-lampPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampPlus'})}>Фара +</button><button data-testid="point-lampMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampMinus'})}>Фара −</button><button data-testid="point-fuseIn" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseIn'})}>F1 вход</button><button data-testid="point-fuseOut" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseOut'})}>F1 выход</button>{relay&&<><button data-testid="point-relayIn" disabled={!s.tool} onClick={()=>run({type:'probe',point:'relayIn'})}>K1 вход</button><button data-testid="point-relayOut" disabled={!s.tool} onClick={()=>run({type:'probe',point:'relayOut'})}>K1 выход</button><button data-testid="point-relayCoil" disabled={!s.tool} onClick={()=>run({type:'probe',point:'relayCoil'})}>K1 катушка</button></>}</>}</div>
        <p className="tiny">{starting?'Учебная модель: АКБ → силовой плюс → эквивалентная нагрузка стартера → масса двигателя. Значения не являются нормами реального автомобиля.':relay?'Учебная схема: АКБ+ → F1 → контакт K1 → обе фары. Катушка получает отдельную команду и соединяет силовые контакты.':'Учебная схема: АКБ+ → F1 → питающий контакт → фара → масса.'}</p>
        <div className="control-grid"><button data-testid="measure" disabled={!s.tool||!s.red||!s.black} className="primary" onClick={()=>run({type:'measure'})}>Записать показание</button><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>
@@ -80,6 +83,6 @@ export default function App(){
     <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 0.7 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 0.8 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

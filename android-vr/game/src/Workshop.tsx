@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {canWalk,zone,type WorldInteract} from './world';
-import {isStarterCase,isRelayCase,lampVoltage,starterVoltage,type GameState,type Point} from './model';
+import {isStarterCase,isRelayCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|WorldInteract;
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|WorldInteract;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
@@ -21,9 +21,9 @@ export default function Workshop({state,onInteract}:Props){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.shadowMap.enabled=false;renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D-бокс СТО, вид от первого лица');renderer.domElement.dataset.testid='workshop-canvas';
   el.appendChild(renderer.domElement);
-  const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(-2.8,1.65,4.4);
+  const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(-2.8,1.65,4.4);scene.add(camera);
   let yaw=-0.24,pitch=0;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
-  const targetList:Target[]=[];const occluders:T.Object3D[]=[]; const palette={
+  const targetList:Target[]=[];const pointPositions=new Map<Point,T.Vector3>();const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };
   // Original procedural 128px textures: deterministic grit, aged paint and metal.
@@ -54,7 +54,7 @@ export default function Workshop({state,onInteract}:Props){
     const a=new T.Mesh(new T.SphereGeometry(.095,12,10),new T.MeshBasicMaterial({color}));a.position.set(x,y,z);scene.add(a);
     const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide}));a.add(ring);
     const hit=new T.Mesh(new T.SphereGeometry(.23,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(a.position);scene.add(hit);
-    targetList.push({mesh:hit,id,label});return a;
+    targetList.push({mesh:hit,id,label});if(id in POINTS)pointPositions.set(id as Point,a.position.clone());return a;
   };
   const register=(mesh:T.Object3D,id:InteractId,label:string)=>targetList.push({mesh,id,label});
   // daylight, ceiling luminaires, and warm task light.
@@ -243,6 +243,41 @@ export default function Workshop({state,onInteract}:Props){
   ];
   box(-.59,1.12,.20,.22,.17,.35,'#718087');
   marker(-1.25,1.13,-.05,'switch','Выключатель нагрузки');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
+  // First-person instrument: a camera-mounted model, real live reading and two leads.
+  const handheld=new T.Group();handheld.position.set(.28,-.25,-.61);handheld.rotation.set(-.10,-.13,-.10);camera.add(handheld);
+  box(0,0,0,.18,.285,.055,'#b38a42',handheld);box(0,.046,.033,.143,.116,.014,'#263734',handheld);
+  const lcdCanvas=document.createElement('canvas');lcdCanvas.width=256;lcdCanvas.height=128;const lcdCtx=lcdCanvas.getContext('2d')!;
+  const lcdTex=new T.CanvasTexture(lcdCanvas);lcdTex.colorSpace=T.SRGBColorSpace;
+  const lcd=new T.Mesh(new T.PlaneGeometry(.126,.083),new T.MeshBasicMaterial({map:lcdTex}));lcd.position.set(0,.048,.042);handheld.add(lcd);
+  const dial=cylinder(0,-.052,.037,.034,.016,'#3d4845',handheld);dial.rotation.x=Math.PI/2;
+  box(-.052,-.106,.033,.027,.026,.012,'#b34e41',handheld);box(.053,-.106,.033,.027,.026,.012,'#303c40',handheld);
+  box(-.123,-.047,-.008,.057,.12,.072,'#8c7760',handheld);box(.123,-.047,-.008,.057,.12,.072,'#8c7760',handheld);
+  let lastLCD='';
+  const drawLCD=(value:string)=>{
+   if(value===lastLCD)return;lastLCD=value;
+   lcdCtx.fillStyle='#c3caa6';lcdCtx.fillRect(0,0,256,128);lcdCtx.fillStyle='#233b2c';lcdCtx.font='bold 68px monospace';lcdCtx.textAlign='right';lcdCtx.fillText(value,230,80,210);lcdCtx.font='bold 22px monospace';lcdCtx.fillText('V dc',230,112);lcdTex.needsUpdate=true;
+  };
+  function lead(color:string){
+   const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));
+   const line=new T.Line(geometry,new T.LineBasicMaterial({color}));line.frustumCulled=false;scene.add(line);return line;
+  }
+  const redLead=lead('#e56153'),blackLead=lead('#a1acaa');
+  function updateLead(line:T.Line,point:Point|null,side:number){
+   const target=point?pointPositions.get(point):undefined;line.visible=!!target&&handheld.visible;if(!target||!handheld.visible)return;
+   const start=handheld.localToWorld(new T.Vector3(side*.055,-.125,.02));
+   const mid=start.clone().lerp(target,.48);mid.y-=.3;
+   const end=target.clone();const a=line.geometry.getAttribute('position') as T.BufferAttribute;
+   a.setXYZ(0,start.x,start.y,start.z);a.setXYZ(1,start.x,start.y-.16,start.z);a.setXYZ(2,mid.x,mid.y,mid.z);a.setXYZ(3,end.x,end.y,end.z);a.needsUpdate=true;
+  }
+  const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный учебный ремонт','#87cba6');
+  const repairHit=targetList.find(t=>t.id==='repairTarget')!.mesh;
+  const repairLocations:Record<string,T.Vector3>={
+   ground:new T.Vector3(.88,1.24,.90),supply:new T.Vector3(.42,1.24,.90),
+   fuse:new T.Vector3(-.61,1.40,.37),wire:new T.Vector3(-.18,1.26,.70),
+   battery:new T.Vector3(.58,1.40,.28),starterSupply:new T.Vector3(-.46,1.46,.22),
+   starterGround:new T.Vector3(-.80,1.46,.22),relay:new T.Vector3(-.78,1.42,.62),
+   relayControl:new T.Vector3(-.78,1.60,.55)
+  };
   // Renderer resize and camera controls.
   const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
@@ -253,7 +288,7 @@ export default function Workshop({state,onInteract}:Props){
    const ndc=px===undefined?new T.Vector2(0,0):new T.Vector2((px-rect.left)/rect.width*2-1,-((py!-rect.top)/rect.height*2-1));
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
    const starter=isStarterCase(stateRef.current.variant),relay=isRelayCase(stateRef.current.variant);
-   const selectable=targetList.filter(t=>!['lampPlus','lampMinus','fuseIn','fuseOut','starterPlus','starterMinus','relayIn','relayOut','relayCoil'].includes(t.id)||(starter?['starterPlus','starterMinus'].includes(t.id):!['starterPlus','starterMinus'].includes(t.id)&& (relay||!['relayIn','relayOut','relayCoil'].includes(t.id))));
+   const selectable=targetList.filter(t=>(t.id!=='repairTarget'||stateRef.current.phase==='repair')&&(!(t.id in POINTS)||(stateRef.current.tool&&stateRef.current.phase!=='repair'))&&(!['lampPlus','lampMinus','fuseIn','fuseOut','starterPlus','starterMinus','relayIn','relayOut','relayCoil'].includes(t.id)||(starter?['starterPlus','starterMinus'].includes(t.id):!['starterPlus','starterMinus'].includes(t.id)&& (relay||!['relayIn','relayOut','relayCoil'].includes(t.id)))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
@@ -270,6 +305,7 @@ export default function Workshop({state,onInteract}:Props){
   const keydown=(e:KeyboardEvent)=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
    const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){if(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement){keys.add(k);e.preventDefault();}}
    if(k==='e'&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){const t=pick();if(t)actionRef.current(t.id);}
+   if((k==='r'||k==='q')&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){e.preventDefault();if(!e.repeat)actionRef.current(k==='r'?'recordMeter':'clearMeter');}
   };
   const keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());const blur=()=>keys.clear();
   const change=()=>{setLocked(document.pointerLockElement===renderer.domElement);keys.clear();};
@@ -297,6 +333,13 @@ export default function Workshop({state,onInteract}:Props){
    for(const tag of starterTags){tag.visible=s.tool&&starting;tag.quaternion.copy(camera.quaternion);}
    for(const tag of relayTags){tag.visible=s.tool&&relay;tag.quaternion.copy(camera.quaternion);}
    if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
+   handheld.visible=s.tool;
+   drawLCD(s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'--');
+   camera.updateMatrixWorld();handheld.updateMatrixWorld();
+   updateLead(redLead,s.red,-1);updateLead(blackLead,s.black,1);
+   const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp;
+   if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);}
+   renderer.domElement.dataset.handheld=handheld.visible?'true':'false';
    current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
    acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
@@ -305,8 +348,9 @@ export default function Workshop({state,onInteract}:Props){
   return()=>{cancelAnimationFrame(raf);ro.disconnect();returnView();renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
+   for(const l of [redLead,blackLead]){l.geometry.dispose();(l.material as T.Material).dispose();}
    scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
   };
  },[]);
- return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь / перетаскивание · E / клик'}</div></>}</section>
+ return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь · E / клик · R запись · Q снять'}</div></>}</section>
 }
