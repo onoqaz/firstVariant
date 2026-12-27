@@ -198,3 +198,17 @@ describe('scope and motor tester orders',()=>{
   });
  }
 });
+
+describe('calibration specialization rewards',()=>{
+ it('gates by skill and does not pay again for the same result',()=>{
+  const act=(s:GameState,action:import('./tuningCareer').CareerAction)=>reduce(s,{type:'tuningCareer',action});
+  expect(act(initialState(),{type:'accept'}).tuningCareer).toBeUndefined();
+  let s={...initialState(),xp:900,advancedBadges:['tuning'] as import('./advancedModel').LabId[]};
+  let game:GameState=s;
+  game=act(game,{type:'accept'});game=act(game,{type:'inspect'});
+  for(const mode of [0,1,2] as const)game=act(game,{type:'reference',mode});
+  game=act(game,{type:'edit',mode:1,value:104});for(const mode of [0,1,2] as const)game=act(game,{type:'test',mode});
+  game=act(game,{type:'submit'});expect(game.xp).toBe(1100);expect(game.cash).toBe(2500);expect(act(game,{type:'submit'}).cash).toBe(2500);
+  expect(loadSave(JSON.stringify(game))?.tuningCareer?.reports).toHaveLength(1);
+ });
+});

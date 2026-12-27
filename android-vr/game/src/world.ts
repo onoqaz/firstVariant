@@ -1,5 +1,5 @@
 import {complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,type GameState} from './model';
-export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu';
+export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady';
 export type Zone='Бокс № 1'|'Двор СТО'|'Улица Мира'|'Запчасти «Радиатор»';
 export function zone(z:number,x=0):Zone{return x>9.1?(x>15.4&&x<20.45&&z>10.55?'Запчасти «Радиатор»':'Улица Мира'):z>5.45?'Двор СТО':'Бокс № 1';}
 type Rect=readonly [number,number,number,number];
@@ -11,7 +11,8 @@ const obstacles:Rect[]=[
  [2.9,4.45,-5.06,-2.50], // shelves
  [2.54,4.55,2.87,4.42], // reception desk
  [-3.40,-2.50,1.45,2.35], // master
- [2.45,3.35,4.55,5.1], // receptionist
+ [2.45,3.35,4.55,5.1],
+ [2.6,3.5,-.9,.0], // Arkady by calibration console // receptionist
  [-4.15,-3.25,8.1,9.0], // mechanic
  [4.5,5.40,8.1,9.0], // customer
  [5.7,8.3,10.0,13.2], // scrap bin and parts pallet
@@ -46,6 +47,7 @@ export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string
   case 'cabinet':return {name:'Шкаф инструмента',line:s.tool?'Мультиметр сейчас у тебя. Верни его на верстак после работы.':'Мультиметр на верстаке, слева от учебного стенда. Остальное оборудование будет доступно после обучения.'};
   case 'kettle':return {name:'Чайник',line:'Чайник старше половины оборудования. На крышке записка: «Кто последний, тот наливает воду. И.С.»'};
   case 'newspaper':return {name:'Газета «Берёзовский вестник»',line:'Объявления: требуется автоэлектрик, ученик с техническим образованием. В соседней колонке вакансия программиста вычеркнута — предприятие перевело поддержку в город.'};
+  case 'arkady':return {name:'Аркадий · калибровка',line:s.tuningCareer?.reports.length===2?'Ты умеешь не только подобрать карту, но и отказаться, если мотор неисправен. Это важнее лишней выручки.':s.xp>=900&&s.advancedBadges?.includes('tuning')?'Есть два учебных заказа. Сначала согласуем цель и эталон, ни одной реальной прошивки.':'Пройди основную диагностику до 900 XP и упражнение чип-тюнинга. Затем дам отдельные заказы.'};
   case 'shopkeeper':return {name:'Сергей · «Радиатор»',line:s.ownedLamp?'Контролька уже твоя. На учебных клеммах фары проверяй под нагрузкой, а место неисправности доказывай измерением.':'Нужна деталь или пока ищешь причину? Возьми учебную контрольную лампу, если деньги после заказа есть. Не покупай лишнего.'};
   case 'busStop':return {name:'Остановка «Механическая»',line:'Расписание: районный автобус 07:20, 12:10, 18:30 (вымышленное игровое). Через площадь — жилой квартал. Пока маршрут закрыт на ремонт.'};
   case 'streetNotice':return {name:'Улица Мира · объявления',line:'Местное СТО принимает ученика; магазин «Радиатор» рядом. Кафе «У поворота» откроет зал в следующей главе.'};

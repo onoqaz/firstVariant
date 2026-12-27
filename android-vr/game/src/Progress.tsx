@@ -2,8 +2,8 @@ import {recordText} from './MixtureOrder';
 import {signalRecordText} from './SignalOrder';
 import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
-import {CASES,FAULTS,POINTS,complaint,type GameState,type NpcId} from './model';
-const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин'};
+import {CASES,FAULTS,POINTS,complaint,type GameState,NPC_IDS,type NpcId} from './model';
+const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка'};
 export function completedCount(s:GameState){return Math.min(FAULTS.length,Math.max(0,s.seed+(s.phase==='done'?1:0)));}
 export const skills=[
  {name:'Напряжение и падение',cases:[0,1],desc:'Сравнение питающей и обратной ветви под нагрузкой.'},
@@ -23,7 +23,8 @@ export default function Progress({state:s,onPractice}:{state:GameState;onPractic
   <div className="progress-track"><i style={{width:100*complete/FAULTS.length+'%'}}/></div>
   {skills.map(skill=>{const count=skill.cases.filter(k=>k<complete).length;return <div className="skill" key={skill.name}><b>{skill.name}</b><span>{count}/{skill.cases.length}</span><small>{skill.desc}</small><div className="progress-track"><i style={{width:100*count/skill.cases.length+'%'}}/></div></div>})}
   <h3>Специализация · {s.advancedBadges?.length||0}/{LAB_IDS.length}</h3><ul className="known-list">{LAB_IDS.map(id=><li key={id} className={s.advancedBadges?.includes(id)?'known':''}>{s.advancedBadges?.includes(id)?'✓':'○'} {LAB_NAMES[id]}</li>)}</ul>
-  <h3>Знакомства · {known.size}/5</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
+  <h3>Сюжетная специализация чип-тюнера</h3><p>{s.tuningCareer?.reports.length||0}/2 специальных заказов. {s.advancedBadges?.includes('tuning')&&s.xp>=900?'Допуск открыт: Стенд → Калибровка или Аркадий.':'Допуск после 900 XP и учебной лаборатории.'}</p>
+  <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">
     <path d="M44 30V104H115V74H265" stroke="#b5afa2" strokeWidth="19" fill="none" strokeLinecap="round"/>
     <g fill="#425f61" stroke="#8ba4a0"><rect x="16" y="7" width="57" height="44" rx="4"/><rect x="82" y="83" width="65" height="42" rx="4"/><rect x="219" y="14" width="76" height="43" rx="4"/><rect x="153" y="15" width="60" height="42" rx="4"/></g>

@@ -218,6 +218,17 @@ try{
  await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('Специализация · 5/5'));
  await page.reload({waitUntil:'networkidle'});await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('Специализация · 5/5'));
  result.tests.push('Five specialist instruments, scope evidence, safe simulated tuning, credential persistence');
+ await click('Стенд');await click('Калибровка');await click('Согласовать цель заказа');await click('Проверить исходное состояние');
+ for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Эталон: '+label);
+ for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Испытать кандидат: '+label);
+ await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('не соответствует'));
+ const middle=page.getByRole('slider',{name:'Кандидат: Средняя нагрузка',exact:true});await middle.focus();for(let i=0;i<4;i++)await middle.press('ArrowRight');
+ for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Испытать кандидат: '+label);
+ await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('✓'));assert.ok((await page.locator('.status').textContent()).includes('1500 XP'));await snap('24-tuning-contract');
+ await click('Следующий заказ калибровки');await click('Согласовать цель заказа');await click('Проверить исходное состояние');assert.ok((await page.getByTestId('career-message').textContent()).includes('Первичный дефект'));
+ await click('Отказать в тюнинге, направить на диагностику');await page.getByTestId('tuning-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('1620 XP'));
+ await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Калибровка');await page.getByTestId('tuning-career-complete').waitFor();
+ result.tests.push('Two optional tuning contracts: target, conservative validation, primary fault referral and persistence');
  await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
  // New browser save: interact with the actual master mesh through the camera.

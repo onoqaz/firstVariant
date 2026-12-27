@@ -3,6 +3,7 @@ import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import ProtectionBench from './ProtectionBench';
 import AdvancedLab from './AdvancedLab';
+import TuningCareer from './TuningCareer';
 import MixtureOrder,{recordText} from './MixtureOrder';
 import SignalOrder,{signalRecordText} from './SignalOrder';
 import Progress from './Progress';
@@ -18,7 +19,7 @@ export default function App(){
  const s=practice?training:campaign,dispatch=practice?trainingDispatch:campaignDispatch;
  const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'>('order');
  const [dialog,setDialog]=useState('');
- const [benchMode,setBenchMode]=useState<'voltage'|'protection'|'advanced'>('voltage');
+ const [benchMode,setBenchMode]=useState<'voltage'|'protection'|'advanced'|'career'>('voltage');
  useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(campaign));}catch{/* browser storage may be blocked */}},[campaign]);
  const startPractice=(seed:number)=>{trainingDispatch({type:'practiceSetup',seed,ownedLamp:!!campaign.ownedLamp,shopKnown:!!campaign.shopKnown});setPractice(true);setDialog('');setTab('order');};
  const exitPractice=()=>{setPractice(false);setDialog('');setTab('order');};
@@ -31,6 +32,7 @@ export default function App(){
   if(id==='master'){if(s.phase==='intro')run({type:'start',seed:s.seed});else run({type:'hint'});return;}
   if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
   if(id==='switch'){run({type:'toggleLights'});return;}
+  if(id==='arkady'){setTab('bench');setBenchMode('career');const d=worldLine('arkady',s);setDialog(d.name+': '+d.line);return;}
   if(id==='advancedLab'){setTab('bench');setBenchMode('advanced');setDialog('Лаборатория: учебные записи, специальные приборы и вымышленная калибровка.');return;}
   if(id==='bench'){setTab('bench');setBenchMode('voltage');setDialog('Стенд независим от автомобиля. Измени сопротивление и нагрузку.');return;}
   if(id==='notice'){setTab('order');setDialog('Текущий заказ: '+complaint(s.variant)+'. Никаких лишних замен.');return;}
@@ -57,7 +59,7 @@ export default function App(){
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
       <div className="inventory-row"><span className="item-icon lamp-icon">◉</span><div><b>Контрольная лампа 12 В</b><small data-testid="lamp-owned">{s.ownedLamp?'В твоём наборе':'Не приобретена'}</small></div></div>
       {!s.shopKnown?<p>Каталог пока закрыт. Выйди во двор, пройди через боковую калитку на улицу Мира, зайди в «Радиатор» и поговори с Сергеем.</p>:<><p>Сергей: лампа полезна для отдельной нагрузочной проверки учебной цепи фар. Она не заменяет измерение мультиметром.</p><button className="primary" disabled={!!s.ownedLamp||s.cash<LAMP_PRICE} onClick={()=>run({type:'buyLamp'})}>{s.ownedLamp?'Уже куплена':`Купить контрольную лампу · ${LAMP_PRICE} ₽`}</button>{!s.ownedLamp&&s.cash<LAMP_PRICE&&<p className="tiny">Пока не хватает игровых рублей. Заказы не требуют покупки.</p>}</>}
-      <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button></div>:tab==='bench'?<><div className="lab-mode-grid"><button className={benchMode==='voltage'?'active-control':''} onClick={()=>setBenchMode('voltage')}>Падение напряжения</button><button className={benchMode==='protection'?'active-control':''} onClick={()=>setBenchMode('protection')} >Защита F2</button><button className={benchMode==='advanced'?'selected active-control':''} onClick={()=>setBenchMode('advanced')}>Лаборатория</button></div>{benchMode==='voltage'?<Bench/>:benchMode==='protection'?<ProtectionBench/>:<AdvancedLab completed={s.advancedBadges||[]} onComplete={lab=>run({type:'completeLab',lab})}/>}</>:tab==='journal'?<div className="card journal">
+      <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button></div>:tab==='bench'?<><div className="lab-mode-grid"><button className={benchMode==='voltage'?'active-control':''} onClick={()=>setBenchMode('voltage')}>Падение напряжения</button><button className={benchMode==='protection'?'active-control':''} onClick={()=>setBenchMode('protection')} >Защита F2</button><button className={benchMode==='advanced'?'selected active-control':''} onClick={()=>setBenchMode('advanced')}>Лаборатория</button><button className={benchMode==='career'?'active-control':''} onClick={()=>setBenchMode('career')}>Калибровка</button></div>{benchMode==='voltage'?<Bench/>:benchMode==='protection'?<ProtectionBench/>:benchMode==='career'?<TuningCareer state={s} onAction={action=>run({type:'tuningCareer',action})}/>:<AdvancedLab completed={s.advancedBadges||[]} onComplete={lab=>run({type:'completeLab',lab})}/>}</>:tab==='journal'?<div className="card journal">
      <h2>Записанные измерения</h2>{signal?<ol>{(s.signal||[]).map((r,i)=><li key={i}><span>{signalRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol>:mixture?<ol>{(s.mixture||[]).map((r,i)=><li key={i}><span>{recordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol>:s.readings.length===0?<p>Пока нет записей. Сними показания мультиметра.</p>:<ol>{s.readings.map((m,i)=><li key={i}><strong>{m.value.toFixed(2)} В</strong><span>{POINTS[m.red]} → {POINTS[m.black]}</span><small>{m.lights?'под нагрузкой':'без нагрузки'} · {m.afterRepair?'после':'до'} ремонта</small></li>)}</ol>}
      <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button>
     </div>:<>
@@ -95,6 +97,6 @@ export default function App(){
     <footer><span>{practice?'Прогресс смены защищён':'Сохранение в браузере'}</span>{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 1.4 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 1.5 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

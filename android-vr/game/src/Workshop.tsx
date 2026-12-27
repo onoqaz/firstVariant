@@ -161,6 +161,8 @@ export default function Workshop({state,onInteract}:Props){
   for(let n=0;n<5;n++){box(-4.45,2.19,-3.15+n*.36,.04,.025,.26,'#646d6b');box(-4.48,2.06,-3.15+n*.36,.035,.25,.035,'#9fa7a1');}
   box(-4.58,2.82,0,.055,.06,9,'#697572');for(let z=-4.6;z<=4.6;z+=1.15)box(-4.55,2.82,z,.065,.12,.045,'#b7b8ac');
   txt('12 В · V⎓',.65,.23,-4.52,1.48,-3.35,Math.PI/2,'#e9e1c9','#555c51');
+  // Separate calibration desk near the right wall.
+  box(4.0,.72,-.46,.80,1.02,.88,'#536b72');box(4.0,1.30,-.46,.47,.32,.19,'#303b41');box(3.75,1.30,-.46,.025,.23,.29,'#809f98');txt('КАЛИБРОВКА',1.18,.24,4.43,2.0,-.45,-Math.PI/2,'#e4d8a7','#405558');
   // Station for specialist bench experiments: a scope case, scanner and chart.
   box(3.88,1.15,-2.77,.65,.30,.40,'#40595a');box(3.88,1.20,-2.55,.49,.17,.025,'#97b2a5');txt('ЛАБОРАТОРИЯ',1.1,.28,4.43,2.27,-2.8,-Math.PI/2,'#e2d6a6','#3d5357');marker(3.42,1.48,-2.75,'advancedLab','Диагностическая лаборатория');
   // Drawer cabinet, old parts, shelves and notice board.
@@ -187,7 +189,7 @@ export default function Workshop({state,onInteract}:Props){
    box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
    register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
   }
-  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045')];
+  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b')];
   // Master: low-poly original character, fixed conversational anchor.
   const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
   box(0,1.1,0,.51,.58,.30,'#315e65',npc);
