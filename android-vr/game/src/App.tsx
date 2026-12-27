@@ -83,6 +83,6 @@ export default function App(){
     <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 0.8 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 0.9 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

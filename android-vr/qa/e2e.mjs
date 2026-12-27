@@ -193,6 +193,29 @@ try{
  await page.mouse.click(cx,cy);await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Дима'));
  await snap('07-yard-dialogue');
  result.tests.push('Workshop doorway, yard traversal, mouse look and mechanic dialogue');
+ // Actual Chromium mobile emulation, not a physical Android/VR device.
+ const mobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  const mp=await mobile.newPage();mp.on('pageerror',x=>errors.push(x.message));
+  await mp.goto(base,{waitUntil:'networkidle'});await mp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+  const mc=mp.getByTestId('workshop-canvas');await mp.getByTestId('move-w').waitFor();
+  const b=await mc.boundingBox(),f=b.height/(2*Math.tan(35*Math.PI/180));
+  await mp.touchscreen.tap(b.x+b.width/2-.313*f,b.y+b.height/2+.041*f);
+  await mp.waitForFunction(()=>document.querySelector('[data-testid="phase"]')?.textContent?.includes('Диагностика'));
+  const cdp=await mobile.newCDPSession(mp);const mb=await mp.getByTestId('move-w').boundingBox();
+  const old=await mc.getAttribute('data-position');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mb.x+mb.width/2,y:mb.y+mb.height/2}]});
+  try{await mp.waitForFunction(v=>document.querySelector('canvas')?.dataset.position!==v,old,{timeout:15000});}
+  finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+  const oldYaw=await mc.getAttribute('data-yaw'),bb=await mc.boundingBox();
+  const tx=bb.x+bb.width*.52,ty=bb.y+bb.height*.35;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:tx+70,y:ty}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await mp.waitForFunction(v=>document.querySelector('canvas')?.dataset.yaw!==v,oldYaw,{timeout:15000});
+  await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
+  result.tests.push('Mobile viewport: real touch click, sustained movement and touch drag look');
+ }finally{await mobile.close();}
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));
 }catch(e){

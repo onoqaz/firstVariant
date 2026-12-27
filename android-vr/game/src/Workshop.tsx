@@ -11,6 +11,8 @@ export default function Workshop({state,onInteract}:Props){
  const host=useRef<HTMLDivElement>(null);
  const stateRef=useRef(state), actionRef=useRef(onInteract); stateRef.current=state;actionRef.current=onInteract;
  const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false),[location,setLocation]=useState('Бокс № 1');
+ const [touchControls,setTouchControls]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(pointer: coarse)').matches);
+ const touchKeys=useRef(new Set<string>());const touchUse=useRef<()=>void>(()=>{});
  const lockFn=useRef<()=>void>(()=>{});
  useEffect(()=>{
   const el=host.current;if(!el)return;
@@ -294,31 +296,37 @@ export default function Workshop({state,onInteract}:Props){
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
    return undefined;
   }
+  let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
+  const touchDown=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
+  const touchMove=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-touchX,dy=e.clientY-touchY;touchDistance+=Math.abs(dx)+Math.abs(dy);if(touchDistance>2)touchDragged=true;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);touchX=e.clientX;touchY=e.clientY;};
+  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();if(!touchDragged&&e.type==='pointerup'){const t=pick(e.clientX,e.clientY);if(t)actionRef.current(t.id);}touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
+  touchUse.current=()=>{const t=pick();if(t)actionRef.current(t.id);};
   const mouseMove=(e:MouseEvent)=>{
    if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0023;pitch-=e.movementY*.0023;}
    else if(down){dragDistance+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);if(dragDistance>2)dragged=true;yaw-=(e.clientX-lastX)*.0032;pitch-=(e.clientY-lastY)*.0032;lastX=e.clientX;lastY=e.clientY;}
    pitch=T.MathUtils.clamp(pitch,-1.35,1.35);
   };
-  const md=(e:MouseEvent)=>{renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
+  const md=(e:MouseEvent)=>{if(performance.now()-lastTouchAt<500)return;renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
   const mu=()=>{down=false;};
-  const click=(e:MouseEvent)=>{if(dragged)return;const t=document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY);if(t)actionRef.current(t.id);};
+  const click=(e:MouseEvent)=>{if(dragged||performance.now()-lastTouchAt<500)return;const t=document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY);if(t)actionRef.current(t.id);};
   const keydown=(e:KeyboardEvent)=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
    const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){if(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement){keys.add(k);e.preventDefault();}}
    if(k==='e'&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){const t=pick();if(t)actionRef.current(t.id);}
    if((k==='r'||k==='q')&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){e.preventDefault();if(!e.repeat)actionRef.current(k==='r'?'recordMeter':'clearMeter');}
   };
-  const keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());const blur=()=>keys.clear();
+  const keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());const blur=()=>{keys.clear();touchKeys.current.clear();};
   const change=()=>{setLocked(document.pointerLockElement===renderer.domElement);keys.clear();};
   lockFn.current=()=>{renderer.domElement.focus();try {void Promise.resolve(renderer.domElement.requestPointerLock?.()).catch(()=>{});}catch{/* drag fallback */}};
   const returnView=()=>{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();};
+  renderer.domElement.addEventListener('pointerdown',touchDown);renderer.domElement.addEventListener('pointermove',touchMove);renderer.domElement.addEventListener('pointerup',touchUp);renderer.domElement.addEventListener('pointercancel',touchUp);
   renderer.domElement.addEventListener('mousedown',md);window.addEventListener('mouseup',mu);renderer.domElement.addEventListener('click',click);
   document.addEventListener('mousemove',mouseMove);document.addEventListener('pointerlockchange',change);
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);
   let raf=0,last=performance.now(),acc=0;
   let lastZone=zone(camera.position.z,camera.position.x);
   function tick(now:number){
-   const dt=Math.min((now-last)/1000,.05);last=now;const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
-   const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+   const dt=Math.min((now-last)/1000,.05);last=now;const held=(key:string)=>keys.has(key)||touchKeys.current.has(key);const forward=(held('w')||held('arrowup')?1:0)-(held('s')||held('arrowdown')?1:0);
+   const side=(held('d')||held('arrowright')?1:0)-(held('a')||held('arrowleft')?1:0);
    const speed=2.0*dt/Math.max(1,Math.hypot(forward,side));
    const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
    if(canWalk(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
@@ -345,12 +353,13 @@ export default function Workshop({state,onInteract}:Props){
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return()=>{cancelAnimationFrame(raf);ro.disconnect();returnView();renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+  return()=>{cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
    for(const l of [redLead,blackLead]){l.geometry.dispose();(l.material as T.Material).dispose();}
    scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
   };
  },[]);
- return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь · E / клик · R запись · Q снять'}</div></>}</section>
+ const step=(key:string,aria:string,symbol:string)=> <button key={key} className={'move-'+key} data-testid={'move-'+key} aria-label={aria} onPointerDown={e=>{e.preventDefault();touchKeys.current.add(key);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={e=>{touchKeys.current.delete(key);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}} onPointerCancel={()=>touchKeys.current.delete(key)} onLostPointerCapture={()=>touchKeys.current.delete(key)}>{symbol}</button>;
+ return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><button className="touch-toggle" aria-label="Мобильное управление" onClick={()=>{touchKeys.current.clear();setTouchControls(!touchControls);}}>{touchControls?'Скрыть':'Сенсор'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div>{touchControls&&<div className="touch-controls"><div className="touch-pad" aria-label="Перемещение">{step('w','Вперёд','↑')}{step('a','Влево','←')}{step('s','Назад','↓')}{step('d','Вправо','→')}</div><div className="touch-actions"><button aria-label="Действие" data-testid="touch-use" onClick={()=>touchUse.current()}>E</button><button aria-label="Записать показание" data-testid="touch-record" onClick={()=>actionRef.current('recordMeter')}>R</button><button aria-label="Снять щупы" data-testid="touch-clear" onClick={()=>actionRef.current('clearMeter')}>Q</button></div></div>}<div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь · E / клик · R запись · Q снять'}</div></>}</section>
 }
