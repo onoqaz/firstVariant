@@ -236,3 +236,14 @@ describe('full sleep orders',()=>{
   });
  }
 });
+describe('charge orders from M05',()=>{
+ for(const [seed,fault,wrong] of [[15,'chargeControl','chargeRipple'],[16,'chargeRipple','chargeControl']] as const){
+  it('DC and ripple evidence for '+fault,()=>{
+   let state=apply(initialState(seed),{type:'start',seed});
+   const observe=(x:GameState)=>apply(x,{type:'chargeMode',mode:'off'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'idle'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'load'},{type:'chargeRecord',kind:'battery'},{type:'chargeRecord',kind:'generator'},{type:'chargeRecord',kind:'ripple'});
+   state=observe(state);expect(hasProof(state,fault)).toBe(true);expect(hasProof(state,wrong)).toBe(false);
+   state=apply(state,{type:'diagnose',fault},{type:'chargeMode',mode:'off'},{type:'isolate'},{type:'repair',fault},{type:'isolate'});
+   state=observe(state);expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].charge).toHaveLength(10);
+  });
+ }
+});

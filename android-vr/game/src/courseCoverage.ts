@@ -87,10 +87,12 @@ export const COURSE_MODULES:CourseModule[]=[
       "L1-012",
       "L1-013",
       "L1-015A",
-      "L1-015B"
+      "L1-015B",
+      "L1-014A",
+      "L1-014B"
     ],
     "labs": [],
-    "next": "Генератор: слабая зарядка или пульсации",
+    "next": "Учебная нагрузочная характеристика АКБ: заряд vs состояние",
     "file": "Module_05_Автомобильный_аккумулятор.md",
     "sourceSha": "4d126e64f647ab6073f7a112471d29c5cd531449",
     "question": "Module_05_Автомобильный_аккумулятор_questions.md",
@@ -107,7 +109,9 @@ export const COURSE_MODULES:CourseModule[]=[
       "L1-003",
       "L1-004",
       "L1-018A",
-      "L1-018B"
+      "L1-018B",
+      "L1-014A",
+      "L1-014B"
     ],
     "labs": [],
     "next": "Общая масса задних фонарей: взаимное мигание двух нагрузок",
@@ -464,7 +468,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "concepts": "ElPower, CSS, Px, Dx, синхронизация: наблюдения в разных режимах",
     "cases": [
       "L2-026",
-      "L2-030"
+      "L2-030",
+      "L1-014A",
+      "L1-014B"
     ],
     "labs": [
       "motor",

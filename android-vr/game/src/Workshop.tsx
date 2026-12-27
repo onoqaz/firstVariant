@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {canWalk,zone,type WorldInteract} from './world';
-import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
+import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void}
@@ -293,7 +293,7 @@ export default function Workshop({state,onInteract}:Props){
    fuse:new T.Vector3(-.61,1.40,.37),wire:new T.Vector3(-.18,1.26,.70),
    battery:new T.Vector3(.58,1.40,.28),starterSupply:new T.Vector3(-.46,1.46,.22),
    starterGround:new T.Vector3(-.80,1.46,.22),relay:new T.Vector3(-.78,1.42,.62),
-   relayControl:new T.Vector3(-.78,1.60,.55),intakeLeak:new T.Vector3(-.23,1.32,.50),fuelSupply:new T.Vector3(.12,1.22,.65),signalDropout:new T.Vector3(-.33,1.35,.42),cylinderWeak:new T.Vector3(-2.95,1.92,1.90),sleepLeak:new T.Vector3(.50,1.18,.62),awakeModule:new T.Vector3(-.50,1.20,.64)
+   relayControl:new T.Vector3(-.78,1.60,.55),intakeLeak:new T.Vector3(-.23,1.32,.50),fuelSupply:new T.Vector3(.12,1.22,.65),signalDropout:new T.Vector3(-.33,1.35,.42),cylinderWeak:new T.Vector3(-2.95,1.92,1.90),sleepLeak:new T.Vector3(.50,1.18,.62),awakeModule:new T.Vector3(-.50,1.20,.64),chargeControl:new T.Vector3(-.40,1.10,.55),chargeRipple:new T.Vector3(-.40,1.10,.55)
   };
   // Renderer resize and camera controls.
   const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
@@ -349,7 +349,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const [i,tag] of tagNodes.entries()){tag.visible=s.tool&&(!starting||i<2);tag.quaternion.copy(camera.quaternion);}

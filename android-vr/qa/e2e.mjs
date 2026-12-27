@@ -189,18 +189,27 @@ try{
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': active vs sleep, current and fuse voltage proof and retest');
  }
- await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('30-sleep-orders');
- await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('15/15 заказов'));
- assert.equal(await page.locator('.archive-order').count(),15);await page.locator('.archive-order button').first().click();
+ await snap('30-sleep-orders');
+ const chargeObserve=async()=>{await click('Двигатель остановлен');await click('Записать DC на АКБ');await click('Холостой ход модели');await click('Записать DC на АКБ');await click('Нагрузочный режим модели');await click('Записать DC на АКБ');await click('Записать DC на выходе');await click('Записать переменную составляющую');};
+ for(const [answer,wrong,repair,xp] of [['Низкое DC при нормальных учебных пульсациях','Избыточная переменная составляющая','Восстановить условное регулирование','1600'],['Избыточная переменная составляющая','Низкое DC при нормальных учебных пульсациях','Восстановить условный выпрямитель','1700']]){
+  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');await chargeObserve();
+  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
+  await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');await chargeObserve();
+  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(answer+': DC, source comparison and ripple retest');
+ }
+ await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('31-charge-orders');
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('17/17 заказов'));
+ assert.equal(await page.locator('.archive-order').count(),17);await page.locator('.archive-order button').first().click();
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
- await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),15);
+ await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),17);
  result.tests.push('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click('Восстановить согласованный контакт');await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
- await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('1500 XP'));
- await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),15);await snap('16-practice');
+ await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('1700 XP'));
+ await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),17);await snap('16-practice');
  result.tests.push('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
@@ -239,13 +248,13 @@ try{
  await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('не соответствует'));
  const middle=page.getByRole('slider',{name:'Кандидат: Средняя нагрузка',exact:true});await middle.focus();for(let i=0;i<4;i++)await middle.press('ArrowRight');
  for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Испытать кандидат: '+label);
- await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('✓'));assert.ok((await page.locator('.status').textContent()).includes('1700 XP'));await snap('24-tuning-contract');
+ await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('✓'));assert.ok((await page.locator('.status').textContent()).includes('1900 XP'));await snap('24-tuning-contract');
  await click('Следующий заказ калибровки');await click('Согласовать цель заказа');await click('Проверить исходное состояние');assert.ok((await page.getByTestId('career-message').textContent()).includes('Первичный дефект'));
- await click('Отказать в тюнинге, направить на диагностику');await page.getByTestId('tuning-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('1820 XP'));
+ await click('Отказать в тюнинге, направить на диагностику');await page.getByTestId('tuning-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2020 XP'));
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Калибровка');await page.getByTestId('tuning-career-complete').waitFor();
  result.tests.push('Two optional tuning contracts: target, conservative validation, primary fault referral and persistence');
  await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
- await click('Осмотреть учебный кабель');await click('Измерить учебный источник');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('1900 XP'));await snap('26-cafe-side-quest');
+ await click('Осмотреть учебный кабель');await click('Измерить учебный источник');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2100 XP'));await snap('26-cafe-side-quest');
  result.tests.push('Optional cafe job, before-after evidence and independent reward');
  await click('КПК');await click('Карта исходного курса · 39 модулей');assert.equal(await page.locator('.course-panel .archive-order').count(),39);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));await snap('27-course-map');
  await click('Лабораторные из курса');for(const x of [0,1000,5000,10000]){await click(x+' Ом');await click('Записать учебное показание');}
