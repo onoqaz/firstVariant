@@ -11,7 +11,7 @@
   <!-- Mini diagram of crossed CAN wires -->
   <rect x="44" y="120" width="90" height="58" rx="5" fill="#f1f5f9" stroke="#334155"/>
   <text x="89" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Шина авто</text>
-  <text x="89" y="162" text-anchor="middle" font-size="10" fill="#475569">H / L (дифференциальная пара)</text>
+  <text x="89" y="162" text-anchor="middle" font-size="10" fill="#475569">CAN-H / CAN-L</text>
 
   <rect x="256" y="120" width="94" height="58" rx="5" fill="#fee2e2" stroke="#dc2626"/>
   <text x="303" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">Сигналка /</text>
@@ -24,15 +24,15 @@
   <text x="195" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">✕</text>
 
   <text x="40" y="206" font-size="12" font-weight="700" fill="#991b1b">Что происходит на автомобиле:</text>
-  <text x="40" y="226" font-size="11" fill="#1e293b">• Дифференциальный сигнал инвертирован → шум</text>
-  <text x="40" y="244" font-size="11" fill="#1e293b">• Машина глохнет, стрелки падают, отказ ABS/круиза</text>
-  <text x="40" y="262" font-size="11" fill="#1e293b">• Сыпятся U-коды потери связи во всех блоках</text>
+  <text x="40" y="226" font-size="11" fill="#1e293b">• Обмен может нарушиться</text>
+  <text x="40" y="244" font-size="11" fill="#1e293b">• Симптомы зависят от конфигурации</text>
+  <text x="40" y="262" font-size="11" fill="#1e293b">• U-коды не определяют повреждённый блок</text>
   <text x="40" y="280" font-size="11" fill="#dc2626">• Внешнее питание на шину подавать нельзя</text>
 
   <rect x="38" y="302" width="318" height="62" rx="6" fill="#dcfce7"/>
   <text x="50" y="322" font-size="11" font-weight="700" fill="#166534">Как не ошибиться перед подключением:</text>
   <text x="50" y="340" font-size="11" fill="#1e293b">Проверять схему и топологию:</text>
-  <text x="50" y="356" font-size="11" font-weight="700" fill="#1e293b">Уровни зависят от состояния и типа сети; DCV не доказывает распиновку.</text>
+  <text x="50" y="356" font-size="11" font-weight="700" fill="#1e293b">DCV не доказывает распиновку/обмен.</text>
 
   <!-- Right: Oversized fuse (10A -> 25A) -->
   <rect x="390" y="72" width="346" height="308" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
@@ -58,6 +58,6 @@
 
   <rect x="404" y="302" width="318" height="62" rx="6" fill="#dbeafe"/>
   <text x="416" y="322" font-size="11" font-weight="700" fill="#1e40af">Правило автоэлектрика:</text>
-  <text x="416" y="340" font-size="11" fill="#1e293b">Предохранитель защищает ПРОВОДКУ, а не прибор!</text>
-  <text x="416" y="356" font-size="11" fill="#1e293b">При повторном срабатывании — штатная защита и поиск причины.</text>
+  <text x="416" y="340" font-size="11" fill="#1e293b">Защита согласована с цепью.</text>
+  <text x="416" y="356" font-size="11" fill="#1e293b">Восстановить штатную защиту, искать причину.</text>
 </svg>

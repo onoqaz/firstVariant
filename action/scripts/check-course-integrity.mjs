@@ -43,6 +43,7 @@ for(const file of sourceFiles){
  assert.equal(row.question,qfile,'question filename mismatch '+id);
  assert.equal(row.sourceSha,blobSha(path.join(course,file)),'source hash mismatch '+id);
  assert.equal(row.questionSha,blobSha(path.join(course,qfile)),'question hash mismatch '+id);
+ assert.equal(Boolean(row.editorialReviewed),reviewed.has(id),'game editorial status '+id);
  checkedQuestions+=qids.length;
  assert.equal(Boolean(mod.editorialReviewed),reviewed.has(id),'editorial status '+id);
  if(!reviewed.has(id))continue;

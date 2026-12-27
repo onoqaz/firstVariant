@@ -53,7 +53,7 @@
 
   <!-- Diode norms table box -->
   <rect x="40" y="294" width="410" height="70" rx="6" fill="#f1f5f9"/>
-  <text x="54" y="314" font-size="12" font-weight="700" fill="#166534">Изолированный диод: прямое падение и OL обратно (условный пример)</text>
+  <text x="54" y="314" font-size="12" font-weight="700" fill="#166534">Учебный диод: прямое падение и OL обратно</text>
   <text x="54" y="334" font-size="12" fill="#dc2626">~0 В в обе стороны: гипотеза пробоя; в сборке пути параллельны</text>
   <text x="54" y="352" font-size="12" fill="#b45309">OL в обе стороны: гипотеза обрыва в изолированной модели</text>
 
@@ -75,9 +75,9 @@
 
   <rect x="498" y="210" width="222" height="154" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
   <text x="510" y="232" font-size="12" font-weight="700" fill="#0f172a">Контрольные цифры:</text>
-  <text x="510" y="252" font-size="12" fill="#1e293b">• Мин. длина щёток: 5–8 мм</text>
+  <text x="510" y="252" font-size="12" fill="#1e293b">• Длина щёток: техлист</text>
   <text x="510" y="270" font-size="12" fill="#1e293b">• Обмотка: допуск по агрегату</text>
-  <text x="510" y="288" font-size="12" fill="#1e293b">• Ротор/статор на корпус: OL</text>
+  <text x="510" y="288" font-size="12" fill="#1e293b">• Изоляция: по методике</text>
   <line x1="510" y1="300" x2="708" y2="300" stroke="#cbd5e1"/>
   <text x="510" y="320" font-size="12" font-weight="700" fill="#166534">Контроль по заводскому режиму:</text>
   <text x="510" y="338" font-size="12" fill="#1e293b">DCV — цель по конфигурации</text>

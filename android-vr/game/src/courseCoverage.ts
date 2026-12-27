@@ -1,5 +1,5 @@
 // Source traceability for the 39 original Markdown modules plus M40/41. This records partial evidence, not certification.
-export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];specializations?:string[];next:string;file:string;sourceSha:string;question:string;questionSha:string}
+export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];specializations?:string[];editorialReviewed?:boolean;next:string;file:string;sourceSha:string;question:string;questionSha:string}
 export const COURSE_MODULES:CourseModule[]=[
   {
     "id": 1,
@@ -17,7 +17,8 @@ export const COURSE_MODULES:CourseModule[]=[
     "file": "Module_01_Основы_электричества.md",
     "sourceSha": "563e7071913b50cb7bd9f8f51d90da997f0f726f",
     "question": "Module_01_Основы_электричества_questions.md",
-    "questionSha": "8759cd272afb9179a5b9cfeb07f4b096abb3eac8"
+    "questionSha": "8759cd272afb9179a5b9cfeb07f4b096abb3eac8",
+    "editorialReviewed": true
   },
   {
     "id": 2,
@@ -40,7 +41,8 @@ export const COURSE_MODULES:CourseModule[]=[
     "file": "Module_02_Домашний_стенд_и_лабораторные_работы.md",
     "sourceSha": "94a998943d91f5507135ef6af3c2f4428d899d0b",
     "question": "Module_02_Домашний_стенд_и_лабораторные_работы_questions.md",
-    "questionSha": "771d1502bc1b24955826c0704e02404241c87b7f"
+    "questionSha": "771d1502bc1b24955826c0704e02404241c87b7f",
+    "editorialReviewed": true
   },
   {
     "id": 3,
@@ -57,7 +59,8 @@ export const COURSE_MODULES:CourseModule[]=[
     "file": "Module_03_Практические_навыки_и_ремонт.md",
     "sourceSha": "cf6759c8c0e4f64f1239eb96574ab58f32459a9f",
     "question": "Module_03_Практические_навыки_и_ремонт_questions.md",
-    "questionSha": "9914ad71241333008c5177140b3d1935141ef1d8"
+    "questionSha": "9914ad71241333008c5177140b3d1935141ef1d8",
+    "editorialReviewed": true
   },
   {
     "id": 4,
@@ -75,7 +78,8 @@ export const COURSE_MODULES:CourseModule[]=[
     "file": "Module_04_Эпичные_ошибки_автоэлектриков.md",
     "sourceSha": "af68eb08ad3f3a37ab01477c5ad7c6703b21e25b",
     "question": "Module_04_Эпичные_ошибки_автоэлектриков_questions.md",
-    "questionSha": "0ed06af374380e062c0b11f7a5baed2105f23b41"
+    "questionSha": "0ed06af374380e062c0b11f7a5baed2105f23b41",
+    "editorialReviewed": true
   },
   {
     "id": 5,

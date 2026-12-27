@@ -27,11 +27,11 @@
   <text x="136" y="177" text-anchor="middle" font-size="11" fill="#334155">Неизолированная гильза + кримпер</text>
 
   <line x1="38" y1="192" x2="234" y2="192" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="38" y="214" font-size="12" font-weight="700" fill="#166534">+ Газонепроницаемый контакт</text>
+  <text x="38" y="214" font-size="12" font-weight="700" fill="#166534">+ Контакт по допуску</text>
   <text x="38" y="234" font-size="12" fill="#1e293b">• Допуск ΔU по регламенту</text>
   <text x="38" y="254" font-size="12" fill="#1e293b">• Провод остаётся гибким у стыка</text>
-  <text x="38" y="274" font-size="12" fill="#1e293b">• Клей блокирует влагу и соль</text>
-  <text x="38" y="294" font-size="12" fill="#1e293b">• Стандарт OEM и автоспорта</text>
+  <text x="38" y="274" font-size="12" fill="#1e293b">• Герметизация по паспорту</text>
+  <text x="38" y="294" font-size="12" fill="#1e293b">• По технологии производителя</text>
   <rect x="38" y="318" width="196" height="36" rx="5" fill="#dcfce7"/>
   <text x="136" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">ПРИМЕНИМО ПО РЕГЛАМЕНТУ</text>
 
@@ -52,11 +52,11 @@
   <text x="380" y="177" text-anchor="middle" font-size="11" fill="#334155">Припой затекает под изоляцию</text>
 
   <line x1="282" y1="192" x2="478" y2="192" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="282" y="214" font-size="12" font-weight="700" fill="#92400e">! Допустима только в покое</text>
+  <text x="282" y="214" font-size="12" font-weight="700" fill="#92400e">! Зависит от технологии</text>
   <text x="282" y="234" font-size="12" fill="#1e293b">• Жёсткий участок ломается</text>
   <text x="282" y="254" font-size="12" fill="#1e293b">  от вибрации ДВС и изгибов</text>
   <text x="282" y="274" font-size="12" fill="#1e293b">• Кислотный флюс сгнивает</text>
-  <text x="282" y="294" font-size="12" fill="#1e293b">  медь за 2–4 месяца</text>
+  <text x="282" y="294" font-size="12" fill="#1e293b">  провод при остатках</text>
   <rect x="282" y="318" width="196" height="36" rx="5" fill="#fef3c7"/>
   <text x="380" y="340" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">ПО МЕТОДИКЕ ИЗГОТОВИТЕЛЯ</text>
 

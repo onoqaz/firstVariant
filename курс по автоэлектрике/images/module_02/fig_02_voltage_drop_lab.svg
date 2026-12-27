@@ -5,7 +5,7 @@
 
   <!-- Source -->
   <rect x="35" y="135" width="105" height="110" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
-  <text x="87" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">БП / АКБ</text>
+  <text x="87" y="160" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Источник</text>
   <text x="87" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#dc2626">U = 12,4 В</text>
   <text x="87" y="206" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Ток I ≈ 3,0 А</text>
   <text x="87" y="224" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Защита модели</text>
@@ -19,7 +19,7 @@
   <!-- Lamp H4 -->
   <circle cx="465" cy="155" r="34" fill="#fef08a" stroke="#a16207" stroke-width="2.5"/>
   <path d="M 447 155 L 456 142 L 474 168 L 483 155" fill="none" stroke="#92400e" stroke-width="2.5"/>
-  <text x="465" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Резистивная нагрузка 2,6 Ом</text>
+  <text x="465" y="108" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Нагрузка 2,6 Ом</text>
 
   <!-- Wire from Lamp to Bad Ground Resistor -->
   <line x1="499" y1="155" x2="590" y2="155" stroke="#1e293b" stroke-width="3"/>
@@ -39,7 +39,7 @@
 
   <!-- Point A (ground at battery) -->
   <circle cx="240" cy="273" r="5" fill="#1e293b"/>
-  <text x="240" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Точка A (0,0 В минус АКБ)</text>
+  <text x="240" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Точка A (0,0 В)</text>
 
   <!-- Voltmeter V1 across Lamp -->
   <rect x="275" y="68" width="140" height="52" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>

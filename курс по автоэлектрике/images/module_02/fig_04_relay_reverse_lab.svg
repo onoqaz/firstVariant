@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
   <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Лабораторка №4: Реверс мотора двумя 5-контактными реле</text>
-  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Классическая схема стеклоподъёмника и актуатора ЦЗ: в покое оба провода мотора на массе (87а)</text>
+  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Условная логика перекидных контактов, не схема конкретного авто</text>
 
   <!-- +12V bus -->
   <line x1="60" y1="88" x2="700" y2="88" stroke="#dc2626" stroke-width="3.5"/>

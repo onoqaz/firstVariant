@@ -29,9 +29,9 @@
   <text x="170" y="284" font-size="11" fill="#1e293b">Падение на гнилом месте:</text>
   <text x="170" y="302" font-size="11" font-weight="700" fill="#16a34a">ΔU ≈ 25 мкВ (почти 0 В).</text>
 
-  <text x="40" y="332" font-size="12" font-weight="700" fill="#dc2626">Ложный вывод новичка:</text>
-  <text x="40" y="350" font-size="11" fill="#1e293b">«На фишке ЭБУ/насоса ровно 12,6 В! Провод целый,</text>
-  <text x="40" y="366" font-size="11" fill="#dc2626">меняем блок за 60 000 руб.» (а машина всё равно не едет).</text>
+  <text x="40" y="332" font-size="12" font-weight="700" fill="#dc2626">Неполный вывод:</text>
+  <text x="40" y="350" font-size="11" fill="#1e293b">«Почти 12,6 В без нагрузки — значит,</text>
+  <text x="40" y="366" font-size="11" fill="#dc2626">провод выдержит рабочий ток». Не доказано.</text>
 
   <!-- Right comparison: Load lamp 21W (Truth!) -->
   <rect x="390" y="186" width="346" height="194" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
@@ -47,7 +47,7 @@
   <text x="506" y="284" font-size="11" fill="#1e293b">I = 12,6/26 ≈ 0,485 А,</text>
   <text x="506" y="302" font-size="11" font-weight="700" fill="#dc2626">На нагрузке остаётся ≈ 2,91 В.</text>
 
-  <text x="406" y="332" font-size="12" font-weight="700" fill="#166534">Мгновенный вердикт мастера:</text>
-  <text x="406" y="350" font-size="11" fill="#1e293b">«Лампа едва тлеет / не горит — напряжение рухнуло</text>
-  <text x="406" y="366" font-size="11" fill="#166534">под током! Ищем зелёный провод или подгоревший пред».</text>
+  <text x="406" y="332" font-size="12" font-weight="700" fill="#166534">Вывод по модели:</text>
+  <text x="406" y="350" font-size="11" fill="#1e293b">На резисторе мало напряжения: есть потеря</text>
+  <text x="406" y="366" font-size="11" fill="#166534">на последовательном участке. Локализуем её.</text>
 </svg>

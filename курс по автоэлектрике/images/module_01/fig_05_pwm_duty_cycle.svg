@@ -16,8 +16,8 @@
   <polyline points="165,122 165,70 200,70 200,122 305,122 305,70 340,70 340,122 445,122 445,70 480,70 480,122 585,122" fill="none" stroke="#2563eb" stroke-width="3"/>
   <!-- Среднее 3В (линия на 109) -->
   <line x1="165" y1="109" x2="600" y2="109" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="640" y="92" font-size="11.5" fill="#334155">Малые обороты</text>
-  <text x="640" y="108" font-size="11.5" fill="#334155">вентилятора / клапана</text>
+  <text x="640" y="92" font-size="11.5" fill="#334155">25% заполнения</text>
+  <text x="640" y="108" font-size="11.5" fill="#334155">идеальной формы</text>
 
   <!-- График 2: 50% -->
   <rect x="20" y="150" width="720" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -32,7 +32,7 @@
   <!-- 70 px ON, 70 px OFF -->
   <polyline points="165,224 165,172 235,172 235,224 305,224 305,172 375,172 375,224 445,224 445,172 515,172 515,224 585,224" fill="none" stroke="#2563eb" stroke-width="3"/>
   <line x1="165" y1="198" x2="600" y2="198" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="640" y="194" font-size="11.5" fill="#334155">Средняя мощность</text>
+  <text x="640" y="194" font-size="11.5" fill="#334155">50% заполнения</text>
   <text x="640" y="210" font-size="11.5" fill="#334155">(50% времени ВКЛ)</text>
 
   <!-- График 3: 75% -->
@@ -51,8 +51,8 @@
   <!-- Отметка периода T -->
   <line x1="165" y1="336" x2="305" y2="336" stroke="#16a34a" stroke-width="2"/>
   <text x="235" y="348" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">T = 5 мс (1 цикл)</text>
-  <text x="640" y="296" font-size="11.5" fill="#334155">Почти максимум</text>
-  <text x="640" y="312" font-size="11.5" fill="#334155">(муфта, помпа, VVT)</text>
+  <text x="640" y="296" font-size="11.5" fill="#334155">75% заполнения</text>
+  <text x="640" y="312" font-size="11.5" fill="#334155">идеальной формы</text>
 
   <!-- Формулы внизу -->
   <rect x="20" y="354" width="720" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
