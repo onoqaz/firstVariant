@@ -10,7 +10,7 @@ const course=path.join(root,'курс по автоэлектрике');
 const data=path.join(root,'action','public','data');
 const sourceFiles=fs.readdirSync(course).filter(f=>/^Module_\d+[a-z]?_.+\.md$/i.test(f)&&!f.endsWith('_questions.md'));
 const moduleId=f=>f.match(/^Module_(\d+[a-z]?)_/i)[1];
-const reviewed=new Set(['01','02','03','04']);
+const reviewed=new Set(['01','02','03','04','05','16']);
 const index=JSON.parse(fs.readFileSync(path.join(data,'course-index.json'),'utf8'));
 assert.equal(index.length,sourceFiles.length,'all source modules must appear in course index');
 assert.equal(new Set(index.map(x=>x.id)).size,index.length,'unique course module IDs');
@@ -72,5 +72,16 @@ for(const file of sourceFiles){
    reviewedMcq++;
   }
  }
+}
+// The standalone 3D models contain their own narrative and evidence metadata.
+const m05Path=sourceFiles.find(f=>moduleId(f)==='05');
+const m05sha256=createHash('sha256').update(fs.readFileSync(path.join(course,m05Path))).digest('hex');
+for(const name of ['automotive-starter','automotive-alternator']){
+ const html=fs.readFileSync(path.join(root,'action','public','models-3d',name+'.html'),'utf8');
+ const match=html.match(/const STUDIO_CONFIG = (.+);/);
+ assert.ok(match,'3D narrative configuration '+name);
+ const config=JSON.parse(match[1]);
+ assert.ok(config.evidence.sources.some(src=>src.id==='course-module05'&&src.sha256===m05sha256),'3D M05 evidence hash '+name);
+ assert.ok(!html.includes('При отсоединении разъёма LIN на работающем моторе большинство'),'obsolete LIN advice '+name);
 }
 console.log('Course integrity:',sourceFiles.length,'modules;',checkedQuestions,'paired questions;',authoredQuestions,'reviewed questions with authored alternatives;',reviewedMcq,'generated reviewed MCQ; all game source hashes match.');

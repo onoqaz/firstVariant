@@ -20,8 +20,8 @@ interface TraceMeta {
 
 const TRACE_META: Record<ProbeTracePreset, TraceMeta> = {
   'half-split': {
-    title: 'Метод половинного деления (жгут бензонасоса)',
-    nodes: ['Пред F3', 'Разъём X1', 'Середина C', 'Порог X2', 'Насос E'],
+    title: 'Метод половинного деления (учебная ветвь)',
+    nodes: ['Пред F3', 'Разъём X1', 'Середина C', 'Точка X2', 'Нагрузка E'],
   },
   'vag-flow': {
     title: 'Вертикальная схема VAG/DIN (30/15 → J17 → 31)',
@@ -63,7 +63,8 @@ export function calculateProbeTrace(
   preset: ProbeTracePreset,
   fault: ProbeTraceFault,
   loadOn: boolean,
-  mode: 'VDC' | 'mV' | 'OHM'
+  mode: 'VDC' | 'mV' | 'OHM',
+  isolated = false
 ): ProbeTraceResult {
   if (preset === 'most-ring') {
     const readings = ['Свет OK', 'Свет OK', fault === 'open-mid' ? 'НЕТ СВЕТА' : 'Свет OK', fault === 'open-mid' ? 'Тёмный' : 'Свет OK', 'Возврат'];
@@ -77,6 +78,7 @@ export function calculateProbeTrace(
     };
   }
 
+  if (mode === 'OHM' && (!isolated || loadOn)) return {readings: ['СТОП','СТОП','СТОП','СТОП','СТОП'],isFaulty:[false,false,false,false,false],hint:'Измерение сопротивления запрещено в запитанной модели. Сначала выключи и изолируй питание; в реальности — по регламенту.'};
   if (mode === 'OHM') {
     const readings =
       fault === 'open-mid'
@@ -87,15 +89,16 @@ export function calculateProbeTrace(
     return {
       readings,
       isFaulty: readings.map((r) => r.includes('OL') || r.includes('18.5')),
-      hint: 'Сопротивление измеряют только при ВЫКЛЮЧЕННОМ питании (кл. OFF / снята клемма АКБ).',
+      hint: 'Сопротивление измеряют только после изоляции всех источников и подтверждения безопасного состояния по процедуре. В этом упражнении флаг изоляции отдельный от выключенной нагрузки.',
     };
   }
 
+  if (isolated) return {readings: ['0.0 В','0.0 В','0.0 В','0.0 В','0.0 В'],isFaulty:[false,false,false,false,false],hint:'Источник учебной модели изолирован. Нулевое показание само по себе не подтверждает безопасность реальной машины.'};
   if (!loadOn) {
     return {
       readings: ['12.6 В', '12.6 В', '12.6 В', fault === 'open-mid' ? '0.0 В' : '12.6 В', '0.0 В'],
       isFaulty: [false, false, false, fault === 'open-mid', false],
-      hint: 'Без нагрузки (OFF) плохая масса и тонкий «гнилой» провод часто прячутся — включи зажигание и нагрузку!',
+      hint: 'В условном режиме без рабочей нагрузки плохой контакт может не проявиться. Переключи учебную нагрузку; реальная машина требует разрешённой процедуры.',
     };
   }
 
@@ -105,8 +108,8 @@ export function calculateProbeTrace(
       readings: ['12 мВ', '25 мВ', '40 мВ', isBad ? '2400 мВ!' : '55 мВ', isBad ? '3100 мВ!' : '65 мВ'],
       isFaulty: [false, false, false, isBad, isBad],
       hint: isBad
-        ? 'Огромное падение > 2.4 В (норма < 100 мВ): окислена точка массы / скрутка!'
-        : 'Нормальное падение под нагрузкой (< 100 мВ на участке цепи).',
+        ? 'В учебном сценарии падение выросло на обратной ветви; локализуй сегмент, не объявляй точный контакт по одному числу.'
+        : 'Падение соответствует заданному эталону этой модели.',
     };
   }
 
@@ -115,20 +118,20 @@ export function calculateProbeTrace(
     return {
       readings: ['12.4 В', '12.3 В', '12.2 В', '0.0 В', '0.0 В'],
       isFaulty: [false, false, false, true, true],
-      hint: 'Классический обрыв: между серединой C (12.2 В) и следующей точкой (0.0 В) разорван провод/контакт.',
+      hint: 'В линейной модели с одной неисправностью, общей опорой и режимом область между точками с 12,2 В и 0,0 В; точная причина ещё требует проверки.',
     };
   }
   if (fault === 'bad-ground') {
     return {
       readings: ['12.4 В', '12.3 В', '12.2 В', '9.8 В', '3.1 В!'],
       isFaulty: [false, false, false, true, true],
-      hint: 'На «минусовой» точке висит 3.1 В вместо ~0 В — потеряна масса под нагрузкой (паразитное смещение)!',
+      hint: 'В модели 3,1 В на обратной ветви вместо заданного эталона указывает область повышенной потери.',
     };
   }
   return {
     readings: ['12.4 В', '12.3 В', '12.2 В', '12.1 В', '0.06 В'],
     isFaulty: [false, false, false, false, false],
-    hint: 'Вся цепь под нагрузкой в норме: плюс доходит почти без потерь, на массе < 0.1 В.',
+    hint: 'Наблюдения совпадают с эталоном учебной ветви, другие режимы не проверены.',
   };
 }
 
@@ -150,12 +153,13 @@ export const ProbeTraceViewer: React.FC<ProbeTraceViewerProps> = ({ initialState
   const [fault, setFault] = useState<ProbeTraceFault>(initFault);
   const [loadOn, setLoadOn] = useState(true);
   const [mode, setMode] = useState<'VDC' | 'mV' | 'OHM'>('VDC');
+  const [isolated, setIsolated] = useState(false);
   const [probed, setProbed] = useState<Record<number, boolean>>({});
 
   const meta = TRACE_META[initPreset];
   const calc = useMemo(
-    () => calculateProbeTrace(initPreset, fault, loadOn, mode),
-    [initPreset, fault, loadOn, mode]
+    () => calculateProbeTrace(initPreset, fault, loadOn, mode, isolated),
+    [initPreset, fault, loadOn, mode, isolated]
   );
 
   return (
@@ -198,16 +202,17 @@ export const ProbeTraceViewer: React.FC<ProbeTraceViewerProps> = ({ initialState
 
         <button
           type="button"
-          onClick={() => setLoadOn((v) => !v)}
+          onClick={() => {if(!isolated){setLoadOn(v=>!v);setProbed({});}}} disabled={isolated}
           className={`px-2.5 py-1 rounded-lg font-extrabold border ${
             loadOn
               ? 'bg-amber-500 text-slate-950 border-amber-400'
               : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
           }`}
         >
-          {loadOn ? 'Нагрузка ВКЛ' : 'Питание OFF'}
+          {loadOn ? 'Нагрузка ВКЛ' : 'Нагрузка OFF'}
         </button>
 
+        <button type="button" onClick={()=>{setIsolated(v=>!v);setLoadOn(false);setProbed({});}} className="px-2.5 py-1 rounded-lg border font-bold">{isolated?'Источник изолирован (модель)':'Изолировать учебный источник'}</button>
         <div className="flex flex-wrap gap-1 ml-auto">
           {(
             [

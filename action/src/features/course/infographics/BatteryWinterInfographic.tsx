@@ -12,7 +12,7 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
   const [tempC, setTempC] = useState(-20);
   const [leakFault, setLeakFault] = useState(true);
 
-  // Winter battery physics approximation: +20°C -> 100%, -25°C -> 44%
+  // Illustrative independent curves, not manufacturer data or CCA correction.
   const availPct = Math.round(Math.max(40, Math.min(100, 100 - (20 - tempC) * 1.24)));
   const starterNeedPct = Math.round(100 + Math.max(0, 20 - tempC) * 2.1);
   const chargeAcceptA = tempC >= 10 ? 22 : tempC >= 0 ? 14 : tempC >= -10 ? 7 : 3;
@@ -28,8 +28,8 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             {tab === 'winter'
-              ? 'Почему АКБ умирает в мороз и не заряжается в коротких поездках'
-              : 'Поиск паразитной утечки в милливольтах (не вынимая преды!)'}
+              ? 'Условная модель: холод, потребность стартера и заряд'
+              : 'Условная модель: ток ветви по мВ и известному R'}
           </div>
         </div>
         <div className="flex gap-1.5">
@@ -75,7 +75,7 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
               <div className="flex justify-between font-bold">
-                <span>Отдача АКБ (ёмкость и ток CCA):</span>
+                <span>Условная доступная отдача:</span>
                 <span className={`font-mono font-black ${availPct < 60 ? 'text-rose-400' : 'text-emerald-400'}`}>
                   {availPct}%
                 </span>
@@ -87,14 +87,14 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
                 />
               </div>
               <p className="text-slate-400">
-                В морозе электролит густеет — даже идеальная батарея отдаёт лишь половину паспортного пускового тока.
+                Холод влияет на электрохимию и внутреннее сопротивление. Проценты заданы моделью, не являются поправкой к CCA.
               </p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
               <div className="flex justify-between font-bold">
-                <span>Аппетит стартера (густое масло):</span>
-                <span className="font-mono font-black text-amber-400">{starterNeedPct}% от летней нормы</span>
+                <span>Условная потребность стартера:</span>
+                <span className="font-mono font-black text-amber-400">{starterNeedPct}% от значения модели при +20 °C</span>
               </div>
               <div className="h-4 rounded-full bg-slate-800 overflow-hidden">
                 <div
@@ -103,8 +103,8 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
                 />
               </div>
               <p className="text-slate-400">
-                Пока АКБ промерзла, она принимает от генератора всего{' '}
-                <strong className="text-sky-300">{chargeAcceptA} А</strong> (за 15 минут до работы уходит в минус!).
+                В модели условная зарядоприёмность{' '}
+                <strong className="text-sky-300">{chargeAcceptA} А</strong> ; реальный ток зависит от батареи, SOC и системы.
               </p>
             </div>
           </div>
@@ -119,8 +119,8 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
             <BatteryCharging className="w-4 h-4 shrink-0" />
             <span>
               {deficitRisk
-                ? `Хронический недозаряд! При ${tempC} °C за 15-минутную поездку генератор не успевает восполнить утренний старт и обогревы.`
-                : `Энергобаланс в норме: батарея тёплая, зарядный ток ${chargeAcceptA} А быстро возвращает потраченный на запуск заряд.`}
+                ? `Модель предупреждает о возможном дефиците при ${tempC} °C. Для баланса нужны токи и время.`
+                : `Риск по условным кривым ниже. Фактический баланс заряда ещё не измерен.`}
             </span>
           </div>
         </div>
@@ -130,7 +130,7 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-slate-300">
-              Каждый предохранитель — это калиброванный шунт. Замерь на нём <strong>мВ DC</strong> без разрыва цепи!
+              Учебные R известны: F1 = 2,5 мОм, F2/F3 = 5 мОм, F4 = 5,5 мОм. I = U/R. Реальные вставки требуют своей калибровки.
             </span>
             <button
               type="button"
@@ -140,17 +140,17 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
               }`}
             >
               <Zap className="w-3.5 h-3.5" />
-              {leakFault ? 'Неспящий трекер (+420 мА)' : 'Авто уснуло (18 мА)'}
+              {leakFault ? 'F4 активна (420 мА)' : 'F4 спит (18 мА)'}
             </button>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono">
             {[
-              { name: 'F1 ЭБУ 30A', mv: '0.02 мВ', ma: '8 мА', bad: false },
-              { name: 'F2 Вент 30A', mv: '0.00 мВ', ma: '0 мА', bad: false },
-              { name: 'F3 Насос 15A', mv: '0.00 мВ', ma: '0 мА', bad: false },
+              { name: 'F1 · 2,5 мОм', mv: '0.02 мВ', ma: '8 мА', bad: false },
+              { name: 'F2 · 5 мОм', mv: '0.00 мВ', ma: '≈ 0 мА модели', bad: false },
+              { name: 'F3 · 5 мОм', mv: '0.00 мВ', ma: '0 мА', bad: false },
               {
-                name: 'F4 BCM 15A',
+                name: 'F4 · 5,5 мОм',
                 mv: leakFault ? '2.31 мВ!' : '0.10 мВ',
                 ma: leakFault ? '420 мА' : '18 мА',
                 bad: leakFault,
@@ -170,6 +170,7 @@ export const BatteryWinterInfographic: React.FC<BatteryWinterInfographicProps> =
               </div>
             ))}
           </div>
+          <p className="text-xs text-slate-300">Сумма четырёх ветвей модели: {leakFault ? '428' : '26'} мА. Округление 0,00 мВ в реальном измерении не гарантирует ноль.</p>
         </div>
       )}
     </div>

@@ -98,9 +98,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Учебная нагрузочная характеристика АКБ: заряд vs состояние",
     "file": "Module_05_Автомобильный_аккумулятор.md",
-    "sourceSha": "4d126e64f647ab6073f7a112471d29c5cd531449",
+    "sourceSha": "518d615c0dbd5b925093428af0d96f19694eb090",
     "question": "Module_05_Автомобильный_аккумулятор_questions.md",
-    "questionSha": "d4f447ea21b0db66e94943548b8e0692b0b0eea1"
+    "questionSha": "0f413fb39062774f31593debe71614d745e5b453",
+    "editorialReviewed": true
   },
   {
     "id": 6,
@@ -265,9 +266,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Скрытый обрыв в длинной цепи с оценкой числа проверок",
     "file": "Module_16_Лайфхаки_и_советы.md",
-    "sourceSha": "164380bcf166daac103f7b103f5376ba4c21ee8f",
+    "sourceSha": "4742d312f83a4b18cff9349a143db0354de3e59f",
     "question": "Module_16_Лайфхаки_и_советы_questions.md",
-    "questionSha": "ce91b1c5fa1aa1f7862a651e1da1ac90b392d1bf"
+    "questionSha": "f61dababd707db8e3042aac6f4e9e98d0b957af1",
+    "editorialReviewed": true
   },
   {
     "id": 17,

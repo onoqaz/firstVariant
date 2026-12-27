@@ -105,14 +105,14 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_05/fig_01_ocv_soc_load_test.svg': {
     engine: 'charging',
     title: 'Интерактив: НРЦ (OCV), заряд SOC и мороз',
-    task: 'Заглуши двигатель, опусти температуру до −25 °C и посмотри падение напряжения АКБ.',
+    task: 'Выключи условный двигатель, измени температуру и SOC. Это синтетическая кривая, не характеристика батареи.',
     fullscreenUrl: '/simulators?tab=charging',
     config: { engineRunning: false, socPct: 60, tempC: -15 },
   },
   '/course-images/module_05/fig_02_starter_circuit.svg': {
     engine: 'model-3d',
     title: '3D-разрез: Стартер и втягивающее реле',
-    task: 'Запусти 3D-разрез и сравни исправный пуск с «пулемётными щелчками» при севшей АКБ.',
+    task: 'Запусти условный 3D-разрез и сравни пуск, щелчки и влияние сопротивления. Пороги заданы моделью.',
     activationMode: 'click',
     fullscreenUrl: '/models-3d/automotive-starter.html',
     config: { iframeSrc: '/models-3d/automotive-starter.html' },
@@ -120,7 +120,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_05/fig_03_alternator_schematic.svg': {
     engine: 'model-3d',
     title: '3D-разрез: Генератор 12 В, диодный мост и LIN',
-    task: 'Запусти 3D-разрез и посмотри работу диодного моста в норме и при пробое диода.',
+    task: 'Запусти условный 3D-разрез и сравни работу выпрямителя, без применения чисел к реальному авто.',
     activationMode: 'click',
     fullscreenUrl: '/models-3d/automotive-alternator.html',
     config: { iframeSrc: '/models-3d/automotive-alternator.html' },
@@ -128,21 +128,21 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_05/fig_04_alternator_ripple.svg': {
     engine: 'charging',
     title: 'Интерактив: Пробой диода и пульсации AC',
-    task: 'Сравни пульсации AC (мВ) при исправном генераторе и пробое диода моста.',
+    task: 'Сравни заданные пульсации AC (мВ) в двух вариантах модели. Реальному диагнозу нужна форма и протокол.',
     fullscreenUrl: '/simulators?tab=charging',
     config: { engineRunning: true, fault: 'diode-short' },
   },
   '/course-images/module_05/fig_05_24v_truck_imbalance.svg': {
     engine: 'charging',
     title: 'Интерактив: Перекос пары АКБ 24 В',
-    task: 'Сравни напряжения батарей A и B при подключении нагрузки 12 В к одной АКБ.',
+    task: 'Сравни напряжения A, B и их сумму в условном сценарии дисбаланса.',
     fullscreenUrl: '/simulators?tab=charging',
     config: { systemV: '24v', engineRunning: false, fault: '24v-imbalance' },
   },
   '/course-images/module_05/fig_06_fuse_mv_leak_test.svg': {
     engine: 'charging',
     title: 'Интерактив: Поиск утечки по падению мВ на предохранителе',
-    task: 'Переключай номинал предохранителя (5–30 А) и смотри, как меняется ΔU в мВ при токе утечки 180 мА.',
+    task: 'Переключай условные сопротивления вставки и сравни ΔU при 180 мА. Номинал сам по себе R не определяет.',
     fullscreenUrl: '/simulators?tab=charging',
     config: { engineRunning: false, fault: 'parasitic-bcm', fuseRatingA: 10 },
   },
@@ -336,14 +336,14 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 16: Методика диагностики ===
   '/course-images/module_16/fig_02_half_split_harness.svg': {
     engine: 'probe-trace',
-    title: 'Интерактив: Метод половинного деления (2 клика!)',
-    task: 'Ткни сначала в середину жгута C, затем локализуй обрыв.',
+    title: 'Интерактив: метод половинного деления в линейной модели',
+    task: 'Сравни середину C и следующую точку при одной опоре и режиме. Это локализация области, не доказательство точного контакта.',
     config: { preset: 'half-split', fault: 'open-mid' },
   },
   '/course-images/module_16/fig_04_parasitic_draw_diode_vs_ecu.svg': {
     engine: 'charging',
     title: 'Интерактив: Утечка покоя — не уснувший ЭБУ',
-    task: 'Проверь ток утечки и падение в мВ на предохранителе 10 А.',
+    task: 'Сравни заданный ток сна и падение на вставке с известным модельным сопротивлением.',
     fullscreenUrl: '/simulators?tab=charging',
     config: { engineRunning: false, fault: 'parasitic-bcm', fuseRatingA: 10 },
   },

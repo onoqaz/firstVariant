@@ -154,6 +154,26 @@ describe('new interactive simulator calculation engines', () => {
     expect(truck.status).toBe('fault');
   });
 
+  it('charging model keeps battery diagram and measured total consistent in changed regimes', () => {
+    const base = {systemV: '12v' as const, engineRunning: true, socPct: 80, tempC: 20, loadA: 15, fuseRatingA: 10 as const};
+    for (const fault of ['diode-short','worn-brushes','oxidized-bplus','none'] as const) {
+      const data=calculateChargingBattery({...base,fault});
+      expect(data.batteryAV).toBe(data.batteryVoltageV);
+    }
+    const heavy=calculateChargingBattery({...base,loadA:65,fault:'none'});
+    expect(heavy.chargeCurrentA).toBeLessThan(0);
+    const imbalance=calculateChargingBattery({...base,systemV:'24v',fault:'24v-imbalance'});
+    expect(imbalance.batteryAV+(imbalance.batteryBV||0)).toBe(imbalance.batteryVoltageV);
+    const sleepy=calculateChargingBattery({...base,engineRunning:false,fault:'parasitic-bcm'});
+    expect(sleepy.fuseDropMv).toBe(1.53);
+  });
+
+  it('probe trace blocks resistance exercise while powered', () => {
+    expect(calculateProbeTrace('half-split','open-mid',true,'OHM').readings.every(v=>v==='СТОП')).toBe(true);
+    expect(calculateProbeTrace('half-split','open-mid',false,'OHM').readings[3]).toBe('СТОП');
+    expect(calculateProbeTrace('half-split','open-mid',false,'OHM',true).readings[3]).toContain('OL');
+  });
+
   it('calculateIgnitionLab flags boot short, open HV, and shorted turns', () => {
     const ok = calculateIgnitionLab({
       topology: 'cop-3pin',

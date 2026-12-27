@@ -29,6 +29,7 @@ const DEFAULT_STATE: ChargingBatteryState = {
   fault: 'none',
 };
 
+// Fictional resistances, not a conversion chart for vehicle fuses.
 const FUSE_SHUNT_MOHM: Record<5 | 10 | 15 | 20 | 30, number> = {
   5: 19.0,
   10: 8.5,
@@ -55,34 +56,38 @@ export function calculateChargingBattery(state: ChargingBatteryState): ChargingB
   const is24 = state.systemV === '24v';
   const mult = is24 ? 2 : 1;
 
-  // Base resting OCV per 12V battery
+  // Fictional OCV curve for this exercise only; no real SOC inference.
   const ocv12 = 11.8 + (state.socPct / 100) * 0.9 - (state.tempC < 0 ? Math.abs(state.tempC) * 0.008 : 0);
   let batteryVoltageV = state.engineRunning ? (is24 ? 28.0 : 14.1) : ocv12 * mult;
   let acRippleMv = state.engineRunning ? 35 : 0;
   let bPlusDropV = state.engineRunning ? 0.08 : 0;
   let parasiticMa = 28;
-  let chargeCurrentA = state.engineRunning ? Math.max(0, state.loadA + 6) : 0;
+  // Positive means current into the model battery, negative means discharge.
+  let chargeCurrentA = state.engineRunning ? Math.min(6, 51 - state.loadA) : 0;
   let batteryAV = is24 ? batteryVoltageV / 2 : batteryVoltageV;
   let batteryBV: number | null = is24 ? batteryVoltageV / 2 : null;
   let status: 'ok' | 'warn' | 'fault' = 'ok';
   let statusLabel = state.engineRunning
-    ? `Зарядка в норме (${batteryVoltageV.toFixed(1)} В)`
+    ? `Эталон модели (${batteryVoltageV.toFixed(1)} В)`
     : `Покой / НРЦ (${batteryVoltageV.toFixed(1)} В)`;
   let diagnosis = state.engineRunning
-    ? 'Бортовая сеть стабильна: пульсации переменного тока AC < 100 мВ, падение напряжения на проводе B+ < 0.2 В.'
-    : 'В спящем режиме ток утечки < 50 мА. Для точного замера НРЦ дайте АКБ отстояться после поездки.';
+    ? 'Синтетический эталон: 35 мВ AC и 0,08 В падения B+ при заданном режиме; спецификация реального авто может отличаться.'
+    : 'Модель выключена и считается спящей. Эталон 28 мА задан условием; реальное время сна и нормы различны.';
 
   if (state.engineRunning && state.loadA > 45) {
     batteryVoltageV -= 0.45 * mult;
+    status = 'warn'; statusLabel = 'Повышенная нагрузка в модели';
+    diagnosis = 'Сравните заданный режим, ток батареи и напряжение. Учебная кривая не является характеристикой генератора.';
   }
 
   if (state.fault === 'diode-short' && state.engineRunning) {
     batteryVoltageV -= 0.9 * mult;
     acRippleMv = 680 * mult;
+    chargeCurrentA = Math.min(0, 22 - state.loadA);
     status = 'fault';
     statusLabel = `Пробит диод моста (AC пульсации ${acRippleMv} мВ!)`;
     diagnosis =
-      'Осциллограф или мультиметр в режиме AC покажет пульсации > 250 мВ: часть фазы выпрямителя пробита, генератор греется и недозаряжает АКБ.';
+      'Модель задаёт дефект выпрямителя. Реально нужны форма, полоса, режим измерения, нагрузка и другие проверки; амплитуда одна не доказывает диод.';
   } else if (state.fault === 'worn-brushes' && state.engineRunning) {
     batteryVoltageV = ocv12 * mult - 0.15;
     chargeCurrentA = -state.loadA;
@@ -90,40 +95,41 @@ export function calculateChargingBattery(state: ChargingBatteryState): ChargingB
     status = 'fault';
     statusLabel = 'Нет зарядки — изношены щётки / реле-регулятор';
     diagnosis =
-      'Двигатель заведён, но напряжение ниже НРЦ и падает под нагрузкой: автомобиль едет «на одном аккумуляторе».';
+      'В модели источник не поддерживает нагрузку; отрицательный ток означает разряд батареи. Реально проверяйте также привод, команду и кабели.';
   } else if (state.fault === 'oxidized-bplus' && state.engineRunning) {
     bPlusDropV = 1.45;
     batteryVoltageV -= bPlusDropV;
+    chargeCurrentA = Math.min(0, chargeCurrentA);
     status = 'fault';
     statusLabel = `Падение ΔU = ${bPlusDropV.toFixed(2)} В на кабеле B+`;
     diagnosis =
-      'На самом генераторе норма (~14.2 В), а до плюса АКБ доходит меньше 12.8 В из-за окисленной клеммы или обжима кабеля B+.';
-  } else if (state.fault === 'parasitic-bcm') {
+      'В модели задана дополнительная потеря на положительной ветви. В реальности сравнивают точки и ток в одном режиме, проверяют оба пути.';
+  } else if (state.fault === 'parasitic-bcm' && !state.engineRunning) {
     parasiticMa = 180;
     status = 'warn';
     statusLabel = 'Повышенная утечка покоя (180 мА — не уснул BCM)';
     diagnosis =
-      'Ток покоя выше нормы 50 мА высадит АКБ за несколько дней. Замерьте падение в мВ на каждом предохранителе (не вынимая его!), чтобы вычислить ветку.';
+      '180 мА вместо 28 мА в учебном сне: 4,32 А·ч в сутки. Сравнивают общий ток, режим и калиброванное падение; неисправность ветви ещё требует доказательства.';
   } else if (state.fault === '24v-imbalance' && is24) {
-    batteryAV = 11.4;
-    batteryBV = 13.8;
+    batteryAV = state.engineRunning ? 12 : 11.4;
+    batteryBV = state.engineRunning ? 16 : 13.8;
     batteryVoltageV = batteryAV + batteryBV;
     status = 'fault';
-    statusLabel = 'Перекос 24 В: АКБ-A 11.4 В / АКБ-B 13.8 В';
+    statusLabel = `Перекос модели: АКБ-A ${batteryAV.toFixed(1)} В / АКБ-B ${batteryBV.toFixed(1)} В`;
     diagnosis =
-      'К одной из батарей 12 В подключили потребитель (магнитолу/рацию без преобразователя 24→12 В). Первая выкипает, вторая хронически недозаряжена!';
+      'Разные напряжения при общей сумме. Модель задаёт дисбаланс; реальная причина требует проверки обеих батарей и схемы. Нагрев — повод остановиться.';
   }
 
   if (batteryVoltageV < (is24 ? 23.6 : 11.9) && status === 'ok') {
     status = 'warn';
     statusLabel = 'Сильный разряд АКБ';
-    diagnosis = 'Напряжение АКБ критически низкое — перед нагрузочной вилкой и проверкой генератора полностью зарядите батарею.';
+    diagnosis = 'Низкое значение в условной модели. Реальная оценка требует химии, температуры и документации.';
   }
 
   if (is24 && state.fault !== '24v-imbalance') {
     batteryAV = batteryVoltageV / 2;
     batteryBV = batteryVoltageV / 2;
-  }
+  } else if (!is24) { batteryAV = batteryVoltageV; }
 
   const fuseDropMv = Number(((parasiticMa / 1000) * FUSE_SHUNT_MOHM[state.fuseRatingA]).toFixed(2));
 
@@ -183,6 +189,7 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-6 space-y-5">
+      <p className="text-xs font-semibold text-slate-500">Синтетическая учебная модель: заданные кривые, ток и сопротивления, не нормы конкретной машины. Ток сна показан только в выключенном режиме.</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((p) => (
@@ -241,7 +248,7 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
               }`}
             >
               <BatteryCharging className="w-4 h-4" />
-              {state.engineRunning ? 'Двигатель ЗАВЕДЁН (генератор работает)' : 'Двигатель ЗАГЛУШЕН (сон / НРЦ)'}
+              {state.engineRunning ? 'Двигатель ЗАВЕДЁН (генератор работает)' : 'Модель выключена (заданный сон / НРЦ)'}
             </button>
 
             <label className="block space-y-1">
@@ -294,7 +301,7 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
 
             <div className="space-y-1">
               <div className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                Номинал предохранителя (для мВ-теста утечки):
+                Пресет условной вставки (R задано в модели):
               </div>
               <div className="grid grid-cols-5 gap-1">
                 {([5, 10, 15, 20, 30] as const).map((rating) => (
@@ -368,12 +375,12 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800">
-              <div className="text-[11px] font-bold text-slate-400">Ток утечки / ΔU</div>
+              <div className="text-[11px] font-bold text-slate-400">Ток сна / ΔU</div>
               <div className="text-lg font-black font-mono text-sky-400">
-                {calc.parasiticMa} мА
+                {state.engineRunning ? '—' : calc.parasiticMa} мА
               </div>
               <div className="text-[10px] font-mono text-slate-400">
-                ≈ {calc.fuseDropMv} мВ на {state.fuseRatingA}A
+                {state.engineRunning ? 'Не режим сна' : `≈ ${calc.fuseDropMv} мВ · R=${FUSE_SHUNT_MOHM[state.fuseRatingA]} мОм`}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800">
@@ -389,6 +396,7 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
           </div>
 
           <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <p className="text-xs text-slate-300">Условный ток АКБ при работе: {state.engineRunning ? calc.chargeCurrentA.toFixed(1)+" А (+ заряд / − разряд)" : "—"}</p>
             <svg viewBox="0 0 490 155" className="w-full h-40">
               {/* Alternator */}
               <circle cx="80" cy="78" r="36" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.5" />
@@ -396,7 +404,7 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
                 ГЕН
               </text>
               <text x="53" y="92" fill="#e2e8f0" fontSize="10" fontFamily="monospace">
-                {state.engineRunning ? `${calc.chargeCurrentA} A` : '0 A'}
+                {state.engineRunning ? 'DC' : 'СТОП'}
               </text>
 
               {/* B+ wire */}
@@ -418,7 +426,7 @@ export const ChargingBatterySimulator: React.FC<ChargingBatterySimulatorProps> =
                 F {state.fuseRatingA}A
               </text>
               <text x="176" y="132" fill="#38bdf8" fontSize="10" fontFamily="monospace">
-                ΔU = {calc.fuseDropMv} мВ ({calc.parasiticMa} мА)
+                {state.engineRunning ? 'Сон: не измерен' : `ΔU = ${calc.fuseDropMv} мВ (${calc.parasiticMa} мА)`}
               </text>
 
               {/* Battery A */}

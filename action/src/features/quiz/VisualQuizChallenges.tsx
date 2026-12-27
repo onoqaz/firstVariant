@@ -70,7 +70,7 @@ export const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) 
     case 'fuses':
       return (
         <svg viewBox="0 0 420 155" className="w-full h-auto rounded-xl bg-slate-950 border border-slate-800">
-          <text x="14" y="20" fill="#94a3b8" fontSize="10" fontWeight="700">ПОИСК УТЕЧКИ ПО ШУНТУ ПРЕДОХРАНИТЕЛЯ (mVDC)</text>
+          <text x="14" y="20" fill="#94a3b8" fontSize="10" fontWeight="700">МОДЕЛЬ: ПАДЕНИЕ НА ВСТАВКАХ (mVDC)</text>
           {[
             { x: 24, name: 'F1 ЭБУ', mv: '0.02 мВ', col: '#334155', txt: '#94a3b8' },
             { x: 118, name: 'F2 Свет', mv: '0.00 мВ', col: '#334155', txt: '#94a3b8' },
@@ -85,7 +85,7 @@ export const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) 
               <text x={f.x + 42} y="97" fill={f.txt} fontSize="11" fontWeight="800" textAnchor="middle">{f.mv}</text>
             </g>
           ))}
-          <text x="210" y="138" fill="#38bdf8" fontSize="10" fontWeight="700" textAnchor="middle">АКБ подключена · Машина спит · Сброса блоков нет</text>
+          <text x="210" y="138" fill="#38bdf8" fontSize="10" fontWeight="700" textAnchor="middle">Условный сон · известное R · общий ток измеряется отдельно</text>
         </svg>
       );
 
@@ -417,36 +417,36 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
     id: 'v2-mv-leak',
     modules: ['05', '25', '15', '14'],
     title: 'Утечка тока по милливольтам (АКБ подключена)',
-    prompt: 'Машина «спит» 30 минут. Кликни предохранитель, через который утекает ~420 мА, не вынимая ни одного преда:',
+    prompt: 'В учебной сети сон подтверждён. F1 = 2,5 мОм, F2/F3 = 5 мОм, F4 = 5,5 мОм. По какой ветви протекает около 420 мА?',
     kind: 'fuses',
     options: [
       {
         id: 'f1',
-        label: 'F1 ЭБУ (30A)',
+        label: 'F1 · 2,5 мОм',
         sub: 'ΔU = 0.02 мВ',
         isCorrect: false,
-        feedback: '0.02 мВ на шунте 30 А — это штатный микроток памяти ЭБУ (~10–15 мА). Машина спокойно проспит месяц.',
+        feedback: '0.02/2.5 А = 8 мА в заданной модели.',
       },
       {
         id: 'f2',
-        label: 'F2 Свет (15A)',
+        label: 'F2 · 5 мОм',
         sub: 'ΔU = 0.00 мВ',
         isCorrect: false,
-        feedback: '0.00 мВ означает полный ноль тока — потребители на этой ветви обесточены.',
+        feedback: '0.00 мВ в модели соответствует нулю; реальный прибор может не разрешить малый ток.',
       },
       {
         id: 'f3',
-        label: 'F3 Муфта A/C',
+        label: 'F3 · 5 мОм',
         sub: 'ΔU = 0.01 мВ',
         isCorrect: false,
-        feedback: 'Следовое значение в пределах погрешности щупов мультиметра — утечки здесь нет.',
+        feedback: '0.01/5 А = 2 мА в заданной модели; реальная погрешность отдельно.',
       },
       {
         id: 'f4',
-        label: 'F4 BCM / Салон (15A)',
+        label: 'F4 · 5,5 мОм',
         sub: 'ΔU = 2.31 мВ',
         isCorrect: true,
-        feedback: 'В точку! По таблице шунтов Mini 15A падение 2.31 мВ ≈ 420 мА. Там зависла подсветка бардачка, нештатный GPS или не уснул блок.',
+        feedback: '2.31/5.5 А = 0.42 А. Это ветвь, но не доказательство конкретного потребителя. Сравни общий ток и следующее наблюдение.',
       },
     ],
   },
