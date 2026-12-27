@@ -71,6 +71,21 @@ try{
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct proof, isolation, repair, retest and cumulative reward');
  }
+ for(const [seed,name,repair,xp] of [[4,'Недозаряд учебной АКБ','Нормализовать заряд учебной АКБ','500'],[5,'Потери по плюсу стартера','Восстановить силовой плюс','600'],[6,'Потери по массе двигателя','Восстановить массу двигателя','700']]){
+  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  assert.ok((await page.locator('.order h2').textContent()).includes('Стартер'));
+  await click('Взять мультиметр');
+  await measure('batteryPlus','batteryMinus',seed===4?'12.00':'12.60');
+  await click('Включить учебный пуск');
+  await measure('batteryPlus','batteryMinus',seed===4?'7.74':'11.42');
+  if(seed!==4){await click(name);await phase('Диагностика');await measure(seed===5?'batteryPlus':'starterMinus',seed===5?'starterPlus':'batteryMinus','3.54');}
+  await click(name);await phase('Согласованный ремонт');
+  await click('Остановить учебный пуск');await click('Снять щупы');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
+  await click('Подключить учебное питание');await click('Включить учебный пуск');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
+  assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(name+': distinct starter proof, safe repair and retest');
+ }
+ await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('08-starter-campaign');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
  await click('Подключить нагрузку');

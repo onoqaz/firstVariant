@@ -2,7 +2,7 @@ import {useEffect,useReducer,useState} from 'react';
 import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import Workshop,{type InteractId} from './Workshop';
-import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,type Point,type Action} from './model';
+import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,starterVoltage,FAULTS,type Point,type Action} from './model';
 const SAVE='contact-save-v1';
 const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
 const init=()=>{try{return loadSave(localStorage.getItem(SAVE))||initialState();}catch{return initialState();}};
@@ -21,15 +21,16 @@ export default function App(){
   if(id in POINTS){run({type:'probe',point:id as Point});return;}
   const dialogue=worldLine(id as WorldInteract,s);setTab('order');setDialog(dialogue.name+': '+dialogue.line);
  };
+ const starting=isStarterCase(s.variant);
  const display=s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'— —';
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
  const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
  return <main className="app">
-  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> СМЕНА 01</span><span>Ученик <strong>{s.xp} XP</strong></span><span className="cash">{s.cash.toLocaleString('ru-RU')} ₽</span></div></header>
+  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> СМЕНА 01</span><span>{s.xp>=700?'Диагност-стажёр':s.xp>=400?'Автоэлектрик-ученик':'Ученик'} <strong>{s.xp} XP</strong></span><span className="cash">{s.cash.toLocaleString('ru-RU')} ₽</span></div></header>
   <div className="game-layout">
    <div className="world"><Workshop state={s} onInteract={interact}/>
     {dialog&&<div className="world-dialog" role="status"><span>{dialog}</span><button aria-label="Закрыть реплику" onClick={()=>setDialog('')}>×</button></div>}
-    <div className="world-bottom"><span>Мастерская · Берёзовка</span><div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div><span>Учебная 12 В модель</span></div>
+    <div className="world-bottom"><span>Мастерская · Берёзовка</span>{starting?<div className="lights" aria-label="Состояние пуска"><span>УЧЕБНЫЙ ПУСК <i className={s.lights?(starterVoltage(s)<10.8?'dim':'on'):''}/></span><span>{s.lights?(starterVoltage(s)<10.8?'ВЯЛЫЙ':'НОРМА'):'ОСТАНОВЛЕН'}</span></div>:<div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div>}<span>Учебная 12 В модель</span></div>
    </div>
    <aside className="console" aria-label="Панель диагностики">
     <div className="phase" data-testid="phase"><span className="kicker">ЗАКАЗ № {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
@@ -40,25 +41,25 @@ export default function App(){
     </div>:<>
      <div className="card order"><span className="kicker">ИГОРЬ САНЫЧ · МАСТЕР</span>
       <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2>
-      <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
+      <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
       {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>Принять первый заказ</button>}
-      {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>Включи фары. Локализуй потери или разрыв по измерениям.</span></div>}
-      {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.</span></div>}
-      {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>Подключи питание, включи фары, измерь напряжение между точками правой фары, запиши результат.</span></div>}
-      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span><button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button></div>}
+      {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>{starting?'Сравни напряжение АКБ без нагрузки и при учебном пуске, затем измерь падение на силовых участках.':'Включи фары. Локализуй потери или разрыв по измерениям.'}</span></div>}
+      {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>{starting?'Останови учебный пуск, сними щупы, отключи учебное питание. Устрани согласованный дефект.':'Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.'}</span></div>}
+      {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>{starting?'Подключи питание, повтори учебный пуск, запиши напряжение между клеммой стартера и массой двигателя.':'Подключи питание, включи фары, измерь напряжение между точками правой фары, запиши результат.'}</span></div>}
+      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span>{s.seed<FAULTS.length-1?<button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button>:<span data-testid="campaign-end">Первые 7 заказов завершены. Новые системы появятся в следующих сборках. Стенд остаётся доступным.</span>}</div>}
      </div>
      {s.phase!=='intro'&&s.phase!=='done'&&<>
       <div className="card controls">
-       <div className="control-grid"><button className={s.lights?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{s.lights?'Выключить фары':'Включить фары'}</button><button className={s.tool?'active-control':''} onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button></div>
+       <div className="control-grid"><button className={s.lights?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{starting?(s.lights?'Остановить учебный пуск':'Включить учебный пуск'):(s.lights?'Выключить фары':'Включить фары')}</button><button className={s.tool?'active-control':''} onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button></div>
        <div className="meter"><div className="meter-top"><span>МУЛЬТИМЕТР <b>V⎓</b></span><span>{s.tool?'● ВЗЯТ':'○ НА ВЕРСТАКЕ'}</span></div><div className="lcd" data-testid="meter-reading">{display}<small> В</small></div><div className="meter-probes"><span className="red">● {s.red?POINTS[s.red]:'Красный щуп'}</span><span className="black">● {s.black?POINTS[s.black]:'Чёрный щуп'}</span></div></div>
        <button className="secondary" onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить учебное питание':'Отключить учебное питание'}</button>
        <p className="tiny">Выбери точки в 3D или ниже. Сейчас: <strong>{s.next==='red'?'красный':'чёрный'} щуп.</strong></p>
-       <div className="points"><button data-testid="point-batteryPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryPlus'})}>АКБ +</button><button data-testid="point-batteryMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryMinus'})}>АКБ −</button><button data-testid="point-lampPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampPlus'})}>Фара +</button><button data-testid="point-lampMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampMinus'})}>Фара −</button><button data-testid="point-fuseIn" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseIn'})}>F1 вход</button><button data-testid="point-fuseOut" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseOut'})}>F1 выход</button></div>
-       <p className="tiny">Учебная схема: АКБ+ → F1 → питающий контакт → фара → масса.</p>
+       <div className="points"><button data-testid="point-batteryPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryPlus'})}>АКБ +</button><button data-testid="point-batteryMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryMinus'})}>АКБ −</button>{starting?<><button data-testid="point-starterPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'starterPlus'})}>Стартер +</button><button data-testid="point-starterMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'starterMinus'})}>Масса ДВС</button></>:<><button data-testid="point-lampPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampPlus'})}>Фара +</button><button data-testid="point-lampMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampMinus'})}>Фара −</button><button data-testid="point-fuseIn" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseIn'})}>F1 вход</button><button data-testid="point-fuseOut" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseOut'})}>F1 выход</button></>}</div>
+       <p className="tiny">{starting?'Учебная модель: АКБ → силовой плюс → эквивалентная нагрузка стартера → масса двигателя. Значения не являются нормами реального автомобиля.':'Учебная схема: АКБ+ → F1 → питающий контакт → фара → масса.'}</p>
        <div className="control-grid"><button data-testid="measure" disabled={!s.tool||!s.red||!s.black} className="primary" onClick={()=>run({type:'measure'})}>Записать показание</button><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>
       </div>
-      {s.phase==='diagnose'&&<div className="card decision"><h3>Диагноз</h3><div className="control-grid"><button onClick={()=>run({type:'diagnose',fault:'ground'})}>Плохая масса</button><button onClick={()=>run({type:'diagnose',fault:'supply'})}>Питающий контакт</button><button onClick={()=>run({type:'diagnose',fault:'fuse'})}>Разрыв в F1</button><button onClick={()=>run({type:'diagnose',fault:'wire'})}>Обрыв после F1</button></div></div>}
-      {s.phase==='repair'&&<div className="card decision"><h3>Учебный ремонт</h3>{s.guess==='fuse'&&<p>В этой учебной задаче мастер подтвердил отсутствие перегрузки. В реальности разрыв F1 требует выяснения причины, а не простой замены.</p>}<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='fuse'?'Восстановить цепь F1':s.guess==='wire'?'Восстановить провод':'Восстановить согласованный контакт'}</button></div>}
+      {s.phase==='diagnose'&&<div className="card decision"><h3>Диагноз</h3><div className="control-grid">{starting?<><button onClick={()=>run({type:'diagnose',fault:'battery'})}>Недозаряд учебной АКБ</button><button onClick={()=>run({type:'diagnose',fault:'starterSupply'})}>Потери по плюсу стартера</button><button onClick={()=>run({type:'diagnose',fault:'starterGround'})}>Потери по массе двигателя</button></>:<><button onClick={()=>run({type:'diagnose',fault:'ground'})}>Плохая масса</button><button onClick={()=>run({type:'diagnose',fault:'supply'})}>Питающий контакт</button><button onClick={()=>run({type:'diagnose',fault:'fuse'})}>Разрыв в F1</button><button onClick={()=>run({type:'diagnose',fault:'wire'})}>Обрыв после F1</button></>}</div></div>}
+      {s.phase==='repair'&&<div className="card decision"><h3>Учебный ремонт</h3>{s.guess==='fuse'&&<p>В этой учебной задаче мастер подтвердил отсутствие перегрузки. В реальности разрыв F1 требует выяснения причины, а не простой замены.</p>}<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='battery'?'Нормализовать заряд учебной АКБ':s.guess==='starterSupply'?'Восстановить силовой плюс':s.guess==='starterGround'?'Восстановить массу двигателя':s.guess==='fuse'?'Восстановить цепь F1':s.guess==='wire'?'Восстановить провод':'Восстановить согласованный контакт'}</button></div>}
       {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
       <button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button>
      </>}
@@ -67,6 +68,6 @@ export default function App(){
     <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 0.3 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 0.4 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

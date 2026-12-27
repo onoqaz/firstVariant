@@ -70,3 +70,30 @@ describe('Open circuits and actual isolation',()=>{
   });
  }
 });
+
+describe('Starter equivalent and progression',()=>{
+ const loaded=(s:GameState)=>apply(s,{type:'toggleLights'});
+ it('low battery fixture requires both resting and loaded readings',()=>{
+  let s=apply(initialState(4),{type:'start',seed:4},{type:'takeTool'});
+  expect(voltage(s,'batteryPlus','batteryMinus')).toBe(12);
+  s=measure(s,'batteryPlus','batteryMinus');expect(hasProof(s,'battery')).toBe(false);
+  s=loaded(s);expect(voltage(s,'batteryPlus','batteryMinus')).toBe(7.74);
+  s=measure(s,'batteryPlus','batteryMinus');expect(hasProof(s,'battery')).toBe(true);
+  expect(hasProof(s,'starterSupply')).toBe(false);expect(hasProof(s,'starterGround')).toBe(false);
+ });
+ for(const [seed,fault,red,black] of [[5,'starterSupply','batteryPlus','starterPlus'],[6,'starterGround','starterMinus','batteryMinus']] as const){
+  it('starter cable '+fault+' evidence and safe repair',()=>{
+   let s=take(seed);expect(voltage(s,'batteryPlus','batteryMinus')).toBe(11.42);
+   expect(voltage(s,red,black)).toBe(3.54);s=measure(s,red,black);
+   expect(hasProof(s,fault)).toBe(false);
+   s=measure(s,'batteryPlus','batteryMinus');expect(hasProof(s,fault)).toBe(true);
+   expect(hasProof(s,'battery')).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'clearProbes'});
+   expect(reduce(s,{type:'repair',fault}).phase).toBe('repair');
+   s=apply(s,{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=measure(s,'starterPlus','starterMinus');expect(voltage(s,'starterPlus','starterMinus')).toBe(10.96);
+   expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');
+   if(seed===6)expect(reduce(s,{type:'nextOrder'})).toEqual(s);
+  });
+ }
+});
