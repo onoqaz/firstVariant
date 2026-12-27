@@ -160,11 +160,13 @@ export default function Workshop({state,onInteract}:Props){
   const fence='#777c72';
   occluders.push(box(24.2,.95,6.29,.18,1.9,1.38,fence),box(24.2,.95,12.25,.18,1.9,5.5,fence),
     box(29.7,.95,5.7,11,.2+1.7,.18,fence),box(29.7,.95,15,11,1.9,.18,fence),box(35,.95,10.35,.18,1.9,9.3,fence));
+  for(let x=25.1;x<34.9;x+=1.4){box(x,.9,14.89,.035,1.75,.025,'#58645b');box(x,.9,5.82,.035,1.75,.025,'#58645b');}
+  box(29.7,.32,14.88,10.6,.17,.035,'#595e50');box(29.7,.32,5.82,10.6,.17,.035,'#595e50');
   for(const x of [24.2,26.3,28.4,30.5,32.6,34.9])for(const z of [5.7,15])box(x,1.1,z,.18,2.2,.20,'#565d55');
   for(const z of [6.9,9.5])box(24.2,1.35,z,.2,2.7,.2,'#515f5a');
   box(24.2,2.55,8.2,.18,.32,2.7,'#515f5a');
   txt('ВТОРАЯ ЖИЗНЬ',2.45,.40,24.05,2.62,8.2,-Math.PI/2,'#efe2bb','#4b6059');
-  txt('РАЗБОРКА / ДОНOРЫ',1.9,.32,24.0,1.65,11.25,-Math.PI/2);
+  txt('РАЗБОРКА / ДОНОРЫ',1.9,.32,24.0,1.65,11.25,-Math.PI/2);
   marker(24.72,1.62,9.85,'salvageBoard','Правила разборки');
   txt('ПРОИСХОЖДЕНИЕ · РЕВИЗИЯ',2.1,.30,24.36,1.65,10.55,Math.PI/2);
   const shell=(x:number,z:number,color:string,id:WorldInteract,label:string)=>{
@@ -172,17 +174,19 @@ export default function Workshop({state,onInteract}:Props){
    box(0,.45,0,1.10,.28,2.1,'#4d534d',group);box(0,.72,0,1.10,.35,2.08,color,group);
    box(0,1.09,-.24,.86,.41,1.04,color,group);box(0,1.11,.30,.8,.29,.04,'#333f41',group);
    for(const side of [-1,1]){box(side*.55,.92,-.26,.045,.31,.78,'#333f41',group);box(side*.37,.12,.75,.25,.22,.45,'#897b67',group);box(side*.37,.12,-.75,.25,.22,.45,'#897b67',group);}
+   for(const side of [-1,1])for(const dz of [-.73,.73]){const hub=cylinder(side*.54,.37,dz,.22,.08,'#777165',group);hub.rotation.z=Math.PI/2;const center=cylinder(side*.58,.37,dz,.085,.035,'#434a44',group);center.rotation.z=Math.PI/2;}
    for(const d of [-.35,.35]){box(d,.76,1.065,.26,.15,.045,'#615b4d',group);}
+   box(0,.87,.69,1.02,.055,.69,color,group);box(0,1.09,-.76,.80,.28,.045,'#354240',group);
    box(0,.73,1.08,.38,.13,.035,'#393e3c',group);
    register(group,id,label);marker(x,1.32,z-1.10,id,label);
-   txt(label,1.18,.30,x,1.05,z-1.07,0,'#f4e4b4','#625747');
+   txt(label,1.18,.30,x,1.05,z-1.07,Math.PI,'#f4e4b4','#625747');
   };
   shell(26.6,11.6,'#986b51','donorUsed','S-17U · б/у');
   shell(29.0,11.6,'#71857e','donor24','L-24 · маркировка');
   // Stock rack with removable-component bins (no real dismantling procedures).
   for(const x of [31.5,34.3])box(x,.95,11.9,.10,1.9,.70,'#485753');
   for(const y of [.35,.83,1.33]){box(32.9,y,11.9,2.9,.09,.72,'#656c5c');for(let n=0;n<4;n++)box(31.8+n*.68,y+.18,11.9,.48,.30,.42,n%2?'#a58b67':'#74847b');}
-  txt('S-17 / S-28',2.65,.30,32.9,1.82,11.45);marker(32.2,1.35,11.32,'donorNew','S-17 · складской экземпляр');marker(33.6,1.35,11.32,'donorRevision','S-28 · ранняя ревизия');
+  txt('S-17 / S-28',2.65,.30,32.9,1.82,11.45,Math.PI);marker(32.2,1.35,11.32,'donorNew','S-17 · складской экземпляр');marker(33.6,1.35,11.32,'donorRevision','S-28 · ранняя ревизия');
   surface(box(33,.86,6.58,2.65,.15,.65,'#927956'),'wood',3,1);for(const x of [31.9,34.1])box(x,.42,6.58,.10,.82,.55,'#505d57');
   box(32.1,.99,6.58,.42,.14,.31,'#5c6c6f');box(33.4,.96,6.56,.44,.04,.34,'#d7cbb1');
   txt('ПРИЁМ / ВОЗВРАТ',2.2,.31,33,1.65,6.22,Math.PI,'#e9dbb9','#58665e');
