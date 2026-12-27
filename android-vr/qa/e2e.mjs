@@ -30,8 +30,11 @@ const aimAt=async(x,y,z)=>{
  const desired=Math.atan2(-(x-px),-(z-pz)),delta=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));
  const pitchDelta=Math.atan2(y-py,Math.hypot(x-px,z-pz))-pitch;
  const c=page.getByTestId('workshop-canvas'),b=await c.boundingBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;
- for(let i=0;i<3;i++){
-  await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx-delta/.0096,cy-pitchDelta/.0096,{steps:10});await page.mouse.up();
+ const pixels=(Math.abs(delta)+Math.abs(pitchDelta))/.0032;
+ if(pixels<3)return;
+ const parts=Math.min(3,Math.max(1,Math.floor(pixels/8)));
+ for(let i=0;i<parts;i++){
+  await page.mouse.move(cx,cy);await page.mouse.down();await page.mouse.move(cx-delta/(.0032*parts),cy-pitchDelta/(.0032*parts),{steps:10});await page.mouse.up();
  }
  await page.waitForTimeout(500);
 };
@@ -72,7 +75,7 @@ try{
  assert.ok((await page.getByTestId('message').textContent()).includes('Выключи фары'));
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Отключи учебное питание'));
- await click('Отключить учебное питание');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Контроль результата');result.tests.push('Agreed repair target clicked directly in 3D after power isolation');
+ await click('Отключить учебное питание');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));result.tests.push('Agreed repair target clicked directly in 3D after power isolation');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');

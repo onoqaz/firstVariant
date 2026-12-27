@@ -281,7 +281,7 @@ export default function Workshop({state,onInteract}:Props){
   // Renderer resize and camera controls.
   const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
-  const ray=new T.Raycaster(), keys=new Set<string>();let down=false,lastX=0,lastY=0,dragged=false;
+  const ray=new T.Raycaster(), keys=new Set<string>();let down=false,lastX=0,lastY=0,dragged=false,dragDistance=0;
   let current:Target|undefined;let lastAim='';
   function pick(px?:number,py?:number){
    const rect=renderer.domElement.getBoundingClientRect();
@@ -296,10 +296,10 @@ export default function Workshop({state,onInteract}:Props){
   }
   const mouseMove=(e:MouseEvent)=>{
    if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0023;pitch-=e.movementY*.0023;}
-   else if(down){if(Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY)>3)dragged=true;yaw-=(e.clientX-lastX)*.0032;pitch-=(e.clientY-lastY)*.0032;lastX=e.clientX;lastY=e.clientY;}
+   else if(down){dragDistance+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);if(dragDistance>2)dragged=true;yaw-=(e.clientX-lastX)*.0032;pitch-=(e.clientY-lastY)*.0032;lastX=e.clientX;lastY=e.clientY;}
    pitch=T.MathUtils.clamp(pitch,-1.35,1.35);
   };
-  const md=(e:MouseEvent)=>{renderer.domElement.focus();down=true;dragged=false;lastX=e.clientX;lastY=e.clientY;};
+  const md=(e:MouseEvent)=>{renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
   const mu=()=>{down=false;};
   const click=(e:MouseEvent)=>{if(dragged)return;const t=document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY);if(t)actionRef.current(t.id);};
   const keydown=(e:KeyboardEvent)=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
