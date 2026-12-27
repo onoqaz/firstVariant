@@ -26,7 +26,22 @@ export default function Workshop({state,onInteract}:Props){
   const targetList:Target[]=[];const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };
+  // Original procedural 128px textures: deterministic grit, aged paint and metal.
+  const grain=(kind:'concrete'|'paint'|'asphalt'|'wood')=>{
+   const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d')!;
+   let seed=9711;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+   const pixels=ctx.createImageData(128,128);
+   for(let i=0;i<pixels.data.length;i+=4){const base=kind==='asphalt'?164:kind==='wood'?184:kind==='paint'?218:196;const variation=(random()-.5)*(kind==='paint'?30:64);const v=Math.round(base+variation);pixels.data[i]=v;pixels.data[i+1]=v;pixels.data[i+2]=v;pixels.data[i+3]=255;}
+   ctx.putImageData(pixels,0,0);
+   if(kind==='wood'){ctx.strokeStyle='#66666655';for(let i=0;i<22;i++){const y=random()*128;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(40,y+random()*5,90,y-random()*7,128,y);ctx.stroke();}}
+   else if(kind==='concrete'||kind==='asphalt'){ctx.strokeStyle='#33333335';for(let i=0;i<16;i++){const x=random()*128,y=random()*128;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+random()*8,y+random()*6);ctx.stroke();}}
+   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);return t;
+  };
+  const grains={concrete:grain('concrete'),paint:grain('paint'),asphalt:grain('asphalt'),wood:grain('wood')};
   const mat=(color:string,roughness=.82)=>new T.MeshStandardMaterial({color,roughness});
+  const surface=(m:T.Mesh,kind:keyof typeof grains,repeatX:number,repeatY:number)=>{
+   const tex=grains[kind].clone();tex.repeat.set(repeatX,repeatY);tex.needsUpdate=true;(m.material as T.MeshStandardMaterial).map=tex;return m;
+  };
   const box=(x:number,y:number,z:number,w:number,h:number,d:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
   const cylinder=(x:number,y:number,z:number,r:number,h:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
   const txt=(message:string,w:number,h:number,x:number,y:number,z:number,rot=0,fg='#d9e8e5',bg='#24363c')=>{
@@ -47,10 +62,10 @@ export default function Workshop({state,onInteract}:Props){
   const sun=new T.DirectionalLight('#fff1d2',2.0);sun.position.set(-3,6,7);scene.add(sun);
   const warm=new T.PointLight('#ffe5bd',12,9,1.5);warm.position.set(-2.3,2.45,-2.3);scene.add(warm);
   // Room: open front with roll-up door fixed overhead, low-poly workshop.
-  box(0,-.08,0,9.5,.16,11,palette.floor);
+  surface(box(0,-.08,0,9.5,.16,11,'#9da3a1'),'concrete',6,7);
   for(let z=-5;z<=5;z+=1.7)box(0,.005,z,9.15,.012,.018,'#545e60');
-  occluders.push(box(0,1.5,-5.45,9.5,3.1,.18,palette.wall));
-  occluders.push(box(-4.7,1.5,0,.18,3.1,11,palette.wall),box(4.7,1.5,0,.18,3.1,11,palette.wall));
+  occluders.push(surface(box(0,1.5,-5.45,9.5,3.1,.18,'#c1c0b3'),'paint',7,3));
+  occluders.push(surface(box(-4.7,1.5,0,.18,3.1,11,'#c1c0b3'),'paint',6,3),surface(box(4.7,1.5,0,.18,3.1,11,'#c1c0b3'),'paint',6,3));
   box(0,3.1,0,9.5,.15,11,'#788482');
   for(const x of [-4.45,4.45])box(x,.42,0,.08,.82,10.9,'#4c6970');
   box(0,.42,-5.31,9.3,.82,.06,'#4c6970');
@@ -66,7 +81,7 @@ export default function Workshop({state,onInteract}:Props){
   // Service bay lines/road and walkable enclosed yard.
   for(const x of [-1.55,1.55])box(x,.018,-.5,.055,.018,6.4,'#d6ad54');
   box(0,.018,2.7,3.15,.018,.06,'#d6ad54');
-  box(0,-.1,10,18,.15,10,'#777e76');box(0,1.05,14,18.5,2.1,.3,'#a6a39a');
+  surface(box(0,-.1,10,18,.15,10,'#afb1a5'),'asphalt',14,8);box(0,1.05,14,18.5,2.1,.3,'#a6a39a');
   for(const x of [-9,9]){box(x,1.05,9.7,.18,2.1,8.5,'#91968b');for(let z=6;z<14;z+=1.7)box(x,1.15,z,.20,2.3,.11,'#626861');}
   for(const x of [-7,7]){box(x,.02,8.85,.06,.022,4.8,'#c6b784');box(x+1.65,.02,8.85,.06,.022,4.8,'#c6b784');box(x+.8,.02,11.20,1.65,.022,.06,'#c6b784');}
   for(let i=0;i<12;i++)box(-2.6+(i%4)*1.7,.015,7+Math.floor(i/4)*2.2,.8,.012,.17,'#717c75');
@@ -79,15 +94,23 @@ export default function Workshop({state,onInteract}:Props){
   for(let j=0;j<4;j++)box(6.3,.15+j*.14,10.6,1.15,.08,.82,'#84694b');
   box(-7.5,.46,11.4,1.6,.15,.55,'#a78c69');for(const x of [-8.1,-6.9])box(x,.22,11.4,.1,.4,.45,'#454f4b');
   for(let j=0;j<3;j++)cylinder(-8.1,.25+j*.35,12.2,.40,.28,'#333a3b');
-  for(const [x,z,c] of [[-10,18,'#aa9274'],[5,19,'#9ba592'],[12,22,'#987e69']] as const){box(x,1.5,z,5,3,4,c);const roof=new T.Mesh(new T.ConeGeometry(3.9,1.8,4),mat('#6a6c68'));roof.rotation.y=Math.PI/4;roof.position.set(x,3.8,z);scene.add(roof);box(x,1.75,z-2.02,1.15,.9,.05,'#5d7c85');}
+  for(const [x,z,c] of [[-10,18,'#aa9274'],[5,19,'#9ba592'],[12,22,'#987e69']] as const){
+   surface(box(x,1.5,z,5,3,4,c),'paint',4,3);const roof=new T.Mesh(new T.ConeGeometry(3.9,1.8,4),mat('#6a6c68'));roof.rotation.y=Math.PI/4;roof.position.set(x,3.8,z);scene.add(roof);
+   for(const d of [-1.6,1.6]){box(x+d,1.77,z-2.03,1.1,.94,.08,'#d1c5ab');box(x+d,1.77,z-2.08,.95,.79,.035,'#5d7c85');box(x+d,1.77,z-2.11,.045,.80,.025,'#d1c5ab');}
+   box(x,.86,z-2.03,.8,1.6,.1,'#625948');box(x+.28,.89,z-2.10,.05,.06,.05,'#bcb198');box(x+1.65,4.05,z+.5,.38,1.08,.35,'#716253');
+  }
+  // Birch silhouette outside the fence, utility pole and weathered service props.
+  for(const [x,z] of [[-7,15],[2,17]] as const){cylinder(x,2.6,z,.11,5.2,'#d2cdb9');for(let j=0;j<7;j++)box(x-.02,.45+j*.6,z-.08,.17,.05,.13,'#66675f');for(let j=0;j<3;j++){const t=new T.Mesh(new T.IcosahedronGeometry(.95+j*.2,1),mat(j%2?'#7b8f66':'#607b57'));t.position.set(x+(j-1)*.65,4.6+j*.24,z);scene.add(t);}}
+  cylinder(-6.25,2.9,12.9,.10,5.8,'#79725e');box(-6.25,5.4,12.9,1.1,.10,.12,'#625e55');for(const x of [-6.7,-5.8])box(x,5.51,12.9,.10,.13,.10,'#b7b6a7');
+  box(-6.2,.42,7.3,.64,.77,.62,'#6b7973');box(-6.2,.84,7.3,.70,.08,.68,'#434f4c');txt('ВЕТОШЬ',.5,.14,-6.2,.55,7.62,0,'#d6cfb5','#43524d');
   // Board is inside the lot, facing the doorway.
   box(2.1,1.35,12.7,1.4,1.2,.10,'#7e7059');
   txt('СТО · БЕРЁЗОВКА',1.27,.25,2.1,1.76,12.63,Math.PI);marker(2.1,1.58,12.45,'yardBoard','Объявления у ворот');
   txt('КОНТАКТ · СТО',3.5,.55,0,2.76,5.52);
   for(let i=-10;i<=10;i+=2)box(i,1.1,13.8,.12,2.1,.12,'#6a6459');
-  for(const x of [-8,7,12]){cylinder(x,1.9,12,.12,3.8,'#736a54');const m=new T.Mesh(new T.ConeGeometry(1.25,3.8,7),mat('#667c63'));m.position.set(x,3.05,12);scene.add(m);}
+  for(const x of [-8,7,12]){cylinder(x,1.9,12,.12,3.8,'#736a54');for(let tier=0;tier<3;tier++){const m=new T.Mesh(new T.ConeGeometry(1.4-tier*.32,2.35,7),mat(tier%2?'#58735d':'#49634d'));m.position.set(x,2.18+tier*1.04,12);scene.add(m);}}
   // Bench on left side; shadow-free silhouettes with actual props.
-  box(-3.65,.86,-2.25,1.7,.16,2.35,'#775c42');
+  surface(box(-3.65,.86,-2.25,1.7,.16,2.35,'#a78a68'),'wood',3,2);
   for(const x of [-4.25,-3.05])for(const z of [-3.2,-1.3])box(x,.43,z,.09,.8,.09,'#35484c');
   box(-4.55,1.72,-2.3,.08,1.05,2.25,'#465958');
   for(let i=0;i<7;i++){box(-4.49,1.5+i%2*.16,-3.15+i*.28,.045,.29,.06,'#b7c1b9');}
@@ -97,6 +120,10 @@ export default function Workshop({state,onInteract}:Props){
   box(-3.8,1.03,-2.85,.46,.16,.22,'#586c73');box(-3.42,1.05,-2.85,.22,.2,.22,'#894a3e');
   const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(-3.8,1.8,-3.25,'bench','Учебный стенд');
   for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}
+  // Cable rack, pegboard, wall conduit, small signs and tool shapes.
+  for(let n=0;n<5;n++){box(-4.45,2.19,-3.15+n*.36,.04,.025,.26,'#646d6b');box(-4.48,2.06,-3.15+n*.36,.035,.25,.035,'#9fa7a1');}
+  box(-4.58,2.82,0,.055,.06,9,'#697572');for(let z=-4.6;z<=4.6;z+=1.15)box(-4.55,2.82,z,.065,.12,.045,'#b7b8ac');
+  txt('12 В · V⎓',.65,.23,-4.52,1.48,-3.35,Math.PI/2,'#e9e1c9','#555c51');
   // Drawer cabinet, old parts, shelves and notice board.
   box(-3.75,.93,.25,1.05,1.85,.82,'#426875');
   for(let i=0;i<5;i++){box(-3.75,.33+i*.32,.68,.89,.27,.055,'#63818a');box(-3.75,.37+i*.32,.72,.23,.045,.05,'#bbc6c2');}
@@ -105,7 +132,7 @@ export default function Workshop({state,onInteract}:Props){
   for(let i=0;i<4;i++)box(4.45,1.52+i%2*.23,.8+(i%2)*.52,.02,.18,.33,'#e1ddd0');
   marker(4.23,1.8,1.4,'notice','Доска заказов');
   // Reception desk and chair.
-  box(3.55,.85,3.65,1.55,.17,1.15,'#8a7962');box(3.55,.42,3.65,1.35,.78,.95,'#546c72');
+  surface(box(3.55,.85,3.65,1.55,.17,1.15,'#af9470'),'wood',2,2);box(3.55,.42,3.65,1.35,.78,.95,'#546c72');
   box(3.65,1.08,3.4,.55,.31,.18,'#26383d');box(3.65,1.1,3.5,.49,.22,.018,'#779c9e');
   box(3.1,1.0,3.9,.37,.025,.26,'#eee8d7');box(4.25,.46,4.55,.54,.08,.54,'#354b4e');box(4.25,.85,4.83,.54,.73,.12,'#354b4e');
   // Everyday interaction props: tea, cabinet, local newspaper.
@@ -115,11 +142,11 @@ export default function Workshop({state,onInteract}:Props){
   // Three supporting NPCs with silhouettes and phase-sensitive dialogue.
   function person(x:number,z:number,color:string,id:WorldInteract,label:string,cap:string){
    const g=new T.Group();g.position.set(x,0,z);scene.add(g);
-   box(0,1.05,0,.46,.58,.27,color,g);
+   box(0,1.05,0,.46,.58,.27,color,g);box(0,1.04,.144,.025,.46,.018,'#3c4d4c',g);for(const x of [-.13,.13])box(x,1.12,.144,.12,.13,.023,color,g);
    for(const side of [-1,1]){box(.13*side,.42,0,.19,.73,.21,'#39474a',g);box(.13*side,.08,.06,.22,.15,.34,'#263033',g);box(.31*side,1.03,0,.15,.52,.17,color,g);}
-   const head=box(0,1.51,0,.29,.30,.26,'#cba389',g);box(0,1.69,0,.32,.09,.29,cap,g);
+   const head=box(0,1.51,0,.29,.30,.26,'#cba389',g);box(0,1.69,0,.32,.09,.29,cap,g);box(0,1.64,.15,.34,.035,.15,cap,g);box(0,1.48,.145,.055,.08,.04,'#b69479',g);box(0,1.41,.137,.10,.018,.014,'#75584c',g);for(const x of [-.31,.31])box(x,.75,.01,.14,.12,.15,'#cba389',g);
    box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
-   register(g,id,label);marker(x,1.83,z,id,label);return head;
+   register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
   }
   const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859')];
   // Master: low-poly original character, fixed conversational anchor.
@@ -129,21 +156,22 @@ export default function Workshop({state,onInteract}:Props){
   box(-.13,.08,.07,.24,.15,.37,'#262e2e',npc);box(.13,.08,.07,.24,.15,.37,'#262e2e',npc);
   box(-.34,1.08,0,.16,.58,.19,'#315e65',npc);box(.34,1.08,0,.16,.58,.19,'#315e65',npc);
   box(0,1.55,0,.32,.32,.27,'#c49a77',npc);box(0,1.76,0,.36,.11,.3,'#41504a',npc);
-  box(0,1.6,.143,.21,.025,.018,'#66534a',npc);marker(-2.95,1.98,1.9,'master','Игорь Саныч');
+  box(0,1.6,.143,.21,.025,.018,'#66534a',npc);for(const x of [-.065,.065])box(x,1.55,.144,.026,.025,.018,'#293431',npc);box(0,1.49,.151,.065,.070,.045,'#b88d6d',npc);box(0,1.43,.144,.11,.018,.02,'#6d5143',npc);box(.14,1.19,.157,.11,.13,.016,'#497071',npc);box(0,1.1,.156,.025,.48,.015,'#9eaaa1',npc);marker(-2.95,1.98,1.9,'master','Игорь Саныч');
   register(npc,'master','Игорь Саныч · поговорить');
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
   box(0,.55,0,1.78,.55,3.9,'#54768b',car);box(0,.36,0,1.85,.2,3.95,'#34474f',car);
   box(0,1.05,-.52,1.48,.64,1.61,'#46677a',car);
   box(0,1.11,.30,1.33,.40,.055,'#273b43',car);box(0,1.11,-1.33,1.35,.39,.055,'#273b43',car);
-  for(const x of [-.75,.75])box(x,1.14,-.52,.055,.34,1.35,'#354951',car);
+  for(const x of [-.75,.75]){box(x,1.14,-.52,.055,.34,1.35,'#354951',car);box(x,.94,.02,.065,.12,.20,'#344a51',car);box(x,.79,-.44,.045,.045,.16,'#c6c9b9',car);box(x,.57,-.48,.03,.025,1.25,'#3c515c',car);box(x,.57,.68,.03,.025,.65,'#3c515c',car);}
+  for(const x of [-.84,.84]){box(x,1.03,.07,.19,.12,.12,'#344c57',car);box(x,1.03,-.002,.14,.078,.020,'#9dafb0',car);}
   for(const x of [-.86,.86])for(const z of [-1.23,1.23]){
    const wheel=cylinder(x,.35,z,.34,.27,'#22282b',car);wheel.rotation.z=Math.PI/2;
    const rim=cylinder(x+(x>0?.142:-.142),.35,z,.20,.025,'#849194',car);rim.rotation.z=Math.PI/2;
   }
   box(0,.54,1.96,1.82,.16,.14,'#2e383a',car);box(0,.68,1.97,.69,.20,.055,'#303b3e',car);
   for(let i=0;i<5;i++)box(-.27+i*.135,.68,2,.04,.18,.025,'#606e72',car);
-  box(0,.43,2.055,.42,.12,.025,'#d9d9ce',car);
+  box(0,.43,2.055,.42,.12,.025,'#d9d9ce',car);txt('К 021 КТ',.40,.10,0,.43,1.185,0,'#26302c','#d8d9cd');
   const left=box(-.61,.72,1.99,.46,.23,.075,'#b8b8a3',car);
   const right=box(.61,.72,1.99,.46,.23,.075,'#b8b8a3',car);
   const lm=left.material as T.MeshStandardMaterial,rm=right.material as T.MeshStandardMaterial;
@@ -220,7 +248,7 @@ export default function Workshop({state,onInteract}:Props){
    if(canWalk(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
-   for(let n=0;n<heads.length;n++)heads[n].rotation.y=Math.sin(now/1600+n)*.12;
+   for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
    const s=stateRef.current,starting=isStarterCase(s.variant);const p=s.lights&&!starting?1:0, brightness=s.lights&&!starting?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
@@ -234,6 +262,7 @@ export default function Workshop({state,onInteract}:Props){
   raf=requestAnimationFrame(tick);
   return()=>{cancelAnimationFrame(raf);ro.disconnect();returnView();renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
+   for(const t of Object.values(grains))t.dispose();
    scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
   };
  },[]);

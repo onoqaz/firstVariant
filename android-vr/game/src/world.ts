@@ -15,7 +15,9 @@ const obstacles:Rect[]=[
  [-4.15,-3.25,8.1,9.0], // mechanic
  [4.5,5.40,8.1,9.0], // customer
  [5.7,8.3,10.0,13.2], // scrap bin and parts pallet
- [-8.65,-6.25,10.3,12.65] // bench and tyres
+ [-8.65,-6.25,10.3,12.65], // bench and tyres
+ [-6.75,-5.65,6.8,7.8], // rag box
+ [1.2,3,12.45,13.0] // notice board
 ];
 export function canWalk(x:number,z:number):boolean {
  // Leave the box only through the open garage doorway. Yard perimeter is closed.
