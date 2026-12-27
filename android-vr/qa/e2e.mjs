@@ -60,6 +60,8 @@ try{
  await click('Включить фары');await click('Взять мультиметр');
  await click('Плохая масса');await phase('Диагностика');
  assert.ok((await page.getByTestId('message').textContent()).includes('Нет достаточного доказательства'));
+ await click('Схема текущего заказа');await click('Схема: Питание правой фары');await click('Схема: Масса правой фары');assert.ok((await page.getByTestId('schematic-meter').textContent()).includes('9.20'));await click('Записать показание со схемы');await snap('33-live-schematic');await click('Вернуться к заказу');
+ result.tests.push('Actual order wiring diagram chooses probes and records real model voltage');
  await measure('lampPlus','lampMinus','9.20');
  await page.getByTestId('workshop-canvas').focus();await page.keyboard.press('q');
  await aimAt(.88,1.10,.90);await page.getByTestId('workshop-canvas').click();
@@ -271,6 +273,14 @@ try{
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('29-pullup-lab');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());
  result.tests.push('Original 39-module course map, divider and Pull-Up laboratory models and save persistence');
+ await click('Чтение схем · М10–13');await click('F2 · соседняя');assert.ok((await page.getByTestId('schema-message').textContent()).includes('не очередной'));
+ for(const x of ['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'])await click(x);
+ assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));await snap('34-german-diagram');
+ await click('Японская/корейская школа');for(const x of ['B+ · питание','J/B · F1','R1','J/C · C1','L1 · лампа','E1 · масса'])await click(x);
+ assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));
+ await click('Американская школа');for(const x of ['HOT ALL TIMES','Fuse F1','Relay R1','C101','Lamp L1','G101'])await click(x);
+ assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));await snap('35-us-diagram');
+ result.tests.push('Three original schematic school exercises and wrong-branch evidence');
  await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
  // New browser save: interact with the actual master mesh through the camera.

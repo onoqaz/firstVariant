@@ -7,6 +7,7 @@ import TuningCareer from './TuningCareer';
 import CafeQuest from './CafeQuest';
 import CoursePanel from './CoursePanel';
 import CourseLabs from './CourseLabs';
+import OrderDiagram from './OrderDiagram';
 import MixtureOrder,{recordText} from './MixtureOrder';
 import SignalOrder,{signalRecordText} from './SignalOrder';
 import SleepOrder,{sleepRecordText} from './SleepOrder';
@@ -23,7 +24,7 @@ export default function App(){
  const [training,trainingDispatch]=useReducer(reduce,undefined,()=>initialState());
  const [practice,setPractice]=useState(false);
  const s=practice?training:campaign,dispatch=practice?trainingDispatch:campaignDispatch;
- const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'>('order');
+ const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'|'scheme'>('order');
  const [dialog,setDialog]=useState('');
  const [benchMode,setBenchMode]=useState<'voltage'|'protection'|'advanced'|'career'|'courseLabs'>('voltage');
  useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(campaign));}catch{/* browser storage may be blocked */}},[campaign]);
@@ -61,7 +62,7 @@ export default function App(){
    <aside className="console" aria-label="Панель диагностики">
     <div className="phase" data-testid="phase"><span className="kicker">ЗАКАЗ № {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
     <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length+(s.mixture?.length||0)+(s.signal?.length||0)+(s.sleep?.length||0)+(s.charge?.length||0)+(s.body?.length||0)}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
-    {tab==='course'?<CoursePanel state={campaign} onLab={()=>{setTab('bench');setBenchMode('courseLabs');}}/>:tab==='side'?<CafeQuest state={s} onAction={action=>run({type:'cafeQuest',action})}/>:tab==='progress'?<Progress state={campaign} onPractice={startPractice} onCafe={()=>{if(!practice)setTab('side');}} onCourse={()=>setTab('course')}/>:tab==='inventory'?<div className="card inventory">
+    {tab==='scheme'?<OrderDiagram state={s} run={run} onBack={()=>setTab('order')}/>:tab==='course'?<CoursePanel state={campaign} onLab={()=>{setTab('bench');setBenchMode('courseLabs');}}/>:tab==='side'?<CafeQuest state={s} onAction={action=>run({type:'cafeQuest',action})}/>:tab==='progress'?<Progress state={campaign} onPractice={startPractice} onCafe={()=>{if(!practice)setTab('side');}} onCourse={()=>setTab('course')}/>:tab==='inventory'?<div className="card inventory">
       <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
       <div className="inventory-row"><span className="item-icon lamp-icon">◉</span><div><b>Контрольная лампа 12 В</b><small data-testid="lamp-owned">{s.ownedLamp?'В твоём наборе':'Не приобретена'}</small></div></div>
@@ -75,6 +76,7 @@ export default function App(){
       <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2>
       <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':body?'Клиент: «Стекло работает ненадёжно, не хочу покупать мотор вслепую».':charge?'Клиент: «После поездки аккумулятор слабый, причину не знаем».':sleep?'Клиент: «После стоянки аккумулятор опять сел, хотя недавно проверяли».':signal?'Клиент: «Двигатель работает неровно, причину не знаем».':mixture?'Клиент: «Мотор работает неровно, появилось сообщение о бедной смеси».':relay?'Клиент: «Обе фары не работают, выключатель нажимаю».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
       {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>Принять первый заказ</button>}
+      {s.phase!=='intro'&&s.phase!=='done'&&<button className="secondary" onClick={()=>setTab('scheme')}>Схема текущего заказа</button>}
       {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>{body?'Сравни напряжение, ток и движение в двух положениях двери; отдельно проверь направляющую.':charge?'Сравни DC в трёх состояниях, выход источника и пульсации под нагрузкой.':sleep?'Измерь ток до и после ожидания, статус сети и падение на каждой учебной ветви.':signal?'Запиши два канала осциллографа, вклад цилиндров и независимый условный контроль.':mixture?'Сравни два режима сканера, три участка герметичности и учебный индекс подачи.':relay?'Проверь питание силового контакта, выход и управляющий вход катушки при команде.':starting?'Сравни напряжение АКБ без нагрузки и при учебном пуске, затем измерь падение на силовых участках.':'Включи фары. Локализуй потери или разрыв по измерениям.'}</span></div>}
       {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>{body?'Останови и изолируй учебный привод, затем устрани согласованную причину.':charge?'Останови модель и отключи питание, затем устрани согласованную причину.':sleep?'Отключи учебное питание и устрани подтверждённую причину.':signal?'Останови и изолируй модель. Выполни согласованный виртуальный ремонт или передачу механику.':mixture?'Останови учебный двигатель и отключи питание. Устрани согласованный дефект.':starting?'Останови учебный пуск, сними щупы, отключи учебное питание. Устрани согласованный дефект (зелёная метка в 3D или кнопка).':'Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.'}</span></div>}
       {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>{body?'Повтори независимый контроль и электрические наблюдения в обеих позициях.':charge?'Повтори штатные записи покоя, холостого и нагрузочного режима.':sleep?'Подключи питание, дождись сна, снова запиши общий ток, статус и три mV.':signal?'После виртуального устранения причины повтори все три сравнительные записи.':mixture?'Повтори герметичность при отключении, затем параметры обоих режимов и индекс подачи на работающей модели.':starting?'Подключи питание, повтори учебный пуск, запиши напряжение между клеммой стартера и массой двигателя.':'Подключи питание, включи фары, измерь напряжение между точками правой фары, запиши результат.'}</span></div>}
@@ -104,6 +106,6 @@ export default function App(){
     <footer><span>{practice?'Прогресс смены защищён':'Сохранение в браузере'}</span>{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
    </aside>
   </div>
-  <div className="bottom-note">WEB FIRST · вертикальный срез 2.0 · учебная симуляция не заменяет заводскую документацию</div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 2.1 · учебная симуляция не заменяет заводскую документацию</div>
  </main>
 }

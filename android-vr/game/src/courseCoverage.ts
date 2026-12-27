@@ -637,9 +637,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "questionSha": "134bd4a77a502638b384e847cd5a7356761cbc74"
   }
 ];
-export type CourseLabId='divider'|'pullup';
-export const COURSE_LAB_IDS:CourseLabId[]=['divider','pullup'];
-export const COURSE_LAB_LINKS:Record<number,CourseLabId[]>={1:['divider','pullup'],2:['divider','pullup'],21:['pullup']};
+export type CourseLabId='divider'|'pullup'|'schemeDe'|'schemeAsia'|'schemeUs';
+export const COURSE_LAB_IDS:CourseLabId[]=['divider','pullup','schemeDe','schemeAsia','schemeUs'];
+export const COURSE_LAB_LINKS:Record<number,CourseLabId[]>={1:['divider','pullup'],2:['divider','pullup'],21:['pullup'],10:['schemeDe','schemeAsia','schemeUs'],11:['schemeDe'],12:['schemeAsia'],13:['schemeUs']};
 export function dividerVoltage(source:number,topOhms:number,bottomOhms:number):number{
  if(!Number.isFinite(source)||!Number.isFinite(topOhms)||!Number.isFinite(bottomOhms)||topOhms<=0||bottomOhms<0)return 0;
  return source*bottomOhms/(topOhms+bottomOhms);
