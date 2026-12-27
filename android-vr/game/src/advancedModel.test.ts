@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {scopeLevel,scopeEvidence,motorSamples,smokeLeak,smokeEvidence,SMOKE_ZONES,scannerFixture,STOCK_MAP,tuneBench,tuneCanSave,type MapIndex} from './advancedModel';
+import {scopeLevel,scopeEvidence,motorSamples,smokeLeak,smokeEvidence,SMOKE_ZONES,scannerFixture,STOCK_MAP,tuneBench,tuneCanSave,mixtureScan,mixtureSmoke,mixtureFuel,mixtureProof,mixtureRetest,type MapIndex} from './advancedModel';
 describe('specialist fixtures',()=>{
  it('scope: standard 10 ms pulse, periodic dropout and shifted B',()=>{
   expect(scopeLevel(0,2,'A')).toBe(5);expect(scopeLevel(0,6,'A')).toBe(0);
@@ -23,5 +23,16 @@ describe('specialist fixtures',()=>{
   expect(tuneCanSave(false,true,STOCK_MAP,stock)).toBe(false);expect(tuneCanSave(true,false,STOCK_MAP,stock)).toBe(false);
   expect(tuneCanSave(true,true,STOCK_MAP,{0:stock[0]})).toBe(false);expect(tuneCanSave(true,true,STOCK_MAP,stock)).toBe(true);
   const high:MapIndex=[100,100,115];expect(tuneBench(high,2,true).safe).toBe(false);expect(tuneCanSave(true,true,high,stock)).toBe(false);
+ });
+});
+
+describe('multi-tool distinguishing fixtures',()=>{
+ it('similar complaints, different measured regimes and independent confirmation',()=>{
+  expect(mixtureScan('intakeLeak',false,'idle')).toBe(18);
+  expect(mixtureScan('fuelSupply',false,'load')).toBe(18);
+  expect(mixtureSmoke('intakeLeak',false,'впускной стык')).toBe(1);
+  expect(mixtureSmoke('fuelSupply',false,'впускной стык')).toBe(0);
+  expect(mixtureFuel('fuelSupply',false)).toBe(64);
+  expect(mixtureProof([], 'intakeLeak')).toBe(false);expect(mixtureRetest([])).toBe(false);
  });
 });

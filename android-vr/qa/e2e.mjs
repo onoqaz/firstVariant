@@ -148,18 +148,33 @@ try{
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': supply, coil and contact evidence, both lamps retested');
  }
- await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('11-relay-campaign');
- await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('9/9 заказов'));
- assert.equal(await page.locator('.archive-order').count(),9);await page.locator('.archive-order button').first().click();
+ await snap('11-relay-campaign');
+ for(const [answer,wrong,repair,xp] of [['Неучтённый воздух','Недостаточная учебная подача','Устранить виртуальную негерметичность','1000'],['Недостаточная учебная подача','Неучтённый воздух','Восстановить условную подачу','1100']]){
+  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await click('Записать коррекцию на холостом ходу');assert.ok((await page.getByTestId('message').textContent()).includes('запусти модель'));
+  await click('Запустить учебный двигатель');await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать учебный индекс подачи');
+  await click(answer);await phase('Диагностика');
+  await click('Остановить учебный двигатель');await click('Отключить учебное питание');
+  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Трассер: '+q);
+  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
+  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Трассер: '+q);
+  await click('Подключить учебное питание');await click('Запустить учебный двигатель');
+  await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать учебный индекс подачи');
+  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(answer+': scanner, tracer, supply evidence and multi-tool retest');
+ }
+ await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('22-mixture-orders');
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('11/11 заказов'));
+ assert.equal(await page.locator('.archive-order').count(),11);await page.locator('.archive-order button').first().click();
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
- await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),9);
+ await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),11);
  result.tests.push('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click('Восстановить согласованный контакт');await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
- await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('900 XP'));
- await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),9);await snap('16-practice');
+ await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('1100 XP'));
+ await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),11);await snap('16-practice');
  result.tests.push('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));

@@ -142,7 +142,7 @@ describe('common relay power and control',()=>{
    s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
    s=measure(s,'lampPlus','lampMinus');expect(hasRetest(s)).toBe(true);expect(voltage(s,'relayCoil','batteryMinus')).toBe(12.4);
    s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.lights).toBe(false);
-   if(seed===8)expect(reduce(s,{type:'nextOrder'})).toEqual(s);
+   if(seed===8)expect(reduce(s,{type:'nextOrder'}).seed).toBe(9);
   });
  }
 });
@@ -168,4 +168,20 @@ describe('practice state',()=>{
   s=measure(s,'lampPlus','lampMinus');s=reduce(s,{type:'finish'});
   expect(s.phase).toBe('done');expect(s.xp).toBe(0);expect(s.cash).toBe(0);expect(reduce(s,{type:'nextOrder'})).toEqual(s);
  });
+});
+describe('multi-tool mixture orders',()=>{
+ for(const [seed,fault,wrong] of [[9,'intakeLeak','fuelSupply'],[10,'fuelSupply','intakeLeak']] as const){
+  it('mixture evidence and repeat tests '+fault,()=>{
+   let s=apply(initialState(seed),{type:'start',seed});
+   expect(reduce(s,{type:'scanMixture',regime:'idle'}).mixture).toHaveLength(0);
+   s=apply(s,{type:'toggleLights'},{type:'scanMixture',regime:'idle'},{type:'scanMixture',regime:'load'},{type:'fuelMixture'});
+   expect(hasProof(s,fault)).toBe(false);
+   expect(reduce(s,{type:'smokeMixture',zone:'впускной стык'}).mixture).toHaveLength(3);
+   s=apply(s,{type:'toggleLights'},{type:'isolate'},{type:'smokeMixture',zone:'впускной стык'},{type:'smokeMixture',zone:'вакуумная ветвь'},{type:'smokeMixture',zone:'корпус фильтра'});
+   expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,wrong)).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'repair',fault});expect(s.phase).toBe('retest');
+   s=apply(s,{type:'smokeMixture',zone:'впускной стык'},{type:'smokeMixture',zone:'вакуумная ветвь'},{type:'smokeMixture',zone:'корпус фильтра'},{type:'isolate'},{type:'toggleLights'},{type:'scanMixture',regime:'idle'},{type:'scanMixture',regime:'load'},{type:'fuelMixture'});
+   expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].mixture).toHaveLength(12);
+  });
+ }
 });

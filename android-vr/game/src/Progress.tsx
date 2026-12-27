@@ -1,3 +1,4 @@
+import {recordText} from './MixtureOrder';
 import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
 import {CASES,FAULTS,POINTS,complaint,type GameState,type NpcId} from './model';
@@ -7,7 +8,8 @@ export const skills=[
  {name:'Напряжение и падение',cases:[0,1],desc:'Сравнение питающей и обратной ветви под нагрузкой.'},
  {name:'Обрыв и предохранитель',cases:[2,3],desc:'Локализация открытого участка без угадывания.'},
  {name:'Система пуска',cases:[4,5,6],desc:'Напряжение источника и силовые соединения.'},
- {name:'Управление реле',cases:[7,8],desc:'Разделение команды и силового контакта.'}
+ {name:'Управление реле',cases:[7,8],desc:'Разделение команды и силового контакта.'},
+ {name:'Система питания и герметичность',cases:[9,10],desc:'Сканер, виртуальный трассер и нормализованный индекс подачи.'}
 ];
 export default function Progress({state:s,onPractice}:{state:GameState;onPractice:(seed:number)=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
@@ -27,7 +29,7 @@ export default function Progress({state:s,onPractice}:{state:GameState;onPractic
     <circle cx="271" cy="113" r="9" fill="#d2b067"/><text x="270" y="134" fill="#d8d9c7" fontSize="10" textAnchor="middle">ОСТАНОВКА</text>
   </svg>
   <h3>Повторение без потери прогресса</h3>{complete===0?<p>После первого закрытого заказа откроется тренировка.</p>:<div className="practice-list">{FAULTS.slice(0,complete).map((fault,seed)=><button key={fault} onClick={()=>onPractice(seed)}>Заказ {seed+1} · {complaint(fault)}</button>)}<button className="primary" onClick={()=>onPractice(Math.floor(Math.random()*complete))}>Случайная тренировка</button></div>}
-  <h3>Архив доказанных диагнозов</h3>{(!s.history||!s.history.length)?<p>Здесь сохранятся завершённые заказы и измерения. Для старых сохранений доступен общий прогресс без архива прошлых замеров.</p>:s.history.map((rec,i)=><div key={rec.seed+'-'+i} className="archive-order"><button onClick={()=>setExpanded(expanded===i?null:i)}><span>№{rec.seed+1} · {CASES[rec.fault].name}</span><small>{rec.measurements.length} замеров · {rec.hints} подсказок</small></button>{expanded===i&&<ol>{rec.measurements.map((x,j)=><li key={j}><b>{x.value.toFixed(2)} В</b> {POINTS[x.red]} → {POINTS[x.black]} <small>{x.afterRepair?'после':'до'} ремонта · {x.lights?'нагрузка':'покой'}</small></li>)}</ol>}</div>)}
+  <h3>Архив доказанных диагнозов</h3>{(!s.history||!s.history.length)?<p>Здесь сохранятся завершённые заказы и измерения. Для старых сохранений доступен общий прогресс без архива прошлых замеров.</p>:s.history.map((rec,i)=><div key={rec.seed+'-'+i} className="archive-order"><button onClick={()=>setExpanded(expanded===i?null:i)}><span>№{rec.seed+1} · {CASES[rec.fault].name}</span><small>{rec.measurements.length+(rec.mixture?.length||0)} замеров · {rec.hints} подсказок</small></button>{expanded===i&&<ol>{rec.measurements.map((x,j)=><li key={j}><b>{x.value.toFixed(2)} В</b> {POINTS[x.red]} → {POINTS[x.black]} <small>{x.afterRepair?'после':'до'} ремонта · {x.lights?'нагрузка':'покой'}</small></li>)}{rec.mixture?.map((x,j)=><li key={'mix'+j}>{recordText(x)} <small>{x.afterRepair?'после':'до'} ремонта</small></li>)}</ol>}</div>)}
   {complete===FAULTS.length&&<div className="task"><b>Первый этап освоен</b><span>Дальше — управление двигателем, датчики и более сложные цепи. Это игровой прогресс, не реальная профессиональная аттестация.</span></div>}
  </div>;
 }

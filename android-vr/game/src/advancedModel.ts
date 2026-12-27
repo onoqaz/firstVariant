@@ -44,3 +44,26 @@ export function tuneBench(map:MapIndex,mode:TuneRegime,healthy:boolean):TuneResu
 export function tuneCanSave(baseline:boolean,healthy:boolean,map:MapIndex,results:Partial<Record<TuneRegime,TuneResult>>):boolean{
  return baseline&&healthy&&([0,1,2] as const).every(i=>results[i]?.safe&&tuneBench(map,i,healthy).safe&&results[i]?.response===map[i]);
 }
+
+// Two fictional engine/mixture order variants. Indices are synthetic, not real pressure or fuel values.
+export type MixtureFault='intakeLeak'|'fuelSupply';
+export type MixtureRegime='idle'|'load';
+export type MixtureRecord={kind:'scan'|'smoke'|'fuel';target:string;value:number;afterRepair:boolean};
+export function mixtureScan(fault:MixtureFault,repaired:boolean,regime:MixtureRegime):number{
+ if(repaired)return regime==='idle'?2:3;
+ return fault==='intakeLeak'?(regime==='idle'?18:5):(regime==='idle'?5:18);
+}
+export function mixtureSmoke(fault:MixtureFault,repaired:boolean,zone:SmokeZone):number{
+ return !repaired&&fault==='intakeLeak'&&zone==='впускной стык'?1:0;
+}
+export function mixtureFuel(fault:MixtureFault,repaired:boolean):number{return !repaired&&fault==='fuelSupply'?64:100;}
+export function mixtureProof(records:MixtureRecord[],fault:MixtureFault):boolean{
+ const before=records.filter(r=>!r.afterRepair);
+ const scans=before.some(r=>r.kind==='scan'&&r.target==='idle'&&r.value===mixtureScan(fault,false,'idle'))&&before.some(r=>r.kind==='scan'&&r.target==='load'&&r.value===mixtureScan(fault,false,'load'));
+ const allSmoke=SMOKE_ZONES.every(z=>before.some(r=>r.kind==='smoke'&&r.target===z&&r.value===mixtureSmoke(fault,false,z)));
+ return scans&&allSmoke&&before.some(r=>r.kind==='fuel'&&r.value===mixtureFuel(fault,false));
+}
+export function mixtureRetest(records:MixtureRecord[]):boolean{
+ const after=records.filter(r=>r.afterRepair);
+ return after.some(r=>r.kind==='scan'&&r.target==='idle'&&r.value<=3)&&after.some(r=>r.kind==='scan'&&r.target==='load'&&r.value<=3)&&after.some(r=>r.kind==='fuel'&&r.value===100)&&SMOKE_ZONES.every(z=>after.some(r=>r.kind==='smoke'&&r.target===z&&r.value===0));
+}
