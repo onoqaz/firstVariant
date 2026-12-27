@@ -56,6 +56,7 @@ try{
  await page.keyboard.down('w');await page.waitForTimeout(650);await page.keyboard.up('w');
  await page.waitForFunction(x=>document.querySelector('canvas')?.dataset.position!==x,before);
  result.tests.push('WebGL workshop rendered, FPS movement responds to keyboard');
+ await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-locked').waitFor();await click('Заказ');result.tests.push('Expert compatibility career is locked at start');
  await click('Принять первый заказ');await phase('Диагностика');
  await click('Включить фары');await click('Взять мультиметр');
  await click('Плохая масса');await phase('Диагностика');
@@ -282,13 +283,13 @@ try{
  await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
  await click('Осмотреть учебный кабель');await click('Измерить учебный источник');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));await snap('26-cafe-side-quest');
  result.tests.push('Optional cafe job, before-after evidence and independent reward');
- await click('КПК');await click('Карта исходного курса · 39 модулей');assert.equal(await page.locator('.course-panel .archive-order').count(),39);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));await snap('27-course-map');
+ await click('КПК');await click('Карта исходного курса · 41 модуль');assert.equal(await page.locator('.course-panel .archive-order').count(),41);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));await snap('27-course-map');
  await click('Лабораторные из курса');for(const x of [0,1000,5000,10000]){await click(x+' Ом');await click('Записать учебное показание');}
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('28-divider-lab');
  await click('Pull-Up ЭБУ');for(const x of ['Нормальная модель','Обрыв','Условное КЗ']){await click(x);await click('Записать учебное показание');}
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('29-pullup-lab');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());
- result.tests.push('Original 39-module course map, divider and Pull-Up laboratory models and save persistence');
+ result.tests.push('Expanded 41-module course map, divider and Pull-Up laboratory models and save persistence');
  await click('Чтение схем · М10–13');await click('F2 · соседняя');assert.ok((await page.getByTestId('schema-message').textContent()).includes('не очередной'));
  for(const x of ['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'])await click(x);
  assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));await snap('34-german-diagram');
@@ -297,6 +298,22 @@ try{
  await click('Американская школа');for(const x of ['HOT ALL TIMES','Fuse F1','Relay R1','C101','Lamp L1','G101'])await click(x);
  assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));await snap('35-us-diagram');
  result.tests.push('Three original schematic school exercises and wrong-branch evidence');
+ await click('Колхозим по уму');await click('Согласовать требования клиента');await page.getByTestId('compat-part-L-24').click();await click('Заполнить паспорт совместимости');
+ await click('Испытать: Номинальный режим');assert.ok((await page.getByTestId('compat-message').textContent()).includes('не разрешено'));
+ const compatTestAll=async()=>{for(const label of ['Номинальный режим','Переходный режим','Тепловой и циклический контроль','Выключение и ток покоя'])await click('Испытать: '+label);};
+ await page.getByTestId('compat-part-S-17U').click();await click('Прямая замена');await click('Заполнить паспорт совместимости');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));
+ await page.getByTestId('compat-part-S-17').click();await click('Прямая замена');await click('Заполнить паспорт совместимости');assert.equal(await page.getByTestId('compat-total').textContent(),'1200 ₽');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap('39-donor-direct');
+ result.tests.push('Direct donor: reject voltage and worn part, full cost and four tests');
+ for(const [id,setup,method,label] of [['L-31','Согласованный переходник и крепление','Обратимая адаптация','40-donor-adapter'],['V-44','Согласованный переходник и крепление','Функциональная замена','41-donor-functional'],['KIT-6','Документированный компонентный набор','Инженерная самоделка','42-donor-design']]){
+  await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await page.getByTestId('compat-part-'+id).click();await click(method);await click('Заполнить паспорт совместимости');await click('Испытать: Номинальный режим');assert.ok((await page.getByTestId('compat-message').textContent()).includes('не разрешено'));
+  await click(setup);await click('Заполнить паспорт совместимости');await click('Испытать: Номинальный режим');await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap(label);
+  result.tests.push(method+': documented setup and independent bench evidence');
+ }
+ await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await click('Обосновать отказ и направить в сервис');assert.ok((await page.getByTestId('compat-message').textContent()).includes('обосновать'));await click('Проверить допустимость работ');await click('Обосновать отказ и направить в сервис');await page.getByTestId('compat-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('3460 XP'));await snap('43-donor-refusal');
+ result.tests.push('Documented refusal for safety-critical request, no installation');
+ await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-career-complete').waitFor();assert.equal(await page.locator('.compat .archive-order').count(),5);
+ await click('КПК');await click('Карта исходного курса · 41 модуль');assert.equal(await page.locator('.course-panel .archive-order').count(),41);assert.ok((await page.locator('.course-panel .archive-order').last().textContent()).includes('Доказательств: 4'));await snap('44-donor-course');
+ result.tests.push('Five expert reports persist and new M40/41 evidence maps to course');
  await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
  // New browser save: interact with the actual master mesh through the camera.

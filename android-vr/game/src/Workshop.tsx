@@ -158,7 +158,7 @@ export default function Workshop({state,onInteract}:Props){
   txt('СТО · БЕРЁЗОВКА',1.27,.25,2.1,1.76,12.63,Math.PI);marker(2.1,1.58,12.45,'yardBoard','Объявления у ворот');
   txt('КОНТАКТ · СТО',3.5,.55,0,2.76,5.52);
   for(let i=-10;i<=10;i+=2)box(i,1.1,13.8,.12,2.1,.12,'#6a6459');
-  for(const x of [-8,7,12]){cylinder(x,1.9,12,.12,3.8,'#736a54');for(let tier=0;tier<3;tier++){const m=new T.Mesh(new T.ConeGeometry(1.4-tier*.32,2.35,7),mat(tier%2?'#58735d':'#49634d'));m.position.set(x,2.18+tier*1.04,12);scene.add(m);}}
+  for(const [x,z] of [[-8,12],[7,12],[12,16.8]]){cylinder(x,1.9,z,.12,3.8,'#736a54');for(let tier=0;tier<3;tier++){const m=new T.Mesh(new T.ConeGeometry(1.4-tier*.32,2.35,7),mat(tier%2?'#58735d':'#49634d'));m.position.set(x,2.18+tier*1.04,z);scene.add(m);}}
   // Bench on left side; shadow-free silhouettes with actual props.
   surface(box(-3.65,.86,-2.25,1.7,.16,2.35,'#a78a68'),'wood',3,2);
   for(const x of [-4.25,-3.05])for(const z of [-3.2,-1.3])box(x,.43,z,.09,.8,.09,'#35484c');

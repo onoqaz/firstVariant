@@ -220,7 +220,7 @@ export const CourseListPage: React.FC = () => {
             </div>
             <h2 className="text-2xl font-extrabold mt-1">{LEVEL_TITLES[levelFilter]}</h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Всего в курсе: {modules.length} модулей (01–39) · Изучено на этом уровне: {levelCompletedCount} из {levelModules.length}. Читай подглавы по порядку, отвечай на вопросы и открывай практику и игру модуля.
+              Всего в курсе: {modules.length} модулей · Изучено на этом уровне: {levelCompletedCount} из {levelModules.length}. Читай подглавы по порядку, отвечай на вопросы и открывай практику и игру модуля.
             </p>
           </div>
         </div>

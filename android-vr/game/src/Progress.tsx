@@ -1,3 +1,5 @@
+import {COMPAT_JOBS} from './compatCareer';
+import {COURSE_MODULES} from './courseCoverage';
 import {sensorRecordText} from './SensorOrder';
 import {recordText} from './MixtureOrder';
 import {signalRecordText} from './SignalOrder';
@@ -6,7 +8,7 @@ import {chargeRecordText} from './ChargeOrder';
 import {bodyRecordText} from './BodyOrder';
 import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
-import {CASES,FAULTS,POINTS,complaint,type GameState,NPC_IDS,type NpcId} from './model';
+import {CASES,FAULTS,POINTS,complaint,compatUnlocked,type GameState,NPC_IDS,type NpcId} from './model';
 const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка',tamara:'Тамара · кафе',lena:'Лена · студентка'};
 export function completedCount(s:GameState){return Math.min(FAULTS.length,Math.max(0,s.seed+(s.phase==='done'?1:0)));}
 export const skills=[
@@ -21,7 +23,7 @@ export const skills=[
  {name:'Кузовные приводы',cases:[17,18],desc:'Напряжение, ток, команда, движение и независимый контроль.'},
  {name:'Датчики и общая опорная цепь',cases:[19,20],desc:'Сканер, общая опора и две независимые сигнальные ветви.'}
 ];
-export default function Progress({state:s,onPractice,onCafe,onCourse}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void;onCourse:()=>void}){
+export default function Progress({state:s,onPractice,onCafe,onCourse,onCompat}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void;onCourse:()=>void;onCompat:()=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
  const complete=completedCount(s),known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
@@ -32,7 +34,7 @@ export default function Progress({state:s,onPractice,onCafe,onCourse}:{state:Gam
   {skills.map(skill=>{const count=skill.cases.filter(k=>k<complete).length;return <div className="skill" key={skill.name}><b>{skill.name}</b><span>{count}/{skill.cases.length}</span><small>{skill.desc}</small><div className="progress-track"><i style={{width:100*count/skill.cases.length+'%'}}/></div></div>})}
   <h3>Специализация · {s.advancedBadges?.length||0}/{LAB_IDS.length}</h3><ul className="known-list">{LAB_IDS.map(id=><li key={id} className={s.advancedBadges?.includes(id)?'known':''}>{s.advancedBadges?.includes(id)?'✓':'○'} {LAB_NAMES[id]}</li>)}</ul>
   <h3>Сюжетная специализация чип-тюнера</h3><p>{s.tuningCareer?.reports.length||0}/2 специальных заказов. {s.advancedBadges?.includes('tuning')&&s.xp>=900?'Допуск открыт: Стенд → Калибровка или Аркадий.':'Допуск после 900 XP и учебной лаборатории.'}</p>
-  <button className="primary" onClick={onCourse}>Карта исходного курса · 39 модулей</button>
+  <h3>Колхозим по уму · {s.compatCareer?.reports.length||0}/{COMPAT_JOBS.length}</h3><p>{compatUnlocked(s)?'Допуск мастер-эксперта открыт. В каталоге сохраняются результаты.' :'Допуск после 20 основных заказов и 2000 XP.'}</p><button className="secondary" onClick={onCompat}>Донорский каталог</button><button className="primary" onClick={onCourse}>Карта исходного курса · {COURSE_MODULES.length} модуль</button>
   <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
   <h3>Необязательное дело</h3>{s.cafeQuest?<button className="secondary" onClick={onCafe}>{s.cafeQuest.phase==='done'?'Задача Лены завершена':'Задача Лены · пропадает питание'}</button>:<p>Познакомься с Леной в кафе «У поворота».</p>}
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">

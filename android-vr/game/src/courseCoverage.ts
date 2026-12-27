@@ -1,5 +1,5 @@
-// Source traceability for the original 39 Markdown modules. This records partial evidence, not certification.
-export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];next:string;file:string;sourceSha:string;question:string;questionSha:string}
+// Source traceability for the 39 original Markdown modules plus M40/41. This records partial evidence, not certification.
+export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];specializations?:string[];next:string;file:string;sourceSha:string;question:string;questionSha:string}
 export const COURSE_MODULES:CourseModule[]=[
   {
     "id": 1,
@@ -639,6 +639,43 @@ export const COURSE_MODULES:CourseModule[]=[
     "sourceSha": "775144f6aeec609e7d6bf4cd9a1b64ebe1b38f6a",
     "question": "Module_39_Итоговый_проект_questions.md",
     "questionSha": "134bd4a77a502638b384e847cd5a7356761cbc74"
+  },
+  {
+    "id": 40,
+    "name": "Колхозим по уму: взаимозаменяемость",
+    "level": 4,
+    "concepts": "OE-кроссы, точная конфигурация, паспорт совместимости, типы замены, донорские детали",
+    "cases": [],
+    "labs": [],
+    "specializations": [
+      "K-01",
+      "K-02",
+      "K-03"
+    ],
+    "next": "Расширять каталог документированных учебных доноров.",
+    "file": "Module_40_Взаимозаменяемость_деталей.md",
+    "sourceSha": "12b1842853a20ba8b9f655677bd6f597c9373a2c",
+    "question": "Module_40_Взаимозаменяемость_деталей_questions.md",
+    "questionSha": "1e355895cccf1072d5e10975a9813ab63ca0f1aa"
+  },
+  {
+    "id": 41,
+    "name": "Инженерная адаптация и экономика",
+    "level": 4,
+    "concepts": "Техническое задание, обратимое сопряжение, четыре испытания, полная стоимость, обоснованный отказ",
+    "cases": [],
+    "labs": [],
+    "specializations": [
+      "K-02",
+      "K-03",
+      "K-04",
+      "K-05"
+    ],
+    "next": "Дополнительные стенды, разные бюджеты и повторная проверка после изменения конструкции.",
+    "file": "Module_41_Инженерная_адаптация_и_экономика.md",
+    "sourceSha": "04867f9fe3945b7d15e2473a4d6504e9a35ab2d7",
+    "question": "Module_41_Инженерная_адаптация_и_экономика_questions.md",
+    "questionSha": "35e867cd3d6a98683e6d6120f35382b7f4e5a902"
   }
 ];
 export type CourseLabId='divider'|'pullup'|'schemeDe'|'schemeAsia'|'schemeUs';

@@ -1,12 +1,14 @@
 import {describe,it,expect} from 'vitest';
 import {COURSE_MODULES,dividerVoltage,pullupVoltage} from './courseCoverage';
+import {COMPAT_IDS} from './compatCareer';
 import {CASES} from './model';
 describe('source course traceability and original exercises',()=>{
- it('all 39 module IDs and question files are mapped, existing cases valid',()=>{
-  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:39},(_,i)=>i+1));
+ it('all 41 module IDs and question files are mapped, existing cases valid',()=>{
+  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:41},(_,i)=>i+1));
   for(const m of COURSE_MODULES){
    expect(m.sourceSha).toHaveLength(40);expect(m.questionSha).toHaveLength(40);
    for(const id of m.cases)expect(Object.values(CASES).some(c=>c.id===id)).toBe(true);
+   for(const id of m.specializations||[])expect(COMPAT_IDS).toContain(id);
   }
  });
  it('M02 lab 5 divider: zero, equal, larger resistance',()=>{
