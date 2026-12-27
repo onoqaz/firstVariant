@@ -13,7 +13,7 @@ export const skills=[
  {name:'Система питания и герметичность',cases:[9,10],desc:'Сканер, виртуальный трассер и нормализованный индекс подачи.'},
  {name:'Анализ формы сигнала и вклада цилиндров',cases:[11,12],desc:'Осциллограф, мотортестер и независимый контроль.'}
 ];
-export default function Progress({state:s,onPractice,onCafe}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void}){
+export default function Progress({state:s,onPractice,onCafe,onCourse}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void;onCourse:()=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
  const complete=completedCount(s),known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
@@ -24,6 +24,7 @@ export default function Progress({state:s,onPractice,onCafe}:{state:GameState;on
   {skills.map(skill=>{const count=skill.cases.filter(k=>k<complete).length;return <div className="skill" key={skill.name}><b>{skill.name}</b><span>{count}/{skill.cases.length}</span><small>{skill.desc}</small><div className="progress-track"><i style={{width:100*count/skill.cases.length+'%'}}/></div></div>})}
   <h3>Специализация · {s.advancedBadges?.length||0}/{LAB_IDS.length}</h3><ul className="known-list">{LAB_IDS.map(id=><li key={id} className={s.advancedBadges?.includes(id)?'known':''}>{s.advancedBadges?.includes(id)?'✓':'○'} {LAB_NAMES[id]}</li>)}</ul>
   <h3>Сюжетная специализация чип-тюнера</h3><p>{s.tuningCareer?.reports.length||0}/2 специальных заказов. {s.advancedBadges?.includes('tuning')&&s.xp>=900?'Допуск открыт: Стенд → Калибровка или Аркадий.':'Допуск после 900 XP и учебной лаборатории.'}</p>
+  <button className="primary" onClick={onCourse}>Карта исходного курса · 39 модулей</button>
   <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
   <h3>Необязательное дело</h3>{s.cafeQuest?<button className="secondary" onClick={onCafe}>{s.cafeQuest.phase==='done'?'Задача Лены завершена':'Задача Лены · пропадает питание'}</button>:<p>Познакомься с Леной в кафе «У поворота».</p>}
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">

@@ -20,3 +20,5 @@
 .lab-mode-grid{grid-template-columns:repeat(2,1fr)}.tuning-career>.primary,.tuning-career>.secondary{margin-top:8px}.tuning-career .task{margin:9px 0}.tuning-career .message{margin:10px 0}
 
 .cafe-quest .primary{margin:7px 0}.cafe-quest .task{margin:8px 0}.cafe-quest .message{margin:8px 0}
+
+.course-panel .task a{color:#e3c684;font-size:11px}.course-panel .task{margin:7px 0}.course-labs .lcd{margin:9px 0}.course-labs>.primary{margin:7px 0}

@@ -1,0 +1,16 @@
+import {describe,it,expect} from 'vitest';
+import {COURSE_MODULES,dividerVoltage,pullupVoltage} from './courseCoverage';
+import {CASES} from './model';
+describe('source course traceability and original exercises',()=>{
+ it('all 39 module IDs and question files are mapped, existing cases valid',()=>{
+  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:39},(_,i)=>i+1));
+  for(const m of COURSE_MODULES){
+   expect(m.sourceSha).toHaveLength(40);expect(m.questionSha).toHaveLength(40);
+   for(const id of m.cases)expect(Object.values(CASES).some(c=>c.id===id)).toBe(true);
+  }
+ });
+ it('M02 lab 5 divider: zero, equal, larger resistance',()=>{
+  expect(dividerVoltage(12,1000,0)).toBe(0);expect(dividerVoltage(12,1000,1000)).toBe(6);expect(dividerVoltage(12,1000,5000)).toBe(10);expect(dividerVoltage(12,1000,10000)).toBeCloseTo(10.909);
+ });
+ it('M02 lab 6 pull-up: normal, open, short',()=>{expect(pullupVoltage('normal')).toBe(1);expect(pullupVoltage('open')).toBe(5);expect(pullupVoltage('short')).toBe(0);});
+});

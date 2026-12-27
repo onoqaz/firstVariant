@@ -218,3 +218,8 @@ it('Lena side quest is optional and pays only once',()=>{
  for(const action of ['discover','accept','inspect','source','rest','move','conclude','repair','rest','move','finish'] as const)s=reduce(s,{type:'cafeQuest',action});
  expect(s.xp).toBe(80);expect(s.cash).toBe(500);expect(reduce(s,{type:'cafeQuest',action:'finish'}).xp).toBe(80);expect(loadSave(JSON.stringify(s))?.cafeQuest?.phase).toBe('done');
 });
+it('course exercise evidence persists without advancing or paying an order',()=>{
+ let s=reduce(initialState(),{type:'completeCourseLab',lab:'divider'});s=reduce(s,{type:'completeCourseLab',lab:'pullup'});s=reduce(s,{type:'completeCourseLab',lab:'divider'});
+ expect(s.courseBadges).toEqual(['divider','pullup']);expect(s.xp).toBe(0);
+ s=reduce(s,{type:'start',seed:0});expect(loadSave(JSON.stringify(s))?.courseBadges).toEqual(['divider','pullup']);
+});
