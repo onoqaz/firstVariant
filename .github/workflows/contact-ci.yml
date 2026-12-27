@@ -27,10 +27,17 @@ jobs:
         run: |
           docker compose version
           docker compose config --quiet
+      - name: Prepare writable artifact directory
+        run: mkdir -p artifacts
       - name: Build and start web
         run: docker compose up -d --build --wait web
       - name: Typecheck, unit and browser tests in Docker
         run: docker compose run --rm --build qa
+      - name: Export verified web build
+        if: success()
+        run: |
+          mkdir -p artifacts/web-dist
+          docker compose cp web:/usr/share/nginx/html/. artifacts/web-dist/
       - name: Capture logs
         if: always()
         run: |
