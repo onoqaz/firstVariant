@@ -176,6 +176,22 @@ try{
  await click('Записать контроль защиты');await click('Завершить упражнение');
  assert.ok((await page.getByTestId('protection-message').textContent()).includes('✓'));await snap('12-protection-bench');
  result.tests.push('Protection stand: repeated fuse trip, isolate, prove, fix, verify without larger fuse');
+ await click('Лаборатория');await click('Запись 2');await click('Записать осциллограмму');await click('Выпадает импульс');assert.ok((await page.getByTestId('scope-message').textContent()).includes('✓'));await snap('17-scope');
+ await click('Запись 3');await click('Каналы A + B');await click('Записать осциллограмму');await click('Необычный сдвиг двух каналов');assert.ok((await page.getByTestId('scope-message').textContent()).includes('✓'));
+ await click('Мотортестер');await click('Записать вклад цилиндров');await click('Отклонение: цилиндр 3');assert.ok((await page.getByTestId('motor-message').textContent()).includes('✓'));await snap('18-motor');
+ await click('Дымогенератор');assert.equal(await button('Включить трассер').isDisabled(),true);await click('Остановить учебный двигатель');await click('Включить трассер');
+ for(const z of ['1. Осмотреть участок: впускной стык','2. Осмотреть участок: вакуумная ветвь','3. Осмотреть участок: корпус фильтра'])await click(z);
+ await click('Утечка: впускной стык');assert.ok((await page.getByTestId('smoke-message').textContent()).includes('✓'));await snap('19-smoke');
+ await click('Сканер');await click('Записать параметры');await click('Повышенные обороты');await click('Записать параметры');await click('Проверить герметичность впуска');assert.ok((await page.getByTestId('scanner-message').textContent()).includes('✓'));await snap('20-scanner');
+ await click('Чип-тюнинг');await click('Сохранить учебную калибровку');assert.ok((await page.getByTestId('tuning-message').textContent()).includes('запрещено'));
+ await click('Записать штатный эталон');const high=page.getByRole('slider',{name:'Высокая нагрузка',exact:true});await high.focus();await high.press('End');
+ for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Тест: '+label);
+ await click('Сохранить учебную калибровку');assert.ok((await page.getByTestId('tuning-message').textContent()).includes('запрещено'));
+ await click('Вернуть штатную карту');const low=page.getByRole('slider',{name:'Низкая нагрузка',exact:true});await low.focus();for(let n=0;n<4;n++)await low.press('ArrowRight');for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Тест: '+label);
+ await click('Сохранить учебную калибровку');assert.ok((await page.getByTestId('tuning-message').textContent()).includes('✓'));await snap('21-tuning');
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('Специализация · 5/5'));
+ await page.reload({waitUntil:'networkidle'});await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('Специализация · 5/5'));
+ result.tests.push('Five specialist instruments, scope evidence, safe simulated tuning, credential persistence');
  await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
  // New browser save: interact with the actual master mesh through the camera.

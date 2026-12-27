@@ -1,3 +1,4 @@
+import {LAB_IDS,type LabId} from './advancedModel';
 // Pure, deterministic teaching model. All voltages refer to this fictional 12 V circuit.
 export type Fault = 'ground' | 'supply' | 'fuse' | 'wire' | 'battery' | 'starterSupply' | 'starterGround' | 'relay' | 'relayControl';
 export type Point = 'batteryPlus' | 'batteryMinus' | 'lampPlus' | 'lampMinus' | 'fuseIn' | 'fuseOut' | 'starterPlus' | 'starterMinus' | 'relayIn' | 'relayOut' | 'relayCoil';
@@ -12,7 +13,7 @@ export interface GameState {
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';
   readings:Measurement[]; guess:Fault|null; hints:number;
   xp:number; cash:number; message:string;
-  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean;
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; advancedBadges?:LabId[];
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
@@ -33,7 +34,7 @@ export const complaint=(fault:Fault)=>isRelayCase(fault)?'Обе фары не �
 export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point}
- | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
+ | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'reset';seed:number} | {type:'nextOrder'};
 
@@ -41,7 +42,7 @@ const note = (s:GameState,message:string):GameState => ({...s,message});
 export function initialState(seed=0):GameState {
   return {version:1,seed,variant:FAULTS[Math.abs(seed)%FAULTS.length],phase:'intro',
     lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',
-    readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],message:'Первый день на СТО. Познакомься с мастером.'};
+    readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],message:'Первый день на СТО. Познакомься с мастером.'};
 }
 export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):Record<Point,number> {
   // Ideal source 12.4 V, 3 Ω equivalent filament, 1.043478 Ω bad contact.
@@ -116,6 +117,7 @@ export function hasRetest(s:GameState):boolean {
 export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='reset') return initialState(a.seed);
   if(a.type==='practiceSetup')return {...initialState(a.seed),practice:true,ownedLamp:a.ownedLamp,shopKnown:a.shopKnown,message:'Тренировка: прогресс основной смены не изменится.'};
+  if(a.type==='completeLab')return {...s,advancedBadges:[...new Set([...(s.advancedBadges||[]),a.lab])],message:'Учебное упражнение выполнено.'};
   if(a.type==='meetNpc')return {...s,knownNPCs:[...new Set([...(s.knownNPCs||[]),a.npc])]};
   if(a.type==='visitShop')return {...s,shopKnown:true,knownNPCs:[...new Set<NpcId>([...(s.knownNPCs||[]),'shopkeeper'])],message:'Сергей показал каталог. Теперь можно открыть его из сумки.'};
   if(a.type==='buyLamp'){
@@ -125,10 +127,10 @@ export function reduce(s:GameState,a:Action):GameState {
     if(s.cash<LAMP_PRICE)return note(s,'Не хватает игровых рублей. Заверши заказ; инструмент необязателен.');
     return {...s,cash:s.cash-LAMP_PRICE,ownedLamp:true,message:'Контрольная лампа добавлена в набор; покупка только за игровые рубли.'};
   }
-  if(a.type==='nextOrder') return s.phase==='done'&&!s.practice&&s.seed<FAULTS.length-1?{...initialState(s.seed+1),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[]}:s;
+  if(a.type==='nextOrder') return s.phase==='done'&&!s.practice&&s.seed<FAULTS.length-1?{...initialState(s.seed+1),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[]}:s;
   if(a.type==='start') {
     if(s.phase!=='intro') return s;
-    return {...initialState(a.seed),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],practice:s.practice,phase:'diagnose',message:isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
+    return {...initialState(a.seed),xp:s.xp,cash:s.cash,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],practice:s.practice,phase:'diagnose',message:isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
   }
   if(s.phase==='intro') return note(s,'Сначала поговори с мастером и прими заказ.');
   if(s.phase==='done') return note(s,'Заказ закрыт. Можно начать следующий вариант.');
@@ -191,6 +193,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.red!==null&&!isPoint(d.red))||(d.black!==null&&!isPoint(d.black))||
       (d.guess!==null&&!FAULTS.includes(d.guess as Fault))||
       !Array.isArray(d.readings)||d.readings.length>80||!d.readings.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean')||
+      (d.advancedBadges!==undefined&&(!Array.isArray(d.advancedBadges)||d.advancedBadges.length>LAB_IDS.length||!d.advancedBadges.every(k=>LAB_IDS.includes(k))))||
       (d.practice!==undefined&&typeof d.practice!=='boolean')||
       (d.knownNPCs!==undefined&&(!Array.isArray(d.knownNPCs)||d.knownNPCs.length>NPC_IDS.length||!d.knownNPCs.every(n=>NPC_IDS.includes(n))))||
       (d.history!==undefined&&(!Array.isArray(d.history)||d.history.length>128||!d.history.every(h=>h&&Number.isSafeInteger(h.seed)&&typeof h.caseId==='string'&&FAULTS.includes(h.fault)&&Number.isFinite(h.hints)&&Array.isArray(h.measurements)&&h.measurements.length<=80&&h.measurements.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean'))))||

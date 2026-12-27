@@ -3,7 +3,7 @@ import * as T from 'three';
 import {canWalk,zone,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|WorldInteract;
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
@@ -161,6 +161,8 @@ export default function Workshop({state,onInteract}:Props){
   for(let n=0;n<5;n++){box(-4.45,2.19,-3.15+n*.36,.04,.025,.26,'#646d6b');box(-4.48,2.06,-3.15+n*.36,.035,.25,.035,'#9fa7a1');}
   box(-4.58,2.82,0,.055,.06,9,'#697572');for(let z=-4.6;z<=4.6;z+=1.15)box(-4.55,2.82,z,.065,.12,.045,'#b7b8ac');
   txt('12 В · V⎓',.65,.23,-4.52,1.48,-3.35,Math.PI/2,'#e9e1c9','#555c51');
+  // Station for specialist bench experiments: a scope case, scanner and chart.
+  box(3.88,1.15,-2.77,.65,.30,.40,'#40595a');box(3.88,1.20,-2.55,.49,.17,.025,'#97b2a5');txt('ЛАБОРАТОРИЯ',1.1,.28,4.43,2.27,-2.8,-Math.PI/2,'#e2d6a6','#3d5357');marker(3.42,1.48,-2.75,'advancedLab','Диагностическая лаборатория');
   // Drawer cabinet, old parts, shelves and notice board.
   box(-3.75,.93,.25,1.05,1.85,.82,'#426875');
   for(let i=0;i<5;i++){box(-3.75,.33+i*.32,.68,.89,.27,.055,'#63818a');box(-3.75,.37+i*.32,.72,.23,.045,.05,'#bbc6c2');}

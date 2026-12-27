@@ -1,3 +1,4 @@
+import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
 import {CASES,FAULTS,POINTS,complaint,type GameState,type NpcId} from './model';
 const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин'};
@@ -17,6 +18,7 @@ export default function Progress({state:s,onPractice}:{state:GameState;onPractic
   <h3>Первая смена · {complete}/{FAULTS.length} заказов</h3>
   <div className="progress-track"><i style={{width:100*complete/FAULTS.length+'%'}}/></div>
   {skills.map(skill=>{const count=skill.cases.filter(k=>k<complete).length;return <div className="skill" key={skill.name}><b>{skill.name}</b><span>{count}/{skill.cases.length}</span><small>{skill.desc}</small><div className="progress-track"><i style={{width:100*count/skill.cases.length+'%'}}/></div></div>})}
+  <h3>Специализация · {s.advancedBadges?.length||0}/{LAB_IDS.length}</h3><ul className="known-list">{LAB_IDS.map(id=><li key={id} className={s.advancedBadges?.includes(id)?'known':''}>{s.advancedBadges?.includes(id)?'✓':'○'} {LAB_NAMES[id]}</li>)}</ul>
   <h3>Знакомства · {known.size}/5</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">
     <path d="M44 30V104H115V74H265" stroke="#b5afa2" strokeWidth="19" fill="none" strokeLinecap="round"/>
