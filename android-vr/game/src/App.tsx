@@ -1,0 +1,66 @@
+import {useEffect,useReducer,useState} from 'react';
+import Workshop,{type InteractId} from './Workshop';
+import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,type Point,type Action} from './model';
+const SAVE='contact-save-v1';
+const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
+const init=()=>{try{return loadSave(localStorage.getItem(SAVE))||initialState();}catch{return initialState();}};
+export default function App(){
+ const [s,dispatch]=useReducer(reduce,undefined,init);
+ const [tab,setTab]=useState<'order'|'journal'>('order');
+ const [dialog,setDialog]=useState('');
+ useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(s));}catch{/* browser storage may be blocked */}},[s]);
+ const run=(a:Action)=>{setDialog('');dispatch(a);};
+ const interact=(id:InteractId)=>{
+  if(id==='master'){if(s.phase==='intro')run({type:'start',seed:s.seed});else run({type:'hint'});return;}
+  if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
+  if(id==='switch'){run({type:'toggleLights'});return;}
+  if(id==='bench'){setDialog('Стенд: напряжение между точками показывает разность потенциалов. Проверяй под нагрузкой; один и тот же симптом может иметь две разные причины.');return;}
+  if(id==='notice'){setTab('order');setDialog('Первый заказ: тусклая правая фара. Никаких лишних замен.');return;}
+  if(id in POINTS)run({type:'probe',point:id as Point});
+ };
+ const display=s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'— —';
+ const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
+ const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
+ return <main className="app">
+  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> СМЕНА 01</span><span>Ученик <strong>{s.xp} XP</strong></span><span className="cash">{s.cash.toLocaleString('ru-RU')} ₽</span></div></header>
+  <div className="game-layout">
+   <div className="world"><Workshop state={s} onInteract={interact}/>
+    <div className="world-bottom"><span>Мастерская · Берёзовка</span><div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<11?'dim':'on'):''}/></span></div><span>Учебная 12 В модель</span></div>
+   </div>
+   <aside className="console" aria-label="Панель диагностики">
+    <div className="phase" data-testid="phase"><span className="kicker">ЗАКАЗ № {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
+    <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length}</b></button></div>
+    {tab==='journal'?<div className="card journal">
+     <h2>Записанные измерения</h2>{s.readings.length===0?<p>Пока нет записей. Сними показания мультиметра.</p>:<ol>{s.readings.map((m,i)=><li key={i}><strong>{m.value.toFixed(2)} В</strong><span>{POINTS[m.red]} → {POINTS[m.black]}</span><small>{m.lights?'под нагрузкой':'без нагрузки'} · {m.afterRepair?'после':'до'} ремонта</small></li>)}</ol>}
+     <button className="secondary" onClick={()=>setTab('order')}>Вернуться к заказу</button>
+    </div>:<>
+     <div className="card order"><span className="kicker">ИГОРЬ САНЫЧ · МАСТЕР</span>
+      <h2>{s.phase==='intro'?'Добро пожаловать':'Правая фара светит тускло'}</h2>
+      <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
+      {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>Принять первый заказ</button>}
+      {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>Включи фары. Сравни напряжение на питающем участке и массе под нагрузкой.</span></div>}
+      {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>Выключи фары и сними щупы. Восстанови согласованный учебный контакт.</span></div>}
+      {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>Включи фары, измерь напряжение между точками правой фары, запиши результат.</span></div>}
+      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span><button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button></div>}
+     </div>
+     {s.phase!=='intro'&&s.phase!=='done'&&<>
+      <div className="card controls">
+       <div className="control-grid"><button className={s.lights?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{s.lights?'Выключить фары':'Включить фары'}</button><button className={s.tool?'active-control':''} onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button></div>
+       <div className="meter"><div className="meter-top"><span>МУЛЬТИМЕТР <b>V⎓</b></span><span>{s.tool?'● ВЗЯТ':'○ НА ВЕРСТАКЕ'}</span></div><div className="lcd" data-testid="meter-reading">{display}<small> В</small></div><div className="meter-probes"><span className="red">● {s.red?POINTS[s.red]:'Красный щуп'}</span><span className="black">● {s.black?POINTS[s.black]:'Чёрный щуп'}</span></div></div>
+       <p className="tiny">Выбери точки в 3D или ниже. Сейчас: <strong>{s.next==='red'?'красный':'чёрный'} щуп.</strong></p>
+       <div className="points"><button data-testid="point-batteryPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryPlus'})}>АКБ +</button><button data-testid="point-batteryMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryMinus'})}>АКБ −</button><button data-testid="point-lampPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampPlus'})}>Фара +</button><button data-testid="point-lampMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampMinus'})}>Фара −</button></div>
+       <div className="control-grid"><button data-testid="measure" disabled={!s.tool||!s.red||!s.black} className="primary" onClick={()=>run({type:'measure'})}>Записать показание</button><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>
+      </div>
+      {s.phase==='diagnose'&&<div className="card decision"><h3>Диагноз</h3><div className="control-grid"><button onClick={()=>run({type:'diagnose',fault:'ground'})}>Плохая масса</button><button onClick={()=>run({type:'diagnose',fault:'supply'})}>Питающий контакт</button></div></div>}
+      {s.phase==='repair'&&<div className="card decision"><h3>Учебный ремонт</h3><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>Восстановить согласованный контакт</button></div>}
+      {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
+      <button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button>
+     </>}
+    </>}
+    <div role="status" className="message" data-testid="message">{dialog||s.message}</div>
+    <footer><span>Сохранение в браузере</span><button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button></footer>
+   </aside>
+  </div>
+  <div className="bottom-note">WEB FIRST · вертикальный срез 0.1 · учебная симуляция не заменяет заводскую документацию</div>
+ </main>
+}

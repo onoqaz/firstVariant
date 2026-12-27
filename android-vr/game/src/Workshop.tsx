@@ -1,0 +1,193 @@
+import {useEffect,useRef,useState} from 'react';
+import * as T from 'three';
+import {lampVoltage,type GameState,type Point} from './model';
+
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice';
+interface Props {state:GameState;onInteract:(id:InteractId)=>void}
+type Target = {mesh:T.Object3D;id:InteractId;label:string};
+
+export default function Workshop({state,onInteract}:Props){
+ const host=useRef<HTMLDivElement>(null);
+ const stateRef=useRef(state), actionRef=useRef(onInteract); stateRef.current=state;actionRef.current=onInteract;
+ const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false);
+ const lockFn=useRef<()=>void>(()=>{});
+ useEffect(()=>{
+  const el=host.current;if(!el)return;
+  const scene=new T.Scene();scene.background=new T.Color('#84969a');scene.fog=new T.Fog('#84969a',16,42);
+  let renderer:T.WebGLRenderer;
+  try {renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
+  catch {setError('WebGL недоступен. Проверь поддержку графики браузером. Диагностическая панель остаётся доступной.');return;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.shadowMap.enabled=false;renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D-бокс СТО, вид от первого лица');renderer.domElement.dataset.testid='workshop-canvas';
+  el.appendChild(renderer.domElement);
+  const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(-2.8,1.65,4.4);
+  let yaw=-0.24,pitch=0;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
+  const targetList:Target[]=[]; const palette={
+   wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
+  };
+  const mat=(color:string,roughness=.82)=>new T.MeshStandardMaterial({color,roughness});
+  const box=(x:number,y:number,z:number,w:number,h:number,d:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
+  const cylinder=(x:number,y:number,z:number,r:number,h:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
+  const txt=(message:string,w:number,h:number,x:number,y:number,z:number,rot=0,fg='#d9e8e5',bg='#24363c')=>{
+    const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d')!;
+    ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 42px sans-serif';ctx.fillText(message,256,64,490);
+    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
+    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
+  };
+  const marker=(x:number,y:number,z:number,id:InteractId,label:string,color='#e9bb68')=>{
+    const a=new T.Mesh(new T.SphereGeometry(.095,12,10),new T.MeshBasicMaterial({color}));a.position.set(x,y,z);scene.add(a);
+    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide}));a.add(ring);
+    const hit=new T.Mesh(new T.SphereGeometry(.23,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(a.position);scene.add(hit);
+    targetList.push({mesh:hit,id,label});return a;
+  };
+  const register=(mesh:T.Object3D,id:InteractId,label:string)=>targetList.push({mesh,id,label});
+  // daylight, ceiling luminaires, and warm task light.
+  scene.add(new T.HemisphereLight('#ebf4f1','#4b4640',1.8));
+  const sun=new T.DirectionalLight('#fff1d2',2.0);sun.position.set(-3,6,7);scene.add(sun);
+  const warm=new T.PointLight('#ffe5bd',12,9,1.5);warm.position.set(-2.3,2.45,-2.3);scene.add(warm);
+  // Room: open front with roll-up door fixed overhead, low-poly workshop.
+  box(0,-.08,0,9.5,.16,11,palette.floor);
+  for(let z=-5;z<=5;z+=1.7)box(0,.005,z,9.15,.012,.018,'#545e60');
+  box(0,1.5,-5.45,9.5,3.1,.18,palette.wall);
+  box(-4.7,1.5,0,.18,3.1,11,palette.wall);box(4.7,1.5,0,.18,3.1,11,palette.wall);
+  box(0,3.1,0,9.5,.15,11,'#788482');
+  for(const x of [-4.45,4.45])box(x,.42,0,.08,.82,10.9,'#4c6970');
+  box(0,.42,-5.31,9.3,.82,.06,'#4c6970');
+  for(const x of [-4.35,4.35])box(x,1.5,5.35,.6,3,.25,'#4c5f63');
+  box(0,2.8,5.35,8.2,.45,.24,'#415f6c');
+  for(let i=0;i<7;i++)box(0,3.0,5.15-i*.12,8.1,.055,.08,'#768990');
+  for(const x of [-2.7,2.7])for(const z of [-3,1,4]){
+    box(x,2.98,z,1.3,.06,.18,'#374b50');box(x,2.94,z,1.1,.035,.12,'#f2e9cf');
+  }
+  for(const x of [-2.7,2.7]){box(x,2.15,-5.30,2.05,.95,.09,'#53808f');box(x,2.15,-5.23,.07,.95,.05,'#374e52');box(x,2.15,-5.23,2.05,.06,.05,'#374e52');}
+  txt('КОНТАКТ · СТО',3.1,.6,0,2.65,-5.28);txt('ДИАГНОСТИКА',1.6,.36,-4.54,2.55,-1.8,Math.PI/2);
+  txt('ПРИЁМКА',1.4,.32,4.54,2.25,3.7,-Math.PI/2);
+  // Service bay lines/road, exterior visible past the door.
+  for(const x of [-1.55,1.55])box(x,.018,-.5,.055,.018,6.4,'#d6ad54');
+  box(0,.018,2.7,3.15,.018,.06,'#d6ad54');
+  box(0,-.1,11,24,.15,11,'#777e76');box(0,1.05,14,23,2.1,.3,'#a6a39a');
+  for(let i=-10;i<=10;i+=2)box(i,1.1,13.8,.12,2.1,.12,'#6a6459');
+  for(const x of [-8,7,12]){cylinder(x,1.9,12,.12,3.8,'#736a54');const m=new T.Mesh(new T.ConeGeometry(1.25,3.8,7),mat('#667c63'));m.position.set(x,3.05,12);scene.add(m);}
+  // Bench on left side; shadow-free silhouettes with actual props.
+  box(-3.65,.86,-2.25,1.7,.16,2.35,'#775c42');
+  for(const x of [-4.25,-3.05])for(const z of [-3.2,-1.3])box(x,.43,z,.09,.8,.09,'#35484c');
+  box(-4.55,1.72,-2.3,.08,1.05,2.25,'#465958');
+  for(let i=0;i<7;i++){box(-4.49,1.5+i%2*.16,-3.15+i*.28,.045,.29,.06,'#b7c1b9');}
+  const tool=box(-3.45,1.03,-2.0,.30,.16,.42,'#d6a549');
+  box(-3.45,1.13,-2.04,.21,.022,.15,'#202c2c');box(-3.45,1.13,-1.91,.085,.025,.085,'#514b44');
+  register(tool,'tool','Мультиметр · взять / вернуть'); marker(-3.45,1.37,-2.0,'tool','Мультиметр');
+  box(-3.8,1.03,-2.85,.46,.16,.22,'#586c73');box(-3.42,1.05,-2.85,.22,.2,.22,'#894a3e');
+  const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);
+  for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}
+  // Drawer cabinet, old parts, shelves and notice board.
+  box(-3.75,.93,.25,1.05,1.85,.82,'#426875');
+  for(let i=0;i<5;i++){box(-3.75,.33+i*.32,.68,.89,.27,.055,'#63818a');box(-3.75,.37+i*.32,.72,.23,.045,.05,'#bbc6c2');}
+  for(let y=.55;y<2.5;y+=.53){box(3.95,y,-3.85,1.16,.065,2.25,'#566970');for(let n=0;n<3;n++)box(3.95,y+.20,-4.5+n*.64,.77,.32,.48,n%2?'#ad9470':'#6e8184');}
+  box(4.52,1.7,1.4,.075,.98,1.8,'#726751');txt('ЗАКАЗЫ / СМЕНА',1.45,.27,4.47,2.04,1.4,-Math.PI/2);
+  for(let i=0;i<4;i++)box(4.45,1.52+i%2*.23,.8+(i%2)*.52,.02,.18,.33,'#e1ddd0');
+  marker(4.23,1.8,1.4,'notice','Доска заказов');
+  // Reception desk and chair.
+  box(3.55,.85,3.65,1.55,.17,1.15,'#8a7962');box(3.55,.42,3.65,1.35,.78,.95,'#546c72');
+  box(3.65,1.08,3.4,.55,.31,.18,'#26383d');box(3.65,1.1,3.5,.49,.22,.018,'#779c9e');
+  box(3.1,1.0,3.9,.37,.025,.26,'#eee8d7');box(4.25,.46,4.55,.54,.08,.54,'#354b4e');box(4.25,.85,4.83,.54,.73,.12,'#354b4e');
+  // Master: low-poly original character, fixed conversational anchor.
+  const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
+  box(0,1.1,0,.51,.58,.30,'#315e65',npc);
+  box(-.13,.40,0,.20,.75,.23,'#34454b',npc);box(.13,.40,0,.20,.75,.23,'#34454b',npc);
+  box(-.13,.08,.07,.24,.15,.37,'#262e2e',npc);box(.13,.08,.07,.24,.15,.37,'#262e2e',npc);
+  box(-.34,1.08,0,.16,.58,.19,'#315e65',npc);box(.34,1.08,0,.16,.58,.19,'#315e65',npc);
+  box(0,1.55,0,.32,.32,.27,'#c49a77',npc);box(0,1.76,0,.36,.11,.3,'#41504a',npc);
+  box(0,1.6,.143,.21,.025,.018,'#66534a',npc);marker(-2.95,1.98,1.9,'master','Игорь Саныч');
+  register(npc,'master','Игорь Саныч · поговорить');
+  // Vehicle, front facing positive z. Fictional blue sedan, open hood.
+  const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
+  box(0,.55,0,1.78,.55,3.9,'#54768b',car);box(0,.36,0,1.85,.2,3.95,'#34474f',car);
+  box(0,1.05,-.52,1.48,.64,1.61,'#46677a',car);
+  box(0,1.11,.30,1.33,.40,.055,'#273b43',car);box(0,1.11,-1.33,1.35,.39,.055,'#273b43',car);
+  for(const x of [-.75,.75])box(x,1.14,-.52,.055,.34,1.35,'#354951',car);
+  for(const x of [-.86,.86])for(const z of [-1.23,1.23]){
+   const wheel=cylinder(x,.35,z,.34,.27,'#22282b',car);wheel.rotation.z=Math.PI/2;
+   const rim=cylinder(x+(x>0?.142:-.142),.35,z,.20,.025,'#849194',car);rim.rotation.z=Math.PI/2;
+  }
+  box(0,.54,1.96,1.82,.16,.14,'#2e383a',car);box(0,.68,1.97,.69,.20,.055,'#303b3e',car);
+  for(let i=0;i<5;i++)box(-.27+i*.135,.68,2,.04,.18,.025,'#606e72',car);
+  box(0,.43,2.055,.42,.12,.025,'#d9d9ce',car);
+  const left=box(-.61,.72,1.99,.46,.23,.075,'#b8b8a3',car);
+  const right=box(.61,.72,1.99,.46,.23,.075,'#b8b8a3',car);
+  const lm=left.material as T.MeshStandardMaterial,rm=right.material as T.MeshStandardMaterial;
+  const beamL=new T.PointLight('#fff1bb',0,4,2);beamL.position.set(-.61,.72,2.18);car.add(beamL);
+  const beamR=new T.PointLight('#fff1bb',0,4,2);beamR.position.set(.61,.72,2.18);car.add(beamR);
+  // Hood hinged open with engine bay and service points.
+  const hood=box(0,1.22,.63,1.70,.085,1.65,'#54768b',car);hood.rotation.x=-.82;
+  box(0,.88,1.03,1.5,.20,1.5,'#263338',car);
+  box(-.22,1.01,.88,.64,.31,.76,'#596367',car);
+  for(let j=0;j<4;j++)box(-.4+j*.12,1.2,1.04,.075,.065,.36,'#9aa5a2',car);
+  box(.58,1.03,1.17,.38,.25,.42,'#38464a',car);
+  box(.68,1.19,1.3,.11,.055,.11,'#c25547',car);box(.48,1.19,1.08,.11,.055,.11,'#9aaca8',car);
+  box(.54,.99,1.8,.13,.09,.15,'#c25547',car);box(.78,.99,1.8,.13,.09,.15,'#929f9d',car);
+  // Point markers in world coordinates: engine bay and front lamp. Rock-solid IDs.
+  const tagNodes=[
+   marker(.68,1.33,.40,'batteryPlus','АКБ +','#db6757'),
+   marker(.48,1.33,.18,'batteryMinus','АКБ −','#d8e5e4'),
+   marker(.42,1.10,.90,'lampPlus','Питание правой фары','#db6757'),
+   marker(.88,1.10,.90,'lampMinus','Масса правой фары','#d8e5e4'),
+  ];
+  marker(-1.25,1.13,-.05,'switch','Выключатель фар');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
+  // Renderer resize and camera controls.
+  const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+  const ro=new ResizeObserver(resize);ro.observe(el);resize();
+  const ray=new T.Raycaster(), keys=new Set<string>();let down=false,lastX=0,lastY=0,dragged=false;
+  let current:Target|undefined;let lastAim='';
+  function pick(px?:number,py?:number){
+   const rect=renderer.domElement.getBoundingClientRect();
+   const ndc=px===undefined?new T.Vector2(0,0):new T.Vector2((px-rect.left)/rect.width*2-1,-((py!-rect.top)/rect.height*2-1));
+   camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
+   const hits=ray.intersectObjects(targetList.map(x=>x.mesh),true);
+   for(const hit of hits){if(hit.distance>6)break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
+   return undefined;
+  }
+  const mouseMove=(e:MouseEvent)=>{
+   if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0023;pitch-=e.movementY*.0023;}
+   else if(down){if(Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY)>3)dragged=true;yaw-=(e.clientX-lastX)*.0032;pitch-=(e.clientY-lastY)*.0032;lastX=e.clientX;lastY=e.clientY;}
+   pitch=T.MathUtils.clamp(pitch,-1.35,1.35);
+  };
+  const md=(e:MouseEvent)=>{renderer.domElement.focus();down=true;dragged=false;lastX=e.clientX;lastY=e.clientY;};
+  const mu=()=>{down=false;};
+  const click=(e:MouseEvent)=>{if(dragged)return;const t=document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY);if(t)actionRef.current(t.id);};
+  const keydown=(e:KeyboardEvent)=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
+   const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){if(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement){keys.add(k);e.preventDefault();}}
+   if(k==='e'&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){const t=pick();if(t)actionRef.current(t.id);}
+  };
+  const keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());const blur=()=>keys.clear();
+  const change=()=>{setLocked(document.pointerLockElement===renderer.domElement);keys.clear();};
+  lockFn.current=()=>{renderer.domElement.focus();try {void Promise.resolve(renderer.domElement.requestPointerLock?.()).catch(()=>{});}catch{/* drag fallback */}};
+  const returnView=()=>{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();};
+  renderer.domElement.addEventListener('mousedown',md);window.addEventListener('mouseup',mu);renderer.domElement.addEventListener('click',click);
+  document.addEventListener('mousemove',mouseMove);document.addEventListener('pointerlockchange',change);
+  window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);
+  let raf=0,last=performance.now(),acc=0;
+  const canMove=(x:number,z:number)=>x>-4.34&&x<4.34&&z>-5.1&&z<5.1&&!(Math.abs(x)<1.15&&z>-3.1&&z<1.30);
+  function tick(now:number){
+   const dt=Math.min((now-last)/1000,.05);last=now;const forward=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0);
+   const side=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+   const speed=2.0*dt/Math.max(1,Math.hypot(forward,side));
+   const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
+   if(canMove(camera.position.x+dx,camera.position.z))camera.position.x+=dx;
+   if(canMove(camera.position.x,camera.position.z+dz))camera.position.z+=dz;
+   camera.rotation.set(pitch,yaw,0);
+   const s=stateRef.current;const p=s.lights?1:0, brightness=s.lights?Math.max(.15,Math.pow(lampVoltage(s)/12.4,2)):0;
+   lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
+   beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
+   for(const tag of tagNodes){tag.visible=s.tool;tag.quaternion.copy(camera.quaternion);}
+   current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
+   acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');}
+   renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+  return()=>{cancelAnimationFrame(raf);ro.disconnect();returnView();renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+   document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
+   scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
+  };
+ },[]);
+ return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span>СТО «Контакт» · бокс № 1</span></div><div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь / перетаскивание · E / клик'}</div></>}</section>
+}

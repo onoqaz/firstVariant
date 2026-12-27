@@ -1,0 +1,6 @@
+game/node_modules/
+game/dist/
+game/coverage/
+artifacts/
+qa/node_modules/
+.env

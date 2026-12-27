@@ -1,0 +1,48 @@
+import {describe,expect,it} from 'vitest';
+import {initialState,reduce,voltage,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
+const apply=(s:GameState,...a:Action[])=>a.reduce(reduce,s);
+const take=(seed:number)=>apply(initialState(seed),{type:'start',seed},{type:'takeTool'},{type:'toggleLights'});
+const measure=(s:GameState,red:Point,black:Point)=>apply(s,{type:'clearProbes'},{type:'probe',point:red},{type:'probe',point:black},{type:'measure'});
+describe('independent educational fixtures',()=>{
+ it('ground: battery 12.4 V, lamp drop 9.2 V, ground loss 3.2 V',()=>{
+  const s=take(0);expect(voltage(s,'batteryPlus','batteryMinus')).toBe(12.4);
+  expect(voltage(s,'lampPlus','lampMinus')).toBe(9.2);
+  expect(voltage(s,'lampMinus','batteryMinus')).toBe(3.2);
+  expect(voltage(s,'batteryPlus','lampPlus')).toBe(0);
+ });
+ it('supply: same symptom, loss is on positive side',()=>{
+  const s=take(1);expect(voltage(s,'lampPlus','lampMinus')).toBe(9.2);
+  expect(voltage(s,'batteryPlus','lampPlus')).toBe(3.2);
+  expect(voltage(s,'batteryMinus','lampMinus')).toBe(0);
+ });
+ it('unloaded, reversed and identical points',()=>{
+  const s=take(0);expect(voltage(s,'batteryMinus','lampMinus')).toBe(-3.2);
+  expect(voltage(s,'lampMinus','lampMinus')).toBe(0);
+  const off=reduce(s,{type:'toggleLights'});expect(voltage(off,'lampMinus','batteryMinus')).toBe(0);
+ });
+});
+describe('full order and safety',()=>{
+ for(const [seed,fault,red,black] of [[0,'ground','lampMinus','batteryMinus'],[1,'supply','batteryPlus','lampPlus']] as const){
+  it('complete '+fault,()=>{
+   let s=take(seed);
+   expect(reduce(s,{type:'diagnose',fault}).phase).toBe('diagnose');
+   s=measure(s,'lampPlus','lampMinus');expect(hasProof(s,fault)).toBe(false);
+   s=measure(s,red,black);expect(hasProof(s,fault)).toBe(true);
+   expect(reduce(s,{type:'diagnose',fault:fault==='ground'?'supply':'ground'}).phase).toBe('diagnose');
+   s=reduce(s,{type:'diagnose',fault});expect(s.phase).toBe('repair');
+   expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
+   s=apply(s,{type:'toggleLights'},{type:'clearProbes'},{type:'repair',fault});
+   expect(s.phase).toBe('retest');expect(s.repaired).toBe(true);
+   expect(reduce(s,{type:'finish'}).phase).toBe('retest');
+   s=reduce(s,{type:'toggleLights'});s=measure(s,'lampPlus','lampMinus');
+   expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});
+   expect(s.phase).toBe('done');expect(s.xp).toBe(100);expect(s.cash).toBe(1500);
+   expect(reduce(s,{type:'finish'}).xp).toBe(100);expect(loadSave(JSON.stringify(s))).toEqual(s);
+  });
+ }
+ it('rejects corrupt saves and unloaded evidence',()=>{
+  expect(loadSave(null)).toBe(null);expect(loadSave('{"version":1}')).toBe(null);
+  const s=measure(reduce(take(0),{type:'toggleLights'}),'lampMinus','batteryMinus');
+  expect(hasProof(s,'ground')).toBe(false);
+ });
+});
