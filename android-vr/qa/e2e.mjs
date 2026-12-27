@@ -93,7 +93,7 @@ try{
  assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),'1050');
  assert.equal(await button('Уже куплена').isDisabled(),true);
  await walkTo(17.85,7.5);await walkTo(13.7,7.5);await walkTo(13.7,11.65);assert.ok((await page.getByTestId('world-zone').textContent()).includes('Кафе'));
- await aimAt(12.52,1.51,12.55);await page.getByTestId('workshop-canvas').click();await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Лена'));await snap('25-cafe');
+ await aimAt(12.52,1.51,12.55);await page.getByTestId('workshop-canvas').click();await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Лена'));const [[cx,,cz]]=await pose();assert.ok(Math.hypot(cx-12.52,cz-12.55)>=.64,'camera must not enter Lena mesh');await snap('25-cafe');
  result.tests.push('Continuous shop-to-cafe route and real dialogue with Lena');
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');await click('Сумка');
  assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));await click('Вернуться к заказу');
@@ -208,18 +208,34 @@ try{
   await click('Независимый контроль направляющей');await click('Подключить учебное питание');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': two door positions, voltage/current/motion and independent mechanical proof');
  }
- await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('32-body-orders');
- await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('19/19 заказов'));
- assert.equal(await page.locator('.archive-order').count(),19);await page.locator('.archive-order button').first().click();
+ await snap('32-body-orders');
+ const sensorLabels=['Сканер: входы A/B','Опора: источник / A / B','Масса: A / B','Канал A: датчик / вход','Канал B: датчик / вход'];
+ const sensorObserve=async(pos)=>{await click('Положение датчиков '+pos);for(const label of sensorLabels)await click('Записать '+label);};
+ for(const [answer,wrong,repair,xp] of [['Локальная потеря сигнала A в соединении','Потеря общей опоры после источника','Восстановить учебный сигнальный контакт','2000'],['Потеря общей опоры после источника','Локальная потеря сигнала A в соединении','Восстановить учебную общую опору','2100']]){
+  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await click('Записать Сканер: входы A/B');assert.ok((await page.getByTestId('message').textContent()).includes('Включи'));
+  await click('Причина пока не доказана');assert.ok((await page.getByTestId('message').textContent()).includes('штрафа нет'));
+  await click('Схема текущего заказа');assert.ok(await page.getByRole('img',{name:'Учебная общая опора и две независимые сигнальные ветви'}).isVisible());await click('Вернуться к заказу');
+  await click('Включить учебные датчики');await click('Записать Сканер: входы A/B');await click(answer);await phase('Диагностика');
+  await sensorObserve('A');await click(answer);await phase('Диагностика');
+  await sensorObserve('B');await click(wrong);await phase('Диагностика');await snap(xp==='2000'?'36-sensor-local':'37-sensor-reference');
+  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Согласованный ремонт');await click('Остановить учебные датчики');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
+  await click('Подключить учебное питание');await click('Включить учебные датчики');await sensorObserve('A');await click('Выдать автомобиль');await phase('Контроль результата');
+  await sensorObserve('B');await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(answer+': scanner and both branch values in two modes, defer, safe repair and independent retest');
+ }
+ await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('38-sensor-orders');
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('21/21 заказов'));
+ assert.equal(await page.locator('.archive-order').count(),21);await page.locator('.archive-order button').first().click();
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
- await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),19);
+ await page.locator('.archive-order button').last().click();assert.ok((await page.locator('.archive-order').last().textContent()).includes('Опора: источник / A / B'));await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),21);
  result.tests.push('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click('Восстановить согласованный контакт');await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
- await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('1900 XP'));
- await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),19);await snap('16-practice');
+ await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2100 XP'));
+ await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),21);await snap('16-practice');
  result.tests.push('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');
  assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));

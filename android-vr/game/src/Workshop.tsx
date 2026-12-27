@@ -3,7 +3,7 @@ import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {canWalk,zone,type WorldInteract} from './world';
-import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
+import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void}
@@ -354,7 +354,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const [i,tag] of tagNodes.entries()){tag.visible=s.tool&&(!starting||i<2);tag.quaternion.copy(camera.quaternion);}

@@ -35,3 +35,7 @@ it('cafe doorway and sidewalk form a walkable route',()=>{
  for(let z=7.5;z<12;z+=.1)expect(canWalk(13.7,z)).toBe(true);
  expect(canWalk(11,10.5)).toBe(false);expect(zone(11.8,13.7)).toContain('Кафе');
 });
+it('cafe NPC bodies retain camera clearance while the doorway remains walkable',()=>{
+ for(const [nx,nz] of [[12.52,12.55],[11.26,14.27]])for(let angle=0;angle<Math.PI*2;angle+=.4)expect(canWalk(nx+.60*Math.cos(angle),nz+.60*Math.sin(angle))).toBe(false);
+ expect(canWalk(13.7,11.65)).toBe(true);
+});

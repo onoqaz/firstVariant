@@ -38,6 +38,14 @@ jobs:
         run: |
           mkdir -p artifacts/web-dist
           docker compose cp web:/usr/share/nginx/html/. artifacts/web-dist/
+      - name: Upload verified player build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-playable
+          path: android-vr/artifacts/web-dist/
+          if-no-files-found: error
+          retention-days: 7
       - name: Capture logs
         if: always()
         run: |
@@ -49,7 +57,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: contact-qa
-          path: android-vr/artifacts/
+          path: |
+            android-vr/artifacts/
+            !android-vr/artifacts/web-dist/**
           retention-days: 7
       - name: Stop isolated stack
         if: always()
