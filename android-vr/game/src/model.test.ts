@@ -247,3 +247,15 @@ describe('charge orders from M05',()=>{
   });
  }
 });
+describe('two body actuator orders',()=>{
+ for(const [seed,fault,wrong] of [[17,'doorHarness','windowJam'],[18,'windowJam','doorHarness']] as const){
+  it('compare two positions and mechanical check '+fault,()=>{
+   let state=apply(initialState(seed),{type:'start',seed},{type:'bodyCommand'});
+   const electrical=(x:GameState)=>{for(const position of ['A','B'] as const){x=reduce(x,{type:'bodyPosition',position});for(const kind of ['voltage','current','motion'] as const)x=reduce(x,{type:'bodyRecord',kind});}return x;};
+   state=electrical(state);expect(hasProof(state,fault)).toBe(false);
+   state=apply(state,{type:'bodyCommand'},{type:'isolate'},{type:'bodyRecord',kind:'guide'});expect(hasProof(state,fault)).toBe(true);expect(hasProof(state,wrong)).toBe(false);
+   state=apply(state,{type:'diagnose',fault},{type:'repair',fault},{type:'bodyRecord',kind:'guide'},{type:'isolate'},{type:'bodyCommand'});
+   state=electrical(state);expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].body).toHaveLength(14);
+  });
+ }
+});
