@@ -47,7 +47,7 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
       : ntcFault === 'short'
         ? 0.0
         : Number((5.0 * (rNtc / (2000 + rNtc))).toFixed(2));
-  const ecuReadsTemp = ntcFault === 'open' ? '-40 °C (Авария!)' : ntcFault === 'short' ? '+140 °C (Авария!)' : `${ntcTemp} °C`;
+  const ecuReadsTemp = ntcFault === 'open' ? 'Обрыв (модель)' : ntcFault === 'short' ? 'Низкий вход (модель)' : `${ntcTemp} °C`;
 
   // Ohm math
   const current = voltage / resistance;
@@ -80,7 +80,7 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-400">
             <Sliders className="w-4 h-4" />
-            Инфографика для чайников · Не читай, а покрути
+            Интерактивная учебная модель · Предскажи и проверь
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             Водопровод (Закон Ома), Перекрёсток (Кирхгоф 1) и Кошелёк 12.6 В (Кирхгоф 2)
@@ -120,11 +120,11 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
               <strong className="text-rose-400">U (Вольты) = Напор насоса</strong>
-              <p className="text-slate-400 mt-0.5">Толкает заряд по проводам (в авто ~12.6 В).</p>
+              <p className="text-slate-400 mt-0.5">Разность двух потенциалов; 12,6 В в заданной модели.</p>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
               <strong className="text-sky-400">I (Амперы) = Поток воды</strong>
-              <p className="text-slate-400 mt-0.5">Сколько ампер реально бежит в секунду.</p>
+              <p className="text-slate-400 mt-0.5">Количество заряда за единицу времени.</p>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
               <strong className="text-amber-400">R (Омы) = Узкий кран</strong>
@@ -254,7 +254,7 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
       {tab === 'k1' && (
         <div className="space-y-3">
           <p className="text-xs sm:text-sm text-slate-300">
-            <strong>Правило перекрёстка:</strong> сколько ампер вошло в скрутку жгута — ровно столько же вышло в ветки. Включите обогрев на ту же линию `20 А` и посмотрите, что случится с предохранителем:
+            <strong>Правило перекрёстка:</strong> сколько ампер вошло в скрутку жгута — ровно столько же вышло в ветки. Включите обогрев: в модели используется условный мгновенный порог 20 А. Реальный предохранитель имеет времятоковую характеристику.
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-8 p-3.5 rounded-xl bg-slate-950 border border-slate-800">
@@ -318,8 +318,8 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
                 }`}
               >
                 {k1Blown
-                  ? `Перегруз! ${i1.toFixed(1)} + ${i2.toFixed(1)} + ${i3.toFixed(1)} = ${k1Total.toFixed(1)} А (> 20 А). Пред сгорел!`
-                  : `Сумма: ${i1.toFixed(1)} + ${i2.toFixed(1)} + ${i3.toFixed(1)} = ${k1Total.toFixed(1)} А (норма ≤ 20 А).`}
+                  ? `Перегруз! ${i1.toFixed(1)} + ${i2.toFixed(1)} + ${i3.toFixed(1)} = ${k1Total.toFixed(1)} А (> 20 А). Защита модели сработала.`
+                  : `Сумма: ${i1.toFixed(1)} + ${i2.toFixed(1)} + ${i3.toFixed(1)} = ${k1Total.toFixed(1)} А (учебный предел 20 А).`}
               </div>
             </div>
           </div>
@@ -330,7 +330,7 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
       {tab === 'k2' && (
         <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
           <p className="text-xs sm:text-sm text-slate-300">
-            <strong>Правило кошелька на 12.6 В:</strong> электричество выходит с плюса с 12.6 В и обязано потратить их <strong>все до 0 В</strong> по кругу. Если на массе появился окисел — он забирает часть напряжения у фары!
+            <strong>Правило кошелька на 12.6 В:</strong> сумма падений в условной резистивной петле равна 12,6 В. Сопоставьте падения на питающем, нагрузочном и обратном участках; увеличение сопротивления обратного пути меняет и ток, и напряжение на нагрузке.
           </p>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -407,8 +407,8 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
             }`}
           >
             {uGnd >= 1.0
-              ? `Окисел на массе ворует ${uGnd.toFixed(2)} В! Лампа получает только ${uLamp.toFixed(2)} В и горит вполнакала.`
-              : `Масса чистая: на контакте теряется всего ${uGnd.toFixed(2)} В, фара получает ${uLamp.toFixed(2)} В.`}
+              ? `Окисел на массе ворует ${uGnd.toFixed(2)} В! Лампа получает только ${uLamp.toFixed(2)} В (яркость зависит от нелинейной нити).`
+              : `В модели на обратном участке теряется ${uGnd.toFixed(2)} В, фара получает ${uLamp.toFixed(2)} В.`}
           </div>
         </div>
       )}
@@ -496,15 +496,15 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
         <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs sm:text-sm text-slate-300">
-              <strong>ШИМ (PWM) — быстрый выключатель:</strong> ключ щёлкает 200 раз в секунду от 0 до 12 В, а моторчик видит среднее напряжение и не греет резистор!
+              <strong>ШИМ (PWM) — быстрый выключатель:</strong> идеальный сигнал 0–12 В, 200 Гц. Среднее и RMS различаются; ток мотора зависит от индуктивности и режима.
             </div>
           </div>
 
           <label className="block space-y-1 text-xs">
             <div className="flex justify-between font-bold">
-              <span className="text-sky-300">Скважность (Duty Cycle):</span>
+              <span className="text-sky-300">Заполнение (Duty Cycle):</span>
               <span className="font-mono text-amber-300">
-                {dutyPct}% → среднее {(12 * (dutyPct / 100)).toFixed(1)} В
+                {dutyPct}% → среднее {(12 * (dutyPct / 100)).toFixed(1)} В · RMS {(12 * Math.sqrt(dutyPct / 100)).toFixed(1)} В
               </span>
             </div>
             <input
@@ -555,11 +555,11 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40">
               <strong className="text-rose-300">Старый способ (резистор печки):</strong>
-              <div className="text-slate-300 mt-0.5">Лишние Вольты уходят в тепло — спираль раскаляется до 185 °C!</div>
+              <div className="text-slate-300 mt-0.5">Мощность на резисторе выделяется как тепло; температура зависит от тока и теплоотвода.</div>
             </div>
             <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
               <strong className="text-emerald-300">ШИМ-ключ MOSFET (PWM):</strong>
-              <div className="text-slate-300 mt-0.5">Ключ либо полностью открыт, либо закрыт — нагрев всего 38 °C, КПД ~98%.</div>
+              <div className="text-slate-300 mt-0.5">Ключ уменьшает потери, но есть сопротивление и коммутационные потери. КПД и нагрев зависят от схемы.</div>
             </div>
           </div>
         </div>
@@ -569,13 +569,13 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
       {tab === 'ntc' && (
         <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
           <div className="text-xs sm:text-sm text-slate-300">
-            <strong>Откуда на снятой фишке 5.0 Вольт?</strong> Внутри ЭБУ стоит резистор «подтяжки» (Pull-Up 2 кОм) к +5 В. Он перетягивает канат с датчиком температуры NTC!
+            <strong>Откуда на снятой фишке 5.0 Вольт?</strong> В этой учебной модели резистор 2 кОм подтягивает вход к 5 В. Кривая NTC синтетическая; реальная схема и реакция сканера зависят от ЭБУ.
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex-1 min-w-[200px] space-y-1 text-xs">
               <div className="flex justify-between font-bold">
-                <span className="text-amber-300">Температура мотора (NTC):</span>
+                <span className="text-amber-300">Условная температура (NTC):</span>
                 <span className="font-mono">{ntcTemp} °C ({rNtc} Ом)</span>
               </div>
               <input
@@ -596,8 +596,8 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
               {(
                 [
                   { id: 'ok', label: 'Норма' },
-                  { id: 'open', label: 'Обрыв (снять фишку)' },
-                  { id: 'short', label: 'КЗ на массу' },
+                  { id: 'open', label: 'Обрыв (модель)' },
+                  { id: 'short', label: 'Нижнее плечо 0 Ом' },
                 ] as const
               ).map((f) => (
                 <button
@@ -622,7 +622,7 @@ export const OhmKirchhoffInfographic: React.FC<OhmKirchhoffInfographicProps> = (
               </strong>
             </div>
             <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-              <span className="font-sans text-slate-400">Сканер показывает температуру:</span>
+              <span className="font-sans text-slate-400">Состояние учебного входа:</span>
               <strong className={`text-lg font-black ${ntcFault !== 'ok' ? 'text-rose-400' : 'text-emerald-400'}`}>
                 {ecuReadsTemp}
               </strong>

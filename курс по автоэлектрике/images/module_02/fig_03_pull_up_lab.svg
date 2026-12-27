@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
   <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Лабораторка №6: Эмуляция Pull-Up входа ЭБУ (опорные 5 В)</text>
-  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Почему при обрыве датчика сканер видит 5,0 В (−40 °C), а при КЗ на массу — 0,0 В (+140 °C)</text>
+  <text x="380" y="50" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Условные состояния 5 и 0 В; реальные температуры зависят от ЭБУ</text>
 
   <!-- ECU Box -->
   <rect x="35" y="75" width="250" height="215" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
@@ -61,11 +61,11 @@
 
   <rect x="537" y="228" width="186" height="50" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
   <text x="630" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#b91c1c">3. КЗ сигнального на массу</text>
-  <text x="630" y="265" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Uсигн = 0,0 В (High Input Low)</text>
+  <text x="630" y="265" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Uсигн = 0,0 В (модель)</text>
 
   <!-- Bottom note -->
   <rect x="35" y="308" width="700" height="72" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="385" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Практический вывод для реального автомобиля:</text>
-  <text x="385" y="349" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Если вы сняли фишку с ДТОЖ/ДТВВ, а на сигнальном проводе ровно +5,0 В — значит ЭБУ жив, провод до ЭБУ цел.</text>
-  <text x="385" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">А если замкнули фишку скрепкой и на сканере с «−40 °C» стало «+140 °C» — виноват сам датчик (обрыв внутри).</text>
+  <text x="385" y="349" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">5 В на снятом разъёме — совместимо с подтяжкой, не доказывает всю цепь.</text>
+  <text x="385" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Не замыкайте неизвестные контакты. Сверяйте схему, опору, массу и разрешённый тест.</text>
 </svg>

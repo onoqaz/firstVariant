@@ -18,8 +18,8 @@
   <!-- Male pin inside -->
   <rect x="148" y="155" width="70" height="6" fill="#f59e0b"/>
   <text x="197" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Защёлка держит пин, лепестки прижаты</text>
-  <text x="197" y="236" text-anchor="middle" font-size="11" fill="#334155">Тест-пин входит с ощутимым усилием</text>
-  <text x="197" y="254" text-anchor="middle" font-size="11" fill="#334155">Переходное R &lt; 0,05 Ом</text>
+  <text x="197" y="236" text-anchor="middle" font-size="11" fill="#334155">Тест-пин по документации</text>
+  <text x="197" y="254" text-anchor="middle" font-size="11" fill="#334155">Допуск по техлисту</text>
 
   <!-- Faulty pushed out / splayed pin -->
   <rect x="390" y="72" width="346" height="196" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
@@ -45,8 +45,8 @@
 
   <!-- Bottom detection method -->
   <rect x="24" y="284" width="712" height="96" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="40" y="306" font-size="13" font-weight="700" fill="#1e40af">Как поймать вытолкнутый или разжатый пин за 1 минуту:</text>
+  <text x="40" y="306" font-size="13" font-weight="700" fill="#1e40af">Как исследовать положение и удержание контакта:</text>
   <text x="40" y="328" font-size="12" fill="#1e293b">1. Взгляд с тыльной стороны разъёма: один провод торчит дальше остальных или уплотнитель вылез наружу.</text>
-  <text x="40" y="348" font-size="12" fill="#1e293b">2. Лёгкое потягивание за каждый провод сзади: неисправный пин сразу выезжает назад.</text>
-  <text x="40" y="368" font-size="12" font-weight="700" fill="#166534">3. Проверка «мамы» ответным тест-пином (Pin Drag Test): пин должен держаться плотно, без болтанки!</text>
+  <text x="40" y="348" font-size="12" fill="#1e293b">2. Контроль удержания по документации; не тянуть неизвестные клеммы.</text>
+  <text x="40" y="368" font-size="12" font-weight="700" fill="#166534">3. Проверка «мамы» ответным тест-пином (Pin Drag Test): подходящий тест-пин, критерий производителя.</text>
 </svg>

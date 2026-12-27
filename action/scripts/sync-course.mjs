@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { EDITORIAL_DISTRACTORS } from './editorialDistractors.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -479,7 +480,8 @@ function buildTrapDistractorText(item, correctText) {
 
 function buildSmartMcq(modId, chIdx, it, allQuizItems, conciseByQId, pickedIdSet) {
   const optionKeys = ['a', 'b', 'c'];
-  const correctText = conciseByQId.get(it.id) || extractConciseAnswer(it.answer);
+  const authored = EDITORIAL_DISTRACTORS[it.id];
+  const correctText = authored ? cleanMarkdown(it.answer) : (conciseByQId.get(it.id) || extractConciseAnswer(it.answer));
   const fullExplanation = cleanMarkdown(it.answer);
   const anchors = {
     ...(it.norms ? { norms: cleanMarkdown(it.norms) } : {}),
@@ -495,7 +497,7 @@ function buildSmartMcq(modId, chIdx, it, allQuizItems, conciseByQId, pickedIdSet
       : {}),
   };
 
-  const distractors = [];
+  const distractors = authored ? authored.map(text => ({ text, feedback: 'Этот вывод не подтверждается условиями вопроса. Сверьте разбор и границы модели.' })) : [];
   const questionAsksValue = /(какой ток|сколько|чему равн|какое напряжени|какое сопротивлени|какой порог|какая величина|какой предел)/i.test(
     String(it.question || '')
   );
@@ -554,11 +556,11 @@ function buildSmartMcq(modId, chIdx, it, allQuizItems, conciseByQId, pickedIdSet
 
   const fallbacks = [
     {
-      text: 'Сразу заменить блок управления без проверки питаний и масс под нагрузкой.',
+      text: 'Одного сообщения об ошибке достаточно, чтобы исключить все прочие причины.',
       feedback: 'Ошибка: без замера всех плюсов (30/15), масс и шин связи замена ЭБУ почти всегда напрасна.',
     },
     {
-      text: 'Поставить предохранитель вдвое большего номинала, чтобы цепь не отключалась.',
+      text: 'Проверка условия и применяемости не влияет на вывод.',
       feedback: 'Опасно! Предохранитель защищает проводку от пожара — увеличивать его номинал запрещено.',
     },
   ];

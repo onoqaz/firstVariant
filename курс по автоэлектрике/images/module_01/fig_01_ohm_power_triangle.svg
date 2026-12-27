@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Закон Ома, мощность и выбор сечения медного провода (12 В)</text>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Закон Ома, мощность и потери в проводнике (учебная модель)</text>
 
   <!-- Треугольник закона Ома -->
   <rect x="20" y="48" width="225" height="225" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -26,50 +26,21 @@
   <text x="402" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#2563eb">I</text>
   <text x="372" y="226" text-anchor="middle" font-size="12" fill="#334155">P = U × I (Ватт)</text>
   <text x="372" y="244" text-anchor="middle" font-size="12" fill="#334155">P = I² × R = U² / R</text>
-  <text x="372" y="262" text-anchor="middle" font-size="12" fill="#334155">I = P / U (подбор преда)</text>
+  <text x="372" y="262" text-anchor="middle" font-size="12" fill="#334155">I = P / U (при заданном P)</text>
 
-  <!-- Таблица сечений -->
+  <!-- Расчёт потерь; не допустимый ток -->
   <rect x="500" y="48" width="240" height="225" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="620" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Сечение провода (Cu)</text>
+  <text x="620" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Падение U: медь, 8 м, 9,17 А</text>
   <rect x="510" y="80" width="220" height="24" fill="#e2e8f0"/>
-  <text x="542" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">мм²</text>
-  <text x="600" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Макс. А</text>
-  <text x="680" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Цепь</text>
-
-  <line x1="510" y1="128" x2="730" y2="128" stroke="#e2e8f0"/>
-  <text x="542" y="121" text-anchor="middle" font-size="11" fill="#1e293b">0.5</text>
-  <text x="600" y="121" text-anchor="middle" font-size="11" fill="#2563eb">5 А</text>
-  <text x="680" y="121" text-anchor="middle" font-size="11" fill="#334155">Датчики, реле</text>
-
-  <line x1="510" y1="152" x2="730" y2="152" stroke="#e2e8f0"/>
-  <text x="542" y="145" text-anchor="middle" font-size="11" fill="#1e293b">1.0</text>
-  <text x="600" y="145" text-anchor="middle" font-size="11" fill="#2563eb">10 А</text>
-  <text x="680" y="145" text-anchor="middle" font-size="11" fill="#334155">Габариты</text>
-
-  <line x1="510" y1="176" x2="730" y2="176" stroke="#e2e8f0"/>
-  <text x="542" y="169" text-anchor="middle" font-size="11" fill="#1e293b">1.5</text>
-  <text x="600" y="169" text-anchor="middle" font-size="11" fill="#2563eb">15 А</text>
-  <text x="680" y="169" text-anchor="middle" font-size="11" fill="#334155">Фары, насос</text>
-
-  <line x1="510" y1="200" x2="730" y2="200" stroke="#e2e8f0"/>
-  <text x="542" y="193" text-anchor="middle" font-size="11" fill="#1e293b">2.5</text>
-  <text x="600" y="193" text-anchor="middle" font-size="11" fill="#2563eb">25 А</text>
-  <text x="680" y="193" text-anchor="middle" font-size="11" fill="#334155">Печка, обогрев</text>
-
-  <line x1="510" y1="224" x2="730" y2="224" stroke="#e2e8f0"/>
-  <text x="542" y="217" text-anchor="middle" font-size="11" fill="#1e293b">4.0</text>
-  <text x="600" y="217" text-anchor="middle" font-size="11" fill="#dc2626">35–40 А</text>
-  <text x="680" y="217" text-anchor="middle" font-size="11" fill="#334155">Вентиляторы</text>
-
-  <text x="542" y="241" text-anchor="middle" font-size="11" fill="#1e293b">16–35</text>
-  <text x="600" y="241" text-anchor="middle" font-size="11" fill="#dc2626">100–600 А</text>
-  <text x="680" y="241" text-anchor="middle" font-size="11" fill="#334155">Стартер, АКБ</text>
-  <text x="620" y="263" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">Трасса &gt; 3 м: сечение на шаг больше!</text>
-
+  <g font-size="11" font-weight="700" text-anchor="middle"><text x="542" y="96">мм²</text><text x="611" y="96">R, Ом</text><text x="688" y="96">ΔU, В</text></g>
+  <g font-size="12" text-anchor="middle" fill="#1e293b"><text x="542" y="122">1,0</text><text x="611" y="122">0,140</text><text x="688" y="122">1,28</text><text x="542" y="148">1,5</text><text x="611" y="148">0,093</text><text x="688" y="148">0,86</text><text x="542" y="174">2,5</text><text x="611" y="174">0,056</text><text x="688" y="174">0,51</text><text x="542" y="200">4,0</text><text x="611" y="200">0,035</text><text x="688" y="200">0,32</text></g>
+  <text x="620" y="231" text-anchor="middle" font-size="11" fill="#334155">20 °C, без соединений</text>
+  <text x="620" y="250" text-anchor="middle" font-size="11" fill="#dc2626">Не таблица допустимого тока!</text>
+  <text x="620" y="263" text-anchor="middle" font-size="10" fill="#334155">Длина считается по всей петле.</text>
   <!-- Практический пример -->
   <rect x="20" y="288" width="720" height="94" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
   <text x="36" y="310" font-size="13" font-weight="700" fill="#92400e">Практический расчёт:</text>
-  <text x="36" y="332" font-size="12" fill="#1e293b">1. Подбор предохранителя: 2 фары по 55 Вт при 12 В → P = 110 Вт → I = 110 / 12 = 9.2 А. С запасом ~1.5× ставим пред 15 А и провод 1.5 мм².</text>
-  <text x="36" y="352" font-size="12" fill="#1e293b">2. Окисленная клемма стартера: R_конт = 0.05 Ом, ток I = 200 А → на клемме теряется U = 200 × 0.05 = 10 В! Стартер не крутит.</text>
-  <text x="36" y="372" font-size="12" fill="#1e293b">3. Тепловыделение на плохом контакте: P = I² × R = 200² × 0.05 = 2000 Вт — клемма мгновенно раскаляется и дымится.</text>
+  <text x="36" y="332" font-size="12" fill="#1e293b">1. Две лампы по 55 Вт при 12 В: I = 110 / 12 ≈ 9,17 А. Защиту нельзя выбрать только по этому току.</text>
+  <text x="36" y="352" font-size="12" fill="#1e293b">2. При измеренных одновременно I = 200 А и R = 0,05 Ом: ΔU = 10 В. Добавление R меняет сам ток.</text>
+  <text x="36" y="372" font-size="12" fill="#1e293b">3. В этом режиме P = I² × R = 2000 Вт. Нагрев зависит также от длительности и тепловых условий.</text>
 </svg>

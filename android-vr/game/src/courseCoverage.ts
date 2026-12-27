@@ -15,9 +15,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Стенд делителя, Pull-Up и выбор правильного режима прибора",
     "file": "Module_01_Основы_электричества.md",
-    "sourceSha": "8200359986c33f459a4f113a15fc999c906a2f55",
+    "sourceSha": "563e7071913b50cb7bd9f8f51d90da997f0f726f",
     "question": "Module_01_Основы_электричества_questions.md",
-    "questionSha": "94550aa2e027bd7a33e4c895e0d32dc1d3aa1ec3"
+    "questionSha": "8759cd272afb9179a5b9cfeb07f4b096abb3eac8"
   },
   {
     "id": 2,
@@ -38,9 +38,9 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Делитель NTC и Pull-Up; затем реверс, ШИМ и ток покоя",
     "file": "Module_02_Домашний_стенд_и_лабораторные_работы.md",
-    "sourceSha": "6d02e2e6e483eb4dcaa80f1929e6cadcaaade195",
+    "sourceSha": "94a998943d91f5507135ef6af3c2f4428d899d0b",
     "question": "Module_02_Домашний_стенд_и_лабораторные_работы_questions.md",
-    "questionSha": "53bea33802be465308659eb3c4434e0eed00e6fb"
+    "questionSha": "771d1502bc1b24955826c0704e02404241c87b7f"
   },
   {
     "id": 3,
@@ -55,9 +55,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Виртуальный лоток ремонта разъёма, проверка после восстановления, согласование работ",
     "file": "Module_03_Практические_навыки_и_ремонт.md",
-    "sourceSha": "e86c35677a40ff1c6148f91963e7a874b1d1c957",
+    "sourceSha": "cf6759c8c0e4f64f1239eb96574ab58f32459a9f",
     "question": "Module_03_Практические_навыки_и_ремонт_questions.md",
-    "questionSha": "36469d9b148ca80756263573b74139d4c8ec45b6"
+    "questionSha": "9914ad71241333008c5177140b3d1935141ef1d8"
   },
   {
     "id": 4,
@@ -73,9 +73,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Слепой кейс: прозвонка в норме, под нагрузкой контакт неисправен",
     "file": "Module_04_Эпичные_ошибки_автоэлектриков.md",
-    "sourceSha": "f0d4c176f298643847d3d45f07a9f851dc432540",
+    "sourceSha": "af68eb08ad3f3a37ab01477c5ad7c6703b21e25b",
     "question": "Module_04_Эпичные_ошибки_автоэлектриков_questions.md",
-    "questionSha": "1db68c87585f60a02011d8f50ef8faabe6551d50"
+    "questionSha": "0ed06af374380e062c0b11f7a5baed2105f23b41"
   },
   {
     "id": 5,

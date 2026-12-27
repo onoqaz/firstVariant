@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { EDITORIAL_DISTRACTORS } from './editorialDistractors.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const course=path.join(root,'курс по автоэлектрике');
+const data=path.join(root,'action','public','data');
+const sourceFiles=fs.readdirSync(course).filter(f=>/^Module_\d+[a-z]?_.+\.md$/i.test(f)&&!f.endsWith('_questions.md'));
+const moduleId=f=>f.match(/^Module_(\d+[a-z]?)_/i)[1];
+const reviewed=new Set(['01','02','03','04']);
+const index=JSON.parse(fs.readFileSync(path.join(data,'course-index.json'),'utf8'));
+assert.equal(index.length,sourceFiles.length,'all source modules must appear in course index');
+assert.equal(new Set(index.map(x=>x.id)).size,index.length,'unique course module IDs');
+const hashSource=fs.readFileSync(path.join(root,'android-vr','game','src','courseCoverage.ts'),'utf8');
+const coverageMatch=hashSource.match(/export const COURSE_MODULES:CourseModule\[\]=([\s\S]*?\n\]);/);
+assert.ok(coverageMatch,'game source coverage table cannot be read');
+const coverage=JSON.parse(coverageMatch[1]);
+assert.equal(coverage.length,sourceFiles.length,'game source coverage count');
+const blobSha=file=>{const bytes=fs.readFileSync(file);return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');};
+let checkedQuestions=0,authoredQuestions=0,reviewedMcq=0;
+for(const file of sourceFiles){
+ const id=moduleId(file);
+ const qfile=file.replace(/\.md$/,'_questions.md');
+ const text=fs.readFileSync(path.join(course,file),'utf8');
+ const raw=fs.readFileSync(path.join(course,qfile),'utf8').replace(/\r\n/g,'\n');
+ const [qs,answers='']=raw.split(/<details>/i);
+ const qids=[...qs.matchAll(/^(\d+)\.\s+(.+)$/gm)].map(m=>Number(m[1]));
+ const aids=[...answers.matchAll(/^-\s+\*\*Вопрос\s+(\d+):\*\*\s*(.+)$/gm)].map(m=>Number(m[1]));
+ assert.equal(qids.length,new Set(qids).size,'duplicate question '+id);
+ assert.equal(aids.length,new Set(aids).size,'duplicate answers '+id);
+ assert.deepEqual([...aids].sort((a,b)=>a-b),[...qids].sort((a,b)=>a-b),'question/answer mismatch '+id);
+ const mod=JSON.parse(fs.readFileSync(path.join(data,'modules',id+'.json'),'utf8'));
+ const quiz=JSON.parse(fs.readFileSync(path.join(data,'quizzes',id+'.json'),'utf8'));
+ assert.equal(quiz.items.length,qids.length,'quiz sync '+id);
+ assert.ok(quiz.items.every(x=>x.answer&&x.answer!=='Ответ в процессе уточнения.'),'missing parsed answer '+id);
+ const row=coverage.find(m=>String(m.id).padStart(2,'0')===id);
+ assert.ok(row,'missing game mapping '+id);
+ assert.equal(row.file,file,'source filename mismatch '+id);
+ assert.equal(row.question,qfile,'question filename mismatch '+id);
+ assert.equal(row.sourceSha,blobSha(path.join(course,file)),'source hash mismatch '+id);
+ assert.equal(row.questionSha,blobSha(path.join(course,qfile)),'question hash mismatch '+id);
+ checkedQuestions+=qids.length;
+ if(!reviewed.has(id))continue;
+ // Validate requested/edited internal material, without claiming the other modules are reviewed.
+ for(const match of text.matchAll(/\]\(((?:Module_|images\/)[^)#]+)(?:#[^)]*)?\)/g)){
+  const relative=decodeURIComponent(match[1]);
+  assert.ok(fs.existsSync(path.join(course,relative)),'broken local link '+id+': '+relative);
+ }
+ for(const q of quiz.items){
+  const authored=EDITORIAL_DISTRACTORS[q.id];
+  assert.ok(Array.isArray(authored)&&authored.length===2&&new Set(authored).size===2,'missing authored distractors '+q.id);
+  authoredQuestions++;
+ }
+ for(const chapter of mod.subchapters){
+  for(const q of chapter.questions){
+   if(q.kind!=='mcq')continue;
+   const match=q.id.match(/^(\d+)-ch\d+-q(\d+)$/);
+   assert.ok(match,'reviewed MCQ source id '+q.id);
+   const authored=EDITORIAL_DISTRACTORS[match[1]+'-q'+match[2]];
+   assert.ok(authored,'reviewed MCQ missing authored choices '+q.id);
+   assert.equal(q.options.length,3,'three choices '+q.id);
+   assert.equal(new Set(q.options.map(o=>o.text)).size,3,'duplicate choices '+q.id);
+   const correct=q.options.find(o=>o.id===q.correctOptionId);
+   assert.ok(correct&&!authored.includes(correct.text),'correct choice '+q.id);
+   assert.deepEqual(q.options.filter(o=>o.id!==q.correctOptionId).map(o=>o.text).sort(),[...authored].sort(),'authored alternatives '+q.id);
+   reviewedMcq++;
+  }
+ }
+}
+console.log('Course integrity:',sourceFiles.length,'modules;',checkedQuestions,'paired questions;',authoredQuestions,'reviewed questions with authored alternatives;',reviewedMcq,'generated reviewed MCQ; all game source hashes match.');

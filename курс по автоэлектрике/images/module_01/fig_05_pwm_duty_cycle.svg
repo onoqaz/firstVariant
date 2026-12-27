@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Segoe UI, Arial, sans-serif">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ШИМ (PWM): скважность 25%, 50%, 75% и среднее напряжение (f = 200 Гц, T = 5 мс)</text>
+  <text x="380" y="30" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">ШИМ (PWM): заполнение 25%, 50%, 75% и среднее напряжение (f = 200 Гц, T = 5 мс)</text>
 
   <!-- График 1: 25% -->
   <rect x="20" y="48" width="720" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -56,5 +56,5 @@
 
   <!-- Формулы внизу -->
   <rect x="20" y="354" width="720" height="34" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="380" y="376" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">f = 1 / T  |  D = (t_имп / T) × 100%  |  U_ср (видит обычный мультиметр DCV) = U_пит × D</text>
+  <text x="380" y="376" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">f = 1 / T  |  D = (t_имп / T) × 100%  |  U_ср = U_пит × D (идеальная форма); показание DCV зависит от прибора</text>
 </svg>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="Segoe UI, Arial, sans-serif">
   <rect x="1" y="1" width="758" height="398" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Безопасная распиновка герметичного разъёма экстрактором</text>
-  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">4 шага извлечения контакта без поломки пластикового замка и деформации пина</text>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Принцип экстрактора разрешённого разъёма</text>
+  <text x="380" y="52" text-anchor="middle" font-size="12" fill="#475569">Учебная иллюстрация: конкретная последовательность по инструкции серии</text>
 
   <!-- Step 1 -->
   <rect x="24" y="74" width="344" height="142" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>

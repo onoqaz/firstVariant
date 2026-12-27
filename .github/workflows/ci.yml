@@ -19,6 +19,19 @@ jobs:
           cache-dependency-path: action/package-lock.json
       - run: npm ci
       - run: npm run sync
+      - run: node scripts/check-course-integrity.mjs
+      - name: Validate reviewed course SVG files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          root = Path('../курс по автоэлектрике/images')
+          files = sorted(root.glob('module_0[1-4]/*.svg'))
+          assert files, 'reviewed images missing'
+          for file in files:
+              ET.parse(file)
+          print(f'Validated {len(files)} reviewed SVG documents')
+          PY
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

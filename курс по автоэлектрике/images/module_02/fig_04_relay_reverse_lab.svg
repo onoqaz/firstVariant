@@ -5,7 +5,7 @@
 
   <!-- +12V bus -->
   <line x1="60" y1="88" x2="700" y2="88" stroke="#dc2626" stroke-width="3.5"/>
-  <text x="150" y="79" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">+12 В через предохранитель 10 А (к клеммам 87 и 86)</text>
+  <text x="150" y="79" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#dc2626">+12 В (условная модель, защита по паспорту)</text>
 
   <!-- Ground bus -->
   <line x1="60" y1="340" x2="700" y2="340" stroke="#1e293b" stroke-width="3.5"/>
@@ -81,5 +81,5 @@
   <text x="380" y="276" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Логика переключения:</text>
   <text x="380" y="293" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Нажата S1: K1(30)=+12В, K2(30)=0В</text>
   <text x="380" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Нажата S2: K1(30)=0В, K2(30)=+12В</text>
-  <text x="380" y="321" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">Обе нажаты: КЗ нет! (оба на +12 В)</text>
+  <text x="380" y="321" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">Обе активны: ΔU=0 В (статическая модель)</text>
 </svg>

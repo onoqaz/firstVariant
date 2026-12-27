@@ -16,7 +16,7 @@
   <!-- Предохранитель -->
   <rect x="230" y="62" width="52" height="26" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
   <path d="M238,75 Q247,66 256,75 T274,75" fill="none" stroke="#dc2626" stroke-width="2"/>
-  <text x="256" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">Пред 15 А</text>
+  <text x="256" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">Штатная защита</text>
 
   <polyline points="282,75 370,75" fill="none" stroke="#dc2626" stroke-width="3.5"/>
   <!-- Выключатель / реле -->
@@ -57,8 +57,8 @@
   <rect x="295" y="142" width="175" height="78" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
   <text x="382" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Мультиметр (DCV)</text>
   <rect x="315" y="170" width="135" height="28" rx="4" fill="#0f172a"/>
-  <text x="382" y="190" text-anchor="middle" font-size="16" font-weight="700" fill="#ef4444">3.00 В  (БРАК!)</text>
-  <text x="382" y="213" text-anchor="middle" font-size="10.5" fill="#16a34a">Норма массы: &lt; 0.10 В</text>
+  <text x="382" y="190" text-anchor="middle" font-size="16" font-weight="700" fill="#ef4444">3,00 В (уч. дефект)</text>
+  <text x="382" y="213" text-anchor="middle" font-size="10.5" fill="#16a34a">Допуск — по регламенту</text>
 
   <!-- Щупы от мультиметра к Точке А и Точке Б -->
   <polyline points="470,185 555,185 591,188" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
