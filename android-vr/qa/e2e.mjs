@@ -220,9 +220,33 @@ try{
  await snap('31-charge-orders');
  const bodyObserve=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);await click('Записать напряжение привода');await click('Записать ток клещами');await click('Записать движение');}};
  for(const [answer,wrong,repair,xp] of [['Потеря питания в учебном жгуте двери','Подтверждённое механическое препятствие','Восстановить условное соединение жгута','1800'],['Подтверждённое механическое препятствие','Потеря питания в учебном жгуте двери','Устранить учебное механическое препятствие','1900']]){
-  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Подать команду приводу');await bodyObserve();await click(answer);await phase('Диагностика');
-  await click('Остановить учебный привод');await click('Отключить учебное питание');await click('Независимый контроль направляющей');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
-  await click('Независимый контроль направляющей');await click('Подключить учебное питание');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
+  assert.ok((await page.getByTestId('body-checklist').textContent()).includes('0/7'));
+  assert.equal(await button('Независимый контроль направляющей').isDisabled(),true);
+  await click('Подать команду приводу');await bodyObserve();
+  if(xp==='1800')await bodyObserve();
+  assert.ok((await page.getByTestId('body-checklist').textContent()).includes('6/7'));
+  assert.ok((await page.locator('details.journal summary').textContent()).includes('6 уникальных'));
+  await click(wrong);await phase('Диагностика');
+  const explanation=await page.getByTestId('body-feedback').textContent();
+  assert.ok(explanation.includes(xp==='1800'?'0 В и 0 А':'12,4 В, повышенный ток 10 А'));
+  assert.ok(explanation.includes('Независимый контроль направляющей'));
+  assert.ok(!explanation.includes('Измерь падение под нагрузкой'));
+  if(xp==='1800')await snap('49-body-missing-evidence');
+  await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('body-feedback').textContent()).includes('направляющей'));
+  await click('Остановить учебный привод');await click('Отключить учебное питание');
+  assert.equal(await button('Записать напряжение привода').isDisabled(),true);
+  assert.equal(await button('Независимый контроль направляющей').isDisabled(),false);
+  await click('Независимый контроль направляющей');
+  assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
+  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
+  await click('Подключить учебное питание');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Контроль результата');
+  assert.ok((await page.getByTestId('message').textContent()).includes('направляющей'));
+  await click('Остановить учебный привод');await click('Отключить учебное питание');await click('Независимый контроль направляющей');
+  assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
+  if(xp==='1800')await snap('50-body-retest-complete');
+  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push('Window '+xp+': exact missing guide notification, distinct observations, rejected contrary diagnosis and safe final control');
   result.tests.push(answer+': two door positions, voltage/current/motion and independent mechanical proof');
  }
  await snap('32-body-orders');

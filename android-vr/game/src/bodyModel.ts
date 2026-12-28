@@ -18,3 +18,43 @@ export function bodyRetest(records:BodyRecord[]):boolean{
  const after=records.filter(r=>r.afterRepair);
  return (['A','B'] as const).every(position=>(['voltage','current','motion'] as const).every(kind=>after.some(r=>r.position===position&&r.kind===kind&&r.value===bodyFixture('doorHarness',true,position,true)[kind])))&&after.some(r=>r.kind==='guide'&&r.value===100);
 }
+
+export type BodyCheck={id:string;label:string;record?:BodyRecord};
+const kinds=['voltage','current','motion'] as const;
+const labels={voltage:'Напряжение',current:'Ток',motion:'Движение',guide:'Контроль направляющей'} as const;
+// Summary of actual observations, not hidden fault state. Guide position is immaterial in this fixture.
+export function bodyRecordKey(r:BodyRecord){return [r.afterRepair,r.kind,r.kind==='guide'?'any':r.position].join(':');}
+export function bodyLatest(records:BodyRecord[]):BodyRecord[]{
+ const latest=new Map<string,BodyRecord>();
+ for(const r of records)latest.set(bodyRecordKey(r),r);
+ return [...latest.values()];
+}
+export function bodyChecks(records:BodyRecord[],afterRepair:boolean):BodyCheck[]{
+ const latest=bodyLatest(records).filter(r=>r.afterRepair===afterRepair);
+ return [...(['A','B'] as const).flatMap(position=>kinds.map(kind=>({id:position+'-'+kind,label:labels[kind]+' · '+position,record:latest.find(r=>r.position===position&&r.kind===kind)}))),
+ {id:'guide',label:'Независимый контроль направляющей',record:latest.find(r=>r.kind==='guide')}];
+}
+export function bodyMissingText(records:BodyRecord[],afterRepair:boolean):string{
+ const missing=bodyChecks(records,afterRepair).filter(c=>!c.record);
+ if(!missing.length)return '';
+ const electrical=missing.filter(c=>c.id!=='guide');
+ const items=electrical.length?'Не записаны: '+electrical.map(c=>c.label).join(', ')+'. Подключи учебное питание и подай команду приводу.':'';
+ const guide=missing.some(c=>c.id==='guide')?'Не хватает независимого контроля направляющей: останови привод, отключи учебное питание, затем нажми «Независимый контроль направляющей».':'';
+ return [items,guide].filter(Boolean).join(' ');
+}
+export function bodyDiagnosisFeedback(records:BodyRecord[],fault:BodyFault):string{
+ const actual=bodyChecks(records,false);
+ const at=(id:string)=>actual.find(c=>c.id===id)?.record?.value;
+ const missing=bodyMissingText(records,false);
+ let contradiction='';
+ if(fault==='windowJam'&&at('B-voltage')===0&&at('B-current')===0){
+  contradiction='В положении B записаны 0 В и 0 А: питание привода исчезает. В этой учебной модели при механическом препятствии напряжение сохраняется, ток возрастает, а движения нет.';
+ }else if(fault==='doorHarness'&&at('B-voltage')===12.4&&at('B-current')===10&&at('B-motion')===0){
+  contradiction='В положении B записаны 12,4 В, повышенный ток 10 А и отсутствие движения. Питание не исчезает: гипотеза потери питания не подтверждается. Сравни с независимым механическим наблюдением.';
+ }else if(at('guide')===100&&fault==='windowJam'){
+  contradiction='Независимый контроль направляющей 100/100 показывает свободный ход в этой модели; механическое препятствие не подтверждено.';
+ }else if(at('guide')===40&&fault==='doorHarness'){
+  contradiction='Независимый контроль направляющей 40/100 показывает ограниченный ход в этой модели; сравни это с наличием питания и током.';
+ }
+ return [contradiction,missing].filter(Boolean).join(' ')||'Эти записи не подтверждают выбранную причину. Сравни напряжение, ток и движение при команде в A/B с независимым контролем направляющей.';
+}
