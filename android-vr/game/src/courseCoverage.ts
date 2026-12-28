@@ -577,7 +577,7 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Запись модельного запуска и выбор правильной таблицы; не обходить блокировку/продувку",
     "file": "Module_34_Автономные_отопители_и_системы_подогрева.md",
-    "sourceSha": "b2c3cdb738c72efbadabb73ca8dabeeb1d854cee",
+    "sourceSha": "826cda638c9ddd8d9bdefe27959c4ab4a214a416",
     "question": "Module_34_Автономные_отопители_и_системы_подогрева_questions.md",
     "questionSha": "cc5a762ec55eb05dc6a01dbbd9dbc68a1115eaf6",
     "editorialReviewed": true
