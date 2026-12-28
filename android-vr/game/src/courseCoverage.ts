@@ -1,4 +1,4 @@
-// Source traceability for the 39 original Markdown modules plus M40/41. This records partial evidence, not certification.
+// Source traceability for the 39 original Markdown modules plus M40–42. This records partial evidence, not certification.
 export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];specializations?:string[];editorialReviewed?:boolean;next:string;file:string;sourceSha:string;question:string;questionSha:string}
 export const COURSE_MODULES:CourseModule[]=[
   {
@@ -609,9 +609,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Осмотр вымышленного авто покупателя по чек-листу, доказательство без опасной разборки",
     "file": "Module_37_Предпродажная_подготовка_и_осмотр_перед_покупкой.md",
-    "sourceSha": "ac24336408c2362f1cf44bdca0e2553508736e17",
+    "sourceSha": "7a55386515e90282443d58ac95c2fa794de4c155",
     "question": "Module_37_Предпродажная_подготовка_и_осмотр_перед_покупкой_questions.md",
-    "questionSha": "89b2ca10a9a8c766e13d0b0479c6295c96beb10c"
+    "questionSha": "7b819605875bd7ca8a5d53253bc6ef92d2886a8a",
+    "editorialReviewed": true
   },
   {
     "id": 38,
@@ -684,6 +685,20 @@ export const COURSE_MODULES:CourseModule[]=[
     "sourceSha": "04867f9fe3945b7d15e2473a4d6504e9a35ab2d7",
     "question": "Module_41_Инженерная_адаптация_и_экономика_questions.md",
     "questionSha": "35e867cd3d6a98683e6d6120f35382b7f4e5a902"
+  },
+  {
+    "id": 42,
+    "name": "Хитрости перекупов",
+    "level": 4,
+    "concepts": "48 признаков, сопоставимость пробега, Readiness, документы и независимый осмотр, стоп-факторы",
+    "cases": [],
+    "labs": [],
+    "next": "Сюжетная специализация «Осмотр перед покупкой»: согласование доступа, отчёт, отказ или смета.",
+    "file": "Module_42_Хитрости_перекупов.md",
+    "sourceSha": "b0cefe7f657b4a059023b98d17f70a27ce49d974",
+    "question": "Module_42_Хитрости_перекупов_questions.md",
+    "questionSha": "8134b90cf570d59d51863cdf7ab95ab0c4a15895",
+    "editorialReviewed": true
   }
 ];
 export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';

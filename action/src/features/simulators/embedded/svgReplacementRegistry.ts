@@ -717,14 +717,14 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 37: Автоподбор ===
   '/course-images/module_37/fig_02_srs_fake_lamp_and_resistor.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Выявление обманок SRS (резистор и лампа)',
-    task: 'Кликни по точкам проверки поддельной лампы SRS.',
+    title: 'Интерактив: предупреждения и неизвестная готовность SRS',
+    task: 'Изучи признаки неопределённости и границы допуска; не вмешиваться в SRS.',
     config: { preset: 'srs-fake-resistor' },
   },
   '/course-images/module_37/fig_03_flood_car_zones.svg': {
     engine: 'hotspot-svg',
     title: 'Интерактив: Зоны проверки авто-утопленника',
-    task: 'Проверь контрольные точки под сиденьями и в порогах.',
+    task: 'Сравни условные признаки влаги и запланируй независимый осмотр, без демонтажа.',
     config: { preset: 'flood-car-zones' },
   },
 

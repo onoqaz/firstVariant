@@ -10,7 +10,7 @@ const course=path.join(root,'курс по автоэлектрике');
 const data=path.join(root,'action','public','data');
 const sourceFiles=fs.readdirSync(course).filter(f=>/^Module_\d+[a-z]?_.+\.md$/i.test(f)&&!f.endsWith('_questions.md'));
 const moduleId=f=>f.match(/^Module_(\d+[a-z]?)_/i)[1];
-const reviewed=new Set(['01','02','03','04','05','16','18','32']);
+const reviewed=new Set(['01','02','03','04','05','16','18','32','37','42']);
 const index=JSON.parse(fs.readFileSync(path.join(data,'course-index.json'),'utf8'));
 assert.equal(index.length,sourceFiles.length,'all source modules must appear in course index');
 assert.equal(new Set(index.map(x=>x.id)).size,index.length,'unique course module IDs');

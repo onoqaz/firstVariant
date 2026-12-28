@@ -283,7 +283,7 @@ try{
  await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
  await click('Осмотреть учебный кабель');await click('Измерить учебный источник');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));await snap('26-cafe-side-quest');
  result.tests.push('Optional cafe job, before-after evidence and independent reward');
- await click('КПК');await click('Карта исходного курса · 41 модуль');assert.equal(await page.locator('.course-panel .archive-order').count(),41);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));await snap('27-course-map');
+ await click('КПК');await click('Карта исходного курса · 42 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),42);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));assert.ok((await page.locator('.course-panel').textContent()).includes('М42 · Хитрости перекупов'));await snap('27-course-map');
  await click('Лабораторные из курса');for(const x of [0,1000,5000,10000]){await click(x+' Ом');await click('Записать учебное показание');}
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('28-divider-lab');
  await click('Pull-Up ЭБУ');for(const x of ['Нормальная модель','Обрыв','Условное КЗ']){await click(x);await click('Записать учебное показание');}
@@ -303,7 +303,7 @@ try{
  await click('Разность 0 В, но потенциалы различны');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('48-reverse');
  result.tests.push('M02 reversed polarity: all four terminal states, zero differential does not prove isolation');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());assert.ok(await button('✓ ШИМ · среднее/RMS').count());assert.ok(await button('✓ Реверс · реле').count());
- result.tests.push('Expanded 41-module course map, divider and Pull-Up laboratory models and save persistence');
+ result.tests.push('Expanded 42-module course map, divider and Pull-Up laboratory models and save persistence');
  await click('Чтение схем · М10–13');await click('F2 · соседняя');assert.ok((await page.getByTestId('schema-message').textContent()).includes('не очередной'));
  for(const x of ['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'])await click(x);
  assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));await snap('34-german-diagram');
@@ -338,7 +338,7 @@ try{
  await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await click('Обосновать отказ и направить в сервис');assert.ok((await page.getByTestId('compat-message').textContent()).includes('обосновать'));await click('Проверить допустимость работ');await click('Обосновать отказ и направить в сервис');await page.getByTestId('compat-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('3460 XP'));await snap('43-donor-refusal');
  result.tests.push('Documented refusal for safety-critical request, no installation');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-career-complete').waitFor();assert.equal(await page.locator('.compat .archive-order').count(),5);
- await click('КПК');await click('Карта исходного курса · 41 модуль');assert.equal(await page.locator('.course-panel .archive-order').count(),41);assert.ok((await page.locator('.course-panel .archive-order').last().textContent()).includes('Доказательств: 4'));await snap('44-donor-course');
+ await click('КПК');await click('Карта исходного курса · 42 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),42);assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М41 ·'}).textContent()).includes('Доказательств: 4'));await snap('44-donor-course');
  result.tests.push('Five expert reports persist and new M40/41 evidence maps to course');
  await click('Заказ');await phase('Заказ выдан');
  result.tests.push('Standalone bench: load switch, voltage drop, current, no effect on order');
