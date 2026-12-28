@@ -11,27 +11,25 @@ import {useState} from 'react';
 import {CASES,FAULTS,POINTS,complaint,compatUnlocked,completedSeeds,type GameState,NPC_IDS,type NpcId} from './model';
 const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка',tamara:'Тамара · кафе',lena:'Лена · студентка',pavel:'Павел · разборка'};
 export function completedCount(s:GameState){return completedSeeds(s).length;}
-export const skills=[
- {name:'Напряжение и падение',cases:[0,1],desc:'Сравнение питающей и обратной ветви под нагрузкой.'},
- {name:'Обрыв и предохранитель',cases:[2,3],desc:'Локализация открытого участка без угадывания.'},
- {name:'Система пуска',cases:[4,5,6],desc:'Напряжение источника и силовые соединения.'},
- {name:'Управление реле',cases:[7,8],desc:'Разделение команды и силового контакта.'},
- {name:'Система питания и герметичность',cases:[9,10],desc:'Сканер, виртуальный трассер и нормализованный индекс подачи.'},
- {name:'Анализ формы сигнала и вклада цилиндров',cases:[11,12],desc:'Осциллограф, мотортестер и независимый контроль.'},
- {name:'Ток покоя и состояние сети',cases:[13,14],desc:'Клещи, ожидание сна и локализация ветвей по mV.'},
- {name:'Система зарядки',cases:[15,16],desc:'DC и сравнительная переменная составляющая.'},
- {name:'Кузовные приводы',cases:[17,18],desc:'Напряжение, ток, команда, движение и независимый контроль.'},
- {name:'Датчики и общая опорная цепь',cases:[19,20],desc:'Сканер, общая опора и две независимые сигнальные ветви.'}
-];
+export {SKILLS as skills} from './progressModel';
+import {careerOverview} from './progressModel';
 export default function Progress({state:s,onPractice,onCafe,onCourse,onCompat}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void;onCourse:()=>void;onCompat:()=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
- const done=completedSeeds(s),complete=done.length,known=new Set(s.knownNPCs||[]);
+ const overview=careerOverview(s),done=overview.done,complete=overview.count,known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
  return <div className="card progress-book">
   <span className="kicker">КПК · ЛИЧНЫЙ ЖУРНАЛ УЧЕНИКА</span><h2>Мой путь</h2><p>По специальности работу в Берёзовке найти не удалось. Игорь Саныч предложил испытательный срок в СТО. Отладка теперь начинается не в консоли программиста, а на машине.</p>
-  <h3>Первая смена · {complete}/{FAULTS.length} заказов</h3>
-  <div className="progress-track"><i style={{width:100*complete/FAULTS.length+'%'}}/></div>
-  {skills.map(skill=>{const count=skill.cases.filter(k=>done.includes(k)).length;return <div className="skill" key={skill.name}><b>{skill.name}</b><span>{count}/{skill.cases.length}</span><small>{skill.desc}</small><div className="progress-track"><i style={{width:100*count/skill.cases.length+'%'}}/></div></div>})}
+  <section className="career-overview" data-testid="career-overview">
+    <span className="kicker">ГЛАВА 1 · УЧЕНИЧЕСТВО</span><h3>Базовый этап · {complete}/{overview.total} заказов</h3>
+    <div className="career-metrics"><div><b>{overview.percent}%</b><small>базовых заказов</small></div><div><b>{overview.started}/{overview.systems.length}</b><small>систем попробовано</small></div><div><b>{overview.completeSystems}/{overview.systems.length}</b><small>систем закрыто</small></div></div>
+    <div role="progressbar" aria-label="Базовые заказы" aria-valuemin={0} aria-valuemax={overview.total} aria-valuenow={complete} className="career-segments">{overview.segments.map(seg=><span key={seg.seed} className={seg.done?'complete':''} title={'Карточка '+(seg.seed+1)+(seg.done?' — выполнена':' — ожидает')}/>)}</div>
+    <p>Это прогресс доступной главы, не всего курса. Системы «закрыты», когда завершены все их учебные заказы. Времени смены пока нет: можно играть и сохраняться в любом темпе.</p>
+    <p className="tiny">Сохранённых доказательных отчётов: {overview.documented}/{complete}. Восстановленные старые задания не создают фиктивных замеров.</p>
+    <h3>Карьерные цели</h3><div className="career-milestones">{overview.milestones.map(m=><div key={m.id} className={'career-milestone '+(m.unlocked?'unlocked':overview.next?.id===m.id?'current':'')} data-testid={'goal-'+m.id}><span className="milestone-mark">{m.unlocked?'✓':overview.next?.id===m.id?'◎':'○'}</span><div><b>{m.title}</b><small>{m.requirement}</small><span>{m.remaining}</span></div></div>)}</div>
+    {overview.next&&<div className="task"><b>Ближайшая незакрытая цель: {overview.next.title}</b><span>{overview.next.remaining}</span></div>}
+  </section>
+  <h3>Практические системы</h3>
+  {overview.systems.map(skill=><div className="skill" key={skill.name}><b>{skill.name}</b><span>{skill.done}/{skill.total}</span><small>{skill.desc}</small><div className="progress-track"><i style={{width:100*skill.done/skill.total+'%'}}/></div></div>)}
   <h3>Специализация · {s.advancedBadges?.length||0}/{LAB_IDS.length}</h3><ul className="known-list">{LAB_IDS.map(id=><li key={id} className={s.advancedBadges?.includes(id)?'known':''}>{s.advancedBadges?.includes(id)?'✓':'○'} {LAB_NAMES[id]}</li>)}</ul>
   <h3>Сюжетная специализация чип-тюнера</h3><p>{s.tuningCareer?.reports.length||0}/2 специальных заказов. {s.advancedBadges?.includes('tuning')&&s.xp>=900?'Допуск открыт: Стенд → Калибровка или Аркадий.':'Допуск после 900 XP и учебной лаборатории.'}</p>
   <h3>Колхозим по уму · {s.compatCareer?.reports.length||0}/{COMPAT_JOBS.length}</h3><p>{compatUnlocked(s)?'Допуск мастер-эксперта открыт. В каталоге сохраняются результаты.' :'Допуск после 20 основных заказов и 2000 XP.'}</p><button className="secondary" onClick={onCompat}>Донорский каталог</button><button className="primary" onClick={onCourse}>Карта исходного курса · {COURSE_MODULES.length} модуля</button>

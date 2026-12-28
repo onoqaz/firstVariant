@@ -128,12 +128,23 @@ try{
   await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct proof, isolation, repair, retest and cumulative reward');
+  if(xp==='300'){
+   const hud=page.getByTestId('campaign-progress');assert.ok((await hud.textContent()).includes('3/21 заказов · 14%'));
+   assert.ok((await hud.textContent()).includes('Ещё 100 XP'));assert.ok(!(await page.locator('.status').textContent()).includes('СМЕНА 01'));
+   await hud.click();const overview=page.getByTestId('career-overview');assert.ok((await overview.textContent()).includes('3/21 заказов'));
+   assert.equal(await overview.getByRole('progressbar',{name:'Базовые заказы'}).getAttribute('aria-valuenow'),'3');
+   assert.ok((await page.getByTestId('goal-rank400').textContent()).includes('Ещё 100 XP'));
+   assert.ok((await page.getByTestId('goal-compat').textContent()).includes('Ещё 17 основных заказов'));
+   await snap('51-career-3-orders');await click('Заказ');result.tests.push('Three completed jobs show 3/21 (14%), next rank 100 XP, actual compatibility requirements and no fake day counter');
+  }
+
  }
  // Close the actual tab (not just reload), then open a fresh one in the same browser profile.
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
  await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto(base,{waitUntil:'networkidle'});await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
+ assert.ok((await page.getByTestId('campaign-progress').textContent()).includes('4/21 заказов · 19%'));
  await click('КПК');assert.equal(await page.locator('.archive-order').count(),4);await click('Заказ');
  // Force a damaged primary copy; a fresh tab must recover the newest complete backup.
  await page.evaluate(()=>localStorage.setItem('contact-save-v1','{broken'));
