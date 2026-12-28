@@ -38,7 +38,7 @@ export function sleepChecks(records:SleepRecord[],afterRepair:boolean){
 }
 export function sleepMissingText(records:SleepRecord[],afterRepair:boolean){
  const missing=sleepChecks(records,afterRepair).filter(c=>!c.record);
- return missing.length?'Не записано '+(afterRepair?'после':'до')+' ремонта: '+missing.map(c=>c.label).join('; ')+'.':'';
+ return missing.length?'Не записано '+(afterRepair?'после':'до')+' ремонта: '+missing.map(c=>c.label).join('; ')+'. Общий ток — клещи на одном проводе АКБ; после ожидания 20 минут запиши статус сети и mV между входом и выходом каждого указанного предохранителя.':'';
 }
 export function sleepFeedback(records:SleepRecord[],fault:SleepFault){
  const status=[...records].reverse().find(r=>!r.afterRepair&&r.kind==='status'&&r.minutes>=20);

@@ -1,0 +1,133 @@
+// Evidence checklists describe the player's recorded observations, not the hidden fault.
+// Acceptance remains in hasProof/hasRetest; a checkmark never certifies a diagnosis.
+import type {Fault,GameState,Measurement,Point} from './model';
+import {SMOKE_ZONES} from './advancedModel';
+import {SENSOR_MODES,SENSOR_KINDS,type SensorKind} from './sensorModel';
+import {EXTRA_POINTS,SENSOR_POINTS,sensorPartialValues,pairPoints,isCharge,isBody,isSleep,isSensor,isStarter,isRelay} from './instrument';
+import {bodyMissingText} from './bodyModel';
+import {chargeMissingText} from './chargeModel';
+import {sleepMissingText} from './sleepModel';
+
+export type EvidenceRow={id:string;label:string;conditions:string;recorded:boolean;observed?:string;missingPoints?:string[]};
+export type EvidencePlan={rows:EvidenceRow[];alternative:boolean;comparison:string};
+export const SENSOR_LABELS:Record<SensorKind,string>={scan:'Сканер: входы A/B',reference:'Опора: источник / A / B',ground:'Масса: A / B',signalA:'Канал A: датчик / вход',signalB:'Канал B: датчик / вход'};
+const mixture=(f:Fault)=>f==='intakeLeak'||f==='fuelSupply';
+const signal=(f:Fault)=>f==='signalDropout'||f==='cylinderWeak';
+const fmt=(n:number)=>n.toFixed(2).replace('.',',');
+const voltageRow=(s:GameState,after:boolean,id:string,label:string,red:Point,black:Point,loaded:boolean,condition:string):EvidenceRow=>{
+ const entry=[...s.readings].reverse().find((r:Measurement)=>r.afterRepair===after&&r.lights===loaded&&pairPoints(r.red,r.black,red,black));
+ return {id,label,conditions:'V⎓ · '+condition,recorded:!!entry,observed:entry?fmt(Math.abs(entry.value))+' В (по модулю)':undefined};
+};
+// Per-family neutral measurement routes: branches are symmetric, not keyed by the actual cause.
+// For light and starter the player needs only the measurements supporting their chosen hypothesis.
+export function classicPlan(s:GameState,after:boolean):EvidencePlan {
+ const row=(id:string,label:string,a:Point,b:Point,loaded=true,condition=isStarter(s.variant)?'при пусковой нагрузке':'при включённых фарах')=>voltageRow(s,after,id,label,a,b,loaded,condition);
+ if(after)return {alternative:false,comparison:'Сравни напряжение непосредственно на нагрузке с исправной цепью.',rows:[isStarter(s.variant)?row('starter-retest','Напряжение стартера: плюс ↔ масса двигателя','starterPlus','starterMinus'):row('lamp-retest','Напряжение фары: питание ↔ масса фары','lampPlus','lampMinus')]};
+ if(isStarter(s.variant))return {alternative:true,comparison:'АКБ в покое и под пуском — проверка источника; если источник держит нагрузку, локализуй потерю на силовом участке.',rows:[
+  row('battery-rest','АКБ: + ↔ −','batteryPlus','batteryMinus',false,'без пусковой нагрузки, питание подключено'),
+  row('battery-load','АКБ: + ↔ −','batteryPlus','batteryMinus'),
+  row('starter-plus','Падение на плюсе: АКБ + ↔ плюс стартера','batteryPlus','starterPlus'),
+  row('starter-ground','Падение по массе: масса двигателя ↔ АКБ −','starterMinus','batteryMinus')
+ ]};
+ if(isRelay(s.variant))return {alternative:false,comparison:'Сопоставь питание K1, падение на контакте и команду катушки. Команда не равна замкнутому контакту.',rows:[
+  row('relay-feed','Питание K1: вход контакта ↔ АКБ −','relayIn','batteryMinus'),
+  row('relay-contact','Контакт K1: вход ↔ выход','relayIn','relayOut'),
+  row('relay-command','Команда K1: вход катушки ↔ АКБ −','relayCoil','batteryMinus')
+ ]};
+ return {alternative:true,comparison:'Измерь между концами проверяемого участка. Подтверждение одной причины не требует измерений всех остальных участков.',rows:[
+  row('light-ground','Масса: масса фары ↔ АКБ −','lampMinus','batteryMinus'),
+  row('light-supply','Питание: АКБ + ↔ питание фары','batteryPlus','lampPlus'),
+  row('light-fuse','Предохранитель F1: вход ↔ выход','fuseIn','fuseOut'),
+  row('light-wire','После F1: выход F1 ↔ питание фары','fuseOut','lampPlus')
+ ]};
+}
+function mixturePlan(s:GameState,after:boolean):EvidencePlan{
+ const rows:EvidenceRow[]=[];
+ const record=(kind:'scan'|'smoke'|'fuel',target:string,label:string,conditions:string)=>{
+  const r=[...(s.mixture||[])].reverse().find(x=>x.afterRepair===after&&x.kind===kind&&x.target===target);
+  // Older fuel records require only kind; the current reducer stores target "load".
+  const saved=kind==='fuel'?(r||[...(s.mixture||[])].reverse().find(x=>x.afterRepair===after&&x.kind==='fuel')):r;
+  rows.push({id:kind+'-'+target,label,conditions,recorded:!!saved,observed:saved?(kind==='scan'?saved.value+' %':kind==='fuel'?saved.value+'/100':saved.value?'выход виден':'выход не обнаружен'):undefined});
+ };
+ record('scan','idle','Коррекция: холостой ход','двигатель работает, питание подключено');
+ record('scan','load','Коррекция: работа под нагрузкой','двигатель работает, питание подключено');
+ record('fuel','load','Индекс подачи','двигатель работает, питание подключено');
+ SMOKE_ZONES.forEach(zone=>record('smoke',zone,'Трассер: '+zone,'двигатель остановлен, питание отключено'));
+ return {rows,alternative:false,comparison:'Сравни коррекции холостого хода и нагрузки, все три участка герметичности и индекс подачи; одного кода недостаточно.'};
+}
+function signalPlan(s:GameState,after:boolean):EvidencePlan{
+ const definitions=[['scope','Двухканальная запись','двигатель работает; A/B — разные стороны соединения, опора — масса; A+B, 2–5 мс/дел'],['motor','Сравнительный вклад цилиндров','двигатель работает; мотортестер'],['mechanical','Независимый механический контроль','двигатель работает; запиши отдельный контроль']] as const;
+ return {alternative:false,comparison:'Сопоставь разницу двух сигналов, вклад цилиндров и независимый механический контроль. Один показатель не доказывает механическую причину.',rows:definitions.map(([kind,label,conditions])=>{
+  const r=[...(s.signal||[])].reverse().find(x=>x.afterRepair===after&&x.kind===kind);
+  return {id:kind,label,conditions,recorded:!!r,observed:r?(kind==='scope'?(r.value?'пропуски импульсов':'формы совпадают'):r.value+'/100'):undefined};
+ })};
+}
+export function sensorPlan(s:GameState,after:boolean):EvidencePlan{
+ const rows=SENSOR_MODES.flatMap(mode=>SENSOR_KINDS.map(kind=>{
+  const r=[...(s.sensor||[])].reverse().find(x=>x.afterRepair===after&&x.kind===kind&&x.mode===mode);
+  const missingPoints=kind==='scan'?undefined:r?[]:SENSOR_POINTS[kind].filter((_,i)=>sensorPartialValues(s.instrumentReadings||[],mode,after,kind)[i]===null).map(p=>EXTRA_POINTS[p]);
+  return {id:mode+'-'+kind,label:'Положение '+mode+' · '+SENSOR_LABELS[kind],conditions:kind==='scan'?'включи датчики, запиши сканер A/B':'включи датчики, V⎓: вывод ↔ АКБ −',recorded:!!r,observed:r?r.values.map(fmt).join(' / ')+' В':undefined,missingPoints};
+ }));
+ return {rows,alternative:false,comparison:'Сравни источник и обе опоры, обе массы, сигналы до соединения и на входах в двух положениях. Сканер показывает симптом, а не причину.'};
+}
+export function careerEvidence(s:GameState,after=s.repaired):EvidencePlan{
+ if(mixture(s.variant))return mixturePlan(s,after);
+ if(signal(s.variant))return signalPlan(s,after);
+ if(isSensor(s.variant))return sensorPlan(s,after);
+ return classicPlan(s,after);
+}
+const requiredFor:Partial<Record<Fault,string[]>>={
+ ground:['light-ground'],supply:['light-supply'],fuse:['light-fuse'],wire:['light-wire'],battery:['battery-rest','battery-load'],starterSupply:['battery-load','starter-plus'],starterGround:['battery-load','starter-ground'],relay:['relay-feed','relay-contact','relay-command'],relayControl:['relay-feed','relay-contact','relay-command']
+};
+const describeRow=(row:EvidenceRow)=>row.label+(row.missingPoints?.length?' — ещё '+row.missingPoints.join(', '):'')+' ('+row.conditions+')';
+function missingRows(rows:EvidenceRow[],after:boolean):string{
+ const missing=rows.filter(row=>!row.recorded);
+ return missing.length?'Не записано '+(after?'после':'до')+' ремонта: '+missing.slice(0,4).map(describeRow).join('; ')+'.'+(missing.length>4?' Ещё '+(missing.length-4)+' групп — в списке проверок.':''):'';
+}
+export function orderMissing(s:GameState,after:boolean,attempt?:Fault):string{
+ if(isBody(s.variant))return bodyMissingText(s.body||[],after);
+ if(isCharge(s.variant))return chargeMissingText(s.charge||[],after);
+ if(isSleep(s.variant))return sleepMissingText(s.sleep||[],after);
+ const plan=careerEvidence(s,after);
+ const wanted=attempt&&!after?requiredFor[attempt]:undefined;
+ return missingRows(wanted?plan.rows.filter(r=>wanted.includes(r.id)):plan.rows,after);
+}
+export function compareAdvice(s:GameState,after:boolean):string{
+ if(isBody(s.variant))return 'Сопоставь питание, ток и движение в A/B с независимым контролем направляющей.';
+ if(isCharge(s.variant))return 'Сопоставь АКБ в покое и двух рабочих режимах, выход и пульсации под нагрузкой.';
+ if(isSleep(s.variant))return 'Сопоставь ток после ожидания, статус сети и падения на трёх предохранителях.';
+ return careerEvidence(s,after).comparison;
+}
+export function failedEvidence(s:GameState,attempt:Fault):string{
+ const missing=orderMissing(s,false,attempt);
+ if(missing)return 'Нет достаточного доказательства. '+missing;
+ const plan=careerEvidence(s,false),ids=requiredFor[attempt];
+ const chosen=ids?plan.rows.filter(r=>ids.includes(r.id)):plan.rows;
+ // These are actual journal observations; no expected values or hidden fault are reported.
+ const selected=isSensor(s.variant)?chosen.filter(r=>r.id.startsWith((s.sensorMode||'A')+'-')):chosen;
+ const recorded=selected.filter(r=>r.recorded&&r.observed).map(r=>r.label+': '+r.observed);
+ return 'Записи получены, но выбранная гипотеза не подтверждается.'+(recorded.length?' Записано: '+recorded.join('; ')+'.':'')+' '+compareAdvice(s,false);
+}
+// These conditions intentionally mirror the existing issue gate. Charge and body use recorded
+// evidence across mutually exclusive modes; do not require needless restart after control.
+export function retestCondition(s:GameState):string{
+ if(isBody(s.variant)||isCharge(s.variant))return '';
+ if(isSleep(s.variant))return s.isolated?'Подключи питание цепи и дождись 20 минут после пробуждения.':(s.sleepMinutes||0)<20?'Подожди 20 минут после пробуждения сети.':'';
+ if(s.lights)return '';
+ const condition=isSensor(s.variant)?'Включи датчики.':mixture(s.variant)||signal(s.variant)?'Запусти двигатель.':isStarter(s.variant)?'Включи пусковую нагрузку.':'Включи фары.';
+ return (s.isolated?'Подключи питание цепи. ':'')+condition;
+}
+export function failedRetest(s:GameState):string{
+ const missing=orderMissing(s,true);
+ return missing||retestCondition(s)||'Контрольные записи не подтверждают восстановление. '+compareAdvice(s,true);
+}
+export function mentorEvidence(s:GameState,after:boolean,proofReady:boolean):string{
+ if(after&&proofReady)return retestCondition(s)||'Все нужные контрольные записи получены. Можно выдать автомобиль.';
+ if(after)return orderMissing(s,true)||'Контрольные записи пока не подтверждают восстановление. '+compareAdvice(s,true);
+ const plan=careerEvidence(s,false);
+ if(!isBody(s.variant)&&!isCharge(s.variant)&&!isSleep(s.variant)&&plan.alternative){
+  const remaining=plan.rows.filter(r=>!r.recorded);
+  return (remaining.length?'Возможные ещё не записанные проверки: '+remaining.map(describeRow).join('; ')+'. ':'')+plan.comparison;
+ }
+ return orderMissing(s,false)||compareAdvice(s,false);
+}

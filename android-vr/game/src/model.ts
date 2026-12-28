@@ -1,10 +1,11 @@
+import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,specialVoltage,clampReading,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
 import {PURCHASE_JOBS,purchaseInitial,purchaseReduce,validPurchase,type PurchaseCareer,type PurchaseAction} from './purchaseCareer';
 import {COMPAT_JOBS,compatInitial,compatReduce,compatReward,validCompat,type CompatCareer,type CompatAction} from './compatCareer';
 import {sensorFixture,sensorProof,validSensorRecord,type SensorRecord,type SensorMode} from './sensorModel';
-import {bodyFixture,bodyProof,bodyRetest,bodyLatest,bodyMissingText,bodyDiagnosisFeedback,type BodyRecord,type DoorPosition} from './bodyModel';
-import {chargeProof,chargeRetest,chargeLatest,chargeMissingText,chargeDiagnosisFeedback,type ChargeMode,type ChargeRecord} from './chargeModel';
-import {SLEEP_BRANCHES,sleepValue,sleepProof,sleepRetest,sleepMissingText,sleepFeedback,type SleepRecord,type SleepBranch} from './sleepModel';
+import {bodyFixture,bodyProof,bodyRetest,bodyLatest,bodyDiagnosisFeedback,type BodyRecord,type DoorPosition} from './bodyModel';
+import {chargeProof,chargeRetest,chargeLatest,chargeDiagnosisFeedback,type ChargeMode,type ChargeRecord} from './chargeModel';
+import {SLEEP_BRANCHES,sleepValue,sleepProof,sleepRetest,sleepFeedback,type SleepRecord,type SleepBranch} from './sleepModel';
 import {COURSE_LAB_IDS,type CourseLabId} from './courseCoverage';
 import {cafeInitial,cafeReduce,validCafe,CAFE_REWARD,type CafeAction,type CafeState} from './cafeQuest';
 import {careerInitial,careerReduce,careerReward,validCareer,type CareerAction,type CareerState} from './tuningCareer';
@@ -307,7 +308,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(a.kind==='scope'&&(!a.channels||!a.timeDiv||a.timeDiv<2||a.timeDiv>5))return note(s,'Нужны два канала и подходящее время развёртки 2–5 мс/дел.');
       if(a.kind==='scope'&&!scopeReady(s))return note(s,'Подключи два канала к разным сторонам соединения и опору к массе.');
       const value=signalSummary(s.variant,s.repaired,a.kind);
-      return {...s,signal:[...(s.signal||[]),{kind:a.kind,value,afterRepair:s.repaired}].slice(-80),message:'Запись сохранена. Сравни три независимых наблюдения.'};
+      return {...s,signal:[...(s.signal||[]).filter(r=>!(r.kind===a.kind&&r.value===value&&r.afterRepair===s.repaired)),{kind:a.kind,value,afterRepair:s.repaired}].slice(-80),message:'Запись сохранена. Сравни три независимых наблюдения.'};
     }
     case 'scanMixture':case 'smokeMixture':case 'fuelMixture':{
       if(!isMixtureCase(s.variant)||s.phase==='repair')return note(s,'Специальный тест доступен при диагностике и контроле смеси.');
@@ -317,7 +318,7 @@ export function reduce(s:GameState,a:Action):GameState {
       const target=a.type==='scanMixture'?a.regime:a.type==='smokeMixture'?a.zone:'load';
       const value=a.type==='scanMixture'?mixtureScan(s.variant,s.repaired,a.regime):a.type==='smokeMixture'?mixtureSmoke(s.variant,s.repaired,a.zone):mixtureFuel(s.variant,s.repaired);
       const record:MixtureRecord={kind,target,value,afterRepair:s.repaired};
-      return {...s,mixture:[...(s.mixture||[]),record].slice(-80),message:kind==='scan'?'Коррекция '+value+'%.':kind==='smoke'?(value?'Трассер виден на участке.':'Выход трассера не обнаружен.'):'Индекс подачи '+value+' из 100.'};
+      return {...s,mixture:[...(s.mixture||[]).filter(r=>!(r.kind===kind&&r.target===target&&r.value===value&&r.afterRepair===s.repaired)),record].slice(-80),message:kind==='scan'?'Коррекция '+value+'%.':kind==='smoke'?(value?'Трассер виден на участке.':'Выход трассера не обнаружен.'):'Индекс подачи '+value+' из 100.'};
     }
     case 'testLamp':{
       if(!s.ownedLamp)return note(s,'Контрольная лампа отсутствует в наборе.');
@@ -352,11 +353,11 @@ export function reduce(s:GameState,a:Action):GameState {
       if(isSpecialMeter(s.variant)||s.mode==='clamp')return recordInstrument(s,r);
       if(s.mode!=='V'||!s.red||!s.black)return note(s,'Нужен режим V⎓ и две точки.');
       const entry:Measurement={red:s.red,black:s.black,value:r.value,lights:s.lights,afterRepair:s.repaired};
-      return {...s,readings:[...s.readings,entry].slice(-80),message:'Записано: '+r.value.toFixed(2)+' В.'};
+      return {...s,readings:[...s.readings.filter(r=>!(r.red===entry.red&&r.black===entry.black&&r.value===entry.value&&r.lights===entry.lights&&r.afterRepair===entry.afterRepair)),entry].slice(-80),message:'Записано: '+r.value.toFixed(2)+' В.'};
     }
     case 'diagnose':
       if(s.phase!=='diagnose') return note(s,'Диагноз уже принят либо заказ не готов.');
-      if(!hasProof(s,a.fault)) return note(s,isBodyCase(s.variant)&&isBodyCase(a.fault)?bodyDiagnosisFeedback(s.body||[],a.fault):isChargeCase(s.variant)&&isChargeCase(a.fault)?chargeDiagnosisFeedback(s.charge||[],a.fault):isSleepCase(s.variant)&&isSleepCase(a.fault)?sleepFeedback(s.sleep||[],a.fault):isSensorCase(s.variant)?'Нет достаточного доказательства. Сравни обе ветви, опору и массу в двух положениях. Можно отложить вывод без штрафа.':'Нет достаточного доказательства этой причины. Измерь падение под нагрузкой на нужном участке.');
+      if(!hasProof(s,a.fault)) return note(s,isBodyCase(s.variant)&&isBodyCase(a.fault)?bodyDiagnosisFeedback(s.body||[],a.fault):isChargeCase(s.variant)&&isChargeCase(a.fault)?chargeDiagnosisFeedback(s.charge||[],a.fault):isSleepCase(s.variant)&&isSleepCase(a.fault)?sleepFeedback(s.sleep||[],a.fault):failedEvidence(s,a.fault));
       if(a.fault!==s.variant) return note(s,'Данные не подтверждают эту гипотезу.');
       return {...s,phase:'repair',guess:a.fault,message:isBodyCase(s.variant)?'Мастер согласовал ремонт. Останови привод, отключи питание цепи и устрани доказанную причину.':isChargeCase(s.variant)?'Мастер согласовал ремонт. Останови двигатель, отключи питание цепи, затем выполни согласованный ремонт.':'Мастер согласовал ремонт. Останови нагрузку, сними щупы и отключи питание. Устрани доказанную неисправность.'};
     case 'repair':
@@ -365,10 +366,13 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!s.isolated)return note(s,isBodyCase(s.variant)?'Отключи питание привода перед ремонтом.':isChargeCase(s.variant)?'Отключи питание системы зарядки перед ремонтом.':isSensorCase(s.variant)?'Отключи питание цепи.':(isSleepCase(s.variant)||isMixtureCase(s.variant)||isSignalCase(s.variant))?'Отключи питание цепи.':isStarterCase(s.variant)?'Отключи питание цепи. Остановка нагрузки не обесточивает силовую цепь.':'Отключи питание цепи. Выключатель фар не обесточивает F1.');
       return {...s,repaired:true,phase:'retest',message:isSensorCase(s.variant)?'Повтори все группы наблюдений в обеих позициях.':isBodyCase(s.variant)?'Повтори независимую проверку и электрические наблюдения в обеих позициях.':isChargeCase(s.variant)?'Причина устранена. Повтори покой, холостой ход, нагрузку, выход и пульсации.':isSleepCase(s.variant)?'Причина устранена. Подключи источник, дождись нового засыпания, повтори ток и падения.':isSignalCase(s.variant)?'Причина устранена. Повтори три сравнительные записи.':isMixtureCase(s.variant)?'Причина устранена. Повтори тест герметичности, параметры обоих режимов и индекс подачи.':isStarterCase(s.variant)?'Причина устранена. Подключи питание, включи пусковую нагрузку и измерь напряжение на стартере.':'Цепь восстановлена. Подключи питание цепи, включи свет, измерь напряжение непосредственно на фаре, сравни с исправной.'};
     case 'finish':
-      if(s.phase!=='retest'||!hasRetest(s)||(!isBodyCase(s.variant)&&!isChargeCase(s.variant)&&(isSleepCase(s.variant)?!!s.isolated||(s.sleepMinutes||0)<20:!s.lights))) return note(s,isBodyCase(s.variant)?(bodyMissingText(s.body||[],true)||'Контроль после ремонта не подтверждён. Сравни обе позиции и направляющую.'):isChargeCase(s.variant)?(chargeMissingText(s.charge||[],true)||'Контроль после ремонта не подтверждён. Сравни предусмотренные значения в трёх режимах.'):isSleepCase(s.variant)?(sleepMissingText(s.sleep||[],true)||'Нужен подключённый источник и текущий режим после ожидания.'):'Нужен повторный тест под нагрузкой после ремонта.');
+      if(s.phase!=='retest')return note(s,'Заказ ещё не находится на этапе контроля после ремонта.');
+      if(!hasRetest(s)||retestCondition(s))return note(s,failedRetest(s));
       return {...s,phase:'done',completed:s.practice?s.completed:[...new Set([...completedSeeds(s),s.seed])],history:[...(s.history||[]),{seed:s.seed,caseId:CASES[s.variant].id,fault:s.variant,hints:s.hints,measurements:s.readings.slice(),...(s.instrumentReadings?.length?{instrumentReadings:s.instrumentReadings.slice()}:{}),...(s.mixture?.length?{mixture:s.mixture.slice()}:{}),...(s.signal?.length?{signal:s.signal.slice()}:{}),...(s.sleep?.length?{sleep:s.sleep.slice()}:{}),...(s.charge?.length?{charge:s.charge.slice()}:{}),...(s.body?.length?{body:s.body.slice()}:{}),...(s.sensor?.length?{sensor:s.sensor.slice()}:{})}].slice(-128),...(isChargeCase(s.variant)?{chargeMode:'off' as const}:{}),lights:false,tool:false,mode:'off',red:null,black:null,clampWire:null,scopeWiring:undefined,next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
-    case 'hint':
-      return {...s,hints:s.hints+1,message:s.phase==='diagnose'?(isSensorCase(s.variant)?'Мастер: сравни опору до и после общего соединения, массы и сигнал каждого датчика до входа и на входе. Один код не доказывает дефект ЭБУ.':isBodyCase(s.variant)?'Мастер: '+(bodyMissingText(s.body||[],false)||'Сопоставь питание, ток и движение в A/B. Потеря питания и механическое препятствие дают разные комбинации наблюдений.'):isChargeCase(s.variant)?'Мастер: '+(chargeMissingText(s.charge||[],false)||'Сравни напряжение покоя и двух рабочих режимов, выход генератора и переменную составляющую. Одно низкое DC не доказывает причину.'):isSleepCase(s.variant)?'Мастер: '+(sleepMissingText(s.sleep||[],false)||'Сравни ток после ожидания, статус сети и падения на трёх ветвях.'):isSignalCase(s.variant)?'Мастер: источник и полученный сигнал сравни двумя каналами. Подтверди вклад цилиндров независимой проверкой.':isMixtureCase(s.variant)?'Мастер: сравни режимы сканера, все три участка впуска и нормализованный индекс подачи. Не делай диагноз из одного кода.':isRelayCase(s.variant)?(s.hints%2===0?'Мастер: проверь наличие напряжения на входе силового контакта и разность между входом и выходом при команде.':'Мастер: отдельно проверь управляющий вход катушки относительно массы. Команда и силовой контакт — не одно и то же.'):isStarterCase(s.variant)?(s.hints%2===0?'Мастер: сначала напряжение АКБ без нагрузки и под пуском.':'Мастер: если источник выдерживает нагрузку, измерь отдельно падение на плюсе стартера и массе двигателя.'):isOpenCase(s.variant)?(s.hints%2===0?'Мастер: проверь вход и выход F1 под нагрузкой, затем участок от выхода F1 до фары.':'Мастер: на разомкнутом участке может оказаться почти всё напряжение источника.'):(s.hints%2===0?'Мастер: сравни падение напряжения в питающем и обратном участках при включённой фаре.':'Мастер: измеряй между концами проверяемого участка. Напряжение на нагрузке не показывает, в какой ветви потеря.')) : s.phase==='repair'?'Мастер: безопасное состояние, затем восстанови только согласованный контакт.':(isBodyCase(s.variant)?'Мастер: '+(bodyMissingText(s.body||[],true)||'Сравнение закончено; можно выдать автомобиль.'):isChargeCase(s.variant)?'Мастер: '+(chargeMissingText(s.charge||[],true)||'Все нужные записи сделаны; можно выдать автомобиль.'):isSensorCase(s.variant)?'Мастер: повтори обе позиции, обе ветви и сканер.':isStarterCase(s.variant)?'Мастер: повтори измерение на стартере под той же нагрузкой.':'Мастер: повтори измерение на самой фаре в тех же условиях.')};
+    case 'hint': {
+      const advice=s.phase==='diagnose'?mentorEvidence(s,false,false):s.phase==='repair'?'Останови активную нагрузку, сними все подключения приборов и отключи питание. Устрани только согласованную причину.':mentorEvidence(s,true,hasRetest(s));
+      return {...s,hints:s.hints+1,message:'Мастер: '+advice};
+    }
     default: return s;
   }
 }

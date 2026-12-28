@@ -38,8 +38,8 @@ export function bodyMissingText(records:BodyRecord[],afterRepair:boolean):string
  const missing=bodyChecks(records,afterRepair).filter(c=>!c.record);
  if(!missing.length)return '';
  const electrical=missing.filter(c=>c.id!=='guide');
- const items=electrical.length?'Не записаны: '+electrical.map(c=>c.label).join(', ')+'. Подключи питание цепи и подай команду приводу.':'';
- const guide=missing.some(c=>c.id==='guide')?'Не хватает независимого контроля направляющей: останови привод, отключи питание цепи, затем нажми «Независимый контроль направляющей».':'';
+ const items=electrical.length?'Не записаны '+(afterRepair?'после':'до')+' ремонта: '+electrical.map(c=>c.label).join(', ')+'. Подключи питание цепи, выбери указанное положение двери и подай команду приводу. V⎓ — щупы на привод +/−; ток — клещи на отдельном проводе; движение — кнопка наблюдения.':'';
+ const guide=missing.some(c=>c.id==='guide')?'Не хватает независимого контроля направляющей '+(afterRepair?'после':'до')+' ремонта: останови привод, отключи питание цепи, затем нажми «Независимый контроль направляющей».':'';
  return [items,guide].filter(Boolean).join(' ');
 }
 export function bodyDiagnosisFeedback(records:BodyRecord[],fault:BodyFault):string{

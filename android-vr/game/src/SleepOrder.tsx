@@ -1,3 +1,4 @@
+import {OrderFeedback} from './OrderEvidence';
 import MeterPanel from './MeterPanel';
 import {SLEEP_BRANCHES,SLEEP_LABELS,FUSE_R,sleepChecks,sleepMissingText,type SleepRecord} from './sleepModel';
 import type {GameState,Action} from './model';
@@ -13,5 +14,5 @@ export default function SleepOrder({state:s,run}:{state:GameState;run:(a:Action)
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'sleepLeak'})}>Паразитная нагрузка при спящей сети</button><button onClick={()=>run({type:'diagnose',fault:'awakeModule'})}>Аудиомодуль не засыпает</button></div></div>}
  {s.phase==='repair'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='sleepLeak'?'Устранить паразитную нагрузку':'Восстановить штатное засыпание'}</button></div>}
  {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
- <button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ <OrderFeedback state={s}/><button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

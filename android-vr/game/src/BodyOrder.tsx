@@ -1,3 +1,4 @@
+import {OrderFeedback} from './OrderEvidence';
 import {careerMessage} from './careerCopy';
 import MeterPanel from './MeterPanel';
 import {bodyFixture,bodyChecks,bodyLatest,bodyMissingText,type BodyRecord} from './bodyModel';
@@ -14,5 +15,5 @@ export default function BodyOrder({state:s,run}:{state:GameState;run:(a:Action)=
  <details className="journal"><summary>Записи · {bodyLatest(s.body||[]).length} уникальных наблюдений</summary><ol>{bodyLatest(s.body||[]).map((r,i)=><li key={i}><span>{bodyRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></details></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'doorHarness'})}>Потеря питания в жгуте двери</button><button onClick={()=>run({type:'diagnose',fault:'windowJam'})}>Подтверждённое механическое препятствие</button></div><p className="tiny" data-testid="body-feedback" aria-live="polite">{careerMessage(s.message)}</p></div>}
  {s.phase==='repair'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='doorHarness'?'Восстановить соединение жгута':'Устранить механическое препятствие'}</button></div>}
- {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

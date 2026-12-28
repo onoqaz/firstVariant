@@ -1,3 +1,4 @@
+import {OrderEvidence,OrderFeedback} from './OrderEvidence';
 import {careerMessage} from './careerCopy';
 import MeterPanel from './MeterPanel';
 import {WIRES,type ClampWire} from './instrument';
@@ -195,6 +196,7 @@ export default function App(){
      </div>
      {s.phase!=='intro'&&s.phase!=='done'&&(sensor?<SensorOrder state={s} run={run}/>:body?<BodyOrder state={s} run={run}/>:charge?<ChargeOrder state={s} run={run}/>:sleep?<SleepOrder state={s} run={run}/>:signal?<SignalOrder state={s} run={run}/>:mixture?<MixtureOrder state={s} run={run}/>:<>
       <div className="card controls">
+       <OrderEvidence state={s}/>
        <div className="control-grid"><button className={s.lights?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{starting?(s.lights?'Остановить пуск':'Включить пусковую нагрузку'):(s.lights?'Выключить фары':'Включить фары')}</button><button className={s.tool?'active-control':''} onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button></div>
        <MeterPanel state={s} run={run} showTake={false}/>
        <button className="secondary" onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
@@ -208,6 +210,7 @@ export default function App(){
       {s.phase==='diagnose'&&<div className="card decision"><h3>Диагноз</h3><div className="control-grid">{relay?<><button onClick={()=>run({type:'diagnose',fault:'relay'})}>Не замыкается контакт K1</button><button onClick={()=>run({type:'diagnose',fault:'relayControl'})}>Нет команды катушки K1</button></>:starting?<><button onClick={()=>run({type:'diagnose',fault:'battery'})}>Недозаряд АКБ</button><button onClick={()=>run({type:'diagnose',fault:'starterSupply'})}>Потери по плюсу стартера</button><button onClick={()=>run({type:'diagnose',fault:'starterGround'})}>Потери по массе двигателя</button></>:<><button onClick={()=>run({type:'diagnose',fault:'ground'})}>Плохая масса</button><button onClick={()=>run({type:'diagnose',fault:'supply'})}>Питающий контакт</button><button onClick={()=>run({type:'diagnose',fault:'fuse'})}>Разрыв в F1</button><button onClick={()=>run({type:'diagnose',fault:'wire'})}>Обрыв после F1</button></>}</div></div>}
       {s.phase==='repair'&&<div className="card decision"><h3>Ремонт</h3>{s.guess==='fuse'&&<p>Мастер подтвердил отсутствие перегрузки и проверил причину срабатывания F1. Не увеличивай номинал защиты.</p>}<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='relay'?'Восстановить контакт реле':s.guess==='relayControl'?'Восстановить командную цепь':s.guess==='battery'?'Восстановить заряд АКБ':s.guess==='starterSupply'?'Восстановить силовой плюс':s.guess==='starterGround'?'Восстановить массу двигателя':s.guess==='fuse'?'Восстановить цепь F1':s.guess==='wire'?'Восстановить провод':'Восстановить согласованный контакт'}</button></div>}
       {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
+      <OrderFeedback state={s}/>
       <button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button>
      </>)}
     </>}

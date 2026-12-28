@@ -36,7 +36,7 @@ export function chargeChecks(records:ChargeRecord[],afterRepair:boolean){
 }
 export function chargeMissingText(records:ChargeRecord[],afterRepair:boolean){
  const missing=chargeChecks(records,afterRepair).filter(r=>!r.record);
- return missing.length?'Не записано '+(afterRepair?'после':'до')+' ремонта: '+missing.map(r=>r.label).join('; ')+'. Выбери указанный режим и кнопку записи.':'';
+ return missing.length?'Не записано '+(afterRepair?'после':'до')+' ремонта: '+missing.map(r=>r.label).join('; ')+'. Выбери указанный режим двигателя. АКБ DC: V⎓, АКБ + ↔ АКБ −; выход DC: V⎓, генератор B+ ↔ корпус; переменная составляющая: V~, та же пара на генераторе (или на АКБ). Подключи щупы и запиши показание.':'';
 }
 export function chargeDiagnosisFeedback(records:ChargeRecord[],fault:ChargeFault){
  const data=chargeChecks(records,false),at=(id:string)=>data.find(x=>x.id===id)?.record?.value;

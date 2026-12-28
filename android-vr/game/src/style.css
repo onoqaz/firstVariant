@@ -45,3 +45,6 @@
 
 /* Lab point targets and instrument selections share the main order palette. */
 .lab-wiring g[role=button]{cursor:pointer;outline:none}.lab-wiring g[aria-disabled=true]{cursor:default;opacity:.7}.lab-wiring g[role=button]:focus circle,.lab-wiring g[role=button]:focus ellipse{stroke:#f2e3a4;stroke-width:3}.lab-meter .points{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-meter .lcd{font-size:30px;overflow-wrap:anywhere}.lab-meter .instrument-history{max-height:185px;overflow:auto}
+
+/* W34: compact evidence notes beside the actual instrument and decision controls. */
+.order-evidence{margin:8px 0;overflow-wrap:anywhere}.order-evidence summary{cursor:pointer;color:#c8dbd2;font-size:11px;padding:3px 0}.evidence-row{border-top:1px solid #35484a;padding:4px 0;display:grid;gap:2px;line-height:1.35}.evidence-row strong{font-size:11px;color:#c3d0cb;font-weight:500}.evidence-row[data-recorded="true"] strong{color:#b9dbad}.evidence-row small{font-size:10px;color:#a3b8b3}.order-feedback{margin:0;padding:9px 10px;background:#142325;border:1px solid #415c5a;border-radius:6px;color:#e3c990;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
