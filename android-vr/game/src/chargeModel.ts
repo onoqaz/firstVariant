@@ -25,3 +25,24 @@ export function chargeProof(records:ChargeRecord[],fault:ChargeFault):boolean{
 export function chargeRetest(records:ChargeRecord[]):boolean{
  return needed.every(([kind,mode])=>records.some(r=>r.afterRepair&&r.kind===kind&&r.mode===mode&&r.value===chargeFixture('chargeControl',true,mode)[kind]));
 }
+
+const KIND_LABELS:Record<ChargeRecord['kind'],string>={battery:'АКБ DC',generator:'Выход DC',ripple:'Переменная составляющая'};
+export function chargeLatest(records:ChargeRecord[]):ChargeRecord[]{
+ const map=new Map<string,ChargeRecord>();for(const r of records)map.set([r.afterRepair,r.mode,r.kind].join(':'),r);return [...map.values()];
+}
+export function chargeChecks(records:ChargeRecord[],afterRepair:boolean){
+ const entered=chargeLatest(records).filter(r=>r.afterRepair===afterRepair);
+ return needed.map(([kind,mode])=>({id:mode+'-'+kind,label:KIND_LABELS[kind]+' · '+CHARGE_LABELS[mode],record:entered.find(r=>r.mode===mode&&r.kind===kind)}));
+}
+export function chargeMissingText(records:ChargeRecord[],afterRepair:boolean){
+ const missing=chargeChecks(records,afterRepair).filter(r=>!r.record);
+ return missing.length?'Не записано '+(afterRepair?'после':'до')+' ремонта: '+missing.map(r=>r.label).join('; ')+'. Выбери указанный режим и кнопку записи.':'';
+}
+export function chargeDiagnosisFeedback(records:ChargeRecord[],fault:ChargeFault){
+ const data=chargeChecks(records,false),at=(id:string)=>data.find(x=>x.id===id)?.record?.value;
+ const missing=chargeMissingText(records,false);
+ let detail='';
+ if(fault==='chargeRipple'&&at('load-ripple')===.12&&at('load-battery')===12.3&&at('load-generator')===12.4)detail='Под нагрузкой записаны АКБ 12,30 В, выход 12,40 В и переменная составляющая 0,12 В. В этой учебной модели DC низкое, но пульсации не избыточны; гипотеза выпрямителя не подтверждается.';
+ else if(fault==='chargeControl'&&at('load-ripple')===.75)detail='Под нагрузкой записана переменная составляющая 0,75 В. В учебной модели это избыточные пульсации; гипотеза только низкого DC при нормальных пульсациях не подтверждается.';
+ return [detail,missing].filter(Boolean).join(' ')||'Выбранная гипотеза не подтверждена. Сопоставь АКБ в покое и двух рабочих режимах, выход и пульсации под нагрузкой.';
+}

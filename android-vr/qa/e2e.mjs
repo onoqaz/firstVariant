@@ -1,10 +1,14 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {createServer,request as httpRequest} from 'node:http';
+import {request as httpsRequest} from 'node:https';
 
 const base=process.env.BASE_URL||'http://localhost:8082/';
 const artifacts=process.env.ARTIFACTS||'../artifacts';
+const portableDir=await mkdtemp(path.join(tmpdir(),'contact-save-qa-'));const portablePath=path.join(portableDir,'actual-export.json');
 await mkdir(artifacts,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
@@ -21,6 +25,10 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
+const takeMeter=async()=>{const b=button('Взять мультиметр');if(await b.count())await b.click();};
+const chooseMode=async mode=>{await takeMeter();await page.getByTestId('meter-mode-'+mode).click();};
+const sampleVoltage=async(mode,red,black,expected)=>{await chooseMode(mode);await page.getByTestId('point-'+red).click();await page.getByTestId('point-'+black).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
+const sampleClamp=async(wire,expected)=>{await chooseMode('clamp');await page.getByTestId('wire-'+wire).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
 const pose=async()=>{
  const c=page.getByTestId('workshop-canvas');
  await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.yaw!==undefined);
@@ -40,13 +48,17 @@ const aimAt=async(x,y,z)=>{
  await page.waitForTimeout(500);
 };
 const walkTo=async(x,z)=>{
- await aimAt(x,1.65,z);const c=page.getByTestId('workshop-canvas');await c.focus();
- await page.keyboard.down('w');
- try{await page.waitForFunction(([tx,tz])=>{const [x,,z]=document.querySelector('canvas')?.dataset.position?.split(',').map(Number)||[];return Math.hypot(tx-x,tz-z)<.45;},[x,z],{timeout:55000});}
- finally{await page.keyboard.up('w');}
- await page.waitForTimeout(450);
+ const c=page.getByTestId('workshop-canvas'),deadline=Date.now()+85000;
+ while(Date.now()<deadline){
+  const [[px,,pz]]=await pose();if(Math.hypot(x-px,z-pz)<.45){await page.waitForTimeout(450);return;}
+  await aimAt(x,1.65,z);await c.focus();await page.keyboard.down('w');
+  try{await page.waitForFunction(([tx,tz])=>{const [x,,z]=document.querySelector('canvas')?.dataset.position?.split(',').map(Number)||[];return Math.hypot(tx-x,tz-z)<.45;},[x,z],{timeout:7000});return;}
+  catch(error){if(error.name!=='TimeoutError')throw error;}
+  finally{await page.keyboard.up('w');}
+ }
+ throw new Error('Cannot reach physical waypoint '+[x,z]+' from '+JSON.stringify(await pose()));
 };
-const result={tests:[],errors};
+const result={tests:[],errors};let traceClosed=false,mainClosed=false;
 try{
  await page.goto(base,{waitUntil:'networkidle'});
  await page.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
@@ -60,6 +72,7 @@ try{
  await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-locked').waitFor();await click('Заказ');result.tests.push('Expert compatibility career is locked at start');
  await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-locked').waitFor();await click('Заказ');result.tests.push('Independent buyer career is locked before four main orders and 400 XP');
  await click('Принять первый заказ');await phase('Диагностика');
+ const stale=await context.newPage();await stale.goto(base,{waitUntil:'networkidle'});await page.bringToFront();
  await click('Включить фары');await click('Взять мультиметр');
  await click('Плохая масса');await phase('Диагностика');
  assert.ok((await page.getByTestId('message').textContent()).includes('Нет достаточного доказательства'));
@@ -84,6 +97,15 @@ try{
  await click('Выдать автомобиль');await phase('Контроль результата');
  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');
+ // A completed a real job while B was already open. B must not overwrite A.
+ await stale.getByRole('button',{name:'Спросить у мастера',exact:true}).click();
+ await stale.waitForFunction(()=>{const t=document.querySelector('[data-testid="save-status"]')?.textContent||'';return /Старое действие не выполнено|Действие не выполнено/.test(t);});
+ const fresh=await context.newPage();await fresh.goto(base,{waitUntil:'networkidle'});
+ assert.ok((await fresh.locator('.status').textContent()).includes('100 XP'));
+ await fresh.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await fresh.locator('.archive-order').count(),1);
+ await fresh.close();await stale.close();await page.bringToFront();
+ result.tests.push('Actual first completed order survives stale B interaction; fresh C retains 100 XP and one archive record');
+
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes('100 XP'));
  result.tests.push('Ground variant: proof, safety, repair, retest, persistence');
  assert.equal(await page.getByLabel('Выбор следующего заказа').inputValue(),'4');
@@ -159,6 +181,7 @@ try{
   await click('Взять мультиметр');
   await measure('batteryPlus','batteryMinus',seed===4?'12.00':'12.60');
   await click('Включить учебный пуск');
+  if(seed===4){await chooseMode('clamp');await aimAt(-.51,1.10,.50);await page.getByTestId('workshop-canvas').click();assert.ok((await page.locator('.meter-probes').textContent()).includes('Силовой провод стартера'));assert.ok((await page.getByTestId('meter-reading').textContent()).includes('77.42'));await page.getByTestId('measure').click();await snap('58-starter-clamp');await click('Снять щупы');await chooseMode('V');result.tests.push('Starter current clamp placed on the actual 3D cable under synthetic load');}
   await measure('batteryPlus','batteryMinus',seed===4?'7.74':'11.42');
   if(seed!==4){await click(name);await phase('Диагностика');await measure(seed===5?'batteryPlus':'starterMinus',seed===5?'starterPlus':'batteryMinus','3.54');}
   await click(name);await phase('Согласованный ремонт');
@@ -201,36 +224,55 @@ try{
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить учебный сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику, принять условный результат','1300']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить учебный двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
+  await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('Подключи два канала'));for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();
   await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click(answer);await phase('Диагностика');
   await click('Получить независимый контроль');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
-  await click('Остановить учебный двигатель');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Запустить учебный двигатель');await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click('Получить независимый контроль');
+  await click('Остановить учебный двигатель');await click('Снять щупы осциллографа');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
+  await click('Подключить учебное питание');await click('Запустить учебный двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click('Получить независимый контроль');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': scope, motor tester and independent confirmation before/after');
  }
  await snap('23-signal-orders');
  for(const [answer,wrong,repair,xp] of [['Паразитная нагрузка при спящей сети','Учебный аудиомодуль не засыпает','Устранить учебную нагрузку','1400'],['Учебный аудиомодуль не засыпает','Паразитная нагрузка при спящей сети','Восстановить штатное засыпание модели','1500']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
-  await click('Токовые клещи · записать общий ток');await click(answer);await phase('Диагностика');
-  await click('Подождать 20 учебных минут');await click('Токовые клещи · записать общий ток');await click('Сканер · записать статус сна');
-  for(const label of ['F-B · кузов','F-A · аудио','F-C · комфорт'])await click('Записать mV: '+label);
+  await sampleClamp('batteryCable');await click(answer);await phase('Диагностика');
+  await click('Подождать 20 учебных минут');await sampleClamp('batteryCable');await click('Сканер · записать статус сна');
+  for(const branch of ['Body','Audio','Comfort'])await sampleVoltage('mV','sleep'+branch+'In','sleep'+branch+'Out');
   await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Подождать 20 учебных минут');await click('Токовые клещи · записать общий ток');await click('Сканер · записать статус сна');
-  for(const label of ['F-B · кузов','F-A · аудио','F-C · комфорт'])await click('Записать mV: '+label);
+  await click('Подключить учебное питание');await click('Подождать 20 учебных минут');await sampleClamp('batteryCable');await click('Сканер · записать статус сна');
+  for(const branch of ['Body','Audio','Comfort'])await sampleVoltage('mV','sleep'+branch+'In','sleep'+branch+'Out');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': active vs sleep, current and fuse voltage proof and retest');
  }
  await snap('30-sleep-orders');
- const chargeObserve=async()=>{await click('Двигатель остановлен');await click('Записать DC на АКБ');await click('Холостой ход модели');await click('Записать DC на АКБ');await click('Нагрузочный режим модели');await click('Записать DC на АКБ');await click('Записать DC на выходе');await click('Записать переменную составляющую');};
+ const chargeObserve=async()=>{await click('Двигатель остановлен');await sampleVoltage('V','batteryPlus','batteryMinus');await click('Холостой ход модели');await sampleVoltage('V','batteryPlus','batteryMinus');await click('Нагрузочный режим модели');await sampleVoltage('V','batteryPlus','batteryMinus');await sampleVoltage('V','generatorPlus','generatorCase');await sampleVoltage('AC','generatorPlus','generatorCase');};
  for(const [answer,wrong,repair,xp] of [['Низкое DC при нормальных учебных пульсациях','Избыточная переменная составляющая','Восстановить условное регулирование','1600'],['Избыточная переменная составляющая','Низкое DC при нормальных учебных пульсациях','Восстановить условный выпрямитель','1700']]){
-  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await chargeObserve();
-  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
-  await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');await chargeObserve();
-  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
-  result.tests.push(answer+': DC, source comparison and ripple retest');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('0/5'));
+  assert.equal(await button('Записать DC на АКБ').count(),0);
+  if(xp==='1600'){
+   await page.reload({waitUntil:'networkidle'});await phase('Диагностика');await takeMeter();
+   await aimAt(-.26,1.35,.67);await page.getByTestId('workshop-canvas').click();
+   assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Генератор B+'));
+   await page.getByTestId('point-generatorCase').click();assert.ok((await page.getByTestId('meter-reading').textContent()).includes('12.40'));
+   await snap('57-generator-real-probes');await click('Снять щупы');
+   result.tests.push('Generator B+ selected by physical 3D probe; voltage appears only after second point');
+  }
+  await chargeObserve();
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('5/5'));
+  await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('charge-feedback').textContent()).includes(xp==='1600'?'0,12 В':'0,75 В'));await click(answer);await phase('Согласованный ремонт');
+  await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');
+  // Reproduce screenshot: three measurements at idle and load, no battery resting reading after repair.
+  for(const mode of ['Холостой ход модели','Нагрузочный режим модели']){await click(mode);await sampleVoltage('V','batteryPlus','batteryMinus');await sampleVoltage('V','generatorPlus','generatorCase');await sampleVoltage('AC','generatorPlus','generatorCase');}
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('4/5'));await click('Выдать автомобиль');await phase('Контроль результата');
+  assert.ok((await page.getByTestId('message').textContent()).includes('АКБ DC · Двигатель остановлен'));
+  if(xp==='1600')await snap('54-charge-missing-rest');
+  await click('Двигатель остановлен');await sampleVoltage('V','batteryPlus','batteryMinus');
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('5/5'));await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(answer+': DC and ripple proof, exact missing resting battery record and safe completion without redundant restart');
  }
  await snap('31-charge-orders');
- const bodyObserve=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);await click('Записать напряжение привода');await click('Записать ток клещами');await click('Записать движение');}};
+ const bodyObserve=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);await sampleVoltage('V','doorMotorPlus','doorMotorMinus');await sampleClamp('motorWire');await click('Записать движение');}};
  for(const [answer,wrong,repair,xp] of [['Потеря питания в учебном жгуте двери','Подтверждённое механическое препятствие','Восстановить условное соединение жгута','1800'],['Подтверждённое механическое препятствие','Потеря питания в учебном жгуте двери','Устранить учебное механическое препятствие','1900']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('0/7'));
@@ -247,7 +289,7 @@ try{
   if(xp==='1800')await snap('49-body-missing-evidence');
   await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('body-feedback').textContent()).includes('направляющей'));
   await click('Остановить учебный привод');await click('Отключить учебное питание');
-  assert.equal(await button('Записать напряжение привода').isDisabled(),true);
+  assert.equal(await button('Записать напряжение привода').count(),0);assert.equal(await page.getByTestId('measure').isDisabled(),true);
   assert.equal(await button('Независимый контроль направляющей').isDisabled(),false);
   await click('Независимый контроль направляющей');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
@@ -262,8 +304,8 @@ try{
   result.tests.push(answer+': two door positions, voltage/current/motion and independent mechanical proof');
  }
  await snap('32-body-orders');
- const sensorLabels=['Сканер: входы A/B','Опора: источник / A / B','Масса: A / B','Канал A: датчик / вход','Канал B: датчик / вход'];
- const sensorObserve=async(pos)=>{await click('Положение датчиков '+pos);for(const label of sensorLabels)await click('Записать '+label);};
+ const sensorNodes=['sensorRefSource','sensorRefA','sensorRefB','sensorGndA','sensorGndB','sensorASignal','sensorAInput','sensorBSignal','sensorBInput'];
+ const sensorObserve=async(pos)=>{await click('Положение датчиков '+pos);await click('Записать Сканер: входы A/B');await chooseMode('V');for(const point of sensorNodes){await page.getByTestId('point-'+point).click();await page.getByTestId('point-batteryMinus').click();await page.getByTestId('measure').click();}await click('Снять щупы');};
  for(const [answer,wrong,repair,xp] of [['Локальная потеря сигнала A в соединении','Потеря общей опоры после источника','Восстановить учебный сигнальный контакт','2000'],['Потеря общей опоры после источника','Локальная потеря сигнала A в соединении','Восстановить учебную общую опору','2100']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Записать Сканер: входы A/B');assert.ok((await page.getByTestId('message').textContent()).includes('Включи'));
@@ -432,9 +474,15 @@ try{
  await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
  await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-career-complete').waitFor();
  assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
+ assert.ok((await page.getByTestId('purchase-memo-P-03-current').textContent()).includes('Михаил:'));
+ const prior=page.locator('.purchase-report').filter({hasText:'P-01'});await prior.locator('summary').first().click();const memo=page.getByTestId('purchase-memo-P-01-archive');await memo.getByText('На чём основан вывод',{exact:false}).click();assert.ok((await memo.textContent()).includes('1,609344'));await snap('56-purchase-debrief');
+ result.tests.push('Buyer reaction and saved reasoning debrief are readable after reopening, with source and budget limitations');
  await click('КПК');await click('Карта исходного курса · 42 модуля');
  for(const id of ['М37 ·','М42 ·'])assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:id}).textContent()).includes('Доказательств: 3'));
  result.tests.push('Three pre-purchase reports grant rewards once, survive reload, map actual evidence to M37 and M42');
+ const actualDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Скачать сохранение',exact:true}).click();
+ const exported=await actualDownload;assert.equal(exported.suggestedFilename(),'contact-progress.json');await exported.saveAs(portablePath);
+
 
  // New browser save: interact with the actual master mesh through the camera.
  await page.getByRole('button',{name:'Новая игра'}).scrollIntoViewIfNeeded();
@@ -486,6 +534,7 @@ try{
   assert.ok((await rp.locator('.status').textContent()).includes('400 XP'));
   result.tests.push('One-time 400 XP recovery, exported portable save, import and reopen; no fabricated archive');
  }finally{await recovery.close();}
+
  // Actual Chromium mobile emulation, not a physical Android/VR device.
  const mobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  try{
@@ -509,11 +558,54 @@ try{
   await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
   result.tests.push('Mobile viewport: real touch click, sustained movement and touch drag look');
  }finally{await mobile.close();}
+ // Complete the WebGL run and release all GPU contexts before the panel-only save isolation tests.
+ await context.tracing.stop({path:path.join(artifacts,'trace.zip')});traceClosed=true;await browser.close();mainClosed=true;
+ // Test the trusted localhost origin inside the QA container, with real browser locks and
+ // an actual downloaded file brought into a fresh browser context. The proxy serves only
+ // this Compose web service; http://web above exercises the non-secure LAN-style guard.
+ const target=new URL(base);
+ const relay=createServer((req,res)=>{
+  const dest=new URL(req.url||'/',target);
+  if(dest.origin!==target.origin){res.writeHead(400);res.end();return;}
+  const forward=(dest.protocol==='https:'?httpsRequest:httpRequest)(dest,{method:req.method,headers:{...req.headers,host:dest.host}},up=>{res.writeHead(up.statusCode||502,up.headers);up.pipe(res);});
+  forward.on('error',()=>{res.writeHead(502);res.end();});req.pipe(forward);
+ });
+ await new Promise(resolve=>relay.listen(0,'127.0.0.1',resolve));
+ const local='http://127.0.0.1:'+relay.address().port+'/';
+ const secureBrowser=await chromium.launch({headless:true,args:['--disable-webgl','--disable-dev-shm-usage']});
+ const secure=await secureBrowser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
+ const securePage=async()=>{const p=await secure.newPage();p.on('pageerror',err=>errors.push('localhost: '+err.message));await p.goto(local,{waitUntil:'networkidle'});try{await p.locator('.status').waitFor({timeout:30000});}catch(err){await p.screenshot({path:path.join(artifacts,'failure-localhost.png')}).catch(()=>{});console.error('Localhost page body:',(await p.locator('body').textContent().catch(()=>''))?.slice(0,1000));throw err;}return p;};
+ try{
+  const aa=await securePage();
+  assert.equal(await aa.evaluate(()=>window.isSecureContext&&!!navigator.locks),true);
+  await aa.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  const bb=await securePage();
+  await bb.getByTestId('writer-notice').waitFor();
+  const importInto=async p=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await p.waitForFunction(()=>document.querySelector('.status')?.textContent.includes('4120 XP'));};
+  await aa.bringToFront();await importInto(aa);assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
+  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
+  assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
+  const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
+  await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
+  // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
+  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await aa.waitForFunction(()=>document.querySelector('.status strong')?.textContent==='0 XP');
+  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
+  await importInto(aa);await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  await aa.close();await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
+  await bb.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  assert.ok((await bb.locator('.status').textContent()).includes('4120 XP'));
+  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),21);
+  await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
+  result.tests.push('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 21 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
+ }finally{await secure.close();await secureBrowser.close();relay.closeAllConnections();await new Promise(resolve=>relay.close(resolve));}
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));
 }catch(e){
  result.passed=false;result.failure=String(e);await snap('failure').catch(()=>{});console.error(e);process.exitCode=1;
 }finally{
  await writeFile(path.join(artifacts,'e2e-result.json'),JSON.stringify(result,null,2));
- await context.tracing.stop({path:path.join(artifacts,'trace.zip')});await browser.close();
+ if(!traceClosed)await context.tracing.stop({path:path.join(artifacts,'trace.zip')});if(!mainClosed)await browser.close();await rm(portableDir,{recursive:true,force:true});
 }

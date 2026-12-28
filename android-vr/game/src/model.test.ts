@@ -1,7 +1,13 @@
+import {SLEEP_POINTS,type ClampWire} from './instrument';
 import {describe,expect,it} from 'vitest';
 import {initialState,reduce,availableOrders,completedSeeds,voltage,controlLamp,LAMP_PRICE,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
 const apply=(s:GameState,...a:Action[])=>a.reduce(reduce,s);
 const take=(seed:number)=>apply(initialState(seed),{type:'start',seed},{type:'takeTool'},{type:'toggleLights'});
+const sample=(s:GameState,mode:'V'|'AC'|'mV'|'clamp',red?:Point,black?:Point,wire?:ClampWire)=>{
+ if(!s.tool)s=reduce(s,{type:'takeTool'});s=reduce(s,{type:'mode',mode});
+ if(mode==='clamp')s=reduce(s,{type:'clamp',wire:wire!});else{s=reduce(s,{type:'probe',point:red!});s=reduce(s,{type:'probe',point:black!});}
+ return apply(s,{type:'measure'},{type:'clearProbes'});
+};
 const measure=(s:GameState,red:Point,black:Point)=>apply(s,{type:'clearProbes'},{type:'probe',point:red},{type:'probe',point:black},{type:'measure'});
 describe('independent educational fixtures',()=>{
  it('ground: battery 12.4 V, lamp drop 9.2 V, ground loss 3.2 V',()=>{
@@ -190,10 +196,11 @@ describe('scope and motor tester orders',()=>{
  for(const [seed,fault,wrong] of [[11,'signalDropout','cylinderWeak'],[12,'cylinderWeak','signalDropout']] as const){
   it('requires three independent records '+fault,()=>{
    let s=take(seed);expect(reduce(s,{type:'recordSignal',kind:'scope',timeDiv:.5,channels:false}).signal).toHaveLength(0);
-   s=apply(s,{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'});expect(hasProof(s,fault)).toBe(false);
+   expect(reduce(s,{type:'recordSignal',kind:'scope',timeDiv:2,channels:true}).signal).toHaveLength(0);
+   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'});expect(hasProof(s,fault)).toBe(false);
    s=reduce(s,{type:'recordSignal',kind:'mechanical'});expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,wrong)).toBe(false);
-   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
-   s=apply(s,{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'},{type:'recordSignal',kind:'mechanical'});
+   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'},{type:'recordSignal',kind:'mechanical'});
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].signal).toHaveLength(6);
   });
  }
@@ -226,12 +233,12 @@ it('course exercise evidence persists without advancing or paying an order',()=>
 describe('full sleep orders',()=>{
  for(const [seed,fault,other] of [[13,'sleepLeak','awakeModule'],[14,'awakeModule','sleepLeak']] as const){
   it('requires waiting and independent evidence '+fault,()=>{
-   let s=apply(initialState(seed),{type:'start',seed},{type:'sleepRecord',kind:'clamp'});
-   expect(hasProof(s,fault)).toBe(false);s=apply(s,{type:'sleepWait'},{type:'sleepRecord',kind:'clamp'},{type:'sleepRecord',kind:'status'});
-   for(const branch of ['body','audio','comfort'] as const)s=reduce(s,{type:'sleepRecord',kind:'fuse',branch});
+   let s=sample(apply(initialState(seed),{type:'start',seed}),'clamp',undefined,undefined,'batteryCable');
+   expect(hasProof(s,fault)).toBe(false);s=sample(apply(s,{type:'sleepWait'}),'clamp',undefined,undefined,'batteryCable');s=reduce(s,{type:'sleepRecord',kind:'status'});
+   for(const branch of ['body','audio','comfort'] as const)s=sample(s,'mV',...SLEEP_POINTS[branch]);
    expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,other)).toBe(false);
-   s=apply(s,{type:'diagnose',fault},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'sleepWait'},{type:'sleepRecord',kind:'clamp'},{type:'sleepRecord',kind:'status'});
-   for(const branch of ['body','audio','comfort'] as const)s=reduce(s,{type:'sleepRecord',kind:'fuse',branch});
+   s=apply(s,{type:'diagnose',fault},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'sleepWait'});s=sample(s,'clamp',undefined,undefined,'batteryCable');s=reduce(s,{type:'sleepRecord',kind:'status'});
+   for(const branch of ['body','audio','comfort'] as const)s=sample(s,'mV',...SLEEP_POINTS[branch]);
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].sleep).toHaveLength(11);
   });
  }
@@ -240,10 +247,10 @@ describe('charge orders from M05',()=>{
  for(const [seed,fault,wrong] of [[15,'chargeControl','chargeRipple'],[16,'chargeRipple','chargeControl']] as const){
   it('DC and ripple evidence for '+fault,()=>{
    let state=apply(initialState(seed),{type:'start',seed});
-   const observe=(x:GameState)=>apply(x,{type:'chargeMode',mode:'off'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'idle'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'load'},{type:'chargeRecord',kind:'battery'},{type:'chargeRecord',kind:'generator'},{type:'chargeRecord',kind:'ripple'});
+   const observe=(x:GameState,rest=true)=>{if(rest)x=sample(reduce(x,{type:'chargeMode',mode:'off'}),'V','batteryPlus','batteryMinus');x=sample(reduce(x,{type:'chargeMode',mode:'idle'}),'V','batteryPlus','batteryMinus');x=sample(reduce(x,{type:'chargeMode',mode:'load'}),'V','batteryPlus','batteryMinus');x=sample(x,'V','generatorPlus','generatorCase');return sample(x,'AC','generatorPlus','generatorCase');};
    state=observe(state);expect(hasProof(state,fault)).toBe(true);expect(hasProof(state,wrong)).toBe(false);
    state=apply(state,{type:'diagnose',fault},{type:'chargeMode',mode:'off'},{type:'isolate'},{type:'repair',fault},{type:'isolate'});
-   state=observe(state);expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].charge).toHaveLength(10);
+   state=observe(state,false);expect(hasRetest(state)).toBe(false);expect(reduce(state,{type:'finish'}).message).toContain('АКБ DC · Двигатель остановлен');state=sample(reduce(state,{type:'chargeMode',mode:'off'}),'V','batteryPlus','batteryMinus');expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].charge).toHaveLength(10);
   });
  }
 });
@@ -251,7 +258,7 @@ describe('two body actuator orders',()=>{
  for(const [seed,fault,wrong] of [[17,'doorHarness','windowJam'],[18,'windowJam','doorHarness']] as const){
   it('compare two positions and mechanical check '+fault,()=>{
    let state=apply(initialState(seed),{type:'start',seed},{type:'bodyCommand'});
-   const electrical=(x:GameState)=>{for(const position of ['A','B'] as const){x=reduce(x,{type:'bodyPosition',position});for(const kind of ['voltage','current','motion'] as const)x=reduce(x,{type:'bodyRecord',kind});}return x;};
+   const electrical=(x:GameState)=>{for(const position of ['A','B'] as const){x=reduce(x,{type:'bodyPosition',position});x=sample(x,'V','doorMotorPlus','doorMotorMinus');x=sample(x,'clamp',undefined,undefined,'motorWire');x=reduce(x,{type:'bodyRecord',kind:'motion'});}return x;};
    state=electrical(state);expect(hasProof(state,fault)).toBe(false);
    state=electrical(state);expect(state.body).toHaveLength(6);
    expect(reduce(state,{type:'diagnose',fault}).message).toContain('направляющей');

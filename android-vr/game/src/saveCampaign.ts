@@ -1,22 +1,28 @@
 import {initialState,loadSave,type GameState} from './model';
 export const PRIMARY_SAVE='contact-save-v1';
 export const BACKUP_SAVE='contact-save-backup-v1';
+export const WRITER_LOCK='contact-campaign-writer-v1';
 export type SaveStorage=Pick<Storage,'getItem'|'setItem'>;
-export type LoadResult={state:GameState;status:'loaded'|'new'|'recovered'|'invalid'|'unavailable';blocked:boolean};
+export type SaveSnapshot={primary:string|null;backup:string|null};
+export type LoadResult={state:GameState;status:'loaded'|'new'|'recovered'|'invalid'|'unavailable';blocked:boolean;snapshot?:SaveSnapshot};
+export type SaveResult='saved'|'partial'|'failed';
+export type GuardedResult={status:SaveResult|'conflict'|'blocked';current:LoadResult};
+export function sameSnapshot(a:SaveSnapshot|undefined,b:SaveSnapshot|undefined){return !!a&&!!b&&a.primary===b.primary&&a.backup===b.backup;}
 export function readCampaign(storage:SaveStorage):LoadResult{
  try{
-  const raw=storage.getItem(PRIMARY_SAVE),backup=storage.getItem(BACKUP_SAVE),p=loadSave(raw),b=loadSave(backup);
+  const raw=storage.getItem(PRIMARY_SAVE),backup=storage.getItem(BACKUP_SAVE),snapshot={primary:raw,backup};
+  const p=loadSave(raw),b=loadSave(backup);
   if(p||b){
    const useBackup=!!b&&(!p||(b.saveRevision??0)>(p.saveRevision??0));
-   return {state:(useBackup?b:p)!,status:useBackup?'recovered':'loaded',blocked:false};
+   return {state:(useBackup?b:p)!,status:useBackup?'recovered':'loaded',blocked:false,snapshot};
   }
-  return {state:initialState(),status:raw!==null||backup!==null?'invalid':'new',blocked:raw!==null||backup!==null};
+  return {state:initialState(),status:raw!==null||backup!==null?'invalid':'new',blocked:raw!==null||backup!==null,snapshot};
  }catch{return {state:initialState(),status:'unavailable',blocked:false};}
 }
 export function browserCampaign():LoadResult{
  try{return readCampaign(window.localStorage);}catch{return {state:initialState(),status:'unavailable',blocked:false};}
 }
-export function writeCampaign(storage:SaveStorage,state:GameState):'saved'|'partial'|'failed'{
+export function writeCampaign(storage:SaveStorage,state:GameState):SaveResult{
  const raw=JSON.stringify(state);
  if(!loadSave(raw))return 'failed';
  let count=0;
@@ -25,4 +31,19 @@ export function writeCampaign(storage:SaveStorage,state:GameState):'saved'|'part
  }
  return count===2?'saved':count===1?'partial':'failed';
 }
-export function browserWrite(state:GameState){try{return writeCampaign(window.localStorage,state);}catch{return 'failed' as const;}}
+// Compare both raw slots, not merely a counter. A legacy same-revision write or a reset/import also invalidates an old tab.
+// Web Locks provides exclusive writers on supported origins; this guard additionally protects ordered stale writes
+// on unsupported origins. localStorage alone cannot make genuinely simultaneous writers atomic.
+export function guardedCampaignWrite(storage:SaveStorage,expected:SaveSnapshot|undefined,state:GameState,replace=false):GuardedResult{
+ const existing=readCampaign(storage);
+ if(existing.status==='unavailable')return {status:'failed',current:existing};
+ if(!sameSnapshot(expected,existing.snapshot)&&!(expected===undefined&&existing.status==='new'))return {status:'conflict',current:existing};
+ if(existing.blocked&&!replace)return {status:'blocked',current:existing};
+ const status=writeCampaign(storage,state),current=readCampaign(storage);
+ if(status!=='failed'&&JSON.stringify(current.state)!==JSON.stringify(JSON.parse(JSON.stringify(state))))return {status:'conflict',current};
+ return {status,current};
+}
+export function browserGuardedWrite(expected:SaveSnapshot|undefined,state:GameState,replace=false):GuardedResult{
+ try{return guardedCampaignWrite(window.localStorage,expected,state,replace);}catch{return {status:'failed',current:{state:initialState(),status:'unavailable',blocked:false}};}
+}
+export function supportsWriterLock(){try{return typeof navigator!=='undefined'&&!!navigator.locks&&typeof navigator.locks.request==='function';}catch{return false;}}

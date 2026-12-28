@@ -1,0 +1,99 @@
+// All instruments operate on fictional, labeled teaching terminals, not real pinouts.
+// DC and AC voltage use two probes; current uses an isolated virtual clamp on a conductor.
+import {chargeFixture} from './chargeModel';
+import {bodyFixture} from './bodyModel';
+import {SLEEP_BRANCHES,sleepFixture,sleepValue,type SleepBranch} from './sleepModel';
+import {sensorFixture,type SensorKind} from './sensorModel';
+import type {GameState,Fault,Point} from './model';
+export const EXTRA_POINTS={generatorPlus:'Генератор B+ (учебный)',generatorCase:'Корпус генератора',doorFeed:'Питание до жгута',doorMotorPlus:'Привод +',doorMotorMinus:'Привод −',sleepBodyIn:'F-B вход',sleepBodyOut:'F-B выход',sleepAudioIn:'F-A вход',sleepAudioOut:'F-A выход',sleepComfortIn:'F-C вход',sleepComfortOut:'F-C выход',sensorRefSource:'Источник опоры',sensorRefA:'Опора A',sensorRefB:'Опора B',sensorGndA:'Масса A',sensorGndB:'Масса B',sensorASignal:'Сигнал A у датчика',sensorAInput:'Вход A',sensorBSignal:'Сигнал B у датчика',sensorBInput:'Вход B',scopeSource:'Источник сигнала',scopeReceived:'Сигнал после соединения',scopeGround:'Опорная масса'} as const;
+export type ExtraPoint=keyof typeof EXTRA_POINTS;
+export const WIRES={starterCable:'Силовой провод стартера',lampWire:'Провод правой фары',motorWire:'Отдельный провод привода',motorPair:'Оба провода привода',batteryCable:'Один провод АКБ',sleepBodyWire:'Ветвь кузова',sleepAudioWire:'Ветвь аудио',sleepComfortWire:'Ветвь комфорта'} as const;
+export type ClampWire=keyof typeof WIRES;
+export type InstrumentMode='off'|'V'|'AC'|'mV'|'clamp';
+export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА';
+export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean};
+export const isCharge=(f:Fault)=>f==='chargeControl'||f==='chargeRipple';
+export const isBody=(f:Fault)=>f==='doorHarness'||f==='windowJam';
+export const isSleep=(f:Fault)=>f==='sleepLeak'||f==='awakeModule';
+export const isSensor=(f:Fault)=>f==='sensorSignal'||f==='sharedReference';
+export const isStarter=(f:Fault)=>f==='battery'||f==='starterSupply'||f==='starterGround';
+export const isRelay=(f:Fault)=>f==='relay'||f==='relayControl';
+export const isSpecialMeter=(f:Fault)=>isCharge(f)||isBody(f)||isSleep(f)||isSensor(f);
+export const noMeter=(f:Fault)=>['intakeLeak','fuelSupply','signalDropout','cylinderWeak'].includes(f);
+export const SLEEP_POINTS:Record<SleepBranch,[ExtraPoint,ExtraPoint]>={body:['sleepBodyIn','sleepBodyOut'],audio:['sleepAudioIn','sleepAudioOut'],comfort:['sleepComfortIn','sleepComfortOut']};
+export const SENSOR_POINTS:Record<Exclude<SensorKind,'scan'>,ExtraPoint[]>={reference:['sensorRefSource','sensorRefA','sensorRefB'],ground:['sensorGndA','sensorGndB'],signalA:['sensorASignal','sensorAInput'],signalB:['sensorBSignal','sensorBInput']};
+export function meterPoints(f:Fault):Point[]{
+ if(noMeter(f))return [];
+ if(isCharge(f))return ['batteryPlus','batteryMinus','generatorPlus','generatorCase'];
+ if(isBody(f))return ['batteryPlus','batteryMinus','doorFeed','doorMotorPlus','doorMotorMinus'];
+ if(isSleep(f))return ['batteryPlus','batteryMinus',...SLEEP_BRANCHES.flatMap(b=>SLEEP_POINTS[b])];
+ if(isSensor(f))return ['batteryMinus',...Object.values(SENSOR_POINTS).flat()];
+ if(isStarter(f))return ['batteryPlus','batteryMinus','starterPlus','starterMinus'];
+ if(isRelay(f))return ['batteryPlus','batteryMinus','fuseIn','fuseOut','lampPlus','lampMinus','relayIn','relayOut','relayCoil'];
+ return ['batteryPlus','batteryMinus','fuseIn','fuseOut','lampPlus','lampMinus'];
+}
+export function clampWires(f:Fault):ClampWire[]{
+ if(noMeter(f)||isCharge(f)||isSensor(f))return [];
+ if(isBody(f))return ['motorWire','motorPair'];
+ if(isSleep(f))return ['batteryCable','sleepBodyWire','sleepAudioWire','sleepComfortWire'];
+ return isStarter(f)?['starterCable']:['lampWire'];
+}
+export function meterModes(f:Fault):InstrumentMode[]{
+ if(noMeter(f))return ['off'];
+ return ['V',...(isCharge(f)?['AC' as const]:[]),...(isSleep(f)?['mV' as const]:[]),...(clampWires(f).length?['clamp' as const]:[]),'off'];
+}
+export const pairPoints=(red:Point|null,black:Point|null,a:Point,b:Point)=>red===a&&black===b||red===b&&black===a;
+const round=(n:number,d:number)=>Math.round(n*10**d)/10**d;
+export function specialVoltage(s:GameState,red:Point,black:Point,mode:InstrumentMode):number|null{
+ if(!meterPoints(s.variant).includes(red)||!meterPoints(s.variant).includes(black)||!['V','AC','mV'].includes(mode))return null;
+ if(mode==='AC'&&!isCharge(s.variant))return null;
+ if(mode==='mV'&&!isSleep(s.variant))return null;
+ if(s.isolated)return 0;
+ let potentials:Partial<Record<Point,number>>={};
+ if(s.variant==='chargeControl'||s.variant==='chargeRipple'){
+  const f=chargeFixture(s.variant,s.repaired,s.chargeMode||'off');
+  if(mode==='AC'){const positive=(p:Point)=>p==='batteryPlus'||p==='generatorPlus';return positive(red)!==positive(black)?f.ripple:0;}
+  potentials={batteryPlus:f.battery,batteryMinus:0,generatorPlus:f.generator,generatorCase:0};
+ }else if(s.variant==='doorHarness'||s.variant==='windowJam'){
+  const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);
+  potentials={batteryPlus:12.4,batteryMinus:0,doorFeed:s.lights?12.4:0,doorMotorPlus:f.voltage,doorMotorMinus:0};
+ }else if(s.variant==='sleepLeak'||s.variant==='awakeModule'){
+  potentials={batteryPlus:12.4,batteryMinus:0};
+  for(const branch of SLEEP_BRANCHES){const [a,b]=SLEEP_POINTS[branch];potentials[a]=12.4;potentials[b]=12.4-sleepValue(s.variant,s.repaired,s.sleepMinutes||0,'fuse',branch)/1000;}
+ }else if(s.variant==='sensorSignal'||s.variant==='sharedReference'){
+  const f=sensorFixture(s.variant,s.repaired,s.sensorMode||'A');potentials={batteryMinus:0};
+  for(const [kind,points] of Object.entries(SENSOR_POINTS) as [Exclude<SensorKind,'scan'>,ExtraPoint[]][])points.forEach((point,i)=>potentials[point]=s.lights?f[kind][i]:0);
+ }else return null;
+ if(potentials[red]===undefined||potentials[black]===undefined)return null;
+ const diff=potentials[red]!-potentials[black]!;
+ return mode==='mV'?round(diff*1000,3):round(diff,2);
+}
+export function clampReading(s:GameState,wire:ClampWire,legacyLampVoltage?:number):{value:number;unit:'А'|'мА'}|null{
+ if(!clampWires(s.variant).includes(wire))return null;
+ if(s.variant==='sleepLeak'||s.variant==='awakeModule'){
+  if(s.isolated)return {value:0,unit:'мА'};
+  const f=sleepFixture(s.variant,s.repaired,s.sleepMinutes||0);const branches={sleepBodyWire:'body',sleepAudioWire:'audio',sleepComfortWire:'comfort'} as const;
+  return {value:wire==='batteryCable'?f.total:wire in branches?f.currents[branches[wire as keyof typeof branches]]:0,unit:'мА'};
+ }
+ if(s.isolated||!s.lights)return {value:0,unit:'А'};
+ if(s.variant==='doorHarness'||s.variant==='windowJam')return {value:wire==='motorPair'?0:bodyFixture(s.variant,s.repaired,s.doorPosition||'A',true).current,unit:'А'};
+ if(isStarter(s.variant)){
+  const fault=s.repaired?null:s.variant,emf=fault==='battery'?12:12.6,internal=fault==='battery'?.055:.015,rp=fault==='starterSupply'?.045:0,rn=fault==='starterGround'?.045:0;
+  return {value:round(emf/(internal+rp+rn+.1),2),unit:'А'};
+ }
+ return {value:round(Math.abs(legacyLampVoltage||0)/3,2),unit:'А'};
+}
+export function instrumentContext(s:GameState):string{
+ return isCharge(s.variant)?'charge:'+(s.chargeMode||'off'):isBody(s.variant)?'door:'+(s.doorPosition||'A')+':'+(s.lights?'on':'off'):isSleep(s.variant)?'sleep:'+(s.sleepMinutes||0):isSensor(s.variant)?'sensor:'+(s.sensorMode||'A')+':'+(s.lights?'on':'off'):'circuit:'+(s.lights?'load':'off');
+}
+export function instrumentLatest(records:InstrumentReading[]):InstrumentReading[]{
+ const map=new Map<string,InstrumentReading>();for(const r of records)map.set([r.mode,r.red,r.black,r.wire,r.context,r.afterRepair].join(':'),r);return [...map.values()].slice(-160);
+}
+export function validInstrumentRecord(r:InstrumentReading):boolean{
+ return !!r&&['V','AC','mV','clamp'].includes(r.mode)&&['В','В AC','мВ','А','мА'].includes(r.unit)&&Number.isFinite(r.value)&&typeof r.afterRepair==='boolean'&&typeof r.context==='string'&&r.context.length<80&&(r.mode==='clamp'?r.red===null&&r.black===null&&typeof r.wire==='string'&&Object.hasOwn(WIRES,r.wire):r.wire===null&&typeof r.red==='string'&&typeof r.black==='string');
+}
+export function sensorPartialValues(records:InstrumentReading[],mode:'A'|'B',afterRepair:boolean,kind:Exclude<SensorKind,'scan'>):(number|null)[]{
+ const filtered=records.filter(r=>r.mode==='V'&&r.context==='sensor:'+mode+':on'&&r.afterRepair===afterRepair);
+ return SENSOR_POINTS[kind].map(point=>{const r=[...filtered].reverse().find(r=>pairPoints(r.red,r.black,point,'batteryMinus'));return r?Math.abs(r.value):null;});
+}
+export function sleepBranchPair(red:Point|null,black:Point|null):SleepBranch|undefined{return SLEEP_BRANCHES.find(b=>pairPoints(red,black,...SLEEP_POINTS[b]));}
