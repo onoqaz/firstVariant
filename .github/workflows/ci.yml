@@ -26,7 +26,7 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           root = Path('../курс по автоэлектрике/images')
-          files = sorted([*root.glob('module_0[1-5]/*.svg'), *root.glob('module_16/*.svg'), *root.glob('module_18/*.svg'), *root.glob('module_19/*.svg'), *root.glob('module_20/*.svg'), *root.glob('module_32/*.svg'), *root.glob('module_37/*.svg'), *root.glob('module_42/*.svg')])
+          files = sorted([*root.glob('module_0[1-5]/*.svg'), *root.glob('module_16/*.svg'), *root.glob('module_18/*.svg'), *root.glob('module_19/*.svg'), *root.glob('module_20/*.svg'), *root.glob('module_32/*.svg'), *root.glob('module_35/*.svg'), *root.glob('module_36/*.svg'), *root.glob('module_37/*.svg'), *root.glob('module_42/*.svg')])
           assert files, 'reviewed images missing'
           for file in files:
               ET.parse(file)

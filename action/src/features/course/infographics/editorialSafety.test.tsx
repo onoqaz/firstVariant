@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { AdvancedNetsInfographic } from './AdvancedNetsInfographic';
 import { SpecialSystemsInfographic } from './SpecialSystemsInfographic';
 import { SecurityAndSteeringInfographic, keyModelVoltage } from './SecurityAndSteeringInfographic';
 
@@ -28,5 +29,15 @@ describe('editorially reviewed safety widgets',()=>{
     expect(screen.getByText(/Запуск не разрешён в модели/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'Право не подтверждено'}));
     expect(screen.getByText(/Запуск не разрешён в модели/)).toBeTruthy();
+  });
+  it('network evidence does not condemn a node or declare software manipulation',()=>{
+    render(<AdvancedNetsInfographic/>);
+    expect(screen.getByText(/не доказывает поломку C/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Открыть независимую запись питания C'}));
+    expect(screen.getByText(/не доказывает дефект самого C/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'DTC, Readiness, CVN'}));
+    expect(screen.getByText(/Пустая память не означает исправность/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Лог B · добавить сравнение'}));
+    expect(screen.getByText(/Изменение ПО и умысел не доказаны/)).toBeTruthy();
   });
 });
