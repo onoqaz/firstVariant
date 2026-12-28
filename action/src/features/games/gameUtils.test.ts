@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PUZZLE_GAMES } from './data/puzzleGames';
 import { calculateStars, isPassingStars, PASS_MAX_MISTAKES, shuffleArray } from './gameUtils';
 
 describe('gameUtils', () => {
@@ -28,5 +29,40 @@ describe('gameUtils', () => {
     expect(shuffled).not.toEqual(input);
     // Does not mutate original array
     expect(input).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
+describe('R09 evidence in truck/heater activities', () => {
+  it('preserves IDs and separates data validity from brake safety', () => {
+    const game = PUZZLE_GAMES.find(g => g.moduleId === '33');
+    expect(game).toBeTruthy();
+    const patch = game?.rounds.find(r => r.kind === 'wire-patch');
+    expect(patch?.kind).toBe('wire-patch');
+    if (!patch || patch.kind !== 'wire-patch') throw new Error('missing port model');
+    expect(patch.solution).toEqual({'pin-a':'sig-gnd','pin-b':'sig-pwr','pin-c':'sig-canh','pin-d':'sig-canl'});
+    expect(patch.instruction).toContain('паспорте модели');
+    const forensic = game?.rounds.find(r => r.kind === 'forensic');
+    if (!forensic || forensic.kind !== 'forensic') throw new Error('missing truck record');
+    expect(forensic.questions.map(q => q.id)).toEqual(['truck-imbalance','truck-j1939-sentinel']);
+    expect(forensic.questions[1].diagramLines.some(x => x.value.includes('= NA'))).toBe(true);
+    expect(forensic.questions[1].options.filter(x => x.isCorrect)).toHaveLength(1);
+    expect(forensic.questions[1].options.find(x => x.isCorrect)?.label).toContain('тормозная система требует');
+    expect(1/(1/120+1/120+1/120)).toBeCloseTo(40);
+  });
+
+  it('separates simultaneous input drop, cycle stages, and safe mains refusal', () => {
+    const game = PUZZLE_GAMES.find(g => g.moduleId === '34');
+    const seq = game?.rounds.find(r => r.kind === 'sequence');
+    if (!seq || seq.kind !== 'sequence') throw new Error('missing heater phases');
+    expect(seq.correctOrder).toEqual(['test-bat','purge-start','glow-fuel','flame','cooldown']);
+    expect(seq.steps.find(x => x.id === 'cooldown')?.sub).toContain('до конца продувки');
+    const forensic = game?.rounds.find(r => r.kind === 'forensic');
+    if (!forensic || forensic.kind !== 'forensic') throw new Error('missing heater record');
+    expect(forensic.questions.map(q => q.id)).toEqual(['heater-vdrop','heater-220v']);
+    expect(forensic.questions[0].diagramTitle).toContain('ОДНОВРЕМЕННЫЕ');
+    expect(forensic.questions[0].options.find(x => x.isCorrect)?.label).toContain('локализации');
+    expect(forensic.questions[1].options.find(x => x.isCorrect)?.label).toContain('электрик');
+    expect((12.4-9.8)/10).toBeCloseTo(0.26);
+    expect(2000/220).toBeCloseTo(9.09,2);
   });
 });

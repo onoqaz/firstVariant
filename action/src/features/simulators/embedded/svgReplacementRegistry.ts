@@ -660,34 +660,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
 
   // === Модуль 33: Грузовая автоэлектрика 24 В ===
-  '/course-images/module_33/fig_01_24v_dual_battery_imbalance.svg': {
-    engine: 'charging',
-    title: 'Интерактив: Перекос двух АКБ в сети 24 В',
-    task: 'Посмотри, как подключение нагрузки 12 В к одной батарее убивает пару 24 В.',
-    fullscreenUrl: '/simulators?tab=charging',
-    config: { systemV: '24v', engineRunning: false, fault: '24v-imbalance' },
-  },
-  '/course-images/module_33/fig_02_j1939_deutsch9_spn_fmi.svg': {
-    engine: 'hotspot-svg',
-    title: 'Интерактив: Разъём Deutsch 9-pin (J1939)',
-    task: 'Найди пины питания 24 В и шины CAN J1939.',
-    config: { preset: 'deutsch9-j1939' },
-  },
-  '/course-images/module_33/fig_03_trailer_connectors_24n_24s_15pin.svg': {
-    engine: 'hotspot-svg',
-    title: 'Интерактив: Розетки прицепа 24N / 24S / ISO 7638',
-    task: 'Кликни по массе и силовой линии ABS прицепа.',
-    config: { preset: 'trailer-24n-24s' },
-  },
 
   // === Модуль 34: Автономные отопители ===
-  '/course-images/module_34/fig_03_heater_glowpin_pump_fuel_diag.svg': {
-    engine: 'circuit',
-    title: 'Интерактив: Просадка напряжения на розжиге автономки',
-    task: 'Увеличь длину провода до 5 м и сечение 0.75 мм² — увидишь потерю > 1.5 В на пике розжига!',
-    fullscreenUrl: '/simulators?tab=circuit',
-    config: { batteryV: 12.6, fuseRatingA: 20, loadResistanceOhm: 1.5, wireLengthM: 5, wireAreaMm2: 0.75 },
-  },
 
   // === Модуль 35: Современные сети (MOST / DoIP / SGW) ===
   '/course-images/module_35/fig_02_most_optical_ring_loop.svg': {
@@ -858,19 +832,6 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     task: 'Переключи команду H-моста forward ↔ reverse и проверь активные ключи Q1–Q4.',
     fullscreenUrl: '/simulators?tab=pwm',
     config: { dutyPct: 80, freqHz: 250, command: 'reverse', supplyV: 12.6, loadOhm: 1.2, fault: 'none' },
-  },
-  '/course-images/module_33/fig_04_truck_abs_ebs_iso7638.svg': {
-    engine: 'hotspot-svg',
-    title: 'Интерактив: Распиновка разъёма ABS/EBS прицепа ISO 7638 (24 В)',
-    task: 'Кликни по силовому +24 В модуляторов, массе клапанов и дифференциальной шине ISO 11992.',
-    config: { preset: 'iso7638-ebs' },
-  },
-  '/course-images/module_34/fig_01_parking_heater_startup_cycle.svg': {
-    engine: 'circuit',
-    title: 'Интерактив: Падение напряжения на штифте накала при розжиге автономки',
-    task: 'Увеличь сечение провода с 0.75 до 2.5 мм² и сравни напряжение на нагрузке при розжиге.',
-    fullscreenUrl: '/simulators?tab=circuit',
-    config: { batteryV: 12.4, fuseRatingA: 20, loadResistanceOhm: 1.4, wireLengthM: 5, wireAreaMm2: 0.75, switchOn: true },
   },
   '/course-images/module_36/fig_03_android_hu_canbox_wiring.svg': {
     engine: 'hotspot-svg',

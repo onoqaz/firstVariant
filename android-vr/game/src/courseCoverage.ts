@@ -563,9 +563,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Сравнение двух условных АКБ и пары в отдельном виртуальном грузовом боксе",
     "file": "Module_33_Грузовая_автоэлектрика_24В_и_J1939.md",
-    "sourceSha": "1c69774e54acc85538beb7fd434847e64c904cc4",
+    "sourceSha": "095dad5be3ad81496b55d6c55aad08b7b9141505",
     "question": "Module_33_Грузовая_автоэлектрика_24В_и_J1939_questions.md",
-    "questionSha": "4c81cc11d5b5855ecc7bf11461df6d2b46246ac2"
+    "questionSha": "537887f3132df0574397ba9d8d4134ef72e4735e",
+    "editorialReviewed": true
   },
   {
     "id": 34,
@@ -576,9 +577,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Запись модельного запуска и выбор правильной таблицы; не обходить блокировку/продувку",
     "file": "Module_34_Автономные_отопители_и_системы_подогрева.md",
-    "sourceSha": "bede6a5bd204b6b5a473fd195e21635e07bc6a5d",
+    "sourceSha": "b2c3cdb738c72efbadabb73ca8dabeeb1d854cee",
     "question": "Module_34_Автономные_отопители_и_системы_подогрева_questions.md",
-    "questionSha": "750f90f0f2e165a65a517982285bfbff0345e604"
+    "questionSha": "cc5a762ec55eb05dc6a01dbbd9dbc68a1115eaf6",
+    "editorialReviewed": true
   },
   {
     "id": 35,
