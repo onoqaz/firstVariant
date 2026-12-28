@@ -1,3 +1,6 @@
+import PurchasePanel from './PurchasePanel';
+import {purchaseInitial,type PurchaseSource} from './purchaseCareer';
+import {purchaseUnlocked} from './model';
 import {customerFor} from './orders';
 import DonorYard from './DonorYard';
 import {DONOR_IDS,donorEligible,donorRecord,type DonorId} from './donorYard';
@@ -62,7 +65,7 @@ export default function App(){
  const s=practice?training:campaign,dispatch=practice?trainingDispatch:campaignDispatch;
  const career=careerOverview(campaign);
  const available=availableOrders(campaign),chosen=nextChoice!==null&&available.includes(nextChoice)?nextChoice:available[0];
- const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'|'scheme'|'donors'>('order');
+ const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'|'scheme'|'donors'|'purchase'>('order');
  const [donor,setDonor]=useState<DonorId>('donorNew');
  const [dialog,setDialog]=useState('');
  const [benchMode,setBenchMode]=useState<'voltage'|'protection'|'advanced'|'career'|'courseLabs'|'compat'>('voltage');
@@ -82,6 +85,13 @@ export default function App(){
   if(id==='advancedLab'){setTab('bench');setBenchMode('advanced');setDialog('Лаборатория: учебные записи, специальные приборы и вымышленная калибровка.');return;}
   if(id==='bench'){setTab('bench');setBenchMode('voltage');setDialog('Стенд независим от автомобиля. Измени сопротивление и нагрузку.');return;}
   if(id==='notice'){setTab('order');setDialog('Текущий заказ: '+complaint(s.variant)+'. Никаких лишних замен.');return;}
+  if(['buyer','seller','purchaseHistory','purchaseScan','purchaseCondition','purchaseCost'].includes(id)){
+   setTab('purchase');
+   const sources:Partial<Record<InteractId,PurchaseSource>>={seller:'offer',purchaseHistory:'history',purchaseScan:'scan',purchaseCondition:'condition',purchaseCost:'cost'};
+   const source=sources[id];
+   if(source&&purchaseUnlocked(s)&&s.purchaseCareer?.stage==='work')dispatch({type:'purchaseCareer',action:{type:'observe',source}});
+   const d=worldLine(id as WorldInteract,s);setDialog(d.name+': '+d.line);return;
+  }
   if(id==='pavel'||DONOR_IDS.includes(id as DonorId)){if(id!=='pavel')setDonor(id as DonorId);setTab('donors');const d=worldLine(id as WorldInteract,s);setDialog(d.name+': '+d.line);return;}
   if(id==='shopkeeper'){dispatch({type:'visitShop'});setTab('inventory');const d=worldLine('shopkeeper',s);setDialog(d.name+': '+d.line);return;}
   if(id in POINTS){run({type:'probe',point:id as Point});return;}
@@ -99,9 +109,9 @@ export default function App(){
     <div className="world-bottom"><span>Мастерская · Берёзовка</span>{sensor?<div className="lights"><span>ДАТЧИКИ · {s.isolated?'ОБЕСТОЧЕНЫ':s.lights?'ИЗМЕРЕНИЕ':'СТОП'}</span></div>:body?<div className="lights"><span>ДВЕРЬ {s.doorPosition||'A'} · {s.lights?'КОМАНДА':'СТОП'}</span></div>:charge?<div className="lights"><span>ЗАРЯДКА · {s.isolated?'ОБЕСТОЧЕНА':s.lights?'РАБОЧИЙ РЕЖИМ':'ПОКОЙ'}</span></div>:sleep?<div className="lights"><span>СЕТЬ · {s.isolated?'ОБЕСТОЧЕНА':(s.sleepMinutes||0)+' мин'}</span></div>:mixture||signal?<div className="lights" aria-label="Учебная модель двигателя"><span>МОТОР <i className={s.lights?'on':''}/></span><span>{s.lights?(s.repaired?'РОВНО':'НЕРОВНО'):'ОСТАНОВЛЕН'}</span></div>:starting?<div className="lights" aria-label="Состояние пуска"><span>УЧЕБНЫЙ ПУСК <i className={s.lights?(starterVoltage(s)<10.8?'dim':'on'):''}/></span><span>{s.lights?(starterVoltage(s)<10.8?'ВЯЛЫЙ':'НОРМА'):'ОСТАНОВЛЕН'}</span></div>:<div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights&&(!relay||s.repaired)?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div>}<span>Учебная 12 В модель</span></div>
    </div>
    <aside className="console" aria-label="Панель диагностики">
-    <div className="phase" data-testid="phase"><span className="kicker">{practice?'ТРЕНИРОВКА':'ТЕКУЩИЙ ЗАКАЗ'} · КАРТОЧКА {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></div>
+    <div className="phase" data-testid="phase">{tab==='purchase'?<><span className="kicker">ДОПОЛНИТЕЛЬНЫЙ ЗАКАЗ · ОСМОТР</span><strong>{!purchaseUnlocked(s)?'Закрыто':(s.purchaseCareer||purchaseInitial()).stage==='done'?'Отчёт выдан':(s.purchaseCareer||purchaseInitial()).stage==='work'?'Сбор и выводы':'Согласование'}</strong></>:<><span className="kicker">{practice?'ТРЕНИРОВКА':'ТЕКУЩИЙ ЗАКАЗ'} · КАРТОЧКА {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></>}</div>
     <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length+(s.mixture?.length||0)+(s.signal?.length||0)+(s.sleep?.length||0)+(s.charge?.length||0)+(s.body?.length||0)+(s.sensor?.length||0)}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
-    {tab==='donors'?<DonorYard state={s} selected={donor} onSelect={setDonor} onCatalog={()=>{setTab('bench');setBenchMode('compat');}} onCarry={id=>{if(donorEligible(s.compatCareer,donor,compatUnlocked(s))&&id===donorRecord(donor).candidate){run({type:'compatCareer',action:{type:'select',id}});setTab('bench');setBenchMode('compat');}}}/>:tab==='scheme'?<OrderDiagram state={s} run={run} onBack={()=>setTab('order')}/>:tab==='course'?<CoursePanel state={campaign} onLab={()=>{setTab('bench');setBenchMode('courseLabs');}}/>:tab==='side'?<CafeQuest state={s} onAction={action=>run({type:'cafeQuest',action})}/>:tab==='progress'?<Progress state={campaign} onPractice={startPractice} onCafe={()=>{if(!practice)setTab('side');}} onCourse={()=>setTab('course')} onCompat={()=>{setTab('bench');setBenchMode('compat');}}/>:tab==='inventory'?<div className="card inventory">
+    {tab==='purchase'?<PurchasePanel state={s} onAction={action=>run({type:'purchaseCareer',action})} onBack={()=>setTab('order')}/>:tab==='donors'?<DonorYard state={s} selected={donor} onSelect={setDonor} onCatalog={()=>{setTab('bench');setBenchMode('compat');}} onCarry={id=>{if(donorEligible(s.compatCareer,donor,compatUnlocked(s))&&id===donorRecord(donor).candidate){run({type:'compatCareer',action:{type:'select',id}});setTab('bench');setBenchMode('compat');}}}/>:tab==='scheme'?<OrderDiagram state={s} run={run} onBack={()=>setTab('order')}/>:tab==='course'?<CoursePanel state={campaign} onLab={()=>{setTab('bench');setBenchMode('courseLabs');}}/>:tab==='side'?<CafeQuest state={s} onAction={action=>run({type:'cafeQuest',action})}/>:tab==='progress'?<Progress state={campaign} onPractice={startPractice} onCafe={()=>{if(!practice)setTab('side');}} onCourse={()=>setTab('course')} onCompat={()=>{setTab('bench');setBenchMode('compat');}} onPurchase={()=>{setTab('purchase');setDialog('');}}/>:tab==='inventory'?<div className="card inventory">
       <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
       <div className="inventory-row"><span className="item-icon lamp-icon">◉</span><div><b>Контрольная лампа 12 В</b><small data-testid="lamp-owned">{s.ownedLamp?'В твоём наборе':'Не приобретена'}</small></div></div>

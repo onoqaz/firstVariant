@@ -1,7 +1,9 @@
+import {PURCHASE_JOBS,purchaseInitial,PURCHASE_LABELS,type PurchaseSource} from './purchaseCareer';
+import {purchaseUnlocked} from './model';
 import {complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,compatUnlocked,type GameState} from './model';
-export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision';
-export type Zone='Бокс № 1'|'Двор СТО'|'Улица Мира'|'Запчасти «Радиатор»'|'Кафе «У поворота»'|'Разборка «Вторая жизнь»';
-export function zone(z:number,x=0):Zone{return x>24.5?'Разборка «Вторая жизнь»':x>9.1?(x>15.4&&x<20.45&&z>10.55?'Запчасти «Радиатор»':x>10.1&&x<14.55&&z>10.55?'Кафе «У поворота»':'Улица Мира'):z>5.45?'Двор СТО':'Бокс № 1';}
+export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision'|'buyer'|'seller'|'purchaseHistory'|'purchaseScan'|'purchaseCondition'|'purchaseCost';
+export type Zone='Бокс № 1'|'Двор СТО'|'Улица Мира'|'Запчасти «Радиатор»'|'Кафе «У поворота»'|'Разборка «Вторая жизнь»'|'Площадка осмотра';
+export function zone(z:number,x=0):Zone{return x< -4.5&&z>=8.0&&z<13.3?'Площадка осмотра':x>24.5?'Разборка «Вторая жизнь»':x>9.1?(x>15.4&&x<20.45&&z>10.55?'Запчасти «Радиатор»':x>10.1&&x<14.55&&z>10.55?'Кафе «У поворота»':'Улица Мира'):z>5.45?'Двор СТО':'Бокс № 1';}
 type Rect=readonly [number,number,number,number];
 // Axis-aligned footprints expanded by roughly 0.2 m for the avatar.
 const obstacles:Rect[]=[
@@ -35,7 +37,9 @@ const obstacles:Rect[]=[
  [31.3,34.5,10.6,12.9], // labelled parts rack and tyres
  [31.6,34.4,6.1,7.0], // desk and crates
  [25.1,25.9,12.7,14.7], // pallets
- [29.05,30.05,6.1,7.0] // return crate
+ [29.05,30.05,6.1,7.0], // return crate
+ [-8.3,-6.1,8.1,10.55], // pre-purchase car footprint
+ [-5.85,-4.9,12.05,12.8] // independent report desk
 ];
 export function canWalk(x:number,z:number):boolean {
  // Two actual openings: garage door and pedestrian side gate.
@@ -49,7 +53,7 @@ export function canWalk(x:number,z:number):boolean {
  if(!(inside||gate||yard||pedestrianGate||street||salvageGate||salvage))return false;
  if(x>=8.75&&x<=9.5&&(z<6.9||z>9.4))return false;
  if(z>=5.10&&z<=5.70&&Math.abs(x)>=3.91)return false;
- if([[12.52,12.55],[11.26,14.27],[32.4,8.9]].some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating NPCs
+ if([[12.52,12.55],[11.26,14.27],[32.4,8.9],[-5.0,9.45],[-5.35,10.95]].some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating NPCs
  return !obstacles.some(([x1,x2,z1,z2])=>x>=x1&&x<=x2&&z>=z1&&z<=z2);
 }
 export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string}{
@@ -57,7 +61,14 @@ export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string
   case 'reception':return {name:'Наташа · приёмка',line:s.phase==='intro'?'Ищешь работу? Из города программистов не ждут, зато электрики нужны. Игорь Саныч в боксе, обещал показать первый заказ.':s.phase==='done'?'Отметила выдачу. '+s.cash+' ₽ заработано за смену. Новый заказ на доске.':s.phase==='repair'?'Ремонт согласован. Лишние детали не списываем.':'Записала жалобу: '+complaint(s.variant)+'. Это со слов клиента, а не диагноз.'};
   case 'mechanic':return {name:'Дима · механик',line:s.phase==='done'?'Хорошо, что не стал менять исправную лампу. Доказательство есть — значит, доверяю.':s.phase==='intro'?'Я Дима. Сначала осмотр, потом прибор. Мастер в боксе; тут все начинают с простого.':isStarterCase(s.variant)?'Я готов проверить механическую часть отдельно. Сначала сравни электрическое питание под учебной пусковой нагрузкой.':'Проверяй разъёмы и условия появления симптома. Я бы сначала убедился, что лампа исправна, а дальше твоя электрическая часть.'};
   case 'client':return {name:isSensorCase(s.variant)?'Арсен · клиент':isBodyCase(s.variant)?'Руслан · клиент':isChargeCase(s.variant)?'Вера · клиент':isSleepCase(s.variant)?'Вера · клиент':isSignalCase(s.variant)?'Борис · клиент':isMixtureCase(s.variant)?'Арсен · клиент':isRelayCase(s.variant)?'Ольга · клиент':isStarterCase(s.variant)?'Руслан · клиент':isOpenCase(s.variant)?'Вера · клиент':'Ольга · клиент',line:s.phase==='done'?'Спасибо. Мне теперь важно понять, что именно было проверено, а не услышать «машина исправна».':isSensorCase(s.variant)?'Сканер сообщает о входе A. Хочу доказательство прежде, чем менять датчики или контроллер.':isBodyCase(s.variant)?'Стекло то работает, то нет. Хочу доказательство, а не новую дорогую деталь.':isChargeCase(s.variant)?'После поездок батарея всё равно слабая.':isSleepCase(s.variant)?'После стоянки батарея опять села. Не хочу покупать новую без доказательства.':isSignalCase(s.variant)?'Мотор работает неровно. Не хочу менять катушку без проверки.':isMixtureCase(s.variant)?'Мотор неровно работает. Не хочу менять датчики наугад.':isRelayCase(s.variant)?'Обе фары перестали включаться. Не могла же разом сгореть пара ламп?':isStarterCase(s.variant)?'Стартер крутит вяло. Хочу понять причину до покупки деталей.':isOpenCase(s.variant)?'Правая вообще не работает. Проверили лампочку, она целая. Не хочу покупать новую наугад.':'Правая фара слабее левой. Лампочку недавно меняли, но ничего не изменилось.'};
-  case 'yardBoard':return {name:'Доска у ворот',line:'СТО «Контакт». Бокс №1 — диагностика. Запчасти «Радиатор» на улице Мира за боковой калиткой. Въезд только с разрешения мастера. Площадка контроля света у дальней стены.'};
+  case 'buyer':{
+   const j=PURCHASE_JOBS[(s.purchaseCareer||purchaseInitial()).index];return {name:j.customer+' · покупатель',line:purchaseUnlocked(s)?j.description:'Нужен независимый осмотр, но Игорь Саныч пока просит выполнить 4 основных заказа и набрать 400 XP.'};
+  }
+  case 'seller':case 'purchaseHistory':case 'purchaseScan':case 'purchaseCondition':case 'purchaseCost':{
+   const source=({seller:'offer',purchaseHistory:'history',purchaseScan:'scan',purchaseCondition:'condition',purchaseCost:'cost'} as const)[id] as PurchaseSource;
+   return {name:PURCHASE_LABELS[source],line:purchaseUnlocked(s)&&s.purchaseCareer?.stage==='work'?'Сведения добавлены в текущий независимый отчёт. Сравни их с другими источниками.':'Сначала согласуй заказ с покупателем на площадке осмотра.'};
+  }
+  case 'yardBoard':return {name:'Доска у ворот',line:'СТО «Контакт». Бокс №1 — диагностика. Запчасти «Радиатор» на улице Мира за боковой калиткой. Въезд только с разрешения мастера. Площадка контроля света у дальней стены. Независимый осмотр автомобилей — слева во дворе, у припаркованного седана.'};
   case 'cabinet':return {name:'Шкаф инструмента',line:s.tool?'Мультиметр сейчас у тебя. Верни его на верстак после работы.':'Мультиметр на верстаке, слева от учебного стенда. Остальное оборудование будет доступно после обучения.'};
   case 'kettle':return {name:'Чайник',line:'Чайник старше половины оборудования. На крышке записка: «Кто последний, тот наливает воду. И.С.»'};
   case 'newspaper':return {name:'Газета «Берёзовский вестник»',line:'Объявления: требуется автоэлектрик, ученик с техническим образованием. В соседней колонке вакансия программиста вычеркнута — предприятие перевело поддержку в город.'};

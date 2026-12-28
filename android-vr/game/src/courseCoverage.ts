@@ -609,12 +609,17 @@ export const COURSE_MODULES:CourseModule[]=[
     "concepts": "Идентичность блоков, история, ограничения, честный отчёт и признаки вмешательств",
     "cases": [],
     "labs": [],
-    "next": "Осмотр вымышленного авто покупателя по чек-листу, доказательство без опасной разборки",
+    "next": "Три независимых осмотра: единицы, незавершённые проверки и стоп-фактор. Доказательный отчёт после 4 основных заказов и 400 XP.",
     "file": "Module_37_Предпродажная_подготовка_и_осмотр_перед_покупкой.md",
     "sourceSha": "7a55386515e90282443d58ac95c2fa794de4c155",
     "question": "Module_37_Предпродажная_подготовка_и_осмотр_перед_покупкой_questions.md",
     "questionSha": "7b819605875bd7ca8a5d53253bc6ef92d2886a8a",
-    "editorialReviewed": true
+    "editorialReviewed": true,
+    "specializations": [
+      "P-01",
+      "P-02",
+      "P-03"
+    ]
   },
   {
     "id": 38,
@@ -695,12 +700,17 @@ export const COURSE_MODULES:CourseModule[]=[
     "concepts": "48 признаков, сопоставимость пробега, Readiness, документы и независимый осмотр, стоп-факторы",
     "cases": [],
     "labs": [],
-    "next": "Сюжетная специализация «Осмотр перед покупкой»: согласование доступа, отчёт, отказ или смета.",
+    "next": "Три независимых осмотра: единицы, незавершённые проверки и стоп-фактор. Доказательный отчёт после 4 основных заказов и 400 XP.",
     "file": "Module_42_Хитрости_перекупов.md",
     "sourceSha": "b0cefe7f657b4a059023b98d17f70a27ce49d974",
     "question": "Module_42_Хитрости_перекупов_questions.md",
     "questionSha": "8134b90cf570d59d51863cdf7ab95ab0c4a15895",
-    "editorialReviewed": true
+    "editorialReviewed": true,
+    "specializations": [
+      "P-01",
+      "P-02",
+      "P-03"
+    ]
   }
 ];
 export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';

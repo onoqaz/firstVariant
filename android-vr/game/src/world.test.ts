@@ -48,3 +48,12 @@ it('salvage gate connects the street to donor yard without walk-through shells o
  expect(worldLine('pavel',initialState(0)).line).toContain('закрыты');
  expect(worldLine('pavel',{...initialState(0),xp:2000,seed:20}).line).toContain('выбрать экземпляр');
 });
+
+it('inspection area has a walkable approach and solid parked car, desk and NPC footprints',()=>{
+ for(let x=-2.8;x>-4.82;x-=.1)expect(canWalk(x,7.35)).toBe(true);
+ for(let z=7.35;z<8.30;z+=.1)expect(canWalk(-4.8,z)).toBe(true);
+ expect(zone(8.3,-4.8)).toBe('Площадка осмотра');
+ for(const [x,z] of [[-7.2,9.3],[-5,9.45],[-5.35,10.95],[-5.38,12.38]])expect(canWalk(x,z)).toBe(false);
+ expect(worldLine('buyer',initialState()).line).toContain('4 основных заказа');
+ expect(worldLine('buyer',{...initialState(0),completed:[0,4,17,13],xp:400}).line).toContain('Валерий');
+});

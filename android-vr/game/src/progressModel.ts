@@ -1,4 +1,4 @@
-import {completedSeeds,FAULTS,CAMPAIGN_ORDER,compatUnlocked,type GameState} from './model';
+import {completedSeeds,FAULTS,CAMPAIGN_ORDER,compatUnlocked,purchaseUnlocked,type GameState} from './model';
 export const SKILLS=[
  {name:'Напряжение и падение',cases:[0,1],desc:'Сравнение питающей и обратной ветви под нагрузкой.'},
  {name:'Обрыв и предохранитель',cases:[2,3],desc:'Локализация открытого участка без угадывания.'},
@@ -21,6 +21,7 @@ export function careerOverview(s:GameState){
  const milestones:Milestone[]=[
   {id:'practice',title:'Повторение заказов',requirement:'1 основной заказ',unlocked:count>=1,remaining:count>=1?'Доступно в КПК':'Закрой первый заказ'},
   {id:'rank400',title:'Автоэлектрик-ученик',requirement:'400 XP',unlocked:xp>=400,remaining:xp>=400?'Звание получено':'Ещё '+(400-xp)+' XP'},
+  {id:'purchase',title:'Осмотр перед покупкой',requirement:'4 заказа + 400 XP',unlocked:purchaseUnlocked(s),remaining:purchaseUnlocked(s)?'Доступно: площадка во дворе СТО':[count<4?'Ещё '+(4-count)+' основных заказов':'',xp<400?'Ещё '+(400-xp)+' XP':''].filter(Boolean).join(' · ')},
   {id:'rank700',title:'Диагност-стажёр',requirement:'700 XP',unlocked:xp>=700,remaining:xp>=700?'Звание получено':'Ещё '+(700-xp)+' XP'},
   {id:'tuning',title:'Чип-тюнинг',requirement:'900 XP + лаборатория тюнинга',unlocked:xp>=900&&tuning,remaining:xp>=900&&tuning?'Доступно: Стенд → Калибровка':[xp<900?'Ещё '+(900-xp)+' XP':'',!tuning?'Пройди лабораторию тюнинга':''].filter(Boolean).join(' · ')},
   {id:'compat',title:'Колхозим по уму',requirement:'20 заказов + 2000 XP',unlocked:compat,remaining:compat?'Доступно: донорский каталог':[count<20?'Ещё '+(20-count)+' основных заказов':'',xp<2000?'Ещё '+(2000-xp)+' XP':''].filter(Boolean).join(' · ')},

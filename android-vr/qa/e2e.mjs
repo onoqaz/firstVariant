@@ -58,6 +58,7 @@ try{
  await page.waitForFunction(x=>document.querySelector('canvas')?.dataset.position!==x,before);
  result.tests.push('WebGL workshop rendered, FPS movement responds to keyboard');
  await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-locked').waitFor();await click('Заказ');result.tests.push('Expert compatibility career is locked at start');
+ await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-locked').waitFor();await click('Заказ');result.tests.push('Independent buyer career is locked before four main orders and 400 XP');
  await click('Принять первый заказ');await phase('Диагностика');
  await click('Включить фары');await click('Взять мультиметр');
  await click('Плохая масса');await phase('Диагностика');
@@ -420,6 +421,48 @@ try{
  await page.mouse.click(cx,cy);await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Дима'));
  await snap('07-yard-dialogue');
  result.tests.push('Workshop doorway, yard traversal, mouse look and mechanic dialogue');
+ // W29: visit the physical buyer in the same settlement, then gather actual fictional report documents.
+ await page.reload({waitUntil:'networkidle'});await page.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+ await walkTo(-2.8,7.35);await walkTo(-4.8,7.35);await walkTo(-4.8,8.18);
+ await aimAt(-5.0,1.51,9.45);await page.getByTestId('workshop-canvas').click();
+ await page.locator('.purchase-panel').waitFor();assert.ok((await page.locator('.world-dialog').textContent()).includes('Валерий'));
+ await click('Согласовать независимый осмотр');await phase('Сбор и выводы');
+ await aimAt(-7.2,1.36,8.05);await page.getByTestId('workshop-canvas').click();
+ await page.waitForFunction(()=>document.querySelector('[data-testid="purchase-source-condition"]')?.textContent?.includes('✓'));
+ await snap('52-purchase-yard');
+ await page.getByTestId('purchase-decision-continue').click();assert.ok((await page.getByTestId('purchase-message').textContent()).includes('Не хватает источников'));
+ const cases=[
+  {id:'P-01',amount:668000,answers:[['history',1],['readiness',0],['cost',2],['limit',1]],decision:'continue',wrong:'postpone'},
+  {id:'P-02',amount:610000,answers:[['history',1],['readiness',0],['condition',2],['cost',0]],decision:'postpone',wrong:'continue'},
+  {id:'P-03',amount:440000,answers:[['history',0],['safety',1],['cost',2],['pressure',0]],decision:'refuse',wrong:'continue'}
+ ];
+ for(let i=0;i<cases.length;i++){
+  const job=cases[i];
+  if(i){await click('Следующий клиент осмотра');await click('Согласовать независимый осмотр');}
+  for(const source of ['offer','history','scan','condition','cost'])await page.getByTestId('purchase-source-'+source).click();
+  if(i===1){
+   await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');
+   assert.ok((await page.locator('.purchase-panel').textContent()).includes('Источники · 5/5'));
+  }
+  await page.getByTestId('purchase-amount').fill('1');await page.getByTestId('purchase-calc').click();assert.ok((await page.getByTestId('purchase-message').textContent()).includes('не сходится'));
+  await page.getByTestId('purchase-amount').fill(String(job.amount));await page.getByTestId('purchase-calc').click();assert.ok((await page.getByTestId('purchase-message').textContent()).includes('сумма рассчитана'));
+  for(const [id,right] of job.answers){
+   await page.getByTestId('purchase-answer-'+id+'-'+((right+1)%3)).click();assert.ok((await page.getByTestId('purchase-message').textContent()).includes('Пока неверно'));
+   await page.getByTestId('purchase-answer-'+id+'-'+right).click();assert.ok((await page.getByTestId('purchase-message').textContent()).includes('Обоснование записано'));
+  }
+  await page.getByTestId('purchase-decision-'+job.wrong).click();await phase('Сбор и выводы');
+  assert.ok((await page.getByTestId('purchase-message').textContent()).includes('не соответствует'));
+  await page.getByTestId('purchase-decision-'+job.decision).click();await phase('Отчёт выдан');
+  assert.equal(await page.locator('.purchase-report').count(),i+1);await snap('53-purchase-'+job.id);
+  result.tests.push(job.id+': five evidence sources, numeric cost, four reasoned conclusions, incorrect action rejected, independent report issued');
+ }
+ await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
+ await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-career-complete').waitFor();
+ assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
+ await click('КПК');await click('Карта исходного курса · 42 модуля');
+ for(const id of ['М37 ·','М42 ·'])assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:id}).textContent()).includes('Доказательств: 3'));
+ result.tests.push('Three pre-purchase reports grant rewards once, survive reload, map actual evidence to M37 and M42');
+
  // Explicit player checkpoint for progress lost in the old version; no fabricated measurements.
  const recovery=await browser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
  try{

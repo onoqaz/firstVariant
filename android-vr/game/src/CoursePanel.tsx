@@ -5,7 +5,7 @@ export default function CoursePanel({state:s,onLab}:{state:GameState;onLab:()=>v
  const [level,setLevel]=useState(0),[opened,setOpened]=useState<number|null>(2);
  const done=completedSeeds(s);
  const solved=new Set([...done.filter(i=>!s.recoveredIntro||i>3).map(i=>CASES[FAULTS[i]].id),...(s.history||[]).map(x=>x.caseId)]);
- const special=new Set((s.compatCareer?.reports||[]).map(r=>r.job));
+ const special=new Set([...(s.compatCareer?.reports||[]).map(r=>r.job),...(s.purchaseCareer?.reports||[]).map(r=>r.job)]);
  const evidence=(module:typeof COURSE_MODULES[number])=>module.cases.filter(x=>solved.has(x)).length+module.labs.filter(x=>(s.advancedBadges||[]).some(a=>a===x)).length+(COURSE_LAB_LINKS[module.id]||[]).filter(x=>s.courseBadges?.includes(x)).length+(module.specializations||[]).filter(x=>special.has(x)).length;
  return <div className="card course-panel"><span className="kicker">КУРС · {COURSE_MODULES.length} МОДУЛЯ</span><h2>Карта обучения</h2><p>Тема считается связанной с игрой, только если есть соответствующее упражнение или заказ. Отдельное доказательство не означает освоение всего модуля.</p><p data-testid="course-coverage-summary">Модулей с личными доказательствами: {COURSE_MODULES.filter(m=>evidence(m)>0).length}/{COURSE_MODULES.length}.</p>
  <p className="tiny">Первичная редакторская ревизия: {COURSE_MODULES.filter(m=>m.editorialReviewed).length}/{COURSE_MODULES.length}. Это оценка учебного материала, не профессиональная аттестация.</p><div className="lab-options"><button className="primary" onClick={onLab}>Лабораторные из курса</button></div>

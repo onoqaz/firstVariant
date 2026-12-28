@@ -15,7 +15,7 @@ describe('career progress based on actual completed order IDs, not the card numb
   const x=careerOverview(s);
   expect(x.count).toBe(3);expect(rankFor(s.xp)).toBe('Диагност-стажёр');
   expect(x.milestones.find(m=>m.id==='tuning')?.unlocked).toBe(false);
-  expect(x.next?.remaining).toBe('Пройди лабораторию тюнинга');
+  expect(x.milestones.find(m=>m.id==='tuning')?.remaining).toBe('Пройди лабораторию тюнинга');expect(x.next?.id).toBe('purchase');
   expect(careerOverview({...s,advancedBadges:['tuning']}).milestones.find(m=>m.id==='tuning')?.unlocked).toBe(true);
   expect(x.milestones.find(m=>m.id==='compat')?.remaining).toContain('17 основных заказов');
  });

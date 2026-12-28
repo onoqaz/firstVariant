@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {COURSE_MODULES,dividerVoltage,pullupVoltage} from './courseCoverage';
+import {PURCHASE_IDS} from './purchaseCareer';
 import {COMPAT_IDS} from './compatCareer';
 import {CASES} from './model';
 describe('source course traceability and original exercises',()=>{
@@ -8,7 +9,7 @@ describe('source course traceability and original exercises',()=>{
   for(const m of COURSE_MODULES){
    expect(m.sourceSha).toHaveLength(40);expect(m.questionSha).toHaveLength(40);
    for(const id of m.cases)expect(Object.values(CASES).some(c=>c.id===id)).toBe(true);
-   for(const id of m.specializations||[])expect(COMPAT_IDS).toContain(id);
+   for(const id of m.specializations||[])expect([...COMPAT_IDS,...PURCHASE_IDS]).toContain(id);
   }
  });
  it('M02 lab 5 divider: zero, equal, larger resistance',()=>{

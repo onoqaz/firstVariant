@@ -1,3 +1,4 @@
+import {PURCHASE_JOBS} from './purchaseCareer';
 import {customerFor} from './orders';
 import {advanceXZ,frameDelta} from './movement';
 import {bodyFixture} from './bodyModel';
@@ -195,6 +196,24 @@ export default function Workshop({state,onInteract}:Props){
   for(let n=0;n<4;n++)box(25.55,.12+n*.15,13.55,.60,.10,1.65,'#a88f69');
   for(let n=0;n<3;n++)cylinder(34.0,.26+n*.28,12.6,.37,.23,'#343b39');
   box(30,.018,9.2,8.2,.018,.07,'#b7a77e');
+  // W29: walkable customer inspection area. The parked car and report stations are read-only teaching props.
+  const inspectionCar=new T.Group();inspectionCar.position.set(-7.2,0,9.3);scene.add(inspectionCar);
+  const inspectionPaint=box(0,.58,0,1.65,.52,2.18,'#849395',inspectionCar);inspectionPaint.material=(inspectionPaint.material as T.MeshStandardMaterial).clone();
+  const inspectionRoof=box(0,1.02,-.20,1.33,.50,1.03,'#748489',inspectionCar);inspectionRoof.material=(inspectionRoof.material as T.MeshStandardMaterial).clone();
+  box(0,1.06,.33,1.21,.32,.055,'#263d45',inspectionCar);box(0,1.06,-.73,1.21,.32,.055,'#263d45',inspectionCar);
+  for(const x of [-.84,.84])for(const dz of [-.72,.72]){const wheel=cylinder(x,.31,dz,.27,.23,'#272e31',inspectionCar);wheel.rotation.z=Math.PI/2;const rim=cylinder(x+(x>0?.12:-.12),.31,dz,.16,.03,'#99a1a0',inspectionCar);rim.rotation.z=Math.PI/2;}
+  box(0,.34,1.11,1.63,.15,.11,'#3b484c',inspectionCar);for(const d of [-.54,.54])box(d,.64,1.12,.28,.18,.035,'#bdbba2',inspectionCar);
+  box(0,.5,-1.12,1.62,.14,.10,'#454c48',inspectionCar);for(const d of [-.54,.54])box(d,.61,-1.12,.25,.14,.04,'#b35f4d',inspectionCar);
+  register(inspectionCar,'purchaseCondition','Условия независимого осмотра');marker(-7.2,1.36,8.05,'purchaseCondition','Отчёт условий осмотра');
+  box(-7.2,0.025,7.93,2.05,.018,.08,'#d6ba73');box(-6.12,0.025,9.3,.08,.018,2.7,'#d6ba73');box(-8.27,0.025,9.3,.08,.018,2.7,'#d6ba73');
+  // Desk and three individual files: history, scan and independent estimate.
+  surface(box(-5.38,.83,12.38,.92,.13,.55,'#927956'),'wood',2,1);for(const x of [-5.75,-5.0])box(x,.42,12.38,.09,.8,.45,'#465a58');
+  const hist=box(-5.74,.92,12.20,.23,.035,.29,'#c3b995');register(hist,'purchaseHistory','Независимая история');
+  const scanner=box(-5.39,.97,12.20,.25,.13,.28,'#59777f');box(-5.39,1.04,12.18,.18,.018,.15,'#bfd1be');register(scanner,'purchaseScan','Диагностический отчёт');
+  const cost=box(-5.04,.92,12.20,.22,.035,.29,'#e0dbc9');register(cost,'purchaseCost','Смета независимого сервиса');
+  marker(-5.74,1.29,12.07,'purchaseHistory','История');marker(-5.39,1.47,12.07,'purchaseScan','Отчёт сканера');marker(-5.04,1.29,12.07,'purchaseCost','Смета');
+  box(-5.40,1.85,12.72,1.55,.52,.12,'#53685f');txt('НЕЗАВИСИМЫЙ ОСМОТР',1.51,.27,-5.40,1.85,12.64,Math.PI,'#f4dca0','#53685f');
+  let inspectedIndex=-1;
   // Board is inside the lot, facing the doorway.
   box(2.1,1.35,12.7,1.4,1.2,.10,'#7e7059');
   txt('СТО · БЕРЁЗОВКА',1.27,.25,2.1,1.76,12.63,Math.PI);marker(2.1,1.58,12.45,'yardBoard','Объявления у ворот');
@@ -244,7 +263,7 @@ export default function Workshop({state,onInteract}:Props){
    box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
    register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
   }
-  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b'),person(11.26,14.27,'#9b755d','tamara','Тамара · кафе','#816354'),person(12.52,12.55,'#6f8394','lena','Лена · студентка','#765f55'),person(32.4,8.9,'#a7844d','pavel','Павел · разборка','#56534b')];
+  const heads=[person(2.9,4.82,'#8b6c85','reception','Наташа · приёмка','#7b624e'),person(-3.7,8.55,'#936c3e','mechanic','Дима · механик','#343b39'),person(4.95,8.55,'#718459','client','Клиент','#7d6859'),person(19.27,13.88,'#587568','shopkeeper','Сергей · магазин','#4e5045'),person(3.05,-.45,'#655c78','arkady','Аркадий · калибровка','#47454b'),person(11.26,14.27,'#9b755d','tamara','Тамара · кафе','#816354'),person(12.52,12.55,'#6f8394','lena','Лена · студентка','#765f55'),person(32.4,8.9,'#a7844d','pavel','Павел · разборка','#56534b'),person(-5.0,9.45,'#537a86','buyer','Покупатель · осмотр','#435c68'),person(-5.35,10.95,'#846b56','seller','Продавец · условия','#5c564b')];
   // Master: low-poly original character, fixed conversational anchor.
   const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
   box(0,1.1,0,.51,.58,.30,'#315e65',npc);
@@ -396,7 +415,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current;if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const [i,tag] of tagNodes.entries()){tag.visible=s.tool&&(!starting||i<2);tag.quaternion.copy(camera.quaternion);}

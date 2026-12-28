@@ -1,3 +1,4 @@
+import {PURCHASE_JOBS,purchaseInitial,purchaseReduce,validPurchase,type PurchaseCareer,type PurchaseAction} from './purchaseCareer';
 import {COMPAT_JOBS,compatInitial,compatReduce,compatReward,validCompat,type CompatCareer,type CompatAction} from './compatCareer';
 import {sensorFixture,sensorProof,validSensorRecord,type SensorRecord,type SensorMode} from './sensorModel';
 import {bodyFixture,bodyProof,bodyRetest,bodyLatest,bodyMissingText,bodyDiagnosisFeedback,type BodyRecord,type DoorPosition} from './bodyModel';
@@ -14,14 +15,14 @@ export type MeterMode = 'V' | 'off';
 export type Phase = 'intro' | 'diagnose' | 'repair' | 'retest' | 'done';
 export interface Measurement { red:Point; black:Point; value:number; lights:boolean; afterRepair:boolean }
 export interface OrderRecord{seed:number;caseId:string;fault:Fault;hints:number;measurements:Measurement[];mixture?:MixtureRecord[];signal?:SignalRecord[];sleep?:SleepRecord[];charge?:ChargeRecord[];body?:BodyRecord[];sensor?:SensorRecord[]}
-export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady'|'tamara'|'lena'|'pavel';
-export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady','tamara','lena','pavel'];
+export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady'|'tamara'|'lena'|'pavel'|'buyer'|'seller';
+export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady','tamara','lena','pavel','buyer','seller'];
 export interface GameState {
   version:1; seed:number; variant:Fault; phase:Phase; lights:boolean; repaired:boolean;
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black';
   readings:Measurement[]; guess:Fault|null; hints:number;
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
-  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; tuningCareer?:CareerState; compatCareer?:CompatCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
@@ -55,7 +56,7 @@ export const complaint=(fault:Fault)=>isSensorCase(fault)?'Сканер сооб
 export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point}
- | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'recordSignal';kind:SignalRecord['kind'];timeDiv?:number;channels?:boolean} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
+ | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'recordSignal';kind:SignalRecord['kind'];timeDiv?:number;channels?:boolean} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'reset';seed:number} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
 
@@ -147,6 +148,7 @@ export function hasRetest(s:GameState):boolean {
   if(isStarterCase(s.variant))return s.readings.some(m=>m.afterRepair&&m.lights&&pair(m,'starterPlus','starterMinus')&&Math.abs(m.value)>=10.8);
   return s.readings.some(m=>m.afterRepair&&m.lights&&pair(m,'lampPlus','lampMinus')&&Math.abs(m.value)>=12.3);
 }
+export const purchaseUnlocked=(s:GameState)=>!s.practice&&s.xp>=400&&completedSeeds(s).length>=4;
 export const compatUnlocked=(s:GameState)=>!s.practice&&s.xp>=2000&&completedSeeds(s).length>=20;
 export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='reset') return {...initialState(a.seed),completed:[],recoveredIntro:false};
@@ -161,6 +163,12 @@ export function reduce(s:GameState,a:Action):GameState {
     if(!s.cafeQuest&&a.action!=='discover')return note(s,'Сначала познакомься с Леной в кафе.');
     const before=s.cafeQuest||cafeInitial(),cafeQuest=cafeReduce(before,a.action),earned=before.phase!=='done'&&cafeQuest.phase==='done'?CAFE_REWARD:{xp:0,cash:0};
     return {...s,cafeQuest,xp:s.xp+earned.xp,cash:s.cash+earned.cash,message:cafeQuest.message};
+  }
+  if(a.type==='purchaseCareer'){
+    if(!purchaseUnlocked(s))return note(s,'Осмотры доступны после 4 основных заказов и 400 XP, не в тренировке.');
+    const before=s.purchaseCareer||purchaseInitial(),purchaseCareer=purchaseReduce(before,a.action);
+    const job=PURCHASE_JOBS[before.index],earned=purchaseCareer.reports.length>before.reports.length?{xp:job.reward,cash:job.cash}:{xp:0,cash:0};
+    return {...s,purchaseCareer,xp:s.xp+earned.xp,cash:s.cash+earned.cash,message:purchaseCareer.message};
   }
   if(a.type==='compatCareer'){
     if(!compatUnlocked(s))return note(s,'Специализация требует 20 основных заказов и 2000 XP.');
@@ -187,11 +195,11 @@ export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='nextOrder'){
     const available=availableOrders(s),target=a.seed??available[0];
     if(s.phase!=='done'||s.practice||!available.includes(target))return s;
-    return {...initialState(target),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[]};
+    return {...initialState(target),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[]};
   }
   if(a.type==='start') {
     if(s.phase!=='intro') return s;
-    return {...initialState(a.seed),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[],practice:s.practice,phase:'diagnose',message:isSensorCase(initialState(a.seed).variant)?'Клиент: сканер сообщает о низком входе A. Проверь общий источник, две опоры, массы и сигналы в двух положениях.':isBodyCase(initialState(a.seed).variant)?'Клиент: стеклоподъёмник ненадёжен. Сравни две позиции двери, напряжение/ток и механическое состояние на безопасной модели.':isChargeCase(initialState(a.seed).variant)?'Клиент: после поездки АКБ остаётся слабой. Сравни покой, холостой и нагрузочный режим, выход источника и пульсации.':isSleepCase(initialState(a.seed).variant)?'Клиент: АКБ разряжается после стоянки. Сравни ток в активном и спящем состоянии, затем локализуй ветвь.':isSignalCase(initialState(a.seed).variant)?'Клиент: двигатель работает неравномерно. Сравни форму сигнала до и после условного соединения, затем вклад цилиндров и независимый контроль.':isMixtureCase(initialState(a.seed).variant)?'Клиент: мотор работает неровно, сообщение о бедной смеси. Сканер показывает симптом; сравни два режима, герметичность и подачу.':isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
+    return {...initialState(a.seed),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[],practice:s.practice,phase:'diagnose',message:isSensorCase(initialState(a.seed).variant)?'Клиент: сканер сообщает о низком входе A. Проверь общий источник, две опоры, массы и сигналы в двух положениях.':isBodyCase(initialState(a.seed).variant)?'Клиент: стеклоподъёмник ненадёжен. Сравни две позиции двери, напряжение/ток и механическое состояние на безопасной модели.':isChargeCase(initialState(a.seed).variant)?'Клиент: после поездки АКБ остаётся слабой. Сравни покой, холостой и нагрузочный режим, выход источника и пульсации.':isSleepCase(initialState(a.seed).variant)?'Клиент: АКБ разряжается после стоянки. Сравни ток в активном и спящем состоянии, затем локализуй ветвь.':isSignalCase(initialState(a.seed).variant)?'Клиент: двигатель работает неравномерно. Сравни форму сигнала до и после условного соединения, затем вклад цилиндров и независимый контроль.':isMixtureCase(initialState(a.seed).variant)?'Клиент: мотор работает неровно, сообщение о бедной смеси. Сканер показывает симптом; сравни два режима, герметичность и подачу.':isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Проверь питание K1, управляющую обмотку и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под учебной пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
   }
   if(s.phase==='intro') return note(s,'Сначала поговори с мастером и прими заказ.');
   if(s.phase==='done') return note(s,'Заказ закрыт. Можно начать следующий вариант.');
@@ -326,6 +334,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.courseBadges!==undefined&&(!Array.isArray(d.courseBadges)||d.courseBadges.length>COURSE_LAB_IDS.length||!d.courseBadges.every(k=>COURSE_LAB_IDS.includes(k))))||
       (d.cafeQuest!==undefined&&!validCafe(d.cafeQuest))||
       (d.compatCareer!==undefined&&!validCompat(d.compatCareer))||
+      (d.purchaseCareer!==undefined&&!validPurchase(d.purchaseCareer))||
       (d.tuningCareer!==undefined&&!validCareer(d.tuningCareer))||
       (d.practice!==undefined&&typeof d.practice!=='boolean')||
       (d.knownNPCs!==undefined&&(!Array.isArray(d.knownNPCs)||d.knownNPCs.length>NPC_IDS.length||!d.knownNPCs.every(n=>NPC_IDS.includes(n))))||
