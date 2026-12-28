@@ -1,3 +1,4 @@
+import {isHarnessFault,defectiveSegment,HARNESS_SEGMENTS,type HarnessAction,type HarnessFault} from './harnessModel';
 import {SLEEP_POINTS,type ClampWire} from './instrument';
 import {describe,expect,it} from 'vitest';
 import {initialState,reduce,availableOrders,completedSeeds,voltage,controlLamp,LAMP_PRICE,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
@@ -9,6 +10,16 @@ const sample=(s:GameState,mode:'V'|'AC'|'mV'|'clamp',red?:Point,black?:Point,wir
  return apply(s,{type:'measure'},{type:'clearProbes'});
 };
 const measure=(s:GameState,red:Point,black:Point)=>apply(s,{type:'clearProbes'},{type:'probe',point:red},{type:'probe',point:black},{type:'measure'});
+const repairHarness=(s:GameState,f:HarnessFault)=>{
+ const seg=HARNESS_SEGMENTS.find(x=>x.id===defectiveSegment(f))!;
+ const act=(action:HarnessAction)=>{s=reduce(s,{type:'harness',action});};
+ act({type:'disconnect',node:'F1'});act({type:'disconnect',node:'L1'});act({type:'transmitter',connect:true,node:'F1'});
+ act({type:'node',node:seg.a});act({type:'node',node:seg.b});act({type:'transmitter',connect:false});act({type:'tool',tool:'tester'});act({type:'node',node:seg.a});act({type:'node',node:seg.b});
+ act({type:'segment',segment:seg.id});act({type:'confirm'});act({type:'tool',tool:'cutters'});act({type:'segment',segment:seg.id});act({type:'wire',wire:'A'});
+ for(const tool of ['stripper','sleeve','crimper','heater','inspect'] as const){act({type:'tool',tool});act({type:'joint',joint:'left'});act({type:'joint',joint:'right'});}
+ act({type:'reconnect',node:'F1'});act({type:'reconnect',node:'L1'});
+ expect(s.harness?.phase).toBe('ready');return s;
+};
 describe('independent educational fixtures',()=>{
  it('ground: battery 12.4 V, lamp drop 9.2 V, ground loss 3.2 V',()=>{
   const s=take(0);expect(voltage(s,'batteryPlus','batteryMinus')).toBe(12.4);
@@ -39,7 +50,7 @@ describe('full order and safety',()=>{
    expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
    s=apply(s,{type:'toggleLights'},{type:'clearProbes'});
    expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
-   s=apply(s,{type:'isolate'},{type:'repair',fault});
+   s=apply(s,{type:'isolate'});if(isHarnessFault(fault))s=repairHarness(s,fault);s=apply(s,{type:'repair',fault});
    expect(s.phase).toBe('retest');expect(s.repaired).toBe(true);
    expect(reduce(s,{type:'finish'}).phase).toBe('retest');
    s=apply(s,{type:'isolate'},{type:'toggleLights'});s=measure(s,'lampPlus','lampMinus');
@@ -70,6 +81,7 @@ describe('Open circuits and actual isolation',()=>{
    expect(voltage(s,'fuseIn','batteryMinus')).toBe(12.4);
    expect(reduce(s,{type:'repair',fault}).phase).toBe('repair');
    s=apply(s,{type:'isolate'});expect(voltage(s,'fuseIn','batteryMinus')).toBe(0);
+   if(isHarnessFault(fault))s=repairHarness(s,fault);
    s=apply(s,{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
    s=measure(s,'lampPlus','lampMinus');expect(hasRetest(s)).toBe(true);
    expect(reduce(s,{type:'finish'}).phase).toBe('done');

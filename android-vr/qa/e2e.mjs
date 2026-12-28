@@ -26,6 +26,40 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
+const harnessPlay=async(fault,repairLabel)=>{
+ const box=page.getByTestId('harness-repair'),stage=page.getByTestId('harness-stage');
+ const hclick=id=>page.getByTestId('harness-'+id).click();
+ const [a,b,section]=fault==='wire'?['X2','X3','s2']:['X3','X4','s3'];
+ await click(repairLabel);await phase('Согласованный ремонт');
+ assert.ok((await page.getByTestId('message').textContent()).includes('Закончи поиск секции'));
+ await hclick('end-F1');await hclick('transmitter');assert.ok((await page.getByTestId('message').textContent()).includes('оба конца'));
+ await hclick('end-L1');await hclick('transmitter');
+ await hclick('node-N1');await hclick('node-'+a);await hclick('node-'+b);
+ assert.ok((await page.getByTestId('harness-tone-N1').textContent()).includes('Слабая наводка'));
+ assert.ok((await page.getByTestId('harness-tone-'+a).textContent()).includes('Устойчивый тон'));
+ assert.ok((await page.getByTestId('harness-tone-'+b).textContent()).includes(fault==='wire'?'Тона нет':'Устойчивый тон'));
+ await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');assert.ok((await stage.textContent()).includes('Найди'));
+ await hclick('transmitter');await hclick('tool-tester');await hclick('node-'+a);await hclick('node-'+b);
+ assert.ok((await page.getByTestId('harness-reading-'+section).textContent()).includes(fault==='wire'?'OL':'Повышенное сопротивление'));
+ await hclick('segment-s0');await click('Подтвердить повреждённую секцию');assert.ok((await stage.textContent()).includes('Найди'));
+ await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');assert.ok((await stage.textContent()).includes('Удали'));
+ await snap(fault==='wire'?'62-tracer-open':'63-tracer-resistive');
+ await hclick('tool-cutters');await hclick('segment-s0');assert.ok((await stage.textContent()).includes('Удали'));
+ await hclick('segment-'+section);await hclick('wire-B');assert.ok((await page.getByTestId('message').textContent()).includes('не соответствует'));
+ await hclick('wire-A');await hclick('tool-stripper');await hclick('joint-left');
+ // Refresh in the middle of repair, with real campaign writer/storage.
+ if(fault==='wire'){await page.reload({waitUntil:'networkidle'});await box.waitFor();assert.ok((await page.getByTestId('harness-joint-left').textContent()).includes('✓'));}
+ await hclick('joint-right');assert.ok((await stage.textContent()).includes('термоусадку'));
+ await hclick('tool-crimper');await hclick('joint-left');assert.ok((await stage.textContent()).includes('термоусадку'));
+ await hclick('tool-sleeve');await hclick('joint-left');await hclick('joint-right');
+ await hclick('tool-pliers');await hclick('joint-left');assert.ok((await page.getByTestId('message').textContent()).includes('Пассатижи'));
+ await hclick('tool-crimper');await hclick('joint-left');await hclick('joint-right');
+ await hclick('tool-heater');await hclick('joint-left');await hclick('joint-right');await snap(fault==='wire'?'64-splice-sealed':'65-splice-sealed');
+ await hclick('tool-inspect');await hclick('joint-left');await hclick('joint-right');assert.ok((await stage.textContent()).includes('разъёма'));
+ await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Жгут разъединён'));
+ await hclick('end-F1');await hclick('end-L1');assert.ok((await stage.textContent()).includes('подтвердить'));
+ await click(repairLabel);await phase('Контроль результата');await click('Выдать автомобиль');await phase('Контроль результата');
+};
 const takeMeter=async()=>{const b=button('Взять мультиметр');if(await b.count())await b.click();};
 const chooseMode=async mode=>{await takeMeter();await page.getByTestId('meter-mode-'+mode).click();};
 const sampleVoltage=async(mode,red,black,expected)=>{await chooseMode(mode);await page.getByTestId('point-'+red).click();await page.getByTestId('point-'+black).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
@@ -154,7 +188,8 @@ try{
  await click('Питающий контакт');await phase('Согласованный ремонт');
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Отключи питание цепи'));
- await click('Отключить питание цепи');await click('Восстановить согласованный контакт');
+ await click('Отключить питание цепи');await harnessPlay('supply','Восстановить согласованный контакт');
+ result.tests.push('Corroded supply-harness section: tone still passes, isolated sectional evidence, incompatible wire and tool rejected, two physical joints and powered retest required');
  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('200 XP'));
  result.tests.push('Supply variant: same symptom, distinct proof, cumulative reward');
@@ -167,7 +202,7 @@ try{
   await measure('lampPlus','lampMinus','0.00');
   await measure('batteryPlus','lampPlus','12.40');await click('Питающий контакт');await phase('Диагностика');
   await measure(red,black,'12.40');await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
-  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');if(name==='Обрыв после F1'){await harnessPlay('wire',repair);result.tests.push('Open harness: actual SVG probe/cut/joint interaction, weak neighbor rejected, saved mid-repair reload and independent post-repair check');}else await click(repair);await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct proof, isolation, repair, retest and cumulative reward');
