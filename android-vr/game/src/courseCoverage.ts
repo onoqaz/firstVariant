@@ -585,9 +585,10 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Вымышленная топология сети, сравнение эталонных логов и отчёт; не обходить SGW/SFD",
     "file": "Module_35_Продвинутые_сети_кодирование_и_кривые_прошивки.md",
-    "sourceSha": "eee90bba3663798d22d6d27f1745a8baa941057d",
+    "sourceSha": "096ef307b56588f2d091f281dd650b72346d41d0",
     "question": "Module_35_Продвинутые_сети_кодирование_и_кривые_прошивки_questions.md",
-    "questionSha": "f266cd9c5ce687de5c293775fdf94735406dea20"
+    "questionSha": "7aa129276475f99355eed5552383f350c44fd47b",
+    "editorialReviewed": true
   },
   {
     "id": 36,
@@ -598,9 +599,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Составной кузовной кейс с несколькими подсистемами без вмешательства в защиту",
     "file": "Module_36_Отраслевые_лайфхаки_по_системам.md",
-    "sourceSha": "b21599910eabfcfc677fac244bc4d3ace40bae96",
+    "sourceSha": "1081659a082808af7c93a9d8277eb6d9e12caac4",
     "question": "Module_36_Отраслевые_лайфхаки_по_системам_questions.md",
-    "questionSha": "11a496fefd9882a77817b5edf52f2984de4fd06c"
+    "questionSha": "ea1fcab893a79c5d1a5168dfff6b5cfe28b6c287",
+    "editorialReviewed": true
   },
   {
     "id": 37,

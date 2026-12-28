@@ -259,4 +259,13 @@ export const STANDALONE_LABS: StandaloneLabMeta[] = [
     level: 1,
     external: true,
   },
+  {
+    id: 'wiper-park-3d',
+    title: '3D-разрез редуктора дворников',
+    desc: '3-щёточный мотор, червячный редуктор, медный диск 53a/53e и тормоз GND',
+    to: '/models-3d/automotive-wiper-park.html',
+    badge: '3D-разрез',
+    level: 1,
+    external: true,
+  },
 ];

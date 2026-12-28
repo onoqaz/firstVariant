@@ -287,3 +287,7 @@ W29 итог: main `36cdb3184bb322b43430af52ea3307673a997791`, [Docker CI 522464
 
 
 W31 завершён, `8011d3c` в main. [Docker CI](https://github.com/onoqaz/firstVariant/actions/runs/52265176006): 118 unit + 66 browser = 184; [CI курса](https://github.com/onoqaz/firstVariant/actions/runs/52265175959) зелёный. Повторный main Docker [52268549543](https://github.com/onoqaz/firstVariant/actions/runs/52268549543) и курс [52268549593](https://github.com/onoqaz/firstVariant/actions/runs/52268549593) также зелёные. [Единая дорожная карта](25-master-roadmap.md) объединяет фактический статус, этапы и очередь курса.
+
+## R05 — редактура М35/36
+
+Сети, транспорт диагностики, конфигурация и обновление ПО, авторизованный доступ, неполнота DTC/Readiness/CVN, отраслевые приёмы IMMO, охраны, мультимедиа и рулевой электроники. 40 пар вопросов и 10 SVG; обновлены интерактивы и игровой флаг первичной редакции. Кандидат 14/42, подтверждение — после CI. Отдельная ветка `contact/course-editorial`, игра — `contact/web-first-mvp`, перенос в main только проверенного интегрированного SHA.

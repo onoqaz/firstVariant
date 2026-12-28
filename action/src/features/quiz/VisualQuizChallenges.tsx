@@ -123,17 +123,17 @@ export const ChallengeVisualSvg: React.FC<{ kind: ChallengeKind }> = ({ kind }) 
           <line x1="20" y1="88" x2="130" y2="88" stroke="#334155" strokeDasharray="3 3" />
           <polyline points="20,88 38,88 42,60 56,60 60,88 78,88 82,60 98,60 102,88 128,88" fill="none" stroke="#facc15" strokeWidth="2.5" />
           <polyline points="20,88 38,88 42,116 56,116 60,88 78,88 82,116 98,116 102,88 128,88" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
-          <text x="74" y="140" fill="#94a3b8" fontSize="9" textAnchor="middle">1) Норма 2.5±1В</text>
+          <text x="74" y="140" fill="#94a3b8" fontSize="9" textAnchor="middle">1) Учебный эталон</text>
 
           <line x1="154" y1="120" x2="266" y2="120" stroke="#ef4444" strokeWidth="2.5" />
           <line x1="154" y1="112" x2="266" y2="112" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 2" />
-          <text x="210" y="75" fill="#fca5a5" fontSize="11" fontWeight="800" textAnchor="middle">0.02 В (на массе!)</text>
-          <text x="210" y="140" fill="#fca5a5" fontSize="9" fontWeight="700" textAnchor="middle">2) Лежит на 0 В</text>
+          <text x="210" y="75" fill="#fca5a5" fontSize="11" fontWeight="800" textAnchor="middle">0.02 В (низко)</text>
+          <text x="210" y="140" fill="#fca5a5" fontSize="9" fontWeight="700" textAnchor="middle">2) Уровни близки к 0</text>
 
           <line x1="292" y1="45" x2="402" y2="45" stroke="#fb7185" strokeWidth="2.5" />
           <line x1="292" y1="53" x2="402" y2="53" stroke="#f59e0b" strokeWidth="2" />
           <text x="347" y="80" fill="#fcd34d" fontSize="11" fontWeight="800" textAnchor="middle">12.6 В оба!</text>
-          <text x="347" y="140" fill="#94a3b8" fontSize="9" textAnchor="middle">3) Замыкание на +</text>
+          <text x="347" y="140" fill="#94a3b8" fontSize="9" textAnchor="middle">3) Высокие уровни</text>
         </svg>
       );
 
@@ -483,8 +483,8 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   {
     id: 'v4-can-short',
     modules: ['21', '25', '35'],
-    title: 'Осциллограмма CAN-шины: найди КЗ CAN-H на массу',
-    prompt: 'Кликни карточку осциллограммы, где CAN-High замкнут на массу (0 В):',
+    title: 'Учебная осциллограмма CAN: низкие уровни обеих линий',
+    prompt: 'В условных записях выбери вариант, где обе линии остаются близко к 0 В. Причина ещё не задана.',
     kind: 'can',
     options: [
       {
@@ -492,21 +492,21 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
         label: '1) CAN-H: 2.5↔3.5В · CAN-L: 2.5↔1.5В',
         sub: 'Зеркальная симметрия',
         isCorrect: false,
-        feedback: 'Это абсолютно исправная высокоскоростная шина High-Speed CAN — дифференциальные импульсы симметрично расходятся от 2.5 В.',
+        feedback: 'Эта условная запись имеет симметричные дифференциальные импульсы; одной осциллограммы недостаточно для вывода об исправности сети.',
       },
       {
         id: 'short',
         label: '2) CAN-H: 0.02 В · CAN-L: 0.10 В',
         sub: 'Линия притянута к 0 В',
         isCorrect: true,
-        feedback: 'Верно! Провод CAN-High сидит на кузове (0 В), дифференциальная разница обнулилась, блоки теряют связь и сыпят ошибки U0xxx.',
+        feedback: 'Верно: уровни обеих линий близки к нулю. Возможны замыкание, питание участников, особенности режима или точки измерения. Конкретная причина не доказана.',
       },
       {
         id: 'plus',
         label: '3) Питание 12.6 В на обоих проводах',
-        sub: 'КЗ на +12 В',
+        sub: 'Высокие уровни обеих линий',
         isCorrect: false,
-        feedback: 'Такая картина возникает при попадании перетёртого жгута CAN на силовой +12 В или при пробое приёмопередатчика в одном из ЭБУ на плюс.',
+        feedback: 'Оба условных уровня высокие, не близки к нулю. Нужны предусмотренная проверка и точная топология; одного графика недостаточно.',
       },
     ],
   },
@@ -662,7 +662,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v10-cr-leakback',
-    modules: ['23', '36'],
+    modules: ['23'],
     title: 'Common Rail: долгий запуск на горячую (4 шприца)',
     prompt: 'Подключили 4 шприца на обратку форсунок на 20 секунд прокрутки. Почему мотор НЕ заводится вообще, хотя остальные 3 форсунки в норме?',
     kind: 'syringes',

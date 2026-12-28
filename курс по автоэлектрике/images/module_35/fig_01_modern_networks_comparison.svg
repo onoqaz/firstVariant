@@ -1,83 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
-  <rect x="2" y="2" width="756" height="416" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Сравнение современных автомобильных шин данных</text>
-  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Скорость, физическая среда, сопротивление терминаторов и типичное применение</text>
-
-  <!-- Table Header -->
-  <rect x="22" y="64" width="716" height="34" rx="5" fill="#1e293b"/>
-  <text x="86" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Шина / Протокол</text>
-  <text x="208" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Скорость</text>
-  <text x="352" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Физика / Провода</text>
-  <text x="502" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Терминатор</text>
-  <text x="648" y="86" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Где стоит и нюанс</text>
-
-  <!-- Row 1: Classic CAN -->
-  <rect x="22" y="104" width="716" height="54" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <rect x="22" y="104" width="8" height="54" rx="2" fill="#2563eb"/>
-  <text x="90" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">High-Speed CAN</text>
-  <text x="90" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">ISO 11898-2</text>
-  <text x="208" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">до 500 кбит/с</text>
-  <text x="208" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">(до 8 байт/кадр)</text>
-  <text x="352" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Витая пара (2 провода)</text>
-  <text x="352" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#f59e0b" font-weight="600">CAN-H / CAN-L</text>
-  <text x="502" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">2 × 120 Ом = 60 Ом</text>
-  <text x="502" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">в концах шины</text>
-  <text x="648" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">ДВС, АКПП, ABS</text>
-  <text x="648" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#16a34a">ELM327 читает</text>
-
-  <!-- Row 2: CAN-FD -->
-  <rect x="22" y="164" width="716" height="56" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
-  <rect x="22" y="164" width="8" height="56" rx="2" fill="#f59e0b"/>
-  <text x="90" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#b45309">CAN-FD</text>
-  <text x="90" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Flexible Data-Rate</text>
-  <text x="208" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">2–5 (до 8) Мбит/с</text>
-  <text x="208" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">(до 64 байт/кадр)</text>
-  <text x="352" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Витая пара (2 провода)</text>
-  <text x="352" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#0284c7" font-weight="600">Арбитраж 500к + ускорение</text>
-  <text x="502" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">2 × 120 Ом = 60 Ом</text>
-  <text x="502" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">строгие скрутки</text>
-  <text x="648" y="187" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Свежие авто (2018+)</text>
-  <text x="648" y="204" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626" font-weight="700">ELM327 НЕ читает!</text>
-
-  <!-- Row 3: FlexRay -->
-  <rect x="22" y="226" width="716" height="56" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <rect x="22" y="226" width="8" height="56" rx="2" fill="#16a34a"/>
-  <text x="90" y="249" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">FlexRay</text>
-  <text x="90" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">TDMA детерминизм</text>
-  <text x="208" y="249" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">10 Мбит/с</text>
-  <text x="208" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">(2 канала A и B)</text>
-  <text x="352" y="249" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Витая пара (BP / BM)</text>
-  <text x="352" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#15803d">Топология звезда / шина</text>
-  <text x="502" y="249" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">90–110 Ом (45–55 Ом)</text>
-  <text x="502" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">1 или 2 ветви по ~100 Ом</text>
-  <text x="648" y="249" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">BMW/MB/Audi: шасси,</text>
-  <text x="648" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">пневма, активный руль</text>
-
-  <!-- Row 4: Automotive Ethernet / DoIP -->
-  <rect x="22" y="288" width="716" height="56" rx="4" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
-  <rect x="22" y="288" width="8" height="56" rx="2" fill="#ea580c"/>
-  <text x="90" y="311" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">Ethernet / DoIP</text>
-  <text x="90" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">100BASE-T1 / 1000</text>
-  <text x="208" y="311" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">100–1000 Мбит/с</text>
-  <text x="208" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">(полный дуплекс)</text>
-  <text x="352" y="311" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">1 неэкранир. витая пара</text>
-  <text x="352" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#c2410c">Точка–точка (коммутатор)</text>
-  <text x="502" y="311" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">~100 Ом волновое</text>
-  <text x="502" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">трансформаторная развязка</text>
-  <text x="648" y="311" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">ADAS камеры/радары,</text>
-  <text x="648" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">быстрая прошивка OBD-II</text>
-
-  <!-- Row 5: MOST -->
-  <rect x="22" y="350" width="716" height="56" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <rect x="22" y="350" width="8" height="56" rx="2" fill="#7c3aed"/>
-  <text x="90" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#6d28d9">MOST25 / MOST150</text>
-  <text x="90" y="390" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">Оптоволокно (POF)</text>
-  <text x="208" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">25–150 Мбит/с</text>
-  <text x="208" y="390" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">(красный свет 650 нм)</text>
-  <text x="352" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Пластиковое оптоволокно</text>
-  <text x="352" y="390" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#6d28d9">Строгое КОЛЬЦО (TX → RX)</text>
-  <text x="502" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Нет резисторов!</text>
-  <text x="502" y="390" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#64748b">боится перегибов &lt; 25 мм</text>
-  <text x="648" y="373" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Мультимедиа, усилитель,</text>
-  <text x="648" y="390" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">1 мёртвый = гасит всё!</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 508" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Сети автомобиля: разные уровни</title><desc id="desc">Номинальные свойства стандартов, не ремонтные нормы</desc>
+<rect width="960" height="508" rx="18" fill="#111b28"/>
+<text x="20" y="40" font-size="26" fill="#f4f7fc" font-weight="bold">Сети автомобиля: разные уровни</text>
+<text x="20" y="70" font-size="17" fill="#a9bacf">Номинальные свойства стандартов, не ремонтные нормы</text>
+<g transform="translate(18 102)"><rect width="296" height="165" rx="15" fill="#1c2938" stroke="#78d4df" stroke-width="1.5"/><circle cx="22" cy="25" r="6" fill="#78d4df"/><text x="37" y="31" font-size="18" font-weight="700" fill="#78d4df">CAN / CAN FD</text><text x="15" y="68" font-size="15" fill="#edf4f9">8 / 64 байта полезных данных</text><text x="15" y="97" font-size="15" fill="#edf4f9">BRS — возможное ускорение</text><text x="15" y="126" font-size="15" fill="#edf4f9">Арбитраж по идентификаторам</text></g>
+<g transform="translate(332 102)"><rect width="296" height="165" rx="15" fill="#1c2938" stroke="#a8cafa" stroke-width="1.5"/><circle cx="22" cy="25" r="6" fill="#a8cafa"/><text x="37" y="31" font-size="18" font-weight="700" fill="#a8cafa">FlexRay</text><text x="15" y="68" font-size="15" fill="#edf4f9">До 10 Мбит/с на канал</text><text x="15" y="97" font-size="15" fill="#edf4f9">Статическое расписание</text><text x="15" y="126" font-size="15" fill="#edf4f9">Топология: линия или звезда</text></g>
+<g transform="translate(646 102)"><rect width="296" height="165" rx="15" fill="#1c2938" stroke="#b2dc9d" stroke-width="1.5"/><circle cx="22" cy="25" r="6" fill="#b2dc9d"/><text x="37" y="31" font-size="18" font-weight="700" fill="#b2dc9d">Ethernet T1</text><text x="15" y="68" font-size="15" fill="#edf4f9">100 / 1000 Мбит/с</text><text x="15" y="97" font-size="15" fill="#edf4f9">Пара, связь между портами</text><text x="15" y="126" font-size="15" fill="#edf4f9">DoIP — транспорт поверх IP</text></g>
+<g transform="translate(18 287)"><rect width="296" height="165" rx="15" fill="#1c2938" stroke="#e5bd75" stroke-width="1.5"/><circle cx="22" cy="25" r="6" fill="#e5bd75"/><text x="37" y="31" font-size="18" font-weight="700" fill="#e5bd75">MOST</text><text x="15" y="68" font-size="15" fill="#edf4f9">25 / 50 / 150 Мбит/с</text><text x="15" y="97" font-size="15" fill="#edf4f9">Оптика, пара или коаксиал</text><text x="15" y="126" font-size="15" fill="#edf4f9">Не только кольцо</text></g>
+<g transform="translate(332 287)"><rect width="296" height="165" rx="15" fill="#1c2938" stroke="#e8aaac" stroke-width="1.5"/><circle cx="22" cy="25" r="6" fill="#e8aaac"/><text x="37" y="31" font-size="18" font-weight="700" fill="#e8aaac">Диагностика</text><text x="15" y="68" font-size="15" fill="#edf4f9">Найди точную топологию</text><text x="15" y="97" font-size="15" fill="#edf4f9">Проверь условия и доступ</text><text x="15" y="126" font-size="15" fill="#edf4f9">Один кадр ≠ здоровье сети</text></g>
+<g transform="translate(646 287)"><rect width="296" height="165" rx="15" fill="#1c2938" stroke="#d3bbf5" stroke-width="1.5"/><circle cx="22" cy="25" r="6" fill="#d3bbf5"/><text x="37" y="31" font-size="18" font-weight="700" fill="#d3bbf5">Вывод</text><text x="15" y="68" font-size="15" fill="#edf4f9">Скорость ≠ полезная отдача</text><text x="15" y="97" font-size="15" fill="#edf4f9">Схема ≠ распиновка любого авто</text><text x="15" y="126" font-size="15" fill="#edf4f9">Сопоставляй с OEM-данными</text></g>
+<text x="20" y="491" font-size="13" fill="#a9bacf">Учебная иллюстрация · не заводская схема · применимый OEM-регламент обязателен</text>
 </svg>
