@@ -26,7 +26,7 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
-let harnessMobileSave=null;
+let harnessMobileSave=null,connectorMobileSave=null;
 const harnessPlay=async(fault,repairLabel)=>{
  const box=page.getByTestId('harness-repair'),stage=page.getByTestId('harness-stage');
  const hclick=id=>page.getByTestId('harness-'+id).click();
@@ -350,6 +350,8 @@ try{
   assert.equal(await button('Независимый контроль направляющей').isDisabled(),true);
   await click('Подать команду приводу');await bodyObserve();
   if(xp==='1800')await bodyObserve();
+  const door=page.getByTestId('door-motion');await door.scrollIntoViewIfNeeded();const db=await door.boundingBox();await page.mouse.move(db.x+db.width*.8,db.y+db.height*.7);await page.mouse.down();await page.mouse.move(db.x+db.width*.25,db.y+db.height*.7,{steps:5});await page.mouse.up();
+  assert.equal(await page.getByLabel('Открытие двери').inputValue(),'0');await sampleVoltage('V','doorMotorPlus','doorMotorMinus');assert.ok((await page.getByTestId('door-trace').textContent()).includes('3/3'));
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('6/7'));
   assert.ok((await page.locator('details.journal summary').textContent()).includes('6 уникальных'));
   await click(wrong);await phase('Диагностика');
@@ -364,8 +366,24 @@ try{
   assert.equal(await button('Независимый контроль направляющей').isDisabled(),false);
   await click('Независимый контроль направляющей');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
-  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Контроль результата');
+  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
+  if(xp==='1800'){
+   const c=id=>page.getByTestId('connector-'+id).click(),stage=page.getByTestId('connector-stage');
+   await click(repair);await phase('Согласованный ремонт');await c('unplug');await c('confirm-1');assert.ok((await page.getByTestId('message').textContent()).includes('четыре'));
+   const testContacts=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);for(const pin of ['1','2']){await c(pin+'-front');await c(pin+'-rear');}}};
+   await testContacts();assert.equal(await page.getByTestId('connector-read-0-1-B').textContent(),'OL');assert.equal(await page.getByTestId('connector-read-0-2-B').textContent(),'Замкнута');
+   await c('confirm-2');assert.ok((await stage.textContent()).includes('выбери контакт'));await c('confirm-1');await c('lock');await c('tool-pick');await c('1-front');assert.ok((await stage.textContent()).includes('экстрактор'));await c('tool-extractor');await c('2-front');await c('1-front');
+   await c('part-B');assert.ok((await page.getByTestId('message').textContent()).includes('не соответствует'));await c('part-A');
+   connectorMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await page.getByTestId('connector-repair').scrollIntoViewIfNeeded();await snap('69-connector-extracted');
+   await page.reload({waitUntil:'networkidle'});await page.getByTestId('connector-repair').waitFor();assert.equal(await page.getByTestId('connector-part-A').getAttribute('aria-pressed'),'true');
+   await c('tool-stripper');await c('wire');await c('tool-pliers');await c('wire');assert.ok((await page.getByTestId('message').textContent()).includes('Пассатижи'));await c('tool-crimper');await c('wire');await c('tool-inspect');await c('wire');await c('1-front');await c('pull');
+   await c('lock');assert.ok((await page.getByTestId('message').textContent()).includes('четыре'));await c('tool-tester');await testContacts();assert.equal(await page.getByTestId('connector-read-1-1-B').textContent(),'Замкнута');
+   await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('X2 разъединён'));
+   await c('lock');await c('unplug');await page.getByTestId('connector-stage').scrollIntoViewIfNeeded();await snap('70-connector-controlled');
+   result.tests.push('Door X2 on actual campaign: wrong contact/tool/part rejected, four isolated readings before and after, lock/retention, reload, reconnect gate');
+  }else assert.equal(await page.getByTestId('connector-repair').count(),0);
+  await click(repair);await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Подать команду приводу');await bodyObserve();await click('Положение двери A');await sampleVoltage('V','doorMotorPlus','doorMotorMinus');await click('Выдать автомобиль');await phase('Контроль результата');
   assert.ok((await page.getByTestId('message').textContent()).includes('направляющей'));
   await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
@@ -664,6 +682,17 @@ try{
   await hp.screenshot({path:path.join(artifacts,'68-mobile-harness-splice.png')});
   result.tests.push('Mobile touch harness: actual valid in-progress save, route fits, touch cuts proven segment and prepares first joint, splice fits');
  }finally{await mobileHarness.close();}
+  assert.ok(connectorMobileSave,'Valid X2 campaign checkpoint');
+ const mobileConnector=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+   await mobileConnector.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},connectorMobileSave);
+   const cp=await mobileConnector.newPage();cp.on('pageerror',x=>errors.push('mobile-connector: '+x.message));await cp.goto(base,{waitUntil:'networkidle'});await cp.getByTestId('connector-repair').waitFor();
+   await cp.getByTestId('connector-tool-stripper').tap();await cp.getByTestId('connector-wire').tap();assert.ok((await cp.getByTestId('connector-stage').textContent()).includes('матрицей X2'));
+   await cp.getByTestId('connector-tool-crimper').tap();await cp.getByTestId('connector-wire').tap();assert.ok((await cp.getByTestId('connector-stage').textContent()).includes('Осмотри обжим'));
+   await cp.getByTestId('connector-stage').scrollIntoViewIfNeeded();const fits=await cp.getByTestId('connector-repair').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1);assert.ok(fits);
+   await cp.screenshot({path:path.join(artifacts,'71-mobile-connector-crimp.png')});
+   result.tests.push('Mobile touch X2: restored extracted terminal checkpoint, preparation and crimp by pointer, no horizontal overflow');
+ }finally{await mobileConnector.close();}
  // Serve the exact Compose web build behind a strict project subpath, matching GitHub Pages.
  // Reject root-relative requests so accidental /assets paths cannot pass against a root server.
  const projectPrefix='/firstVariant/';

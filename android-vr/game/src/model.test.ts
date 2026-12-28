@@ -1,3 +1,4 @@
+import {type ConnectorAction} from './doorWork';
 import {isHarnessFault,defectiveSegment,HARNESS_SEGMENTS,type HarnessAction,type HarnessFault} from './harnessModel';
 import {SLEEP_POINTS,type ClampWire} from './instrument';
 import {describe,expect,it} from 'vitest';
@@ -268,6 +269,15 @@ describe('charge orders from M05',()=>{
   });
  }
 });
+const repairConnector=(state:GameState)=>{
+ let s=state;
+ const action=(action:ConnectorAction)=>{s=reduce(s,{type:'connector',action});};
+ const check=()=>{for(const position of ['A','B'] as const){s=reduce(s,{type:'bodyPosition',position});for(const pin of ['1','2'] as const){action({type:'probe',point:`${pin}-front`});action({type:'probe',point:`${pin}-rear`});}}};
+ action({type:'unplug'});check();action({type:'confirm',pin:'1'});action({type:'lock'});action({type:'tool',tool:'extractor'});action({type:'pin',pin:'1'});action({type:'part',part:'A'});
+ for(const tool of ['stripper','crimper','inspect'] as const){action({type:'tool',tool});action({type:'wire'});}
+ action({type:'pin',pin:'1'});action({type:'pull'});action({type:'tool',tool:'tester'});check();action({type:'lock'});action({type:'replug'});
+ expect(s.doorWork?.connector.stage).toBe('complete');return s;
+};
 describe('two body actuator orders',()=>{
  for(const [seed,fault,wrong] of [[17,'doorHarness','windowJam'],[18,'windowJam','doorHarness']] as const){
   it('compare two positions and mechanical check '+fault,()=>{
@@ -278,8 +288,10 @@ describe('two body actuator orders',()=>{
    expect(reduce(state,{type:'diagnose',fault}).message).toContain('направляющей');
    expect(reduce(state,{type:'diagnose',fault:wrong}).message).toContain(fault==='doorHarness'?'0 В и 0 А':'12,4 В, повышенный ток 10 А');
    state=apply(state,{type:'bodyCommand'},{type:'isolate'},{type:'bodyRecord',kind:'guide'});expect(hasProof(state,fault)).toBe(true);expect(hasProof(state,wrong)).toBe(false);
-   state=apply(state,{type:'diagnose',fault},{type:'repair',fault},{type:'isolate'},{type:'bodyCommand'});
-   state=electrical(state);expect(hasRetest(state)).toBe(false);expect(reduce(state,{type:'finish'}).message).toContain('направляющей');
+   state=reduce(state,{type:'diagnose',fault});
+   if(fault==='doorHarness')state=repairConnector(state);
+   state=apply(state,{type:'repair',fault},{type:'isolate'},{type:'bodyCommand'});
+   state=electrical(state);state=sample(reduce(state,{type:'bodyPosition',position:'A'}),'V','doorMotorPlus','doorMotorMinus');expect(hasRetest(state)).toBe(false);expect(reduce(state,{type:'finish'}).message).toContain('направляющей');
    state=apply(state,{type:'bodyCommand'},{type:'isolate'},{type:'bodyRecord',kind:'guide'});expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].body).toHaveLength(14);
   });
  }

@@ -1,3 +1,4 @@
+import {traceReady,traceInstruction} from './doorWork';
 // Evidence checklists describe the player's recorded observations, not the hidden fault.
 // Acceptance remains in hasProof/hasRetest; a checkmark never certifies a diagnosis.
 import type {Fault,GameState,Measurement,Point} from './model';
@@ -85,7 +86,7 @@ function missingRows(rows:EvidenceRow[],after:boolean):string{
  return missing.length?'Не записано '+(after?'после':'до')+' ремонта: '+missing.slice(0,4).map(describeRow).join('; ')+'.'+(missing.length>4?' Ещё '+(missing.length-4)+' групп — в списке проверок.':''):'';
 }
 export function orderMissing(s:GameState,after:boolean,attempt?:Fault):string{
- if(isBody(s.variant))return bodyMissingText(s.body||[],after);
+ if(isBody(s.variant))return [bodyMissingText(s.body||[],after),s.doorWork&&!traceReady(s.doorWork,after)?traceInstruction(s.doorWork,after):''].filter(Boolean).join(' ');
  if(isCharge(s.variant))return chargeMissingText(s.charge||[],after);
  if(isSleep(s.variant))return sleepMissingText(s.sleep||[],after);
  const plan=careerEvidence(s,after);
