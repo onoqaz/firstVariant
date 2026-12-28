@@ -18,7 +18,7 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
   defaultTab = 'immo',
 }) => {
   const [tab, setTab] = useState<'immo' | 'steering'>(defaultTab);
-  const [keyScenario, setKeyScenario] = useState<'valid' | 'clone-bad' | 'coil-dead'>('valid');
+  const [keyScenario, setKeyScenario] = useState<'valid' | 'unconfirmed' | 'no-read'>('valid');
   const [pressedBtn, setPressedBtn] = useState('vol+');
 
   const activeKeyBtn = KEY_BUTTONS.find((b) => b.id === pressedBtn) ?? KEY_BUTTONS[0];
@@ -33,7 +33,7 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             {tab === 'immo'
-              ? 'Рукопожатие ключа 125 кГц ↔ IMMO ↔ ЭБУ за 0.2 секунды'
+              ? 'Учебная логика: распознавание и авторизация ≠ запуск'
               : 'Низкоэнергетическая модель резистивных кнопок'}
           </div>
         </div>
@@ -62,12 +62,13 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
 
       {tab === 'immo' && (
         <div className="space-y-3">
+          <p className="text-xs text-slate-300">Абстрактная учебная модель. Не схема реального автомобиля. Не изменяет защиту и не подтверждает право на запуск.</p>
           <div className="flex flex-wrap gap-1.5">
             {(
               [
                 { id: 'valid', label: 'Свой ключ' },
-                { id: 'clone-bad', label: 'Чужая болванка (без чипа)' },
-                { id: 'coil-dead', label: 'Обрыв антенны 125 кГц' },
+                { id: 'unconfirmed', label: 'Право не подтверждено' },
+                { id: 'no-read', label: 'Нет распознавания' },
               ] as const
             ).map((s) => (
               <button
@@ -87,27 +88,27 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div className="font-bold text-sky-400">1. Ключ (Транспондер)</div>
               <div className="text-slate-300 mt-1">
-                {keyScenario === 'clone-bad' ? 'Чип пустой или чужой!' : 'Родной чип внутри пластика.'}
+                {keyScenario === 'unconfirmed' ? 'Право не подтверждено' : 'Идентификатор владельца'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="font-bold text-amber-400">2. Кольцо-антенна 125 кГц</div>
+              <div className="font-bold text-amber-400">2. Канал распознавания</div>
               <div className="text-slate-300 mt-1">
-                {keyScenario === 'coil-dead' ? 'ОБРЫВ КАТУШКИ (нет поля)!' : 'Запитывает чип без батарейки.'}
+                {keyScenario === 'no-read' ? 'Нет подтверждённого обмена' : 'Обмен в учебной модели.'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div className="font-bold text-violet-400">3. Блок IMMO</div>
               <div className="text-slate-300 mt-1">
-                {keyScenario === 'valid' ? 'Пароль совпал! (LED погас)' : 'Ошибка! Лампа ключика мигает.'}
+                {keyScenario === 'valid' ? 'Право подтверждено моделью' : 'Подтверждения нет; причина неизвестна.'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div className="font-bold text-emerald-400">4. Разрешение ЭБУ</div>
               <div className={`mt-1 font-bold ${keyScenario === 'valid' ? 'text-emerald-400' : 'text-rose-400'}`}>
                 {keyScenario === 'valid'
-                  ? 'Форсунки + искра РАЗРЕШЕНЫ!'
-                  : 'Стартер крутит, форсунки ЗАБЛОКИРОВАНЫ!'}
+                  ? 'Авторизация подтверждена, запуск не проверен.'
+                  : 'Запуск не разрешён в модели; не вмешиваться.'}
               </div>
             </div>
           </div>

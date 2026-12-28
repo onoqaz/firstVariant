@@ -362,21 +362,21 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 20: Сигнализации ===
   '/course-images/module_20/fig_01_can_alarm_wiring.svg': {
     engine: 'can-lin',
-    title: 'Интерактив: Подключение сигнализации к CAN',
-    task: 'Проверь влияние неисправности CAN-шины на связь блоков.',
+    title: 'Интерактив: Учебная CAN-сеть',
+    task: 'Сравни связь в абстрактной сети; не схема монтажа охраны.',
     fullscreenUrl: '/simulators?tab=can-lin',
     config: { busMode: 'can-hs', terminators: 2, fault: 'none' },
   },
   '/course-images/module_20/fig_02_blocking_relay_diode.svg': {
     engine: 'relay',
-    title: 'Интерактив: Реле блокировки двигателя',
-    task: 'Снизь напряжение на катушке ниже порога и проверь разрыв цепи 30–87.',
+    title: 'Интерактив: Отдельная учебная нагрузка и реле',
+    task: 'Наблюдай состояние контактов в абстрактном стенде, не цепь автомобиля.',
     fullscreenUrl: '/simulators?tab=relay',
   },
   '/course-images/module_20/fig_04_parasitic_drain_alarm.svg': {
     engine: 'charging',
-    title: 'Интерактив: Утечка тока от сигнализации',
-    task: 'Оцени падение мВ на предохранителе 5/10 А при утечке 180 мА.',
+    title: 'Интерактив: Учебное потребление в покое',
+    task: 'Сравни модельные значения; реальные условия определяет изготовитель.',
     fullscreenUrl: '/simulators?tab=charging',
     config: { engineRunning: false, fault: 'parasitic-bcm', fuseRatingA: 5 },
   },
@@ -703,8 +703,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 36: Установка доп. оборудования ===
   '/course-images/module_36/fig_01_immo_bypass_zones.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Зоны обхода иммобилайзера',
-    task: 'Кликни по антенне иммо и точке CAN автозапуска.',
+    title: 'Интерактив: Границы диагностики защиты',
+    task: 'Выбери распознавание и проверку полномочий; не точки подключения.',
     config: { preset: 'immo-bypass-zones' },
   },
   '/course-images/module_36/fig_05_tap_point_cheatsheet.svg': {

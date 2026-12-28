@@ -20,4 +20,13 @@ describe('editorially reviewed safety widgets',()=>{
     fireEvent.click(screen.getByRole('button',{name:'Mute'}));
     expect(screen.getByText('3.33 В')).toBeTruthy();
   });
+  it('authorization model distinguishes recognition and permission from engine start',()=>{
+    render(<SecurityAndSteeringInfographic/>);
+    expect(screen.getByText(/Авторизация подтверждена, запуск не проверен/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Нет распознавания'}));
+    expect(screen.getByText(/Нет подтверждённого обмена/)).toBeTruthy();
+    expect(screen.getByText(/Запуск не разрешён в модели/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Право не подтверждено'}));
+    expect(screen.getByText(/Запуск не разрешён в модели/)).toBeTruthy();
+  });
 });

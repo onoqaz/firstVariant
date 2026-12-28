@@ -309,9 +309,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Абстрактная диагностика питания и зарегистрированного состояния без ключей, PIN и обходов",
     "file": "Module_19_Иммобилайзеры_и_бесключевой_доступ.md",
-    "sourceSha": "41ac1413a466c4eeb52b1a997d9c54d5c3da14fc",
+    "sourceSha": "de77140740975928827d6a0eb2d0039a54392f16",
     "question": "Module_19_Иммобилайзеры_и_бесключевой_доступ_questions.md",
-    "questionSha": "f6ab5fc244a9af35d0aa50de1938d53fa0af4655"
+    "questionSha": "461d35c83b02389555fed08b74ef6ae1adfe31d2",
+    "editorialReviewed": true
   },
   {
     "id": 20,
@@ -324,9 +325,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Учебный нештатный потребитель не засыпает; не отключать защиту",
     "file": "Module_20_Сигнализации_и_охранные_системы.md",
-    "sourceSha": "13a16748d860d8f9dbf45838522c2dab849a3ca6",
+    "sourceSha": "f76f76ab3e8963128a76a549a9d917bb07fa0ef0",
     "question": "Module_20_Сигнализации_и_охранные_системы_questions.md",
-    "questionSha": "5b97ffda4734a5bdd61266a105d194303080418e"
+    "questionSha": "6df9aca8cedd7ef089f34655de9f424716e37055",
+    "editorialReviewed": true
   },
   {
     "id": 21,
