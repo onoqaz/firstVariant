@@ -26,6 +26,7 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
+let harnessMobileSave=null;
 const harnessPlay=async(fault,repairLabel)=>{
  const box=page.getByTestId('harness-repair'),stage=page.getByTestId('harness-stage');
  const hclick=id=>page.getByTestId('harness-'+id).click();
@@ -44,6 +45,7 @@ const harnessPlay=async(fault,repairLabel)=>{
  await hclick('segment-s0');await click('Подтвердить повреждённую секцию');assert.ok((await stage.textContent()).includes('Найди'));
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');assert.ok((await stage.textContent()).includes('Удали'));
  await snap(fault==='wire'?'62-tracer-open':'63-tracer-resistive');
+ if(fault==='wire')harnessMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));
  await hclick('tool-cutters');await hclick('segment-s0');assert.ok((await stage.textContent()).includes('Удали'));
  await hclick('segment-'+section);await hclick('wire-B');assert.ok((await page.getByTestId('message').textContent()).includes('не соответствует'));
  await hclick('wire-A');await hclick('tool-stripper');await hclick('joint-left');
@@ -248,15 +250,17 @@ try{
   result.tests.push(name+': distinct starter proof, safe repair and retest');
  }
  await snap('08-starter-campaign');
- for(const [name,wrong,coil,repair,xp] of [['Не замыкается контакт K1','Нет команды катушки K1','12.40','Восстановить контакт реле','800'],['Нет команды катушки K1','Не замыкается контакт K1','0.00','Восстановить командную цепь','900']]){
+ for(const [name,wrong,coil,repair,xp] of [['Не замыкается контакт K1','Нет напряжения на выводе обмотки реле K1','12.40','Восстановить контакт реле','800'],['Нет напряжения на выводе обмотки реле K1','Не замыкается контакт K1','0.00','Восстановить командную цепь','900']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.locator('.order h2').textContent()).includes('Обе фары'));
   await click('Включить фары');await click('Взять мультиметр');
   assert.equal(await page.locator('.lights span').nth(0).locator('i').getAttribute('class'),'');
   await measure('relayIn','relayOut','12.40');await click(name);await phase('Диагностика');
-  assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Команда K1: вход катушки ↔ АКБ −'));
+  assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Вывод обмотки реле K1 со стороны S1 ↔ АКБ −'));
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('1/3'));
-  await measure('relayIn','batteryMinus','12.40');await measure('relayCoil','batteryMinus',coil);
+  await measure('relayIn','batteryMinus','12.40');
+  if(xp==='800'){await click('Схема текущего заказа');assert.ok((await page.getByTestId('relay-command-source').textContent()).includes('Выключатель S1'));assert.ok(!/катушк/i.test(await page.locator('.console').innerText()));await click('Снять щупы со схемы');await click('Схема: Вывод обмотки реле K1 со стороны S1');await click('Схема: АКБ −');assert.ok((await page.getByTestId('schematic-meter').textContent()).includes(coil));await click('Записать показание со схемы');await snap('66-relay-command-source');await click('Вернуться к заказу');result.tests.push('Relay schematic separates S1 command source, winding terminal and mechanical power contact; old ignition-coil ambiguity absent');}else await measure('relayCoil','batteryMinus',coil);
+  assert.ok(!/катушк/i.test(await page.locator('.console').innerText()));
   await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
   await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);
   await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');
@@ -643,6 +647,23 @@ try{
   await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
   result.tests.push('Mobile viewport: real touch click, sustained movement and touch drag look');
  }finally{await mobile.close();}
+ // Replay the actual saved in-progress harness order on a mobile-sized touch browser.
+ assert.ok(harnessMobileSave,'Valid campaign checkpoint collected from wire minigame');
+ const mobileHarness=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  await mobileHarness.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},harnessMobileSave);
+  const hp=await mobileHarness.newPage();hp.on('pageerror',x=>errors.push('mobile-harness: '+x.message));
+  await hp.goto(base,{waitUntil:'networkidle'});await hp.getByTestId('harness-repair').waitFor();await hp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+  const route=hp.locator('.harness-route').first();await route.scrollIntoViewIfNeeded();const rb=await route.boundingBox();assert.ok(rb&&rb.x>=0&&rb.x+rb.width<=391,'Harness route fits narrow viewport');
+  await hp.screenshot({path:path.join(artifacts,'67-mobile-harness-route.png')});
+  await hp.getByTestId('harness-tool-cutters').tap();await hp.getByTestId('harness-segment-s2').tap();
+  assert.ok((await hp.getByTestId('harness-stage').textContent()).includes('Подбери вставку'));
+  await hp.getByTestId('harness-wire-A').tap();await hp.getByTestId('harness-tool-stripper').tap();await hp.getByTestId('harness-joint-left').tap();
+  assert.ok((await hp.getByTestId('harness-joint-left').textContent()).includes('✓'));
+  const splice=hp.locator('.harness-splice');await splice.scrollIntoViewIfNeeded();const sb=await splice.boundingBox();assert.ok(sb&&sb.x>=0&&sb.x+sb.width<=391,'Splice fits narrow viewport');
+  await hp.screenshot({path:path.join(artifacts,'68-mobile-harness-splice.png')});
+  result.tests.push('Mobile touch harness: actual valid in-progress save, route fits, touch cuts proven segment and prepares first joint, splice fits');
+ }finally{await mobileHarness.close();}
  // Serve the exact Compose web build behind a strict project subpath, matching GitHub Pages.
  // Reject root-relative requests so accidental /assets paths cannot pass against a root server.
  const projectPrefix='/firstVariant/';

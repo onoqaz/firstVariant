@@ -42,9 +42,9 @@ describe('record-based and phase-aware career evidence',()=>{
  });
  it('relay: all three named records under command, reverse probes accepted, wrong hypothesis explained from journal',()=>{
   let s=actions(start(7),{type:'takeTool'},{type:'toggleLights'});
-  s=sample(s,'relayIn','relayOut');expect(orderMissing(s,false,'relay')).toContain('Команда K1');
+  s=sample(s,'relayIn','relayOut');expect(orderMissing(s,false,'relay')).toContain('Вывод обмотки реле K1 со стороны S1');
   s=sample(s,'batteryMinus','relayIn');s=sample(s,'relayCoil','batteryMinus');
-  expect(count(s)).toBe(3);expect(hasProof(s,'relay')).toBe(true);
+  expect(count(s)).toBe(3);expect(hasProof(s,'relay')).toBe(true);expect(careerEvidence(s).comparison).toContain('S1 — источник команды');expect(careerEvidence(s).rows.map(r=>r.label).join(' ')).not.toMatch(/катушк/i);
   expect(failedEvidence(s,'relayControl')).toContain('12,40 В');expect(failedEvidence(s,'relayControl')).toContain('выбранная гипотеза не подтверждается');
  });
  it('mixture: actual scan/smoke conditions, duplicate records, retest without old data, restore evidence without needing to repeat',()=>{

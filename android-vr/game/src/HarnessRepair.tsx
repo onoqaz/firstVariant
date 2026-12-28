@@ -1,7 +1,7 @@
 import type {KeyboardEvent} from 'react';
 import {harnessTone,isHarnessFault,HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,newHarness,toneLabel,sectionResultLabel,sectionLabel,type HarnessAction,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
 import type {Action,GameState} from './model';
-const positions:Record<HarnessNode,[number,number]>={F1:[30,52],X1:[94,52],X2:[158,52],X3:[222,52],X4:[286,52],L1:[350,52],N1:[222,116]};
+const positions:Record<HarnessNode,[number,number]>={F1:[30,52],X1:[94,52],X2:[158,52],X3:[222,52],X4:[286,52],L1:[350,52],N1:[222,108]};
 const tools={receiver:'Приёмник',tester:'Проверка секции',cutters:'Бокорезы',stripper:'Стриппер',sleeve:'Манжета',crimper:'Кримпер',pliers:'Пассатижи',heater:'Фен',inspect:'Контроль качества'};
 const captions={locate:'Найди повреждённую секцию',confirmed:'Удали только согласованный участок',removed:'Подбери вставку и подготовь оба стыка',prepared:'Надень термоусадку на оба стыка',sleeved:'Обожми обе совместимые гильзы',joined:'Усаживай манжеты контролируемым нагревом',sealed:'Проверь качество обоих стыков',checked:'Восстанови оба разъёма',ready:'Можно подтвердить ремонт'};
 export default function HarnessRepair({state:s,run}:{state:GameState;run:(a:Action)=>void}){
@@ -26,11 +26,11 @@ export default function HarnessRepair({state:s,run}:{state:GameState;run:(a:Acti
   <svg className="harness-route" viewBox="0 0 380 146" aria-label="Трасса жгута, точки и секции">
    <rect x="5" y="10" width="370" height="126" rx="12" fill="#182a30" stroke="#54717b"/>
    {HARNESS_SEGMENTS.map(seg=>{
-    const [x1,y1]=positions[seg.a],[x2,y2]=positions[seg.b];const selected=h.selected===seg.id,removed=selected&&index>=2&&index<8;const route=seg.id==='n1'?'M 166 81 Q 200 92 222 116':`M ${x1} ${y1} L ${x2} ${y2}`;
+    const [x1,y1]=positions[seg.a],[x2,y2]=positions[seg.b];const selected=h.selected===seg.id,removed=selected&&index>=2&&index<8;const route=seg.id==='n1'?'M 166 81 Q 200 92 222 108':`M ${x1} ${y1} L ${x2} ${y2}`;
     return <g key={seg.id} data-testid={'harness-segment-'+seg.id} aria-label={seg.label} {...press(()=>segment(seg.id))}>
      <path d={route} stroke="transparent" strokeWidth="21" fill="none"/>
      <path d={route} stroke={selected?(index===8?'#75d5a5':'#e3b861'):seg.id==='n1'?'#79929a':'#8aa7a8'} strokeWidth={selected?9:6} strokeLinecap="round" strokeDasharray={removed?'6 5':seg.id==='n1'?'4 3':undefined} fill="none"/>
-     <text x={(x1+x2)/2} y={(y1+y2)/2+(seg.id==='n1'?16:-10)} fill="#c9dce0" fontSize="8" textAnchor="middle">{seg.id==='n1'?'соседняя':seg.id.toUpperCase()}</text>
+     <text x={seg.id==='n1'?267:(x1+x2)/2} y={seg.id==='n1'?110:(y1+y2)/2-10} fill="#c9dce0" fontSize="8" textAnchor="middle">{seg.id==='n1'?'соседняя':seg.id.toUpperCase()}</text>
     </g>;
    })}
    {HARNESS_NODES.map(n=>{const [x,y]=positions[n],tone=h.tones[n];return <g key={n} data-testid={'harness-node-'+n} aria-label={'Точка '+n} {...press(()=>node(n))}><circle cx={x} cy={y} r="13" fill="#263f48" stroke={h.probe===n?'#f0c46d':'#9dbbc1'} strokeWidth="2"/><circle cx={x} cy={y} r="7" fill={tone==='signal'?'#68d9a4':tone==='weak'?'#e3b861':tone==='silent'?'#56707a':'#3e5760'}/><text x={x} y={y+25} textAnchor="middle" fill="#e4eef2" fontSize="10">{n}</text></g>;})}

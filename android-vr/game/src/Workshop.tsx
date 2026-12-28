@@ -315,9 +315,9 @@ export default function Workshop({state,onInteract}:Props){
    marker(-.49,1.28,.37,'fuseOut','F1 выход','#e4b768'),
   ];
   const relayTags=[
-   marker(-.91,1.30,.62,'relayIn','K1 вход','#db6757'),
-   marker(-.67,1.30,.62,'relayOut','K1 выход','#e4b768'),
-   marker(-.78,1.46,.55,'relayCoil','K1 катушка','#88c3bc')
+   marker(-.91,1.30,.62,'relayIn','K1 сил. вход','#db6757'),
+   marker(-.67,1.30,.62,'relayOut','K1 сил. выход','#e4b768'),
+   marker(-.78,1.46,.55,'relayCoil','K1 вывод обм.','#88c3bc')
   ];
   box(-.79,1.13,.62,.27,.22,.25,'#303638');
   const starterTags=[

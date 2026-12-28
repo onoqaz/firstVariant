@@ -29,10 +29,10 @@ export function classicPlan(s:GameState,after:boolean):EvidencePlan {
   row('starter-plus','Падение на плюсе: АКБ + ↔ плюс стартера','batteryPlus','starterPlus'),
   row('starter-ground','Падение по массе: масса двигателя ↔ АКБ −','starterMinus','batteryMinus')
  ]};
- if(isRelay(s.variant))return {alternative:false,comparison:'Сопоставь питание K1, падение на контакте и команду катушки. Команда не равна замкнутому контакту.',rows:[
-  row('relay-feed','Питание K1: вход контакта ↔ АКБ −','relayIn','batteryMinus'),
-  row('relay-contact','Контакт K1: вход ↔ выход','relayIn','relayOut'),
-  row('relay-command','Команда K1: вход катушки ↔ АКБ −','relayCoil','batteryMinus')
+ if(isRelay(s.variant))return {alternative:false,comparison:'S1 — источник команды. Сопоставь питание силового контакта K1, падение на нём и напряжение на выводе обмотки реле. Команда не равна замкнутому контакту.',rows:[
+  row('relay-feed','Питание K1: вход силового контакта ↔ АКБ −','relayIn','batteryMinus'),
+  row('relay-contact','Силовой контакт K1: вход ↔ выход','relayIn','relayOut'),
+  row('relay-command','Вывод обмотки реле K1 со стороны S1 ↔ АКБ −','relayCoil','batteryMinus')
  ]};
  return {alternative:true,comparison:'Измерь между концами проверяемого участка. Подтверждение одной причины не требует измерений всех остальных участков.',rows:[
   row('light-ground','Масса: масса фары ↔ АКБ −','lampMinus','batteryMinus'),
