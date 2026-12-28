@@ -27,7 +27,7 @@ describe('exact missing charge observation and useful feedback',()=>{
  it('wrong hypothesis references actually recorded DC and ripple, not headlights',()=>{
   expect(chargeDiagnosisFeedback(records('chargeControl',false,true),'chargeRipple')).toContain('0,12 В');
   expect(chargeDiagnosisFeedback(records('chargeRipple',false,true),'chargeControl')).toContain('0,75 В');
-  expect(chargeMissingText([],false)).toContain('Нагрузочный режим');
+  expect(chargeMissingText([],false)).toContain('Работа под нагрузкой');
  });
  it('deduplicates repeated observations without merging before and after',()=>{
   const r=records('chargeControl',false,true),after=records('chargeControl',true,false);
