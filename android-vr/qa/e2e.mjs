@@ -608,6 +608,39 @@ try{
   await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
   result.tests.push('Mobile viewport: real touch click, sustained movement and touch drag look');
  }finally{await mobile.close();}
+ // Serve the exact Compose web build behind a strict project subpath, matching GitHub Pages.
+ // Reject root-relative requests so accidental /assets paths cannot pass against a root server.
+ const projectPrefix='/firstVariant/';
+ const projectTarget=new URL(base);
+ const projectServer=createServer((req,res)=>{
+  const requestUrl=new URL(req.url||'/', 'http://127.0.0.1');
+  if(!requestUrl.pathname.startsWith(projectPrefix)){res.writeHead(404);res.end('Project path required');return;}
+  const relative=requestUrl.pathname.slice(projectPrefix.length);
+  const dest=new URL(relative+requestUrl.search,projectTarget);
+  if(dest.origin!==projectTarget.origin){res.writeHead(400);res.end();return;}
+  const f=(dest.protocol==='https:'?httpsRequest:httpRequest)(dest,{method:req.method,headers:{...req.headers,host:dest.host}},up=>{res.writeHead(up.statusCode||502,up.headers);up.pipe(res);});
+  f.on('error',()=>{res.writeHead(502);res.end();});req.pipe(f);
+ });
+ await new Promise(resolve=>projectServer.listen(0,'127.0.0.1',resolve));
+ const projectUrl='http://127.0.0.1:'+projectServer.address().port+projectPrefix;
+ const projectContext=await browser.newContext({viewport:{width:1024,height:768}});
+ try{
+  const pp=await projectContext.newPage();const projectErrors=[];
+  pp.on('pageerror',err=>projectErrors.push(err.message));pp.on('console',msg=>{if(msg.type()==='error')projectErrors.push(msg.text());});
+  pp.on('response',response=>{if(response.status()>=400)projectErrors.push(response.status()+' '+response.url());});
+  await pp.goto(projectUrl,{waitUntil:'networkidle'});
+  await pp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+  const first=pp.getByRole('button',{name:'Принять первый заказ',exact:true});await (await first.count()?first:pp.getByRole('button',{name:'Принять заказ',exact:true})).click();
+  await pp.waitForFunction(()=>document.querySelector('[data-testid="phase"]')?.textContent.includes('Диагностика'));
+  await pp.reload({waitUntil:'networkidle'});await pp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+  assert.ok((await pp.getByTestId('phase').textContent()).includes('Диагностика'));
+  const deployedAssets=await pp.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(p=>p.includes('/assets/')&&(p.endsWith('.js')||p.endsWith('.css'))));
+  assert.ok(deployedAssets.some(p=>p.endsWith('.js'))&&deployedAssets.some(p=>p.endsWith('.css')), 'Build JS and CSS loaded at project subpath');
+  assert.ok(deployedAssets.every(p=>p.startsWith(projectPrefix+'assets/')),'No absolute-root build asset paths');
+  assert.deepEqual(projectErrors,[]);
+  await pp.screenshot({path:path.join(artifacts,'61-project-subpath.png')});
+  result.tests.push('GitHub Pages project subpath: actual built JS/CSS, WebGL, accepting order and saved reload; root asset requests rejected');
+ }finally{await projectContext.close();projectServer.closeAllConnections();await new Promise(resolve=>projectServer.close(resolve));}
  // Complete the WebGL run and release all GPU contexts before the panel-only save isolation tests.
  await context.tracing.stop({path:path.join(artifacts,'trace.zip')});traceClosed=true;await browser.close();mainClosed=true;
  // Test the trusted localhost origin inside the QA container, with real browser locks and

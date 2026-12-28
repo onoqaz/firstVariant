@@ -1,0 +1,155 @@
+name: Publish Contact to GitHub Pages
+
+on:
+  workflow_run:
+    workflows: ["Contact Web FPS (Docker Compose)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# The publishing job uses only a verified public static artifact, never the QA archive or source.
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: contact-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      sha: ${{ steps.gate.outputs.sha }}
+    steps:
+      - name: Select an exact green main build and course check
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')" != true ]]; then
+            echo 'Pages not enabled; enable Settings → Pages → GitHub Actions.'
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -n "$TRIGGER_RUN" ]]; then
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TRIGGER_RUN")
+          else
+            run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/contact-ci.yml/runs" -f head_sha="$sha" -f branch=main -f status=success -f per_page=20 --jq '.workflow_runs | map(select(.event=="push" or .event=="workflow_dispatch")) | first // {}')
+          fi
+          if ! jq -e --arg sha "$sha" --arg repo "$GITHUB_REPOSITORY" '.head_sha==$sha and .head_branch=="main" and .head_repository.full_name==$repo and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")' <<< "$run" >/dev/null; then
+            echo 'No successful Docker QA for the current main SHA; newer build or manual CI is required.'
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          run_id=$(jq -r '.id' <<< "$run")
+          for attempt in $(seq 1 24); do
+            if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" != "$sha" ]]; then
+              echo 'A newer main exists; do not publish stale files.'
+              echo 'publish=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            course=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f head_sha="$sha" -f branch=main -f event=push -f per_page=20 --jq '.workflow_runs[0] // {}')
+            if jq -e --arg sha "$sha" '.head_sha==$sha and .status=="completed" and .conclusion=="success"' <<< "$course" >/dev/null; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              echo "Docker QA run $run_id and course run $(jq -r '.id' <<< "$course") both passed for $sha."
+              exit 0
+            fi
+            if jq -e --arg sha "$sha" '.head_sha==$sha and .status=="completed" and .conclusion!="success"' <<< "$course" >/dev/null; then
+              echo 'Course CI is not green. Refusing to publish.'
+              exit 1
+            fi
+            sleep 25
+          done
+          echo 'Course CI was not proven green for this SHA. Refusing to publish.'
+          exit 1
+
+      - name: Download only the tested static web build
+        if: steps.gate.outputs.publish == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: contact-playable
+          path: site
+          run-id: ${{ steps.gate.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Validate public artifact and record its provenance
+        if: steps.gate.outputs.publish == 'true'
+        env:
+          BUILD_SHA: ${{ steps.gate.outputs.sha }}
+          BUILD_RUN: ${{ steps.gate.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          test -s site/index.html
+          test -d site/assets
+          test -z "$(find site -type l -print)"
+          grep -Eq 'src="\./assets/[^"]+\.js"' site/index.html
+          grep -Eq 'href="\./assets/[^"]+\.css"' site/index.html
+          printf '{"sha":"%s","docker_qa_run":"%s"}\n' "$BUILD_SHA" "$BUILD_RUN" > site/contact-build.json
+
+      - name: Upload GitHub Pages artifact
+        if: steps.gate.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    if: needs.prepare.outputs.publish == 'true'
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Recheck current main before deploying
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_SHA: ${{ needs.prepare.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" == "$BUILD_SHA" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            echo 'A newer main exists; leave the current site in place.'
+          fi
+      - name: Deploy the verified game
+        if: steps.current.outputs.publish == 'true'
+        id: publish
+        uses: actions/deploy-pages@v4
+      - name: Verify uploaded build identity over HTTPS
+        if: steps.current.outputs.publish == 'true'
+        env:
+          SITE_URL: ${{ steps.publish.outputs.page_url }}
+          BUILD_SHA: ${{ needs.prepare.outputs.sha }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if curl -fsSL "${SITE_URL%/}/contact-build.json?sha=$BUILD_SHA" | jq -e --arg sha "$BUILD_SHA" '.sha==$sha' >/dev/null; then
+              curl -fsSL "${SITE_URL%/}/" | grep -q 'Контакт'
+              echo "Verified deployment of $BUILD_SHA at $SITE_URL"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Deployment did not return the expected SHA.'
+          exit 1
