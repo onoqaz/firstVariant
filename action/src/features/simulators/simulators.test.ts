@@ -298,7 +298,9 @@ describe('new interactive simulator calculation engines', () => {
 
   it('SVG_REPLACEMENT_REGISTRY contains valid entries with /course-images/ keys', () => {
     const keys = Object.keys(SVG_REPLACEMENT_REGISTRY);
-    expect(keys.length).toBeGreaterThanOrEqual(125);
+    // R08: three generic M31 substitutions deliberately removed to show original diagrams.
+    expect(keys.length).toBeGreaterThanOrEqual(122);
+    expect(keys.filter(k=>k.includes('/module_31/'))).toEqual([]);
     for (const k of keys) {
       expect(k.startsWith('/course-images/module_')).toBe(true);
       expect(k.endsWith('.svg')).toBe(true);
