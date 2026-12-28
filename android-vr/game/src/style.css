@@ -24,3 +24,8 @@
 .course-panel .task a{color:#e3c684;font-size:11px}.course-panel .task{margin:7px 0}.course-labs .lcd{margin:9px 0}.course-labs>.primary{margin:7px 0}
 
 .wiring-diagram g[role=button]{cursor:pointer;outline:none}.wiring-diagram g[role=button]:focus rect{stroke:#efcc86;stroke-width:3}.schematic-practice .scope-plot text{font-size:9px}.schematic-practice .lab-options button{text-align:center}
+
+/* Persistent save controls and the next-client selector. */
+.console footer{flex-wrap:wrap;gap:6px;align-items:center}.console footer [data-testid="save-status"]{flex:1 0 100%;font-size:11px}.console footer label.text-button{cursor:pointer}.console footer input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.console footer label:focus-within{outline:2px solid #a5d6cf}.success select{display:block;width:100%;max-width:100%;margin:6px 0;padding:8px;border:1px solid #557a7d;border-radius:5px;background:#172a31;color:#e6eeea;font:inherit}.success label{display:block;width:100%;}
+
+.save-health{font-size:10px;color:#a8d5c8}.save-warning{color:#f0bc77;font-weight:bold}

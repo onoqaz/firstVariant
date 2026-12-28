@@ -9,10 +9,11 @@ await mkdir(artifacts,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
 await context.tracing.start({screenshots:true,snapshots:true,sources:true});
-const page=await context.newPage();const errors=[];
+let page=await context.newPage();const errors=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 const button=label=>page.getByRole('button',{name:label,exact:true});
-const click=label=>button(label).click();
+const click=async label=>{if(label==='Принять первый заказ'&&!(await button(label).count()))return button('Принять заказ').click();return button(label).click();};
+const nextLegacy=async()=>{const select=page.getByLabel('Выбор следующего заказа');const seeds=await select.locator('option').evaluateAll(xs=>xs.map(x=>Number(x.value)));await select.selectOption(String(Math.min(...seeds)));await click('Следующий заказ');};
 const phase=async expected=>{await page.waitForFunction(x=>document.querySelector('[data-testid="phase"]')?.textContent?.includes(x),expected);};
 const snap=async name=>{await page.screenshot({path:path.join(artifacts,name+'.png')});};
 const measure=async(red,black,expected)=>{
@@ -84,6 +85,9 @@ try{
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes('100 XP'));
  result.tests.push('Ground variant: proof, safety, repair, retest, persistence');
+ assert.equal(await page.getByLabel('Выбор следующего заказа').inputValue(),'4');
+ result.tests.push('Recommended next order after the first headlight is starter diagnosis; no forced repetition');
+
  await click('Сумка');assert.ok((await page.locator('.inventory').textContent()).includes('Каталог пока закрыт'));await click('Вернуться к заказу');
  await walkTo(-2.8,7.5);await walkTo(9.9,7.5);assert.equal(await page.getByTestId('world-zone').textContent(),'Улица Мира');
  await walkTo(17.85,7.5);await walkTo(17.85,12.0);assert.ok((await page.getByTestId('world-zone').textContent()).includes('Радиатор'));
@@ -99,7 +103,7 @@ try{
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');await click('Сумка');
  assert.ok((await page.getByTestId('lamp-owned').textContent()).includes('В твоём наборе'));await click('Вернуться к заказу');
  result.tests.push('Walk through gate and street into shop, real NPC click, inventory purchase and persistence');
- await click('Следующий заказ');await phase('Знакомство');await click('Принять первый заказ');
+ await nextLegacy();await phase('Знакомство');await click('Принять первый заказ');
  await click('Проверить контрольной лампой');assert.ok((await page.getByTestId('lamp-result').textContent()).includes('Тускло'));
  await click('Включить фары');await click('Проверить контрольной лампой');await snap('10-control-lamp');
  await click('Взять мультиметр');result.tests.push('Control lamp adds independent load, does not replace recorded voltage proof');
@@ -113,7 +117,7 @@ try{
  result.tests.push('Supply variant: same symptom, distinct proof, cumulative reward');
  await snap('04-second-order');
  for(const [name,wrong,red,black,repair,xp] of [['Разрыв в F1','Обрыв после F1','fuseIn','fuseOut','Восстановить цепь F1','300'],['Обрыв после F1','Разрыв в F1','fuseOut','lampPlus','Восстановить провод','400']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.locator('.order h2').textContent()).includes('не горит'));
   await click('Включить фары');await click('Взять мультиметр');
   assert.equal(await page.locator('.lights span').nth(1).locator('i').getAttribute('class'),'');
@@ -125,8 +129,20 @@ try{
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct proof, isolation, repair, retest and cumulative reward');
  }
+ // Close the actual tab (not just reload), then open a fresh one in the same browser profile.
+ assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
+ await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await page.goto(base,{waitUntil:'networkidle'});await phase('Заказ выдан');
+ assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
+ await click('КПК');assert.equal(await page.locator('.archive-order').count(),4);await click('Заказ');
+ // Force a damaged primary copy; a fresh tab must recover the newest complete backup.
+ await page.evaluate(()=>localStorage.setItem('contact-save-v1','{broken'));
+ await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');
+ assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
+ assert.ok((await page.getByTestId('save-status').textContent()).includes('резервной'));
+ result.tests.push('Four completed jobs survive tab close/reopen; corrupt primary restores 400 XP and all four history records');
  for(const [seed,name,repair,xp] of [[4,'Недозаряд учебной АКБ','Нормализовать заряд учебной АКБ','500'],[5,'Потери по плюсу стартера','Восстановить силовой плюс','600'],[6,'Потери по массе двигателя','Восстановить массу двигателя','700']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.locator('.order h2').textContent()).includes('Стартер'));
   await click('Взять мультиметр');
   await measure('batteryPlus','batteryMinus',seed===4?'12.00':'12.60');
@@ -141,7 +157,7 @@ try{
  }
  await snap('08-starter-campaign');
  for(const [name,wrong,coil,repair,xp] of [['Не замыкается контакт K1','Нет команды катушки K1','12.40','Восстановить контакт учебного реле','800'],['Нет команды катушки K1','Не замыкается контакт K1','0.00','Восстановить командную цепь','900']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.locator('.order h2').textContent()).includes('Обе фары'));
   await click('Включить фары');await click('Взять мультиметр');
   assert.equal(await page.locator('.lights span').nth(0).locator('i').getAttribute('class'),'');
@@ -156,7 +172,7 @@ try{
  }
  await snap('11-relay-campaign');
  for(const [answer,wrong,repair,xp] of [['Неучтённый воздух','Недостаточная учебная подача','Устранить виртуальную негерметичность','1000'],['Недостаточная учебная подача','Неучтённый воздух','Восстановить условную подачу','1100']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Записать коррекцию на холостом ходу');assert.ok((await page.getByTestId('message').textContent()).includes('запусти модель'));
   await click('Запустить учебный двигатель');await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать учебный индекс подачи');
   await click(answer);await phase('Диагностика');
@@ -171,7 +187,7 @@ try{
  }
  await snap('22-mixture-orders');
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить учебный сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику, принять условный результат','1300']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');await click('Запустить учебный двигатель');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить учебный двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
   await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click(answer);await phase('Диагностика');
   await click('Получить независимый контроль');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
@@ -182,7 +198,7 @@ try{
  }
  await snap('23-signal-orders');
  for(const [answer,wrong,repair,xp] of [['Паразитная нагрузка при спящей сети','Учебный аудиомодуль не засыпает','Устранить учебную нагрузку','1400'],['Учебный аудиомодуль не засыпает','Паразитная нагрузка при спящей сети','Восстановить штатное засыпание модели','1500']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Токовые клещи · записать общий ток');await click(answer);await phase('Диагностика');
   await click('Подождать 20 учебных минут');await click('Токовые клещи · записать общий ток');await click('Сканер · записать статус сна');
   for(const label of ['F-B · кузов','F-A · аудио','F-C · комфорт'])await click('Записать mV: '+label);
@@ -195,7 +211,7 @@ try{
  await snap('30-sleep-orders');
  const chargeObserve=async()=>{await click('Двигатель остановлен');await click('Записать DC на АКБ');await click('Холостой ход модели');await click('Записать DC на АКБ');await click('Нагрузочный режим модели');await click('Записать DC на АКБ');await click('Записать DC на выходе');await click('Записать переменную составляющую');};
  for(const [answer,wrong,repair,xp] of [['Низкое DC при нормальных учебных пульсациях','Избыточная переменная составляющая','Восстановить условное регулирование','1600'],['Избыточная переменная составляющая','Низкое DC при нормальных учебных пульсациях','Восстановить условный выпрямитель','1700']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');await chargeObserve();
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await chargeObserve();
   await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
   await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');await chargeObserve();
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
@@ -204,7 +220,7 @@ try{
  await snap('31-charge-orders');
  const bodyObserve=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);await click('Записать напряжение привода');await click('Записать ток клещами');await click('Записать движение');}};
  for(const [answer,wrong,repair,xp] of [['Потеря питания в учебном жгуте двери','Подтверждённое механическое препятствие','Восстановить условное соединение жгута','1800'],['Подтверждённое механическое препятствие','Потеря питания в учебном жгуте двери','Устранить учебное механическое препятствие','1900']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');await click('Подать команду приводу');await bodyObserve();await click(answer);await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Подать команду приводу');await bodyObserve();await click(answer);await phase('Диагностика');
   await click('Остановить учебный привод');await click('Отключить учебное питание');await click('Независимый контроль направляющей');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
   await click('Независимый контроль направляющей');await click('Подключить учебное питание');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': two door positions, voltage/current/motion and independent mechanical proof');
@@ -213,7 +229,7 @@ try{
  const sensorLabels=['Сканер: входы A/B','Опора: источник / A / B','Масса: A / B','Канал A: датчик / вход','Канал B: датчик / вход'];
  const sensorObserve=async(pos)=>{await click('Положение датчиков '+pos);for(const label of sensorLabels)await click('Записать '+label);};
  for(const [answer,wrong,repair,xp] of [['Локальная потеря сигнала A в соединении','Потеря общей опоры после источника','Восстановить учебный сигнальный контакт','2000'],['Потеря общей опоры после источника','Локальная потеря сигнала A в соединении','Восстановить учебную общую опору','2100']]){
-  await click('Следующий заказ');await click('Принять первый заказ');await phase('Диагностика');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Записать Сканер: входы A/B');assert.ok((await page.getByTestId('message').textContent()).includes('Включи'));
   await click('Причина пока не доказана');assert.ok((await page.getByTestId('message').textContent()).includes('штрафа нет'));
   await click('Схема текущего заказа');assert.ok(await page.getByRole('img',{name:'Учебная общая опора и две независимые сигнальные ветви'}).isVisible());await click('Вернуться к заказу');
@@ -369,6 +385,29 @@ try{
  await page.mouse.click(cx,cy);await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Дима'));
  await snap('07-yard-dialogue');
  result.tests.push('Workshop doorway, yard traversal, mouse look and mechanic dialogue');
+ // Explicit player checkpoint for progress lost in the old version; no fabricated measurements.
+ const recovery=await browser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
+ try{
+  let rp=await recovery.newPage();await rp.goto(base,{waitUntil:'networkidle'});
+  rp.once('dialog',d=>d.accept());await rp.getByTestId('recover-intro').click();
+  assert.ok((await rp.locator('.status').textContent()).includes('400 XP'));
+  assert.ok((await rp.getByTestId('client-card').textContent()).includes('Марина'));
+  await rp.waitForFunction(()=>document.querySelector('canvas')?.dataset.carColor==='#a58b6e');
+  assert.ok((await rp.getByTestId('save-status').textContent()).includes('основная и резервная'));
+  await rp.getByRole('button',{name:'КПК',exact:true}).click();
+  assert.ok((await rp.locator('.progress-book').textContent()).includes('4/21'));
+  assert.equal(await rp.locator('.archive-order').count(),0);
+  const downloadPromise=rp.waitForEvent('download');await rp.getByRole('button',{name:'Скачать сохранение',exact:true}).click();const download=await downloadPromise;
+  assert.equal(download.suggestedFilename(),'contact-progress.json');
+  const restored=await rp.evaluate(()=>localStorage.getItem('contact-save-v1'));
+  await rp.close();rp=await recovery.newPage();await rp.goto(base,{waitUntil:'networkidle'});
+  assert.ok((await rp.locator('.status').textContent()).includes('400 XP'));
+  assert.equal(await rp.getByTestId('recover-intro').count(),0);
+  rp.once('dialog',d=>d.accept());await rp.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles({name:'contact-progress.json',mimeType:'application/json',buffer:Buffer.from(restored)});
+  await rp.waitForFunction(()=>document.querySelector('[data-testid="save-status"]')?.textContent.includes('Сохранено'));
+  assert.ok((await rp.locator('.status').textContent()).includes('400 XP'));
+  result.tests.push('One-time 400 XP recovery, exported portable save, import and reopen; no fabricated archive');
+ }finally{await recovery.close();}
  // Actual Chromium mobile emulation, not a physical Android/VR device.
  const mobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  try{

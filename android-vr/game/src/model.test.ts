@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {initialState,reduce,voltage,controlLamp,LAMP_PRICE,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
+import {initialState,reduce,availableOrders,completedSeeds,voltage,controlLamp,LAMP_PRICE,hasProof,hasRetest,loadSave,type Action,type GameState,type Fault,type Point} from './model';
 const apply=(s:GameState,...a:Action[])=>a.reduce(reduce,s);
 const take=(seed:number)=>apply(initialState(seed),{type:'start',seed},{type:'takeTool'},{type:'toggleLights'});
 const measure=(s:GameState,red:Point,black:Point)=>apply(s,{type:'clearProbes'},{type:'probe',point:red},{type:'probe',point:black},{type:'measure'});
@@ -93,7 +93,7 @@ describe('Starter equivalent and progression',()=>{
    s=apply(s,{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
    s=measure(s,'starterPlus','starterMinus');expect(voltage(s,'starterPlus','starterMinus')).toBe(10.96);
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');
-   if(seed===6)expect(reduce(s,{type:'nextOrder'}).seed).toBe(7);
+   if(seed===6)expect(reduce(s,{type:'nextOrder',seed:7}).seed).toBe(7);
   });
  }
 });
@@ -106,7 +106,7 @@ describe('Shop and separate load test',()=>{
   expect(reduce({...s,cash:0},{type:'buyLamp'}).ownedLamp).toBe(false);
   s=reduce(s,{type:'buyLamp'});expect(s.ownedLamp).toBe(true);expect(s.cash).toBe(1500-LAMP_PRICE);
   expect(reduce(s,{type:'buyLamp'}).cash).toBe(s.cash);
-  s=reduce({...s,phase:'done'},{type:'nextOrder'});expect(s.ownedLamp).toBe(true);
+  s=reduce({...s,phase:'done'},{type:'nextOrder',seed:1});expect(s.ownedLamp).toBe(true);
   s=reduce(s,{type:'start',seed:1});expect(s.ownedLamp).toBe(true);
   expect(loadSave(JSON.stringify(s))).toEqual(s);
  });
@@ -142,7 +142,7 @@ describe('common relay power and control',()=>{
    s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
    s=measure(s,'lampPlus','lampMinus');expect(hasRetest(s)).toBe(true);expect(voltage(s,'relayCoil','batteryMinus')).toBe(12.4);
    s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.lights).toBe(false);
-   if(seed===8)expect(reduce(s,{type:'nextOrder'}).seed).toBe(9);
+   if(seed===8)expect(reduce(s,{type:'nextOrder',seed:9}).seed).toBe(9);
   });
  }
 });
@@ -155,7 +155,7 @@ describe('persistent evidence archive and NPC encounters',()=>{
   s=measure(s,'lampPlus','lampMinus');s=reduce(s,{type:'finish'});
   expect(s.history).toHaveLength(1);expect(s.history?.[0].measurements.map(x=>x.value)).toEqual([3.2,12.4]);
   expect(s.history?.[0].measurements[1].afterRepair).toBe(true);expect(reduce(s,{type:'finish'}).history).toHaveLength(1);
-  s=apply(s,{type:'nextOrder'},{type:'start',seed:1});expect(s.history).toHaveLength(1);expect(s.knownNPCs).toEqual(['master']);
+  s=apply(s,{type:'nextOrder',seed:1},{type:'start',seed:1});expect(s.history).toHaveLength(1);expect(s.knownNPCs).toEqual(['master']);
   expect(loadSave(JSON.stringify(s))).toEqual(s);
  });
 });
@@ -264,4 +264,27 @@ it('W27 new course badges survive saves without rewards or duplicates',()=>{
  s=reduce(s,{type:'completeCourseLab',lab:'pwm'});
  expect(s.courseBadges).toEqual(['pwm','reverse']);expect(s.xp).toBe(0);expect(s.cash).toBe(0);
  expect(loadSave(JSON.stringify(s))?.courseBadges).toEqual(['pwm','reverse']);
+});
+
+describe('varied campaign and legacy recovery',()=>{
+ it('first four suggested orders use different systems; completed IDs remain stable',()=>{
+  let s=initialState();
+  const route:number[]=[];
+  for(let n=0;n<4;n++){route.push(s.seed);s={...s,phase:'done',xp:s.xp+100,completed:[...completedSeeds(s),s.seed]};s=reduce(s,{type:'nextOrder'});}
+  expect(route).toEqual([0,4,17,13]);
+  expect(s.seed).toBe(2);expect(completedSeeds(s).sort((a,b)=>a-b)).toEqual([0,4,13,17]);expect(s.xp).toBe(400);
+  expect(loadSave(JSON.stringify(s))).toEqual(JSON.parse(JSON.stringify(s)));
+ });
+ it('migrates old four completed headlight jobs, not skipped seed IDs',()=>{
+  const s={...initialState(4),xp:400,cash:6000};
+  expect(completedSeeds(s)).toEqual([0,1,2,3]);
+  expect(availableOrders(s)[0]).toBe(4);
+  expect(completedSeeds(reduce(s,{type:'start',seed:4}))).toEqual([0,1,2,3]);
+ });
+ it('one-time recovery restores reported XP without forging measurement archive',()=>{
+  const s=reduce(initialState(),{type:'recoverIntro'});
+  expect(s.xp).toBe(400);expect(s.cash).toBe(6000);expect(s.seed).toBe(4);expect(s.history).toEqual([]);
+  expect(s.completed).toEqual([0,1,2,3]);expect(reduce(s,{type:'recoverIntro'})).toEqual(s);
+  expect(loadSave(JSON.stringify(s))?.recoveredIntro).toBe(true);
+ });
 });

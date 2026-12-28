@@ -1,9 +1,11 @@
+import {customerFor} from './orders';
 import DonorYard from './DonorYard';
 import {DONOR_IDS,donorEligible,donorRecord,type DonorId} from './donorYard';
 import {compatUnlocked} from './model';
 import CompatCareerPanel from './CompatCareerPanel';
 import SensorOrder,{sensorRecordText} from './SensorOrder';
-import {useEffect,useReducer,useState} from 'react';
+import {useReducer,useRef,useState} from 'react';
+import {browserCampaign,browserWrite,PRIMARY_SAVE,BACKUP_SAVE} from './saveCampaign';
 import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import ProtectionBench from './ProtectionBench';
@@ -20,20 +22,48 @@ import ChargeOrder,{chargeRecordText} from './ChargeOrder';
 import BodyOrder,{bodyRecordText} from './BodyOrder';
 import Progress from './Progress';
 import Workshop,{type InteractId} from './Workshop';
-import {initialState,reduce,loadSave,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,starterVoltage,FAULTS,LAMP_PRICE,NPC_IDS,type NpcId,type Point,type Action} from './model';
-const SAVE='contact-save-v1';
+import {initialState,reduce,loadSave,availableOrders,completedSeeds,type GameState,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,starterVoltage,FAULTS,LAMP_PRICE,NPC_IDS,type NpcId,type Point,type Action} from './model';
 const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
-const init=()=>{try{return loadSave(localStorage.getItem(SAVE))||initialState();}catch{return initialState();}};
 export default function App(){
- const [campaign,campaignDispatch]=useReducer(reduce,undefined,init);
+ const [boot]=useState(browserCampaign);
+ const [campaign,setCampaign]=useState(boot.state);
+ const campaignRef=useRef(boot.state);
+ const blocked=useRef(boot.blocked);
+ const [saveStatus,setSaveStatus]=useState(boot.status==='invalid'?'Старое сохранение не читается. Не перезаписываю.':boot.status==='unavailable'?'Хранилище недоступно. Скачай резервный файл.':boot.status==='recovered'?'Восстановлено из резервной копии.':boot.status==='loaded'?'Сохранение загружено.':'Новая смена: сохранение после первого действия.');
+ const [nextChoice,setNextChoice]=useState<number|null>(null);
+ const persist=(next:GameState,replace=false)=>{
+  const state={...next,saveRevision:Math.max(campaignRef.current.saveRevision??0,next.saveRevision??0)+1};
+  campaignRef.current=state;setCampaign(state);
+  if(replace)blocked.current=false;
+  if(blocked.current){setSaveStatus('Старое сохранение не читается. Не перезаписываю; скачай копию или восстанови прогресс.');return;}
+  const status=browserWrite(state);
+  setSaveStatus(status==='saved'?'Сохранено · основная и резервная копии':status==='partial'?'Сохранено только в одной копии. Скачай резервный файл.':'Не сохранено! Скачай резервный файл до закрытия вкладки.');
+ };
+ const campaignDispatch=(a:Action)=>{
+  const next=reduce(campaignRef.current,a);
+  if(next!==campaignRef.current)persist(next,a.type==='reset'||a.type==='recoverIntro');
+ };
+ const download=(raw:string,name:string)=>{
+  const href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+  const link=document.createElement('a');link.href=href;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
+ };
+ const exportSave=()=>download(JSON.stringify(campaignRef.current,null,2),'contact-progress.json');
+ const exportOld=()=>{try{download(JSON.stringify({primary:localStorage.getItem(PRIMARY_SAVE),backup:localStorage.getItem(BACKUP_SAVE)},null,2),'contact-unreadable-save.json');}catch{setSaveStatus('Старое хранилище недоступно.');}};
+ const importSave=async(file:File)=>{
+  try{if(file.size>5_000_000)throw Error('size');const state=loadSave(await file.text());if(!state||state.practice)throw Error('invalid');
+   if(!window.confirm('Заменить текущую смену этим сохранением?'))return;
+   persist(state,true);setPractice(false);setTab('order');setDialog('');
+  }catch{setSaveStatus('Файл не является читаемым сохранением «Контакт». Текущая смена не изменена.');}
+ };
+
  const [training,trainingDispatch]=useReducer(reduce,undefined,()=>initialState());
  const [practice,setPractice]=useState(false);
  const s=practice?training:campaign,dispatch=practice?trainingDispatch:campaignDispatch;
+ const available=availableOrders(campaign),chosen=nextChoice!==null&&available.includes(nextChoice)?nextChoice:available[0];
  const [tab,setTab]=useState<'order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'|'scheme'|'donors'>('order');
  const [donor,setDonor]=useState<DonorId>('donorNew');
  const [dialog,setDialog]=useState('');
  const [benchMode,setBenchMode]=useState<'voltage'|'protection'|'advanced'|'career'|'courseLabs'|'compat'>('voltage');
- useEffect(()=>{try{localStorage.setItem(SAVE,JSON.stringify(campaign));}catch{/* browser storage may be blocked */}},[campaign]);
  const startPractice=(seed:number)=>{trainingDispatch({type:'practiceSetup',seed,ownedLamp:!!campaign.ownedLamp,shopKnown:!!campaign.shopKnown});setPractice(true);setDialog('');setTab('order');};
  const exitPractice=()=>{setPractice(false);setDialog('');setTab('order');};
  const run=(a:Action)=>{setDialog('');dispatch(a);};
@@ -60,7 +90,7 @@ export default function App(){
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
  const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
  return <main className="app">
-  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> {practice?'ТРЕНИРОВКА':'СМЕНА 01'}</span><span>{campaign.xp>=700?'Диагност-стажёр':campaign.xp>=400?'Автоэлектрик-ученик':'Ученик'} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span></div></header>
+  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Первый день</p></div></div><div className="status"><span className="badge"><i/> {practice?'ТРЕНИРОВКА':'СМЕНА 01'}</span><span>{campaign.xp>=700?'Диагност-стажёр':campaign.xp>=400?'Автоэлектрик-ученик':'Ученик'} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span><span className={'save-health '+(/Не сохранено|недоступно|не читается|одной копии/.test(saveStatus)?'save-warning':'')} title={saveStatus}>{/Не сохранено|недоступно|не читается|одной копии/.test(saveStatus)?'⚠ Сохранение':/Новая смена/.test(saveStatus)?'Новая смена':'✓ Сохранение'}</span></div></header>
   <div className="game-layout">
    <div className="world"><Workshop state={s} onInteract={interact}/>
     {dialog&&<div className="world-dialog" role="status"><span>{dialog}</span><button aria-label="Закрыть реплику" onClick={()=>setDialog('')}>×</button></div>}
@@ -80,14 +110,14 @@ export default function App(){
     </div>:<>
      <div className="card order"><span className="kicker">ИГОРЬ САНЫЧ · МАСТЕР</span>
       {practice&&<div className="task"><b>Тренировка без начисления XP</b><span>Основной заказ и архив защищены. <button className="secondary" onClick={exitPractice}>Выйти из практики</button></span></div>}
-      <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2>
-      <p>{s.phase==='intro'?'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».':sensor?'Клиент: «Сканер ругается на вход A. Неужели блок управления? Хочу знать до замены».':body?'Клиент: «Стекло работает ненадёжно, не хочу покупать мотор вслепую».':charge?'Клиент: «После поездки аккумулятор слабый, причину не знаем».':sleep?'Клиент: «После стоянки аккумулятор опять сел, хотя недавно проверяли».':signal?'Клиент: «Двигатель работает неровно, причину не знаем».':mixture?'Клиент: «Мотор работает неровно, появилось сообщение о бедной смеси».':relay?'Клиент: «Обе фары не работают, выключатель нажимаю».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
-      {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>Принять первый заказ</button>}
+      <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2><div className="task" data-testid="client-card"><b>{customerFor(s.seed)[0]} · {customerFor(s.seed)[1]}</b><span>«{customerFor(s.seed)[3]}»</span></div>
+      <p>{s.phase==='intro'?(completedSeeds(campaign).length?'«Следующая машина в боксе. Сначала поговори с клиентом и выбери приборы».':'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».'):sensor?'Клиент: «Сканер ругается на вход A. Неужели блок управления? Хочу знать до замены».':body?'Клиент: «Стекло работает ненадёжно, не хочу покупать мотор вслепую».':charge?'Клиент: «После поездки аккумулятор слабый, причину не знаем».':sleep?'Клиент: «После стоянки аккумулятор опять сел, хотя недавно проверяли».':signal?'Клиент: «Двигатель работает неровно, причину не знаем».':mixture?'Клиент: «Мотор работает неровно, появилось сообщение о бедной смеси».':relay?'Клиент: «Обе фары не работают, выключатель нажимаю».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
+      {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>{completedSeeds(campaign).length?'Принять заказ':'Принять первый заказ'}</button>}
       {s.phase!=='intro'&&s.phase!=='done'&&<button className="secondary" onClick={()=>setTab('scheme')}>Схема текущего заказа</button>}
       {s.phase==='diagnose'&&<div className="task"><strong>Установи причину</strong><span>{sensor?'Сравни источник, обе опоры, массы и сигналы до/после соединений в двух положениях.':body?'Сравни напряжение, ток и движение в двух положениях двери; отдельно проверь направляющую.':charge?'Сравни DC в трёх состояниях, выход источника и пульсации под нагрузкой.':sleep?'Измерь ток до и после ожидания, статус сети и падение на каждой учебной ветви.':signal?'Запиши два канала осциллографа, вклад цилиндров и независимый условный контроль.':mixture?'Сравни два режима сканера, три участка герметичности и учебный индекс подачи.':relay?'Проверь питание силового контакта, выход и управляющий вход катушки при команде.':starting?'Сравни напряжение АКБ без нагрузки и при учебном пуске, затем измерь падение на силовых участках.':'Включи фары. Локализуй потери или разрыв по измерениям.'}</span></div>}
       {s.phase==='repair'&&<div className="task"><strong>Ремонт разрешён</strong><span>{sensor?'Останови учебные датчики и отключи питание. Устрани только подтверждённую причину.':body?'Останови и изолируй учебный привод, затем устрани согласованную причину.':charge?'Останови модель и отключи питание, затем устрани согласованную причину.':sleep?'Отключи учебное питание и устрани подтверждённую причину.':signal?'Останови и изолируй модель. Выполни согласованный виртуальный ремонт или передачу механику.':mixture?'Останови учебный двигатель и отключи питание. Устрани согласованный дефект.':starting?'Останови учебный пуск, сними щупы, отключи учебное питание. Устрани согласованный дефект (зелёная метка в 3D или кнопка).':'Выключи фары, сними щупы, отключи учебное питание. Устрани согласованный дефект.'}</span></div>}
       {s.phase==='retest'&&<div className="task"><strong>Проверь работу</strong><span>{sensor?'Повтори все группы наблюдений в двух положениях; проверь оба входа.':body?'Повтори независимый контроль и электрические наблюдения в обеих позициях.':charge?'Повтори штатные записи покоя, холостого и нагрузочного режима.':sleep?'Подключи питание, дождись сна, снова запиши общий ток, статус и три mV.':signal?'После виртуального устранения причины повтори все три сравнительные записи.':mixture?'Повтори герметичность при отключении, затем параметры обоих режимов и индекс подачи на работающей модели.':starting?'Подключи питание, повтори учебный пуск, запиши напряжение между клеммой стартера и массой двигателя.':'Подключи питание, включи фары, измерь напряжение между точками правой фары, запиши результат.'}</span></div>}
-      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span>{practice?<button className="primary" onClick={exitPractice}>Вернуться к основной смене</button>:s.seed<FAULTS.length-1?<button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder'});}}>Следующий заказ</button>:<span data-testid="campaign-end">Первые {FAULTS.length} заказов завершены. Новые системы появятся в следующих сборках. Стенд остаётся доступным.</span>}</div>}
+      {s.phase==='done'&&<div className="success"><b>✓ Заказ завершён</b><span>Диагноз подтверждён измерением, ремонт проверен.</span>{practice?<button className="primary" onClick={exitPractice}>Вернуться к основной смене</button>:available.length? <><label className="tiny">Следующий клиент<select aria-label="Выбор следующего заказа" value={chosen} onChange={e=>setNextChoice(Number(e.target.value))}>{available.map(i=><option key={i} value={i}>№{i+1} · {complaint(FAULTS[i])}</option>)}</select></label><button className="primary" onClick={()=>{setTab('order');run({type:'nextOrder',seed:chosen});setNextChoice(null);}}>Следующий заказ</button></>:<span data-testid="campaign-end">Первые {FAULTS.length} заказов завершены. Новые системы появятся в следующих сборках. Стенд остаётся доступным.</span>}</div>}
      </div>
      {s.phase!=='intro'&&s.phase!=='done'&&(sensor?<SensorOrder state={s} run={run}/>:body?<BodyOrder state={s} run={run}/>:charge?<ChargeOrder state={s} run={run}/>:sleep?<SleepOrder state={s} run={run}/>:signal?<SignalOrder state={s} run={run}/>:mixture?<MixtureOrder state={s} run={run}/>:<>
       <div className="card controls">
@@ -110,7 +140,7 @@ export default function App(){
      </>)}
     </>}
     <div role="status" className="message" data-testid="message">{dialog||s.message}</div>
-    <footer><span>{practice?'Прогресс смены защищён':'Сохранение в браузере'}</span>{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
+    <footer><span data-testid="save-status" role="status">{practice?'Прогресс смены защищён · ':''}{saveStatus}</span><button className="text-button" onClick={exportSave}>Скачать сохранение</button><label className="text-button">Загрузить сохранение<input aria-label="Загрузить сохранение" type="file" accept="application/json,.json" onChange={e=>{const file=e.target.files?.[0];if(file)void importSave(file);e.target.value='';}}/></label>{blocked.current&&<button className="text-button" onClick={exportOld}>Скачать нечитаемую копию</button>}{!practice&&campaign.xp===0&&!completedSeeds(campaign).length&&!campaign.recoveredIntro&&<button data-testid="recover-intro" className="text-button" onClick={()=>{if(window.confirm('Восстановить четыре ранее пройденных заказа фар? 400 XP и 6000 игровых ₽ до учёта покупок. Измерений в архиве не будет.')){run({type:'recoverIntro'});setTab('order');}}}>Восстановить 4 вводных заказа</button>}{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');setNextChoice(null);run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
    </aside>
   </div>
   <div className="bottom-note">WEB FIRST · вертикальный срез 2.6 · учебная симуляция не заменяет заводскую документацию</div>

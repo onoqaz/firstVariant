@@ -1,3 +1,4 @@
+import {customerFor} from './orders';
 import {advanceXZ,frameDelta} from './movement';
 import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
@@ -255,8 +256,8 @@ export default function Workshop({state,onInteract}:Props){
   register(npc,'master','Игорь Саныч · поговорить');
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
-  box(0,.55,0,1.78,.55,3.9,'#54768b',car);box(0,.36,0,1.85,.2,3.95,'#34474f',car);
-  box(0,1.05,-.52,1.48,.64,1.61,'#46677a',car);
+  const bodyPaint=box(0,.55,0,1.78,.55,3.9,'#54768b',car);bodyPaint.material=(bodyPaint.material as T.MeshStandardMaterial).clone();box(0,.36,0,1.85,.2,3.95,'#34474f',car);
+  const roofPaint=box(0,1.05,-.52,1.48,.64,1.61,'#46677a',car);roofPaint.material=(roofPaint.material as T.MeshStandardMaterial).clone();
   box(0,1.11,.30,1.33,.40,.055,'#273b43',car);box(0,1.11,-1.33,1.35,.39,.055,'#273b43',car);
   for(const x of [-.75,.75]){box(x,1.14,-.52,.055,.34,1.35,'#354951',car);box(x,.94,.02,.065,.12,.20,'#344a51',car);box(x,.79,-.44,.045,.045,.16,'#c6c9b9',car);box(x,.57,-.48,.03,.025,1.25,'#3c515c',car);box(x,.57,.68,.03,.025,.65,'#3c515c',car);}
   for(const x of [-.84,.84]){box(x,1.03,.07,.19,.12,.12,'#344c57',car);box(x,1.03,-.002,.14,.078,.020,'#9dafb0',car);}
@@ -274,7 +275,7 @@ export default function Workshop({state,onInteract}:Props){
   const beamR=new T.PointLight('#fff1bb',0,4,2);beamR.position.set(.61,.72,2.18);car.add(beamR);
   const doorWindow=box(-.78,1.14,-.34,.018,.33,.66,'#718e9a',car);doorWindow.visible=false;
   // Hood hinged open with engine bay and service points.
-  const hood=box(0,1.22,.63,1.70,.085,1.65,'#54768b',car);hood.rotation.x=-.82;
+  const hood=box(0,1.22,.63,1.70,.085,1.65,'#54768b',car);hood.rotation.x=-.82;hood.material=(hood.material as T.MeshStandardMaterial).clone();let paintSeed=-1;
   box(0,.88,1.03,1.5,.20,1.5,'#263338',car);
   box(-.22,1.01,.88,.64,.31,.76,'#596367',car);
   for(let j=0;j<4;j++)box(-.4+j*.12,1.2,1.04,.075,.065,.36,'#9aa5a2',car);
@@ -395,7 +396,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current,starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current;if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    for(const [i,tag] of tagNodes.entries()){tag.visible=s.tool&&(!starting||i<2);tag.quaternion.copy(camera.quaternion);}

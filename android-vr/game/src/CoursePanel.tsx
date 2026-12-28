@@ -1,10 +1,10 @@
 import {useState} from 'react';
 import {COURSE_MODULES,COURSE_LAB_LINKS} from './courseCoverage';
-import {CASES,FAULTS,type GameState} from './model';
+import {CASES,FAULTS,completedSeeds,type GameState} from './model';
 export default function CoursePanel({state:s,onLab}:{state:GameState;onLab:()=>void}){
  const [level,setLevel]=useState(0),[opened,setOpened]=useState<number|null>(2);
- const count=Math.max(0,Math.min(FAULTS.length,s.seed+(s.phase==='done'?1:0)));
- const solved=new Set([...FAULTS.slice(0,count).map(x=>CASES[x].id),...(s.history||[]).map(x=>x.caseId)]);
+ const done=completedSeeds(s);
+ const solved=new Set([...done.filter(i=>!s.recoveredIntro||i>3).map(i=>CASES[FAULTS[i]].id),...(s.history||[]).map(x=>x.caseId)]);
  const special=new Set((s.compatCareer?.reports||[]).map(r=>r.job));
  const evidence=(module:typeof COURSE_MODULES[number])=>module.cases.filter(x=>solved.has(x)).length+module.labs.filter(x=>(s.advancedBadges||[]).some(a=>a===x)).length+(COURSE_LAB_LINKS[module.id]||[]).filter(x=>s.courseBadges?.includes(x)).length+(module.specializations||[]).filter(x=>special.has(x)).length;
  return <div className="card course-panel"><span className="kicker">КУРС · {COURSE_MODULES.length} МОДУЛЯ</span><h2>Карта обучения</h2><p>Тема считается связанной с игрой, только если есть соответствующее упражнение или заказ. Отдельное доказательство не означает освоение всего модуля.</p><p data-testid="course-coverage-summary">Модулей с личными доказательствами: {COURSE_MODULES.filter(m=>evidence(m)>0).length}/{COURSE_MODULES.length}.</p>
