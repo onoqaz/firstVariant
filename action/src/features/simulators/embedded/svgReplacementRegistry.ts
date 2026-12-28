@@ -357,13 +357,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
 
   // === Модуль 18: Рулевое управление и ЭУР ===
-  '/course-images/module_18/fig_01_eps_architecture.svg': {
-    engine: 'pwm',
-    title: 'Интерактив: Управление электроусилителем (H-мост)',
-    task: 'Меняй направление и скважность ШИМ — смотри ток на моторе ЭУР.',
-    fullscreenUrl: '/simulators?tab=pwm',
-    config: { dutyPct: 60, freqHz: 1500, command: 'forward' },
-  },
+  // М18: схема EPS остаётся статической; generic H-мост не является архитектурой EPS.
 
   // === Модуль 20: Сигнализации ===
   '/course-images/module_20/fig_01_can_alarm_wiring.svg': {
@@ -648,22 +642,17 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
 
   // === Модуль 32: EV, HV, SRS, ADAS ===
-  '/course-images/module_32/fig_01_ev_hybrid_architecture.svg': {
-    engine: 'motor',
-    title: 'Интерактив: Тяговый 3-фазный электродвигатель EV',
-    task: 'Покрути нагрузку, КПД и обороты — оцени момент и скольжение.',
-    fullscreenUrl: '/simulators?tab=motor',
-  },
+  // М32: архитектура EV остаётся статической, моторный симулятор не является HV-стендом.
   '/course-images/module_32/fig_02_hv_insulation_test.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Зоны HV и проверка изоляции мегаомметром',
-    task: 'Кликни по точкам безопасности перед проверкой HV-жгутов.',
+    title: 'Интерактив: границы допуска и изоляция HV',
+    task: 'Изучи две области неопределённости. Никаких процедур измерения реального HV.',
     config: { preset: 'hv-insulation' },
   },
   '/course-images/module_32/fig_04_srs_airbag_circuit.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Цепи SRS (почему НЕЛЬЗЯ звонить омметром!)',
-    task: 'Проверь требования безопасности на жёлтом разъёме и шлейфе руля.',
+    title: 'Интерактив: SRS и границы допуска',
+    task: 'Изучи, почему нельзя измерять реальные пиропатроны и шлейф без допуска.',
     config: { preset: 'srs-airbag' },
   },
 

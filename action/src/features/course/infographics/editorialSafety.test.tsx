@@ -1,0 +1,23 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { SpecialSystemsInfographic } from './SpecialSystemsInfographic';
+import { SecurityAndSteeringInfographic, keyModelVoltage } from './SecurityAndSteeringInfographic';
+
+afterEach(cleanup);
+describe('editorially reviewed safety widgets',()=>{
+  it('HV review checklist never authorizes contact even when every item is checked',()=>{
+    render(<SpecialSystemsInfographic />);
+    expect(screen.getByText(/Нет оснований начинать работу/)).toBeTruthy();
+    for(const check of screen.getAllByRole('checkbox'))fireEvent.click(check);
+    expect(screen.getByText(/НЕ реальный допуск/)).toBeTruthy();
+    expect(screen.queryByText(/Допуск к оранжевым кабелям открыт/)).toBeNull();
+  });
+  it('resistive button voltage is derived from the declared virtual circuit',()=>{
+    expect(keyModelVoltage(null)).toBe(5);
+    expect(keyModelVoltage(1000)).toBe(2.5);
+    expect(keyModelVoltage(2000)).toBeCloseTo(3.333);
+    render(<SecurityAndSteeringInfographic defaultTab="steering"/>);
+    fireEvent.click(screen.getByRole('button',{name:'Mute'}));
+    expect(screen.getByText('3.33 В')).toBeTruthy();
+  });
+});

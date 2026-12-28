@@ -295,9 +295,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Только чтение учебных статусов, выявление причины и направление специалисту",
     "file": "Module_18_Мультирули_и_электроника_рулевого_управления.md",
-    "sourceSha": "109560a1790e7cd5b0d77167ea6610f441cfca3b",
+    "sourceSha": "80da7624f39dac93847a1e9f6bf1936f095a2d94",
     "question": "Module_18_Мультирули_и_электроника_рулевого_управления_questions.md",
-    "questionSha": "eb473262d89df982d410778ca854122c76836254"
+    "questionSha": "ad17caae0652667e45cf05b65519e77b107b5533",
+    "editorialReviewed": true
   },
   {
     "id": 19,
@@ -540,9 +541,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Только распознавание рисков и чтение учебных статусов; направить к специалисту без процедур HV/SRS",
     "file": "Module_32_Специальные_системы.md",
-    "sourceSha": "0a3695ef1e447450bf2ebd5e88626d1be9ce332f",
+    "sourceSha": "28e0a2c7ce52e388cfa832f36d9129a18d3adec9",
     "question": "Module_32_Специальные_системы_questions.md",
-    "questionSha": "fb6bb53fabd59941ce68640ae3cd2d07123d57bf"
+    "questionSha": "d03131fa0b072b14374f065699126c36792e05bf",
+    "editorialReviewed": true
   },
   {
     "id": 33,

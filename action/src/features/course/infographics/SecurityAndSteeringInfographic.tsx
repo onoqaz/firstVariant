@@ -6,12 +6,13 @@ interface SecurityAndSteeringInfographicProps {
 }
 
 const KEY_BUTTONS = [
-  { id: 'idle', label: 'Не нажато', ohm: 'OL / 10 кОм', v: '3.30 В' },
-  { id: 'vol+', label: 'Громкость +', ohm: '330 Ом', v: '0.62 В' },
-  { id: 'vol-', label: 'Громкость −', ohm: '680 Ом', v: '1.10 В' },
-  { id: 'next', label: 'Трек ▶▶', ohm: '1.2 кОм', v: '1.65 В' },
-  { id: 'mute', label: 'Mute', ohm: '2.2 кОм', v: '2.24 В' },
+  { id: 'idle', label: 'Не нажато', r: null },
+  { id: 'vol+', label: 'Громкость +', r: 330 },
+  { id: 'vol-', label: 'Громкость −', r: 680 },
+  { id: 'next', label: 'Трек ▶▶', r: 1000 },
+  { id: 'mute', label: 'Mute', r: 2000 },
 ];
+export function keyModelVoltage(r:number|null){return r===null?5:5*r/(1000+r);}
 
 export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfographicProps> = ({
   defaultTab = 'immo',
@@ -33,7 +34,7 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
             {tab === 'immo'
               ? 'Рукопожатие ключа 125 кГц ↔ IMMO ↔ ЭБУ за 0.2 секунды'
-              : 'Как 5 кнопок на руле работают по одному проводу KEY1'}
+              : 'Низкоэнергетическая модель резистивных кнопок'}
           </div>
         </div>
         <div className="flex gap-1.5">
@@ -116,7 +117,7 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
       {tab === 'steering' && (
         <div className="space-y-3">
           <p className="text-xs text-slate-300">
-            Нажми на любую кнопку руля — резисторная матрица внутри меняет сопротивление и напряжение на одном проводе <strong>KEY1</strong> для Android-ГУ:
+            Модель: 5 В, подтяжка 1 кОм и выбранный резистор к общей опоре. Не распиновка руля и не реальная цепь SRS.
           </p>
           <div className="flex flex-wrap gap-1.5">
             {KEY_BUTTONS.map((b) => (
@@ -136,15 +137,15 @@ export const SecurityAndSteeringInfographic: React.FC<SecurityAndSteeringInfogra
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <div className="font-sans text-slate-400">Сопротивление до массы:</div>
-              <div className="text-lg font-black text-amber-400 mt-0.5">{activeKeyBtn.ohm}</div>
+              <div className="text-lg font-black text-amber-400 mt-0.5">{activeKeyBtn.r===null?'Разомкнуто':activeKeyBtn.r+' Ом'}</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="font-sans text-slate-400">Напряжение на KEY1 (АЦП ГУ):</div>
-              <div className="text-lg font-black text-sky-400 mt-0.5">{activeKeyBtn.v}</div>
+              <div className="font-sans text-slate-400">Напряжение узла модели:</div>
+              <div className="text-lg font-black text-sky-400 mt-0.5">{keyModelVoltage(activeKeyBtn.r).toFixed(2)} В</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-sans">
               <div className="text-rose-400 font-bold">Шлейф Clockspring!</div>
-              <div className="text-slate-300 mt-0.5">Лимит ±2.5 оборота — при снятии руля фиксировать строго в 0°.</div>
+              <div className="text-slate-300 mt-0.5">Допустимый ход и фиксация по документации конкретной кассеты. Не измерять линии SRS.</div>
             </div>
           </div>
         </div>
