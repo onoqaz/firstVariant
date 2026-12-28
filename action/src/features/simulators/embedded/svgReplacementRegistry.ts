@@ -642,12 +642,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
 
   // === Модуль 31: АКПП, полный привод, пневма ===
-  '/course-images/module_31/fig_05_air_suspension_diagram.svg': {
-    engine: 'fluid-pressure',
-    title: 'Интерактив: Пневмоподвеска (утечка / компрессор)',
-    task: 'Сымитируй утечку пневмобаллона и сравни давление ресивера.',
-    config: { mode: 'air-susp', loadPct: 50, fault: 'fault-a' },
-  },
+  // М31: статическая оригинальная схема; не подменять универсальной моделью привода.
 
   // === Модуль 32: EV, HV, SRS, ADAS ===
   // М32: архитектура EV остаётся статической, моторный симулятор не является HV-стендом.
@@ -848,20 +843,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     fullscreenUrl: '/scope',
     config: { preset: 'cat-p0420', faultLevel: 65, coupling: 'DC' },
   },
-  '/course-images/module_31/fig_03_haldex_awd_coupling.svg': {
-    engine: 'pwm',
-    title: 'Интерактив: ШИМ-управление насосом и клапаном муфты Haldex',
-    task: 'Увеличь скважность ШИМ и проверь рост среднего тока муфты полного привода.',
-    fullscreenUrl: '/simulators?tab=pwm',
-    config: { dutyPct: 45, freqHz: 1000, command: 'forward', supplyV: 13.8, loadOhm: 2.2, fault: 'none' },
-  },
-  '/course-images/module_31/fig_04_xdrive_transfer_case_servo.svg': {
-    engine: 'pwm',
-    title: 'Интерактив: H-мост сервопривода раздатки xDrive',
-    task: 'Переключи направление H-моста и посмотри токовый бросок при клине шестерни.',
-    fullscreenUrl: '/simulators?tab=pwm',
-    config: { dutyPct: 70, freqHz: 500, command: 'reverse', supplyV: 13.5, loadOhm: 1.6, fault: 'mechanical-jam' },
-  },
+  // М31: статическая оригинальная схема; не подменять универсальной моделью привода.
+  // М31: статическая оригинальная схема; не подменять универсальной моделью привода.
   '/course-images/module_32/fig_05_abs_sensors_comparison.svg': {
     engine: 'scope',
     title: 'Интерактив: Сигнал датчика частоты вращения колеса и биение кольца',

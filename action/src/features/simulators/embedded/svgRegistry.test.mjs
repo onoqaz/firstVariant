@@ -12,7 +12,9 @@ describe('svgReplacementRegistry disk check', () => {
     const keys = [...regSource.matchAll(/^\s*['"](\/course-images\/[^'"]+\.svg)['"]\s*:/gm)].map(
       (m) => m[1]
     );
-    expect(keys.length).toBeGreaterThanOrEqual(125);
+    // R08 removes three misleading real-system substitutions. Original source diagrams remain.
+    expect(keys.length).toBeGreaterThanOrEqual(122);
+    expect(keys.filter(k=>k.includes('/module_31/'))).toEqual([]);
     expect(new Set(keys).size).toBe(keys.length);
 
     const imagesRoot = path.resolve(process.cwd(), '../курс по автоэлектрике/images');

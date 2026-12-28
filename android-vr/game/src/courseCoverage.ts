@@ -445,9 +445,10 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Штатная учебная адаптация стекла и регистрация условий; отказ при первичном дефекте",
     "file": "Module_26_Адаптации_калибровки_и_сервисные_процедуры.md",
-    "sourceSha": "bbee6903c0a6ab7cb6d96cfd8ea2800858f0a91a",
+    "sourceSha": "3519361de27e46141f9eebb8de9d90d61609bce4",
     "question": "Module_26_Адаптации_калибровки_и_сервисные_процедуры_questions.md",
-    "questionSha": "f9f8502bc74c9330248c0b1499c976ab66032210"
+    "questionSha": "13b6b4c474e2930f05485583c3f948868fc326e2",
+    "editorialReviewed": true
   },
   {
     "id": 27,
@@ -534,9 +535,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Чтение параметров виртуального TCU, отказ из-за отсутствия условного разрешения",
     "file": "Module_31_Электроника_трансмиссий_и_полного_привода.md",
-    "sourceSha": "c8f9196ee6de650058f6de196e013c3985ede207",
+    "sourceSha": "8fb43a7f104b330b03e3093480f892171fa3d418",
     "question": "Module_31_Электроника_трансмиссий_и_полного_привода_questions.md",
-    "questionSha": "1504ed5d792c48e8962cbffd6689eddcc150e855"
+    "questionSha": "326a07dedcf65e095ff70962a3e8967dba513ae3",
+    "editorialReviewed": true
   },
   {
     "id": 32,

@@ -20,3 +20,5 @@
 [первый деплой 52346779665](https://github.com/onoqaz/firstVariant/actions/runs/52346779665) подтвердил SHA `88542461`; [R07 Pages 52357499803](https://github.com/onoqaz/firstVariant/actions/runs/52357499803) завершился успешно. Постоянный адрес: [играть](https://onoqaz.github.io/firstVariant/).
 
 W35: относительная база, E2E под /firstVariant/ и workflow публикации сохраняются. Кандидат мини-игр ещё не опубликован.
+
+W35 опубликован: e59b15f291ddb4f4dbedf2af687a96427ec4cccc, [Docker 52365311739](https://github.com/onoqaz/firstVariant/actions/runs/52365311739) 217, [курс 52365311752](https://github.com/onoqaz/firstVariant/actions/runs/52365311752) 81, [Pages 52373223761](https://github.com/onoqaz/firstVariant/actions/runs/52373223761) success, [играть](https://onoqaz.github.io/firstVariant/). R08 — кандидат курса 20/42, без изменения карьерных заказов.

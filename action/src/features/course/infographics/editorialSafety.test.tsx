@@ -9,6 +9,7 @@ import { IgnitionSparkInfographic } from './IgnitionSparkInfographic';
 import { VacuumBoostSimulator } from '../../simulators/VacuumBoostSimulator';
 import { FluidPressureViewer } from '../../simulators/embedded/FluidPressureViewer';
 import { EngineAirFuelInfographic } from './EngineAirFuelInfographic';
+import { TransmissionAwdInfographic } from './TransmissionAwdInfographic';
 afterEach(cleanup);
 describe('editorially reviewed safety widgets',()=>{
   it('HV review checklist never authorizes contact even when every item is checked',()=>{
@@ -75,5 +76,16 @@ describe('editorially reviewed safety widgets',()=>{
     render(<EngineAirFuelInfographic/>);
     fireEvent.click(screen.getByRole('button',{name:'Весы 14.7 : 1 (STFT)'}));
     expect(screen.getByText(/нужен отдельный отчёт герметичности/)).toBeTruthy();
+  });
+  it('AWD archive distinguishes request from permission and current from mechanical response',()=>{
+    render(<TransmissionAwdInfographic/>);
+    expect(screen.getByText(/Не приговаривать насос/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Запись B'}));
+    expect(screen.getByText(/Не объявлять забитую сетку/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'ISS / OSS'}));
+    expect(screen.getByText('Отношение: 2:1')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Сменить архив валов'}));
+    expect(screen.getByText('Отношение: 3:1')).toBeTruthy();
+    expect(screen.getByText(/причина не доказана/)).toBeTruthy();
   });
 });

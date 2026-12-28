@@ -1,0 +1,17 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../public/models-3d/automotive-wiper-park.html',import.meta.url),'utf8');
+const model=html.slice(html.indexOf('const VARIANTS ='),html.indexOf('"use strict";'));
+const sim=vm.runInNewContext(model+'; simModel;');
+const jam=sim({},'linkage_jam');
+assert.equal(jam.motorRpm,0); assert.equal(jam.currentA,18.1); assert.equal(jam.poweredStall,true); assert.equal(jam.thermalTrip,false); assert.equal(jam.powerW,228);
+assert.equal(sim({},'healthy').regime,'park_return');
+assert.equal(sim({gearAngleDeg:0},'healthy').dynamicBrakeActive,true);
+assert.equal(sim({},'park_open').motorRunning,false);
+assert.equal(sim({stalkMode:2},'park_open').motorRunning,true);
+const config=JSON.parse(html.split('\n').find(x=>x.startsWith('const STUDIO_CONFIG = ')).slice(22,-1));
+const evidence=config.evidence.cases.find(x=>x.id==='linkage-jam-default');
+assert.ok(evidence.checks.some(x=>x.field==='thermalTrip'&&x.eq===false));
+assert.ok(config.steps[5].narration.includes('не означает срабатывание защиты'));
+console.log('Wiper model: powered stall, normal park, open park feed and independent selected speed verified.');

@@ -770,7 +770,7 @@ export const VISUAL_CHALLENGES: VisualChallenge[] = [
   },
   {
     id: 'v16-turbo-vnt',
-    modules: ['28', '31'],
+    modules: ['28'],
     title: 'График передува турбины (Target vs Actual Boost)',
     prompt: 'При разгоне «в пол» реальный наддув взлетает до 2.65 бар при норме 2.20 бар, затем мотор резко тупеет (Limp Mode). Причина?',
     kind: 'turbo',
