@@ -381,7 +381,7 @@ try{
    await c('lock');await c('unplug');await page.getByTestId('connector-stage').scrollIntoViewIfNeeded();await snap('70-connector-controlled');
    report('Door X2 on actual campaign: wrong contact/tool/part rejected, four isolated readings before and after, lock/retention, reload, reconnect gate');
   }else assert.equal(await page.getByTestId('connector-repair').count(),0);
-  await click(repair);await phase('Контроль результата');
+  await click(xp==='1800'?'Подтвердить ремонт X2':repair);await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Подать команду приводу');await bodyObserve();await click('Положение двери A');await sampleVoltage('V','doorMotorPlus','doorMotorMinus');await click('Выдать автомобиль');await phase('Контроль результата');
   assert.ok((await page.getByTestId('message').textContent()).includes('направляющей'));
   await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
@@ -741,28 +741,34 @@ try{
  const local='http://127.0.0.1:'+relay.address().port+'/';
  const secureBrowser=await chromium.launch({headless:true,args:['--disable-webgl','--disable-dev-shm-usage']});
  const secure=await secureBrowser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
+ const secureState=async p=>p.evaluate(()=>({mode:document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode'),status:document.querySelector('[data-testid="save-status"]')?.textContent,xp:document.querySelector('.status strong')?.textContent}));
+ const secureWait=async (p,label,fn)=>{console.log('[secure QA begin] '+label);try{await p.waitForFunction(fn,undefined,{timeout:30000});console.log('[secure QA ok] '+label,await secureState(p));}catch(e){console.error('[secure QA failed] '+label,await secureState(p).catch(()=>({})));await p.screenshot({path:path.join(artifacts,'failure-secure-'+label.replace(/[^a-z0-9-]/g,'-')+'.png')}).catch(()=>{});throw e;}};
  const securePage=async()=>{const p=await secure.newPage();p.on('pageerror',err=>errors.push('localhost: '+err.message));await p.goto(local,{waitUntil:'networkidle'});try{await p.locator('.status').waitFor({timeout:30000});}catch(err){await p.screenshot({path:path.join(artifacts,'failure-localhost.png')}).catch(()=>{});console.error('Localhost page body:',(await p.locator('body').textContent().catch(()=>''))?.slice(0,1000));throw err;}return p;};
  try{
   const aa=await securePage();
   assert.equal(await aa.evaluate(()=>window.isSecureContext&&!!navigator.locks),true);
-  await aa.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  await secureWait(aa,'initial-owner',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
   const bb=await securePage();
   await bb.getByTestId('writer-notice').waitFor();
-  const importInto=async p=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await p.waitForFunction(()=>document.querySelector('.status')?.textContent.includes('4120 XP'));};
-  await aa.bringToFront();await importInto(aa);assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
+  const importInto=async (p,label)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4120 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4120 XP'),JSON.stringify(await secureState(p)));};
+  await aa.bringToFront();await importInto(aa,'fresh-profile-import');assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
   assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
   const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
   await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
   await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
   // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
-  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await aa.waitForFunction(()=>document.querySelector('.status strong')?.textContent==='0 XP');
+  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await secureWait(aa,'explicit-reset',()=>document.querySelector('.status strong')?.textContent==='0 XP');
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
   assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
-  await importInto(aa);await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  await importInto(aa,'reimport-actual-export');await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
   assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
-  await aa.close();await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
-  await bb.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  await aa.close();
+  // A closed page's lock can be released asynchronously. Verify that the actual browser owner
+  // is gone before the explicit activation; the waiting tab still cannot write early.
+  await secureWait(bb,'released-owner-lock',async()=>!(await navigator.locks.query()).held.some(l=>l.name==='contact-campaign-writer-v1'));
+  await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
+  await secureWait(bb,'ownership-transfer',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
   assert.ok((await bb.locator('.status').textContent()).includes('4120 XP'));
   await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),21);
   await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
