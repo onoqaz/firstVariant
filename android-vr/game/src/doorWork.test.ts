@@ -35,7 +35,7 @@ describe('repeatable fault, isolated X2 and secondary lock',()=>{
   s={...s,doorWork:{...newDoorWork(),before:[{position:'A',voltage:12.4},{position:'B',voltage:0},{position:'A',voltage:12.4}]},body:[
    {kind:'voltage',position:'A',value:12.4,afterRepair:false},{kind:'current',position:'A',value:4,afterRepair:false},{kind:'motion',position:'A',value:1,afterRepair:false},
    {kind:'voltage',position:'B',value:0,afterRepair:false},{kind:'current',position:'B',value:0,afterRepair:false},{kind:'motion',position:'B',value:0,afterRepair:false},{kind:'guide',position:'B',value:100,afterRepair:false}]};
-  expect(hasProof(s,'doorHarness')).toBe(true);s=reduce(s,{type:'diagnose',fault:'doorHarness'});
+  const incomplete={...s,doorWork:newDoorWork()};expect(hasProof(incomplete,'doorHarness')).toBe(false);expect(reduce(incomplete,{type:'diagnose',fault:'doorHarness'}).message).toContain('повторяемости');expect(hasProof(s,'doorHarness')).toBe(true);s=reduce(s,{type:'diagnose',fault:'doorHarness'});
   expect(reduce(s,{type:'connector',action:{type:'unplug'}}).doorWork?.connector.stage).toBe('closed');
   s=reduce(s,{type:'isolate'});s=reduce(s,{type:'connector',action:{type:'unplug'}});
   expect(loadSave(JSON.stringify(s))).toEqual(s);expect(reduce(s,{type:'isolate'}).isolated).toBe(true);
