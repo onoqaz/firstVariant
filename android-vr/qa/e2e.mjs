@@ -742,7 +742,7 @@ try{
  const secureBrowser=await chromium.launch({headless:true,args:['--disable-webgl','--disable-dev-shm-usage']});
  const secure=await secureBrowser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
  const secureState=async p=>p.evaluate(()=>({mode:document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode'),status:document.querySelector('[data-testid="save-status"]')?.textContent,xp:document.querySelector('.status strong')?.textContent}));
- const secureWait=async (p,label,fn)=>{console.log('[secure QA begin] '+label);try{await p.waitForFunction(fn,undefined,{timeout:30000});console.log('[secure QA ok] '+label,await secureState(p));}catch(e){console.error('[secure QA failed] '+label,await secureState(p).catch(()=>({})));await p.screenshot({path:path.join(artifacts,'failure-secure-'+label.replace(/[^a-z0-9-]/g,'-')+'.png')}).catch(()=>{});throw e;}};
+ const secureWait=async (p,label,fn)=>{console.log('[secure QA begin] '+label);try{await p.waitForFunction(fn,undefined,{timeout:30000,polling:250});console.log('[secure QA ok] '+label,await secureState(p));}catch(e){console.error('[secure QA failed] '+label,await secureState(p).catch(()=>({})));await p.screenshot({path:path.join(artifacts,'failure-secure-'+label.replace(/[^a-z0-9-]/g,'-')+'.png')}).catch(()=>{});throw e;}};
  const securePage=async()=>{const p=await secure.newPage();p.on('pageerror',err=>errors.push('localhost: '+err.message));await p.goto(local,{waitUntil:'networkidle'});try{await p.locator('.status').waitFor({timeout:30000});}catch(err){await p.screenshot({path:path.join(artifacts,'failure-localhost.png')}).catch(()=>{});console.error('Localhost page body:',(await p.locator('body').textContent().catch(()=>''))?.slice(0,1000));throw err;}return p;};
  try{
   const aa=await securePage();
@@ -758,12 +758,12 @@ try{
   await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
   await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
   // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
-  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await secureWait(aa,'explicit-reset',()=>document.querySelector('.status strong')?.textContent==='0 XP');
+  await aa.bringToFront();aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await secureWait(aa,'explicit-reset',()=>document.querySelector('.status strong')?.textContent==='0 XP');
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
   assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
-  await importInto(aa,'reimport-actual-export');await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  await aa.bringToFront();await importInto(aa,'reimport-actual-export');await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
   assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
-  await aa.close();
+  await aa.close();await bb.bringToFront();
   // A closed page's lock can be released asynchronously. Verify that the actual browser owner
   // is gone before the explicit activation; the waiting tab still cannot write early.
   await secureWait(bb,'released-owner-lock',async()=>!(await navigator.locks.query()).held.some(l=>l.name==='contact-campaign-writer-v1'));
