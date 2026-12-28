@@ -50,7 +50,7 @@ const walkTo=async(x,z)=>{
  finally{await page.keyboard.up('w');}
  await page.waitForTimeout(450);
 };
-const result={tests:[],errors};
+const result={tests:[],errors};let traceClosed=false,mainClosed=false;
 try{
  await page.goto(base,{waitUntil:'networkidle'});
  await page.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
@@ -515,45 +515,6 @@ try{
   result.tests.push('One-time 400 XP recovery, exported portable save, import and reopen; no fabricated archive');
  }finally{await recovery.close();}
 
- // Test the trusted localhost origin inside the QA container, with real browser locks and
- // an actual downloaded file brought into a fresh browser context. The proxy serves only
- // this Compose web service; http://web above exercises the non-secure LAN-style guard.
- const target=new URL(base);
- const relay=createServer((req,res)=>{
-  const dest=new URL(req.url||'/',target);
-  if(dest.origin!==target.origin){res.writeHead(400);res.end();return;}
-  const forward=(dest.protocol==='https:'?httpsRequest:httpRequest)(dest,{method:req.method,headers:{...req.headers,host:dest.host}},up=>{res.writeHead(up.statusCode||502,up.headers);up.pipe(res);});
-  forward.on('error',()=>{res.writeHead(502);res.end();});req.pipe(forward);
- });
- await new Promise(resolve=>relay.listen(0,'127.0.0.1',resolve));
- const local='http://127.0.0.1:'+relay.address().port+'/';
- const secure=await browser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
- try{
-  const aa=await secure.newPage();await aa.goto(local,{waitUntil:'networkidle'});
-  assert.equal(await aa.evaluate(()=>window.isSecureContext&&!!navigator.locks),true);
-  await aa.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
-  const bb=await secure.newPage();await bb.goto(local,{waitUntil:'networkidle'});
-  await bb.getByTestId('writer-notice').waitFor();
-  const importInto=async p=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await p.waitForFunction(()=>document.querySelector('.status')?.textContent.includes('4120 XP'));};
-  await importInto(aa);assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
-  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
-  assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
-  const cc=await secure.newPage();await cc.goto(local,{waitUntil:'networkidle'});assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
-  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
-  await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
-  // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
-  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await aa.waitForFunction(()=>document.querySelector('.status strong')?.textContent==='0 XP');
-  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
-  assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
-  await importInto(aa);await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
-  assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
-  await aa.close();await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
-  await bb.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
-  assert.ok((await bb.locator('.status').textContent()).includes('4120 XP'));
-  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),21);
-  await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
-  result.tests.push('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 21 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
- }finally{await secure.close();await new Promise(resolve=>relay.close(resolve));}
  // Actual Chromium mobile emulation, not a physical Android/VR device.
  const mobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  try{
@@ -577,11 +538,54 @@ try{
   await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
   result.tests.push('Mobile viewport: real touch click, sustained movement and touch drag look');
  }finally{await mobile.close();}
+ // Complete the WebGL run and release all GPU contexts before the panel-only save isolation tests.
+ await context.tracing.stop({path:path.join(artifacts,'trace.zip')});traceClosed=true;await browser.close();mainClosed=true;
+ // Test the trusted localhost origin inside the QA container, with real browser locks and
+ // an actual downloaded file brought into a fresh browser context. The proxy serves only
+ // this Compose web service; http://web above exercises the non-secure LAN-style guard.
+ const target=new URL(base);
+ const relay=createServer((req,res)=>{
+  const dest=new URL(req.url||'/',target);
+  if(dest.origin!==target.origin){res.writeHead(400);res.end();return;}
+  const forward=(dest.protocol==='https:'?httpsRequest:httpRequest)(dest,{method:req.method,headers:{...req.headers,host:dest.host}},up=>{res.writeHead(up.statusCode||502,up.headers);up.pipe(res);});
+  forward.on('error',()=>{res.writeHead(502);res.end();});req.pipe(forward);
+ });
+ await new Promise(resolve=>relay.listen(0,'127.0.0.1',resolve));
+ const local='http://127.0.0.1:'+relay.address().port+'/';
+ const secureBrowser=await chromium.launch({headless:true,args:['--disable-webgl','--disable-dev-shm-usage']});
+ const secure=await secureBrowser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
+ const securePage=async()=>{const p=await secure.newPage();p.on('pageerror',err=>errors.push('localhost: '+err.message));await p.goto(local,{waitUntil:'networkidle'});try{await p.locator('.status').waitFor({timeout:30000});}catch(err){await p.screenshot({path:path.join(artifacts,'failure-localhost.png')}).catch(()=>{});console.error('Localhost page body:',(await p.locator('body').textContent().catch(()=>''))?.slice(0,1000));throw err;}return p;};
+ try{
+  const aa=await securePage();
+  assert.equal(await aa.evaluate(()=>window.isSecureContext&&!!navigator.locks),true);
+  await aa.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  const bb=await securePage();
+  await bb.getByTestId('writer-notice').waitFor();
+  const importInto=async p=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await p.waitForFunction(()=>document.querySelector('.status')?.textContent.includes('4120 XP'));};
+  await aa.bringToFront();await importInto(aa);assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
+  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
+  assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
+  const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
+  await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
+  // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
+  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await aa.waitForFunction(()=>document.querySelector('.status strong')?.textContent==='0 XP');
+  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
+  await importInto(aa);await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  await aa.close();await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
+  await bb.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  assert.ok((await bb.locator('.status').textContent()).includes('4120 XP'));
+  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),21);
+  await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
+  result.tests.push('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 21 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
+ }finally{await secure.close();await secureBrowser.close();relay.closeAllConnections();await new Promise(resolve=>relay.close(resolve));}
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));
 }catch(e){
  result.passed=false;result.failure=String(e);await snap('failure').catch(()=>{});console.error(e);process.exitCode=1;
 }finally{
  await writeFile(path.join(artifacts,'e2e-result.json'),JSON.stringify(result,null,2));
- await context.tracing.stop({path:path.join(artifacts,'trace.zip')});await browser.close();await rm(portableDir,{recursive:true,force:true});
+ if(!traceClosed)await context.tracing.stop({path:path.join(artifacts,'trace.zip')});if(!mainClosed)await browser.close();await rm(portableDir,{recursive:true,force:true});
 }
