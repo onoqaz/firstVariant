@@ -20,9 +20,9 @@ export const HOTSPOT_PRESETS: Record<string, HotspotPin[]> = {
     { id: 'pin16', x: 70, y: 63, label: 'Pin 16 — Постоянный +12 В (кл. 30)', norm: '12.2–12.7 В всегда', probeMode: 'VDC', faultHint: 'Сначала проверь пред прикуривателя/OBD!' },
   ],
   'cop-pinouts': [
-    { id: 'p1', x: 24, y: 48, label: '+12 В (шина 15)', norm: '12.2 В при IGN ON', probeMode: 'Контролька', faultHint: 'Проверять под нагрузкой — не только тестером.' },
-    { id: 'p2', x: 50, y: 48, label: 'Сигнал управления (IGT / Trigger)', norm: 'Импульсы 0→5 В (2–4 мс)', probeMode: 'Scope', faultHint: 'Нет импульсов → проверяй ДПКВ и ключи ЭБУ.' },
-    { id: 'p3', x: 76, y: 48, label: 'Силовая масса (GND)', norm: 'ΔU < 0.1 В', probeMode: 'mV ΔU', faultHint: 'Плохая масса задирает линию накопления.' },
+    { id: 'p1', x: 24, y: 49, label: 'Возможная функция — питание', norm: 'По OEM-схеме', probeMode: 'Архив питания', faultHint: 'Число контактов не задаёт назначение и пределы.' },
+    { id: 'p2', x: 50, y: 49, label: 'Возможная функция — команда', norm: 'По OEM-схеме', probeMode: 'Архив команды', faultHint: 'Не подавать напряжение на неизвестный вход.' },
+    { id: 'p3', x: 76, y: 49, label: 'Возможная функция — опора', norm: 'По OEM-схеме', probeMode: 'Архив опоры', faultHint: 'Силовая и сигнальная опоры могут различаться.' },
   ],
   'lsu49-pinout': [
     { id: 'ip', x: 22, y: 45, label: 'Pin 1 — Ток накачки (Ip)', norm: '−2…+2 мА', probeMode: 'Live Data', faultHint: 'По нему ЭБУ считает точную λ.' },

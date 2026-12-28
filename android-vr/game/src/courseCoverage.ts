@@ -166,9 +166,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [],
     "next": "Вентилятор печки: пропавшая ступень vs мотор; давления только как модельные данные",
     "file": "Module_09_Кондиционирование_и_вентиляция.md",
-    "sourceSha": "d7c6a117f22cdbc1be82d3779c8bc7688295966a",
+    "sourceSha": "ffcf89b41c481396f704e8ee2213affb9d1ca86a",
     "question": "Module_09_Кондиционирование_и_вентиляция_questions.md",
-    "questionSha": "978bdba10d78977294022d48cbe66e5920b1e5b4"
+    "questionSha": "e1cdb08da5216e07ecb5724ba50e7de69d47b6dd",
+    "editorialReviewed": true
   },
   {
     "id": 10,
@@ -364,9 +365,10 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Две похожие учебные жалобы: команда катушки vs питающая цепь; без HV",
     "file": "Module_22_Система_зажигания.md",
-    "sourceSha": "4c03792222bef4283c8324bfd93760308140aa44",
+    "sourceSha": "1764cbad28f889b141a3d323b5668314c652485f",
     "question": "Module_22_Система_зажигания_questions.md",
-    "questionSha": "9a5a2775a32b4ab150e6200af1fbb260f9229f69"
+    "questionSha": "000c67d263eb4962cfbb69aa0fff64e69ace9cf3",
+    "editorialReviewed": true
   },
   {
     "id": 23,

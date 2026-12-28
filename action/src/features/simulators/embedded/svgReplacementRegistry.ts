@@ -212,13 +212,13 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_09/fig_01_ac_refrigeration_cycle.svg': {
     engine: 'fluid-pressure',
     title: 'Интерактив: Контур кондиционера LP / HP',
-    task: 'Переключи «Недозаправка» и «Перезаправка», сравни давление обеих магистралей.',
+    task: 'Сравни условные записи недостаточной/избыточной массы: не определяй массу по двум давлениям.',
     config: { mode: 'ac', loadPct: 50, fault: 'none' },
   },
   '/course-images/module_09/fig_03_lp_hp_pressure_chart.svg': {
     engine: 'fluid-pressure',
     title: 'Манометрическая станция LP / HP',
-    task: 'Сымитируй грязный радиатор / отказ вентилятора и отследи скачок HP.',
+    task: 'Сравни синтетическую запись недостаточного обдува с опорой; назови независимые доказательства.',
     config: { mode: 'ac', loadPct: 70, fault: 'fault-c' },
   },
   '/course-images/module_09/fig_04_blower_resistor_vs_pwm.svg': {
@@ -443,21 +443,21 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
   '/course-images/module_22/fig_02_cop_pinouts.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Распиновка 3-pin катушки COP',
-    task: 'Кликни по каждому пину и проверь себя в режиме проверки.',
+    title: 'Интерактив: Возможные функции COP (не распиновка)',
+    task: 'Кликни по функциям на условной схеме; порядок реальных пинов по OEM.',
     config: { preset: 'cop-pinouts' },
   },
   '/course-images/module_22/fig_03_ignition_waveform_good.svg': {
     engine: 'ignition',
     title: 'Интерактив: Эталонная осциллограмма зажигания',
-    task: 'Поменяй зазор свечи и время накопления (dwell) — следи за пиком пробоя и полкой горения.',
+    task: 'Измени параметры условной модели зазора/dwell и сравни формы; не настройки реального зажигания.',
     fullscreenUrl: '/simulators?tab=ignition',
     config: { topology: 'cop-3pin', fault: 'none' },
   },
   '/course-images/module_22/fig_04_ignition_waveform_faults.svg': {
     engine: 'ignition',
     title: 'Интерактив: Неисправности катушек и ВВ-части',
-    task: 'Сравни пробой наконечника, обрыв ВВ-цепи и межвитковое КЗ по числу затухающих колебаний.',
+    task: 'Сравни заданные синтетические сценарии; объясни, почему число колебаний не доказывает конкретный дефект.',
     fullscreenUrl: '/simulators?tab=ignition',
     config: { topology: 'cop-3pin', fault: 'boot-short' },
   },
@@ -762,7 +762,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_09/fig_02_compressor_clutch_vs_pwm.svg': {
     engine: 'pwm',
     title: 'Интерактив: Электромагнитная муфта vs ШИМ-клапан компрессора A/C',
-    task: 'Покрути скважность ШИМ от 20% до 90% и сравни средний ток со ступенчатой муфтой.',
+    task: 'На модели резистивной нагрузки сравни средний ток при 20% и 90%; это не параметры компрессора.',
     fullscreenUrl: '/simulators?tab=pwm',
     config: { dutyPct: 55, freqHz: 400, command: 'forward', supplyV: 13.8, loadOhm: 1.8, fault: 'none' },
   },

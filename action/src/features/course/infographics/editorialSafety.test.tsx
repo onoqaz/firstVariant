@@ -4,6 +4,8 @@ import { AdvancedNetsInfographic } from './AdvancedNetsInfographic';
 import { SpecialSystemsInfographic } from './SpecialSystemsInfographic';
 import { SecurityAndSteeringInfographic, keyModelVoltage } from './SecurityAndSteeringInfographic';
 
+import { AcManifoldInfographic } from './AcManifoldInfographic';
+import { IgnitionSparkInfographic } from './IgnitionSparkInfographic';
 afterEach(cleanup);
 describe('editorially reviewed safety widgets',()=>{
   it('HV review checklist never authorizes contact even when every item is checked',()=>{
@@ -39,5 +41,18 @@ describe('editorially reviewed safety widgets',()=>{
     expect(screen.getByText(/Пустая память не означает исправность/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'Лог B · добавить сравнение'}));
     expect(screen.getByText(/Изменение ПО и умысел не доказаны/)).toBeTruthy();
+  });
+  it('A/C comparison does not infer refrigerant mass or authorize intervention',()=>{
+    render(<AcManifoldInfographic />);
+    fireEvent.click(screen.getByRole('button',{name:'Оба ниже опоры'}));
+    expect(screen.getByText(/Возможны малая масса, малая производительность/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'LP ниже / HP выше'}));
+    expect(screen.getByText(/Место дефекта не доказано/)).toBeTruthy();
+  });
+  it('ignition waveform and connector functions are not conclusive diagnoses or pinouts',()=>{
+    render(<IgnitionSparkInfographic />);
+    expect(screen.getByText(/Отсутствие колебаний не доказывает межвитковое КЗ/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Катушки 2 / 3 / 4-pin'}));
+    expect(screen.getByText(/Четвёртый контакт не обязательно IGF/)).toBeTruthy();
   });
 });

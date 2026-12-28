@@ -43,12 +43,13 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
   let burnKv = 1.6 + (state.sparkGapMm - 0.8) * 0.45;
   let burnMs = 1.45 + (state.dwellMs - 2.5) * 0.18;
   let dampingCycles = 4;
-  let peakCurrentA = Number((state.dwellMs * 2.1).toFixed(1));
+  // Toy current curve with limited growth; not a calibration model.
+  let peakCurrentA = Number((8 * (1 - Math.exp(-state.dwellMs / 2))).toFixed(1));
   let dwellBaselineV = 0.2;
   let status: 'ok' | 'warn' | 'fault' = 'ok';
-  let statusLabel = 'Осциллограмма зажигания в норме';
+  let statusLabel = 'Опора синтетической модели';
   let diagnosis =
-    'Нормальный пик пробоя 8–12 кВ, ровная полка горения ~1.2–1.8 мс при 1.5–2.0 кВ и 3–5 затухающих колебаний (признак живой катушки).';
+    'Выбран сценарий без заданного дефекта; значения не являются допусками и не доказывают исправность реальной катушки.';
 
   if (state.fault === 'boot-short') {
     breakdownKv = 4.2;
@@ -58,7 +59,7 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
     status = 'fault';
     statusLabel = 'Пробой наконечника / изолятора свечи';
     diagnosis =
-      'Искра уходит на корпус мимо электродов: низкое напряжение пробоя (~4 кВ) и очень короткое горение (< 0.6 мс). Ищите «дорожки» пробоя на резиновом наконечнике.';
+      'В заданном сценарии путь утечки снижает пик. В реальности сходный сигнал возможен при других причинах, включая компрессию и датчик.';
   } else if (state.fault === 'open-hv') {
     breakdownKv = 32;
     burnKv = 0;
@@ -67,7 +68,7 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
     status = 'fault';
     statusLabel = 'Обрыв ВВ-провода / сгоревший резистор свечи';
     diagnosis =
-      'Гигантский пробойный пик (> 30 кВ) без полки горения: энергии некуда разрядиться, катушка работает на саморазрушение изоляции.';
+      'Синтетический пример высокого пика без устойчивого разряда. Не воспроизводить обрыв ВВ-цепи: это опасно для человека и оборудования.';
   } else if (state.fault === 'shorted-turns') {
     breakdownKv = 6.2;
     burnKv = 1.3;
@@ -77,7 +78,7 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
     status = 'fault';
     statusLabel = 'Межвитковое замыкание обмотки катушки';
     diagnosis =
-      'Главный признак — полное исчезновение затухающих колебаний после окончания горения искры и укороченная полка. Катушка под замену.';
+      'В данном сценарии выбрано межвитковое КЗ, но отсутствие колебаний не доказывает его в реальном сигнале: важны конструкция, тракт и независимый тест.';
   } else if (state.fault === 'weak-ground') {
     dwellBaselineV = 2.4;
     breakdownKv -= 1.8;
@@ -85,7 +86,7 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
     status = 'warn';
     statusLabel = 'Плохая масса / переходное сопротивление ключа';
     diagnosis =
-      'Линия накопления поднята с ~0.2 В до 2.4 В: катушка недополучает напряжение и даёт слабую искру при нагрузке.';
+      'Задано ухудшение первичной опоры. Реальная потеря питания и масса подтверждаются отдельно по схеме.';
   } else if (state.fault === 'lean-mixture') {
     breakdownKv += 3.2;
     burnKv = 2.9;
@@ -93,12 +94,12 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
     status = 'warn';
     statusLabel = 'Бедная смесь (наклонная / задранная полка горения)';
     diagnosis =
-      'Обеднённая смесь хуже ионизируется: напряжение горения растёт выше 2.5 кВ с подъёмом к концу полки, а время горения сокращается.';
+      'В этом сценарии полка изменилась; форму также меняют условия в цилиндре и измерительный тракт.';
   } else if (state.sparkGapMm > 1.35) {
     status = 'warn';
-    statusLabel = 'Увеличенный зазор свечи — перегрузка катушки';
+    statusLabel = 'Больший зазор в модели';
     diagnosis =
-      'Изношенный зазор задирает напряжение пробоя и ускоряет пробой изоляции наконечника/катушки.';
+      'При прочих равных увеличение зазора может повысить требование к пробивному напряжению. Пределы модели не являются допусками.';
   }
 
   return {
@@ -115,7 +116,7 @@ export function calculateIgnitionLab(state: IgnitionLabState): IgnitionLabCalc {
 }
 
 const PRESETS: { id: string; label: string; values: IgnitionLabState }[] = [
-  { id: 'norm', label: 'Норма COP', values: DEFAULT_STATE },
+  { id: 'norm', label: 'Опора COP', values: DEFAULT_STATE },
   { id: 'boot', label: 'Пробой наконечника', values: { ...DEFAULT_STATE, fault: 'boot-short' } },
   { id: 'open', label: 'Обрыв ВВ-провода', values: { ...DEFAULT_STATE, fault: 'open-hv' } },
   {
@@ -144,7 +145,7 @@ export const IgnitionLabSimulator: React.FC<IgnitionLabSimulatorProps> = ({ init
   const spikeTopY = Math.max(14, baseY - Math.min(34, calc.breakdownKv) * 3.1);
   const burnY = baseY - calc.burnKv * 11;
   const burnEndY = state.fault === 'lean-mixture' ? burnY - 12 : burnY;
-  const burnEndX = 210 + calc.burnMs * 82;
+  const burnEndX = Math.min(340, 210 + calc.burnMs * 70);
 
   let wavePath = `M 25 ${baseY} L 95 ${baseY} L 105 ${baseY + 12} L 200 ${baseY + 4} L 206 ${spikeTopY} L 210 ${burnY} L ${burnEndX.toFixed(1)} ${burnEndY.toFixed(1)}`;
   let cx = burnEndX;
@@ -181,6 +182,7 @@ export const IgnitionLabSimulator: React.FC<IgnitionLabSimulatorProps> = ({ init
         </button>
       </div>
 
+      <p className="text-xs text-slate-500">Условные рассчитанные формы, не реальные измерения или настройки. Переключатель топологии показывает выбор архитектуры; модель не рассчитывает OEM-распиновку или все отличия DIS/COP. Не подключать обычный щуп к ВВ.</p>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-5 space-y-4">
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
@@ -242,12 +244,12 @@ export const IgnitionLabSimulator: React.FC<IgnitionLabSimulatorProps> = ({ init
 
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
             <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-              Неисправность зажигания
+              Заданный сценарий
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {(
                 [
-                  { id: 'none', label: 'Катушка исправна' },
+                  { id: 'none', label: 'Без заданного дефекта' },
                   { id: 'boot-short', label: 'Пробой наконечника' },
                   { id: 'open-hv', label: 'Обрыв ВВ-цепи' },
                   { id: 'shorted-turns', label: 'Межвитковое КЗ' },
@@ -309,13 +311,13 @@ export const IgnitionLabSimulator: React.FC<IgnitionLabSimulatorProps> = ({ init
               ))}
               <path d={wavePath} fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinejoin="round" />
               <text x="115" y="156" fill="#94a3b8" fontSize="10" fontFamily="monospace">
-                Накопление (dwell) · {state.dwellMs.toFixed(1)} мс
+                Время dwell модели · {state.dwellMs.toFixed(1)} мс
               </text>
               <text x="215" y={Math.max(12, spikeTopY + 12)} fill="#fbbf24" fontSize="10" fontWeight="bold">
                 {calc.breakdownKv} кВ
               </text>
               <text x="335" y="22" fill="#38bdf8" fontSize="10" fontFamily="monospace">
-                Ток пик: {calc.peakCurrentA} A
+                Первичный ток модели: {calc.peakCurrentA} A
               </text>
             </svg>
           </div>

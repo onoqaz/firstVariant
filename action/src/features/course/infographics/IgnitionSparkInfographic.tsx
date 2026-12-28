@@ -15,12 +15,12 @@ const SPARK_DATA: Record<
   }
 > = {
   ok: {
-    label: 'Норма',
+    label: 'Сравнительная опора',
     kv: '10 кВ',
     burnMs: '1.5 мс',
     path: 'M 10 92 L 70 92 L 70 82 L 155 82 L 155 18 L 161 72 L 245 70 L 248 92 Q 258 68, 268 92 Q 278 76, 288 92 Q 298 84, 308 92 L 390 92',
     color: '#10b981',
-    verdict: 'Чёткий пик пробоя 10 кВ, ровная полка горения 1.5 мс и 3–4 затухающих колебания — катушка и свеча идеальны.',
+    verdict: 'Это синтетическая опора, а не подтверждение исправности реальной системы.',
   },
   gap: {
     label: 'Большой зазор / бедная смесь',
@@ -28,15 +28,15 @@ const SPARK_DATA: Record<
     burnMs: '0.6 мс',
     path: 'M 10 92 L 70 92 L 70 82 L 155 82 L 155 6 L 161 62 L 198 60 L 202 92 Q 212 72, 222 92 Q 232 82, 242 92 L 390 92',
     color: '#f59e0b',
-    verdict: 'Высокое пробивное напряжение 24 кВ (искра с трудом пробивает широкий зазор) и очень короткая полка горения 0.6 мс — скорый пробой катушки!',
+    verdict: 'Высокий пик и короткая полка в модели; зазор, давление, смесь и измерительный тракт — альтернативы.',
   },
   'short-coil': {
-    label: 'Межвитковое КЗ катушки',
+    label: 'Малое затухание',
     kv: '8 кВ',
     burnMs: '0.7 мс',
     path: 'M 10 92 L 70 92 L 70 82 L 155 82 L 155 34 L 161 76 L 210 78 L 214 92 L 390 92',
     color: '#ef4444',
-    verdict: 'Обрати внимание на хвост после полки горения: ЗАТУХАЮЩИЕ КОЛЕБАНИЯ ИСЧЕЗЛИ! Это 100% межвитковое КЗ внутри катушки.',
+    verdict: 'Отсутствие колебаний не доказывает межвитковое КЗ: важны конструкция, нагрузка и измерительный тракт.',
   },
   fouled: {
     label: 'Пробой наконечника / залитая свеча',
@@ -44,7 +44,7 @@ const SPARK_DATA: Record<
     burnMs: '—',
     path: 'M 10 92 L 70 92 L 70 82 L 155 82 L 155 58 L 175 78 L 235 86 L 250 92 L 390 92',
     color: '#38bdf8',
-    verdict: 'Искра стекает по трещине наконечника или мокрому изолятору на головку блока — напряжение пробоя падает до 3–4 кВ, полка завалена.',
+    verdict: 'Низкий пик совместим с утечкой, низкой компрессией или отличием регистрации. Нужны дополнительные данные.',
   },
 };
 
@@ -63,7 +63,7 @@ export const IgnitionSparkInfographic: React.FC = () => {
             Инфографика · Система зажигания
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
-            Осциллограмма искры (как читать дефект) и распиновка катушек COP 2/3/4-pin
+            Синтетическая осциллограмма и примеры функций COP; не распиновка и не допуски.
           </div>
         </div>
         <div className="flex gap-1.5">
@@ -107,7 +107,7 @@ export const IgnitionSparkInfographic: React.FC = () => {
 
           <svg viewBox="0 0 400 115" className="w-full h-auto bg-slate-950 rounded-xl border border-slate-800 select-none">
             <line x1="10" y1="92" x2="390" y2="92" stroke="#334155" strokeWidth="1" />
-            <text x="95" y="76" fill="#94a3b8" fontSize="12">Накопление (Dwell)</text>
+            <text x="95" y="76" fill="#94a3b8" fontSize="12">До пробоя</text>
             <text x="172" y="22" fill="#fbbf24" fontSize="12" fontWeight="bold">Пробой: {d.kv}</text>
             <text x="275" y="64" fill="#94a3b8" fontSize="12">Затухание</text>
             <path d={d.path} fill="none" stroke={d.color} strokeWidth="3" strokeLinejoin="round" />
@@ -142,30 +142,30 @@ export const IgnitionSparkInfographic: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs font-mono">
             <div className="p-3 rounded-xl bg-slate-950 border border-rose-500/40">
-              <div className="text-rose-400 font-bold">Пин 1: +12 В (IGN)</div>
-              <div className="font-sans text-slate-400 mt-1">Силовое питание с главного реле или преда.</div>
+              <div className="text-rose-400 font-bold">Функция: питание</div>
+              <div className="font-sans text-slate-400 mt-1">Пример функции. Не назначать контакт по количеству пинов.</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-sky-500/40">
               <div className="text-sky-400 font-bold">
-                Пин 2: {copPins === 2 ? 'Силовой ключ В ЭБУ' : 'Сигнал IGT (5 В от ЭБУ)'}
+                Функция: {copPins === 2 ? 'Внешний ключ (пример)' : 'Команда (пример)'}
               </div>
               <div className="font-sans text-slate-400 mt-1">
                 {copPins === 2
-                  ? 'Здесь ЭБУ сам рвёт силовой ток — видны выбросы 300–400 В!'
-                  : 'Слаботочный импульс 5 В: силовой транзистор IGBT спрятан внутри катушки.'}
+                  ? 'Назначение вывода и импульсные пределы только по OEM.'
+                  : 'Возможен логический вход встроенного драйвера; уровень по схеме.'}
               </div>
             </div>
             {copPins >= 3 && (
               <div className="p-3 rounded-xl bg-slate-950 border border-slate-700">
-                <div className="text-slate-200 font-bold">Пин 3: Масса GND</div>
-                <div className="font-sans text-slate-400 mt-1">Силовая масса встроенного ключа на ГБЦ/кузов.</div>
+                <div className="text-slate-200 font-bold">Функция: опора / масса</div>
+                <div className="font-sans text-slate-400 mt-1">Возможны разные силовые и сигнальные опоры.</div>
               </div>
             )}
             {copPins === 4 && (
               <div className="p-3 rounded-xl bg-slate-950 border border-emerald-500/40">
-                <div className="text-emerald-400 font-bold">Пин 4: Обратная связь (IGF)</div>
+                <div className="text-emerald-400 font-bold">Дополнительная функция</div>
                 <div className="font-sans text-slate-400 mt-1">
-                  На Toyota/Lexus: если катушка не прислала IGF, ЭБУ через 2 секунды отрубает форсунки!
+                  Может быть обратная связь или другая опора. Четвёртый контакт не обязательно IGF.
                 </div>
               </div>
             )}
