@@ -9,8 +9,8 @@ export default function OrderDiagram({state:s,run,onBack}:{state:GameState;run:(
  const main=relay?nodes.slice(0,-1):nodes;
  const display=s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'— —';
  return <div className="card order-schematic"><span className="kicker">М10 · СХЕМА ТЕКУЩЕГО ЗАКАЗА</span><h2>Электрическая цепь</h2>
- {isSensorCase(s.variant)?<><SensorDiagram/><p>Две сигнальные ветви получают общую опору; сравни показания источника, опоры, массы и входов.</p><MeterPanel state={s} run={run}/></>:!available?<><p>Выбери физические точки на условной карте; те же клеммы доступны в 3D.</p>{(isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant))&&<MeterPanel state={s} run={run}/>}</>:<>
- <p>Выбирай точки на схеме как щупы мультиметра. Это та же учебная цепь, что в 3D, скрытая неисправность не выделяется.</p>
+ {isSensorCase(s.variant)?<><SensorDiagram/><p>Две сигнальные ветви получают общую опору; сравни показания источника, опоры, массы и входов.</p><MeterPanel state={s} run={run}/></>:!available?<><p>Выбери физические точки на схеме; те же клеммы доступны в 3D.</p>{(isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant))&&<MeterPanel state={s} run={run}/>}</>:<>
+ <p>Выбирай точки на схеме как щупы мультиметра. Это та же цепь, что в 3D, скрытая неисправность не выделяется.</p>
  <svg className="scope-plot wiring-diagram" viewBox={relay?'0 0 340 338':'0 0 340 278'} role="img" aria-label="Схема измерительных точек текущего заказа">
  {main.slice(1).map((n,i)=><line key={n.point} x1={main[i].x+75} y1={main[i].y+29} x2={n.x+75} y2={n.y} stroke="#8eaaa2"/>)}
  {relay&&<path d="M165 168H185" stroke="#acb9ae" strokeWidth="2" strokeDasharray="4 2" fill="none"/>}

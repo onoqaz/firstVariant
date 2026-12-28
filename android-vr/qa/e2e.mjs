@@ -18,7 +18,8 @@ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()
 const button=label=>page.getByRole('button',{name:label,exact:true});
 const click=async label=>{if(label==='Принять первый заказ'&&!(await button(label).count()))return button('Принять заказ').click();return button(label).click();};
 const nextLegacy=async()=>{const select=page.getByLabel('Выбор следующего заказа');const seeds=await select.locator('option').evaluateAll(xs=>xs.map(x=>Number(x.value)));await select.selectOption(String(Math.min(...seeds)));await click('Следующий заказ');};
-const phase=async expected=>{await page.waitForFunction(x=>document.querySelector('[data-testid="phase"]')?.textContent?.includes(x),expected);};
+const careerLanguage=async()=>{const selected=page.locator('.tabs button.selected');if(!(await selected.count())||(await selected.innerText())!=='Заказ')return;const content=await page.locator('.console').innerText();const hud=await page.locator('.world-bottom').innerText();const labels=await page.locator('.console [aria-label],.world-bottom [aria-label]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('aria-label')).join(' '));assert.ok(!/учебн/iu.test(content+' '+hud+' '+labels),'Career copy should not label customer jobs as training: '+(content+' '+hud+' '+labels).match(/.{0,30}учебн.{0,40}/iu)?.[0]);};
+const phase=async expected=>{await page.waitForFunction(x=>document.querySelector('[data-testid="phase"]')?.textContent?.includes(x),expected);await careerLanguage();};
 const snap=async name=>{await page.screenshot({path:path.join(artifacts,name+'.png')});};
 const measure=async(red,black,expected)=>{
  await click('Снять щупы');await page.getByTestId('point-'+red).click();await page.getByTestId('point-'+black).click();
@@ -104,10 +105,10 @@ try{
  await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Выключи фары'));
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
- assert.ok((await page.getByTestId('message').textContent()).includes('Отключи учебное питание'));
- await click('Отключить учебное питание');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));result.tests.push('Agreed repair target clicked directly in 3D after power isolation');
+ assert.ok((await page.getByTestId('message').textContent()).includes('Отключи питание цепи'));
+ await click('Отключить питание цепи');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));result.tests.push('Agreed repair target clicked directly in 3D after power isolation');
  await click('Выдать автомобиль');await phase('Контроль результата');
- await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
+ await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');
  // A completed a real job while B was already open. B must not overwrite A.
  await stale.getByRole('button',{name:'Спросить у мастера',exact:true}).click();
@@ -145,9 +146,9 @@ try{
  await measure('lampPlus','lampMinus','9.20');await measure('batteryPlus','lampPlus','3.20');
  await click('Питающий контакт');await phase('Согласованный ремонт');
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
- assert.ok((await page.getByTestId('message').textContent()).includes('Отключи учебное питание'));
- await click('Отключить учебное питание');await click('Восстановить согласованный контакт');
- await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+ assert.ok((await page.getByTestId('message').textContent()).includes('Отключи питание цепи'));
+ await click('Отключить питание цепи');await click('Восстановить согласованный контакт');
+ await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('200 XP'));
  result.tests.push('Supply variant: same symptom, distinct proof, cumulative reward');
  await snap('04-second-order');
@@ -159,8 +160,8 @@ try{
   await measure('lampPlus','lampMinus','0.00');
   await measure('batteryPlus','lampPlus','12.40');await click('Питающий контакт');await phase('Диагностика');
   await measure(red,black,'12.40');await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
-  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct proof, isolation, repair, retest and cumulative reward');
   if(xp==='300'){
@@ -187,23 +188,23 @@ try{
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
  assert.ok((await page.getByTestId('save-status').textContent()).includes('резервной'));
  result.tests.push('Four completed jobs survive tab close/reopen; corrupt primary restores 400 XP and all four history records');
- for(const [seed,name,repair,xp] of [[4,'Недозаряд учебной АКБ','Нормализовать заряд учебной АКБ','500'],[5,'Потери по плюсу стартера','Восстановить силовой плюс','600'],[6,'Потери по массе двигателя','Восстановить массу двигателя','700']]){
+ for(const [seed,name,repair,xp] of [[4,'Недозаряд АКБ','Восстановить заряд АКБ','500'],[5,'Потери по плюсу стартера','Восстановить силовой плюс','600'],[6,'Потери по массе двигателя','Восстановить массу двигателя','700']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.locator('.order h2').textContent()).includes('Стартер'));
   await click('Взять мультиметр');
   await measure('batteryPlus','batteryMinus',seed===4?'12.00':'12.60');
-  await click('Включить учебный пуск');
+  await click('Включить пусковую нагрузку');
   if(seed===4){await chooseMode('clamp');await aimAt(-.51,1.10,.50);await page.getByTestId('workshop-canvas').click();assert.ok((await page.locator('.meter-probes').textContent()).includes('Силовой провод стартера'));assert.ok((await page.getByTestId('meter-reading').textContent()).includes('77.42'));await page.getByTestId('measure').click();await snap('58-starter-clamp');await click('Снять щупы');await chooseMode('V');result.tests.push('Starter current clamp placed on the actual 3D cable under synthetic load');}
   await measure('batteryPlus','batteryMinus',seed===4?'7.74':'11.42');
   if(seed!==4){await click(name);await phase('Диагностика');await measure(seed===5?'batteryPlus':'starterMinus',seed===5?'starterPlus':'batteryMinus','3.54');}
   await click(name);await phase('Согласованный ремонт');
-  await click('Остановить учебный пуск');await click('Снять щупы');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Включить учебный пуск');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
+  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': distinct starter proof, safe repair and retest');
  }
  await snap('08-starter-campaign');
- for(const [name,wrong,coil,repair,xp] of [['Не замыкается контакт K1','Нет команды катушки K1','12.40','Восстановить контакт учебного реле','800'],['Нет команды катушки K1','Не замыкается контакт K1','0.00','Восстановить командную цепь','900']]){
+ for(const [name,wrong,coil,repair,xp] of [['Не замыкается контакт K1','Нет команды катушки K1','12.40','Восстановить контакт реле','800'],['Нет команды катушки K1','Не замыкается контакт K1','0.00','Восстановить командную цепь','900']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.locator('.order h2').textContent()).includes('Обе фары'));
   await click('Включить фары');await click('Взять мультиметр');
@@ -211,54 +212,54 @@ try{
   await measure('relayIn','relayOut','12.40');await click(name);await phase('Диагностика');
   await measure('relayIn','batteryMinus','12.40');await measure('relayCoil','batteryMinus',coil);
   await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
-  await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click(repair);
-  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);
+  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');
   assert.equal(await page.locator('.lights span').nth(0).locator('i').getAttribute('class'),'on');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(name+': supply, coil and contact evidence, both lamps retested');
  }
  await snap('11-relay-campaign');
- for(const [answer,wrong,repair,xp] of [['Неучтённый воздух','Недостаточная учебная подача','Устранить виртуальную негерметичность','1000'],['Недостаточная учебная подача','Неучтённый воздух','Восстановить условную подачу','1100']]){
+ for(const [answer,wrong,repair,xp] of [['Неучтённый воздух','Недостаточная подача топлива','Устранить негерметичность','1000'],['Недостаточная подача топлива','Неучтённый воздух','Восстановить подачу топлива','1100']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Записать коррекцию на холостом ходу');assert.ok((await page.getByTestId('message').textContent()).includes('запусти модель'));
-  await click('Запустить учебный двигатель');await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать учебный индекс подачи');
+  await click('Запустить двигатель');await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать индекс подачи');
   await click(answer);await phase('Диагностика');
-  await click('Остановить учебный двигатель');await click('Отключить учебное питание');
+  await click('Остановить двигатель');await click('Отключить питание цепи');
   for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Трассер: '+q);
   await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
   for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Трассер: '+q);
-  await click('Подключить учебное питание');await click('Запустить учебный двигатель');
-  await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать учебный индекс подачи');
+  await click('Подключить питание цепи');await click('Запустить двигатель');
+  await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать индекс подачи');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': scanner, tracer, supply evidence and multi-tool retest');
  }
  await snap('22-mixture-orders');
- for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить учебный сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику, принять условный результат','1300']]){
-  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить учебный двигатель');
+ for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику и принять результат','1300']]){
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
   await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('Подключи два канала'));for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();
   await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click(answer);await phase('Диагностика');
   await click('Получить независимый контроль');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
-  await click('Остановить учебный двигатель');await click('Снять щупы осциллографа');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Запустить учебный двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click('Получить независимый контроль');
+  await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Запустить двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click('Получить независимый контроль');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': scope, motor tester and independent confirmation before/after');
  }
  await snap('23-signal-orders');
- for(const [answer,wrong,repair,xp] of [['Паразитная нагрузка при спящей сети','Учебный аудиомодуль не засыпает','Устранить учебную нагрузку','1400'],['Учебный аудиомодуль не засыпает','Паразитная нагрузка при спящей сети','Восстановить штатное засыпание модели','1500']]){
+ for(const [answer,wrong,repair,xp] of [['Паразитная нагрузка при спящей сети','Аудиомодуль не засыпает','Устранить паразитную нагрузку','1400'],['Аудиомодуль не засыпает','Паразитная нагрузка при спящей сети','Восстановить штатное засыпание','1500']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await sampleClamp('batteryCable');await click(answer);await phase('Диагностика');
-  await click('Подождать 20 учебных минут');await sampleClamp('batteryCable');await click('Сканер · записать статус сна');
+  await click('Подождать 20 минут');await sampleClamp('batteryCable');await click('Сканер · записать статус сна');
   for(const branch of ['Body','Audio','Comfort'])await sampleVoltage('mV','sleep'+branch+'In','sleep'+branch+'Out');
-  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Подождать 20 учебных минут');await sampleClamp('batteryCable');await click('Сканер · записать статус сна');
+  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Подождать 20 минут');await sampleClamp('batteryCable');await click('Сканер · записать статус сна');
   for(const branch of ['Body','Audio','Comfort'])await sampleVoltage('mV','sleep'+branch+'In','sleep'+branch+'Out');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': active vs sleep, current and fuse voltage proof and retest');
  }
  await snap('30-sleep-orders');
- const chargeObserve=async()=>{await click('Двигатель остановлен');await sampleVoltage('V','batteryPlus','batteryMinus');await click('Холостой ход модели');await sampleVoltage('V','batteryPlus','batteryMinus');await click('Нагрузочный режим модели');await sampleVoltage('V','batteryPlus','batteryMinus');await sampleVoltage('V','generatorPlus','generatorCase');await sampleVoltage('AC','generatorPlus','generatorCase');};
- for(const [answer,wrong,repair,xp] of [['Низкое DC при нормальных учебных пульсациях','Избыточная переменная составляющая','Восстановить условное регулирование','1600'],['Избыточная переменная составляющая','Низкое DC при нормальных учебных пульсациях','Восстановить условный выпрямитель','1700']]){
+ const chargeObserve=async()=>{await click('Двигатель остановлен');await sampleVoltage('V','batteryPlus','batteryMinus');await click('Холостой ход');await sampleVoltage('V','batteryPlus','batteryMinus');await click('Работа под нагрузкой');await sampleVoltage('V','batteryPlus','batteryMinus');await sampleVoltage('V','generatorPlus','generatorCase');await sampleVoltage('AC','generatorPlus','generatorCase');};
+ for(const [answer,wrong,repair,xp] of [['Низкое DC при нормальных пульсациях','Избыточная переменная составляющая','Восстановить работу регулятора','1600'],['Избыточная переменная составляющая','Низкое DC при нормальных пульсациях','Восстановить выпрямитель','1700']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('0/5'));
   assert.equal(await button('Записать DC на АКБ').count(),0);
@@ -273,9 +274,9 @@ try{
   await chargeObserve();
   assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('5/5'));
   await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('charge-feedback').textContent()).includes(xp==='1600'?'0,12 В':'0,75 В'));await click(answer);await phase('Согласованный ремонт');
-  await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');
+  await click('Двигатель остановлен');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');await click('Подключить питание цепи');
   // Reproduce screenshot: three measurements at idle and load, no battery resting reading after repair.
-  for(const mode of ['Холостой ход модели','Нагрузочный режим модели']){await click(mode);await sampleVoltage('V','batteryPlus','batteryMinus');await sampleVoltage('V','generatorPlus','generatorCase');await sampleVoltage('AC','generatorPlus','generatorCase');}
+  for(const mode of ['Холостой ход','Работа под нагрузкой']){await click(mode);await sampleVoltage('V','batteryPlus','batteryMinus');await sampleVoltage('V','generatorPlus','generatorCase');await sampleVoltage('AC','generatorPlus','generatorCase');}
   assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('4/5'));await click('Выдать автомобиль');await phase('Контроль результата');
   assert.ok((await page.getByTestId('message').textContent()).includes('АКБ DC · Двигатель остановлен'));
   if(xp==='1600')await snap('54-charge-missing-rest');
@@ -285,7 +286,7 @@ try{
  }
  await snap('31-charge-orders');
  const bodyObserve=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);await sampleVoltage('V','doorMotorPlus','doorMotorMinus');await sampleClamp('motorWire');await click('Записать движение');}};
- for(const [answer,wrong,repair,xp] of [['Потеря питания в учебном жгуте двери','Подтверждённое механическое препятствие','Восстановить условное соединение жгута','1800'],['Подтверждённое механическое препятствие','Потеря питания в учебном жгуте двери','Устранить учебное механическое препятствие','1900']]){
+ for(const [answer,wrong,repair,xp] of [['Потеря питания в жгуте двери','Подтверждённое механическое препятствие','Восстановить соединение жгута','1800'],['Подтверждённое механическое препятствие','Потеря питания в жгуте двери','Устранить механическое препятствие','1900']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('0/7'));
   assert.equal(await button('Независимый контроль направляющей').isDisabled(),true);
@@ -300,15 +301,15 @@ try{
   assert.ok(!explanation.includes('Измерь падение под нагрузкой'));
   if(xp==='1800')await snap('49-body-missing-evidence');
   await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('body-feedback').textContent()).includes('направляющей'));
-  await click('Остановить учебный привод');await click('Отключить учебное питание');
+  await click('Остановить привод');await click('Отключить питание цепи');
   assert.equal(await button('Записать напряжение привода').count(),0);assert.equal(await page.getByTestId('measure').isDisabled(),true);
   assert.equal(await button('Независимый контроль направляющей').isDisabled(),false);
   await click('Независимый контроль направляющей');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
   await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Подать команду приводу');await bodyObserve();await click('Выдать автомобиль');await phase('Контроль результата');
   assert.ok((await page.getByTestId('message').textContent()).includes('направляющей'));
-  await click('Остановить учебный привод');await click('Отключить учебное питание');await click('Независимый контроль направляющей');
+  await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
   assert.ok((await page.getByTestId('body-checklist').textContent()).includes('7/7'));
   if(xp==='1800')await snap('50-body-retest-complete');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
@@ -318,16 +319,16 @@ try{
  await snap('32-body-orders');
  const sensorNodes=['sensorRefSource','sensorRefA','sensorRefB','sensorGndA','sensorGndB','sensorASignal','sensorAInput','sensorBSignal','sensorBInput'];
  const sensorObserve=async(pos)=>{await click('Положение датчиков '+pos);await click('Записать Сканер: входы A/B');await chooseMode('V');for(const point of sensorNodes){await page.getByTestId('point-'+point).click();await page.getByTestId('point-batteryMinus').click();await page.getByTestId('measure').click();}await click('Снять щупы');};
- for(const [answer,wrong,repair,xp] of [['Локальная потеря сигнала A в соединении','Потеря общей опоры после источника','Восстановить учебный сигнальный контакт','2000'],['Потеря общей опоры после источника','Локальная потеря сигнала A в соединении','Восстановить учебную общую опору','2100']]){
+ for(const [answer,wrong,repair,xp] of [['Локальная потеря сигнала A в соединении','Потеря общей опоры после источника','Восстановить сигнальный контакт','2000'],['Потеря общей опоры после источника','Локальная потеря сигнала A в соединении','Восстановить общую опору','2100']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Записать Сканер: входы A/B');assert.ok((await page.getByTestId('message').textContent()).includes('Включи'));
   await click('Причина пока не доказана');assert.ok((await page.getByTestId('message').textContent()).includes('штрафа нет'));
-  await click('Схема текущего заказа');assert.ok(await page.getByRole('img',{name:'Учебная общая опора и две независимые сигнальные ветви'}).isVisible());await click('Вернуться к заказу');
-  await click('Включить учебные датчики');await click('Записать Сканер: входы A/B');await click(answer);await phase('Диагностика');
+  await click('Схема текущего заказа');assert.ok(await page.getByRole('img',{name:'Общая опора и две независимые сигнальные ветви'}).isVisible());await click('Вернуться к заказу');
+  await click('Включить датчики');await click('Записать Сканер: входы A/B');await click(answer);await phase('Диагностика');
   await sensorObserve('A');await click(answer);await phase('Диагностика');
   await sensorObserve('B');await click(wrong);await phase('Диагностика');await snap(xp==='2000'?'36-sensor-local':'37-sensor-reference');
-  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Согласованный ремонт');await click('Остановить учебные датчики');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');
-  await click('Подключить учебное питание');await click('Включить учебные датчики');await sensorObserve('A');await click('Выдать автомобиль');await phase('Контроль результата');
+  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Согласованный ремонт');await click('Остановить датчики');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Включить датчики');await sensorObserve('A');await click('Выдать автомобиль');await phase('Контроль результата');
   await sensorObserve('B');await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   result.tests.push(answer+': scanner and both branch values in two modes, defer, safe repair and independent retest');
  }
@@ -340,11 +341,11 @@ try{
  result.tests.push('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
- await click('Выключить фары');await click('Снять щупы');await click('Отключить учебное питание');await click('Восстановить согласованный контакт');await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
+ await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
  await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2100 XP'));
  await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),21);await snap('16-practice');
  result.tests.push('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
- await click('Стенд');await click('Потери');
+ await click('Стенд');await click('Потери');assert.ok(/УЧЕБНЫЙ СТЕНД/u.test(await page.locator('.console').innerText()));result.tests.push('Career orders use diegetic labels while independent training bench remains explicit');
  assert.ok(await page.getByTestId('lab-record').isDisabled());
  await labProbe('V','output','gnd','12.00',true);
  await click('Подключить нагрузку');
@@ -396,8 +397,8 @@ try{
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Калибровка');await page.getByTestId('tuning-career-complete').waitFor();
  result.tests.push('Two optional tuning contracts: target, conservative validation, primary fault referral and persistence');
  await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
- await click('Осмотреть учебный кабель');await labProbe('V','source','load','0.00');await labProbe('V','load','gnd','5.00');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
- await labProbe('V','source','gnd','5.00');await click('Положение кабеля B');await labProbe('V','load','gnd','2.10');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');
+ await click('Осмотреть кабель');await labProbe('V','source','load','0.00');await labProbe('V','load','gnd','5.00');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
+ await labProbe('V','source','gnd','5.00');await click('Положение кабеля B');await labProbe('V','load','gnd','2.10');await click('Обосновать дефект кабеля');await click('Заменить кабель');
  await click('Положение кабеля A');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
  await click('Положение кабеля B');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));await snap('26-cafe-side-quest');
  result.tests.push('Optional cafe job, before-after evidence and independent reward');

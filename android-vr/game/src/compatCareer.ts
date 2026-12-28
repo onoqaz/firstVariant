@@ -17,12 +17,12 @@ export interface CompatJob{
  current:number;peak:number;maxHeat:number;maxOff:number;minCycles:number;parts:Candidate[];reward:number;
 }
 const part=(id:string,name:string,method:CompatMethod,props:Partial<Omit<Candidate,'id'|'name'|'method'>>={}):Candidate=>({
- id,name,method,note:'Условный технический паспорт',part:700,adapter:0,labor:300,testing:200,delivery:0,docs:true,
+ id,name,method,note:'Технический паспорт',part:700,adapter:0,labor:300,testing:200,delivery:0,docs:true,
  voltage:12,logic:'NO',connector:'Q1',mount:'K1',steady:3,peak:8,protection:true,setup:'none',heat:32,off:0,cycles:20,...props});
 export const COMPAT_JOBS:CompatJob[]=[
  {id:'K-01',name:'Реле подсветки вещевого ящика',brief:'Вымышленный автомобиль Тайга 120. Не работает отдельная подсветка ящика; первичный дефект реле подтверждён мастером. Клиент не хочет ждать оригинал.',budget:1800,safety:false,voltage:12,logic:'NO',connector:'Q1',mount:'K1',current:3,peak:8,maxHeat:65,maxOff:1,minCycles:20,reward:180,parts:[
   part('T-01','Тайга 120 · оригинал','direct',{part:2100,note:'Подтверждена точная конфигурация'}),
-  part('S-17','Север 210 · донор','direct',{note:'Подтверждённый учебный кросс для Тайга 120'}),
+  part('S-17','Север 210 · донор','direct',{note:'Подтверждённый кросс для Тайга 120'}),
   part('L-24','Ладога 240 · донор','direct',{part:200,voltage:24,note:'Похожий корпус, катушка 24 В'}),
   part('V-08','Вега 80 · донор','direct',{part:100,peak:5,note:'Допуск переходного режима 5 А'}),
   part('S-17U','Север 210 · б/у','direct',{part:400,heat:78,cycles:12,note:'Кросс подтверждён, срок работы экземпляра неизвестен'})
@@ -37,7 +37,7 @@ export const COMPAT_JOBS:CompatJob[]=[
   part('T-45','Тайга 120 · внешне похожий датчик','functional',{part:450,logic:'NC',connector:'Q4',mount:'K4',steady:2,peak:3,note:'Противоположная логика'}),
   part('S-44','Север 210 · концевик неизвестной ревизии','direct',{part:300,logic:'ON',connector:'Q4',mount:'K4',docs:false,note:'Нет точного каталожного подтверждения'})
  ]},
- {id:'K-04',name:'Собственная подсветка экспоната',brief:'В учебном музее Берёзовки потерян блок отдельной подсветки экспоната, не автомобильная обязательная система. На стенде возможен документированный модульный комплект. Составь решение без изменения защиты.',budget:2400,safety:false,voltage:12,logic:'ON',connector:'Q6',mount:'K6',current:1,peak:3,maxHeat:55,maxOff:1,minCycles:20,reward:220,parts:[
+ {id:'K-04',name:'Собственная подсветка экспоната',brief:'В музее Берёзовки потерян блок отдельной подсветки экспоната, не автомобильная обязательная система. На стенде возможен документированный модульный комплект. Составь решение без изменения защиты.',budget:2400,safety:false,voltage:12,logic:'ON',connector:'Q6',mount:'K6',current:1,peak:3,maxHeat:55,maxOff:1,minCycles:20,reward:220,parts:[
   part('KIT-6','Комплект: источник управления, короб, согласованный интерфейс','design',{part:900,adapter:450,labor:500,testing:250,logic:'ON',connector:'Q7',mount:'K7',steady:2,peak:4,setup:'kit',note:'Все модули документированы; совместная сборка подтверждается на стенде'}),
   part('X-6','Неизвестный самодельный блок с рынка','design',{part:250,logic:'ON',connector:'Q6',mount:'K6',docs:false,protection:false,setup:'unknown',note:'Состав неизвестен, нет подтверждения сохранения защиты'}),
   part('V-06','Вега 80 · похожий блок','functional',{part:600,logic:'ON',connector:'Q6',mount:'K6',steady:2,peak:2,note:'Недостаточный переходный режим'})
@@ -52,19 +52,19 @@ export function compatPassport(job:CompatJob,c:Candidate,setup:CompatSetup):Chec
  const direct=setup==='none'&&c.setup==='none'&&c.connector===job.connector&&c.mount===job.mount;
  const fit=adapted||direct;
  return [
-  {label:'Применяемость и документация',pass:c.docs,detail:c.docs?'Документы учебного кандидата имеются':'Нет подтверждения применяемости или состава'},
+  {label:'Применяемость и документация',pass:c.docs,detail:c.docs?'Документы кандидата имеются':'Нет подтверждения применяемости или состава'},
   {label:'Функция и логика',pass:c.logic===job.logic,detail:c.logic+' / требуется '+job.logic},
   {label:'Напряжение',pass:c.voltage===job.voltage,detail:c.voltage+' / требуется '+job.voltage+' В'},
   {label:'Интерфейс и крепление',pass:fit,detail:fit?'Подтверждённое сопряжение':'Несогласованное сопряжение или выбран не тот комплект'},
   {label:'Нагрузка',pass:c.steady>=job.current&&c.peak>=job.peak,detail:'Допуск '+c.steady+'/'+c.peak+' А · нужно '+job.current+'/'+job.peak+' А'},
-  {label:'Сохранение защиты',pass:c.protection&&setup!=='unknown'&&!job.safety,detail:c.protection?'Исходная защита в модели сохранена':'Защита не подтверждена'}
+  {label:'Сохранение защиты',pass:c.protection&&setup!=='unknown'&&!job.safety,detail:c.protection?'Исходная защита сохранена на стенде':'Защита не подтверждена'}
  ];
 }
 export type BenchRecord={test:CompatTest;pass:boolean;detail:string};
 export function compatBench(job:CompatJob,c:Candidate,test:CompatTest):BenchRecord{
  switch(test){
  case 'nominal':return {test,pass:c.steady>=job.current&&c.logic===job.logic,detail:job.current+' А при допустимых '+c.steady+' А; функция '+(c.logic===job.logic?'совпала':'не совпала')};
- case 'peak':return {test,pass:c.peak>=job.peak,detail:'Пик '+job.peak+' А, предел '+c.peak+' А (учебная нагрузка)'};
+ case 'peak':return {test,pass:c.peak>=job.peak,detail:'Пик '+job.peak+' А, предел '+c.peak+' А (испытательная нагрузка)'};
  case 'cycles':return {test,pass:c.heat<=job.maxHeat&&c.cycles>=job.minCycles,detail:c.heat+' °C при пределе '+job.maxHeat+' °C; '+c.cycles+'/'+job.minCycles+' циклов'};
  case 'sleep':return {test,pass:c.off<=job.maxOff,detail:c.off+' мА при пределе '+job.maxOff+' мА'};
  }
@@ -92,7 +92,7 @@ export function compatReduce(s:CompatCareer,a:CompatAction):CompatCareer{
  if(!c)return note('Сначала выбери изделие из каталога.');
  if(a.type==='setup')return {...s,setup:a.value,passport:[],tests:[],message:'Конфигурация изменена; требуются новые доказательства.'};
  if(a.type==='method')return {...s,method:a.value,message:'Тип решения выбран. Он должен соответствовать фактам каталога.'};
- if(a.type==='review'){const passport=compatPassport(job,c,s.setup);return {...s,passport,tests:[],message:passport.every(x=>x.pass)?'Паспорт подтверждён для учебного стенда; выполни четыре испытания.':'В паспорте есть несоответствие либо отсутствует подтверждение.'};}
+ if(a.type==='review'){const passport=compatPassport(job,c,s.setup);return {...s,passport,tests:[],message:passport.every(x=>x.pass)?'Паспорт подтверждён для испытаний на стенде; выполни четыре испытания.':'В паспорте есть несоответствие либо отсутствует подтверждение.'};}
  const admitted=s.passport.length===6&&s.passport.every(x=>x.pass)&&compatPassport(job,c,s.setup).every(x=>x.pass);
  if(a.type==='test'){
   if(!admitted)return note('Испытание не разрешено: сначала подтвердить паспорт, интерфейс и защиту.');

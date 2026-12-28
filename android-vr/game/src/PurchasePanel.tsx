@@ -1,3 +1,4 @@
+import {careerMessage} from './careerCopy';
 import {useState} from 'react';
 import {PURCHASE_JOBS,PURCHASE_SOURCES,PURCHASE_LABELS,PURCHASE_DECISIONS,DECISION_LABELS,purchaseInitial,type PurchaseAction,type PurchaseReport} from './purchaseCareer';
 import {purchaseUnlocked,type GameState} from './model';
@@ -37,7 +38,7 @@ export default function PurchasePanel({state:s,onAction,onBack}:{state:GameState
     {state.stage==='work'&&<div className="task"><b>Что посоветуешь клиенту?</b><span>Не требуется обвинять продавца. Проверь источники и сформулируй выводы, затем выбери действие.</span><div className="lab-options">{PURCHASE_DECISIONS.map(decision=><button key={decision} data-testid={'purchase-decision-'+decision} onClick={()=>onAction({type:'decide',decision})}>{DECISION_LABELS[decision]}</button>)}</div></div>}
    </>}
    {state.stage==='done'&&<div className="success"><b>✓ Независимый отчёт выдан</b><ReportMemo report={state.reports[state.index]} full/>{state.index<PURCHASE_JOBS.length-1?<button className="primary" onClick={()=>{setAmount('');onAction({type:'next'});}}>Следующий клиент осмотра</button>:<b data-testid="purchase-career-complete">Три самостоятельных осмотра завершены</b>}</div>}
-   <div className="message" role="status" data-testid="purchase-message">{state.stage==='done'?'Отчёт сохранён в КПК.':state.message}</div>
+   <div className="message" role="status" data-testid="purchase-message">{state.stage==='done'?'Отчёт сохранён в КПК.':careerMessage(state.message)}</div>
    <h3>Архив независимых отчётов</h3>{!state.reports.length?<p className="tiny">Отчёт появляется только после доказанного решения.</p>:state.reports.map(r=><div className="archive-order purchase-report" key={r.job}><details><summary>{r.job} · {DECISION_LABELS[r.decision]}</summary><ReportMemo report={r}/></details></div>)}
   </>}
   <button className="secondary" onClick={onBack}>Вернуться к основному заказу</button>

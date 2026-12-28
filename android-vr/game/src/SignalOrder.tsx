@@ -1,15 +1,15 @@
 import {useState} from 'react';
 import {signalTrace,signalMotor,type SignalRecord,type ScopeChannel} from './advancedModel';
 import {isSignalCase,POINTS,SCOPE_NODES,type ScopeLead,type ScopeNode,type GameState,type Action} from './model';
-export const signalRecordText=(r:SignalRecord)=>r.kind==='scope'?'Двухканальная запись · '+(r.value?'в полученном сигнале отсутствует импульс':'формы сигналов совпадают'):r.kind==='motor'?'Мотортестер · минимальный относительный вклад '+r.value:'Независимый условный контроль · индекс '+r.value+'/100';
+export const signalRecordText=(r:SignalRecord)=>r.kind==='scope'?'Двухканальная запись · '+(r.value?'в полученном сигнале отсутствует импульс':'формы сигналов совпадают'):r.kind==='motor'?'Мотортестер · минимальный относительный вклад '+r.value:'Независимый механический контроль · индекс '+r.value+'/100';
 export default function SignalOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const [time,setTime]=useState(2),[two,setTwo]=useState(true);
  if(!isSignalCase(s.variant))return null;
  const fault=s.variant;
  const wiring=s.scopeWiring||{A:null,B:null,ref:null,selected:'A' as const};
  const path=(node:ScopeNode)=>{const pts=[];for(let i=0;i<=400;i++){const t=i/400*time*10;const val=s.lights&&!s.isolated&&wiring.ref==='scopeGround'&&node!=='scopeGround'?signalTrace(fault,s.repaired,t,(node==='scopeSource'?'A':'B') as ScopeChannel):0;pts.push((i?'L':'M')+(10+i/400*300).toFixed(2)+' '+(132-val*20).toFixed(2));}return pts.join(' ');};
- return <><div className="card controls signal-order"><h3>Осциллограф и мотортестер</h3><p>Две условные точки сигнальной цепи, четыре сравнительных импульса двигателя, отдельный нормализованный контроль. Не делай механический вывод только по относительному вкладу.</p>
- <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить учебный двигатель':'Запустить учебный двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить учебное питание':'Отключить учебное питание'}</button></div>
+ return <><div className="card controls signal-order"><h3>Осциллограф и мотортестер</h3><p>Две точки сигнальной цепи, четыре сравнительных импульса двигателя, отдельный нормализованный контроль. Не делай механический вывод только по относительному вкладу.</p>
+ <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
  <div className="meter"><h4>Подключение осциллографа</h4><div className="control-grid">{(['A','B','ref'] as ScopeLead[]).map(lead=><button key={lead} data-testid={'scope-lead-'+lead} aria-pressed={wiring.selected===lead} disabled={s.phase==='repair'} onClick={()=>run({type:'scopeSelect',lead})}>{lead==='ref'?'Опора':lead}: {wiring[lead]?POINTS[wiring[lead]!]:'не подключён'}</button>)}</div>
  {s.phase!=='repair'&&<div className="control-grid">{SCOPE_NODES.map(node=><button key={node} data-testid={'scope-node-'+node} onClick={()=>run({type:'scopeProbe',node})}>{POINTS[node]}</button>)}</div>}
  <button onClick={()=>run({type:'scopeClear'})}>Снять щупы осциллографа</button></div>
@@ -21,7 +21,7 @@ export default function SignalOrder({state:s,run}:{state:GameState;run:(a:Action
  {(s.signal||[]).length>0&&<div className="journal"><h3>Сравнительные записи</h3><ol>{s.signal?.map((r,i)=><li key={i}><span>{signalRecordText(r)}</span><small>{r.afterRepair?'после':'до'} устранения причины</small></li>)}</ol></div>}
  </div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'signalDropout'})}>Непостоянный контакт сигнальной цепи</button><button onClick={()=>run({type:'diagnose',fault:'cylinderWeak'})}>Подтверждено отклонение цилиндра, нужна механическая часть</button></div></div>}
- {s.phase==='repair'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='signalDropout'?'Восстановить учебный сигнальный контакт':'Передать механику, принять условный результат'}</button></div>}
+ {s.phase==='repair'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='signalDropout'?'Восстановить сигнальный контакт':'Передать механику и принять результат'}</button></div>}
  {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
  <button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

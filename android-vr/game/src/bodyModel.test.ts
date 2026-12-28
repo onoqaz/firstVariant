@@ -18,7 +18,7 @@ describe('player evidence feedback and seven distinct observations',()=>{
   expect(bodyChecks(records,false).filter(c=>c.record)).toHaveLength(6);
   const msg=bodyDiagnosisFeedback(records,'windowJam');
   expect(msg).toContain('0 В и 0 А');expect(msg).toContain('питание привода исчезает');
-  expect(msg).toContain('Независимый контроль направляющей');expect(msg).toContain('отключи учебное питание');
+  expect(msg).toContain('Независимый контроль направляющей');expect(msg).toContain('отключи питание цепи');
   expect(bodyDiagnosisFeedback(records,'doorHarness')).not.toContain('питание привода исчезает');
   expect(bodyProof(records,'doorHarness')).toBe(false);
   const complete=[...records,{kind:'guide',position:'B',value:100,afterRepair:false} as const];

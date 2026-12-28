@@ -38,8 +38,8 @@ export function bodyMissingText(records:BodyRecord[],afterRepair:boolean):string
  const missing=bodyChecks(records,afterRepair).filter(c=>!c.record);
  if(!missing.length)return '';
  const electrical=missing.filter(c=>c.id!=='guide');
- const items=electrical.length?'Не записаны: '+electrical.map(c=>c.label).join(', ')+'. Подключи учебное питание и подай команду приводу.':'';
- const guide=missing.some(c=>c.id==='guide')?'Не хватает независимого контроля направляющей: останови привод, отключи учебное питание, затем нажми «Независимый контроль направляющей».':'';
+ const items=electrical.length?'Не записаны: '+electrical.map(c=>c.label).join(', ')+'. Подключи питание цепи и подай команду приводу.':'';
+ const guide=missing.some(c=>c.id==='guide')?'Не хватает независимого контроля направляющей: останови привод, отключи питание цепи, затем нажми «Независимый контроль направляющей».':'';
  return [items,guide].filter(Boolean).join(' ');
 }
 export function bodyDiagnosisFeedback(records:BodyRecord[],fault:BodyFault):string{
@@ -48,7 +48,7 @@ export function bodyDiagnosisFeedback(records:BodyRecord[],fault:BodyFault):stri
  const missing=bodyMissingText(records,false);
  let contradiction='';
  if(fault==='windowJam'&&at('B-voltage')===0&&at('B-current')===0){
-  contradiction='В положении B записаны 0 В и 0 А: питание привода исчезает. В этой учебной модели при механическом препятствии напряжение сохраняется, ток возрастает, а движения нет.';
+  contradiction='В положении B записаны 0 В и 0 А: питание привода исчезает. В этой цепи при механическом препятствии напряжение сохраняется, ток возрастает, а движения нет.';
  }else if(fault==='doorHarness'&&at('B-voltage')===12.4&&at('B-current')===10&&at('B-motion')===0){
   contradiction='В положении B записаны 12,4 В, повышенный ток 10 А и отсутствие движения. Питание не исчезает: гипотеза потери питания не подтверждается. Сравни с независимым механическим наблюдением.';
  }else if(at('guide')===100&&fault==='windowJam'){

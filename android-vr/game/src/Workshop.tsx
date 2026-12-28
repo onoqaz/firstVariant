@@ -340,7 +340,7 @@ export default function Workshop({state,onInteract}:Props){
   };
   // The training breakout strip is adjacent to the car, not a hidden real ECU connector.
   const breakoutBox=box(1.76,1.15,-.53,.13,1.12,2.02,'#4a5c5b');box(1.78,.36,-.53,.12,.73,.89,'#53635e');
-  const breakoutLabel=txt('УЧЕБНЫЕ КЛЕММЫ',1.68,.20,1.68,1.78,-.53,-Math.PI/2,'#f3dda1','#435b59');
+  const breakoutLabel=txt('КОНТРОЛЬНЫЕ КЛЕММЫ',1.68,.20,1.68,1.78,-.53,-Math.PI/2,'#f3dda1','#435b59');
   const gen=cylinder(-.53,1.01,.60,.24,.32,'#85928d');gen.rotation.z=Math.PI/2;
   const extraTags=Object.entries(extraPositions).map(([name,xyz])=>({point:name as ExtraPoint,mesh:marker(...xyz,name as ExtraPoint,EXTRA_POINTS[name as ExtraPoint],name.includes('Minus')||name.includes('Gnd')||name.includes('Case')?'#d8e5e4':'#dcc16f')}));
   const wirePositions:Record<ClampWire,[number,number,number]>={
@@ -379,7 +379,7 @@ export default function Workshop({state,onInteract}:Props){
    const end=target.clone();const a=line.geometry.getAttribute('position') as T.BufferAttribute;
    a.setXYZ(0,start.x,start.y,start.z);a.setXYZ(1,start.x,start.y-.16,start.z);a.setXYZ(2,mid.x,mid.y,mid.z);a.setXYZ(3,end.x,end.y,end.z);a.needsUpdate=true;
   }
-  const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный учебный ремонт','#87cba6');
+  const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный ремонт','#87cba6');
   const repairHit=targetList.find(t=>t.id==='repairTarget')!.mesh;
   const repairLocations:Record<string,T.Vector3>={
    ground:new T.Vector3(.88,1.24,.90),supply:new T.Vector3(.42,1.24,.90),

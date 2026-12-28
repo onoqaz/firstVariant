@@ -4,7 +4,7 @@ export type CafePhase='offered'|'diagnose'|'repair'|'retest'|'done';
 export interface CafeRecord{kind:'source'|'rest'|'move'|'inspect';value:number|null;afterRepair:boolean}
 export interface CafeState{phase:CafePhase;repaired:boolean;records:CafeRecord[];message:string;observations?:string[];position?:'A'|'B'}
 export type CafeAction='discover'|'accept'|'source'|'inspect'|'rest'|'move'|'conclude'|'repair'|'finish'|{type:'position';position:'A'|'B'}|{type:'meter';meter:LabMeterState};
-export const cafeInitial=():CafeState=>({phase:'offered',repaired:false,records:[],message:'Лена: учебный USB-адаптер иногда показывает потерю питания, когда кабель меняет положение.'});
+export const cafeInitial=():CafeState=>({phase:'offered',repaired:false,records:[],message:'Лена: USB-адаптер иногда показывает потерю питания, когда кабель меняет положение.'});
 export const cafeFixture=(s:CafeState)=>({points:{source:5,load:s.position==='B'&&!s.repaired?2.1:5,gnd:0}});
 export const CAFE_REWARD={xp:80,cash:500};
 export function cafeReduce(s:CafeState,a:CafeAction):CafeState{
@@ -14,7 +14,7 @@ export function cafeReduce(s:CafeState,a:CafeAction):CafeState{
  if(a==='accept')return s.phase==='offered'?{...s,phase:'diagnose',message:'Согласовано наблюдение в независимой модели. Сравни источник и нагрузку в двух положениях кабеля.'}:note('Задача уже принята.');
  if(s.phase==='offered')return note('Сначала договорись о проверке.');
  if(typeof a==='object'){
-  if(s.phase!=='diagnose'&&s.phase!=='retest')return note('Сначала завершить согласованный учебный ремонт.');
+  if(s.phase!=='diagnose'&&s.phase!=='retest')return note('Сначала завершить согласованный ремонт.');
   if(a.type==='position')return {...s,position:a.position,message:'Кабель в положении '+a.position+'. Измерь при том же состоянии.'};
   const r=labRead(a.meter,cafeFixture(s));if(!r||r.unit!=='В')return note('Подключи щупы в режиме V⎓.');
   const observation=(s.repaired?'после':'до')+' · положение '+(s.position||'A')+' · '+({source:'источник',load:'нагрузка',gnd:'общая опора'}[a.meter.red as 'source'|'load'|'gnd'])+' → '+({source:'источник',load:'нагрузка',gnd:'общая опора'}[a.meter.black as 'source'|'load'|'gnd'])+' · '+labValueText(r);
@@ -27,14 +27,14 @@ export function cafeReduce(s:CafeState,a:CafeAction):CafeState{
  }
  if(a==='source'||a==='rest'||a==='move')return note('Выбери положение кабеля, подключи щупы и запиши показание; кнопка не измеряет.');
  if(a==='inspect'){
-  if(s.phase!=='diagnose'&&s.phase!=='retest')return note('Сначала завершить согласованный учебный ремонт.');
+  if(s.phase!=='diagnose'&&s.phase!=='retest')return note('Сначала завершить согласованный ремонт.');
   return {...s,records:[...s.records.filter(x=>x.kind!=='inspect'||x.afterRepair!==s.repaired),{kind:'inspect' as const,value:null,afterRepair:s.repaired}].slice(-80),message:'Внешний вид не доказывает исправность.'};
  }
  if(a==='conclude'){
   if(s.phase!=='diagnose'||!(['source','inspect','rest','move'] as const).every(k=>s.records.some(r=>!r.afterRepair&&r.kind===k&&r.value===(k==='inspect'?null:k==='move'?2.1:5))))return note('Нужны осмотр, источник и две записи в разных положениях.');
-  return {...s,phase:'repair',message:'Доказана зависимость от положения учебного кабеля при стабильном источнике. Согласована условная замена.'};
+  return {...s,phase:'repair',message:'Доказана зависимость от положения кабеля при стабильном источнике. Согласована замена.'};
  }
- if(a==='repair')return s.phase==='repair'?{...s,repaired:true,phase:'retest',message:'Учебный кабель заменён. Повтори оба положения.'}:note('Сначала докажи причину.');
+ if(a==='repair')return s.phase==='repair'?{...s,repaired:true,phase:'retest',message:'Кабель заменён. Повтори оба положения.'}:note('Сначала докажи причину.');
  if(a==='finish'){
   if(s.phase!=='retest'||!['rest','move'].every(k=>s.records.some(r=>r.afterRepair&&r.kind===k&&r.value===5)))return note('Нужны контрольные записи в обоих положениях.');
   return {...s,phase:'done',message:'✓ Проверка выполнена. Лена оставляет совет по электронному журналу. +80 XP · 500 ₽ игровых.'};

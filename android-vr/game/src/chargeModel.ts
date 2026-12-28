@@ -3,7 +3,7 @@
 export type ChargeFault='chargeControl'|'chargeRipple';
 export type ChargeMode='off'|'idle'|'load';
 export type ChargeRecord={kind:'battery'|'generator'|'ripple';mode:ChargeMode;value:number;afterRepair:boolean};
-export const CHARGE_LABELS:Record<ChargeMode,string>={off:'Двигатель остановлен',idle:'Холостой ход модели',load:'Нагрузочный режим модели'};
+export const CHARGE_LABELS:Record<ChargeMode,string>={off:'Двигатель остановлен',idle:'Холостой ход',load:'Работа под нагрузкой'};
 export function chargeFixture(fault:ChargeFault,repaired:boolean,mode:ChargeMode){
  if(mode==='off')return {battery:12.4,generator:12.4,ripple:0};
  const load=mode==='load';
@@ -42,7 +42,7 @@ export function chargeDiagnosisFeedback(records:ChargeRecord[],fault:ChargeFault
  const data=chargeChecks(records,false),at=(id:string)=>data.find(x=>x.id===id)?.record?.value;
  const missing=chargeMissingText(records,false);
  let detail='';
- if(fault==='chargeRipple'&&at('load-ripple')===.12&&at('load-battery')===12.3&&at('load-generator')===12.4)detail='Под нагрузкой записаны АКБ 12,30 В, выход 12,40 В и переменная составляющая 0,12 В. В этой учебной модели DC низкое, но пульсации не избыточны; гипотеза выпрямителя не подтверждается.';
- else if(fault==='chargeControl'&&at('load-ripple')===.75)detail='Под нагрузкой записана переменная составляющая 0,75 В. В учебной модели это избыточные пульсации; гипотеза только низкого DC при нормальных пульсациях не подтверждается.';
+ if(fault==='chargeRipple'&&at('load-ripple')===.12&&at('load-battery')===12.3&&at('load-generator')===12.4)detail='Под нагрузкой записаны АКБ 12,30 В, выход 12,40 В и переменная составляющая 0,12 В. В этой цепи DC низкое, но пульсации не избыточны; гипотеза выпрямителя не подтверждается.';
+ else if(fault==='chargeControl'&&at('load-ripple')===.75)detail='Под нагрузкой записана переменная составляющая 0,75 В. Для этого генератора это избыточные пульсации; гипотеза только низкого DC при нормальных пульсациях не подтверждается.';
  return [detail,missing].filter(Boolean).join(' ')||'Выбранная гипотеза не подтверждена. Сопоставь АКБ в покое и двух рабочих режимах, выход и пульсации под нагрузкой.';
 }

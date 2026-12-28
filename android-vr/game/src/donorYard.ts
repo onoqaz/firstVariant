@@ -4,8 +4,8 @@ export const DONOR_IDS:DonorId[]=['donorNew','donorUsed','donor24','donorRevisio
 // Individual fictional stock records, deliberately distinct from a catalogue match.
 const records={
  donorNew:{job:'K-01',candidate:'S-17',stock:'VZ-014',revision:'B',origin:'Север 210 · складская поставка с товарной карточкой',condition:'Не устанавливался по журналу; состояние и ресурс ещё не доказаны.'},
- donorUsed:{job:'K-01',candidate:'S-17U',stock:'VZ-008',revision:'B',origin:'Север 210 · снят с учебного кузова №2',condition:'История нагрузки неизвестна. Внешний осмотр не подтверждает ресурс.'},
- donor24:{job:'K-01',candidate:'L-24',stock:'VZ-011',revision:'C',origin:'Ладога 240 · учебный кузов №3',condition:'Корпус похож на S-17; читай маркировку напряжения.'},
+ donorUsed:{job:'K-01',candidate:'S-17U',stock:'VZ-008',revision:'B',origin:'Север 210 · снят с кузова №2',condition:'История нагрузки неизвестна. Внешний осмотр не подтверждает ресурс.'},
+ donor24:{job:'K-01',candidate:'L-24',stock:'VZ-011',revision:'C',origin:'Ладога 240 · кузов №3',condition:'Корпус похож на S-17; читай маркировку напряжения.'},
  donorRevision:{job:'K-02',candidate:'S-28',stock:'VZ-021',revision:'A',origin:'Север 210 · ранняя партия, карточка поставки',condition:'Ранняя ревизия; сравни пределы с заданием, не только разъём.'}
 } as const;
 export function donorRecord(id:DonorId){
