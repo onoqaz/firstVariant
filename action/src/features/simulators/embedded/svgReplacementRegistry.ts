@@ -163,6 +163,14 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
 
   // === Модуль 07: Кузовная электрика ===
+  '/course-images/module_07/fig_01_wiper_park_switch.svg': {
+    engine: 'model-3d',
+    title: '3D-разрез: Редуктор стеклоочистителя и концевик парковки',
+    task: 'Запусти 3D-разрез и сравни доводку по медной дорожке 53a → 53e, торможение на массу 31 и остановку посреди стекла при обрыве парковки.',
+    activationMode: 'click',
+    fullscreenUrl: '/models-3d/automotive-wiper-park.html',
+    config: { iframeSrc: '/models-3d/automotive-wiper-park.html' },
+  },
   '/course-images/module_07/fig_03_window_reverse_door_boot.svg': {
     engine: 'pwm',
     title: 'Интерактив: Реверс стеклоподъёмника (H-мост)',

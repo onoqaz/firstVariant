@@ -222,7 +222,9 @@ describe('calibration specialization rewards',()=>{
 
 it('Lena side quest is optional and pays only once',()=>{
  let s=initialState();expect(reduce(s,{type:'cafeQuest',action:'accept'}).cafeQuest).toBeUndefined();
- for(const action of ['discover','accept','inspect','source','rest','move','conclude','repair','rest','move','finish'] as const)s=reduce(s,{type:'cafeQuest',action});
+ const read=(red:string):import('./cafeQuest').CafeAction=>({type:'meter',meter:{mode:'V',red,black:'gnd',wire:null,next:'red'}});
+ const actions:import('./cafeQuest').CafeAction[]=['discover','accept','inspect',read('source'),{type:'position',position:'A'},read('load'),{type:'position',position:'B'},read('load'),'conclude','repair',{type:'position',position:'A'},read('load'),{type:'position',position:'B'},read('load'),'finish'];
+ for(const action of actions)s=reduce(s,{type:'cafeQuest',action});
  expect(s.xp).toBe(80);expect(s.cash).toBe(500);expect(reduce(s,{type:'cafeQuest',action:'finish'}).xp).toBe(80);expect(loadSave(JSON.stringify(s))?.cafeQuest?.phase).toBe('done');
 });
 it('course exercise evidence persists without advancing or paying an order',()=>{

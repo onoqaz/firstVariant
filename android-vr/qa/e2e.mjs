@@ -29,6 +29,18 @@ const takeMeter=async()=>{const b=button('Взять мультиметр');if(a
 const chooseMode=async mode=>{await takeMeter();await page.getByTestId('meter-mode-'+mode).click();};
 const sampleVoltage=async(mode,red,black,expected)=>{await chooseMode(mode);await page.getByTestId('point-'+red).click();await page.getByTestId('point-'+black).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
 const sampleClamp=async(wire,expected)=>{await chooseMode('clamp');await page.getByTestId('wire-'+wire).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
+const labProbe=async(mode,red,black,expected,diagram=false)=>{
+ await page.getByTestId('lab-mode-'+mode).click();
+ await page.getByTestId((diagram?'lab-diagram-':'lab-point-')+red).click();
+ assert.ok(await page.getByTestId('lab-record').isDisabled());
+ await page.getByTestId((diagram?'lab-diagram-':'lab-point-')+black).click();
+ assert.ok((await page.getByTestId('lab-meter-reading').textContent()).includes(expected));
+ await page.getByTestId('lab-record').click();
+};
+const labClamp=async(wire,expected)=>{
+ await page.getByTestId('lab-mode-clamp').click();assert.ok(await page.getByTestId('lab-record').isDisabled());
+ await page.getByTestId('lab-wire-'+wire).click();assert.ok((await page.getByTestId('lab-meter-reading').textContent()).includes(expected));await page.getByTestId('lab-record').click();
+};
 const pose=async()=>{
  const c=page.getByTestId('workshop-canvas');
  await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.yaw!==undefined);
@@ -333,20 +345,29 @@ try{
  await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),21);await snap('16-practice');
  result.tests.push('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');
- assert.ok((await page.getByTestId('bench-out').textContent()).includes('12.00'));
+ assert.ok(await page.getByTestId('lab-record').isDisabled());
+ await labProbe('V','output','gnd','12.00',true);
  await click('Подключить нагрузку');
- assert.ok((await page.getByTestId('bench-drop').textContent()).includes('6.00'));
- assert.ok((await page.getByTestId('bench-current').textContent()).includes('1.00'));
- await click('Обрыв');assert.ok((await page.getByTestId('bench-current').textContent()).includes('0.00'));
+ await labProbe('V','source','output','6.00',true);
+ await labProbe('V','output','source','-6.00');
+ await labClamp('branch','1.00');await labClamp('pair','0.00');
+ await click('Обрыв');await labClamp('branch','0.00');
  await snap('05-bench');
+ result.tests.push('Independent voltage stand: actual SVG terminals, signed polarity, mode and two leads required, clamp one vs both conductors');
  await click('Защита F2');await click('Восстановить F2 · 5 А');await click('Включить питание стенда');
  assert.equal(await page.getByTestId('fuse-trips').textContent(),'1');assert.equal(await page.getByTestId('fuse-state').textContent(),'ОТКРЫТ');
  await click('Исследовать ветвь без питания');assert.ok((await page.getByTestId('protection-message').textContent()).includes('не измеряется'));
- await click('Отключить питание стенда');await click('Исследовать ветвь без питания');await click('Устранить учебный дефект');await click('Исследовать ветвь без питания');await click('Восстановить F2 · 5 А');await click('Включить питание стенда');
- assert.ok((await page.getByTestId('protection-current').textContent()).includes('2.00'));
+ await page.getByTestId('lab-mode-ohm').click();await page.getByTestId('lab-point-load').click();await page.getByTestId('lab-point-gnd').click();assert.ok(await page.getByTestId('lab-record').isDisabled());assert.ok((await page.getByTestId('lab-meter-hint').textContent()).includes('не измеряется'));
+ await click('Отключить питание стенда');await click('Исследовать ветвь без питания');await click('Устранить учебный дефект');assert.ok((await page.getByTestId('protection-message').textContent()).includes('измерь сопротивление'));
+ await labProbe('ohm','load','gnd','0.20');await click('Устранить учебный дефект');
+ await labProbe('ohm','load','gnd','6.00');await click('Восстановить F2 · 5 А');await click('Включить питание стенда');
+ await click('Записать контроль защиты');assert.ok((await page.getByTestId('protection-message').textContent()).includes('Не записано'));
+ await labProbe('V','source','gnd','12.00');await labClamp('pair','0.00');
+ await click('Записать контроль защиты');assert.ok((await page.getByTestId('protection-message').textContent()).includes('напряжение на нагрузке'));
+ await labProbe('V','load','gnd','12.00');await labClamp('branch','2.00');
  await click('Записать контроль защиты');await click('Завершить упражнение');
  assert.ok((await page.getByTestId('protection-message').textContent()).includes('✓'));await snap('12-protection-bench');
- result.tests.push('Protection stand: repeated fuse trip, isolate, prove, fix, verify without larger fuse');
+ result.tests.push('Protection stand: repeated fuse trip, isolate, manually prove branch resistance, reject source voltage and paired conductors as evidence, fix and verify without larger fuse');
  await click('Лаборатория');await click('Запись 2');await click('Записать осциллограмму');await click('Выпадает импульс');assert.ok((await page.getByTestId('scope-message').textContent()).includes('✓'));await snap('17-scope');
  await click('Запись 3');await click('Каналы A + B');await click('Записать осциллограмму');await click('Необычный сдвиг двух каналов');assert.ok((await page.getByTestId('scope-message').textContent()).includes('✓'));
  await click('Мотортестер');await click('Записать вклад цилиндров');await click('Отклонение: цилиндр 3');assert.ok((await page.getByTestId('motor-message').textContent()).includes('✓'));await snap('18-motor');
@@ -375,12 +396,17 @@ try{
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Калибровка');await page.getByTestId('tuning-career-complete').waitFor();
  result.tests.push('Two optional tuning contracts: target, conservative validation, primary fault referral and persistence');
  await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
- await click('Осмотреть учебный кабель');await click('Измерить учебный источник');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');await click('Показание нагрузки, положение A');await click('Показание нагрузки, положение B');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));await snap('26-cafe-side-quest');
+ await click('Осмотреть учебный кабель');await labProbe('V','source','load','0.00');await labProbe('V','load','gnd','5.00');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
+ await labProbe('V','source','gnd','5.00');await click('Положение кабеля B');await labProbe('V','load','gnd','2.10');await click('Обосновать дефект кабеля');await click('Условно заменить учебный кабель');
+ await click('Положение кабеля A');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
+ await click('Положение кабеля B');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));await snap('26-cafe-side-quest');
  result.tests.push('Optional cafe job, before-after evidence and independent reward');
  await click('КПК');await click('Карта исходного курса · 42 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),42);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));assert.ok((await page.locator('.course-panel').textContent()).includes('М42 · Хитрости перекупов'));await snap('27-course-map');
- await click('Лабораторные из курса');for(const x of [0,1000,5000,10000]){await click(x+' Ом');await click('Записать учебное показание');}
+ await click('Лабораторные из курса');await click('0 Ом');assert.ok(await page.getByTestId('lab-record').isDisabled());
+ await labProbe('V','source','gnd','12.00');await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('Сначала запиши'));
+ for(const [x,v] of [[0,'0.00'],[1000,'6.00'],[5000,'10.00'],[10000,'10.91']]){await click(x+' Ом');await labProbe('V','mid','gnd',v);}
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('28-divider-lab');
- await click('Pull-Up ЭБУ');for(const x of ['Нормальная модель','Обрыв','Условное КЗ']){await click(x);await click('Записать учебное показание');}
+ await click('Pull-Up ЭБУ');for(const [x,v] of [['Нормальная модель','1.00'],['Обрыв','5.00'],['Условное КЗ','0.00']]){await click(x);await labProbe('V','mid','gnd',v);}
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('29-pullup-lab');
  await click('ШИМ · среднее/RMS');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
  for(const [label,avg,rms] of [['12,4 В · 25%','3.10','6.20'],['12,4 В · 50%','6.20','8.77'],['6,2 В · постоянный уровень','6.20','6.20'],['12,4 В · 75%','9.30','10.74']]){
@@ -390,8 +416,11 @@ try{
  await click('RMS и форма отличаются; ток мотора не доказан');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('47-pwm');
  result.tests.push('M02 PWM: all four measured modes, average versus RMS, reject false equivalence');
  await click('Реверс · реле');
+ assert.ok((await page.getByTestId('reverse-metrics').textContent()).includes('A — В'));
+ await labProbe('V','a','b','0.00');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
  for(const [id,a,b,d] of [['00',0,0,0],['10',12,0,12],['01',0,12,-12],['11',12,12,0]]){
-  await click('K1='+id[0]+' · K2='+id[1]);assert.ok((await page.getByTestId('reverse-metrics').textContent()).includes('A '+a+' В · B '+b+' В · A−B '+d+' В'));await click('Записать оба потенциала');
+  await click('K1='+id[0]+' · K2='+id[1]);await labProbe('V','a','gnd',a.toFixed(2));await labProbe('V','b','gnd',b.toFixed(2));await labProbe('V','a','b',d.toFixed(2));
+  assert.ok((await page.getByTestId('reverse-metrics').textContent()).includes('A '+a+' В · B '+b+' В · A−B '+d+' В'));
  }
  await click('Ноль на моторе доказывает обесточивание');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
  await click('Разность 0 В, но потенциалы различны');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('48-reverse');
