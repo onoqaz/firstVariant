@@ -259,6 +259,7 @@ describe('new interactive simulator calculation engines', () => {
   it('evaluateHotspotPick scores target clicks accurately', () => {
     expect(evaluateHotspotPick('obd2-pinout', 'pin6', 'pin6').correct).toBe(true);
     expect(evaluateHotspotPick('obd2-pinout', 'pin6', 'pin16').correct).toBe(false);
+    expect(evaluateHotspotPick('iso7638-ebs', 'pin6', 'pin6').correct).toBe(true);
   });
 
   it('calculateProbeTrace handles VDC, mV drop, OHM, and MOST optical ring', () => {
@@ -288,7 +289,7 @@ describe('new interactive simulator calculation engines', () => {
 
   it('SVG_REPLACEMENT_REGISTRY contains valid entries with /course-images/ keys', () => {
     const keys = Object.keys(SVG_REPLACEMENT_REGISTRY);
-    expect(keys.length).toBeGreaterThanOrEqual(80);
+    expect(keys.length).toBeGreaterThanOrEqual(125);
     for (const k of keys) {
       expect(k.startsWith('/course-images/module_')).toBe(true);
       expect(k.endsWith('.svg')).toBe(true);

@@ -134,4 +134,26 @@ describe('useProgressStore', () => {
     expect(result.current.state.garageBalance).toBe(68500);
     expect(result.current.rank.title).toBe('Ученик автоэлектрика');
   });
+
+  it('toggles theme without calling PUT /api/progress', async () => {
+    const fetchMock = vi.mocked(fetch);
+    const { result } = renderHook(() => useProgress(), { wrapper });
+    await waitFor(() => expect(result.current.syncStatus).not.toBe('loading'));
+
+    const initialTheme = result.current.state.theme;
+    const callsBefore = fetchMock.mock.calls.filter(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'PUT'
+    ).length;
+
+    act(() => {
+      result.current.toggleTheme();
+    });
+    expect(result.current.state.theme).toBe(initialTheme === 'dark' ? 'light' : 'dark');
+
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const callsAfter = fetchMock.mock.calls.filter(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'PUT'
+    ).length;
+    expect(callsAfter).toBe(callsBefore);
+  });
 });

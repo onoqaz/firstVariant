@@ -4,7 +4,7 @@ import {
   checkDeltaUGnd,
   checkUDivider,
   checkULamp,
-} from './WorkbenchPage';
+} from './model/workbenchModel';
 
 describe('workbench validators', () => {
   it('validates U lamp measurements', () => {

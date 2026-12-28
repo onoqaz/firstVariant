@@ -1,15 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronUp, ExternalLink, Gauge, Sliders, ToggleRight, Zap } from 'lucide-react';
-import {
-  AutomotiveCircuitSimulator,
-  type CircuitState,
-} from './AutomotiveCircuitSimulator';
-import {
-  ElectricMotorSimulator,
-  type MotorState,
-} from './ElectricMotorSimulator';
-import { RelaySimulator, type RelayState } from './RelaySimulator';
+import type { CircuitState } from './AutomotiveCircuitSimulator';
+import type { MotorState } from './ElectricMotorSimulator';
+import type { RelayState } from './RelaySimulator';
+
+const LazyCircuitSim = lazy(() =>
+  import('./AutomotiveCircuitSimulator').then((m) => ({ default: m.AutomotiveCircuitSimulator }))
+);
+const LazyMotorSim = lazy(() =>
+  import('./ElectricMotorSimulator').then((m) => ({ default: m.ElectricMotorSimulator }))
+);
+const LazyRelaySim = lazy(() =>
+  import('./RelaySimulator').then((m) => ({ default: m.RelaySimulator }))
+);
 
 export type ContextualSimTab = 'circuit' | 'motor' | 'relay';
 
@@ -267,15 +271,13 @@ export const ContextualSimulatorCard: React.FC<ContextualSimulatorCardProps> = (
 
       {expanded && (
         <div className="pt-2">
-          {match.tab === 'circuit' && (
-            <AutomotiveCircuitSimulator initialState={match.initialCircuit} />
-          )}
-          {match.tab === 'motor' && (
-            <ElectricMotorSimulator initialState={match.initialMotor} />
-          )}
-          {match.tab === 'relay' && (
-            <RelaySimulator initialState={match.initialRelay} />
-          )}
+          <Suspense
+            fallback={<div className="p-4 text-xs text-slate-500">Загрузка симулятора...</div>}
+          >
+            {match.tab === 'circuit' && <LazyCircuitSim initialState={match.initialCircuit} />}
+            {match.tab === 'motor' && <LazyMotorSim initialState={match.initialMotor} />}
+            {match.tab === 'relay' && <LazyRelaySim initialState={match.initialRelay} />}
+          </Suspense>
         </div>
       )}
     </div>

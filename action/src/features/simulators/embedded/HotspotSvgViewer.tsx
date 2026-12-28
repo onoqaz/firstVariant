@@ -40,6 +40,13 @@ export const HOTSPOT_PRESETS: Record<string, HotspotPin[]> = {
     { id: 'stop', x: 52, y: 45, label: 'Pin 4 (красный) — Стоп-сигналы', norm: '24 В при нажатии', probeMode: 'Контролька', faultHint: 'Проверяй в розетке тягача и на колодке прицепа.' },
     { id: 'abs', x: 72, y: 55, label: 'ISO 7638 — Силовой ABS прицепа', norm: '24 В / 30–40 А', probeMode: 'VDC', faultHint: 'Окисленные пины вешают EBS прицепа.' },
   ],
+  'iso7638-ebs': [
+    { id: 'pin1', x: 24, y: 36, label: 'Pin 1 — Силовой +24 В модуляторов (30 А)', norm: '24–28 В под нагрузкой', probeMode: 'VDC + тест лампой 21 Вт', faultHint: 'Окисление клеммы валит EBS при торможении.' },
+    { id: 'pin2', x: 42, y: 28, label: 'Pin 2 — Питание ЭБУ прицепа (+24 В IGN)', norm: '24 В при зажигании', probeMode: 'VDC', faultHint: 'Нет питания — прицеп не выходит на связь.' },
+    { id: 'pin3', x: 60, y: 36, label: 'Pin 3/4 — Масса ЭБУ и силовых клапанов (31)', norm: '< 0.3 В под нагрузкой', probeMode: 'ΔU (VDC)', faultHint: 'Подгоревшая масса вызывает ошибки всех клапанов.' },
+    { id: 'pin5', x: 34, y: 66, label: 'Pin 5 — Контрольная лампа неисправности ABS', norm: 'Управляется массой', probeMode: 'VDC / контролька', faultHint: 'Обрыв оставит водителя без предупреждения.' },
+    { id: 'pin6', x: 64, y: 66, label: 'Pin 6/7 — CAN ISO 11992 (CAN-H / CAN-L)', norm: '24 В дифф. шина прицепа', probeMode: 'Scope / Ω', faultHint: 'Не путать уровни ISO 11992 с обычным 5 В J1939!' },
+  ],
   'doip-sgw': [
     { id: 'sgw', x: 40, y: 45, label: 'Шлюз SGW (Security Gateway)', norm: 'Фильтрует команды записи', probeMode: 'Scanner', faultHint: 'Ошибки читаются, но сброс/адаптация заблокированы.' },
     { id: 'eth', x: 68, y: 45, label: 'DoIP (Ethernet 100 Мбит/с)', norm: 'Пины 3, 11, 12, 13 OBD', probeMode: 'RJ45/ENET', faultHint: 'Используется для прошивки современных блоков.' },
@@ -127,7 +134,7 @@ export const HotspotSvgViewer: React.FC<HotspotSvgViewerProps> = ({
     typeof initialState?.preset === 'string' && initialState.preset in HOTSPOT_PRESETS
       ? initialState.preset
       : 'obd2-pinout';
-  const pins = HOTSPOT_PRESETS[presetId] ?? [];
+  const pins = useMemo(() => HOTSPOT_PRESETS[presetId] ?? [], [presetId]);
 
   const [selectedId, setSelectedId] = useState<string>(pins[0]?.id ?? '');
   const [quizMode, setQuizMode] = useState(false);
