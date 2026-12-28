@@ -221,7 +221,7 @@ try{
  await snap('11-relay-campaign');
  for(const [answer,wrong,repair,xp] of [['Неучтённый воздух','Недостаточная подача топлива','Устранить негерметичность','1000'],['Недостаточная подача топлива','Неучтённый воздух','Восстановить подачу топлива','1100']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
-  await click('Записать коррекцию на холостом ходу');assert.ok((await page.getByTestId('message').textContent()).includes('запусти модель'));
+  await click('Записать коррекцию на холостом ходу');assert.ok((await page.getByTestId('message').textContent()).includes('запусти двигатель'));
   await click('Запустить двигатель');await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать индекс подачи');
   await click(answer);await phase('Диагностика');
   await click('Остановить двигатель');await click('Отключить питание цепи');
