@@ -48,6 +48,7 @@ function clamp(val: number, min: number, max?: number): number {
 
 export interface ElectricMotorSimulatorProps {
   initialState?: Partial<MotorState>;
+  compact?: boolean;
 }
 
 export const ElectricMotorSimulator: React.FC<ElectricMotorSimulatorProps> = ({

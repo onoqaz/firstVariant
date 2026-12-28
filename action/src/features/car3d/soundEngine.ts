@@ -1,3 +1,5 @@
+import { createAudioContext } from '../../shared/audio/audioEngine';
+
 export interface LoopAudioParams {
   enabled: boolean;
   starterActive: boolean;
@@ -22,9 +24,8 @@ export class CarSoundEngine {
     if (!this.enabled) return null;
     try {
       if (!this.ctx) {
-        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!Ctx) return null;
-        this.ctx = new Ctx();
+        this.ctx = createAudioContext();
+        if (!this.ctx) return null;
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = 0.25;
         this.masterGain.connect(this.ctx.destination);

@@ -1,5 +1,6 @@
+import { getSharedAudioContext } from '../../shared/audio/audioEngine';
+
 class GameSfxEngine {
-  private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private enabled = true;
   private lastScrubAt = 0;
@@ -13,22 +14,8 @@ class GameSfxEngine {
   }
 
   private ensureContext(): AudioContext | null {
-    if (!this.enabled || typeof window === 'undefined') return null;
-    try {
-      if (!this.ctx) {
-        const Ctx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!Ctx) return null;
-        this.ctx = new Ctx();
-      }
-      if (this.ctx.state === 'suspended') {
-        void this.ctx.resume();
-      }
-      return this.ctx;
-    } catch {
-      return null;
-    }
+    if (!this.enabled) return null;
+    return getSharedAudioContext();
   }
 
   private getNoiseBuffer(ctx: AudioContext): AudioBuffer {

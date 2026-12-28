@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { playTone } from '../../shared/audio/audioEngine';
 import {
   AlertTriangle,
   Award,
@@ -596,31 +597,11 @@ export const MultimeterProbePage: React.FC = () => {
   const [blackNode, setBlackNode] = useState<string>('BAT-');
   const [soundEnabled, setSoundEnabled] = useState(true);
 
-  const audioCtxRef = useRef<AudioContext | null>(null);
-
   const circuit = useMemo(() => CIRCUITS.find((c) => c.id === circuitId)!, [circuitId]);
 
   const playBeep = useCallback(() => {
     if (!soundEnabled) return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.value = 2150;
-      gain.gain.value = 0.03;
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.11);
-    } catch {
-      // ignore audio autoplay block
-    }
+    playTone({ frequency: 2150, durationSec: 0.11, type: 'square', gain: 0.03 });
   }, [soundEnabled]);
 
   const selectCircuit = (nextId: CircuitId) => {

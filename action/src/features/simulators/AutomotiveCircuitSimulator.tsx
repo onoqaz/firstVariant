@@ -63,6 +63,7 @@ function safeNumber(raw: string, min: number): number {
 
 export interface AutomotiveCircuitSimulatorProps {
   initialState?: Partial<CircuitState>;
+  compact?: boolean;
 }
 
 export const AutomotiveCircuitSimulator: React.FC<AutomotiveCircuitSimulatorProps> = ({
