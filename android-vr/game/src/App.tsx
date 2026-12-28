@@ -7,8 +7,8 @@ import {DONOR_IDS,donorEligible,donorRecord,type DonorId} from './donorYard';
 import {compatUnlocked} from './model';
 import CompatCareerPanel from './CompatCareerPanel';
 import SensorOrder,{sensorRecordText} from './SensorOrder';
-import {useReducer,useRef,useState} from 'react';
-import {browserCampaign,browserWrite,PRIMARY_SAVE,BACKUP_SAVE} from './saveCampaign';
+import {useEffect,useReducer,useRef,useState} from 'react';
+import {browserCampaign,browserGuardedWrite,sameSnapshot,supportsWriterLock,WRITER_LOCK,PRIMARY_SAVE,BACKUP_SAVE,type LoadResult} from './saveCampaign';
 import {worldLine,type WorldInteract} from './world';
 import Bench from './Bench';
 import ProtectionBench from './ProtectionBench';
@@ -31,19 +31,76 @@ const phaseText={intro:'Знакомство',diagnose:'Диагностика',
 export default function App(){
  const [boot]=useState(browserCampaign);
  const [campaign,setCampaign]=useState(boot.state);
- const campaignRef=useRef(boot.state);
+ const campaignRef=useRef(boot.state),snapshotRef=useRef(boot.snapshot),unsavedRef=useRef(false);
  const blocked=useRef(boot.blocked);
- const [saveStatus,setSaveStatus]=useState(boot.status==='invalid'?'Старое сохранение не читается. Не перезаписываю.':boot.status==='unavailable'?'Хранилище недоступно. Скачай резервный файл.':boot.status==='recovered'?'Восстановлено из резервной копии.':boot.status==='loaded'?'Сохранение загружено.':'Новая смена: сохранение после первого действия.');
+ const initialMode=supportsWriterLock()?'waiting':'guarded';
+ const [writerMode,setWriterMode]=useState<'waiting'|'owner'|'guarded'>(initialMode);
+ const writerRef=useRef<'waiting'|'owner'|'guarded'>(initialMode);
+ const lockRelease=useRef<(()=>void)|null>(null),lockPending=useRef(false),lockGeneration=useRef(0);
+ const [conflictCopy,setConflictCopy]=useState<GameState|null>(null);
+ const loadedText=(r:LoadResult)=>r.status==='invalid'?'Старое сохранение не читается. Не перезаписываю.':r.status==='unavailable'?'Хранилище недоступно. Скачай резервный файл.':r.status==='recovered'?'Восстановлено из резервной копии.':r.status==='loaded'?'Сохранение загружено.':'Новая карьера: сохранение после первого действия.';
+ const [saveStatus,setSaveStatus]=useState(loadedText(boot));
  const [nextChoice,setNextChoice]=useState<number|null>(null);
+ const applyLocal=(state:GameState)=>{campaignRef.current=state;setCampaign(state);};
+ const applyLoaded=(r:LoadResult)=>{
+  snapshotRef.current=r.snapshot;blocked.current=r.blocked;unsavedRef.current=false;applyLocal(r.state);
+ };
+ const changeWriter=(value:'waiting'|'owner'|'guarded')=>{writerRef.current=value;setWriterMode(value);};
+ const acquireWriter=()=>{
+  if(!supportsWriterLock()||lockPending.current||writerRef.current==='owner')return;
+  lockPending.current=true;const generation=lockGeneration.current;
+  void navigator.locks.request(WRITER_LOCK,{ifAvailable:true},lock=>{
+   if(generation!==lockGeneration.current)return;
+   lockPending.current=false;
+   if(!lock){changeWriter('waiting');setSaveStatus('Другая вкладка активна. Здесь только чтение; закрой её и нажми «Активировать вкладку».');return;}
+   const current=browserCampaign();
+   if(!sameSnapshot(snapshotRef.current,current.snapshot)){
+    if(unsavedRef.current)setConflictCopy(campaignRef.current);
+    applyLoaded(current);setNextChoice(null);setTab('order');
+   }
+   changeWriter('owner');setSaveStatus(loadedText(current));
+   return new Promise<void>(resolve=>{lockRelease.current=resolve;});
+  }).catch(()=>{
+   if(generation!==lockGeneration.current)return;
+   lockPending.current=false;changeWriter('guarded');setSaveStatus('Блокировка вкладок недоступна. Проверяю обе копии перед записью; лучше играть в одной вкладке.');
+  });
+ };
+ useEffect(()=>{
+  if(supportsWriterLock())acquireWriter();
+  const onStorage=(event:StorageEvent)=>{
+   if(event.key!==PRIMARY_SAVE&&event.key!==BACKUP_SAVE&&event.key!==null)return;
+   if(writerRef.current==='waiting')setSaveStatus('Прогресс изменился в активной вкладке. Здесь только чтение; закрой её и активируй эту.');
+   else setSaveStatus('Данные изменились в другой вкладке; следующее действие проверит актуальность.');
+  };
+  window.addEventListener('storage',onStorage);
+  return ()=>{window.removeEventListener('storage',onStorage);lockGeneration.current++;lockPending.current=false;lockRelease.current?.();lockRelease.current=null;writerRef.current=supportsWriterLock()?'waiting':'guarded';};
+ },[]);
  const persist=(next:GameState,replace=false)=>{
+  if(writerRef.current==='waiting'){setSaveStatus('Другая вкладка активна. Действие не выполнено; прогресс защищён. Закрой её и активируй эту.');return false;}
   const state={...next,saveRevision:Math.max(campaignRef.current.saveRevision??0,next.saveRevision??0)+1};
-  campaignRef.current=state;setCampaign(state);
+  if(blocked.current&&!replace){applyLocal(state);unsavedRef.current=true;setSaveStatus('Старое сохранение не читается. Не перезаписываю; скачай копию или восстанови прогресс.');return true;}
+  const result=browserGuardedWrite(snapshotRef.current,state,replace);
+  if(result.status==='conflict'){
+   if(unsavedRef.current)setConflictCopy(campaignRef.current);
+   if(result.current.status==='loaded'||result.current.status==='recovered'){
+    applyLoaded(result.current);setSaveStatus('Прогресс обновлён из другой вкладки. Старое действие не выполнено; повтори его при необходимости.');
+   }else {
+    setConflictCopy(campaignRef.current);snapshotRef.current=result.current.snapshot;blocked.current=true;setSaveStatus('Копии изменились или удалены в другой вкладке. Не перезаписываю. Скачай текущие данные и явно восстанови сохранение.');
+   }
+   setNextChoice(null);setTab('order');return false;
+  }
+  if(result.status==='blocked'){
+   blocked.current=true;snapshotRef.current=result.current.snapshot;setSaveStatus('Существующее сохранение не читается. Не перезаписываю.');return false;
+  }
+  applyLocal(state);
   if(replace)blocked.current=false;
-  if(blocked.current){setSaveStatus('Старое сохранение не читается. Не перезаписываю; скачай копию или восстанови прогресс.');return;}
-  const status=browserWrite(state);
-  setSaveStatus(status==='saved'?'Сохранено · основная и резервная копии':status==='partial'?'Сохранено только в одной копии. Скачай резервный файл.':'Не сохранено! Скачай резервный файл до закрытия вкладки.');
+  unsavedRef.current=result.status==='failed';
+  if(result.current.snapshot)snapshotRef.current=result.current.snapshot;
+  setSaveStatus(result.status==='saved'?'Сохранено · основная и резервная копии':result.status==='partial'?'Сохранено только в одной копии. Скачай резервный файл.':'Не сохранено! Скачай резервный файл до закрытия вкладки.');
+  return true;
  };
  const campaignDispatch=(a:Action)=>{
+  if(writerRef.current==='waiting'){setSaveStatus('Другая вкладка активна. Действие не выполнено; здесь только чтение.');return;}
   const next=reduce(campaignRef.current,a);
   if(next!==campaignRef.current)persist(next,a.type==='reset'||a.type==='recoverIntro');
  };
@@ -51,12 +108,13 @@ export default function App(){
   const href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
   const link=document.createElement('a');link.href=href;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
  };
- const exportSave=()=>download(JSON.stringify(campaignRef.current,null,2),'contact-progress.json');
+ const exportSave=()=>{const current=browserCampaign();const state=!unsavedRef.current&&(current.status==='loaded'||current.status==='recovered')?current.state:campaignRef.current;download(JSON.stringify(state,null,2),'contact-progress.json');};
  const exportOld=()=>{try{download(JSON.stringify({primary:localStorage.getItem(PRIMARY_SAVE),backup:localStorage.getItem(BACKUP_SAVE)},null,2),'contact-unreadable-save.json');}catch{setSaveStatus('Старое хранилище недоступно.');}};
  const importSave=async(file:File)=>{
+  if(writerRef.current==='waiting'){setSaveStatus('Импорт доступен только в активной вкладке.');return;}
   try{if(file.size>5_000_000)throw Error('size');const state=loadSave(await file.text());if(!state||state.practice)throw Error('invalid');
    if(!window.confirm('Заменить текущую смену этим сохранением?'))return;
-   persist(state,true);setPractice(false);setTab('order');setDialog('');
+   if(persist(state,true)){setPractice(false);setTab('order');setDialog('');}
   }catch{setSaveStatus('Файл не является читаемым сохранением «Контакт». Текущая смена не изменена.');}
  };
 
@@ -102,15 +160,15 @@ export default function App(){
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
  const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
  return <main className="app">
-  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Ученичество</p></div></div><div className="status"><span className="badge"><i/> {practice?'ТРЕНИРОВКА':'КАРЬЕРА'}</span><span>{career.rank} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span><button type="button" className="career-hud" data-testid="campaign-progress" onClick={()=>{setTab('progress');setDialog('');}} title="Открыть карьерные цели в КПК"><span><b>{career.count}/{career.total} заказов · {career.percent}%</b><small>{career.started}/{career.systems.length} систем попробовано</small></span><span className="career-hud-track" aria-hidden="true"><i style={{width:career.percent+'%'}}/></span><small className="career-hud-goal">{career.next?career.next.title+' · '+career.next.remaining:'Базовый этап завершён'}</small></button><span className={'save-health '+(/Не сохранено|недоступно|не читается|одной копии/.test(saveStatus)?'save-warning':'')} title={saveStatus}>{/Не сохранено|недоступно|не читается|одной копии/.test(saveStatus)?'⚠ Сохранение':/Новая смена/.test(saveStatus)?'Новая смена':'✓ Сохранение'}</span></div></header>
+  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · Глава 1 / Ученичество</p></div></div><div className="status"><span className="badge"><i/> {practice?'ТРЕНИРОВКА':'КАРЬЕРА'}</span><span>{career.rank} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span><button type="button" className="career-hud" data-testid="campaign-progress" onClick={()=>{setTab('progress');setDialog('');}} title="Открыть карьерные цели в КПК"><span><b>{career.count}/{career.total} заказов · {career.percent}%</b><small>{career.started}/{career.systems.length} систем попробовано</small></span><span className="career-hud-track" aria-hidden="true"><i style={{width:career.percent+'%'}}/></span><small className="career-hud-goal">{career.next?career.next.title+' · '+career.next.remaining:'Базовый этап завершён'}</small></button><span data-testid="save-writer" data-mode={writerMode} className={'save-health '+(writerMode==='waiting'||/Не сохранено|недоступно|не читается|одной копии|другой вкладки|изменились/.test(saveStatus)?'save-warning':'')} title={saveStatus}>{writerMode==='waiting'?'⚠ Только чтение':/Не сохранено|недоступно|не читается|одной копии|другой вкладки|изменились/.test(saveStatus)?'⚠ Сохранение':/Новая карьера/.test(saveStatus)?'Новая карьера':'✓ Сохранение'}</span></div></header>
   <div className="game-layout">
    <div className="world"><Workshop state={s} onInteract={interact}/>
     {dialog&&<div className="world-dialog" role="status"><span>{dialog}</span><button aria-label="Закрыть реплику" onClick={()=>setDialog('')}>×</button></div>}
-    <div className="world-bottom"><span>Мастерская · Берёзовка</span>{sensor?<div className="lights"><span>ДАТЧИКИ · {s.isolated?'ОБЕСТОЧЕНЫ':s.lights?'ИЗМЕРЕНИЕ':'СТОП'}</span></div>:body?<div className="lights"><span>ДВЕРЬ {s.doorPosition||'A'} · {s.lights?'КОМАНДА':'СТОП'}</span></div>:charge?<div className="lights"><span>ЗАРЯДКА · {s.isolated?'ОБЕСТОЧЕНА':s.lights?'РАБОЧИЙ РЕЖИМ':'ПОКОЙ'}</span></div>:sleep?<div className="lights"><span>СЕТЬ · {s.isolated?'ОБЕСТОЧЕНА':(s.sleepMinutes||0)+' мин'}</span></div>:mixture||signal?<div className="lights" aria-label="Учебная модель двигателя"><span>МОТОР <i className={s.lights?'on':''}/></span><span>{s.lights?(s.repaired?'РОВНО':'НЕРОВНО'):'ОСТАНОВЛЕН'}</span></div>:starting?<div className="lights" aria-label="Состояние пуска"><span>УЧЕБНЫЙ ПУСК <i className={s.lights?(starterVoltage(s)<10.8?'dim':'on'):''}/></span><span>{s.lights?(starterVoltage(s)<10.8?'ВЯЛЫЙ':'НОРМА'):'ОСТАНОВЛЕН'}</span></div>:<div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights&&(!relay||s.repaired)?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div>}<span>Учебная 12 В модель</span></div>
+    <div className="world-bottom"><span>Мастерская · Берёзовка</span>{tab==='purchase'?<div className="lights"><span>НЕЗАВИСИМЫЙ ОСМОТР · ТОЛЬКО ЧТЕНИЕ</span></div>:sensor?<div className="lights"><span>ДАТЧИКИ · {s.isolated?'ОБЕСТОЧЕНЫ':s.lights?'ИЗМЕРЕНИЕ':'СТОП'}</span></div>:body?<div className="lights"><span>ДВЕРЬ {s.doorPosition||'A'} · {s.lights?'КОМАНДА':'СТОП'}</span></div>:charge?<div className="lights"><span>ЗАРЯДКА · {s.isolated?'ОБЕСТОЧЕНА':s.lights?'РАБОЧИЙ РЕЖИМ':'ПОКОЙ'}</span></div>:sleep?<div className="lights"><span>СЕТЬ · {s.isolated?'ОБЕСТОЧЕНА':(s.sleepMinutes||0)+' мин'}</span></div>:mixture||signal?<div className="lights" aria-label="Учебная модель двигателя"><span>МОТОР <i className={s.lights?'on':''}/></span><span>{s.lights?(s.repaired?'РОВНО':'НЕРОВНО'):'ОСТАНОВЛЕН'}</span></div>:starting?<div className="lights" aria-label="Состояние пуска"><span>УЧЕБНЫЙ ПУСК <i className={s.lights?(starterVoltage(s)<10.8?'dim':'on'):''}/></span><span>{s.lights?(starterVoltage(s)<10.8?'ВЯЛЫЙ':'НОРМА'):'ОСТАНОВЛЕН'}</span></div>:<div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights&&(!relay||s.repaired)?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div>}<span>Учебная 12 В модель</span></div>
    </div>
    <aside className="console" aria-label="Панель диагностики">
     <div className="phase" data-testid="phase">{tab==='purchase'?<><span className="kicker">ДОПОЛНИТЕЛЬНЫЙ ЗАКАЗ · ОСМОТР</span><strong>{!purchaseUnlocked(s)?'Закрыто':(s.purchaseCareer||purchaseInitial()).stage==='done'?'Отчёт выдан':(s.purchaseCareer||purchaseInitial()).stage==='work'?'Сбор и выводы':'Согласование'}</strong></>:<><span className="kicker">{practice?'ТРЕНИРОВКА':'ТЕКУЩИЙ ЗАКАЗ'} · КАРТОЧКА {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></>}</div>
-    <div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length+(s.mixture?.length||0)+(s.signal?.length||0)+(s.sleep?.length||0)+(s.charge?.length||0)+(s.body?.length||0)+(s.sensor?.length||0)}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
+    {writerMode==='waiting'&&<div className="task" data-testid="writer-notice"><b>Эта вкладка только для чтения</b><span>Закрой активную игру в другой вкладке, затем активируй эту. Старый прогресс не перезаписывается.</span><button className="secondary" onClick={acquireWriter}>Активировать вкладку</button></div>}<div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length+(s.mixture?.length||0)+(s.signal?.length||0)+(s.sleep?.length||0)+(s.charge?.length||0)+(s.body?.length||0)+(s.sensor?.length||0)}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
     {tab==='purchase'?<PurchasePanel state={s} onAction={action=>run({type:'purchaseCareer',action})} onBack={()=>setTab('order')}/>:tab==='donors'?<DonorYard state={s} selected={donor} onSelect={setDonor} onCatalog={()=>{setTab('bench');setBenchMode('compat');}} onCarry={id=>{if(donorEligible(s.compatCareer,donor,compatUnlocked(s))&&id===donorRecord(donor).candidate){run({type:'compatCareer',action:{type:'select',id}});setTab('bench');setBenchMode('compat');}}}/>:tab==='scheme'?<OrderDiagram state={s} run={run} onBack={()=>setTab('order')}/>:tab==='course'?<CoursePanel state={campaign} onLab={()=>{setTab('bench');setBenchMode('courseLabs');}}/>:tab==='side'?<CafeQuest state={s} onAction={action=>run({type:'cafeQuest',action})}/>:tab==='progress'?<Progress state={campaign} onPractice={startPractice} onCafe={()=>{if(!practice)setTab('side');}} onCourse={()=>setTab('course')} onCompat={()=>{setTab('bench');setBenchMode('compat');}} onPurchase={()=>{setTab('purchase');setDialog('');}}/>:tab==='inventory'?<div className="card inventory">
       <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
@@ -152,7 +210,7 @@ export default function App(){
      </>)}
     </>}
     <div role="status" className="message" data-testid="message">{dialog||s.message}</div>
-    <footer><span data-testid="save-status" role="status">{practice?'Прогресс карьеры защищён · ':''}{saveStatus}</span><button className="text-button" onClick={exportSave}>Скачать сохранение</button><label className="text-button">Загрузить сохранение<input aria-label="Загрузить сохранение" type="file" accept="application/json,.json" onChange={e=>{const file=e.target.files?.[0];if(file)void importSave(file);e.target.value='';}}/></label>{blocked.current&&<button className="text-button" onClick={exportOld}>Скачать нечитаемую копию</button>}{!practice&&campaign.xp===0&&!completedSeeds(campaign).length&&!campaign.recoveredIntro&&<button data-testid="recover-intro" className="text-button" onClick={()=>{if(window.confirm('Восстановить четыре ранее пройденных заказа фар? 400 XP и 6000 игровых ₽ до учёта покупок. Измерений в архиве не будет.')){run({type:'recoverIntro'});setTab('order');}}}>Восстановить 4 вводных заказа</button>}{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');setNextChoice(null);run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
+    <footer><span data-testid="save-status" role="status">{practice?'Прогресс карьеры защищён · ':''}{saveStatus}</span><button className="text-button" onClick={exportSave}>Скачать сохранение</button>{conflictCopy&&<button className="text-button" onClick={()=>download(JSON.stringify(conflictCopy,null,2),'contact-conflict-copy.json')}>Скачать копию до конфликта</button>}<label className="text-button">Загрузить сохранение<input aria-label="Загрузить сохранение" type="file" disabled={writerMode==='waiting'} accept="application/json,.json" onChange={e=>{const file=e.target.files?.[0];if(file)void importSave(file);e.target.value='';}}/></label>{blocked.current&&<button className="text-button" onClick={exportOld}>Скачать нечитаемую копию</button>}{!practice&&campaign.xp===0&&!completedSeeds(campaign).length&&!campaign.recoveredIntro&&<button data-testid="recover-intro" className="text-button" disabled={writerMode==='waiting'} onClick={()=>{if(window.confirm('Восстановить четыре ранее пройденных заказа фар? 400 XP и 6000 игровых ₽ до учёта покупок. Измерений в архиве не будет.')){run({type:'recoverIntro'});setTab('order');}}}>Восстановить 4 вводных заказа</button>}{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" disabled={writerMode==='waiting'} onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');setNextChoice(null);run({type:'reset',seed:0});}}}>Новая игра</button>}</footer>
    </aside>
   </div>
   <div className="bottom-note">WEB FIRST · вертикальный срез 2.6 · учебная симуляция не заменяет заводскую документацию</div>

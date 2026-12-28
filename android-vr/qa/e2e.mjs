@@ -1,10 +1,14 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
+import {tmpdir} from 'node:os';
+import {createServer,request as httpRequest} from 'node:http';
+import {request as httpsRequest} from 'node:https';
 
 const base=process.env.BASE_URL||'http://localhost:8082/';
 const artifacts=process.env.ARTIFACTS||'../artifacts';
+const portableDir=await mkdtemp(path.join(tmpdir(),'contact-save-qa-'));const portablePath=path.join(portableDir,'actual-export.json');
 await mkdir(artifacts,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
@@ -60,6 +64,7 @@ try{
  await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-locked').waitFor();await click('Заказ');result.tests.push('Expert compatibility career is locked at start');
  await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-locked').waitFor();await click('Заказ');result.tests.push('Independent buyer career is locked before four main orders and 400 XP');
  await click('Принять первый заказ');await phase('Диагностика');
+ const stale=await context.newPage();await stale.goto(base,{waitUntil:'networkidle'});await page.bringToFront();
  await click('Включить фары');await click('Взять мультиметр');
  await click('Плохая масса');await phase('Диагностика');
  assert.ok((await page.getByTestId('message').textContent()).includes('Нет достаточного доказательства'));
@@ -84,6 +89,15 @@ try{
  await click('Выдать автомобиль');await phase('Контроль результата');
  await click('Подключить учебное питание');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await snap('02-retest');
  await click('Выдать автомобиль');await phase('Заказ выдан');await snap('03-completed');
+ // A completed a real job while B was already open. B must not overwrite A.
+ await stale.getByRole('button',{name:'Спросить у мастера',exact:true}).click();
+ await stale.waitForFunction(()=>{const t=document.querySelector('[data-testid="save-status"]')?.textContent||'';return /Старое действие не выполнено|Действие не выполнено/.test(t);});
+ const fresh=await context.newPage();await fresh.goto(base,{waitUntil:'networkidle'});
+ assert.ok((await fresh.locator('.status').textContent()).includes('100 XP'));
+ await fresh.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await fresh.locator('.archive-order').count(),1);
+ await fresh.close();await stale.close();await page.bringToFront();
+ result.tests.push('Actual first completed order survives stale B interaction; fresh C retains 100 XP and one archive record');
+
  await page.reload({waitUntil:'networkidle'});await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes('100 XP'));
  result.tests.push('Ground variant: proof, safety, repair, retest, persistence');
  assert.equal(await page.getByLabel('Выбор следующего заказа').inputValue(),'4');
@@ -223,11 +237,19 @@ try{
  await snap('30-sleep-orders');
  const chargeObserve=async()=>{await click('Двигатель остановлен');await click('Записать DC на АКБ');await click('Холостой ход модели');await click('Записать DC на АКБ');await click('Нагрузочный режим модели');await click('Записать DC на АКБ');await click('Записать DC на выходе');await click('Записать переменную составляющую');};
  for(const [answer,wrong,repair,xp] of [['Низкое DC при нормальных учебных пульсациях','Избыточная переменная составляющая','Восстановить условное регулирование','1600'],['Избыточная переменная составляющая','Низкое DC при нормальных учебных пульсациях','Восстановить условный выпрямитель','1700']]){
-  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await chargeObserve();
-  await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
-  await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');await chargeObserve();
-  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
-  result.tests.push(answer+': DC, source comparison and ripple retest');
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('0/5'));await chargeObserve();
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('5/5'));
+  await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('charge-feedback').textContent()).includes(xp==='1600'?'0,12 В':'0,75 В'));await click(answer);await phase('Согласованный ремонт');
+  await click('Двигатель остановлен');await click('Отключить учебное питание');await click(repair);await phase('Контроль результата');await click('Подключить учебное питание');
+  // Reproduce screenshot: three measurements at idle and load, no battery resting reading after repair.
+  for(const mode of ['Холостой ход модели','Нагрузочный режим модели']){await click(mode);for(const label of ['Записать DC на АКБ','Записать DC на выходе','Записать переменную составляющую'])await click(label);}
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('4/5'));await click('Выдать автомобиль');await phase('Контроль результата');
+  assert.ok((await page.getByTestId('message').textContent()).includes('АКБ DC · Двигатель остановлен'));
+  if(xp==='1600')await snap('54-charge-missing-rest');
+  await click('Двигатель остановлен');await click('Записать DC на АКБ');
+  assert.ok((await page.getByTestId('charge-checklist').textContent()).includes('5/5'));await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  result.tests.push(answer+': DC and ripple proof, exact missing resting battery record and safe completion without redundant restart');
  }
  await snap('31-charge-orders');
  const bodyObserve=async()=>{for(const pos of ['A','B']){await click('Положение двери '+pos);await click('Записать напряжение привода');await click('Записать ток клещами');await click('Записать движение');}};
@@ -432,9 +454,15 @@ try{
  await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
  await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-career-complete').waitFor();
  assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
+ assert.ok((await page.getByTestId('purchase-memo-P-03-current').textContent()).includes('Михаил:'));
+ const prior=page.locator('.purchase-report').filter({hasText:'P-01'});await prior.locator('summary').first().click();const memo=page.getByTestId('purchase-memo-P-01-archive');await memo.getByText('На чём основан вывод',{exact:false}).click();assert.ok((await memo.textContent()).includes('1,609344'));await snap('56-purchase-debrief');
+ result.tests.push('Buyer reaction and saved reasoning debrief are readable after reopening, with source and budget limitations');
  await click('КПК');await click('Карта исходного курса · 42 модуля');
  for(const id of ['М37 ·','М42 ·'])assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:id}).textContent()).includes('Доказательств: 3'));
  result.tests.push('Three pre-purchase reports grant rewards once, survive reload, map actual evidence to M37 and M42');
+ const actualDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Скачать сохранение',exact:true}).click();
+ const exported=await actualDownload;assert.equal(exported.suggestedFilename(),'contact-progress.json');await exported.saveAs(portablePath);
+
 
  // New browser save: interact with the actual master mesh through the camera.
  await page.getByRole('button',{name:'Новая игра'}).scrollIntoViewIfNeeded();
@@ -486,6 +514,46 @@ try{
   assert.ok((await rp.locator('.status').textContent()).includes('400 XP'));
   result.tests.push('One-time 400 XP recovery, exported portable save, import and reopen; no fabricated archive');
  }finally{await recovery.close();}
+
+ // Test the trusted localhost origin inside the QA container, with real browser locks and
+ // an actual downloaded file brought into a fresh browser context. The proxy serves only
+ // this Compose web service; http://web above exercises the non-secure LAN-style guard.
+ const target=new URL(base);
+ const relay=createServer((req,res)=>{
+  const dest=new URL(req.url||'/',target);
+  if(dest.origin!==target.origin){res.writeHead(400);res.end();return;}
+  const forward=(dest.protocol==='https:'?httpsRequest:httpRequest)(dest,{method:req.method,headers:{...req.headers,host:dest.host}},up=>{res.writeHead(up.statusCode||502,up.headers);up.pipe(res);});
+  forward.on('error',()=>{res.writeHead(502);res.end();});req.pipe(forward);
+ });
+ await new Promise(resolve=>relay.listen(0,'127.0.0.1',resolve));
+ const local='http://127.0.0.1:'+relay.address().port+'/';
+ const secure=await browser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
+ try{
+  const aa=await secure.newPage();await aa.goto(local,{waitUntil:'networkidle'});
+  assert.equal(await aa.evaluate(()=>window.isSecureContext&&!!navigator.locks),true);
+  await aa.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  const bb=await secure.newPage();await bb.goto(local,{waitUntil:'networkidle'});
+  await bb.getByTestId('writer-notice').waitFor();
+  const importInto=async p=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await p.waitForFunction(()=>document.querySelector('.status')?.textContent.includes('4120 XP'));};
+  await importInto(aa);assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
+  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
+  assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
+  const cc=await secure.newPage();await cc.goto(local,{waitUntil:'networkidle'});assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
+  await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
+  // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
+  aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await aa.waitForFunction(()=>document.querySelector('.status strong')?.textContent==='0 XP');
+  await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
+  await importInto(aa);await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
+  assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  await aa.close();await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
+  await bb.waitForFunction(()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
+  assert.ok((await bb.locator('.status').textContent()).includes('4120 XP'));
+  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),21);
+  await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
+  result.tests.push('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 21 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
+ }finally{await secure.close();await new Promise(resolve=>relay.close(resolve));}
  // Actual Chromium mobile emulation, not a physical Android/VR device.
  const mobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  try{
@@ -515,5 +583,5 @@ try{
  result.passed=false;result.failure=String(e);await snap('failure').catch(()=>{});console.error(e);process.exitCode=1;
 }finally{
  await writeFile(path.join(artifacts,'e2e-result.json'),JSON.stringify(result,null,2));
- await context.tracing.stop({path:path.join(artifacts,'trace.zip')});await browser.close();
+ await context.tracing.stop({path:path.join(artifacts,'trace.zip')});await browser.close();await rm(portableDir,{recursive:true,force:true});
 }

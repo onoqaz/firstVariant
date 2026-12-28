@@ -243,7 +243,7 @@ describe('charge orders from M05',()=>{
    const observe=(x:GameState)=>apply(x,{type:'chargeMode',mode:'off'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'idle'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'load'},{type:'chargeRecord',kind:'battery'},{type:'chargeRecord',kind:'generator'},{type:'chargeRecord',kind:'ripple'});
    state=observe(state);expect(hasProof(state,fault)).toBe(true);expect(hasProof(state,wrong)).toBe(false);
    state=apply(state,{type:'diagnose',fault},{type:'chargeMode',mode:'off'},{type:'isolate'},{type:'repair',fault},{type:'isolate'});
-   state=observe(state);expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].charge).toHaveLength(10);
+   state=apply(state,{type:'chargeMode',mode:'idle'},{type:'chargeRecord',kind:'battery'},{type:'chargeMode',mode:'load'},{type:'chargeRecord',kind:'battery'},{type:'chargeRecord',kind:'generator'},{type:'chargeRecord',kind:'ripple'});expect(hasRetest(state)).toBe(false);expect(reduce(state,{type:'finish'}).message).toContain('АКБ DC · Двигатель остановлен');state=apply(state,{type:'chargeMode',mode:'off'},{type:'chargeRecord',kind:'battery'});expect(hasRetest(state)).toBe(true);state=reduce(state,{type:'finish'});expect(state.phase).toBe('done');expect(state.history?.[0].charge).toHaveLength(10);
   });
  }
 });
