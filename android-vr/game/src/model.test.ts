@@ -259,3 +259,9 @@ describe('two body actuator orders',()=>{
   });
  }
 });
+it('W27 new course badges survive saves without rewards or duplicates',()=>{
+ let s=initialState(0);s=reduce(s,{type:'completeCourseLab',lab:'pwm'});s=reduce(s,{type:'completeCourseLab',lab:'reverse'});
+ s=reduce(s,{type:'completeCourseLab',lab:'pwm'});
+ expect(s.courseBadges).toEqual(['pwm','reverse']);expect(s.xp).toBe(0);expect(s.cash).toBe(0);
+ expect(loadSave(JSON.stringify(s))?.courseBadges).toEqual(['pwm','reverse']);
+});

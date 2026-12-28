@@ -37,7 +37,7 @@ export const COURSE_MODULES:CourseModule[]=[
     "labs": [
       "scope"
     ],
-    "next": "Делитель NTC и Pull-Up; затем реверс, ШИМ и ток покоя",
+    "next": "Учебная локализация скрытого обрыва в цепи и отдельный контроль нескольких путей.",
     "file": "Module_02_Домашний_стенд_и_лабораторные_работы.md",
     "sourceSha": "94a998943d91f5507135ef6af3c2f4428d899d0b",
     "question": "Module_02_Домашний_стенд_и_лабораторные_работы_questions.md",
@@ -686,9 +686,9 @@ export const COURSE_MODULES:CourseModule[]=[
     "questionSha": "35e867cd3d6a98683e6d6120f35382b7f4e5a902"
   }
 ];
-export type CourseLabId='divider'|'pullup'|'schemeDe'|'schemeAsia'|'schemeUs';
-export const COURSE_LAB_IDS:CourseLabId[]=['divider','pullup','schemeDe','schemeAsia','schemeUs'];
-export const COURSE_LAB_LINKS:Record<number,CourseLabId[]>={1:['divider','pullup'],2:['divider','pullup'],21:['pullup'],10:['schemeDe','schemeAsia','schemeUs'],11:['schemeDe'],12:['schemeAsia'],13:['schemeUs']};
+export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';
+export const COURSE_LAB_IDS:CourseLabId[]=['divider','pullup','pwm','reverse','schemeDe','schemeAsia','schemeUs'];
+export const COURSE_LAB_LINKS:Record<number,CourseLabId[]>={1:['divider','pullup','pwm','reverse'],2:['divider','pullup','pwm','reverse'],21:['pullup'],10:['schemeDe','schemeAsia','schemeUs'],11:['schemeDe'],12:['schemeAsia'],13:['schemeUs']};
 export function dividerVoltage(source:number,topOhms:number,bottomOhms:number):number{
  if(!Number.isFinite(source)||!Number.isFinite(topOhms)||!Number.isFinite(bottomOhms)||topOhms<=0||bottomOhms<0)return 0;
  return source*bottomOhms/(topOhms+bottomOhms);

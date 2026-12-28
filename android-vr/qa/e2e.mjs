@@ -288,7 +288,21 @@ try{
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('28-divider-lab');
  await click('Pull-Up ЭБУ');for(const x of ['Нормальная модель','Обрыв','Условное КЗ']){await click(x);await click('Записать учебное показание');}
  await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('✓'));await snap('29-pullup-lab');
- await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());
+ await click('ШИМ · среднее/RMS');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
+ for(const [label,avg,rms] of [['12,4 В · 25%','3.10','6.20'],['12,4 В · 50%','6.20','8.77'],['6,2 В · постоянный уровень','6.20','6.20'],['12,4 В · 75%','9.30','10.74']]){
+  await click(label);const data=await page.getByTestId('wave-metrics').textContent();assert.ok(data.includes('Среднее '+avg));assert.ok(data.includes('RMS '+rms));await click('Записать форму и величины');
+ }
+ await click('Сигналы одинаковы, ток мотора одинаков');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
+ await click('RMS и форма отличаются; ток мотора не доказан');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('47-pwm');
+ result.tests.push('M02 PWM: all four measured modes, average versus RMS, reject false equivalence');
+ await click('Реверс · реле');
+ for(const [id,a,b,d] of [['00',0,0,0],['10',12,0,12],['01',0,12,-12],['11',12,12,0]]){
+  await click('K1='+id[0]+' · K2='+id[1]);assert.ok((await page.getByTestId('reverse-metrics').textContent()).includes('A '+a+' В · B '+b+' В · A−B '+d+' В'));await click('Записать оба потенциала');
+ }
+ await click('Ноль на моторе доказывает обесточивание');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
+ await click('Разность 0 В, но потенциалы различны');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('48-reverse');
+ result.tests.push('M02 reversed polarity: all four terminal states, zero differential does not prove isolation');
+ await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());assert.ok(await button('✓ ШИМ · среднее/RMS').count());assert.ok(await button('✓ Реверс · реле').count());
  result.tests.push('Expanded 41-module course map, divider and Pull-Up laboratory models and save persistence');
  await click('Чтение схем · М10–13');await click('F2 · соседняя');assert.ok((await page.getByTestId('schema-message').textContent()).includes('не очередной'));
  for(const x of ['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'])await click(x);
