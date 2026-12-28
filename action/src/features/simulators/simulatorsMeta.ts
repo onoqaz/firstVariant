@@ -155,7 +155,7 @@ export const SIMULATOR_TABS: SimulatorTabMeta[] = [
   {
     id: 'vacuum',
     label: 'Вакуум, наддув и дым',
-    desc: 'MAP, inHg, Mityvac, дымогенератор, ВУТ и N75/VNT',
+    desc: 'MAP/BARO, архивы дыма и удержания, ВУТ и N75/VNT — без допуска к работам',
     level: 2,
     moduleId: '24',
     moduleLabel: 'Модуль 24 — Вакуумные системы автомобиля',
@@ -220,7 +220,7 @@ export const STANDALONE_LABS: StandaloneLabMeta[] = [
   {
     id: 'fuel-trims',
     title: 'Топливные коррекции STFT/LTFT',
-    desc: 'Диагностика подсосов, давления топлива и расходомера по сканеру',
+    desc: 'Сравнение синтетических коррекций и независимых архивов подачи/воздуха',
     to: '/fuel-trims',
     badge: 'Live Data',
     level: 2,

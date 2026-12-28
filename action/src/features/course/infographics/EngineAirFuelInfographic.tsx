@@ -10,32 +10,32 @@ export const EngineAirFuelInfographic: React.FC = () => {
   // Mixture balance scale angle & STFT
   let stftVal = '+1.0%';
   let tiltDeg = 0; // negative = lean (more air than MAF measured / less fuel), positive = rich
-  let verdict = 'Идеал: на 14.7 кг воздуха ровно 1 кг бензина — лямбда у λ = 1.00.';
+  let verdict = 'Условный состав бензина: 14,7 кг воздуха на 1 кг топлива при λ=1. Целевой состав зависит от топлива и режима.';
 
   if (mixFault === 'vac') {
     if (rpmMode === 'idle') {
-      stftVal = '+24.0% (БЕДНАЯ!)';
+      stftVal = '+24.0% (добавление)';
       tiltDeg = -14;
-      verdict = 'На ХХ разрежение во впуске высокое — воздух свистит через щель мимо ДМРВ! ЭБУ льёт +24% топлива.';
+      verdict = 'В этой модели малая нагрузка и положительная коррекция поддерживают гипотезу неучтённого воздуха; нужен отдельный отчёт герметичности.';
     } else {
-      stftVal = '+3.2% (почти норма)';
+      stftVal = '+3.2% (модель)';
       tiltDeg = -2;
-      verdict = 'На 3000 об/мин дроссель открыт, поток через MAF огромный — доля подсоса растворилась, STFT упал к 0%!';
+      verdict = 'При большем расходе в модели коррекция уменьшилась. Одной сравнительной записи недостаточно для локализации.';
     }
   } else if (mixFault === 'pump') {
     if (rpmMode === 'idle') {
-      stftVal = '+2.5% (на ХХ хватает)';
+      stftVal = '+2.5% (модель)';
       tiltDeg = -2;
-      verdict = 'На холостом ходу топлива нужно мало — уставший насос справляется, кажется что всё ОК.';
+      verdict = 'При малой нагрузке отклонение мало. Это не подтверждает производительность насоса во всех режимах.';
     } else {
-      stftVal = '+23.5% (ГОЛОДАНИЕ!)';
+      stftVal = '+23.5% (добавление)';
       tiltDeg = -14;
-      verdict = 'На 3000 об/мин расход топлива растёт в разы, давление в рампе падает — ЭБУ упирается в +23.5% и машина не тянет!';
+      verdict = 'В модели под нагрузкой коррекция больше. Требуется сопоставимый отчёт подачи и достоверности датчиков.';
     }
   } else if (mixFault === 'injector') {
-    stftVal = rpmMode === 'idle' ? '-19.0% (БОГАТАЯ)' : '-12.0% (БОГАТАЯ)';
+    stftVal = rpmMode === 'idle' ? '-19.0% (уменьшение)' : '-12.0% (уменьшение)';
     tiltDeg = 12;
-    verdict = 'Форсунка подтекает — в цилиндре лишний бензин. Лямбда видит богатую смесь, ЭБУ урезает впрыск в минус!';
+    verdict = 'Отрицательная коррекция совместима с избыточной подачей, но течь форсунки подтверждает отдельный профессиональный отчёт.';
   }
 
   return (
@@ -47,7 +47,7 @@ export const EngineAirFuelInfographic: React.FC = () => {
             Инфографика · Дыхание и питание мотора
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
-            ВКГ (картерные газы), EGR и весы топливной смеси 14.7 : 1
+            ВКГ, EGR и условный состав смеси
           </div>
         </div>
         <div className="flex gap-1.5">
@@ -73,6 +73,7 @@ export const EngineAirFuelInfographic: React.FC = () => {
         </div>
       </div>
 
+      <p className="text-xs text-slate-300">Схемы и значения учебные, не OEM-параметры; не вскрывать топливную систему.</p>
       {tab === 'pcv-egr' && (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-1.5">
@@ -151,7 +152,7 @@ export const EngineAirFuelInfographic: React.FC = () => {
             {/* Oil seal blow-out on frozen PCV */}
             {pcvMode === 'frozen' && (
               <text x="255" y="152" textAnchor="middle" fill="#f87171" fontSize="12" fontWeight="900">
-                Давит масло через сальники!
+                Риск роста давления
               </text>
             )}
 
@@ -181,13 +182,13 @@ export const EngineAirFuelInfographic: React.FC = () => {
 
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-200">
             {pcvMode === 'ok' &&
-              'Норма: картерные газы аккуратно дожигаются на впуске, а EGR открывается только в движении для снижения NOx.'}
+              'PCV дозирует поток картерных газов, EGR возвращает часть выхлопа в предусмотренных режимах. Архитектура и управление различаются.'}
             {pcvMode === 'pcv-leak' &&
-              'Рваная мембрана ВКГ: лишний уличный воздух залетает во впуск мимо ДМРВ (MAF) — свист под крышкой, масложор и бедная смесь STFT +24% (P0171).'}
+              'В выбранной модели непредусмотренный поток через PCV меняет учёт воздуха. Нужны отдельное наблюдение и локализация.'}
             {pcvMode === 'frozen' &&
-              'Замёрзший сапун: в картере растёт давление, масляный щуп выбивает, а масло течёт через сальники и прокладки.'}
+              'Ограничение вентиляции может повысить картерное давление. Реальная проверка и критерий по изготовителю.'}
             {pcvMode === 'egr-stuck' &&
-              'Заклинивший открытый EGR: выхлопные газы без кислорода душат мотор на холостом ходу — мотор троит и глохнет на светофорах (при этом под газом едет).'}
+              'В модели неожиданный поток EGR ухудшает устойчивость. Состав выхлопа различается; сравнивают запрос и фактический отклик.'}
           </div>
         </div>
       )}
@@ -234,7 +235,7 @@ export const EngineAirFuelInfographic: React.FC = () => {
                   rpmMode === '3000' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
                 }`}
               >
-                Трасса (3000 об/мин)
+                Больший расход (модель)
               </button>
             </div>
           </div>
@@ -253,7 +254,7 @@ export const EngineAirFuelInfographic: React.FC = () => {
               </svg>
             </div>
             <div className="md:col-span-6 space-y-2">
-              <div className="text-xs text-slate-400">Показание STFT на сканере:</div>
+              <div className="text-xs text-slate-400">Синтетическая запись STFT:</div>
               <div
                 className={`text-2xl font-black font-mono ${
                   Math.abs(tiltDeg) > 4 ? 'text-rose-400' : 'text-emerald-400'

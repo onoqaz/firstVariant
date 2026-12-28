@@ -55,7 +55,7 @@ export function calculateVacuumBoost(state: VacuumBoostState): VacuumBoostCalc {
         ? 'Наддув турбины в норме'
         : 'Наполнение в норме';
   let diagnosis =
-    'На холостом ходу исправного бензинового ДВС абсолютное давление MAP составляет 28–38 кПа (разрежение ~18–21 inHg), топливная коррекция STFT близка к 0 %.';
+    'Это эталон данной синтетической модели, не универсальный режим или допуск. Сравни MAP с местным BARO.';
 
   if (state.fault === 'intake-leak') {
     mapKpa = Math.min(98, mapKpa + (state.throttlePct < 30 ? 24 : 8));
@@ -64,16 +64,16 @@ export function calculateVacuumBoost(state: VacuumBoostState): VacuumBoostCalc {
     status = 'fault';
     statusLabel = 'Подсос воздуха во впуск (бедная смесь P0171)';
     diagnosis =
-      'Неучтённый воздух поднимает MAP на ХХ выше 50 кПа (разрежение падает до ~12 inHg), а ЭБУ загоняет STFT в +20 % и выше. Дымогенератор сразу покажет течь.';
+      'В заданной модели MAP и коррекция увеличились. Локализованный отдельный архив поддерживает гипотезу утечки; один сигнал не доказывает деталь.';
   } else if (state.fault === 'booster-torn') {
     mapKpa = Math.min(96, mapKpa + 20);
     stftPct = 18;
     mityvacHolds = false;
-    smokeLocation = 'Мембрана ВУТ (вакуумного усилителя тормозов)';
+    smokeLocation = null;
     status = 'fault';
-    statusLabel = 'Порвана мембрана ВУТ — педаль «деревянная»';
+    statusLabel = 'В модели нарушено усиление тормозов';
     diagnosis =
-      'При нажатии на тормоз обороты плавают, вакуум не держится при проверке ручным насосом Mityvac, стрелка манометра падает к нулю.';
+      'В отдельной записи не удерживается заданный резерв. Остановить эксплуатацию и передать квалифицированному специалисту; никакого реального допуска или отключения ветви.';
   } else if (state.fault === 'pcv-stuck-open') {
     mapKpa = Math.min(92, mapKpa + 16);
     stftPct = 15;
@@ -81,19 +81,19 @@ export function calculateVacuumBoost(state: VacuumBoostState): VacuumBoostCalc {
     status = 'warn';
     statusLabel = 'Заклинивший открытый клапан PCV';
     diagnosis =
-      'Избыточный подсос картерных газов на ХХ: маслозаливную крышку сильно присасывает, MAP завышен, STFT уходит в плюс.';
+      'В этой модели непредусмотренный поток PCV меняет MAP/STFT. Нужен независимый отчёт, не диагноз по крышке.';
   } else if (state.fault === 'vnt-stuck-open') {
     if (state.engineType === 'turbo' && state.throttlePct > 35) {
       mapKpa = Math.min(115, mapKpa * 0.58);
       status = 'fault';
       statusLabel = 'Недодув турбины (P0299) — утечка вакуума N75 / клин VNT';
       diagnosis =
-        'При открытии дросселя наддув не растёт выше ~0.1–0.2 бар: проверьте вакуум на актуаторе VNT насосом Mityvac (−0.6 бар) и герметичность линии N75.';
+        'В этом режиме ответ ниже синтетического эталона; сравни команду, источник и отклик. Не универсальная процедура.';
     } else {
       status = 'warn';
       statusLabel = 'Неисправность актуатора N75/VNT (проявится под нагрузкой)';
       diagnosis =
-        'Поднимите дроссель выше 50 % в режиме «Турбо», чтобы увидеть недодув P0299. Проверьте актуатор ручным насосом Mityvac.';
+        'Выбери в модели другой режим для сопоставления архивов. Не выполняй процедуру на автомобиле.';
     }
     mityvacHolds = false;
     smokeLocation = 'Шланг клапана N75 / мембрана актуатора турбины';
@@ -103,16 +103,18 @@ export function calculateVacuumBoost(state: VacuumBoostState): VacuumBoostCalc {
       status = 'fault';
       statusLabel = 'Забит катализатор / выпуск (противодавление)';
       diagnosis =
-        'При росте оборотов разрежение на впуске стремительно падает (MAP растёт к атмосферному 95–100 кПа), мотор «душится» и не набирает обороты.';
+        'При большей условной нагрузке MAP меняется; ограниченный выпуск — одна гипотеза, нужен отдельный отчёт.';
     } else {
       mapKpa = Math.min(95, mapKpa + 8);
       status = 'warn';
       statusLabel = 'Повышенное противодавление на выпуске';
       diagnosis =
-        'На ХХ симптомы слабые — поднимите дроссель, и увидите обвал разрежения из-за забитого катализатора.';
+        'В модели отклонение сильнее в другом режиме; запись не определяет точную причину.';
     }
   }
 
+  // Use one displayed MAP and explicit synthetic BARO for both relative scales.
+  mapKpa = Math.round(mapKpa);
   const boostBar = Number(((mapKpa - 101.3) / 100).toFixed(2));
   const vacuumInHg = mapKpa < 101.3 ? Number(((101.3 - mapKpa) * 0.2953).toFixed(1)) : 0;
   const maxMap = state.engineType === 'turbo' ? 250 : 105;
@@ -133,7 +135,7 @@ export function calculateVacuumBoost(state: VacuumBoostState): VacuumBoostCalc {
 }
 
 const PRESETS: { id: string; label: string; values: VacuumBoostState }[] = [
-  { id: 'idle-ok', label: 'ХХ норма (32 кПа)', values: DEFAULT_STATE },
+  { id: 'idle-ok', label: 'ХХ модели (32 кПа)', values: DEFAULT_STATE },
   {
     id: 'leak',
     label: 'Подсос впуска + дым',
@@ -141,7 +143,7 @@ const PRESETS: { id: string; label: string; values: VacuumBoostState }[] = [
   },
   {
     id: 'booster',
-    label: 'Рваный ВУТ + Mityvac',
+    label: 'ВУТ: архив резерва',
     values: { ...DEFAULT_STATE, fault: 'booster-torn', mityvacTest: true },
   },
   {
@@ -186,6 +188,7 @@ export const VacuumBoostSimulator: React.FC<VacuumBoostSimulatorProps> = ({ init
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-6 space-y-5">
+      <p className="text-xs font-bold text-amber-700 dark:text-amber-300">Синтетические архивы, BARO 101,3 кПа. Тормозная ветвь: при жалобе прекратить эксплуатацию; эта модель не даёт допуска.</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {PRESETS.map((p) => (
@@ -273,7 +276,7 @@ export const VacuumBoostSimulator: React.FC<VacuumBoostSimulatorProps> = ({ init
                 }`}
               >
                 <Gauge className="w-3.5 h-3.5" />
-                Насос Mityvac
+                Архив удержания
               </button>
             </div>
           </div>
@@ -285,9 +288,9 @@ export const VacuumBoostSimulator: React.FC<VacuumBoostSimulatorProps> = ({ init
             <div className="grid grid-cols-2 gap-1.5">
               {(
                 [
-                  { id: 'none', label: 'Система герметична' },
+                  { id: 'none', label: 'Эталон модели' },
                   { id: 'intake-leak', label: 'Подсос на впуске' },
-                  { id: 'booster-torn', label: 'Порван ВУТ' },
+                  { id: 'booster-torn', label: 'Сценарий отказа ВУТ' },
                   { id: 'pcv-stuck-open', label: 'Заклинил PCV' },
                   { id: 'vnt-stuck-open', label: 'Утечка N75 / VNT' },
                   { id: 'clogged-exhaust', label: 'Забит катализатор' },
@@ -319,7 +322,7 @@ export const VacuumBoostSimulator: React.FC<VacuumBoostSimulatorProps> = ({ init
               <div className="text-lg font-black font-mono text-sky-400">{calc.mapKpa} кПа</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800">
-              <div className="text-[11px] font-bold text-slate-400">Вакуумметр</div>
+              <div className="text-[11px] font-bold text-slate-400">Относительная шкала</div>
               <div className="text-lg font-black font-mono text-emerald-400">
                 {calc.boostBar >= 0 ? `+${calc.boostBar} бар` : `−${calc.vacuumInHg} inHg`}
               </div>
@@ -389,25 +392,25 @@ export const VacuumBoostSimulator: React.FC<VacuumBoostSimulatorProps> = ({ init
                 Показания диагностических приборов
               </div>
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <div className="font-bold text-violet-600 dark:text-violet-400">Дымогенератор:</div>
+                <div className="font-bold text-violet-600 dark:text-violet-400">Архив дымовой проверки:</div>
                 <div className="mt-0.5 text-slate-600 dark:text-slate-300">
                   {!state.smokeTestOn
-                    ? 'Выключен — нажмите кнопку слева для опрессовки.'
+                    ? 'Запись не открыта.'
                     : calc.smokeLocation
                       ? `Обнаружен выход дыма: ${calc.smokeLocation}!`
-                      : 'Утечек дыма нет — впуск герметичен.'}
+                      : 'Выход дыма не обнаружен в условиях этого архива; герметичность всех ветвей не доказана.'}
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <div className="font-bold text-amber-600 dark:text-amber-400">
-                  Ручной насос Mityvac (−0.6 бар):
+                  Архив удержания разрежения:
                 </div>
                 <div className="mt-0.5 text-slate-600 dark:text-slate-300">
                   {!state.mityvacTest
-                    ? 'Не подключён — включите для проверки мембран ВУТ/актуатора.'
+                    ? 'Запись не открыта.'
                     : calc.mityvacHolds
-                      ? 'Вакуум −0.6 бар держится стабильно > 30 сек (мембрана цела).'
-                      : 'Стрелка падает к 0 бар! Мембрана/шланг не держат разрежение.'}
+                      ? 'В заданных условиях удержание соответствует условному пределу; это не допуск.'
+                      : 'В архиве резерв не удерживается; причина не локализована.'}
                 </div>
               </div>
             </div>

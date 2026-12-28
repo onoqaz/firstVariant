@@ -29,6 +29,7 @@ interface TrimScenario {
   badge: string;
   summary: string;
   diagnosticRule: string;
+  evidence: string;
   // Curves sampled at throttle [0 (750 rpm), 50 (2500 rpm), 85 (3500 rpm)]
   mafPoints: [number, number, number];
   mapPoints: [number, number, number];
@@ -44,8 +45,8 @@ const SCENARIOS: TrimScenario[] = [
     shortTitle: 'Норма',
     badge: 'OK',
     summary: 'Топливоподача и учёт воздуха сбалансированы во всём диапазоне оборотов.',
-    diagnosticRule:
-      'STFT и LTFT держатся в пределах ±5%, O2 B1S1 активно переключается от 0.15 до 0.85 В (богато/бедно), а MAP на ХХ около 30–32 кПа.',
+    diagnosticRule: 'В этой синтетической записи поправки малы, но это не доказывает все функции двигателя. Условный узкополосный O2 переключается; эталоны применимы только к заданному режиму.',
+    evidence: 'Сопоставимые архивы: подача соответствует запросу, герметичность проверенной зоны и датчики соответствуют эталонам этой модели.',
     mafPoints: [2.6, 11.8, 32.0],
     mapPoints: [31, 36, 76],
     stftPoints: [0, -1, 1],
@@ -58,8 +59,8 @@ const SCENARIOS: TrimScenario[] = [
     shortTitle: 'Подсос воздуха',
     badge: 'P0171',
     summary: 'Неучтённый воздух попадает в коллектор после MAF, особенно сильно на высоком разрежении ХХ.',
-    diagnosticRule:
-      'Классика подсоса: на ХХ огромный плюс (+16%…+20% STFT/LTFT), занижен MAF и повышен MAP (45–47 кПа вместо 31). При поднятии оборотов до 2500–3500 коррекции падают почти до нуля!',
+    diagnosticRule: 'В модели положительная коррекция сильнее при малом расходе. Поддерживает гипотезу неучтённого воздуха, а локализацию даёт независимый отчёт.',
+    evidence: 'Независимый отчёт: локализован неучтённый поток после MAF; подача соответствует запросу.',
     mafPoints: [1.8, 10.9, 31.4],
     mapPoints: [46, 39, 77],
     stftPoints: [16, 4, 1],
@@ -72,8 +73,8 @@ const SCENARIOS: TrimScenario[] = [
     shortTitle: 'Бензонасос',
     badge: 'P0171 / Load',
     summary: 'Производительности насоса хватает на холостом ходу, но не хватает при росте расхода топлива.',
-    diagnosticRule:
-      'На ХХ коррекции почти в норме (+4…+5%), зато при 2500 и особенно под нагрузкой 3500 об/мин STFT и LTFT взлетают выше +20%, а лямбда O2 падает в бедную зону (0.1 В)!',
+    diagnosticRule: 'В модели положительная коррекция растёт с нагрузкой. Это аргумент проверить подачу и достоверность учёта воздуха, а не универсальный диагноз.',
+    evidence: 'Отчёт подачи: фактический расход ниже запроса при сохранённом питании, отчёт герметичности проверенной зоны без отклонений.',
     mafPoints: [2.6, 11.8, 32.0],
     mapPoints: [31, 36, 76],
     stftPoints: [4, 13, 24],
@@ -86,8 +87,8 @@ const SCENARIOS: TrimScenario[] = [
     shortTitle: 'Текущая форсунка',
     badge: 'P0172',
     summary: 'Форсунка подтекает лишним топливом в цилиндр; ЭБУ вынужден урезать время впрыска.',
-    diagnosticRule:
-      'На ХХ STFT и LTFT уходят в глубокий минус (-15…-18%), лямбда зависает в богатой зоне (~0.8 В), при этом MAP (31 кПа) и MAF (2.6 г/с) в норме. На высоких оборотах перелив сглаживается.',
+    diagnosticRule: 'Отрицательная коррекция совместима с лишней подачей; негерметичность подтверждает отдельный отчёт, а не сигнал O2.',
+    evidence: 'Профессиональный стенд выявил негерметичность форсунки в установленных условиях; отчёт EVAP без аномалии.',
     mafPoints: [2.6, 11.8, 32.0],
     mapPoints: [31, 36, 76],
     stftPoints: [-15, -8, -3],
@@ -100,8 +101,8 @@ const SCENARIOS: TrimScenario[] = [
     shortTitle: 'Клапан EVAP',
     badge: 'P0441 / P0172',
     summary: 'Клапан продувки адсорбера постоянно открыт, затягивая пары бензина и воздух из бака на ХХ.',
-    diagnosticRule:
-      'Отличие от текущей форсунки: на ХХ смесь тоже богатая (STFT/LTFT в глубоком минусе -14…-18%), НО одновременно падает вакуум (MAP растёт до 43 кПа) и чуть проседает MAF. На 2500–3500 об/мин всё выравнивается!',
+    diagnosticRule: 'При данной смеси паров моделируется отрицательная коррекция. Неожиданный поток продувки может влиять иначе в другой системе.',
+    evidence: 'В архиве обнаружен поток продувки при закрытой команде; отдельный отчёт герметичности форсунок соответствует эталону.',
     mafPoints: [2.1, 11.5, 31.9],
     mapPoints: [43, 37, 76],
     stftPoints: [-16, -3, 0],
@@ -114,8 +115,8 @@ const SCENARIOS: TrimScenario[] = [
     shortTitle: 'Грязный MAF',
     badge: 'P0171 / MAF',
     summary: 'Масляная плёнка на нити ДМРВ занижает измеренный расход воздуха пропорционально потоку.',
-    diagnosticRule:
-      'Отличие от подсоса и насоса: показания MAF заметно ниже нормы во всём диапазоне (9.4 вместо 11.8 г/с на 2500 об/мин), коррекции +14…+18% растут с оборотами, а MAP остаётся абсолютно нормальным (31 кПа)!',
+    diagnosticRule: 'Данные MAF отличаются от эталона этой модели, но только независимая проверка подтверждает смещение измерения.',
+    evidence: 'Сопоставимый эталон независимого измерения расхода показывает занижение измерения MAF; подача соответствует запросу.',
     mafPoints: [2.1, 9.4, 25.8],
     mapPoints: [31, 36, 76],
     stftPoints: [7, 14, 18],
@@ -165,6 +166,9 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
   const [selectedGuess, setSelectedGuess] = useState<ScenarioId | null>(null);
   const [examResult, setExamResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [examSolvedCount, setExamSolvedCount] = useState<number>(0);
+  const [evidenceOpened, setEvidenceOpened] = useState(false);
+  const [observedIdle, setObservedIdle] = useState(false);
+  const [observedLoad, setObservedLoad] = useState(false);
 
   const activeScenario = useMemo(() => {
     const targetId = mode === 'study' ? studyScenarioId : examScenarioId;
@@ -211,9 +215,9 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
     o2 = Number(Math.max(0.05, Math.min(0.95, o2)).toFixed(2));
 
     const loopStatus = isWotOpenLoop
-      ? 'Open Loop (WOT обогащение)'
+      ? 'Open Loop (условная стратегия)'
       : activeScenario.id === 'fuel_pump' && throttle >= 80
-      ? 'Closed Loop (Предел +25%)'
+      ? 'Closed Loop (условный предел модели)'
       : 'Closed Loop';
 
     return { rpm, maf, map, stft: clampedStft, ltft, o2, loopStatus };
@@ -241,19 +245,24 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
   }, [o2History]);
 
   const handleExamSubmit = (guessId: ScenarioId) => {
+    if (examResult?.ok) return;
+    if (!observedIdle || !observedLoad || !evidenceOpened) {
+      setExamResult({ok:false,message:'Сначала зафиксируйте два режима и откройте независимый архив. Коррекция сама по себе не доказывает деталь.'});
+      return;
+    }
     setSelectedGuess(guessId);
     if (guessId === examScenarioId) {
       setExamSolvedCount((c) => c + 1);
       setExamResult({
         ok: true,
-        message: `Верно! Это «${activeScenario.title}». ${activeScenario.diagnosticRule}`,
+        message: `Верно для этой модели и независимого архива: «${activeScenario.title}». ${activeScenario.diagnosticRule}`,
       });
       completeMission('fuel-trim-exam', 50);
     } else {
       const guessed = SCENARIOS.find((s) => s.id === guessId);
       setExamResult({
         ok: false,
-        message: `Не совсем: у варианта «${guessed?.shortTitle}» другая динамика на ХХ и под нагрузкой. Погазуйте ползунком (750 ↔ 3500 об/мин), сравните STFT, LTFT, MAF и MAP и попробуйте снова!`,
+        message: `Не совсем: у варианта «${guessed?.shortTitle}» другая динамика на ХХ и под нагрузкой. Сопоставьте выбранные учебные записи и независимое наблюдение, затем повторите вывод.`,
       });
     }
   };
@@ -263,6 +272,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
     setSelectedGuess(null);
     setExamResult(null);
     setThrottle(0);
+    setEvidenceOpened(false); setObservedIdle(false); setObservedLoad(false);
   };
 
   const renderTrimBar = (label: string, value: number) => {
@@ -331,7 +341,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               Интерактивный тренажёр Live Data (STFT / LTFT)
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Управляйте педалью газа, наблюдайте за поведением коррекций на холостом ходу и под нагрузкой, и научитесь отличать подсос от насоса, EVAP, форсунки и грязного MAF.
+              Синтетические записи заданных режимов: сравните коррекции и независимый отчёт. Ползунок не описывает универсальную связь педали, оборотов и нагрузки. Узкополосный O2 — выбранная модель, не все датчики.
             </p>
           </div>
 
@@ -360,7 +370,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              Экзамен (угадай по Live Data)
+              Экзамен (доказательства)
             </button>
             {examDone && (
               <span className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
@@ -399,7 +409,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               <div className="text-2xl font-mono font-black mt-1 text-sky-500">
                 {telemetry.rpm}
               </div>
-              <div className="text-[12px] text-slate-400">об/мин (норма ХХ ~750)</div>
+              <div className="text-[12px] text-slate-400">об/мин (ХХ модели ~750)</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
@@ -407,7 +417,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               <div className="text-2xl font-mono font-black mt-1">
                 {telemetry.maf.toFixed(1)} <span className="text-sm font-bold text-slate-400">г/с</span>
               </div>
-              <div className="text-[12px] text-slate-400">Эталон ХХ ~2.6 г/с</div>
+              <div className="text-[12px] text-slate-400">Эталон модели ХХ ~2.6 г/с</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
@@ -415,7 +425,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               <div className="text-2xl font-mono font-black mt-1">
                 {telemetry.map} <span className="text-sm font-bold text-slate-400">кПа</span>
               </div>
-              <div className="text-[12px] text-slate-400">Эталон ХХ ~30–32 кПа</div>
+              <div className="text-[12px] text-slate-400">Эталон модели ХХ ~30–32 кПа</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
@@ -423,7 +433,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               <div className="text-2xl font-mono font-black mt-1 text-amber-500">
                 {telemetry.o2.toFixed(2)} <span className="text-sm font-bold text-slate-400">В</span>
               </div>
-              <div className="text-[12px] text-slate-400">&lt;0.45 бедно · &gt;0.45 богато</div>
+              <div className="text-[12px] text-slate-400">условный узкополосный сигнал</div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
@@ -437,7 +447,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
                     : 'text-emerald-500'
                 }`}
               >
-                {telemetry.stft > 0 ? `+${telemetry.stft}%` : `${telemetry.stft}%`}
+                {isWotOpenLoop ? 'не активно' : telemetry.stft > 0 ? `+${telemetry.stft}%` : `${telemetry.stft}%`}
               </div>
               <div className="text-[12px] text-slate-400">Быстрая реакция ЭБУ</div>
             </div>
@@ -461,7 +471,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
 
           {/* Fuel Trim Bars */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
-            {renderTrimBar('STFT (Short Term Fuel Trim)', telemetry.stft)}
+            {isWotOpenLoop ? <p className="text-sm">STFT не активно в этом режиме модели.</p> : renderTrimBar('STFT (Short Term Fuel Trim)', telemetry.stft)}
             {renderTrimBar('LTFT (Long Term Fuel Trim)', telemetry.ltft)}
           </div>
 
@@ -478,7 +488,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               {/* Stoichiometric 0.45V line */}
               <line x1="0" y1="57" x2="320" y2="57" stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
               <text x="4" y="53" className="fill-slate-400 text-[10px] font-mono">
-                0.45 В (Стехиометрия)
+                0.45 В (опора модели)
               </text>
               <line x1="0" y1="18" x2="320" y2="18" stroke="#1e293b" strokeWidth="1" />
               <text x="4" y="14" className="fill-slate-500 text-[10px] font-mono">
@@ -503,7 +513,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
             <div className="flex items-center justify-between">
               <span className="text-sm font-extrabold flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-sky-500" />
-                Педаль газа ({Math.round(throttle)}%)
+                Режим модели ({Math.round(throttle)}%)
               </span>
               <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
                 {throttleToRpm(throttle)} об/мин
@@ -565,7 +575,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               <div>
                 <h3 className="text-lg font-extrabold">Выберите сценарий неисправности</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Меняйте газ (750 → 2500 → 3500) и смотрите, как меняется сумма STFT+LTFT.
+                  Сравните отдельные STFT/LTFT при разных режимах модели, не считайте сумму универсальной.
                 </p>
               </div>
 
@@ -613,9 +623,9 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
                     <HelpCircle className="w-4 h-4" />
                     Экзаменационный кейс · Решено: {examSolvedCount}
                   </div>
-                  <h3 className="text-lg font-extrabold mt-1">Угадайте дефект по Live Data</h3>
+                  <h3 className="text-lg font-extrabold mt-1">Обоснуйте гипотезу</h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Погоняйте двигатель на ХХ (750), средних (2500) и под нагрузкой (3500), затем поставьте точный диагноз.
+                    Запишите ХХ и режим большой нагрузки модели, затем откройте независимый архив.
                   </p>
                 </div>
 
@@ -630,9 +640,16 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               </div>
 
               <div className="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs text-slate-700 dark:text-slate-300">
-                <strong>Подсказка методики:</strong> сначала проверьте коррекции на <strong>750 об/мин</strong> (и взгляните на MAP/MAF), затем поднимите обороты до <strong>3500 об/мин</strong>. Если плюс ушёл — был подсос воздуха; если плюс вырос — не хватает топлива или врёт MAF!
+                <strong>Подсказка:</strong> сильный плюс на ХХ и плюс с ростом нагрузки поддерживают разные гипотезы. Не выбирайте узел лишь по коррекции.
               </div>
 
+              <div className="p-3 rounded-xl border border-slate-400 space-y-2 text-xs">
+                <p>Наблюдения: {Number(observedIdle)+Number(observedLoad)}/2, независимый архив: {evidenceOpened ? 'открыт' : 'не открыт'}</p>
+                <button type="button" disabled={throttle !== 0 || observedIdle} className="px-3 py-2 rounded border disabled:opacity-40" onClick={()=>setObservedIdle(true)}>Записать ХХ</button>
+                <button type="button" disabled={throttle !== 85 || observedLoad} className="px-3 py-2 rounded border disabled:opacity-40" onClick={()=>setObservedLoad(true)}>Записать нагрузку</button>
+                <button type="button" className="px-3 py-2 rounded border" onClick={()=>setEvidenceOpened(true)}>Открыть независимый архив</button>
+                {evidenceOpened && <p>{activeScenario.evidence}</p>}
+              </div>
               <div className="grid grid-cols-1 gap-2">
                 {SCENARIOS.map((sc) => {
                   const isPicked = selectedGuess === sc.id;
@@ -688,7 +705,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
 
           {/* Quick reference footer */}
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[12px] text-slate-500 dark:text-slate-400">
-            <strong>Шпаргалка:</strong> +STFT/+LTFT = ЭБУ <em>добавляет</em> топливо (смесь бедная). -STFT/-LTFT = ЭБУ <em>убавляет</em> топливо (смесь богатая).
+            <strong>Шпаргалка:</strong> положительная поправка добавляет топливо, отрицательная уменьшает. Это реакция регулятора, не прямое измерение состава или диагноз. Цвета и шкалы относятся к модели.
           </div>
         </div>
       </div>

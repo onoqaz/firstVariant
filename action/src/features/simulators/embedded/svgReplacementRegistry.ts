@@ -472,13 +472,13 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_23/fig_04_common_rail_arch.svg': {
     engine: 'fluid-pressure',
     title: 'Интерактив: Давление в рампе Common Rail',
-    task: 'Подними обороты и сравни исправный ТНВД с износом и клином SCV.',
+    task: 'Сравни архивы запроса и факта при разных условных режимах.',
     config: { mode: 'common-rail', loadPct: 40, fault: 'none' },
   },
   '/course-images/module_23/fig_05_cr_leakback_piezo.svg': {
     engine: 'fluid-pressure',
-    title: 'Интерактив: Тест слива форсунок в обратку',
-    task: 'Включи слив форсунки — увидишь, почему давление падает ниже пусковых 250 бар.',
+    title: 'Интерактив: Архив обратного потока',
+    task: 'Сравни отдельный архив обратного потока и давление. Порог пуска не моделируется.',
     config: { mode: 'common-rail', loadPct: 10, fault: 'fault-a' },
   },
   '/course-images/module_23/fig_06_pcv_vs_egr_flow.svg': {
@@ -498,21 +498,21 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   '/course-images/module_24/fig_01_vacuum_physics_and_sources.svg': {
     engine: 'vacuum',
     title: 'Интерактив: Вакуум, MAP и коррекции топлива',
-    task: 'Включи подсос на впуске и дымогенератор — посмотри, как подскакивают MAP и STFT.',
+    task: 'Выбери сценарий подсоса, открой архив дыма, сравни MAP и STFT.',
     fullscreenUrl: '/simulators?tab=vacuum',
     config: { engineType: 'na', throttlePct: 0, fault: 'none' },
   },
   '/course-images/module_24/fig_02_brake_booster_and_checks.svg': {
     engine: 'vacuum',
-    title: 'Интерактив: Проверка ВУТ насосом Mityvac',
-    task: 'Включи тест насосом Mityvac на исправной системе и при порванной мембране ВУТ.',
+    title: 'Интерактив: Архив резерва ВУТ',
+    task: 'Сравни архивы резерва. Модель не допускает тормозных работ.',
     fullscreenUrl: '/simulators?tab=vacuum',
     config: { engineType: 'na', fault: 'booster-torn', mityvacTest: true },
   },
   '/course-images/module_24/fig_03_vacuum_solenoids_and_mityvac.svg': {
     engine: 'vacuum',
-    title: 'Интерактив: Вакуумные соленоиды (N75/VNT) и Mityvac',
-    task: 'Проверь удержание вакуума при утечке на шланге клапана N75.',
+    title: 'Интерактив: Вакуумные соленоиды и архив удержания',
+    task: 'Сравни условный отклик и архив удержания, не реальную процедуру.',
     fullscreenUrl: '/simulators?tab=vacuum',
     config: { engineType: 'turbo', throttlePct: 70, fault: 'vnt-stuck-open', mityvacTest: true },
   },

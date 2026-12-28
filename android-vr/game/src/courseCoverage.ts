@@ -385,9 +385,10 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Условный привод подачи или ошибочная температура; независимые проверки",
     "file": "Module_23_Система_питания.md",
-    "sourceSha": "3f71419226b3d0fac6c5075196af9e7b8ae5c385",
+    "sourceSha": "95bbbbb1d75549f4a3de20f7bba751f1a47b270e",
     "question": "Module_23_Система_питания_questions.md",
-    "questionSha": "d5504d18ae60336d104d891022cdb64dd2753679"
+    "questionSha": "3a90fa2a2c4c1b64f24fb39566b31fd48404d58a",
+    "editorialReviewed": true
   },
   {
     "id": 24,
@@ -403,9 +404,10 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Вакуумный исполнитель: команда есть, отклик отсутствует; отделить электрическую/механическую часть",
     "file": "Module_24_Вакуумные_системы_и_диагностика_разрежения.md",
-    "sourceSha": "17069c2bf14763f716114186604c6f292bbc0774",
+    "sourceSha": "49c2eec1c0e64eb434244fdf530285dc9fb185c7",
     "question": "Module_24_Вакуумные_системы_и_диагностика_разрежения_questions.md",
-    "questionSha": "f7376850dbdf1729dab38e04a92c139e2899c854"
+    "questionSha": "d96b2fa59146667076eb1b3a3861e646a37025d3",
+    "editorialReviewed": true
   },
   {
     "id": 25,

@@ -6,6 +6,9 @@ import { SecurityAndSteeringInfographic, keyModelVoltage } from './SecurityAndSt
 
 import { AcManifoldInfographic } from './AcManifoldInfographic';
 import { IgnitionSparkInfographic } from './IgnitionSparkInfographic';
+import { VacuumBoostSimulator } from '../../simulators/VacuumBoostSimulator';
+import { FluidPressureViewer } from '../../simulators/embedded/FluidPressureViewer';
+import { EngineAirFuelInfographic } from './EngineAirFuelInfographic';
 afterEach(cleanup);
 describe('editorially reviewed safety widgets',()=>{
   it('HV review checklist never authorizes contact even when every item is checked',()=>{
@@ -54,5 +57,23 @@ describe('editorially reviewed safety widgets',()=>{
     expect(screen.getByText(/Отсутствие колебаний не доказывает межвитковое КЗ/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'Катушки 2 / 3 / 4-pin'}));
     expect(screen.getByText(/Четвёртый контакт не обязательно IGF/)).toBeTruthy();
+  });
+  it('vacuum archive never allows brake intervention and cannot prove whole system by absent smoke',()=>{
+    render(<VacuumBoostSimulator initialState={{fault:'booster-torn',smokeTestOn:true,mityvacTest:true}}/>);
+    expect(screen.getByText(/Остановить эксплуатацию/)).toBeTruthy();
+    expect(screen.getByText(/герметичность всех ветвей не доказана/)).toBeTruthy();
+    expect(screen.getByText(/модель не даёт допуска/)).toBeTruthy();
+  });
+  it('fuel archive distinguishes target pressure from start authorization',()=>{
+    render(<FluidPressureViewer initialState={{mode:'common-rail',loadPct:10,fault:'fault-a'}}/>);
+    expect(screen.getByText(/разрешение пуска не моделируется/)).toBeTruthy();
+    expect(screen.getByText(/Не вскрывать топливный контур/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Система исправна'}));
+    expect(screen.getByText(/разрешение пуска не моделируется/)).toBeTruthy();
+  });
+  it('mixture model marks synthetic correction as evidence, not proof',()=>{
+    render(<EngineAirFuelInfographic/>);
+    fireEvent.click(screen.getByRole('button',{name:'Весы 14.7 : 1 (STFT)'}));
+    expect(screen.getByText(/нужен отдельный отчёт герметичности/)).toBeTruthy();
   });
 });

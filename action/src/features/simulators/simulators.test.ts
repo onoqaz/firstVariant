@@ -62,6 +62,9 @@ describe('new interactive simulator calculation engines', () => {
       mityvacTest: true,
     });
     expect(booster.mityvacHolds).toBe(false);
+    expect(booster.smokeLocation).toBeNull();
+    expect(booster.diagnosis).toContain('Остановить эксплуатацию');
+    expect(idleOk.vacuumInHg).toBeCloseTo((101.3-idleOk.mapKpa)*0.2953,1);
 
     const p0299 = calculateVacuumBoost({
       engineType: 'turbo',
@@ -278,10 +281,16 @@ describe('new interactive simulator calculation engines', () => {
     expect(acLow.status).toBe('fault');
 
     const crLeak = calculateFluidPressure({ mode: 'common-rail', loadPct: 10, fault: 'fault-a' });
-    expect(crLeak.extra).toContain('Нет пуска');
+    expect(crLeak.extra).toContain('разрешение пуска не моделируется');
+    expect(crLeak.extra).toContain('430 бар');
+    expect(crLeak.gaugeA.value).toBe('181 бар');
+    expect(crLeak.gaugeB.value).toBe('85 мл/мин');
+    const crOk = calculateFluidPressure({ mode:'common-rail', loadPct:10, fault:'none' });
+    expect(crOk.gaugeA.value).toBe('430 бар');
+    expect(crOk.extra).toContain('разрешение пуска не моделируется');
 
     const evap = calculateFluidPressure({ mode: 'evap-pcv-egr', loadPct: 30, fault: 'fault-a' });
-    expect(evap.statusLabel).toContain('P0441');
+    expect(evap.statusLabel).toContain('непредусмотренный поток EVAP');
 
     const air = calculateFluidPressure({ mode: 'air-susp', loadPct: 50, fault: 'fault-a' });
     expect(air.status).toBe('fault');

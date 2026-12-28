@@ -29,7 +29,7 @@ const MODE_META: Record<
   },
   'common-rail': {
     title: 'Common Rail (давление рампы и обратка форсунок)',
-    sliderLabel: 'Обороты / нагрузка ДВС',
+    sliderLabel: 'Условная нагрузка (архив)',
     faultLabels: {
       none: 'Система исправна',
       'fault-a': 'Слив форсунки в обратку',
@@ -39,7 +39,7 @@ const MODE_META: Record<
   },
   'evap-pcv-egr': {
     title: 'EVAP / PCV / EGR (влияние на MAP и коррекции)',
-    sliderLabel: 'Скважность / открытие клапана',
+    sliderLabel: 'Условный режим потока',
     faultLabels: {
       none: 'Клапаны герметичны',
       'fault-a': 'Клапан продувки EVAP завис откр.',
@@ -100,28 +100,29 @@ export function calculateFluidPressure(state: FluidPressureState): FluidPressure
   }
 
   if (state.mode === 'common-rail') {
-    let railBar = Math.round(300 + (l / 100) * 1300);
+    const targetBar = Math.round(300 + (l / 100) * 1300);
+    let railBar = targetBar;
     let leakMl = 12;
     let status: 'ok' | 'warn' | 'fault' = 'ok';
-    let statusLabel = 'Давление в рампе соответствует заданию';
-    let diagnosis = 'На прокрутке для пуска нужно > 250 бар; тест обратки нормальных форсунок < 20–25 мл/мин.';
+    let statusLabel = 'Факт совпадает с запросом модели';
+    let diagnosis = 'Это синтетические записи, не пусковые пороги. Совпадение давления не подтверждает пуск или все форсунки.';
     if (state.fault === 'fault-a') {
       railBar = Math.round(railBar * 0.42); leakMl = 85; status = 'fault';
-      statusLabel = 'Критический слив форсунки в обратку!';
-      diagnosis = 'При прокрутке давление не доходит до 250 бар — дизель не запускается без быстрого старта.';
+      statusLabel = 'В модели повышен обратный поток';
+      diagnosis = 'Сравни отдельный архив обратного потока и запрос/факт. Реальный тест только специалисту; не предполагай причину из одной записи.';
     } else if (state.fault === 'fault-b') {
       railBar = Math.round(railBar * 0.65); leakMl = 18; status = 'warn';
-      statusLabel = 'Нестабильный клапан SCV / регулятор';
-      diagnosis = 'Давление плавает пилой на ХХ — снимите осциллограмму ШИМ клапана дозирования.';
+      statusLabel = 'В модели снижен ответ регулятора';
+      diagnosis = 'Команда, фактический отклик, достоверность датчика и другие ветви — разные наблюдения.';
     } else if (state.fault === 'fault-c') {
       railBar = Math.round(railBar * 0.58); leakMl = 14; status = 'fault';
-      statusLabel = 'Износ плунжерной пары ТНВД';
-      diagnosis = 'Обратка форсунок в норме, но под нагрузкой рампа проседает (ошибка P0087).';
+      statusLabel = 'В модели ограничена подача';
+      diagnosis = 'Отличие давления от запроса не доказывает ТНВД. Сравни исходную подачу и независимый отчёт.';
     }
     return {
-      gaugeA: { label: 'Рампа (CR)', value: `${railBar} бар`, pct: Math.min(100, railBar / 18) },
-      gaugeB: { label: 'Обратка (тест)', value: `${leakMl} мл/мин`, pct: Math.min(100, leakMl) },
-      extra: railBar >= 250 ? 'Пуск разрешён ЭБУ' : 'Нет пуска (< 250 бар!)',
+      gaugeA: { label: 'Рампа (архив)', value: `${railBar} бар`, pct: Math.min(100, railBar / 18) },
+      gaugeB: { label: 'Обратный поток (архив)', value: `${leakMl} мл/мин`, pct: Math.min(100, leakMl) },
+      extra: `Запрос ${targetBar} бар; разрешение пуска не моделируется`,
       status, statusLabel, diagnosis,
     };
   }
@@ -130,25 +131,25 @@ export function calculateFluidPressure(state: FluidPressureState): FluidPressure
     let mapKpa = 33 + Math.round((l / 100) * 18);
     let stft = 0;
     let status: 'ok' | 'warn' | 'fault' = 'ok';
-    let statusLabel = 'Смесь и вентиляция в норме';
-    let diagnosis = 'Клапаны EVAP/EGR/PCV работают штатно, подсосов и залипаний нет.';
+    let statusLabel = 'Эталонная запись модели';
+    let diagnosis = 'MAP и STFT — наблюдения, не доказательство всех клапанов.';
     if (state.fault === 'fault-a') {
       mapKpa = 46; stft = -22; status = 'fault';
-      statusLabel = 'P0441 — Продувка EVAP зависла открытой';
-      diagnosis = 'После заправки пары бензина льются во впуск: STFT уходит в −20 %, трудный запуск на горячую.';
+      statusLabel = 'В этом сценарии непредусмотренный поток EVAP';
+      diagnosis = 'Смесь насыщенных паров в модели даёт отрицательную поправку; другой состав может изменить знак. Нужен независимый отчёт потока.';
     } else if (state.fault === 'fault-b') {
       mapKpa = 58; stft = 18; status = 'fault';
-      statusLabel = 'P0401 / троение — EGR заклинил открытым';
-      diagnosis = 'На ХХ выхлопные газы душат цилиндры: мотор глохнет и трясётся на холостых.';
+      statusLabel = 'В модели неожиданный поток EGR';
+      diagnosis = 'Изменение MAP/STFT не доказывает клапан. Сравни запрос и отклик, проверь достоверность записи.';
     } else if (state.fault === 'fault-c') {
       mapKpa = 39; stft = 11; status = 'warn';
-      statusLabel = 'Забит клапан PCV';
-      diagnosis = 'Давление картерных газов выдавливает сальники, масло попадает во впускной коллектор.';
+      statusLabel = 'В модели ограничена вентиляция картера';
+      diagnosis = 'Ограничение PCV может повысить картерное давление. Данных MAP/STFT недостаточно для локализации.';
     }
     return {
       gaugeA: { label: 'MAP (впуск)', value: `${mapKpa} кПа`, pct: Math.min(100, mapKpa) },
-      gaugeB: { label: 'STFT (%)', value: `${stft > 0 ? `+${stft}` : stft}%`, pct: Math.min(100, Math.abs(stft) * 3) },
-      extra: status === 'ok' ? 'ХХ ровный' : 'Нестабильный ХХ',
+      gaugeB: { label: 'STFT (%)', value: `${stft > 0 ? '+' : ''}${stft}%`, pct: Math.min(100, Math.abs(stft) * 3) },
+      extra: 'Синтетическая запись, не норматив',
       status, statusLabel, diagnosis,
     };
   }
@@ -221,6 +222,7 @@ export const FluidPressureViewer: React.FC<FluidPressureViewerProps> = ({ initia
         </button>
       </div>
 
+      {(state.mode === 'common-rail' || state.mode === 'evap-pcv-egr') && <p className="text-xs font-bold">Архивная модель. Не вскрывать топливный контур, не отключать дозатор и не подавать питание напрямую.</p>}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         <div className="md:col-span-6 space-y-3">
           <label className="block space-y-1">

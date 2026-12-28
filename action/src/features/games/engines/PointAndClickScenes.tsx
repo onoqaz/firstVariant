@@ -116,10 +116,10 @@ export const PointAndClickSceneBackground: React.FC<Props> = ({ sceneId, activeT
         <g>
           <rect width="720" height="400" fill="#0f172a" />
           <rect x="44" y="42" width="632" height="316" rx="22" fill="#1e293b" stroke="#475569" strokeWidth="4" />
-          <text x="360" y="76" fill="#cbd5e1" fontSize="14" fontWeight="800" textAnchor="middle">ДИЗЕЛЬ COMMON RAIL · ТЕСТ ОБРАТКИ И СВЕЧЕЙ НАКАЛА</text>
+          <text x="360" y="76" fill="#cbd5e1" fontSize="14" fontWeight="800" textAnchor="middle">COMMON RAIL · УЧЕБНЫЙ АРХИВ</text>
           {/* High pressure rail */}
           <rect x="96" y="102" width="528" height="32" rx="12" fill="#64748b" stroke="#e2e8f0" strokeWidth="2" />
-          <text x="360" y="122" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">ОБЩАЯ РАМПА 1600 БАР</text>
+          <text x="360" y="122" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">ОБЩАЯ РАМПА · СХЕМА</text>
           {/* 4 injectors with syringe tubes */}
           {[118, 250, 382, 514].map((x, idx) => (
             <g key={x}>
