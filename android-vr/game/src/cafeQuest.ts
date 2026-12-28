@@ -22,12 +22,13 @@ export function cafeReduce(s:CafeState,a:CafeAction):CafeState{
   const kind=labPair(a.meter,'source','gnd')?'source':labPair(a.meter,'load','gnd')?(s.position==='B'?'move':'rest'):null;
   if(!kind)return {...s,observations,message:'Записано '+labValueText(r)+'. Для доказательства сравни источник и нагрузку относительно общей опоры.'};
   const value=labCanonical(a.meter,kind==='source'?'source':'load',r.value);
-  return {...s,observations,records:[...s.records.filter(x=>x.kind!==kind||x.afterRepair!==s.repaired),{kind,value,afterRepair:s.repaired}].slice(-80),message:'Записано '+labValueText(r)+' · '+(kind==='source'?'источник':'нагрузка '+(s.position||'A'))+'.'};
+  const record:CafeRecord={kind,value,afterRepair:s.repaired};
+  return {...s,observations,records:[...s.records.filter(x=>x.kind!==kind||x.afterRepair!==s.repaired),record].slice(-80),message:'Записано '+labValueText(r)+' · '+(kind==='source'?'источник':'нагрузка '+(s.position||'A'))+'.'};
  }
  if(a==='source'||a==='rest'||a==='move')return note('Выбери положение кабеля, подключи щупы и запиши показание; кнопка не измеряет.');
  if(a==='inspect'){
   if(s.phase!=='diagnose'&&s.phase!=='retest')return note('Сначала завершить согласованный учебный ремонт.');
-  return {...s,records:[...s.records.filter(x=>x.kind!=='inspect'||x.afterRepair!==s.repaired),{kind:'inspect',value:null,afterRepair:s.repaired}].slice(-80),message:'Внешний вид не доказывает исправность.'};
+  return {...s,records:[...s.records.filter(x=>x.kind!=='inspect'||x.afterRepair!==s.repaired),{kind:'inspect' as const,value:null,afterRepair:s.repaired}].slice(-80),message:'Внешний вид не доказывает исправность.'};
  }
  if(a==='conclude'){
   if(s.phase!=='diagnose'||!(['source','inspect','rest','move'] as const).every(k=>s.records.some(r=>!r.afterRepair&&r.kind===k&&r.value===(k==='inspect'?null:k==='move'?2.1:5))))return note('Нужны осмотр, источник и две записи в разных положениях.');
