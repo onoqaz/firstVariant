@@ -1,3 +1,5 @@
+import MeterPanel from './MeterPanel';
+import {WIRES,type ClampWire} from './instrument';
 import PurchasePanel from './PurchasePanel';
 import {purchaseInitial,type PurchaseSource} from './purchaseCareer';
 import {purchaseUnlocked} from './model';
@@ -137,7 +139,7 @@ export default function App(){
   if(id==='repairTarget'){if(s.guess)run({type:'repair',fault:s.guess});return;}
   if(id==='master'){if(s.phase==='intro')run({type:'start',seed:s.seed});else run({type:'hint'});return;}
   if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
-  if(id==='switch'){run({type:'toggleLights'});return;}
+  if(id==='switch'){if(isChargeCase(s.variant))run({type:'chargeMode',mode:s.lights?'off':'idle'});else if(isBodyCase(s.variant))run({type:'bodyCommand'});else if(isSleepCase(s.variant))run({type:'sleepWake'});else run({type:'toggleLights'});return;}
   if(id==='lena'){dispatch({type:'cafeQuest',action:'discover'});setTab('side');const d=worldLine('lena',s);setDialog(d.name+': '+d.line);return;}
   if(id==='arkady'){setTab('bench');setBenchMode('career');const d=worldLine('arkady',s);setDialog(d.name+': '+d.line);return;}
   if(id==='advancedLab'){setTab('bench');setBenchMode('advanced');setDialog('Лаборатория: учебные записи, специальные приборы и вымышленная калибровка.');return;}
@@ -152,11 +154,12 @@ export default function App(){
   }
   if(id==='pavel'||DONOR_IDS.includes(id as DonorId)){if(id!=='pavel')setDonor(id as DonorId);setTab('donors');const d=worldLine(id as WorldInteract,s);setDialog(d.name+': '+d.line);return;}
   if(id==='shopkeeper'){dispatch({type:'visitShop'});setTab('inventory');const d=worldLine('shopkeeper',s);setDialog(d.name+': '+d.line);return;}
+  if(isSignalCase(s.variant)&&String(id).startsWith('scope')){run({type:'scopeProbe',node:id as import('./model').ScopeNode});return;}
   if(id in POINTS){run({type:'probe',point:id as Point});return;}
+  if(id in WIRES){run({type:'clamp',wire:id as ClampWire});return;}
   const dialogue=worldLine(id as WorldInteract,s);setTab('order');setDialog(dialogue.name+': '+dialogue.line);
  };
  const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant),signal=isSignalCase(s.variant),sleep=isSleepCase(s.variant),charge=isChargeCase(s.variant),body=isBodyCase(s.variant),sensor=isSensorCase(s.variant);
- const display=s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'— —';
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
  const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
  return <main className="app">
@@ -192,12 +195,10 @@ export default function App(){
      {s.phase!=='intro'&&s.phase!=='done'&&(sensor?<SensorOrder state={s} run={run}/>:body?<BodyOrder state={s} run={run}/>:charge?<ChargeOrder state={s} run={run}/>:sleep?<SleepOrder state={s} run={run}/>:signal?<SignalOrder state={s} run={run}/>:mixture?<MixtureOrder state={s} run={run}/>:<>
       <div className="card controls">
        <div className="control-grid"><button className={s.lights?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{starting?(s.lights?'Остановить учебный пуск':'Включить учебный пуск'):(s.lights?'Выключить фары':'Включить фары')}</button><button className={s.tool?'active-control':''} onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button></div>
-       <div className="meter"><div className="meter-top"><span>МУЛЬТИМЕТР <b>V⎓</b></span><span>{s.tool?'● ВЗЯТ':'○ НА ВЕРСТАКЕ'}</span></div><div className="lcd" data-testid="meter-reading">{display}<small> В</small></div><div className="meter-probes"><span className="red">● {s.red?POINTS[s.red]:'Красный щуп'}</span><span className="black">● {s.black?POINTS[s.black]:'Чёрный щуп'}</span></div></div>
+       <MeterPanel state={s} run={run} showTake={false}/>
        <button className="secondary" onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить учебное питание':'Отключить учебное питание'}</button>
-       <p className="tiny">Выбери точки в 3D или ниже. R — записать, Q — снять щупы. Сейчас: <strong>{s.next==='red'?'красный':'чёрный'} щуп.</strong></p>
-       <div className="points"><button data-testid="point-batteryPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryPlus'})}>АКБ +</button><button data-testid="point-batteryMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'batteryMinus'})}>АКБ −</button>{starting?<><button data-testid="point-starterPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'starterPlus'})}>Стартер +</button><button data-testid="point-starterMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'starterMinus'})}>Масса ДВС</button></>:<><button data-testid="point-lampPlus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampPlus'})}>Фара +</button><button data-testid="point-lampMinus" disabled={!s.tool} onClick={()=>run({type:'probe',point:'lampMinus'})}>Фара −</button><button data-testid="point-fuseIn" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseIn'})}>F1 вход</button><button data-testid="point-fuseOut" disabled={!s.tool} onClick={()=>run({type:'probe',point:'fuseOut'})}>F1 выход</button>{relay&&<><button data-testid="point-relayIn" disabled={!s.tool} onClick={()=>run({type:'probe',point:'relayIn'})}>K1 вход</button><button data-testid="point-relayOut" disabled={!s.tool} onClick={()=>run({type:'probe',point:'relayOut'})}>K1 выход</button><button data-testid="point-relayCoil" disabled={!s.tool} onClick={()=>run({type:'probe',point:'relayCoil'})}>K1 катушка</button></>}</>}</div>
        <p className="tiny">{starting?'Учебная модель: АКБ → силовой плюс → эквивалентная нагрузка стартера → масса двигателя. Значения не являются нормами реального автомобиля.':relay?'Учебная схема: АКБ+ → F1 → контакт K1 → обе фары. Катушка получает отдельную команду и соединяет силовые контакты.':'Учебная схема: АКБ+ → F1 → питающий контакт → фара → масса.'}</p>
-       <div className="control-grid"><button data-testid="measure" disabled={!s.tool||!s.red||!s.black} className="primary" onClick={()=>run({type:'measure'})}>Записать показание</button><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>
+
       </div>
       {s.ownedLamp&&!starting&&s.phase!=='repair'&&<div className="card auxiliary"><h3>Контрольная лампа</h3><p>Отдельный пробный опыт на двух учебных клеммах правой фары. Сними щупы; сама контролька создаёт нагрузку 6 Ом и затем снимается.</p>
        <button className="primary" onClick={()=>run({type:'testLamp'})}>Проверить контрольной лампой</button>
