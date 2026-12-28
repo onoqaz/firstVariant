@@ -1,4 +1,4 @@
-import { lazy, type ComponentType } from 'react';
+import { createElement, lazy, type ComponentType, type FC } from 'react';
 import type { EmbeddedEngineId } from './types';
 
 export interface LazySimulatorProps {
@@ -7,73 +7,41 @@ export interface LazySimulatorProps {
   fallbackSvg?: string;
 }
 
+function lazyStandaloneSim<TState>(
+  importer: () => Promise<FC<{ initialState?: Partial<TState>; compact?: boolean }>>
+): ComponentType<LazySimulatorProps> {
+  return lazy(async () => {
+    const Comp = await importer();
+    const Wrapped: ComponentType<LazySimulatorProps> = ({ initialState, compact }) =>
+      createElement(Comp, {
+        initialState: initialState as Partial<TState> | undefined,
+        compact,
+      });
+    return { default: Wrapped };
+  });
+}
+
 export const ENGINE_LOADERS: Record<
   Exclude<EmbeddedEngineId, 'model-3d'>,
   ComponentType<LazySimulatorProps>
 > = {
-  circuit: lazy(() =>
-    import('../AutomotiveCircuitSimulator').then((m) => ({
-      default: m.AutomotiveCircuitSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  relay: lazy(() =>
-    import('../RelaySimulator').then((m) => ({
-      default: m.RelaySimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  motor: lazy(() =>
-    import('../ElectricMotorSimulator').then((m) => ({
-      default: m.ElectricMotorSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  'can-lin': lazy(() =>
-    import('../CanLinSimulator').then((m) => ({
-      default: m.CanLinSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  vacuum: lazy(() =>
-    import('../VacuumBoostSimulator').then((m) => ({
-      default: m.VacuumBoostSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  sensor: lazy(() =>
-    import('../SensorDividerSimulator').then((m) => ({
-      default: m.SensorDividerSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  charging: lazy(() =>
-    import('../ChargingBatterySimulator').then((m) => ({
-      default: m.ChargingBatterySimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  ignition: lazy(() =>
-    import('../IgnitionLabSimulator').then((m) => ({
-      default: m.IgnitionLabSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  pwm: lazy(() =>
-    import('../PwmHBridgeSimulator').then((m) => ({
-      default: m.PwmHBridgeSimulator as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
-  scope: lazy(() =>
-    import('./MiniScopeViewer').then((m) => ({
-      default: m.MiniScopeViewer as unknown as ComponentType<LazySimulatorProps>,
-    }))
-  ),
+  circuit: lazyStandaloneSim(async () => (await import('../AutomotiveCircuitSimulator')).AutomotiveCircuitSimulator),
+  relay: lazyStandaloneSim(async () => (await import('../RelaySimulator')).RelaySimulator),
+  motor: lazyStandaloneSim(async () => (await import('../ElectricMotorSimulator')).ElectricMotorSimulator),
+  'can-lin': lazyStandaloneSim(async () => (await import('../CanLinSimulator')).CanLinSimulator),
+  vacuum: lazyStandaloneSim(async () => (await import('../VacuumBoostSimulator')).VacuumBoostSimulator),
+  sensor: lazyStandaloneSim(async () => (await import('../SensorDividerSimulator')).SensorDividerSimulator),
+  charging: lazyStandaloneSim(async () => (await import('../ChargingBatterySimulator')).ChargingBatterySimulator),
+  ignition: lazyStandaloneSim(async () => (await import('../IgnitionLabSimulator')).IgnitionLabSimulator),
+  pwm: lazyStandaloneSim(async () => (await import('../PwmHBridgeSimulator')).PwmHBridgeSimulator),
+  scope: lazy(() => import('./MiniScopeViewer').then((m) => ({ default: m.MiniScopeViewer }))),
   'hotspot-svg': lazy(() =>
-    import('./HotspotSvgViewer').then((m) => ({
-      default: m.HotspotSvgViewer as unknown as ComponentType<LazySimulatorProps>,
-    }))
+    import('./HotspotSvgViewer').then((m) => ({ default: m.HotspotSvgViewer }))
   ),
   'probe-trace': lazy(() =>
-    import('./ProbeTraceViewer').then((m) => ({
-      default: m.ProbeTraceViewer as unknown as ComponentType<LazySimulatorProps>,
-    }))
+    import('./ProbeTraceViewer').then((m) => ({ default: m.ProbeTraceViewer }))
   ),
   'fluid-pressure': lazy(() =>
-    import('./FluidPressureViewer').then((m) => ({
-      default: m.FluidPressureViewer as unknown as ComponentType<LazySimulatorProps>,
-    }))
+    import('./FluidPressureViewer').then((m) => ({ default: m.FluidPressureViewer }))
   ),
 };

@@ -55,6 +55,7 @@ function safeMin(raw: string, min: number): number {
 
 export interface RelaySimulatorProps {
   initialState?: Partial<RelayState>;
+  compact?: boolean;
 }
 
 export const RelaySimulator: React.FC<RelaySimulatorProps> = ({ initialState }) => {

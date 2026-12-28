@@ -178,8 +178,7 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
     scene.fog = new THREE.Fog(0x0b1120, 9, 20);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.05, 50);
-    const initCam = CAMERA_PRESETS[cameraPreset];
-    camera.position.set(...initCam.pos);
+    camera.position.copy(cameraAnimRef.current.targetPos);
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -197,7 +196,7 @@ export const CarScene3D: React.FC<CarScene3DProps> = ({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(...initCam.target);
+    controls.target.copy(cameraAnimRef.current.targetLook);
     controls.minDistance = 0.55;
     controls.maxDistance = 8.5;
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
