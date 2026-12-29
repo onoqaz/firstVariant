@@ -392,18 +392,18 @@ export function MechNvhArchiveWidget(){
  const e2=orderFrequencyHz(1800,2);
  const change=(s:'leakdown'|'nvh')=>{setScenario(s);setCheck('none');setReport(false);setFeedback('');};
  const answer=(guess:'leakdown'|'nvh')=>{
-  if(check!=='valid'||!report){setFeedback('Сначала подтверди условие теста (ВМТ сжатия / смену передачи) и открой отчёт.');return;}
-  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь направление утечки и привязку частоты к скорости/оборотам.');
+  if(check!=='valid'||!report){setFeedback('Сначала подтверди параметры готового архива и открой отдельный отчёт.');return;}
+  setFeedback(guess===scenario?'Верно: приоритет ветви подтверждён в этом архиве; деталь не доказана.':'Сверь направление утечки и привязку частоты к скорости/оборотам.');
  };
  return <section className={shell} aria-label="Архив механики и NVH">
   <h3 className="font-extrabold">Интерактив · Leak-Down и частотный NVH</h3>
   <p className="text-xs text-slate-300">Безразборная диагностика до снятия ГБЦ или замены подушек ДВС.</p>
   <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='leakdown'?selected:'')} onClick={()=>change('leakdown')}>Архив 1 (Leak-Down)</button><button className={button+(scenario==='nvh'?selected:'')} onClick={()=>change('nvh')}>Архив 2 (NVH)</button></div>
-  <label className="block text-xs">{scenario==='leakdown'?'Положение цилиндра':'Проверка на скорости 80 км/ч'}<select aria-label="Условие проверки" className="block w-full rounded bg-slate-800 p-2" value={check} onChange={e=>setCheck(e.target.value==='valid'?'valid':'none')}><option value="none">Не подтверждено</option><option value="valid">{scenario==='leakdown'?'ВМТ сжатия + фиксация КВ':'Переключение 5→4 (частота не изменилась)'}</option></select></label>
-  <p className="font-mono text-xs">{scenario==='leakdown'?(leak===null?'Нужна ВМТ сжатия':`Leak-Down: 6,0 → 4,2 бар = ${leak}%`):`Пик вибрации: 10 Гц · T1 колеса (600 об/мин): ${t1} Гц · E2 (1800): ${e2} Гц`}</p>
+  <label className="block text-xs">{scenario==='leakdown'?'Условия готового отчёта':'Два готовых интервала при 80 км/ч'}<select aria-label="Условие проверки" className="block w-full rounded bg-slate-800 p-2" value={check} onChange={e=>setCheck(e.target.value==='valid'?'valid':'none')}><option value="none">Не подтверждено</option><option value="valid">{scenario==='leakdown'?'Калиброванный архив, ВМТ сжатия':'Два интервала, различные RPM'}</option></select></label>
+  <p className="font-mono text-xs">{scenario==='leakdown'?(leak===null?'Нужен валидный архив':`Относительный отступ: 6,0 → 4,2 бар = ${leak}%`):`Пик вибрации: 10 Гц · T1 колеса (600 об/мин): ${t1} Гц · E2 (1800): ${e2} Гц`}</p>
   <button className={button+(report?selected:'')} onClick={()=>setReport(true)}>Открыть независимый отчёт</button>
-  {report&&<p className="text-sm">{scenario==='leakdown'?'Шипение слышно в выхлопной трубе; пузырей в бачке ОЖ на холодную нет.':'Пик 10 Гц стабилен при смене передачи и совпадает с T1 вращения колеса.'}</p>}
-  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('leakdown')}>Негерметичность выпускного клапана</button><button className={button} onClick={()=>answer('nvh')}>Дисбаланс / биение колеса (T1)</button></div>
+  {report&&<p className="text-sm">{scenario==='leakdown'?'В отчёте выпускной путь, а причина конкретной детали ещё не установлена.':'Пик 10 Гц стабилен при смене передачи и совпадает с T1 вращения колеса.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('leakdown')}>Приоритет выпускной ветви</button><button className={button} onClick={()=>answer('nvh')}>Приоритет скорости колеса T1</button></div>
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }
@@ -417,18 +417,18 @@ export function ModernSystemsArchiveWidget(){
  const i12=busCurrentAmps(2400,12);
  const change=(s:'lpg'|'mhev')=>{setScenario(s);setStep('no');setReport(false);setFeedback('');};
  const answer=(guess:'lpg'|'mhev')=>{
-  if(step!=='yes'||!report){setFeedback('Сначала выполни безопасный разделяющий шаг и открой отчёт.');return;}
-  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь влияние перекрытия газа и работу DC-DC 48→12 В.');
+  if(step!=='yes'||!report){setFeedback('Сначала сопоставь готовые записи и открой отдельный отчёт.');return;}
+  setFeedback(guess===scenario?'Верно: приоритет ветви подтверждён в этом архиве; деталь не доказана.':'Сверь архивы топлива и разрешение DC-DC.');
  };
  return <section className={shell} aria-label="Архив ГБО и 48 В MHEV">
   <h3 className="font-extrabold">Интерактив · ГБО и 48 В MHEV</h3>
   <p className="text-xs text-slate-300">Вымышленный архив: отделение газовой системы и расчёт токов 48 В vs 12 В.</p>
   <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='lpg'?selected:'')} onClick={()=>change('lpg')}>Архив 1 (ГБО)</button><button className={button+(scenario==='mhev'?selected:'')} onClick={()=>change('mhev')}>Архив 2 (48 В)</button></div>
-  <p className="font-mono text-xs">{scenario==='lpg'?'LTFT: −20% · жалобы на утренний и горячий пуск':`P = 2400 Вт → 48 В: ${i48} А · 12 В: ${i12} А (потери I²R ниже в 16×)`}</p>
-  <button className={button+(step==='yes'?selected:'')} onClick={()=>setStep('yes')}>{scenario==='lpg'?'Безопасно перекрыть газ и проверить на бензине':'Проверить статус и выход DC-DC 48→12 В'}</button>
+  <p className="font-mono text-xs">{scenario==='lpg'?'LTFT: −20% · жалобы на утренний и горячий пуск':`P = 2400 Вт → 48 В: ${i48} А · 12 В: ${i12} А (равное R, идеальная модель: I²R ниже в 16×)`}</p>
+  <button className={button+(step==='yes'?selected:'')} onClick={()=>setStep('yes')}>{scenario==='lpg'?'Сопоставить готовые логи бензин/газ':'Открыть сервисный журнал DC-DC'}</button>
   <button className={button+(report?selected:'')} onClick={()=>setReport(true)}>Открыть независимый отчёт</button>
-  {report&&<p className="text-sm">{scenario==='lpg'?'На чистом бензине коррекции выравниваются; на вакуумной трубке редуктора выявлена утечка газа.':'BSG заряжает литиевую АКБ 48 В, но преобразователь DC-DC не выдаёт заряд в сеть 12 В.'}</p>}
-  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('lpg')}>Ветвь ГБО (утечка редуктора)</button><button className={button} onClick={()=>answer('mhev')}>Отказ ветви DC-DC 48→12 В</button></div>
+  {report&&<p className="text-sm">{scenario==='lpg'?'Сопоставимые режимы; профильный отчёт подтвердил утечку в LPG ветви этой модели.':'48 В ветвь работает; в журнале 12 В ток отсутствует, разрешение DC-DC не установлено.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('lpg')}>Ветвь ГБО (утечка редуктора)</button><button className={button} onClick={()=>answer('mhev')}>Ветвь DC-DC: требуется проверить разрешение</button></div>
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }
