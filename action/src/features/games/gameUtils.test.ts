@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SIMULATOR_MISSIONS } from './data/simulatorMissions';
 import { PUZZLE_GAMES } from './data/puzzleGames';
 import { calculateStars, isPassingStars, PASS_MAX_MISTAKES, shuffleArray } from './gameUtils';
 
@@ -64,5 +65,29 @@ describe('R09 evidence in truck/heater activities', () => {
     expect(forensic.questions[1].options.find(x => x.isCorrect)?.label).toContain('электрик');
     expect((12.4-9.8)/10).toBeCloseTo(0.26);
     expect(2000/220).toBeCloseTo(9.09,2);
+  });
+});
+
+describe('R10 diagnostic method', () => {
+  it('keeps M27 evidence-driven sequence and one correct next step', () => {
+    const game = PUZZLE_GAMES.find(g=>g.moduleId==='27');
+    const seq=game?.rounds.find(r=>r.kind==='sequence');
+    if(!seq||seq.kind!=='sequence')throw new Error('M27 sequence missing');
+    expect(seq.correctOrder).toEqual(['st1','st2','st3','st4','st5','st6']);
+    const forensic=game?.rounds.find(r=>r.kind==='forensic');
+    if(!forensic||forensic.kind!=='forensic')throw new Error('M27 archive missing');
+    expect(forensic.questions[0].id).toBe('ecu-rule');
+    expect(forensic.questions[0].options.filter(x=>x.isCorrect)).toHaveLength(1);
+    expect(forensic.questions[0].options.find(x=>x.isCorrect)?.label).toContain('по схеме');
+    expect(forensic.questions[0].options.find(x=>x.isCorrect)?.feedback).toContain('не проверены');
+  });
+  it('retains M25 simulation IDs and distinguishes section localization', () => {
+    const game = SIMULATOR_MISSIONS.find(g=>g.moduleId==='25');
+    expect(game?.checkQuestions.map(q=>q.id)).toEqual(['m09-q1','m09-q2']);
+    expect(game?.checkQuestions[0].options.find(x=>x.isCorrect)?.label).toContain('один устойчивый дефект');
+    expect(game?.checkQuestions[1].options.find(x=>x.isCorrect)?.feedback).toContain('не доказывает деталь');
+    expect(1.6/8).toBeCloseTo(0.2);
+    expect(12.4-0.15-1.8).toBeCloseTo(10.45);
+    expect((180-115)/180*100).toBeCloseTo(36.111,2);
   });
 });

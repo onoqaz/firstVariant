@@ -7,30 +7,30 @@ interface DiagFlowProps {
 
 const ALGO_TREES = {
   single: {
-    label: '1 узел молчит (насос / фара)',
+    label: '1 функция (насос / фара)',
     steps: [
-      '1. Проверить свой предохранитель контролькой 21 Вт с обеих ножек.',
-      '2. Проверить реле (30, 86, 85, 87).',
-      '3. Применить половинное деление в середине жгута.',
-      '4. Проверить питание И массу на самой фишке под нагрузкой!',
+      '1. Зафиксировать симптом, состояние и схему.',
+      '2. Уточнить питание и возврат при предусмотренной нагрузке.',
+      '3. Сравнить команду/разрешение и реакцию; реле 85/86, 30/87 только по схеме.',
+      '4. Локализовать участок отдельным проверочным измерением, повторить функцию.',
     ],
   },
   can: {
-    label: 'Отвалились несколько блоков (CAN)',
+    label: 'Несколько блоков (общая зависимость)',
     steps: [
-      '1. Снять АКБ и замерить R между CAN-H и CAN-L (норма 60 Ом).',
-      '2. Включить IGN и замерить напряжение к массе (норма 2.6 В и 2.4 В).',
-      '3. Если шина лежит — отключать блоки по очереди на Joint Connector.',
-      '4. Найти блок или залитый жгут, уронивший всю пару.',
+      '1. Сохранить карту доступности и общие питания/возвраты.',
+      '2. Проверить топологию; 120 || 120 = 60 Ом только для заданной изолированной секции.',
+      '3. Сравнить обмен и предусмотренные измерения. Никаких отключений критичных блоков под питанием.',
+      '4. Разделить ветвь, контакт, питание и узел по разрешённой процедуре.',
     ],
   },
   crank: {
-    label: 'Стартер молчит (тишина при START)',
+    label: 'Стартер молчит (START)',
     steps: [
-      '1. Просадка АКБ при повороте ключа (если < 9.5 В — батарея/клеммы).',
-      '2. Сигнал 12 В на тонкий провод втягивающего (кл. 50) при положении START.',
-      '3. Если на кл. 50 пусто — проверить концевик P/N (АКПП) или сцепления (МКПП), реле стартера и ИММО.',
-      '4. Если +12 В на кл. 50 есть — замерить ΔU на массе ДВС и плюсе кл. 30.',
+      '1. Сохранить условия и проверить состояние источника по OEM.',
+      '2. Отдельно оценить команду и разрешение, 50 при применимости.',
+      '3. Если разрешения нет, локализовать путь сигнала без обхода блокировок.',
+      '4. Если команда есть, сравнить обратный/питающий путь и отклик в заданных условиях.',
     ],
   },
 };
@@ -56,7 +56,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
             Инфографика · Алгоритмы, Домашний стенд и Проект
           </div>
           <div className="text-sm sm:text-base font-extrabold mt-0.5">
-            Порядок поиска неисправности и безопасный стенд через лампу H4
+            Порядок поиска и низкоэнергетическая модель М02
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -77,7 +77,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
-            Стенд с H4 (М02)
+            Стенд 5 В (М02)
           </button>
           <button
             type="button"
@@ -121,7 +121,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
         <div className="space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate-300">
-              Зачем включать лампу H4 (55 Вт) последовательно в плюс домашнего блока питания 12 В?
+              Условная модель источника 5 В с аппаратным ограничением 10 мА: нагрузка 1 кОм или короткое замыкание. Не реальная автомобильная цепь.
             </span>
             <button
               type="button"
@@ -130,28 +130,28 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
                 benchShort ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'
               }`}
             >
-              {benchShort ? 'Случайное КЗ крокодилами!' : 'Штатная нагрузка (реле 0.15 А)'}
+              {benchShort ? 'Условное замыкание' : 'Резистор 1 кОм'}
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono">
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="font-sans text-slate-400">Ток на БП 12 В:</div>
+              <div className="font-sans text-slate-400">Ток источника 5 В:</div>
               <div className={`text-xl font-black mt-0.5 ${benchShort ? 'text-amber-400' : 'text-emerald-400'}`}>
-                {benchShort ? '4.5 А (ограничен!)' : '0.15 А'}
+                {benchShort ? 'Не более 10 мА' : '5 мА'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-              <div className="font-sans text-slate-400">Лампа H4:</div>
+              <div className="font-sans text-slate-400">Режим модели:</div>
               <div className={`text-xl font-black mt-0.5 ${benchShort ? 'text-yellow-300' : 'text-slate-500'}`}>
-                {benchShort ? 'ГОРИТ ЯРКО' : 'Тёмная (холодная)'}
+                {benchShort ? 'Ограничение' : '5 В на нагрузке'}
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-sans">
-              <div className="font-bold text-emerald-400">Блок питания спасён!</div>
+              <div className="font-bold text-emerald-400">Источник имеет ограничение</div>
               <div className="text-slate-300 mt-0.5">
                 {benchShort
-                  ? 'Вместо искр, сгоревшего ЭБУ и защиты БП вся энергия КЗ ушла в спираль H4.'
-                  : 'Пока тока мало, холодная спираль H4 проводит ток с сопротивлением < 0.3 Ом.'}
+                  ? 'Даже ограничение тока не заменяет требования к источнику и оснастке.'
+                  : '5 В / 1 кОм = 5 мА, мощность 25 мВт при заданном напряжении.'}
               </div>
             </div>
           </div>
@@ -169,7 +169,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
             { id: 2, text: '2. Pre-Scan всех блоков и проверка базового питания / АКБ' },
             { id: 3, text: '3. Фрагмент электросхемы + 3 ключевых замера (В / ΔU / осциллограмма)' },
             { id: 4, text: '4. Точная локализация (фото дефекта) и качественный ремонт' },
-            { id: 5, text: '5. Контрольные замеры под нагрузкой и чистый Post-Scan' },
+            { id: 5, text: '5. Контроль в исходном режиме, статус мониторов и ограничения отчёта' },
           ].map((item) => {
             const ok = projectSteps.includes(item.id);
             return (

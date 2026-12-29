@@ -231,7 +231,7 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase text-sky-400">
                 <Wrench className="w-4 h-4" />
-                Интерактив · Метод половинного деления (найди обрыв за 2 клика)
+                Интерактив · Один дефект в последовательной модели
               </div>
               <button
                 type="button"
@@ -242,13 +242,13 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
               </button>
             </div>
             <p className="text-xs text-slate-400">
-              На насос (точка E) не приходит +12 В. Кликни сначала в середину жгута (C), затем в проблемную половину:
+              В условной линейной цепи источник и опора заданы; нагрузка E не получает питание. Сравни точки в одном режиме:
             </p>
             <div className="grid grid-cols-5 gap-2">
               {(['A', 'B', 'C', 'D', 'E'] as const).map((pt, i) => {
                 const checked = probedNodes[pt];
                 const isDead = pt === 'D' || pt === 'E';
-                const labels = ['Пред F3', 'Разъём X1', 'Середина C', 'Порог X2', 'Насос E'];
+                const labels = ['Пред F3', 'Разъём X1', 'Середина C', 'Точка X2', 'Насос E'];
                 return (
                   <button
                     key={pt}
@@ -273,7 +273,7 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
             {probedNodes.C && probedNodes.D && (
               <div className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" />
-                Точно! Между точкой C (12.5 В) и D (0.0 В) — обрыв жгута в левом пороге.
+                C = 12,5 В, D = 0,0 В: локализован участок C–D модели. Точный контакт потребует отдельного наблюдения и проверки после восстановления.
               </div>
             )}
           </div>

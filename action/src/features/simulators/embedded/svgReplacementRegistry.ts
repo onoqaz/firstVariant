@@ -524,40 +524,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     config: { engineType: 'na', throttlePct: 40, fault: 'clogged-exhaust', smokeTestOn: true },
   },
 
-  // === Модуль 25: Приборы и диагностика ===
-  '/course-images/module_25/fig_01_obd2_pinout.svg': {
-    engine: 'hotspot-svg',
-    title: 'Интерактив: Распиновка OBD-II (DLC J1962)',
-    task: 'Изучи пины 4, 5, 6, 14, 16 и проверь себя в режиме проверки.',
-    config: { preset: 'obd2-pinout' },
-  },
-  '/course-images/module_25/fig_02_scope_attenuator_dc_ac.svg': {
-    engine: 'scope',
-    title: 'Интерактив: Режим входа DC / AC и делитель 10:1',
-    task: 'Переключи DC ↔ AC и подними выброс сигнала до 80 %.',
-    fullscreenUrl: '/scope',
-    config: { preset: 'attenuator-dc-ac', faultLevel: 50 },
-  },
-  '/course-images/module_25/fig_03_relative_compression_scope.svg': {
-    engine: 'scope',
-    title: 'Интерактив: Относительная компрессия по току стартера',
-    task: 'Опусти компрессию в цилиндре #3 — увидишь провал пика тока.',
-    fullscreenUrl: '/scope',
-    config: { preset: 'rel-compression', faultLevel: 55 },
-  },
-  '/course-images/module_25/fig_04_can_joint_connector_fault.svg': {
-    engine: 'probe-trace',
-    title: 'Интерактив: Поиск отвода в распредколодке CAN',
-    task: 'Проверь точки колодки Joint JC и найди отвалившийся блок.',
-    config: { preset: 'can-joint', fault: 'open-mid' },
-  },
-  '/course-images/module_25/fig_05_fuse_mv_parasitic_draw.svg': {
-    engine: 'charging',
-    title: 'Интерактив: Утечка тока в мВ на предохранителях',
-    task: 'Меняй номинал преда (5–30 А) — смотри пересчёт мВ ↔ мА.',
-    fullscreenUrl: '/simulators?tab=charging',
-    config: { engineRunning: false, fault: 'parasitic-bcm', fuseRatingA: 15 },
-  },
+  // М25 сохраняет оригинальные условные схемы; чужой симулятор не заменяет доказательства.
 
   // === Модуль 28: Турбонаддув ===
   '/course-images/module_28/fig_01_turbo_wastegate_vs_vnt.svg': {
