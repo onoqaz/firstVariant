@@ -1,0 +1,18 @@
+{
+  "sculta": {
+    "version": "0.6.0",
+    "url": "https://github.com/wrong-nebula/sculta/releases/download/v0.6.0/sculta-linux-x86_64-musl.tar.gz",
+    "sha256": "60230f20dfc6f1474a45084d6529aa972d3f99ad74d78e13446e5ce0f9fa7345",
+    "archive": true,
+    "license": "MIT",
+    "source": "https://github.com/wrong-nebula/sculta/tree/v0.6.0"
+  },
+  "bob": {
+    "version": "1.3.3",
+    "url": "https://github.com/Bndrwe/bob/releases/download/v1.3.3/bob-linux-x86_64",
+    "sha256": "4dddf1efefe726e28ce609f941261d51837717cc09961dfd063032f098e5d7d0",
+    "archive": false,
+    "license": "MIT",
+    "source": "https://github.com/Bndrwe/bob/tree/v1.3.3"
+  }
+}

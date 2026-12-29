@@ -1,0 +1,9 @@
+# Original generic workshop prop.
+units("mm")
+body = box(320, 160, 105, z0=0) | bevel(vertical, 5, segs=3) | mat("blue", color=(0.12,0.32,0.48), roughness=0.65)
+lid = box(320, 160, 20, z0=105) | bevel(vertical, 5, segs=3) | mat("dark_blue", color=(0.08,0.19,0.30), roughness=0.6)
+handle_l = box(10, 22, 17, z0=125) | move(-45,0,0) | mat("black", color=(0.08,0.08,0.08))
+handle_r = box(10, 22, 17, z0=125) | move(45,0,0) | mat("black", color=(0.08,0.08,0.08))
+handle_grip = box(100, 22, 8, z0=142) | bevel(vertical, 3, segs=2) | mat("black", color=(0.08,0.08,0.08))
+catch_l = box(20, 2, 22, z0=95) | move(-90,-79,0) | mat("steel", color=(0.75,0.76,0.76), metallic=0.7)
+catch_r = box(20, 2, 22, z0=95) | move(90,-79,0) | mat("steel", color=(0.75,0.76,0.76), metallic=0.7)

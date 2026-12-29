@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {mkdir,writeFile,readFile,mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {createServer,request as httpRequest} from 'node:http';
@@ -703,7 +703,12 @@ try{
  }
  await page.mouse.click(cx,cy);await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Дима'));
  await snap('07-yard-dialogue');
- report('Workshop doorway, yard traversal, mouse look and mechanic dialogue');
+ await walkTo(3.7,7.8);await aimAt(4.95,1.51,8.55);await page.getByTestId('workshop-canvas').click();
+ await page.waitForFunction(()=>document.querySelector('.world-dialog')?.textContent.includes('Валентина'));
+ assert.ok((await page.getByTestId('client-card').textContent()).includes('Валентина'));
+ assert.equal(await page.getByTestId('client-card').getAttribute('data-order-uid'),'order.0001');
+ assert.equal(await worldCanvas.getAttribute('data-order-uid'),'order.0001');
+ report('Workshop doorway, yard traversal, mechanic and consistent catalog customer dialogue/UID');
  // Explicit player checkpoint for progress lost in the old version; no fabricated measurements.
  const recovery=await browser.newContext({viewport:{width:1024,height:768},acceptDownloads:true});
  try{
@@ -893,8 +898,20 @@ try{
   await secureWait(aa,'initial-owner',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
   const bb=await securePage();
   await bb.getByTestId('writer-notice').waitFor();
-  const importInto=async (p,label)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4520 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4520 XP'),JSON.stringify(await secureState(p)));};
-  await aa.bringToFront();await importInto(aa,'fresh-profile-import');assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
+  const importInto=async (p,label,file=portablePath)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(file);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4520 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4520 XP'),JSON.stringify(await secureState(p)));};
+  const modern=JSON.parse(await readFile(portablePath,'utf8'));
+   assert.equal(modern.orderUid,'order.0025');assert.equal(modern.history.length,25);assert.ok(modern.history.every(r=>typeof r.orderUid==='string'));
+   // Same actual exported archive, stripped only of new optional UIDs: import pre-W41 v1 without rewriting or losing evidence.
+   const legacy=JSON.parse(JSON.stringify(modern));delete legacy.orderUid;for(const row of legacy.history)delete row.orderUid;
+   const legacyPath=path.join(portableDir,'legacy-without-uids.json');await writeFile(legacyPath,JSON.stringify(legacy));
+   await aa.bringToFront();await importInto(aa,'fresh-profile-import-legacy',legacyPath);assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
+   const beforeInvalid=await aa.evaluate(()=>[localStorage.getItem('contact-save-v1'),localStorage.getItem('contact-save-backup-v1')]);
+   const wrong=JSON.parse(JSON.stringify(modern));wrong.history[0].caseId='L3-UOZ-B';
+   await aa.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles({name:'mismatched.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wrong))});
+   await secureWait(aa,'mismatched-legacy-case-id',()=>document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));
+   assert.deepEqual(await aa.evaluate(()=>[localStorage.getItem('contact-save-v1'),localStorage.getItem('contact-save-backup-v1')]),beforeInvalid);
+   assert.ok((await aa.locator('.status').textContent()).includes('4520 XP'));
+   report('Stable catalog UID, legacy v1 export without UID imports unchanged, inconsistent archive alias rejected without touching either save slot');
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
   assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
   const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4520 XP'));

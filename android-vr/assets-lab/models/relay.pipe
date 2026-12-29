@@ -1,0 +1,8 @@
+# Fictional visual only; not a service drawing or pinout.
+units("mm")
+base = box(30, 30, 3, z0=6) | bevel(vertical, 0.7, segs=2) | mat("base", color=(0.16,0.17,0.19), roughness=0.65)
+cover = box(28, 28, 24, z0=9) | bevel(vertical, 1.5, segs=3) | mat("plastic", color=(0.075,0.085,0.10), roughness=0.55)
+terminal_a = box(5, 1.2, 6, z0=0) | move(-8,-8,0) | mat("brass", color=(0.68,0.51,0.23), metallic=0.8)
+terminal_b = box(5, 1.2, 6, z0=0) | move(8,-8,0) | mat("brass", color=(0.68,0.51,0.23), metallic=0.8)
+terminal_c = box(5, 1.2, 6, z0=0) | move(-8,8,0) | mat("brass", color=(0.68,0.51,0.23), metallic=0.8)
+terminal_d = box(5, 1.2, 6, z0=0) | move(8,8,0) | mat("brass", color=(0.68,0.51,0.23), metallic=0.8)

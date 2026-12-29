@@ -1,11 +1,12 @@
 import {trimProof} from './engineEvidenceModel';
 import {useState} from 'react';
 import {COURSE_MODULES,COURSE_LAB_LINKS} from './courseCoverage';
-import {CASES,FAULTS,completedSeeds,type GameState} from './model';
+import {completedSeeds,type GameState} from './model';
+import {requireOrder} from './data/orderCatalog';
 export default function CoursePanel({state:s,onLab}:{state:GameState;onLab:()=>void}){
  const [level,setLevel]=useState(0),[opened,setOpened]=useState<number|null>(2);
  const done=completedSeeds(s);
- const solved=new Set([...done.filter(i=>!s.recoveredIntro||i>3).map(i=>CASES[FAULTS[i]].id),...(s.history||[]).map(x=>x.caseId)]);
+ const solved=new Set([...done.filter(i=>!s.recoveredIntro||i>3).map(i=>requireOrder(i).legacyCaseId),...(s.history||[]).map(x=>x.caseId)]);
  const special=new Set([...(s.compatCareer?.reports||[]).map(r=>r.job),...(s.purchaseCareer?.reports||[]).map(r=>r.job)]);
  const trimChecked=new Set((s.history||[]).filter(r=>(r.fault==='intakeLeak'||r.fault==='fuelSupply')&&r.trimRecords&&trimProof(r.trimRecords,r.fault)&&trimProof(r.trimRecords,r.fault,true)).map(r=>r.caseId));
  const evidence=(module:typeof COURSE_MODULES[number])=>module.cases.filter(x=>(module.id===44?trimChecked:solved).has(x)).length+module.labs.filter(x=>(s.advancedBadges||[]).some(a=>a===x)).length+(COURSE_LAB_LINKS[module.id]||[]).filter(x=>s.courseBadges?.includes(x)).length+(module.specializations||[]).filter(x=>special.has(x)).length;

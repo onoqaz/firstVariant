@@ -1,0 +1,43 @@
+name: Contact asset generator comparison
+on:
+  push:
+    branches: [contact/assets-spike]
+    paths:
+      - 'android-vr/assets-lab/**'
+      - '.github/workflows/contact-assets-spike.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/contact/assets-spike'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: android-vr/assets-lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build pinned asset CLI container
+        run: |
+          mkdir -p out
+          docker compose config --quiet
+          docker compose build compare
+      - name: Compare independent asset exports offline
+        run: |
+          export LAB_UID="$(id -u)" LAB_GID="$(id -g)"
+          docker compose run --rm compare
+      - name: Publish comparison evidence in job summary
+        if: always()
+        run: |
+          if test -f out/report.md; then cat out/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload scoped comparison artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-assets-comparison
+          path: android-vr/assets-lab/out/
+          retention-days: 14
+          if-no-files-found: warn
