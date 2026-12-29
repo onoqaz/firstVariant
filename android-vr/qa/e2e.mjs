@@ -312,6 +312,20 @@ try{
    }
   }
  };
+ const traceIntake=async(expectLeak=false,shot=false)=>{
+  await page.getByTestId('tracer-station').scrollIntoViewIfNeeded();
+  assert.ok(await page.getByTestId('tracer-record').isDisabled());
+  await page.getByTestId('tracer-power').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('Нужны'));
+  await page.getByTestId('tracer-tool-hose').click();await page.getByTestId('tracer-target-wrong').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('только'));
+  await page.getByTestId('tracer-target-port').click();await page.getByTestId('tracer-target-cap').click();await page.getByTestId('tracer-power').click();
+  for(const zone of ['joint','vacuum','filter']){
+   await page.getByTestId('tracer-target-'+zone).click();assert.ok(!(await page.getByTestId('tracer-record').isDisabled()));
+   assert.equal(await page.getByTestId('tracer-plume').count(),expectLeak&&zone==='joint'?1:0);
+   if(shot&&zone==='joint'){await page.getByTestId('tracer-station').scrollIntoViewIfNeeded();await snap('86-tracer-plume');}
+   await page.getByTestId('tracer-record').click();
+  }
+  await page.getByTestId('tracer-power').click();assert.ok(await page.getByTestId('tracer-record').isDisabled());
+ };
  for(const [answer,wrong,repair,xp,supplyFault] of [
   ['Неучтённый воздух во впуске','Подтверждена потеря подачи под нагрузкой','Восстановить подтверждённый участок впуска','1000',false],
   ['Подтверждена потеря подачи под нагрузкой','Неучтённый воздух во впуске','Восстановить доказанную питающую ветвь','1100',true]]){
@@ -323,16 +337,17 @@ try{
   await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));const missing=await page.getByTestId('order-feedback').textContent();assert.ok(missing.includes('Трассер: впускной стык')&&missing.includes('двигатель остановлен, питание отключено'));
   await click('Записать независимый отчёт подачи');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));
   if(!supplyFault){trimMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('81-trim-before');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));}
-  await click('Остановить двигатель');await click('Отключить питание цепи');for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Проверить: '+q);
+  await page.getByTestId('tracer-power').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('Останови двигатель'));assert.ok(await page.getByTestId('tracer-record').isDisabled());await click('Остановить двигатель');await click('Отключить питание цепи');await traceIntake(!supplyFault,!supplyFault);
   await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('выбранная гипотеза не подтверждается'));assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('9/9'));
   await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('0/9'));
-  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Проверить: '+q);
+  await traceIntake(false);
   await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('STFT/LTFT'));if(!supplyFault)await snap('59-mixture-retest-missing');
   await click('Подключить питание цепи');await click('Запустить двигатель');await trimObserve(true,supplyFault);
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(answer+': supported B1/closed-loop PIDs, real probe pairs, independent flow and leak evidence, retained adaptation and full before/after');
  }
  report('Mixture checklist: duplicate observation does not advance count, B2/open loop unavailable; wrong hypothesis rejected and old case IDs retained');
+ report('Smoke tracer scene: unsafe start, wrong connector and absent setup refused; fit virtual hose/plug, inspect actual plume vs no leak, record and repeat after repair');
  await snap('22-mixture-orders');
 
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику и принять результат','1300']]){
