@@ -1,24 +1,39 @@
-// Authored entities are ordinary JSON. Typed compatibility views below are generated at import,
-// not a second manually edited catalog. UID/legacy aliases are immutable across reordering.
-import raw from './orderCatalog.json';
-export type Fault=keyof typeof raw.faults;
-export type OrderUid=keyof typeof raw.orders;
-export type FamilyId=keyof typeof raw.families;
-export type CustomerUid=keyof typeof raw.customers;
-export type VehicleUid=keyof typeof raw.vehicles;
-export type SkillUid=keyof typeof raw.skills;
-type FaultSpec={uid:string;family:FamilyId;title:string;voltageDrop?:number};
-type OrderSpec={faultUid:string;customerUid:CustomerUid;vehicleUid:VehicleUid;skillUid:SkillUid;complaint:string;quote:string;requiresCompleted:OrderUid[]};
+/// <reference types="vite/client" />
+// Authoring uses small UID-keyed records and explicit legacy alias tables.
+// Public compatibility API retains W41's Fault/seed/caseId and save shape.
+import legacyV1 from './entities/legacy/orderAliasesV1.json';
+import faultAliases from './entities/legacy/faultAliases.json';
+import familyRows from './entities/families.json';
+import skillRows from './entities/skills.json';
+import campaignOrder from './entities/campaign.json';
+import {entityRecords} from './entityTables';
+import {text,type TextUid} from './texts';
+export type Fault=keyof typeof faultAliases;
+export type OrderUid=keyof typeof legacyV1;
+type FamilyUid=keyof typeof familyRows;
+type FamilySlug<U>=U extends `family.${infer F}`?F:never;
+export type FamilyId=FamilySlug<FamilyUid>;
+export type CustomerUid=`customer.${string}`;
+export type VehicleUid=`vehicle.${string}`;
+export type SkillUid=keyof typeof skillRows;
+type FaultSpec={familyUid:FamilyUid;titleTextUid:TextUid;voltageDrop?:number};
+type OrderSpec={faultUid:string;customerUid:CustomerUid;vehicleUid:VehicleUid;skillUid:SkillUid;complaintTextUid:TextUid;quoteTextUid:TextUid;requiresCompleted:OrderUid[]};
+type CustomerSpec={nameTextUid:TextUid};
+type VehicleSpec={nameTextUid:TextUid;color:string};
+type SkillSpec={nameTextUid:TextUid;descriptionTextUid:TextUid};
 type LegacyAlias={seed:number;caseId:string;fault:Fault};
-export type OrderDefinition=OrderSpec&{uid:OrderUid;legacySeed:number;legacyCaseId:string;fault:Fault};
-const faultSpecs=raw.faults as unknown as Record<Fault,FaultSpec>;
-const authoredOrders=raw.orders as unknown as Record<OrderUid,OrderSpec>;
-const legacyAliases=raw.legacyV1 as unknown as Record<OrderUid,LegacyAlias>;
-const familySpecs=raw.families;
-const faultByUid=new Map((Object.keys(faultSpecs) as Fault[]).map(key=>[faultSpecs[key].uid,key]));
+export type OrderDefinition=OrderSpec&{uid:OrderUid;legacySeed:number;legacyCaseId:string;fault:Fault;complaint:string;quote:string};
+const faultSpecs=entityRecords<FaultSpec>(import.meta.glob('./entities/faults/*.json',{eager:true,import:'default'}));
+const authoredOrders=entityRecords<OrderSpec>(import.meta.glob('./entities/orders/*.json',{eager:true,import:'default'})) as Record<OrderUid,OrderSpec>;
+const customers=entityRecords<CustomerSpec>(import.meta.glob('./entities/customers/*.json',{eager:true,import:'default'}));
+const vehicles=entityRecords<VehicleSpec>(import.meta.glob('./entities/vehicles/*.json',{eager:true,import:'default'}));
+const skills=skillRows as unknown as Record<SkillUid,SkillSpec>;
+const legacyAliases=legacyV1 as unknown as Record<OrderUid,LegacyAlias>;
+const faultByUid=new Map(Object.entries(faultAliases).map(([key,uid])=>[uid,key as Fault]));
 export const ORDER_CATALOG:readonly OrderDefinition[]=Object.keys(authoredOrders).map(key=>{
  const uid=key as OrderUid,order=authoredOrders[uid],legacy=legacyAliases[uid];
- return {uid,...order,legacySeed:legacy.seed,legacyCaseId:legacy.caseId,fault:faultByUid.get(order.faultUid)!};
+ return {uid,...order,legacySeed:legacy.seed,legacyCaseId:legacy.caseId,fault:faultByUid.get(order.faultUid)!,
+  get complaint(){return text(order.complaintTextUid);},get quote(){return text(order.quoteTextUid);}};
 });
 const byUid=new Map(ORDER_CATALOG.map(o=>[o.uid,o]));
 const bySeed=new Map(ORDER_CATALOG.map(o=>[o.legacySeed,o]));
@@ -30,9 +45,10 @@ export const orderByCaseId=(caseId:unknown)=>typeof caseId==='string'?byCaseId.g
 export function requireOrder(seed:number):OrderDefinition {
  const o=orderBySeed(seed);if(!o)throw new RangeError('Unknown legacy order seed');return o;
 }
-export const familyFor=(fault:Fault):FamilyId=>faultSpecs[fault].family;
-export const inFamily=(fault:Fault,family:FamilyId)=>faultSpecs[fault]?.family===family;
-export const presentationFor=(fault:Fault)=>familySpecs[familyFor(fault)].presentationId;
+const familyUidFor=(fault:Fault)=>faultSpecs[faultAliases[fault]].familyUid;
+export const familyFor=(fault:Fault):FamilyId=>familyUidFor(fault).slice(7) as FamilyId;
+export const inFamily=(fault:Fault,family:FamilyId)=>faultSpecs[faultAliases[fault]]?.familyUid==='family.'+family;
+export const presentationFor=(fault:Fault)=>familyRows[familyUidFor(fault)].presentationId;
 export function matchesCurrentOrder(seed:unknown,fault:unknown,uid:unknown=undefined){
  const row=orderBySeed(seed);
  return !!row&&row.fault===fault&&(uid===undefined||row.uid===uid);
@@ -41,19 +57,18 @@ export function matchesArchiveOrder(seed:unknown,fault:unknown,caseId:unknown,ui
  const row=orderBySeed(seed);
  return !!row&&row.fault===fault&&row.legacyCaseId===caseId&&(uid===undefined||row.uid===uid);
 }
-// Compatibility facade for v1 saves and older UI. Explicit numerical alias, never array position of source JSON.
 const legacyOrdered=[...ORDER_CATALOG].sort((a,b)=>a.legacySeed-b.legacySeed);
 export const FAULTS:Fault[]=legacyOrdered.map(o=>o.fault);
-export const CASES=Object.fromEntries(legacyOrdered.map(o=>[o.fault,{id:o.legacyCaseId,name:faultSpecs[o.fault].title,...(faultSpecs[o.fault].voltageDrop===undefined?{}:{voltageDrop:faultSpecs[o.fault].voltageDrop})}])) as Record<Fault,{id:string;name:string;voltageDrop?:number}>;
-export const CAMPAIGN_ORDER=raw.campaignOrder.map(uid=>byUid.get(uid as OrderUid)!.legacySeed);
+export const CASES=Object.fromEntries(legacyOrdered.map(o=>{const spec=faultSpecs[o.faultUid];return [o.fault,{id:o.legacyCaseId,get name(){return text(spec.titleTextUid);},...(spec.voltageDrop===undefined?{}:{voltageDrop:spec.voltageDrop})}];})) as Record<Fault,{id:string;name:string;voltageDrop?:number}>;
+export const CAMPAIGN_ORDER=campaignOrder.map(uid=>byUid.get(uid as OrderUid)!.legacySeed);
 export const complaint=(fault:Fault)=>byFault.get(fault)!.complaint;
 export function customerFor(seed:number):readonly [string,string,string,string]{
- const o=requireOrder(seed),customer=raw.customers[o.customerUid],vehicle=raw.vehicles[o.vehicleUid];
- return [customer.name,vehicle.name,vehicle.color,o.quote];
+ const o=requireOrder(seed),customer=customers[o.customerUid],vehicle=vehicles[o.vehicleUid];
+ return [text(customer.nameTextUid),text(vehicle.nameTextUid),vehicle.color,o.quote];
 }
-export const SKILLS=Object.keys(raw.skills).map(key=>{
- const id=key as SkillUid,skill=raw.skills[id];
- return {id,name:skill.name,desc:skill.description,cases:legacyOrdered.filter(o=>o.skillUid===id).map(o=>o.legacySeed)};
+export const SKILLS=Object.keys(skills).map(key=>{
+ const id=key as SkillUid,skill=skills[id];
+ return {id,get name(){return text(skill.nameTextUid);},get desc(){return text(skill.descriptionTextUid);},cases:legacyOrdered.filter(o=>o.skillUid===id).map(o=>o.legacySeed)};
 });
 export function prerequisitesMet(order:OrderDefinition,completed:ReadonlySet<number>){
  return order.requiresCompleted.every(uid=>completed.has(byUid.get(uid)!.legacySeed));

@@ -1,0 +1,9 @@
+{
+  "customerUid": "customer.0008",
+  "vehicleUid": "vehicle.0008",
+  "skillUid": "skill.relay",
+  "faultUid": "fault.0008",
+  "complaintTextUid": "text.complaint.both-lamps-open",
+  "quoteTextUid": "text.order.0008.quote",
+  "requiresCompleted": []
+}

@@ -1,0 +1,9 @@
+{
+  "customerUid": "customer.0005",
+  "vehicleUid": "vehicle.0005",
+  "skillUid": "skill.starter",
+  "faultUid": "fault.0005",
+  "complaintTextUid": "text.complaint.starter-slow",
+  "quoteTextUid": "text.order.0005.quote",
+  "requiresCompleted": []
+}

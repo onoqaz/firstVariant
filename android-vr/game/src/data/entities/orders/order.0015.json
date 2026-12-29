@@ -1,0 +1,9 @@
+{
+  "customerUid": "customer.0015",
+  "vehicleUid": "vehicle.0015",
+  "skillUid": "skill.sleep",
+  "faultUid": "fault.0015",
+  "complaintTextUid": "text.complaint.battery-after-parking",
+  "quoteTextUid": "text.order.0015.quote",
+  "requiresCompleted": []
+}

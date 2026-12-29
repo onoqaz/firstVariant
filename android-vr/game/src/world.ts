@@ -1,12 +1,13 @@
-import {isTiming} from './engineEvidenceModel';
-import {isNtc} from './ntcModel';
+import {npcLabel,clientLabel,buyerLabel,placeLabel,worldObjectLabel,rotatingNpcClearance,type PlaceUid} from './data/worldCatalog';
+import {text} from './data/texts';
 import {customerFor} from './orders';
 import {PURCHASE_JOBS,purchaseInitial,PURCHASE_LABELS,type PurchaseSource} from './purchaseCareer';
 import {purchaseUnlocked} from './model';
-import {complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,compatUnlocked,type GameState} from './model';
+import {complaint,isStarterCase,compatUnlocked,type GameState} from './model';
 export type WorldInteract='reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision'|'buyer'|'seller'|'purchaseHistory'|'purchaseScan'|'purchaseCondition'|'purchaseCost';
-export type Zone='Бокс № 1'|'Двор СТО'|'Улица Мира'|'Запчасти «Радиатор»'|'Кафе «У поворота»'|'Разборка «Вторая жизнь»'|'Площадка осмотра';
-export function zone(z:number,x=0):Zone{return x< -4.5&&z>=8.0&&z<13.3?'Площадка осмотра':x>24.5?'Разборка «Вторая жизнь»':x>9.1?(x>15.4&&x<20.45&&z>10.55?'Запчасти «Радиатор»':x>10.1&&x<14.55&&z>10.55?'Кафе «У поворота»':'Улица Мира'):z>5.45?'Двор СТО':'Бокс № 1';}
+export type Zone=string;
+export function zoneUid(z:number,x=0):PlaceUid{return x< -4.5&&z>=8.0&&z<13.3?'place.inspection':x>24.5?'place.salvage':x>9.1?(x>15.4&&x<20.45&&z>10.55?'place.shop':x>10.1&&x<14.55&&z>10.55?'place.cafe':'place.street'):z>5.45?'place.yard':'place.box';}
+export function zone(z:number,x=0):Zone{return placeLabel(zoneUid(z,x));}
 type Rect=readonly [number,number,number,number];
 // Axis-aligned footprints expanded by roughly 0.2 m for the avatar.
 const obstacles:Rect[]=[
@@ -56,35 +57,35 @@ export function canWalk(x:number,z:number):boolean {
  if(!(inside||gate||yard||pedestrianGate||street||salvageGate||salvage))return false;
  if(x>=8.75&&x<=9.5&&(z<6.9||z>9.4))return false;
  if(z>=5.10&&z<=5.70&&Math.abs(x)>=3.91)return false;
- if([[12.52,12.55],[11.26,14.27],[32.4,8.9],[-5.0,9.45],[-5.35,10.95]].some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating NPCs
+ if(rotatingNpcClearance().some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating NPCs
  return !obstacles.some(([x1,x2,z1,z2])=>x>=x1&&x<=x2&&z>=z1&&z<=z2);
 }
 export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string}{
  switch(id){
-  case 'reception':return {name:'Наташа · приёмка',line:s.phase==='intro'?'Ищешь работу? Из города программистов не ждут, зато электрики нужны. Игорь Саныч в боксе, обещал показать первый заказ.':s.phase==='done'?'Отметила выдачу. '+s.cash+' ₽ заработано за смену. Новый заказ на доске.':s.phase==='repair'?'Ремонт согласован. Лишние детали не списываем.':'Записала жалобу: '+complaint(s.variant)+'. Это со слов клиента, а не диагноз.'};
-  case 'mechanic':return {name:'Дима · механик',line:s.phase==='done'?'Хорошо, что не стал менять исправную лампу. Доказательство есть — значит, доверяю.':s.phase==='intro'?'Я Дима. Сначала осмотр, потом прибор. Мастер в боксе; тут все начинают с простого.':isStarterCase(s.variant)?'Я готов проверить механическую часть отдельно. Сначала сравни электрическое питание под пусковой нагрузкой.':'Проверяй разъёмы и условия появления симптома. Я бы сначала убедился, что лампа исправна, а дальше твоя электрическая часть.'};
-  case 'client':return {name:customerFor(s.seed)[0]+' · клиент',line:s.phase==='done'?'Спасибо. Мне теперь важно понять, что именно было проверено, а не услышать «машина исправна».':customerFor(s.seed)[3]};
+  case 'reception':return {name:npcLabel('reception','dialogue'),line:s.phase==='intro'?text('text.npc.reception.line.intro'):s.phase==='done'?text('text.npc.reception.line.donePrefix')+s.cash+text('text.npc.reception.line.doneSuffix'):s.phase==='repair'?text('text.npc.reception.line.repair'):text('text.npc.reception.line.complaintPrefix')+complaint(s.variant)+text('text.npc.reception.line.complaintSuffix')};
+  case 'mechanic':return {name:npcLabel('mechanic','dialogue'),line:s.phase==='done'?text('text.npc.mechanic.line.done'):s.phase==='intro'?text('text.npc.mechanic.line.intro'):isStarterCase(s.variant)?text('text.npc.mechanic.line.starter'):text('text.npc.mechanic.line.default')};
+  case 'client':return {name:clientLabel(customerFor(s.seed)[0]),line:s.phase==='done'?text('text.npc.client.line.done'):customerFor(s.seed)[3]};
   case 'buyer':{
-   const j=PURCHASE_JOBS[(s.purchaseCareer||purchaseInitial()).index];return {name:j.customer+' · покупатель',line:purchaseUnlocked(s)?j.description:'Нужен независимый осмотр, но Игорь Саныч пока просит выполнить 4 основных заказа и набрать 400 XP.'};
+   const j=PURCHASE_JOBS[(s.purchaseCareer||purchaseInitial()).index];return {name:buyerLabel(j.customer),line:purchaseUnlocked(s)?j.description:text('text.npc.buyer.line.locked')};
   }
   case 'seller':case 'purchaseHistory':case 'purchaseScan':case 'purchaseCondition':case 'purchaseCost':{
    const source=({seller:'offer',purchaseHistory:'history',purchaseScan:'scan',purchaseCondition:'condition',purchaseCost:'cost'} as const)[id] as PurchaseSource;
-   return {name:PURCHASE_LABELS[source],line:purchaseUnlocked(s)&&s.purchaseCareer?.stage==='work'?'Сведения добавлены в текущий независимый отчёт. Сравни их с другими источниками.':'Сначала согласуй заказ с покупателем на площадке осмотра.'};
+   return {name:PURCHASE_LABELS[source],line:purchaseUnlocked(s)&&s.purchaseCareer?.stage==='work'?text('text.world.purchase.line.recorded'):text('text.world.purchase.line.locked')};
   }
-  case 'yardBoard':return {name:'Доска у ворот',line:'СТО «Контакт». Бокс №1 — диагностика. Запчасти «Радиатор» на улице Мира за боковой калиткой. Въезд только с разрешения мастера. Площадка контроля света у дальней стены. Независимый осмотр автомобилей — слева во дворе, у припаркованного седана.'};
-  case 'cabinet':return {name:'Шкаф инструмента',line:s.tool?'Мультиметр сейчас у тебя. Верни его на верстак после работы.':'Мультиметр на верстаке, слева от стенда. Остальное оборудование будет доступно после обучения.'};
-  case 'kettle':return {name:'Чайник',line:'Чайник старше половины оборудования. На крышке записка: «Кто последний, тот наливает воду. И.С.»'};
-  case 'newspaper':return {name:'Газета «Берёзовский вестник»',line:'Объявления: требуется автоэлектрик, ученик с техническим образованием. В соседней колонке вакансия программиста вычеркнута — предприятие перевело поддержку в город.'};
-  case 'tamara':return {name:'Тамара · кафе',line:s.cafeQuest?.phase==='done'?'Лена довольна. Ничего, скоро весь посёлок будет ходить к тебе со своими проводами.':'Заходи, программист. Лена у столика, у неё какой-то кабель капризничает. Чай бесплатно для разговоров, голодом здесь не караем.'};
-  case 'lena':return {name:'Лена · студентка',line:s.cafeQuest?.phase==='done'?'Спасибо. Теперь я запишу условия и показания перед заменой. Могу помочь идеями для КПК.':'У моего USB-адаптера пропадает питание при другом положении кабеля. Не хочу сразу покупать устройство. Проверим?'};
-  case 'arkady':return {name:'Аркадий · калибровка',line:s.tuningCareer?.reports.length===2?'Ты умеешь не только подобрать карту, но и отказаться, если мотор неисправен. Это важнее лишней выручки.':s.xp>=900&&s.advancedBadges?.includes('tuning')?'Есть два заказа. Сначала согласуем цель и эталон, затем сравним показания в трёх режимах.':'Пройди основную диагностику до 900 XP и упражнение чип-тюнинга. Затем дам отдельные заказы.'};
-  case 'shopkeeper':return {name:'Сергей · «Радиатор»',line:compatUnlocked(s)?'Теперь ты мастер. В сумке есть каталог доноров; проверим взаимозаменяемость, а не будем продавать наугад.':s.ownedLamp?'Контролька уже твоя. На контрольных клеммах фары проверяй под нагрузкой, а место неисправности доказывай измерением.':'Нужна деталь или пока ищешь причину? Возьми контрольную лампу, если деньги после заказа есть. Не покупай лишнего.'};
-  case 'busStop':return {name:'Остановка «Механическая»',line:'Расписание: районный автобус 07:20, 12:10, 18:30 (вымышленное игровое). Дальше по улице — разборка «Вторая жизнь». Автобус пока не ходит.'};
-  case 'streetNotice':return {name:'Улица Мира · объявления',line:'Местное СТО принимает ученика; магазин «Радиатор» рядом. Кафе «У поворота» открыто; поговори с Тамарой и Леной. За остановкой — разборка «Вторая жизнь».'};
-  case 'cafeMenu':return {name:'Кафе «У поворота»',line:'На двери мелом: чай, пирожок, гречка. Зал открыт, загляни на чай и поговори с людьми.'};
-  case 'pavel':return {name:'Павел · Вторая жизнь',line:compatUnlocked(s)?'Теперь можешь выбрать экземпляр из журнала для текущего экспертного заказа. Номер детали не гарантирует состояние конкретного экземпляра.':'Смотри на маркировку, ревизию и историю. Каталог открыт для осмотра, но экспертные заказы пока закрыты.'};
-  case 'salvageBoard':return {name:'Правила разборки',line:'Снятые детали маркируют и хранят отдельно; неизвестное происхождение отмечают как неизвестное. Возвращённые детали не выдаются за проверенные. Здесь нет работ с обязательной безопасностью.'};
-  case 'donorNew':case 'donorUsed':case 'donor24':case 'donorRevision':return {name:'Журнал Павла',line:'Маркировка экземпляра связана с паспортом каталога; осмотр не заменяет испытания.'};
-  case 'testWall':return {name:'Площадка проверки света',line:s.phase==='done'?'Заказ уже прошёл контроль. В реальном сервисе свет проверяют по регламенту и заводским данным.':'После ремонта повтори исходное условие в боксе. Эта площадка — ориентир будущего контроля света; автомобиль пока неподвижен.'};
+  case 'yardBoard':return {name:worldObjectLabel('yardBoard','dialogue'),line:text('text.world.object.yardBoard.line.read')};
+  case 'cabinet':return {name:worldObjectLabel('cabinet','dialogue'),line:s.tool?text('text.world.object.cabinet.line.held'):text('text.world.object.cabinet.line.available')};
+  case 'kettle':return {name:worldObjectLabel('kettle','dialogue'),line:text('text.world.object.kettle.line.read')};
+  case 'newspaper':return {name:worldObjectLabel('newspaper','dialogue'),line:text('text.world.object.newspaper.line.read')};
+  case 'tamara':return {name:npcLabel('tamara','dialogue'),line:s.cafeQuest?.phase==='done'?text('text.npc.tamara.line.done'):text('text.npc.tamara.line.intro')};
+  case 'lena':return {name:npcLabel('lena','dialogue'),line:s.cafeQuest?.phase==='done'?text('text.npc.lena.line.done'):text('text.npc.lena.line.request')};
+  case 'arkady':return {name:npcLabel('arkady','dialogue'),line:s.tuningCareer?.reports.length===2?text('text.npc.arkady.line.complete'):s.xp>=900&&s.advancedBadges?.includes('tuning')?text('text.npc.arkady.line.unlocked'):text('text.npc.arkady.line.locked')};
+  case 'shopkeeper':return {name:npcLabel('shopkeeper','dialogue'),line:compatUnlocked(s)?text('text.npc.shopkeeper.line.expert'):s.ownedLamp?text('text.npc.shopkeeper.line.ownedLamp'):text('text.npc.shopkeeper.line.intro')};
+  case 'busStop':return {name:worldObjectLabel('busStop','dialogue'),line:text('text.world.object.busStop.line.read')};
+  case 'streetNotice':return {name:worldObjectLabel('streetNotice','dialogue'),line:text('text.world.object.streetNotice.line.read')};
+  case 'cafeMenu':return {name:worldObjectLabel('cafeMenu','dialogue'),line:text('text.world.object.cafeMenu.line.read')};
+  case 'pavel':return {name:npcLabel('pavel','dialogue'),line:compatUnlocked(s)?text('text.npc.pavel.line.unlocked'):text('text.npc.pavel.line.locked')};
+  case 'salvageBoard':return {name:worldObjectLabel('salvageBoard','dialogue'),line:text('text.world.object.salvageBoard.line.read')};
+  case 'donorNew':case 'donorUsed':case 'donor24':case 'donorRevision':return {name:text('text.world.donorJournal.label'),line:text('text.world.donorJournal.line')};
+  case 'testWall':return {name:worldObjectLabel('testWall','dialogue'),line:s.phase==='done'?text('text.world.object.testWall.line.done'):text('text.world.object.testWall.line.pending')};
  }
 }

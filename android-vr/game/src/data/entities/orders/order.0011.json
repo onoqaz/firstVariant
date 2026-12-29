@@ -1,0 +1,9 @@
+{
+  "customerUid": "customer.0011",
+  "vehicleUid": "vehicle.0011",
+  "skillUid": "skill.mixture",
+  "faultUid": "fault.0011",
+  "complaintTextUid": "text.complaint.lean-mixture",
+  "quoteTextUid": "text.order.0011.quote",
+  "requiresCompleted": []
+}

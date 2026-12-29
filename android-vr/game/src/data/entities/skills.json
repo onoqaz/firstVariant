@@ -1,0 +1,50 @@
+{
+  "skill.voltage-drop": {
+    "nameTextUid": "text.skill.voltage-drop.name",
+    "descriptionTextUid": "text.skill.voltage-drop.description"
+  },
+  "skill.open": {
+    "nameTextUid": "text.skill.open.name",
+    "descriptionTextUid": "text.skill.open.description"
+  },
+  "skill.starter": {
+    "nameTextUid": "text.skill.starter.name",
+    "descriptionTextUid": "text.skill.starter.description"
+  },
+  "skill.relay": {
+    "nameTextUid": "text.skill.relay.name",
+    "descriptionTextUid": "text.skill.relay.description"
+  },
+  "skill.mixture": {
+    "nameTextUid": "text.skill.mixture.name",
+    "descriptionTextUid": "text.skill.mixture.description"
+  },
+  "skill.signal": {
+    "nameTextUid": "text.skill.signal.name",
+    "descriptionTextUid": "text.skill.signal.description"
+  },
+  "skill.sleep": {
+    "nameTextUid": "text.skill.sleep.name",
+    "descriptionTextUid": "text.skill.sleep.description"
+  },
+  "skill.charge": {
+    "nameTextUid": "text.skill.charge.name",
+    "descriptionTextUid": "text.skill.charge.description"
+  },
+  "skill.body": {
+    "nameTextUid": "text.skill.body.name",
+    "descriptionTextUid": "text.skill.body.description"
+  },
+  "skill.sensor": {
+    "nameTextUid": "text.skill.sensor.name",
+    "descriptionTextUid": "text.skill.sensor.description"
+  },
+  "skill.ntc": {
+    "nameTextUid": "text.skill.ntc.name",
+    "descriptionTextUid": "text.skill.ntc.description"
+  },
+  "skill.timing": {
+    "nameTextUid": "text.skill.timing.name",
+    "descriptionTextUid": "text.skill.timing.description"
+  }
+}

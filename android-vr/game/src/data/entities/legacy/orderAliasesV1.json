@@ -1,0 +1,127 @@
+{
+  "order.0001": {
+    "seed": 0,
+    "caseId": "L1-001",
+    "fault": "ground"
+  },
+  "order.0002": {
+    "seed": 1,
+    "caseId": "L1-002",
+    "fault": "supply"
+  },
+  "order.0003": {
+    "seed": 2,
+    "caseId": "L1-004",
+    "fault": "fuse"
+  },
+  "order.0004": {
+    "seed": 3,
+    "caseId": "L1-003",
+    "fault": "wire"
+  },
+  "order.0005": {
+    "seed": 4,
+    "caseId": "L1-010",
+    "fault": "battery"
+  },
+  "order.0006": {
+    "seed": 5,
+    "caseId": "L1-012",
+    "fault": "starterSupply"
+  },
+  "order.0007": {
+    "seed": 6,
+    "caseId": "L1-013",
+    "fault": "starterGround"
+  },
+  "order.0008": {
+    "seed": 7,
+    "caseId": "L1-018A",
+    "fault": "relay"
+  },
+  "order.0009": {
+    "seed": 8,
+    "caseId": "L1-018B",
+    "fault": "relayControl"
+  },
+  "order.0010": {
+    "seed": 9,
+    "caseId": "L2-017",
+    "fault": "intakeLeak"
+  },
+  "order.0011": {
+    "seed": 10,
+    "caseId": "L2-018",
+    "fault": "fuelSupply"
+  },
+  "order.0012": {
+    "seed": 11,
+    "caseId": "L2-026",
+    "fault": "signalDropout"
+  },
+  "order.0013": {
+    "seed": 12,
+    "caseId": "L2-030",
+    "fault": "cylinderWeak"
+  },
+  "order.0014": {
+    "seed": 13,
+    "caseId": "L1-015A",
+    "fault": "sleepLeak"
+  },
+  "order.0015": {
+    "seed": 14,
+    "caseId": "L1-015B",
+    "fault": "awakeModule"
+  },
+  "order.0016": {
+    "seed": 15,
+    "caseId": "L1-014A",
+    "fault": "chargeControl"
+  },
+  "order.0017": {
+    "seed": 16,
+    "caseId": "L1-014B",
+    "fault": "chargeRipple"
+  },
+  "order.0018": {
+    "seed": 17,
+    "caseId": "L1-023",
+    "fault": "doorHarness"
+  },
+  "order.0019": {
+    "seed": 18,
+    "caseId": "L1-022B",
+    "fault": "windowJam"
+  },
+  "order.0020": {
+    "seed": 19,
+    "caseId": "L2-004",
+    "fault": "sensorSignal"
+  },
+  "order.0021": {
+    "seed": 20,
+    "caseId": "L2-005",
+    "fault": "sharedReference"
+  },
+  "order.0022": {
+    "seed": 21,
+    "caseId": "L2-NTC-A",
+    "fault": "ntcBias"
+  },
+  "order.0023": {
+    "seed": 22,
+    "caseId": "L2-NTC-B",
+    "fault": "ntcReturn"
+  },
+  "order.0024": {
+    "seed": 23,
+    "caseId": "L3-UOZ-A",
+    "fault": "timingThermal"
+  },
+  "order.0025": {
+    "seed": 24,
+    "caseId": "L3-UOZ-B",
+    "fault": "timingReference"
+  }
+}

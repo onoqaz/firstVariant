@@ -1,44 +1,82 @@
-// Data integrity guard, not a test suite. Runs once before build; no HTTP and no TypeScript parser.
+// One dependency-free relational data guard before Docker build; no unit suite.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const c=JSON.parse(read('../src/data/orderCatalog.json'));
-const {orders,faults,legacyV1,customers,vehicles,skills,families,campaignOrder}=c;
+import {readFileSync,readdirSync} from 'node:fs';
+const base=new URL('../src/data/',import.meta.url);
+const read=p=>readFileSync(new URL(p,base),'utf8');
+const json=p=>JSON.parse(read(p));
 const keys=o=>Object.keys(o).sort();
 const owns=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
-const unique=(items,label)=>assert.equal(new Set(items).size,items.length,label);
+const unique=(a,label)=>assert.equal(new Set(a).size,a.length,label);
 const nonempty=(s,label)=>assert.ok(typeof s==='string'&&s.trim(),label);
-assert.equal(c.schemaVersion,1);
-assert.ok(keys(orders).length>0);
-assert.deepEqual(keys(orders),keys(legacyV1),'all v1 aliases belong to a known order');
-unique(Object.values(faults).map(f=>f.uid),'fault UIDs');
-for(const [key,f] of Object.entries(faults)){
- assert.match(f.uid,/^fault\.\d+$/);
- assert.ok(owns(families,f.family),'family for '+key);
- nonempty(f.title,'fault title '+key);
+const schema=json('entitySchema.json');
+assert.equal(schema.version,1);
+const allUids=new Set();
+function register(uid,pattern,kind){
+ assert.match(uid,new RegExp(pattern));
+ assert.ok(!allUids.has(uid),'duplicate UID '+uid+' in '+kind);
+ allUids.add(uid);
 }
-for(const [uid,row] of Object.entries(orders)){
- assert.match(uid,/^order\.\d+$/);
- const alias=legacyV1[uid],f=faults[alias.fault];
- assert.ok(f&&f.uid===row.faultUid,'legacy fault alias differs from canonical fault '+uid);
+const tables={};
+for(const [name,spec] of Object.entries(schema.tables)){
+ const rows=spec.dir?Object.fromEntries(readdirSync(new URL(spec.dir+'/',base)).filter(f=>f.endsWith('.json')).map(f=>[f.slice(0,-5),json(spec.dir+'/'+f)])):json(spec.file);
+ assert.ok(keys(rows).length,'empty table '+name);
+ for(const [uid,row] of Object.entries(rows)){
+  register(uid,spec.uidPattern,name);
+  assert.ok(row&&typeof row==='object'&&!Array.isArray(row),'invalid record '+uid);
+  for(const field of spec.required)assert.ok(Object.hasOwn(row,field),'missing field '+uid+'/'+field);
+ }
+ tables[name]=rows;
+}
+const textRows={};
+const dictionaryFiles=readdirSync(new URL(schema.texts.dir+'/',base)).filter(f=>new RegExp(schema.texts.filePattern).test(f));
+assert.ok(dictionaryFiles.length,'no dictionaries');
+for(const file of dictionaryFiles){
+ const raw=read(schema.texts.dir+'/'+file),rows=JSON.parse(raw);
+ // These authored dictionaries are flat objects of canonical unescaped text UIDs;
+ // reject repeated keys even though JSON.parse would keep the final value.
+ const written=[...raw.matchAll(/"([A-Za-z0-9.-]+)"\s*:/g)].map(m=>m[1]);
+ assert.equal(written.length,keys(rows).length,'duplicate/non-canonical dictionary property '+file);
+ for(const [uid,value] of Object.entries(rows)){
+  register(uid,schema.texts.uidPattern,file);
+  nonempty(value,'missing text '+uid);
+  textRows[uid]=value;
+ }
+}
+tables.texts=textRows;
+for(const ref of schema.foreignKeys){
+ assert.ok(tables[ref.from]&&tables[ref.to],'unknown FK table');
+ for(const [uid,row] of Object.entries(tables[ref.from])){
+  const value=row[ref.field];
+  if(value===undefined&&ref.optional)continue;
+  const values=ref.many?value:[value];
+  assert.ok(Array.isArray(values),'FK cardinality '+uid+'/'+ref.field);
+  unique(values,'duplicate FK '+uid+'/'+ref.field);
+  for(const id of values)assert.ok(owns(tables[ref.to],id),'orphan FK '+uid+'/'+ref.field+' -> '+id);
+ }
+}
+const {orders,faults,customers,vehicles,skills,families,npcs,tools}=tables;
+const legacyV1=json(schema.legacy.orders),faultAliases=json(schema.legacy.faults),npcAliases=json(schema.legacy.npcs),campaignOrder=json(schema.legacy.campaign);
+assert.deepEqual(keys(orders),keys(legacyV1),'all v1 aliases belong to a known order');
+assert.deepEqual(Object.values(faultAliases).sort(),keys(faults),'every fault UID has one compatibility alias');
+assert.deepEqual(Object.values(npcAliases).sort(),keys(npcs),'every NPC UID has one legacy role alias');
+for(const [uid,row]of Object.entries(orders)){
+ const alias=legacyV1[uid];
+ assert.ok(owns(faultAliases,alias.fault)&&faultAliases[alias.fault]===row.faultUid,'legacy fault alias differs from canonical fault '+uid);
  assert.ok(Number.isSafeInteger(alias.seed)&&alias.seed>=0,'invalid legacy seed '+uid);
  nonempty(alias.caseId,'case alias '+uid);
- assert.ok(owns(customers,row.customerUid)&&owns(vehicles,row.vehicleUid)&&owns(skills,row.skillUid),'entity references '+uid);
- assert.match(row.customerUid,/^customer\.\d+$/);
- assert.match(row.vehicleUid,/^vehicle\.\d+$/);
- nonempty(customers[row.customerUid].name,'customer name '+uid);
- nonempty(vehicles[row.vehicleUid].name,'vehicle name '+uid);
- assert.match(vehicles[row.vehicleUid].color,/^#[0-9a-f]{6}$/i);
- nonempty(row.complaint,'complaint '+uid);
- nonempty(row.quote,'quote '+uid);
- assert.ok(Array.isArray(row.requiresCompleted),'prerequisites '+uid);
- unique(row.requiresCompleted,'duplicate prerequisites '+uid);
- assert.ok(row.requiresCompleted.every(id=>owns(orders,id)&&id!==uid),'unknown/self prerequisite '+uid);
+ assert.ok(!row.requiresCompleted.includes(uid),'self prerequisite '+uid);
 }
+for(const [uid,v]of Object.entries(vehicles))assert.match(v.color,/^#[0-9a-f]{6}$/i,'vehicle color '+uid);
+for(const [uid,f]of Object.entries(faults))if(f.voltageDrop!==undefined)assert.ok(Number.isFinite(f.voltageDrop)&&f.voltageDrop>=0,'invalid modeled voltage drop '+uid);
+for(const [uid,n]of Object.entries(npcs))if(n.visual!==undefined){
+ const v=n.visual;assert.ok(Number.isFinite(v.x)&&Number.isFinite(v.z)&&typeof v.rotatingClearance==='boolean','NPC visual component '+uid);
+ assert.match(v.color,/^#[0-9a-f]{6}$/i);assert.match(v.capColor,/^#[0-9a-f]{6}$/i);
+}
+for(const [uid,t]of Object.entries(tools))assert.ok(['x','y','z'].every(axis=>Number.isFinite(t.marker?.[axis])),'tool marker '+uid);
 unique(Object.values(legacyV1).map(a=>a.caseId),'case aliases');
 unique(Object.values(legacyV1).map(a=>a.seed),'seed aliases');
 assert.deepEqual(Object.values(legacyV1).map(a=>a.seed).sort((a,b)=>a-b),keys(orders).map((_,i)=>i),'current v1 facade expects dense stable seeds');
-assert.deepEqual(Object.values(legacyV1).map(a=>a.fault).sort(),keys(faults),'current v1 CASES facade expects one order per legacy fault');
+assert.deepEqual(Object.values(legacyV1).map(a=>a.fault).sort(),keys(faultAliases),'current v1 CASES facade expects one order per legacy fault');
 assert.deepEqual([...campaignOrder].sort(),keys(orders),'campaign is exact permutation of order UIDs');
 const completed=new Set(),pending=new Set(keys(orders));
 while(pending.size){
@@ -46,10 +84,10 @@ while(pending.size){
  assert.ok(ready.length,'cyclic order prerequisites');
  for(const id of ready){pending.delete(id);completed.add(id);}
 }
-// Generated once from canonical source + authored gameplay data by prebuild.
-const modules=JSON.parse(read('../src/data/generatedCourse.json'));
+// W42 generated once from canonical course source + separately authored links.
+const modules=json('generatedCourse.json');
 const ids=new Set(Object.values(legacyV1).map(a=>a.caseId));
 const linked=new Set(modules.flatMap(m=>m.cases));
 assert.ok([...linked].every(id=>ids.has(id)),'course map contains orphan order');
 assert.ok([...ids].every(id=>linked.has(id)),'unmapped order in course map');
-console.log('Order catalog:',keys(orders).length,'orders,',keys(skills).length,'skills,',modules.length,'course modules; IDs and aliases consistent.');
+console.log('Relational catalog:',keys(orders).length,'orders,',keys(skills).length,'skills,',modules.length,'course modules,',keys(npcs).length,'NPC roles,',allUids.size,'globally unique UIDs,',keys(textRows).length,'texts;',schema.foreignKeys.length,'FK declarations; legacy aliases and links consistent.');

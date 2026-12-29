@@ -1,0 +1,9 @@
+{
+  "customerUid": "customer.0002",
+  "vehicleUid": "vehicle.0002",
+  "skillUid": "skill.voltage-drop",
+  "faultUid": "fault.0002",
+  "complaintTextUid": "text.complaint.headlamp-dim",
+  "quoteTextUid": "text.order.0002.quote",
+  "requiresCompleted": []
+}

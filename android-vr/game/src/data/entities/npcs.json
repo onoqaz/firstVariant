@@ -1,0 +1,135 @@
+{
+  "npc.master": {
+    "placeUid": "place.box",
+    "journalTextUid": "text.npc.master.journal",
+    "sceneTextUid": "text.npc.master.scene",
+    "targetTextUid": "text.npc.master.target"
+  },
+  "npc.reception": {
+    "placeUid": "place.box",
+    "journalTextUid": "text.npc.reception.journal",
+    "sceneTextUid": "text.npc.reception.journal",
+    "dialogueTextUid": "text.npc.reception.journal",
+    "visual": {
+      "x": 2.9,
+      "z": 4.82,
+      "color": "#8b6c85",
+      "capColor": "#7b624e",
+      "rotatingClearance": false
+    }
+  },
+  "npc.mechanic": {
+    "placeUid": "place.yard",
+    "journalTextUid": "text.npc.mechanic.journal",
+    "sceneTextUid": "text.npc.mechanic.journal",
+    "dialogueTextUid": "text.npc.mechanic.journal",
+    "visual": {
+      "x": -3.7,
+      "z": 8.55,
+      "color": "#936c3e",
+      "capColor": "#343b39",
+      "rotatingClearance": false
+    }
+  },
+  "npc.client": {
+    "placeUid": "place.yard",
+    "journalTextUid": "text.npc.client.journal",
+    "sceneTextUid": "text.npc.client.scene",
+    "visual": {
+      "x": 4.95,
+      "z": 8.55,
+      "color": "#718459",
+      "capColor": "#7d6859",
+      "rotatingClearance": false
+    }
+  },
+  "npc.shopkeeper": {
+    "placeUid": "place.shop",
+    "journalTextUid": "text.npc.shopkeeper.journal",
+    "sceneTextUid": "text.npc.shopkeeper.journal",
+    "dialogueTextUid": "text.npc.shopkeeper.dialogue",
+    "visual": {
+      "x": 19.27,
+      "z": 13.88,
+      "color": "#587568",
+      "capColor": "#4e5045",
+      "rotatingClearance": false
+    }
+  },
+  "npc.arkady": {
+    "placeUid": "place.box",
+    "journalTextUid": "text.npc.arkady.journal",
+    "sceneTextUid": "text.npc.arkady.journal",
+    "dialogueTextUid": "text.npc.arkady.journal",
+    "visual": {
+      "x": 3.05,
+      "z": -0.45,
+      "color": "#655c78",
+      "capColor": "#47454b",
+      "rotatingClearance": false
+    }
+  },
+  "npc.tamara": {
+    "placeUid": "place.cafe",
+    "journalTextUid": "text.npc.tamara.journal",
+    "sceneTextUid": "text.npc.tamara.journal",
+    "dialogueTextUid": "text.npc.tamara.journal",
+    "visual": {
+      "x": 11.26,
+      "z": 14.27,
+      "color": "#9b755d",
+      "capColor": "#816354",
+      "rotatingClearance": true
+    }
+  },
+  "npc.lena": {
+    "placeUid": "place.cafe",
+    "journalTextUid": "text.npc.lena.journal",
+    "sceneTextUid": "text.npc.lena.journal",
+    "dialogueTextUid": "text.npc.lena.journal",
+    "visual": {
+      "x": 12.52,
+      "z": 12.55,
+      "color": "#6f8394",
+      "capColor": "#765f55",
+      "rotatingClearance": true
+    }
+  },
+  "npc.pavel": {
+    "placeUid": "place.salvage",
+    "journalTextUid": "text.npc.pavel.journal",
+    "sceneTextUid": "text.npc.pavel.journal",
+    "dialogueTextUid": "text.npc.pavel.dialogue",
+    "visual": {
+      "x": 32.4,
+      "z": 8.9,
+      "color": "#a7844d",
+      "capColor": "#56534b",
+      "rotatingClearance": true
+    }
+  },
+  "npc.buyer": {
+    "placeUid": "place.inspection",
+    "journalTextUid": "text.npc.buyer.journal",
+    "sceneTextUid": "text.npc.buyer.scene",
+    "visual": {
+      "x": -5,
+      "z": 9.45,
+      "color": "#537a86",
+      "capColor": "#435c68",
+      "rotatingClearance": true
+    }
+  },
+  "npc.seller": {
+    "placeUid": "place.inspection",
+    "journalTextUid": "text.npc.seller.journal",
+    "sceneTextUid": "text.npc.seller.scene",
+    "visual": {
+      "x": -5.35,
+      "z": 10.95,
+      "color": "#846b56",
+      "capColor": "#5c564b",
+      "rotatingClearance": true
+    }
+  }
+}

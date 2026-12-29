@@ -1,0 +1,47 @@
+{
+  "world.object.yardBoard": {
+    "placeUid": "place.yard",
+    "dialogueTextUid": "text.world.object.yardBoard.label",
+    "sceneTextUid": "text.world.object.yardBoard.scene"
+  },
+  "world.object.cabinet": {
+    "placeUid": "place.box",
+    "dialogueTextUid": "text.world.object.cabinet.label",
+    "sceneTextUid": "text.world.object.cabinet.label"
+  },
+  "world.object.kettle": {
+    "placeUid": "place.box",
+    "dialogueTextUid": "text.world.object.kettle.label",
+    "sceneTextUid": "text.world.object.kettle.label"
+  },
+  "world.object.newspaper": {
+    "placeUid": "place.box",
+    "dialogueTextUid": "text.world.object.newspaper.label",
+    "sceneTextUid": "text.world.object.newspaper.scene"
+  },
+  "world.object.busStop": {
+    "placeUid": "place.street",
+    "dialogueTextUid": "text.world.object.busStop.label",
+    "sceneTextUid": "text.world.object.busStop.scene"
+  },
+  "world.object.streetNotice": {
+    "placeUid": "place.street",
+    "dialogueTextUid": "text.world.object.streetNotice.label",
+    "sceneTextUid": "text.world.object.streetNotice.scene"
+  },
+  "world.object.cafeMenu": {
+    "placeUid": "place.cafe",
+    "dialogueTextUid": "text.place.cafe.name",
+    "sceneTextUid": "text.world.object.cafeMenu.scene"
+  },
+  "world.object.salvageBoard": {
+    "placeUid": "place.salvage",
+    "dialogueTextUid": "text.world.object.salvageBoard.label",
+    "sceneTextUid": "text.world.object.salvageBoard.label"
+  },
+  "world.object.testWall": {
+    "placeUid": "place.yard",
+    "dialogueTextUid": "text.world.object.testWall.label",
+    "sceneTextUid": "text.world.object.testWall.label"
+  }
+}

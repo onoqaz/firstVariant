@@ -14,6 +14,11 @@ export const WIRES={starterCable:'Силовой провод стартера',
 export type ClampWire=keyof typeof WIRES;
 export type InstrumentMode='off'|'V'|'AC'|'mV'|'clamp'|'ohm';
 export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
+// Capability boundary: a measuring tool sees only circuit state, probe selection
+// and two read-only simulation queries; it cannot reach XP, save or NPC state.
+export type InstrumentCircuitState=Readonly<Pick<GameState,'variant'|'repaired'|'lights'|'isolated'|'chargeMode'|'doorPosition'|'sleepMinutes'|'ntcTemp'|'ntcUnplugged'|'sensorMode'>> & {readonly trim?:Readonly<Pick<NonNullable<GameState['trim']>,'mode'>>};
+export type MeterReadState=InstrumentCircuitState&Readonly<Pick<GameState,'tool'|'mode'|'red'|'black'|'clampWire'>>;
+export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number}
 export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean};
 export const isCharge=(f:Fault)=>inFamily(f,'charge');
 export const isBody=(f:Fault)=>inFamily(f,'body');
@@ -50,7 +55,7 @@ export function meterModes(f:Fault):InstrumentMode[]{
 }
 export const pairPoints=(red:Point|null,black:Point|null,a:Point,b:Point)=>red===a&&black===b||red===b&&black===a;
 const round=(n:number,d:number)=>Math.round(n*10**d)/10**d;
-export function specialVoltage(s:GameState,red:Point,black:Point,mode:InstrumentMode):number|null{
+export function specialVoltage(s:InstrumentCircuitState,red:Point,black:Point,mode:InstrumentMode):number|null{
  if(!meterPoints(s.variant).includes(red)||!meterPoints(s.variant).includes(black)||!['V','AC','mV'].includes(mode))return null;
  if(mode==='AC'&&!isCharge(s.variant))return null;
  if(mode==='mV'&&!isSleep(s.variant))return null;
@@ -79,7 +84,7 @@ export function specialVoltage(s:GameState,red:Point,black:Point,mode:Instrument
  const diff=potentials[red]!-potentials[black]!;
  return mode==='mV'?round(diff*1000,3):round(diff,2);
 }
-export function clampReading(s:GameState,wire:ClampWire,legacyLampVoltage?:number):{value:number;unit:'А'|'мА'}|null{
+export function clampReading(s:InstrumentCircuitState,wire:ClampWire,legacyLampVoltage?:number):{value:number;unit:'А'|'мА'}|null{
  if(!clampWires(s.variant).includes(wire))return null;
  if(s.variant==='sleepLeak'||s.variant==='awakeModule'){
   if(s.isolated)return {value:0,unit:'мА'};
@@ -94,7 +99,18 @@ export function clampReading(s:GameState,wire:ClampWire,legacyLampVoltage?:numbe
  }
  return {value:round(Math.abs(legacyLampVoltage||0)/3,2),unit:'А'};
 }
-export function instrumentContext(s:GameState):string{
+export function readMeter(s:MeterReadState,port:Readonly<CircuitReadPort>):{value:number;unit:InstrumentUnit}|null{
+ if(!s.tool||s.mode==='off')return null;
+ if(s.mode==='clamp')return s.clampWire?clampReading(s,s.clampWire,port.lampVoltage()):null;
+ if(!s.red||!s.black||!meterPoints(s.variant).includes(s.red)||!meterPoints(s.variant).includes(s.black))return null;
+ if(s.mode==='ohm'){
+  if(!isNtc(s.variant)||!s.isolated||s.lights||!s.ntcUnplugged||!pairPoints(s.red,s.black,'ntcPin1','ntcPin2'))return null;
+  return {value:ntcFixture(s.variant,s.repaired,s.ntcTemp||20).resistance,unit:'Ω'};
+ }
+ const value=isSpecialMeter(s.variant)?specialVoltage(s,s.red,s.black,s.mode):s.mode==='V'?port.classicVoltage(s.red,s.black):null;
+ return value===null?null:{value,unit:s.mode==='AC'?'В AC':s.mode==='mV'?'мВ':'В'};
+}
+export function instrumentContext(s:InstrumentCircuitState):string{
  return isTrimCase(s.variant)?'trim:'+(s.trim?.mode||'idle')+':'+(s.lights?'on':'off'):isNtc(s.variant)?'ntc:'+(s.ntcTemp||20)+':'+(s.lights?'on':'off')+':'+(s.ntcUnplugged?'disconnected':'connected'):isCharge(s.variant)?'charge:'+(s.chargeMode||'off'):isBody(s.variant)?'door:'+(s.doorPosition||'A')+':'+(s.lights?'on':'off'):isSleep(s.variant)?'sleep:'+(s.sleepMinutes||0):isSensor(s.variant)?'sensor:'+(s.sensorMode||'A')+':'+(s.lights?'on':'off'):'circuit:'+(s.lights?'load':'off');
 }
 export function instrumentLatest(records:InstrumentReading[]):InstrumentReading[]{

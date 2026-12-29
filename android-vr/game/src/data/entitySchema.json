@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "tables": {
+    "orders": {
+      "dir": "entities/orders",
+      "uidPattern": "^order\\.\\d+$",
+      "required": [
+        "customerUid",
+        "vehicleUid",
+        "faultUid",
+        "skillUid",
+        "complaintTextUid",
+        "quoteTextUid",
+        "requiresCompleted"
+      ]
+    },
+    "customers": {
+      "dir": "entities/customers",
+      "uidPattern": "^customer\\.\\d+$",
+      "required": [
+        "nameTextUid"
+      ]
+    },
+    "vehicles": {
+      "dir": "entities/vehicles",
+      "uidPattern": "^vehicle\\.\\d+$",
+      "required": [
+        "nameTextUid",
+        "color"
+      ]
+    },
+    "faults": {
+      "dir": "entities/faults",
+      "uidPattern": "^fault\\.\\d+$",
+      "required": [
+        "familyUid",
+        "titleTextUid"
+      ]
+    },
+    "families": {
+      "file": "entities/families.json",
+      "uidPattern": "^family\\.[a-z-]+$",
+      "required": [
+        "presentationId"
+      ]
+    },
+    "skills": {
+      "file": "entities/skills.json",
+      "uidPattern": "^skill\\.[a-z-]+$",
+      "required": [
+        "nameTextUid",
+        "descriptionTextUid"
+      ]
+    },
+    "npcs": {
+      "file": "entities/npcs.json",
+      "uidPattern": "^npc\\.[A-Za-z]+$",
+      "required": [
+        "placeUid",
+        "journalTextUid",
+        "sceneTextUid"
+      ]
+    },
+    "places": {
+      "file": "entities/places.json",
+      "uidPattern": "^place\\.[A-Za-z]+$",
+      "required": [
+        "nameTextUid"
+      ]
+    },
+    "worldObjects": {
+      "file": "entities/worldObjects.json",
+      "uidPattern": "^world\\.object\\.[A-Za-z]+$",
+      "required": [
+        "placeUid",
+        "dialogueTextUid",
+        "sceneTextUid"
+      ]
+    },
+    "tools": {
+      "file": "entities/tools.json",
+      "uidPattern": "^tool\\.[A-Za-z]+$",
+      "required": [
+        "placeUid",
+        "nameTextUid",
+        "interactionTextUid",
+        "marker"
+      ]
+    }
+  },
+  "texts": {
+    "dir": "text",
+    "filePattern": "^ru\\..+\\.json$",
+    "uidPattern": "^text\\.[A-Za-z0-9.-]+$"
+  },
+  "foreignKeys": [
+    {
+      "from": "orders",
+      "field": "customerUid",
+      "to": "customers"
+    },
+    {
+      "from": "orders",
+      "field": "vehicleUid",
+      "to": "vehicles"
+    },
+    {
+      "from": "orders",
+      "field": "faultUid",
+      "to": "faults"
+    },
+    {
+      "from": "orders",
+      "field": "skillUid",
+      "to": "skills"
+    },
+    {
+      "from": "orders",
+      "field": "complaintTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "orders",
+      "field": "quoteTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "orders",
+      "field": "requiresCompleted",
+      "to": "orders",
+      "many": true
+    },
+    {
+      "from": "customers",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "vehicles",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "places",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "skills",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "tools",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "faults",
+      "field": "familyUid",
+      "to": "families"
+    },
+    {
+      "from": "faults",
+      "field": "titleTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "skills",
+      "field": "descriptionTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "npcs",
+      "field": "placeUid",
+      "to": "places"
+    },
+    {
+      "from": "worldObjects",
+      "field": "placeUid",
+      "to": "places"
+    },
+    {
+      "from": "tools",
+      "field": "placeUid",
+      "to": "places"
+    },
+    {
+      "from": "npcs",
+      "field": "journalTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "npcs",
+      "field": "sceneTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "npcs",
+      "field": "dialogueTextUid",
+      "to": "texts",
+      "optional": true
+    },
+    {
+      "from": "npcs",
+      "field": "targetTextUid",
+      "to": "texts",
+      "optional": true
+    },
+    {
+      "from": "worldObjects",
+      "field": "dialogueTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "worldObjects",
+      "field": "sceneTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "tools",
+      "field": "interactionTextUid",
+      "to": "texts"
+    }
+  ],
+  "legacy": {
+    "orders": "entities/legacy/orderAliasesV1.json",
+    "faults": "entities/legacy/faultAliases.json",
+    "npcs": "entities/legacy/npcAliases.json",
+    "campaign": "entities/campaign.json"
+  }
+}

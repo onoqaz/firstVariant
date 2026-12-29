@@ -1,0 +1,9 @@
+{
+  "customerUid": "customer.0019",
+  "vehicleUid": "vehicle.0019",
+  "skillUid": "skill.body",
+  "faultUid": "fault.0019",
+  "complaintTextUid": "text.complaint.window-intermittent",
+  "quoteTextUid": "text.order.0019.quote",
+  "requiresCompleted": []
+}

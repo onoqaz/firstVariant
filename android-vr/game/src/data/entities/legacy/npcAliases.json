@@ -1,0 +1,13 @@
+{
+  "master": "npc.master",
+  "reception": "npc.reception",
+  "mechanic": "npc.mechanic",
+  "client": "npc.client",
+  "shopkeeper": "npc.shopkeeper",
+  "arkady": "npc.arkady",
+  "tamara": "npc.tamara",
+  "lena": "npc.lena",
+  "pavel": "npc.pavel",
+  "buyer": "npc.buyer",
+  "seller": "npc.seller"
+}

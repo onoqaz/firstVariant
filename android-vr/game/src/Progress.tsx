@@ -1,3 +1,4 @@
+import {npcLabel} from './data/worldCatalog';
 import {timingRecordText,trimRecordText} from './engineEvidenceModel';
 import {ntcRecordText} from './ntcModel';
 import {connectorArchive} from './DoorWork';
@@ -16,7 +17,7 @@ import {bodyRecordText} from './BodyOrder';
 import {LAB_IDS,LAB_NAMES} from './advancedModel';
 import {useState} from 'react';
 import {CASES,FAULTS,POINTS,complaint,compatUnlocked,completedSeeds,type GameState,NPC_IDS,type NpcId} from './model';
-const names:Record<NpcId,string>={master:'Игорь Саныч · наставник',reception:'Наташа · приёмка',mechanic:'Дима · механик',client:'Клиенты СТО',shopkeeper:'Сергей · магазин',arkady:'Аркадий · калибровка',tamara:'Тамара · кафе',lena:'Лена · студентка',pavel:'Павел · разборка',buyer:'Клиент · площадка осмотра',seller:'Продавец · площадка осмотра'};
+const npcNames=()=>Object.fromEntries(NPC_IDS.map(id=>[id,npcLabel(id,'journal')])) as Record<NpcId,string>;
 export function completedCount(s:GameState){return completedSeeds(s).length;}
 export {SKILLS as skills} from './progressModel';
 import {careerOverview} from './progressModel';
@@ -42,7 +43,7 @@ export default function Progress({state:s,onPractice,onReference,onCafe,onCourse
   <h3>Сюжетная специализация чип-тюнера</h3><p>{s.tuningCareer?.reports.length||0}/2 специальных заказов. {s.advancedBadges?.includes('tuning')&&s.xp>=900?'Допуск открыт: Стенд → Калибровка или Аркадий.':'Допуск после 900 XP и лабораторного зачёта.'}</p>
   <h3>Колхозим по уму · {s.compatCareer?.reports.length||0}/{COMPAT_JOBS.length}</h3><p>{compatUnlocked(s)?'Допуск мастер-эксперта открыт. В каталоге сохраняются результаты.' :'Допуск после 20 основных заказов и 2000 XP.'}</p><button className="secondary" onClick={onCompat}>Донорский каталог</button><button className="primary" data-testid="course-map-open" onClick={onCourse}>Карта исходного курса · {COURSE_MODULES.length} модуля</button>
   <h3>Осмотр перед покупкой · {s.purchaseCareer?.reports.length||0}/{PURCHASE_JOBS.length}</h3><p>{purchaseUnlocked(s)?'Площадка во дворе СТО доступна; рядом с машиной клиент и документы. Независимое заключение, не ремонт.':'Открывается после 4 основных заказов и 400 XP.'}</p><button className="secondary" onClick={onPurchase}>Площадка осмотра · М37/42</button>
-  <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(names).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
+  <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(npcNames()).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
   <h3>Необязательное дело</h3>{s.cafeQuest?<button className="secondary" onClick={onCafe}>{s.cafeQuest.phase==='done'?'Задача Лены завершена':'Задача Лены · пропадает питание'}</button>:<p>Познакомься с Леной в кафе «У поворота».</p>}
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">
     <path d="M44 30V104H115V74H265" stroke="#b5afa2" strokeWidth="19" fill="none" strokeLinecap="round"/>

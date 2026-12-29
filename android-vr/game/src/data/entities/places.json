@@ -1,0 +1,23 @@
+{
+  "place.box": {
+    "nameTextUid": "text.place.box.name"
+  },
+  "place.yard": {
+    "nameTextUid": "text.place.yard.name"
+  },
+  "place.street": {
+    "nameTextUid": "text.place.street.name"
+  },
+  "place.shop": {
+    "nameTextUid": "text.place.shop.name"
+  },
+  "place.cafe": {
+    "nameTextUid": "text.place.cafe.name"
+  },
+  "place.salvage": {
+    "nameTextUid": "text.place.salvage.name"
+  },
+  "place.inspection": {
+    "nameTextUid": "text.place.inspection.name"
+  }
+}

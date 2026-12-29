@@ -1,0 +1,12 @@
+{
+  "tool.multimeter": {
+    "placeUid": "place.box",
+    "nameTextUid": "text.tool.multimeter.name",
+    "interactionTextUid": "text.tool.multimeter.interaction",
+    "marker": {
+      "x": -3.45,
+      "y": 1.37,
+      "z": -2
+    }
+  }
+}

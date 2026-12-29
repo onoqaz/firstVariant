@@ -1,3 +1,5 @@
+import {NPC_IDS,type NpcId} from './data/worldCatalog';
+export {NPC_IDS,type NpcId} from './data/worldCatalog';
 import {CASES,FAULTS,CAMPAIGN_ORDER,complaint,inFamily,orderBySeed,requireOrder,prerequisitesMet,matchesCurrentOrder,matchesArchiveOrder,type Fault,type OrderUid} from './data/orderCatalog';
 export {CASES,FAULTS,CAMPAIGN_ORDER,complaint,type Fault} from './data/orderCatalog';
 import {isTiming,timingFixture,timingProof,timingCursorsValid,timingAngle,timingLatest,timingRecordText,validTimingRows,TIMING_MODES,trimFixture,trimProof,trimLatest,trimRecordText,initialTrim,validTrimState,validTrimRecord,TRIM_POINT_MAP,isTrimPoint,TRIM_PIDS,TRIM_MODES,type TimingRecord,type TimingMode,type TimingKind,type TimingCursor,type TrimState,type TrimMode,type TrimBank,type TrimPid,type TrimRecord} from './engineEvidenceModel';
@@ -5,7 +7,7 @@ import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type N
 import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,connectorReady,connectorReduce,connectorInstruction,validDoorWork,type DoorWork,type ConnectorAction} from './doorWork';
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
-import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,specialVoltage,clampReading,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
+import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
 import {PURCHASE_JOBS,purchaseInitial,purchaseReduce,validPurchase,type PurchaseCareer,type PurchaseAction} from './purchaseCareer';
 import {COMPAT_JOBS,compatInitial,compatReduce,compatReward,validCompat,type CompatCareer,type CompatAction} from './compatCareer';
 import {sensorFixture,sensorProof,validSensorRecord,type SensorRecord,type SensorMode} from './sensorModel';
@@ -28,8 +30,6 @@ export type ScopeWiring={selected:ScopeLead;A:ScopeNode|null;B:ScopeNode|null;re
 export const SCOPE_NODES:ScopeNode[]=['scopeSource','scopeReceived','scopeGround'];
 export const scopeReady=(s:GameState)=>s.scopeWiring?.ref==='scopeGround'&&((s.scopeWiring.A==='scopeSource'&&s.scopeWiring.B==='scopeReceived')||(s.scopeWiring.B==='scopeSource'&&s.scopeWiring.A==='scopeReceived'));
 export interface OrderRecord{seed:number;caseId:string;fault:Fault;orderUid?:OrderUid;hints:number;measurements:Measurement[];instrumentReadings?:InstrumentReading[];mixture?:MixtureRecord[];signal?:SignalRecord[];sleep?:SleepRecord[];charge?:ChargeRecord[];body?:BodyRecord[];sensor?:SensorRecord[];harness?:HarnessState;doorWork?:DoorWork;ntc?:NtcRecord[];timingRecords?:TimingRecord[];trimRecords?:TrimRecord[]}
-export type NpcId='master'|'reception'|'mechanic'|'client'|'shopkeeper'|'arkady'|'tamara'|'lena'|'pavel'|'buyer'|'seller';
-export const NPC_IDS:NpcId[]=['master','reception','mechanic','client','shopkeeper','arkady','tamara','lena','pavel','buyer','seller'];
 export interface GameState {
   version:1; seed:number; variant:Fault; orderUid?:OrderUid; phase:Phase; lights:boolean; repaired:boolean;
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black'; clampWire?:ClampWire|null; instrumentReadings?:InstrumentReading[];
@@ -106,15 +106,7 @@ export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated
 export function lampVoltage(s:GameState):number { return Math.abs(voltage(s,'lampPlus','lampMinus')); }
 export function starterVoltage(s:GameState):number { return Math.abs(voltage(s,'starterPlus','starterMinus')); }
 export function meterReading(s:GameState):{value:number;unit:InstrumentUnit}|null{
- if(!s.tool||s.mode==='off')return null;
- if(s.mode==='clamp')return s.clampWire?clampReading(s,s.clampWire,lampVoltage(s)):null;
- if(!s.red||!s.black||!meterPoints(s.variant).includes(s.red)||!meterPoints(s.variant).includes(s.black))return null;
- if(s.mode==='ohm'){
-  if(!isNtc(s.variant)||!s.isolated||s.lights||!s.ntcUnplugged||!pairPoints(s.red,s.black,'ntcPin1','ntcPin2'))return null;
-  return {value:ntcFixture(s.variant,s.repaired,s.ntcTemp||20).resistance,unit:'Ω'};
- }
- const value=isSpecialMeter(s.variant)?specialVoltage(s,s.red,s.black,s.mode):s.mode==='V'?voltage(s,s.red,s.black):null;
- return value===null?null:{value,unit:s.mode==='AC'?'В AC':s.mode==='mV'?'мВ':'В'};
+ return readMeter(s,{classicVoltage:(red,black)=>voltage(s,red,black),lampVoltage:()=>lampVoltage(s)});
 }
 export function meterText(s:GameState){const r=meterReading(s);return r?r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2):'— —';}
 function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReading>>):GameState{

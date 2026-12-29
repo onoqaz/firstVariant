@@ -1,0 +1,38 @@
+{
+  "family.voltage-drop": {
+    "presentationId": "lamp"
+  },
+  "family.open": {
+    "presentationId": "lamp"
+  },
+  "family.starter": {
+    "presentationId": "starter"
+  },
+  "family.relay": {
+    "presentationId": "relay"
+  },
+  "family.mixture": {
+    "presentationId": "mixture"
+  },
+  "family.signal": {
+    "presentationId": "signal"
+  },
+  "family.sleep": {
+    "presentationId": "sleep"
+  },
+  "family.charge": {
+    "presentationId": "charge"
+  },
+  "family.body": {
+    "presentationId": "body"
+  },
+  "family.sensor": {
+    "presentationId": "sensor"
+  },
+  "family.ntc": {
+    "presentationId": "ntc"
+  },
+  "family.timing": {
+    "presentationId": "timing"
+  }
+}

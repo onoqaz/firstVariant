@@ -1,0 +1,14 @@
+{
+  "customerUid": "customer.0024",
+  "vehicleUid": "vehicle.0024",
+  "skillUid": "skill.timing",
+  "faultUid": "fault.0024",
+  "complaintTextUid": "text.complaint.timing-thermal",
+  "quoteTextUid": "text.order.0024.quote",
+  "requiresCompleted": [
+    "order.0010",
+    "order.0011",
+    "order.0012",
+    "order.0013"
+  ]
+}
