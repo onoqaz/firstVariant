@@ -894,3 +894,49 @@ Mobile restore next separate actual system candidate: 6 genuine in-progress hand
 **Actual W54 + W55 parity checkpoints (29.12 UTC).** W54 `5b9dae4f` trusted Docker52573629885/course52573629613 green, full92/errors=[]/passed=true, browser23:49/job26:15, live Pages52578554094 exact17:49:10.660Z. W55 `7dc09776` trusted [Docker52583413020](https://github.com/onoqaz/firstVariant/actions/runs/52583413020)/course52583413024 green, full92/errors=[]/passed=true, browser38:47/job41:50, live [Pages52591111034](https://github.com/onoqaz/firstVariant/actions/runs/52591111034) exact18:58:35.500Z. Both already-required fulls capture OFF (valid original 4a674 pin), no duplicate fixture. W55 actual isolated [draft52582441919](https://github.com/onoqaz/firstVariant/actions/runs/52582441919) 4:41, all25/13 families +8 systems, independent historical save-compat and mobile-restore6/6; genuine 390×844 imports/reloads and touch across scope, wire, X2, NTC, M44 and M43, no altered evidence or generated history. On first exact W55 draft mobile6 passed31.9s, save-compat13.8s; trusted artifacts18171826591 and18169524882. Partial old mobile markers83–89 and portable marker91/subset92 overlap proven; neither replaces normal career progression, stale/reset/ownership or all remaining marks. Old full retained. World draft failure trace18171086260 established 268.55s in110 mouse.move calls (10 samples/drag), 63.10s movement waits and24.31s screenshots; same route/assertions/visual proof/360s budget using real single pointer delta + observed pose yielded desktop2:31, mobile20s and actual world2.9m. This is local QA path improvement, not a claimed speedup of the old monolith.
 
 Next historical partition `career-purchase`: one original genuine career04 (4 orders/400XP), verify locked fresh player, actual import/reload, physical buyer/condition and all three normal purchase reports, exact rewards once, debrief/course mapping. Shares canonical PROBE_PROJECTS and one source availability check; only planner-selected historical jobs stage the pin, no fixtures for other system jobs. The common planner change rechecks existing two once; later unaffected historical jobs not selected, no false proof if missing/expired (trusted force-full retained). This new partition is not yet actual-qualified.
+
+
+### W57: остаток parity и отдельная проверка владения сохранением (план)
+
+Дополнение к аудиту P2 выше, не новая карта зависимостей. На точном
+draft `b0015b785` [Docker52601605565](https://github.com/onoqaz/firstVariant/actions/runs/52601605565)
+normal career-compatibility фактически зелёный (3,9m,
+artifact18179426074): настоящий порог 19→20/2000 XP, донорский двор,
+K01–05, реальные награды/отказ/архив. В W56 draft career-purchase
+1,8m зелёный, W55 mobile6/6 и save-compat ранее зелёные. Это
+перекрывает основную часть markers66–72,74–78,83–89,91 и часть92.
+Не считать W57 полным parity-доказательством: в этом draft mixture
+job162768750636 красный, trusted exact ещё не завершён; старый
+монолит и условия release остаются. W56 полный проход остановлен
+таймаутом после marker88, не квалификация.
+
+| Ещё уникальные/частично покрытые проверки монолита | Что переносить |
+|---|---|
+| 5–6 | Реальные raycast на точках фары, 3D точка ремонта, Q очистка; normal HUD/R и семейные схемы уже есть. |
+| 11–13 | Физический магазин/Лена, приобретение и сохранение контрольной лампы, независимая нагрузка. |
+| 18,20,42 | Повторная загрузка после **только что** записанного промежуточного ремонта wire/X2; corrupt-primary recovery четырёх заказов. Mobile уже проверяет импорт подлинного старого состояния, но не весь новый цикл записи. |
+| 54–56 | Полная новая normal progression/архив 25; практика ранее выполненного заказа без награды или перезаписи, проверка diegetic labels. Story6 и normal порог20 не равны всем25. |
+| 57–65,73 | Независимые стенды U/I/защиты, пять приборов, два normal tuning-контракта, кафе, Pull-Up/PWM/reverse, три школы схем. Divider lazy badge и tuning graph уже отдельно. |
+| 80–81 | Двор: физические механик/клиент и совпадающий UID/диалог; однократное восстановление 400 XP без выдуманного архива, portable export/import. |
+| 90,92 | Настоящий Pages subpath (JS/CSS/WebGL/reload без root assets); настоящий Web Locks reset/reimport stale tabs и передача владения. |
+
+Следующий малый `save-ownership` использует тот же approved artifact,
+проверенный pin/manifest/raw/current production loadSave, один подлинный
+portable25+3, три настоящие вкладки A/B/C secure localhost без WebGL
+(как прежний panel-only финал). A импортирует через UI, B не может
+писать, C читается с 4520 XP/25 архивом/3 отчётами; A reset до 0 и
+повторный импорт, оба раза сырые слоты не меняются от действия B.
+C reload подтверждает значения; A закрывается, реальный
+`navigator.locks.query()` доказывает освобождение lock, B нажимает
+«Активировать вкладку» и становится owner с теми же байтами.
+Shared localhost proxy вынесен из `save-compat`, не новая реализация
+замка. Нет DEBUG, искусственных XP/истории и удаления old markers.
+
+Фактический W55 full [job162705950765](https://github.com/onoqaz/firstVariant/actions/runs/52583413020/job/162705950765):
+marker90 35,651 с, marker91 (вместе с secure setup) 46,427 с,
+marker92 после уже открытых вкладок 3,127 с. Новая независимая
+ownership проверка с собственным setup предположительно 10–30 с,
+не экономия CPU; полезна тем, что критичный ownership proof не зависит
+от длинной кампании, оборванной поздним таймаутом. Реальную длительность
+записать только после обычного интегрированного CI. Новая проверка
+не позволяет удалить full до совокупной проверенной parity.

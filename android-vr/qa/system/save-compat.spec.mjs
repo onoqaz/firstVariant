@@ -1,22 +1,9 @@
 import {test,expect} from '@playwright/test';
-import {createServer,request} from 'node:http';
-import {request as httpsRequest} from 'node:https';
 import {openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaign} from './historicalCampaign.mjs';
 
-// The original monolith checks import in a real secure localhost origin.
-// Proxy only the same Compose web service, never an external destination.
-async function localhostFor(base){
- const target=new URL(base);
- const proxy=createServer((req,res)=>{
-  const dest=new URL(req.url||'/',target);
-  if(dest.origin!==target.origin){res.writeHead(400);res.end();return;}
-  const forward=(dest.protocol==='https:'?httpsRequest:request)(dest,{method:req.method,headers:{...req.headers,host:dest.host}},up=>{res.writeHead(up.statusCode||502,up.headers);up.pipe(res);});
-  forward.on('error',()=>{res.writeHead(502);res.end();});req.pipe(forward);
- });
- await new Promise((resolve,reject)=>{proxy.once('error',reject);proxy.listen(0,'127.0.0.1',resolve);});
- return {url:'http://127.0.0.1:'+proxy.address().port+'/',close:async()=>{proxy.closeAllConnections();await new Promise(resolve=>proxy.close(resolve));}};
-}
+import {localhostFor} from './qaLocalOrigin.mjs';
+
 test('Historical normal save: actual portable 25+3, v1 without optional UIDs, invalid alias rejected and reload',async({page},testInfo)=>{
  test.setTimeout(120000);
  const source=await loadHistoricalCampaign('portable-25-purchase-3');
