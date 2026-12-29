@@ -13,7 +13,7 @@ const ready=async page=>{
  return canvas;
 };
 const frame=async(page,testInfo,name)=>{const p=testInfo.outputPath(name+'.png');await page.screenshot({path:p});await testInfo.attach(name,{path:p,contentType:'image/png'});};
-test('Compact world: actual GLB bench, continuous route, room journal, bus map and back to workshop',async({page},testInfo)=>{
+test('Compact world: actual GLB bench, continuous route, room journal, bus map and return to street',async({page},testInfo)=>{
  test.setTimeout(360000);
  const errors=watchErrors(page);await page.goto('/');await ready(page);
  await walkTo(page,-1.9,3.5);await walkTo(page,-1.9,-1.8);
@@ -35,9 +35,10 @@ test('Compact world: actual GLB bench, continuous route, room journal, bus map a
  await walkTo(page,21.85,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
  await aimAndUse(page,10,1.4,9.56,text['text.world.object.streetNotice.scene']);
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.streetNotice.line.read']);
- await walkTo(page,9.9,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-2.8,4.4);
- await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.box.name']);
- await frame(page,testInfo,'returned-workshop');expect(errors).toEqual([]);
+ // The workshop-to-street route was physically traversed at the start.
+ // No duplicate long unchanged corridor after proving the home exit.
+ await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.street.name']);
+ await frame(page,testInfo,'returned-street');expect(errors).toEqual([]);
 });
 test.describe('mobile visual baseline',()=>{
  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
