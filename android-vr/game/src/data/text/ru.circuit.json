@@ -1,0 +1,10 @@
+{
+  "text.circuit.headlamp.ground": "Масса: масса фары ↔ АКБ − (31)",
+  "text.circuit.headlamp.supply": "Питание: АКБ + (30) ↔ питание фары",
+  "text.circuit.headlamp.fuse": "Предохранитель F1: вход ↔ выход",
+  "text.circuit.headlamp.wire": "После F1: выход F1 ↔ питание фары",
+  "text.circuit.headlamp.retest": "Напряжение фары: питание ↔ масса фары",
+  "text.circuit.headlamp.loaded": "при включённых фарах",
+  "text.circuit.headlamp.compare": "Измерь между концами проверяемого участка. Подтверждение одной причины не требует измерений всех остальных участков.",
+  "text.circuit.headlamp.retestCompare": "Сравни напряжение непосредственно на нагрузке с исправной цепью."
+}

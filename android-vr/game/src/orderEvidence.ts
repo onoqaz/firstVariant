@@ -1,4 +1,6 @@
-import {inFamily} from './data/orderCatalog';
+import {inFamily,lampFaultFor} from './data/orderCatalog';
+import {lampEvidencePort,lampEvidenceRows,lampConditionTextUid,lampCompareTextUid,requiredLampRow} from './headlampModel';
+import {text} from './data/texts';
 import {isTiming,TIMING_MODES,timingKinds,timingRecordText,TRIM_MODES,TRIM_PIDS,trimNames,trimNodeLabel,trimRecordText} from './engineEvidenceModel';
 import {isNtc,TEMPS,NTC_KINDS,NTC_LABELS,ntcUnit} from './ntcModel';
 import {traceReady,traceInstruction} from './doorWork';
@@ -22,11 +24,18 @@ const voltageRow=(s:GameState,after:boolean,id:string,label:string,red:Point,bla
  const entry=[...s.readings].reverse().find((r:Measurement)=>r.afterRepair===after&&r.lights===loaded&&pairPoints(r.red,r.black,red,black));
  return {id,label,conditions:'V⎓ · '+condition,recorded:!!entry,observed:entry?fmt(Math.abs(entry.value))+' В (по модулю)':undefined};
 };
+// Headlamp checklist and proof consume the same branch definitions and actual journal.
+// Display latest observation, while proof retains the previous any-valid-record rule.
+function headlampPlan(s:GameState,after:boolean):EvidencePlan{
+ return {alternative:!after,comparison:text(lampCompareTextUid(after)),rows:lampEvidenceRows(lampEvidencePort(s.readings),after).map(({definition,latest})=>({
+  id:definition.id,label:text(definition.labelTextUid),conditions:'V⎓ · '+text(lampConditionTextUid),recorded:!!latest,observed:latest?fmt(Math.abs(latest.value))+' В (по модулю)':undefined
+ }))};
+}
 // Per-family neutral measurement routes: branches are symmetric, not keyed by the actual cause.
 // For light and starter the player needs only the measurements supporting their chosen hypothesis.
 export function classicPlan(s:GameState,after:boolean):EvidencePlan {
- const row=(id:string,label:string,a:Point,b:Point,loaded=true,condition=isStarter(s.variant)?'при пусковой нагрузке':'при включённых фарах')=>voltageRow(s,after,id,label,a,b,loaded,condition);
- if(after)return {alternative:false,comparison:'Сравни напряжение непосредственно на нагрузке с исправной цепью.',rows:[isStarter(s.variant)?row('starter-retest','Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)','starterPlus','starterMinus'):row('lamp-retest','Напряжение фары: питание ↔ масса фары','lampPlus','lampMinus')]};
+ const row=(id:string,label:string,a:Point,b:Point,loaded=true,condition=isStarter(s.variant)?'при пусковой нагрузке':text(lampConditionTextUid))=>voltageRow(s,after,id,label,a,b,loaded,condition);
+ if(after)return isStarter(s.variant)?{alternative:false,comparison:text(lampCompareTextUid(true)),rows:[row('starter-retest','Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)','starterPlus','starterMinus')]}:headlampPlan(s,true);
  if(isStarter(s.variant))return {alternative:true,comparison:'АКБ в покое и под пуском — проверка источника; если источник держит нагрузку, локализуй потерю на силовом участке.',rows:[
   row('battery-rest','АКБ: 30 (+) ↔ 31 (−)','batteryPlus','batteryMinus',false,'без пусковой нагрузки, питание подключено'),
   row('battery-load','АКБ: 30 (+) ↔ 31 (−)','batteryPlus','batteryMinus'),
@@ -42,12 +51,7 @@ export function classicPlan(s:GameState,after:boolean):EvidencePlan {
   winding.recorded?winding:row('relay-command',windingLabel,'relayCoil','batteryMinus')
  ]};
  }
- return {alternative:true,comparison:'Измерь между концами проверяемого участка. Подтверждение одной причины не требует измерений всех остальных участков.',rows:[
-  row('light-ground','Масса: масса фары ↔ АКБ − (31)','lampMinus','batteryMinus'),
-  row('light-supply','Питание: АКБ + (30) ↔ питание фары','batteryPlus','lampPlus'),
-  row('light-fuse','Предохранитель F1: вход ↔ выход','fuseIn','fuseOut'),
-  row('light-wire','После F1: выход F1 ↔ питание фары','fuseOut','lampPlus')
- ]};
+ return headlampPlan(s,false);
 }
 function timingPlan(s:GameState,after:boolean):EvidencePlan{
  const names={command:'Целевой угол сканера',event:'Курсоры ВМТ и искры',thermometer:'Независимый термометр',ecuTemperature:'Температура ЭБУ и ограничение',phase:'Отдельная угловая опора CKP/CMP',input:'Независимый отчёт входа'} as const;
@@ -115,7 +119,10 @@ export function careerEvidence(s:GameState,after=s.repaired):EvidencePlan{
  return classicPlan(s,after);
 }
 const requiredFor:Partial<Record<Fault,string[]>>={
- ground:['light-ground'],supply:['light-supply'],fuse:['light-fuse'],wire:['light-wire'],battery:['battery-rest','battery-load'],starterSupply:['battery-load','starter-plus'],starterGround:['battery-load','starter-ground'],relay:['relay-feed','relay-contact','relay-command'],relayControl:['relay-feed','relay-contact','relay-command']
+ battery:['battery-rest','battery-load'],starterSupply:['battery-load','starter-plus'],starterGround:['battery-load','starter-ground'],relay:['relay-feed','relay-contact','relay-command'],relayControl:['relay-feed','relay-contact','relay-command']
+};
+const requiredRows=(fault:Fault):string[]|undefined=>{
+ const lamp=lampFaultFor(fault);return lamp?[requiredLampRow(lamp)]:requiredFor[fault];
 };
 const describeRow=(row:EvidenceRow)=>row.label+(row.missingPoints?.length?' — ещё '+row.missingPoints.join(', '):'')+' ('+row.conditions+')';
 function missingRows(rows:EvidenceRow[],after:boolean):string{
@@ -127,7 +134,7 @@ export function orderMissing(s:GameState,after:boolean,attempt?:Fault):string{
  if(isCharge(s.variant))return chargeMissingText(s.charge||[],after);
  if(isSleep(s.variant))return sleepMissingText(s.sleep||[],after);
  const plan=careerEvidence(s,after);
- const wanted=attempt&&!after?requiredFor[attempt]:undefined;
+ const wanted=attempt&&!after?requiredRows(attempt):undefined;
  return missingRows(wanted?plan.rows.filter(r=>wanted.includes(r.id)):plan.rows,after);
 }
 export function compareAdvice(s:GameState,after:boolean):string{
@@ -139,7 +146,7 @@ export function compareAdvice(s:GameState,after:boolean):string{
 export function failedEvidence(s:GameState,attempt:Fault):string{
  const missing=orderMissing(s,false,attempt);
  if(missing)return 'Нет достаточного доказательства. '+missing;
- const plan=careerEvidence(s,false),ids=requiredFor[attempt];
+ const plan=careerEvidence(s,false),ids=requiredRows(attempt);
  const chosen=ids?plan.rows.filter(r=>ids.includes(r.id)):plan.rows;
  // These are actual journal observations; no expected values or hidden fault are reported.
  const selected=isSensor(s.variant)?chosen.filter(r=>r.id.startsWith((s.sensorMode||'A')+'-')):chosen;

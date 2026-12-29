@@ -1,5 +1,6 @@
 {
   "familyUid": "family.open",
   "titleTextUid": "text.fault.0003.title",
-  "voltageDrop": 12.4
+  "voltageDrop": 12.4,
+  "lampSegmentUid": "circuit.headlamp.fuse"
 }

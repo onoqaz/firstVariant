@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import type {LampFaultProfile,LampSegmentUid} from '../headlampModel';
 import type {PresentationPort} from './presentationPort';
 // Authoring uses small UID-keyed records and explicit legacy alias tables.
 // Public compatibility API retains W41's Fault/seed/caseId and save shape.
@@ -17,7 +18,7 @@ export type FamilyId=FamilySlug<FamilyUid>;
 export type CustomerUid=`customer.${string}`;
 export type VehicleUid=`vehicle.${string}`;
 export type SkillUid=keyof typeof skillRows;
-type FaultSpec={familyUid:FamilyUid;titleTextUid:TextUid;voltageDrop?:number};
+type FaultSpec={familyUid:FamilyUid;titleTextUid:TextUid;voltageDrop?:number;lampSegmentUid?:LampSegmentUid};
 type OrderSpec={faultUid:string;customerUid:CustomerUid;vehicleUid:VehicleUid;skillUid:SkillUid;complaintTextUid:TextUid;quoteTextUid:TextUid;requiresCompleted:OrderUid[]};
 type CustomerSpec={nameTextUid:TextUid};
 type VehicleSpec={nameTextUid:TextUid;color:string};
@@ -45,6 +46,10 @@ export const orderBySeed=(seed:unknown)=>typeof seed==='number'&&Number.isSafeIn
 export const orderByCaseId=(caseId:unknown)=>typeof caseId==='string'?byCaseId.get(caseId):undefined;
 export function requireOrder(seed:number):OrderDefinition {
  const o=orderBySeed(seed);if(!o)throw new RangeError('Unknown legacy order seed');return o;
+}
+export function lampFaultFor(fault:Fault):LampFaultProfile|undefined{
+ const spec=faultSpecs[faultAliases[fault]];
+ return spec?.lampSegmentUid!==undefined&&spec.voltageDrop!==undefined?{segmentUid:spec.lampSegmentUid,voltageDrop:spec.voltageDrop}:undefined;
 }
 const familyUidFor=(fault:Fault)=>faultSpecs[faultAliases[fault]].familyUid;
 export const familyFor=(fault:Fault):FamilyId=>familyUidFor(fault).slice(7) as FamilyId;

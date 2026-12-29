@@ -1,0 +1,27 @@
+{
+  "circuit.headlamp": {
+    "sourceVoltage": 12.4,
+    "filamentOhms": 3,
+    "proofResistiveMin": 2.5,
+    "proofResistiveMaxExclusive": 6,
+    "proofOpenMin": 12.3,
+    "retestMinVoltage": 12.3,
+    "retestId": "lamp-retest",
+    "retestPoints": [
+      "lampPlus",
+      "lampMinus"
+    ],
+    "retestLabelTextUid": "text.circuit.headlamp.retest",
+    "loadedConditionTextUid": "text.circuit.headlamp.loaded",
+    "compareTextUid": "text.circuit.headlamp.compare",
+    "retestCompareTextUid": "text.circuit.headlamp.retestCompare",
+    "nodes": {
+      "batteryPlus": "source",
+      "batteryMinus": "ground",
+      "fuseIn": "source",
+      "fuseOut": "source",
+      "lampPlus": "source",
+      "lampMinus": "ground"
+    }
+  }
+}

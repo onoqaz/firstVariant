@@ -54,7 +54,7 @@ for(const ref of schema.foreignKeys){
   for(const id of values)assert.ok(owns(tables[ref.to],id),'orphan FK '+uid+'/'+ref.field+' -> '+id);
  }
 }
-const {orders,faults,customers,vehicles,skills,families,npcs,tools}=tables;
+const {orders,faults,customers,vehicles,skills,families,npcs,tools,circuits,circuitSegments}=tables;
 const legacyV1=json(schema.legacy.orders),faultAliases=json(schema.legacy.faults),npcAliases=json(schema.legacy.npcs),campaignOrder=json(schema.legacy.campaign);
 assert.deepEqual(keys(orders),keys(legacyV1),'all v1 aliases belong to a known order');
 assert.deepEqual(Object.values(faultAliases).sort(),keys(faults),'every fault UID has one compatibility alias');
@@ -68,6 +68,42 @@ for(const [uid,row]of Object.entries(orders)){
 }
 for(const [uid,v]of Object.entries(vehicles))assert.match(v.color,/^#[0-9a-f]{6}$/i,'vehicle color '+uid);
 for(const [uid,f]of Object.entries(faults))if(f.voltageDrop!==undefined)assert.ok(Number.isFinite(f.voltageDrop)&&f.voltageDrop>=0,'invalid modeled voltage drop '+uid);
+// Circuit-local contract: one referenced branch defines the modeled effect,
+// diagnostic pair and stable checklist ID. Invalid parameters cannot create
+// impossible evidence gates or unknown measurement nodes.
+const circuitProofIds=[];
+for(const [uid,c] of Object.entries(circuits)){
+ assert.ok(Number.isFinite(c.sourceVoltage)&&c.sourceVoltage>0&&Number.isFinite(c.filamentOhms)&&c.filamentOhms>0,'circuit positive parameters '+uid);
+ assert.ok(c.nodes&&Object.values(c.nodes).every(role=>role==='source'||role==='ground'),'circuit node roles '+uid);
+ const pair=points=>Array.isArray(points)&&points.length===2&&points[0]!==points[1]&&points.every(point=>owns(c.nodes,point));
+ assert.ok(pair(c.retestPoints),'retest pair '+uid);
+ assert.ok([c.proofResistiveMin,c.proofResistiveMaxExclusive,c.proofOpenMin,c.retestMinVoltage].every(v=>Number.isFinite(v)&&v>0&&v<=c.sourceVoltage),'circuit evidence thresholds '+uid);
+ assert.ok(c.proofResistiveMin<c.proofResistiveMaxExclusive,'resistive range '+uid);
+ nonempty(c.retestId,'retest row '+uid);circuitProofIds.push(c.retestId);
+ const branches=Object.entries(circuitSegments).filter(([,row])=>row.circuitUid===uid);
+ assert.ok(branches.length,'no branches '+uid);unique(branches.map(([,row])=>row.displayOrder),'duplicate branch order '+uid);
+ for(const [segmentUid,row]of branches){
+  assert.ok(Number.isSafeInteger(row.displayOrder)&&row.displayOrder>0&&pair(row.points),'branch order/pair '+segmentUid);
+  nonempty(row.evidenceId,'branch evidence '+segmentUid);circuitProofIds.push(row.evidenceId);
+  if(row.effect==='resistive'){
+   assert.ok(row.deltaNodes&&Object.keys(row.deltaNodes).length&&Object.entries(row.deltaNodes).every(([point,sign])=>owns(c.nodes,point)&&(sign===1||sign===-1))&&row.zeroNodes===undefined,'branch delta '+segmentUid);
+  }else{
+   assert.equal(row.effect,'open','unknown branch effect '+segmentUid);
+   assert.ok(Array.isArray(row.zeroNodes)&&row.zeroNodes.length&&row.zeroNodes.every(point=>owns(c.nodes,point))&&row.deltaNodes===undefined,'branch open nodes '+segmentUid);
+   unique(row.zeroNodes,'duplicate open node '+segmentUid);
+  }
+ }
+}
+unique(circuitProofIds,'duplicate circuit evidence IDs');
+for(const [uid,f]of Object.entries(faults)){
+ const familyNeedsLamp=f.familyUid==='family.voltage-drop'||f.familyUid==='family.open';
+ assert.equal(f.lampSegmentUid!==undefined,familyNeedsLamp,'lamp family correspondence '+uid);
+ if(!familyNeedsLamp)continue;
+ const seg=circuitSegments[f.lampSegmentUid],c=circuits[seg.circuitUid];
+ assert.equal(seg.effect,f.familyUid==='family.open'?'open':'resistive','fault/branch effect mismatch '+uid);
+ if(seg.effect==='open')assert.equal(f.voltageDrop,c.sourceVoltage,'open branch drop '+uid);
+ else assert.ok(Number.isFinite(f.voltageDrop)&&f.voltageDrop>=c.proofResistiveMin&&f.voltageDrop<c.proofResistiveMaxExclusive&&f.voltageDrop<c.sourceVoltage,'resistive parameter outside playable proof range '+uid);
+}
 for(const [uid,n]of Object.entries(npcs))if(n.visual!==undefined){
  const v=n.visual;assert.ok(Number.isFinite(v.x)&&Number.isFinite(v.z)&&typeof v.rotatingClearance==='boolean','NPC visual component '+uid);
  assert.match(v.color,/^#[0-9a-f]{6}$/i);assert.match(v.capColor,/^#[0-9a-f]{6}$/i);
