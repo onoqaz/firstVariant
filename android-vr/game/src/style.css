@@ -79,3 +79,5 @@
 .timing-cursor-controls .control-grid button{width:100%;min-height:44px;}
 .trim-circuit{width:100%;max-width:420px;}
 @media(max-width:480px){.engine-live{padding:.55rem}.trim-pids button{padding:.45rem}.engine-cell{padding:.5rem}.timing-cursor-controls{padding:.4rem}}
+
+/* CI-only changed tracked runtime input: conservative hash invalidation experiment. */
