@@ -1,0 +1,18 @@
+.orientation-panel{font-size:15px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.orientation-panel .orientation-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.orientation-panel h2{font-size:19px;margin:0;line-height:1.25}
+.orientation-panel h2:focus{outline:none}
+.orientation-panel h2:focus-visible{outline:2px solid #ebc781;outline-offset:3px}
+.orientation-panel .orientation-close{min-width:44px;min-height:44px;flex:none;font-size:24px;padding:4px}
+.orientation-panel h3{font-size:15px;margin:12px 0 7px;color:#e3d2ad}
+.orientation-panel p{font-size:14px;line-height:1.5}
+.orientation-route,.orientation-branches{padding:0;margin:0 0 12px;list-style:none}
+.orientation-route li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;min-height:42px;position:relative}
+.orientation-route li:not(:last-child):before{content:"";position:absolute;left:15px;width:2px;top:28px;bottom:-9px;background:#668477}
+.orientation-step{display:grid;place-items:center;position:relative;background:#42655d;border:1px solid #94baaa;border-radius:50%;width:30px;height:30px;color:#f3ead5;font-weight:700}
+.orientation-node{font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:2px;color:#e3ebe4;min-width:0}
+.orientation-node small{font-size:13px;color:#a6c2b7;font-weight:500}
+.orientation-branches li{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;padding:7px 0;border-bottom:1px solid #405758}
+.orientation-branches li span:nth-child(2){color:#e1bb74}
+.orientation-panel .orientation-schedule{margin-top:12px;color:#c3cfca}
+.orientation-panel .secondary{min-height:44px;font-size:15px}

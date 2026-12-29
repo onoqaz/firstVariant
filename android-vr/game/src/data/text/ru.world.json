@@ -33,7 +33,7 @@
   "text.world.object.newspaper.label": "Газета «Берёзовский вестник»",
   "text.world.object.newspaper.scene": "Газета Берёзовки",
   "text.world.object.busStop.label": "Остановка «Механическая»",
-  "text.world.object.busStop.scene": "Расписание автобуса",
+  "text.world.object.busStop.scene": "Карта и расписание",
   "text.world.object.streetNotice.label": "Улица Мира · объявления",
   "text.world.object.streetNotice.scene": "Объявления улицы Мира",
   "text.world.object.cafeMenu.scene": "Меню кафе",
@@ -100,5 +100,11 @@
   "text.scene.route.mapArrival": "ОСТАНОВКА",
   "text.scene.route.mapSalvage": "РАЗБОРКА",
   "text.scene.route.mapHome": "ДОМ",
-  "text.scene.route.mapHere": "ВЫ ЗДЕСЬ"
+  "text.scene.route.mapHere": "ВЫ ЗДЕСЬ",
+  "text.world.orientation.open": "Карта Берёзовки",
+  "text.world.orientation.close": "Вернуться к прогулке",
+  "text.world.orientation.static": "Схема с остановки, не GPS. Показывает расположение мест, а не текущее положение героя.",
+  "text.world.orientation.toSto": "Путь от остановки до СТО",
+  "text.world.orientation.reference": "Точка отсчёта",
+  "text.world.orientation.branches": "Другие места по дороге"
 }

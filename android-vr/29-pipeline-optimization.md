@@ -691,3 +691,176 @@ optional story genuine save archive benchmark, and world idle RAF/
 WebGL clear count/response proxy. Profiling is not a production
 scheduler or save-format change. No standalone full solely for
 these measurements.
+
+
+### Итоговая интеграция Web, 29.12.2026
+
+Финальный точный `bc52abb8`:
+[Docker52537207422](https://github.com/onoqaz/firstVariant/actions/runs/52537207422)
+**92 actual browser markers, errors=[], passed=true**, 28:05 browser
+step (14:06:22–14:34:27 UTC), 29:44 overall; 13 independent
+families/25 cases, 6 system projects (world/story/hints/tuning/
+compatibility/course-labs), course52537207237 green. Playable exact
+18152224008 SHA256 7eba7402ab8f275ac2e7ed9adb383d0853a94869677d54b95bcfb6102bbc7a97.
+[Pages52543424867](https://github.com/onoqaz/firstVariant/actions/runs/52543424867)
+verified actual HTTPS exact SHA at 14:39:51 UTC. No obsolete product3/
+product4 full after successor draft; main only after exact green.
+
+Observed release bottleneck: three stale legacy assertions after
+intentional UX changes caused full retries (mentor graduated levels
+1–3, lazy CourseLabs readiness, fresh mobile arrival moved from old
+workshop coordinates to bus). All corrected **without dropping the
+assertion**: actual independent starter, 27s real focused CourseLabs
+delayed reload/persisted badge, shared mobile arrival flow exercised
+first in existing world system and then same full #82; final #64
+verified all four lab badges, #83–92 actual remaining touch, subpath,
+alias/import/ownership coverage. Source-only draft routing now skips
+unrelated matrix only for classified draft changes (not a trusted
+release proof); do not claim measured course-only release until
+actual run. The useful next improvement is to share precise real
+test contracts and focused continuation paths before replaying one
+long campaign, not more mandatory product unit tests.
+
+Other actual measurements: entry bundle 1509.42kB gzip417.43 versus
+1572.82/435.53 (-4.0%/-4.2%), exact lazy mounting verified; no claim
+of controlled end-user performance. Real save benchmark 17
+equivalence, reads2→1/writes6→4, median .522→.390ms, p95
+.606→.664ms; adopted only tested identical-buffer dedup. RAF idle
+profile mobile/desktop captured; no scheduler change (uncertain
+benefit). Desktop scroll defect root1542→900 for viewport900,
+diagnostic panel scroll1509/client775, hidden upload correctly
+contained, mobile root scrolling preserved. See [sprint acceptance](39-sprint-web-release.md)
+for product result and limits; no extra CI solely for this record.
+
+### P2: аудит монолита после фактического полного прохода (29.12)
+
+Trusted product2 `bd77e4bc` [52505498712](https://github.com/onoqaz/firstVariant/actions/runs/52505498712),
+[docker-qa job 162437940196](https://github.com/onoqaz/firstVariant/actions/runs/52505498712/job/162437940196):
+92 browser marks, полный шаг Typecheck + browser **2436 с / 40m36**;
+full и публикация P2 подтверждены. Это датированный P2 замер, не метрика финального `bc52abb8` (его фактический полный шаг 28:05 указан выше).
+
+По фактическим UTC-маркерам, не таймерам предположений:
+
+| Группа старого `qa/e2e.mjs` | Маркеры | Интервал |
+|---|---:|---:|
+| От первой сцены до общего архива основной карьеры | 1–54 | 26m48 |
+| Повторные семейства (после магазина; частично уникальная normal-проверка) | 12–53 | 21m59 |
+| В том числе: проводка/четыре заказа и save | 12–20 | 3m06 |
+| Стартер/реле; смесь; сигнал | 20–35 | 6m06 |
+| Сон/зарядка/дверь | 35–46 | 5m28 |
+| Датчики/NTC/угол | 46–53 | 7m20 |
+| После основной карьеры: лаборатории, специализации, мир, mobile, import | 54–92 | 13m30 |
+
+В том же trusted run фактически прошли **13 family projects / 25
+вариантов**, суммарное браузерное время 1170 с, самая длинная sensor
+223 с; **5 system projects / 6 тестов** (story, world, compatibility,
+hints, tuning), самый длинный world 292 с. Независимые браузерные
+работы занимают 10:56:59–11:02:09 UTC (≈5m10 параллельного интервала);
+монолит заканчивается 11:37:40. Exact P2 draft
+[52501560405](https://github.com/onoqaz/firstVariant/actions/runs/52501560405):
+actual normal smoke 2 теста 123 с browser / 139 с с typecheck.
+21m59 — зона кандидатов на устранение повтора, **не** подтверждённая
+экономия: в ней ещё есть проверки нормального прогресса и восстановления.
+
+**Что переносить, не выкидывать.** Варианты и реальные доказательства
+L1/L2/L3 уже выполняются family specs: starter/charge включают физические
+3D точки, signal — реальный CDP touch drag осциллографа, relay — DIN,
+wire/body — физические ремонты; проверка нормальных наград, выбора
+следующей карточки и раннего сохранения всё равно остаётся normal.
+Story доказывает шесть реальных заказов / четыре системы, финальный
+отчёт, обе концовки и импорт. Оставить уникальные проверки монолита
+(`qa/e2e.mjs` P2, ориентиры строк, не новая карта зависимостей):
+
+- 141–210: 3D ручной прибор, keyboard record/clear, точка ремонта,
+  следующая карточка, магазин и Лена; 244–260: четыре заказа,
+  corrupt-primary и 400 XP.
+- 544–648: архив и practice без потери карьеры, отдельные приборы,
+  PWM/реле/схемы курса, добровольный заказ кафе и два tuning-контракта
+  (P2 tuning system проверяет только интерактивный график).
+- 650–722: normal порог доступа/награды K01–K05 и P01–P03;
+  P2 compatibility system проверяет K02/K05 в debug и отказ,
+  не нормальную награду. Следующий buyer system может покрыть часть.
+- 724–982: подлинный экспорт 25 заказов и 3 pre-purchase отчётов,
+  legacy без UID, отказ несовместимого alias без повреждения копий,
+  stale-tab reset/import/ownership, отдельное восстановление 400 XP,
+  Pages project subpath. Mobile scope уже повторяет family, но mobile
+  wire/X2/NTC/trim/timing checkpoint restore ещё требует отдельного
+  настоящего touch-прохода. Один непрерывный маршрут мира обязателен;
+  повторные коридоры заменять только изолированными взаимодействиями,
+  сохраняя реальные магазин/кафе/донорские действия.
+
+**Следующий пакет после спринта (план, не внедрено).** На очередном
+необходимом trusted полном проходе опубликовать genuine normal export
+(сейчас `actual-export.json` создаётся во временной директории и
+удаляется в finally) и реальные промежуточные checkpoint raw saves:
+4/19/20 заказов и необходимые состояния wire/X2/NTC/trim/timing.
+Для каждого — source repo, точный SHA/run/attempt, UID и phase,
+SHA256 raw, подтверждённое происхождение из реального UI, неизменяемый
+artifact/receipt. Не создавать историю/XP/доказательства вручную,
+не превращать debug fixture в нормальную карьеру. Старые подлинные
+архивы использовать явно как historical migration fixtures, загружать
+обычным import/restore. Новая normal story остаётся коротким доказательством
+текущего lifecycle; сохранения и правдивые пороги проверяются отдельно.
+
+Разнести оставшиеся независимые проверки в проекты: normal progression
+и rewards, portable/legacy/concurrency/subpath, labs/optional careers,
+mobile touch/restore, world. Перед выводом монолита — один уже
+необходимый exact trusted full **и** новая partition на том же SHA:
+сопоставить каждый из 92 исходных marker/assertion с фактически
+пройденным тестом, указать обоснованные устранённые дубли, перекрытие
+UID/действий/сохранений, проверить реальные receipts. Это разовая
+миграционная матрица покрытия, не ручной граф зависимостей. Отсутствие
+уникальной проверки, недоступный архив или неизвестный/common риск —
+не публиковать по новой схеме; оставить full fallback и периодическую
+контрольную квалификацию. Никакого второго standalone full только
+ради этого аудита.
+
+Ориентир **8–12 минут** критического пути после переразбиения — оценка
+(факт: ≈5m10 существующего независимого browser span, остаточные
+проекты ещё не измерены). Не обещать ускорение до реального parity
+run, отдельно учитывать Docker setup/runner work и wall-time.
+
+
+### Первый шаг после спринта: настоящие checkpoints (кандидат)
+
+`qa/family/campaignFixtures.mjs` — маленький необязательный QA-collector
+в существующем `qa/e2e.mjs`. Включается только в уже необходимом полном
+trusted Docker шаге через `CONTACT_CAPTURE_FIXTURES=1`; новых проходов
+и сценариев нет. В обычном локальном запуске collector выключен.
+11 именованных handles:
+
+- `career-04/19/20/25`: после фактической выдачи заказа и настоящих
+  записей о 4/19/20/25 завершённых заказах (400/1900/2000/2500 XP).
+- `mobile-wire/scope/x2/ntc/trim/timing`: те же настоящие in-progress
+  primary bytes, которые уже использует текущий мобильный E2E.
+- `portable-25-purchase-3`: оригинальный файл, скачанный штатной
+  кнопкой после 25 заказов + 3 реальных отчётов осмотра (4520 XP),
+  до его удаления из временной директории.
+
+Только две именованные QA campaign slots, без пользовательского
+профиля, cookies, аккаунтов и произвольного содержимого storage.
+Обе копии обязаны совпасть байт-в-байт; мобильный снимок сверяется
+со своим существующим checkpoint, оригинальный download — с объектом
+из обеих копий. После успешных **всех** исходных проверок текущий
+production `loadSave` загружается в QA Vite SSR и валидирует каждый
+raw, canonical order UID/case alias, фазу, completed/history,
+конкретный XP/число отчётов там, где это часть handle. Ничего не
+генерируется вручную, не изменяется в игре или не начисляется.
+
+В `artifacts/campaign-fixtures/<run>-<attempt>-<sha-prefix>/` атомарно
+появляется новый комплект raw JSON + manifest: точный repo/SHA/run/
+attempt/job, метод получения, UID, caseId, phase, XP, число отчётов,
+дата снимка, размер и SHA256 каждого файла. При отсутствии/
+несовпадении любого handle, неверном CI identity или отклонении
+model validator нового manifest **не будет**; optional capture не
+меняет existing test assertions, число marks или решение о релизе.
+Отдельный небольшой `contact-campaign-fixtures` artifact с 30-дневным
+хранением (не обязательный для release) избавляет от скачивания
+огромного trace ZIP; текущий общий QA artifact остаётся как прежде.
+Manifest не является release receipt. Последующий потребитель должен
+проверять успешность exact source workflow/attempt, artifact digest,
+каждый SHA256, alias/schema/фазу; отсутствие/истёкший или недоверенный
+source => не использовать, full fallback. Повторное использование
+пока **не подключено**, метрики сокращения wall-time не заявлены.
+Первый actual комплект ожидается только в следующем уже необходимом
+полном прогоне. Не запускать отдельный full для получения fixture.
