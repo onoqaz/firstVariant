@@ -11,6 +11,8 @@ on:
   pull_request:
     paths:
       - 'android-vr/**'
+      - 'action/**'
+      - 'docker-compose.yml'
       - 'shared/**'
       - 'курс по автоэлектрике/**'
       - '.dockerignore'
@@ -135,6 +137,40 @@ jobs:
       - name: Typecheck and browser tests in Docker
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true'
         run: docker compose run --rm -e CONTACT_CAPTURE_FIXTURES=1 -e GITHUB_REPOSITORY -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT -e GITHUB_JOB qa
+      - name: Actual course reading and reference browser
+        if: steps.reuse.outputs.verified != 'true'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base=""
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            if [[ "$GITHUB_REF_NAME" == main && "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+              base="$BEFORE_SHA"
+            else
+              base="$(git merge-base "$GITHUB_SHA" refs/remotes/origin/main || true)"
+            fi
+          fi
+          if [[ -n "$base" ]] && git diff --quiet --no-renames "$base" "$GITHUB_SHA" -- ../action/ '../курс по автоэлектрике/' ../shared/ ../docker-compose.yml qa/course-reading.mjs ../.github/workflows/contact-ci.yml; then
+            echo "Unchanged course app and browser inputs; no repeated course-reading smoke."
+            exit 0
+          fi
+          mkdir -p artifacts/course-reading
+          # Root course Compose project serves the actual separate course web/API.
+          # Existing pinned Contact QA image (built above) supplies Chromium + Playwright.
+          course=(docker compose -p contact-course -f ../docker-compose.yml --profile qa)
+          trap '"${course[@]}" down' EXIT
+          "${course[@]}" config --quiet
+          "${course[@]}" up -d --build --wait web
+          "${course[@]}" run --rm --no-deps course-qa
+      - name: Upload course reading evidence
+        if: always() && steps.reuse.outputs.verified != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-course-reading
+          path: android-vr/artifacts/course-reading/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Export verified web build
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
         run: |

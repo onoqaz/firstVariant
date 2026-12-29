@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { EDITORIAL_DISTRACTORS } from './editorialDistractors.mjs';
+import { courseReadingWords, renderCourseReading } from './course-reading.mjs';
 import { readCourseRegistry, curriculumOrder } from '../../shared/course-registry.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +71,7 @@ for (const source of curriculumOrder(courseRegistry)) {
     src: m[2],
   }));
 
-  const words = (raw.match(/\S+/g) || []).length;
+  const words = courseReadingWords(raw);
   const readingMinutes = Math.max(3, Math.round(words / 180));
 
   modules.push({
@@ -212,6 +213,8 @@ if (m27) {
   const raw20 = fs.readFileSync(path.join(COURSE_DIR, m27.file), 'utf8').replace(/\r\n/g, '\n');
   const bankSection = raw20.split(/^## Банк слепых диагностических кейсов/m)[1]?.split(/^---\s*\n+## Как думает мастер/m)[0] || '';
   const caseBlocks = bankSection.split(/^### Кейс\s+(\d+)\s*$/m);
+  // Explicit shared case fields are canonical in the bank header; individual fields override.
+  const defaultsSection = caseBlocks[0] || '';
   for (let i = 1; i < caseBlocks.length; i += 2) {
     const num = Number(caseBlocks[i]);
     const block = caseBlocks[i + 1] || '';
@@ -223,8 +226,8 @@ if (m27) {
     };
 
     const complaint = getField(frontPart, 'Жалоба клиента');
-    const dtc = getField(frontPart, 'Коды DTC');
-    const liveData = getField(frontPart, 'Фрагмент Live Data[^:]*');
+    const dtc = getField(frontPart, 'Коды DTC') || getField(defaultsSection, 'Коды DTC');
+    const liveData = getField(frontPart, 'Фрагмент Live Data[^:]*') || getField(defaultsSection, 'Фрагмент Live Data[^:]*');
 
     const measurements = [];
     const measSection = frontPart.split(/-\s*\*\*Замеры:\*\*/)[1] || '';
@@ -234,8 +237,8 @@ if (m27) {
     }
 
     const diagnosis = getField(backPart, 'Система и диагноз');
-    const logic = getField(backPart, 'Логика отсечения');
-    const rootCause = getField(backPart, 'Первопричина');
+    const logic = getField(backPart, 'Логика отсечения') || getField(defaultsSection, 'Логика отсечения');
+    const rootCause = getField(backPart, 'Первопричина') || getField(defaultsSection, 'Первопричина');
 
     blindCases.push({
       id: `case-${num}`,
@@ -720,8 +723,8 @@ function splitModuleIntoSubchapters(mod, quizItems) {
       id: `${mod.id}-ch-${idx + 1}`,
       index: idx + 1,
       title: ch.title,
-      content: ch.body.trim(),
-      readingMinutes: Math.max(1, Math.round(ch.words / 180)),
+      content: renderCourseReading(ch.body).trim(),
+      readingMinutes: Math.max(1, Math.round(courseReadingWords(ch.body) / 180)),
       riddle: buildSubchapterRiddle(ch, quizItems, usedQuizIds, idx),
       deepDives: buildSubchapterDeepDives(mod.id, ch, idx, merged.length, quizItems),
       questions,

@@ -36,5 +36,22 @@ services:
       - action_node_modules:/workspace/action/node_modules
     command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173"
 
+  # Reuse the already-built pinned Contact QA image; no second browser package tree.
+  # This profile is CI/test-only and reads no real user browser or server progress.
+  course-qa:
+    profiles: ["qa"]
+    image: contact-qa:latest
+    pull_policy: never
+    working_dir: /workspace/android-vr/qa
+    environment:
+      - BASE_URL=http://web/
+      - ARTIFACTS=/artifacts
+    volumes:
+      - ./android-vr/qa/course-reading.mjs:/workspace/android-vr/qa/course-reading.mjs:ro
+      - ./android-vr/artifacts/course-reading:/artifacts
+    command: ["node", "course-reading.mjs"]
+    shm_size: "1gb"
+    init: true
+
 volumes:
   action_node_modules:
