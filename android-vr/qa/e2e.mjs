@@ -1,3 +1,4 @@
+import {shortFlow} from './family/shortFlow.mjs';
 import {chromium} from 'playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 import {existsSync,readFileSync} from 'node:fs';
@@ -223,7 +224,7 @@ try{
   await measure('lampPlus','lampMinus','0.00');
   await measure('batteryPlus','lampPlus','12.40');await click('Питающий контакт');await phase('Диагностика');
   await measure(red,black,'12.40');await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
-  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');if(name==='Обрыв после F1'){await harnessPlay('wire',repair);report('Open harness: actual SVG probe/cut/joint interaction, weak neighbor rejected, saved mid-repair reload and independent post-repair check');}else await click(repair);await phase('Контроль результата');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');if(name==='Обрыв после F1'){await harnessPlay('wire',repair);report('Open harness: actual SVG probe/cut/joint interaction, weak neighbor rejected, saved mid-repair reload and independent post-repair check');}else {await shortFlow(page,{checkpoint:async()=>{await page.reload({waitUntil:'networkidle'});await phase('Согласованный ремонт');assert.equal(await page.getByTestId('short-records').locator('li').count(),3);assert.ok((await page.getByTestId('short-sheet-title').textContent()).includes('Лист 2'));}});await click(repair);}await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct proof, isolation, repair, retest and cumulative reward');

@@ -1,3 +1,4 @@
+import {ShortWorkPanel} from './ShortWorkPanel';
 import {isTiming} from './engineEvidenceModel';
 import {TrimSupplyDiagram} from './TrimOrder';
 import {NtcDiagram} from './NtcOrder';
@@ -31,5 +32,6 @@ export default function OrderDiagram({state:s,run,onBack,onReference}:{state:Gam
  <div className="lcd" data-testid="schematic-meter">{display}<small> В</small></div>
  <p>{s.red?'Красный: '+POINTS[s.red]:'Красный щуп не выбран'}<br/>{s.black?'Чёрный: '+POINTS[s.black]:'Чёрный щуп не выбран'}</p>
  <button className="primary" onClick={()=>run({type:'measure'})}>Записать показание со схемы</button></>}
+ {s.shortWork&&(s.phase==='diagnose'||s.phase==='repair')&&<ShortWorkPanel state={s} run={run} viewOnly/>}
  <button className="secondary" onClick={onReference}>Справочник клемм · КПК</button><button className="secondary" onClick={onBack}>Вернуться к заказу</button></div>;
 }

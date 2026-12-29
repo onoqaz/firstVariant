@@ -1,0 +1,11 @@
+.short-work{display:grid;gap:12px;min-width:0}
+.short-work h3,.short-work p{margin:0}
+.short-work .short-sheet{width:100%;height:auto;max-height:240px;display:block;background:#132629;border:1px solid #456263;border-radius:9px}
+.short-work .short-sheet [role=button]{cursor:pointer;outline:none}
+.short-work .short-sheet [role=button]:focus-visible{outline:2px solid #e7c58a;outline-offset:-1px}
+.short-work .control-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:7px}
+.short-work .control-grid button,.short-work .task button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.short-work .task .lcd{margin:4px 0;color:#e8cd8a;text-align:center;font-variant-numeric:tabular-nums}
+.short-work .journal{margin:0;min-width:0}
+.short-work .journal li{overflow-wrap:anywhere}
+@media(max-width:480px){.short-work{gap:9px}.short-work .task{padding:.55rem}.short-work .short-sheet{max-height:none}}
