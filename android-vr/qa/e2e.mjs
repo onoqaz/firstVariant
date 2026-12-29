@@ -26,7 +26,7 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
-let harnessMobileSave=null,connectorMobileSave=null,ntcMobileSave=null,scopeMobileSave=null;
+let trimMobileSave=null,timingMobileSave=null,harnessMobileSave=null,connectorMobileSave=null,ntcMobileSave=null,scopeMobileSave=null;
 const harnessPlay=async(fault,repairLabel)=>{
  const box=page.getByTestId('harness-repair'),stage=page.getByTestId('harness-stage');
  const hclick=id=>page.getByTestId('harness-'+id).click();
@@ -209,13 +209,13 @@ try{
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct proof, isolation, repair, retest and cumulative reward');
   if(xp==='300'){
-   const hud=page.getByTestId('campaign-progress');assert.ok((await hud.textContent()).includes('3/23 заказов · 13%'));
+   const hud=page.getByTestId('campaign-progress');assert.ok((await hud.textContent()).includes('3/25 заказов · 12%'));
    assert.ok((await hud.textContent()).includes('Ещё 100 XP'));assert.ok(!(await page.locator('.status').textContent()).includes('СМЕНА 01'));
-   await hud.click();const overview=page.getByTestId('career-overview');assert.ok((await overview.textContent()).includes('3/23 заказов'));
+   await hud.click();const overview=page.getByTestId('career-overview');assert.ok((await overview.textContent()).includes('3/25 заказов'));
    assert.equal(await overview.getByRole('progressbar',{name:'Базовые заказы'}).getAttribute('aria-valuenow'),'3');
    assert.ok((await page.getByTestId('goal-rank400').textContent()).includes('Ещё 100 XP'));
    assert.ok((await page.getByTestId('goal-compat').textContent()).includes('Ещё 17 основных заказов'));
-   await snap('51-career-3-orders');await click('Заказ');report('Three completed jobs show 3/23 (13%), next rank 100 XP, actual compatibility requirements and no fake day counter');
+   await snap('51-career-3-orders');await click('Заказ');report('Three completed jobs show 3/25 (12%), next rank 100 XP, actual compatibility requirements and no fake day counter');
   }
 
  }
@@ -224,7 +224,7 @@ try{
  await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto(base,{waitUntil:'networkidle'});await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
- assert.ok((await page.getByTestId('campaign-progress').textContent()).includes('4/23 заказов · 17%'));
+ assert.ok((await page.getByTestId('campaign-progress').textContent()).includes('4/25 заказов · 16%'));
  await click('КПК');assert.equal(await page.locator('.archive-order').count(),4);await click('Заказ');
  // Force a damaged primary copy; a fresh tab must recover the newest complete backup.
  await page.evaluate(()=>localStorage.setItem('contact-save-v1','{broken'));
@@ -278,26 +278,44 @@ try{
   report(name+': supply, coil and contact evidence, both lamps retested');
  }
  await snap('11-relay-campaign');
- for(const [answer,wrong,repair,xp] of [['Неучтённый воздух','Недостаточная подача топлива','Устранить негерметичность','1000'],['Недостаточная подача топлива','Неучтённый воздух','Восстановить подачу топлива','1100']]){
+
+ const trimCapturePids=async()=>{for(const pid of ['stft','ltft','upstream','request']){await page.getByTestId('trim-pid-'+pid).click();await page.getByTestId('trim-capture').click();}};
+ const trimObserve=async(after,supplyFault)=>{
+  await chooseMode('V');
+  for(const mode of ['idle','load']){
+   await page.getByTestId('trim-mode-'+mode).click();
+   if(after){assert.ok((await page.getByTestId('trim-pid-ltft').textContent()).includes('%'));await page.getByTestId('trim-adapt').click();}
+   await trimCapturePids();await click('Записать независимый отчёт подачи');
+   const bad=!after&&supplyFault&&mode==='load';
+   for(const [red,black,value] of [['trimSource','trimGround','12.40'],['trimFeed','trimGround',bad?'9.80':'12.40'],['trimSource','trimFeed',bad?'2.60':'0.00']]){
+    await page.getByTestId('trim-node-'+red).click();await page.getByTestId('trim-node-'+black).click();assert.ok((await page.getByTestId('meter-reading').textContent()).includes(value));
+    await page.getByTestId('measure').click();await click('Снять щупы');
+   }
+  }
+ };
+ for(const [answer,wrong,repair,xp,supplyFault] of [
+  ['Неучтённый воздух во впуске','Подтверждена потеря подачи под нагрузкой','Восстановить подтверждённый участок впуска','1000',false],
+  ['Подтверждена потеря подачи под нагрузкой','Неучтённый воздух во впуске','Восстановить доказанную питающую ветвь','1100',true]]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
-  await click('Записать коррекцию на холостом ходу');assert.ok((await page.getByTestId('message').textContent()).includes('запусти двигатель'));
-  await click('Запустить двигатель');await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать индекс подачи');
-  await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('3/6'));
-  const missing=await page.getByTestId('order-feedback').textContent();assert.ok(missing.includes('Трассер: впускной стык')&&missing.includes('двигатель остановлен, питание отключено'));
-  await click('Записать индекс подачи');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('3/6'));
-  await click('Остановить двигатель');await click('Отключить питание цепи');
-  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Трассер: '+q);
-  await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('выбранная гипотеза не подтверждается'));assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/6'));await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
-  assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('0/6'));
-  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Трассер: '+q);
-  await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Коррекция: холостой ход'));if(xp==='1000')await snap('59-mixture-retest-missing');
-  await click('Подключить питание цепи');await click('Запустить двигатель');
-  await click('Записать коррекцию на холостом ходу');await click('Записать коррекцию под нагрузкой');await click('Записать индекс подачи');
+  await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('активный'));
+  await click('Запустить двигатель');await page.getByTestId('trim-bank-B2').click();assert.ok((await page.getByTestId('trim-loop').textContent()).includes('не поддерживается'));await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('банк'));
+  await page.getByTestId('trim-bank-B1').click();await page.getByTestId('trim-mode-warmup').click();assert.ok((await page.getByTestId('trim-loop').textContent()).includes('OPEN LOOP'));await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('замкнутого контура'));
+  await trimObserve(false,supplyFault);
+  await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));const missing=await page.getByTestId('order-feedback').textContent();assert.ok(missing.includes('Трассер: впускной стык')&&missing.includes('двигатель остановлен, питание отключено'));
+  await click('Записать независимый отчёт подачи');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));
+  if(!supplyFault){trimMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('81-trim-before');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));}
+  await click('Остановить двигатель');await click('Отключить питание цепи');for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Проверить: '+q);
+  await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('выбранная гипотеза не подтверждается'));assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('9/9'));
+  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('0/9'));
+  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Проверить: '+q);
+  await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('STFT/LTFT'));if(!supplyFault)await snap('59-mixture-retest-missing');
+  await click('Подключить питание цепи');await click('Запустить двигатель');await trimObserve(true,supplyFault);
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
-  report(answer+': scanner, tracer, supply evidence and multi-tool retest');
+  report(answer+': supported B1/closed-loop PIDs, real probe pairs, independent flow and leak evidence, retained adaptation and full before/after');
  }
- report('Mixture checklist: duplicate observation does not advance count; engine-off tracer and engine-on retest feedback use exact missing observations, wrong completed hypothesis rejected');
+ report('Mixture checklist: duplicate observation does not advance count, B2/open loop unavailable; wrong hypothesis rejected and old case IDs retained');
  await snap('22-mixture-orders');
+
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику и принять результат','1300']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
@@ -451,18 +469,44 @@ try{
   await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');await ntcPowered([[20,'2.50','0.00'],[80,'0.59','0.00']]);await snap(xp==='2200'?'73-ntc-bias-retest':'74-ntc-return-retest');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));report(answer+': two actual temperature states, independent thermometer/scan, direct voltage and isolated resistance, distinct proof and retest');
  }
+
+ const timingCursor=async(kind,ms)=>{await page.getByTestId('timing-cursor-'+kind).click();const graph=page.getByTestId('scope-display');await graph.scrollIntoViewIfNeeded();const pt=await graph.evaluate((el,t)=>{const p=el.createSVGPoint();p.x=32+t/20*280;p.y=58;const q=p.matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y};},ms);await page.mouse.click(pt.x,pt.y);};
+ const timingObserve=async(after,referenceFault)=>{
+  for(const mode of ['idle','load']){
+   await page.getByTestId('timing-mode-'+mode).click();await click('Подключить питание модели');await click('Включить просмотр архива');
+   await click('Записать целевой угол');await click('Записать температуру ЭБУ');await click('Записать отдельный термометр');await click('Записать CKP/CMP и эталон');
+   for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();
+   await click('Записать измеренный угол');assert.ok((await page.getByTestId('message').textContent()).includes('Курсоры'));
+   const spark=mode==='idle'?(referenceFault&&!after?9:8):referenceFault&&!after?9.5:(!after?9:8.45);
+   await timingCursor('spark',spark);await timingCursor('tdc',10);
+   assert.ok((await page.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));
+   await click('Записать измеренный угол');assert.ok((await page.getByTestId('message').textContent()).includes('Записано'));
+   if(!after&&mode==='load'&&!referenceFault){timingMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('82-timing-cursors');}
+   await click('Остановить просмотр архива');await click('Снять щупы осциллографа');await click('Отключить питание модели');await click('Принять независимый отчёт входа');
+  }
+ };
+ for(const [answer,wrong,repair,xp,referenceFault] of [
+ ['Команда реализуется, но искажён вход ограничения','Искра не совпадает с целью: нарушение угловой опоры','Принять восстановление доказанного входа','2400',false],
+ ['Искра не совпадает с целью: нарушение угловой опоры','Команда реализуется, но искажён вход ограничения','Принять документированное восстановление опоры','2500',true]]){
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click(answer);await phase('Диагностика');
+  await click('Отключить питание модели');await timingObserve(false,referenceFault);
+  assert.ok((await page.getByTestId('timing-checklist').textContent()).includes('12/12'));await click(wrong);await phase('Диагностика');
+  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');await click('Выдать автомобиль');await phase('Контроль результата');
+  await timingObserve(true,referenceFault);await click('Подключить питание модели');await click('Включить просмотр архива');await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
+  report(answer+': real scope cursor event, known compression TDC, signed timing and independent corroboration A/B, safe documented repair and retest');
+ }
  await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);
- await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('23/23 заказов'));
- assert.equal(await page.locator('.archive-order').count(),23);await page.locator('.archive-order button').first().click();
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('25/25 заказов'));
+ assert.equal(await page.locator('.archive-order').count(),25);await page.locator('.archive-order button').first().click();
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
- await page.locator('.archive-order button').nth(20).click();assert.ok((await page.locator('.archive-order').nth(20).textContent()).includes('Опора: источник / A / B'));await page.locator('.archive-order button').last().click();assert.ok((await page.locator('.archive-order').last().textContent()).includes('Сопротивление снятого с цепи NTC'));await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),23);
+ await page.locator('.archive-order button').nth(20).click();assert.ok((await page.locator('.archive-order').nth(20).textContent()).includes('Опора: источник / A / B'));await page.locator('.archive-order button').nth(22).click();assert.ok((await page.locator('.archive-order').nth(22).textContent()).includes('Сопротивление снятого с цепи NTC'));await page.locator('.archive-order button').last().click();assert.ok((await page.locator('.archive-order').last().textContent()).includes('CKP/CMP'));await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),25);
  report('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
- await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2300 XP'));
- await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),23);await snap('16-practice');
+ await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));
+ await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),25);await snap('16-practice');
  report('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');assert.ok(/УЧЕБНЫЙ СТЕНД/u.test(await page.locator('.console').innerText()));report('Career orders use diegetic labels while independent training bench remains explicit');
  assert.ok(await page.getByTestId('lab-record').isDisabled());
@@ -510,18 +554,18 @@ try{
  await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('не соответствует'));
  const middle=page.getByRole('slider',{name:'Кандидат: Средняя нагрузка',exact:true});await middle.focus();for(let i=0;i<4;i++)await middle.press('ArrowRight');
  for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Испытать кандидат: '+label);
- await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('✓'));assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));await snap('24-tuning-contract');
+ await click('Сдать согласованный заказ');assert.ok((await page.getByTestId('career-message').textContent()).includes('✓'));assert.ok((await page.locator('.status').textContent()).includes('2700 XP'));await snap('24-tuning-contract');
  await click('Следующий заказ калибровки');await click('Согласовать цель заказа');await click('Проверить исходное состояние');assert.ok((await page.getByTestId('career-message').textContent()).includes('Первичный дефект'));
- await click('Отказать в тюнинге, направить на диагностику');await page.getByTestId('tuning-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2620 XP'));
+ await click('Отказать в тюнинге, направить на диагностику');await page.getByTestId('tuning-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2820 XP'));
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Калибровка');await page.getByTestId('tuning-career-complete').waitFor();
  report('Two optional tuning contracts: target, conservative validation, primary fault referral and persistence');
  await click('КПК');await click('Задача Лены · пропадает питание');await click('Помочь Лене');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
  await click('Осмотреть кабель');await labProbe('V','source','load','0.00');await labProbe('V','load','gnd','5.00');await click('Обосновать дефект кабеля');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
  await labProbe('V','source','gnd','5.00');await click('Положение кабеля B');await labProbe('V','load','gnd','2.10');await click('Обосновать дефект кабеля');await click('Заменить кабель');
  await click('Положение кабеля A');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
- await click('Положение кабеля B');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2700 XP'));await snap('26-cafe-side-quest');
+ await click('Положение кабеля B');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2900 XP'));await snap('26-cafe-side-quest');
  report('Optional cafe job, before-after evidence and independent reward');
- await click('КПК');await click('Карта исходного курса · 44 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),44);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));assert.ok((await page.locator('.course-panel').textContent()).includes('М42 · Хитрости перекупов'));assert.ok((await page.locator('.course-panel').textContent()).includes('М43 · Угол опережения зажигания'));assert.ok((await page.locator('.course-panel').textContent()).includes('М44 · Топливные коррекции'));await snap('27-course-map');
+ await click('КПК');await click('Карта исходного курса · 44 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),44);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));assert.ok((await page.locator('.course-panel').textContent()).includes('М42 · Хитрости перекупов'));assert.ok((await page.locator('.course-panel').textContent()).includes('М43 · Угол опережения зажигания'));assert.ok((await page.locator('.course-panel').textContent()).includes('М44 · Топливные коррекции'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М43 ·'}).textContent()).includes('Доказательств: 2'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М44 ·'}).textContent()).includes('Доказательств: 2'));await snap('27-course-map');
  await click('Лабораторные из курса');await click('0 Ом');assert.ok(await page.getByTestId('lab-record').isDisabled());
  await labProbe('V','source','gnd','12.00');await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('Сначала запиши'));
  for(const [x,v] of [[0,'0.00'],[1000,'6.00'],[5000,'10.00'],[10000,'10.91']]){await click(x+' Ом');await labProbe('V','mid','gnd',v);}
@@ -578,7 +622,7 @@ try{
   await click(setup);await click('Заполнить паспорт совместимости');await click('Испытать: Номинальный режим');await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap(label);
   report(method+': documented setup and independent bench evidence');
  }
- await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await click('Обосновать отказ и направить в сервис');assert.ok((await page.getByTestId('compat-message').textContent()).includes('обосновать'));await click('Проверить допустимость работ');await click('Обосновать отказ и направить в сервис');await page.getByTestId('compat-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('3660 XP'));await snap('43-donor-refusal');
+ await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await click('Обосновать отказ и направить в сервис');assert.ok((await page.getByTestId('compat-message').textContent()).includes('обосновать'));await click('Проверить допустимость работ');await click('Обосновать отказ и направить в сервис');await page.getByTestId('compat-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('3860 XP'));await snap('43-donor-refusal');
  report('Documented refusal for safety-critical request, no installation');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-career-complete').waitFor();assert.equal(await page.locator('.compat .archive-order').count(),5);
  await click('КПК');await click('Карта исходного курса · 44 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),44);assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М41 ·'}).textContent()).includes('Доказательств: 4'));await snap('44-donor-course');
@@ -620,9 +664,9 @@ try{
   assert.equal(await page.locator('.purchase-report').count(),i+1);await snap('53-purchase-'+job.id);
   report(job.id+': five evidence sources, numeric cost, four reasoned conclusions, incorrect action rejected, independent report issued');
  }
- await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4320 XP'));
+ await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4520 XP'));
  await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-career-complete').waitFor();
- assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4320 XP'));
+ assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4520 XP'));
  assert.ok((await page.getByTestId('purchase-memo-P-03-current').textContent()).includes('Михаил:'));
  const prior=page.locator('.purchase-report').filter({hasText:'P-01'});await prior.locator('summary').first().click();const memo=page.getByTestId('purchase-memo-P-01-archive');await memo.getByText('На чём основан вывод',{exact:false}).click();assert.ok((await memo.textContent()).includes('1,609344'));await snap('56-purchase-debrief');
  report('Buyer reaction and saved reasoning debrief are readable after reopening, with source and budget limitations');
@@ -670,7 +714,7 @@ try{
   await rp.waitForFunction(()=>document.querySelector('canvas')?.dataset.carColor==='#a58b6e');
   assert.ok((await rp.getByTestId('save-status').textContent()).includes('основная и резервная'));
   await rp.getByRole('button',{name:'КПК',exact:true}).click();
-  assert.ok((await rp.locator('.progress-book').textContent()).includes('4/23'));
+  assert.ok((await rp.locator('.progress-book').textContent()).includes('4/25'));
   assert.equal(await rp.locator('.archive-order').count(),0);
   const downloadPromise=rp.waitForEvent('download');await rp.getByRole('button',{name:'Скачать сохранение',exact:true}).click();const download=await downloadPromise;
   assert.equal(download.suggestedFilename(),'contact-progress.json');
@@ -771,6 +815,26 @@ try{
   report('Mobile КПК terminal reference opens and searches 31 during NTC without modifying diagnostic state');
  }finally{await mobileNtc.close();}
 
+
+ assert.ok(trimMobileSave&&timingMobileSave,'M43/M44 actual campaign checkpoints');
+ const engineMobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  await engineMobile.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},trimMobileSave);
+  const ep=await engineMobile.newPage();ep.on('pageerror',x=>errors.push('mobile-trim: '+x.message));await ep.goto(base,{waitUntil:'networkidle'});await ep.getByTestId('trim-order').waitFor();
+  await ep.getByTestId('trim-bank-B2').tap();assert.ok((await ep.getByTestId('trim-loop').textContent()).includes('не поддерживается'));await ep.getByTestId('trim-bank-B1').tap();await ep.getByTestId('trim-pid-stft').tap();await ep.getByTestId('trim-capture').tap();
+  assert.ok((await ep.getByTestId('message').textContent()).includes('Записано'));assert.ok(await ep.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await ep.getByTestId('trim-scanner').screenshot({path:path.join(artifacts,'83-mobile-fuel-trims.png')});
+  report('Mobile M44 scan: B2 unsupported, actual B1 PID touch and recording, narrow viewport fits');
+ }finally{await engineMobile.close();}
+ const timingMobile=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  await timingMobile.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},timingMobileSave);
+  const tp=await timingMobile.newPage();tp.on('pageerror',x=>errors.push('mobile-timing: '+x.message));await tp.goto(base,{waitUntil:'networkidle'});await tp.getByTestId('timing-order').waitFor();
+  for(const [kind,ms] of [['spark',9],['tdc',10]]){await tp.getByTestId('timing-cursor-'+kind).tap();const graph=tp.getByTestId('scope-display');await graph.scrollIntoViewIfNeeded();const pt=await graph.evaluate((el,t)=>{const p=el.createSVGPoint();p.x=32+t/20*280;p.y=58;const q=p.matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y};},ms);await tp.touchscreen.tap(pt.x,pt.y);}
+  assert.ok((await tp.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));await tp.getByRole('button',{name:'Записать измеренный угол',exact:true}).tap();assert.ok((await tp.getByTestId('message').textContent()).includes('Записано'));
+  assert.ok(await tp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await tp.getByTestId('scope-instrument').screenshot({path:path.join(artifacts,'84-mobile-timing-cursors.png')});
+  report('Mobile M43: actual cursor selection and touch on two independent rising events, angle capture and no overflow');
+ }finally{await timingMobile.close();}
  // Serve the exact Compose web build behind a strict project subpath, matching GitHub Pages.
  // Reject root-relative requests so accidental /assets paths cannot pass against a root server.
  const projectPrefix='/firstVariant/';
@@ -829,27 +893,27 @@ try{
   await secureWait(aa,'initial-owner',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
   const bb=await securePage();
   await bb.getByTestId('writer-notice').waitFor();
-  const importInto=async (p,label)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4320 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4320 XP'),JSON.stringify(await secureState(p)));};
+  const importInto=async (p,label)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4520 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4520 XP'),JSON.stringify(await secureState(p)));};
   await aa.bringToFront();await importInto(aa,'fresh-profile-import');assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
   assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
-  const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4320 XP'));
-  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),23);
+  const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4520 XP'));
+  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),25);
   await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
   // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
   await aa.bringToFront();aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await secureWait(aa,'explicit-reset',()=>document.querySelector('.status strong')?.textContent==='0 XP');
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
   assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
   await aa.bringToFront();await importInto(aa,'reimport-actual-export');await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
-  assert.ok((await cc.locator('.status').textContent()).includes('4320 XP'));
+  assert.ok((await cc.locator('.status').textContent()).includes('4520 XP'));
   await aa.close();await bb.bringToFront();
   // A closed page's lock can be released asynchronously. Verify that the actual browser owner
   // is gone before the explicit activation; the waiting tab still cannot write early.
   await secureWait(bb,'released-owner-lock',async()=>!(await navigator.locks.query()).held.some(l=>l.name==='contact-campaign-writer-v1'));
   await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
   await secureWait(bb,'ownership-transfer',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
-  assert.ok((await bb.locator('.status').textContent()).includes('4320 XP'));
-  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),23);
+  assert.ok((await bb.locator('.status').textContent()).includes('4520 XP'));
+  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),25);
   await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
   report('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 23 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
  }finally{await secure.close();await secureBrowser.close();relay.closeAllConnections();await new Promise(resolve=>relay.close(resolve));}

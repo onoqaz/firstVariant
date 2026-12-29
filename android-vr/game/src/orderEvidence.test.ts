@@ -10,7 +10,7 @@ const plan=(s:GameState)=>careerEvidence(s,s.repaired);
 const count=(s:GameState)=>plan(s).rows.filter(r=>r.recorded).length;
 describe('record-based and phase-aware career evidence',()=>{
  it('neutral routes do not distinguish the hidden cause inside a family',()=>{
-  for(const seeds of [[0,1,2,3],[4,5,6],[7,8],[9,10],[11,12],[19,20]]){
+  for(const seeds of [[0,1,2,3],[4,5,6],[7,8],[9,10],[11,12],[19,20],[23,24]]){
    const a=careerEvidence(start(seeds[0]));
    for(const seed of seeds)expect(careerEvidence(start(seed))).toEqual(a);
   }
@@ -47,8 +47,8 @@ describe('record-based and phase-aware career evidence',()=>{
   expect(count(s)).toBe(3);expect(hasProof(s,'relay')).toBe(true);expect(careerEvidence(s).comparison).toContain('S1 — источник команды');expect(careerEvidence(s).rows.map(r=>r.label).join(' ')).not.toMatch(/катушк/i);
   expect(failedEvidence(s,'relayControl')).toContain('12,40 В');expect(failedEvidence(s,'relayControl')).toContain('выбранная гипотеза не подтверждается');
  });
- it('mixture: actual scan/smoke conditions, duplicate records, retest without old data, restore evidence without needing to repeat',()=>{
-  let s=start(9);
+ it('legacy mixture: actual scan/smoke conditions, duplicate records, retest without old data, restore evidence without needing to repeat',()=>{
+  let s=start(9);delete s.trim;
   s=reduce(s,{type:'smokeMixture',zone:'впускной стык'});expect(count(s)).toBe(0);
   s=actions(s,{type:'toggleLights'},{type:'scanMixture',regime:'idle'},{type:'scanMixture',regime:'load'},{type:'fuelMixture'});
   for(let i=0;i<85;i++)s=reduce(s,{type:'fuelMixture'});

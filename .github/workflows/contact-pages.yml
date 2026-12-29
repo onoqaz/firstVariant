@@ -7,7 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# The publishing job uses only a verified public static artifact, never the QA archive or source.
+# Only a validated static artifact from a full trusted QA run for current main.
 permissions:
   contents: read
   actions: read
@@ -28,10 +28,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      publish: ${{ steps.gate.outputs.publish }}
+      publish: ${{ steps.site.outputs.publish }}
       sha: ${{ steps.gate.outputs.sha }}
     steps:
-      - name: Select an exact green main build and course check
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Select exact full QA and current main course proof
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,47 +43,46 @@ jobs:
         run: |
           set -euo pipefail
           sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$(git rev-parse HEAD)" != "$sha" ]]; then
+            echo 'Newer main; do not publish stale files.'
+            exit 0
+          fi
           if [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')" != true ]]; then
             echo 'Pages not enabled; enable Settings → Pages → GitHub Actions.'
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [[ -n "$TRIGGER_RUN" ]]; then
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TRIGGER_RUN")
+            python3 android-vr/ci/release_proof.py main-green --sha "$sha" --trigger-run "$TRIGGER_RUN"
           else
-            run=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/contact-ci.yml/runs" -f head_sha="$sha" -f branch=main -f status=success -f per_page=20 --jq '.workflow_runs | map(select(.event=="push" or .event=="workflow_dispatch")) | first // {}')
+            python3 android-vr/ci/release_proof.py main-green --sha "$sha"
           fi
-          if ! jq -e --arg sha "$sha" --arg repo "$GITHUB_REPOSITORY" '.head_sha==$sha and .head_branch=="main" and .head_repository.full_name==$repo and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")' <<< "$run" >/dev/null; then
-            echo 'No successful Docker QA for the current main SHA; newer build or manual CI is required.'
-            echo 'publish=false' >> "$GITHUB_OUTPUT"
-            exit 0
+          python3 android-vr/ci/release_proof.py select --sha "$sha"
+          if ! grep -q '^run_id=' "$GITHUB_OUTPUT"; then
+            echo 'No valid unexpired full Docker proof for current main. Run full main CI (workflow_dispatch).'
+            exit 1
           fi
-          run_id=$(jq -r '.id' <<< "$run")
           for attempt in $(seq 1 24); do
             if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" != "$sha" ]]; then
               echo 'A newer main exists; do not publish stale files.'
-              echo 'publish=false' >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            course=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f head_sha="$sha" -f branch=main -f event=push -f per_page=20 --jq '.workflow_runs[0] // {}')
-            if jq -e --arg sha "$sha" '.head_sha==$sha and .status=="completed" and .conclusion=="success"' <<< "$course" >/dev/null; then
-              echo "publish=true" >> "$GITHUB_OUTPUT"
-              echo "sha=$sha" >> "$GITHUB_OUTPUT"
-              echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
-              echo "Docker QA run $run_id and course run $(jq -r '.id' <<< "$course") both passed for $sha."
+            if python3 android-vr/ci/release_proof.py course --sha "$sha"; then
+              echo 'ready=true' >> "$GITHUB_OUTPUT"
               exit 0
-            fi
-            if jq -e --arg sha "$sha" '.head_sha==$sha and .status=="completed" and .conclusion!="success"' <<< "$course" >/dev/null; then
-              echo 'Course CI is not green. Refusing to publish.'
-              exit 1
+            else
+              rc=$?
+              if [[ "$rc" != 2 ]]; then
+                echo 'Course CI is not proven green. Refusing to publish.'
+                exit 1
+              fi
             fi
             sleep 25
           done
           echo 'Course CI was not proven green for this SHA. Refusing to publish.'
           exit 1
 
-      - name: Download only the tested static web build
-        if: steps.gate.outputs.publish == 'true'
+      - name: Download only verified player build
+        if: steps.gate.outputs.ready == 'true'
         uses: actions/download-artifact@v4
         with:
           name: contact-playable
@@ -87,22 +90,30 @@ jobs:
           run-id: ${{ steps.gate.outputs.run_id }}
           github-token: ${{ github.token }}
 
-      - name: Validate public artifact and record its provenance
-        if: steps.gate.outputs.publish == 'true'
+      - name: Verify full release manifest and record public provenance
+        id: site
+        if: steps.gate.outputs.ready == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           BUILD_SHA: ${{ steps.gate.outputs.sha }}
           BUILD_RUN: ${{ steps.gate.outputs.run_id }}
+          BUILD_ATTEMPT: ${{ steps.gate.outputs.run_attempt }}
+          COURSE_RUN: ${{ steps.gate.outputs.course_run_id }}
+          ARTIFACT_ID: ${{ steps.gate.outputs.artifact_id }}
         run: |
           set -euo pipefail
-          test -s site/index.html
-          test -d site/assets
-          test -z "$(find site -type l -print)"
-          grep -Eq 'src="\./assets/[^"]+\.js"' site/index.html
-          grep -Eq 'href="\./assets/[^"]+\.css"' site/index.html
-          printf '{"sha":"%s","docker_qa_run":"%s"}\n' "$BUILD_SHA" "$BUILD_RUN" > site/contact-build.json
+          python3 android-vr/ci/release_proof.py verify-manifest --directory site --sha "$BUILD_SHA" --run-id "$BUILD_RUN" --attempt "$BUILD_ATTEMPT"
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" != "$BUILD_SHA" ]]; then
+            echo 'A newer main exists; leave current site in place.'
+            exit 0
+          fi
+          rm site/contact-release-proof.json
+          printf '{"sha":"%s","docker_qa_run":"%s","docker_qa_attempt":"%s","course_ci_run":"%s","artifact_id":"%s"}\n' "$BUILD_SHA" "$BUILD_RUN" "$BUILD_ATTEMPT" "$COURSE_RUN" "$ARTIFACT_ID" > site/contact-build.json
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+          echo "Docker QA run $BUILD_RUN and main course run $COURSE_RUN both passed for $BUILD_SHA."
 
       - name: Upload GitHub Pages artifact
-        if: steps.gate.outputs.publish == 'true'
+        if: steps.site.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
