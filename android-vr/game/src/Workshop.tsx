@@ -414,7 +414,7 @@ export default function Workshop({state,onInteract,onMeterMode,allowMeterSelecto
   }
   const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный ремонт','#87cba6');
   const repairHit=targetList.find(t=>t.id==='repairTarget')!.mesh;
-  const harnessScene=addHarnessScene(scene,camera,register);let lastHarnessVisual:ReturnType<typeof harnessScene.update>|undefined;
+  const harnessScene=addHarnessScene(scene,camera,register);let lastHarnessVisual:ReturnType<typeof harnessScene.update>|undefined,lastJointLabelBoxes:ReturnType<typeof harnessScene.layoutJointLabels>|undefined;
   const repairLocations:Record<string,T.Vector3>={
    ground:new T.Vector3(.88,1.24,.90),supply:new T.Vector3(.42,1.24,.90),
    fuse:new T.Vector3(-.61,1.40,.37),wire:new T.Vector3(-.18,1.26,.70),
@@ -516,6 +516,7 @@ export default function Workshop({state,onInteract,onMeterMode,allowMeterSelecto
    const dialModes=meterModes(s.variant),dialIndex=Math.max(0,dialModes.indexOf(s.mode));dialPointer.rotation.z=dialModes.length>1?Math.PI*.7-(dialIndex/(dialModes.length-1))*Math.PI*1.4:0;
    const reading=meterReading(s);drawLCD(reading?meterText(s):'--',reading?.unit||(s.mode==='clamp'?'A dc':s.mode==='AC'?'V ac':s.mode==='mV'?'mV':s.mode==='ohm'?'Ω':'V dc'));clampJaw.visible=s.mode==='clamp';attachedClamp.visible=s.tool&&s.mode==='clamp'&&!!s.clampWire;if(s.clampWire&&attachedClamp.visible)attachedClamp.position.set(...wirePositions[s.clampWire]);renderer.domElement.dataset.meterMode=s.mode;
    camera.updateMatrixWorld();handheld.updateMatrixWorld();
+   const jointLabelBoxes=harnessScene.layoutJointLabels();if(lastJointLabelBoxes!==jointLabelBoxes){lastJointLabelBoxes=jointLabelBoxes;renderer.domElement.dataset.harnessJointLabelBoxes=JSON.stringify(jointLabelBoxes);}
    updateLead(redLead,s.mode==='clamp'?null:s.red,-1);updateLead(blackLead,s.mode==='clamp'?null:s.black,1);
    const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp;
    if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);}

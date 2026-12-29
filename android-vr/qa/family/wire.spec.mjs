@@ -140,6 +140,13 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   await expect(canvas).toHaveAttribute('data-harness-shrunk','left');
   await world(positionBetween(a,b,.78),'Правый стык жгута');await expect(hud).toContainText('Обе манжеты закрывают');
   await expect(canvas).toHaveAttribute('data-harness-shrunk','left,right');
+  await expect.poll(async()=>{
+   const boxes=JSON.parse(await canvas.getAttribute('data-harness-joint-label-boxes')||'[]');
+   if(boxes.length!==2||boxes[0].joint!=='left'||boxes[1].joint!=='right')return false;
+   const [a,b]=boxes;
+   return boxes.every(r=>r.left>=-1&&r.right<=1&&r.bottom>=-1&&r.top<=1)&&
+    (a.right<=b.left||b.right<=a.left||a.top<=b.bottom||b.top<=a.bottom);
+  }).toBe(true); // both actual billboard bounds stay visible and do not overlap
   await testInfo.attach('world-shrunk-joints',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(stage).toContainText('Проверь качество');
  }else{await hclick('tool-heater');await hclick('joint-left');await hclick('joint-right');}
