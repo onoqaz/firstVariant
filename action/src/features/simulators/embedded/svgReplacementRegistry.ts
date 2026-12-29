@@ -579,11 +579,12 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     config: { preset: 'dx-cranking', faultLevel: 45 },
   },
   '/course-images/module_29/fig_05_ckp_cmp_phase_shift.svg': {
-    engine: 'scope',
-    title: 'Интерактив: Уход фаз ГРМ на осциллограмме',
-    task: 'Сдвинь фазу ДПРВ на +1…+2 зуба относительно пропуска 60-2.',
-    fullscreenUrl: '/scope',
-    config: { preset: 'ckp-cmp', faultLevel: 55 },
+    engine: 'model-3d',
+    title: '3D-стенд: Синхронизация ДПКВ (60-2) и ДПРВ на осциллографе',
+    task: 'Запусти 3D-стенд и сравни совмещение метки ГРМ с фронтом ДПРВ на зубе #10, сдвиг +2 зуба (+12° ПКВ · P0016) и влияние зазора ДПКВ > 2 мм.',
+    activationMode: 'click',
+    fullscreenUrl: '/models-3d/automotive-ckp-cmp-sync.html',
+    config: { iframeSrc: '/models-3d/automotive-ckp-cmp-sync.html' },
   },
 
   // === Модуль 30: Катализатор и лямбда ===

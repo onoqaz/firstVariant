@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autoelectric-lab-v11';
+const CACHE_NAME = 'autoelectric-lab-v12';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
