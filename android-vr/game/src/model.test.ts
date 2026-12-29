@@ -216,12 +216,12 @@ describe('legacy saved multi-tool mixture orders',()=>{
 describe('scope and motor tester orders',()=>{
  for(const [seed,fault,wrong] of [[11,'signalDropout','cylinderWeak'],[12,'cylinderWeak','signalDropout']] as const){
   it('requires three independent records '+fault,()=>{
-   let s=take(seed);expect(reduce(s,{type:'recordSignal',kind:'scope',timeDiv:.5,channels:false}).signal).toHaveLength(0);
-   expect(reduce(s,{type:'recordSignal',kind:'scope',timeDiv:2,channels:true}).signal).toHaveLength(0);
-   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'});expect(hasProof(s,fault)).toBe(false);
+   let s=take(seed);expect(reduce(s,{type:'recordSignal',kind:'scope',settings:{timeDiv:.5,voltDiv:1,channels:false,trigger:false}}).signal).toHaveLength(0);
+   expect(reduce(s,{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}}).signal).toHaveLength(0);
+   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'});expect(hasProof(s,fault)).toBe(false);
    s=reduce(s,{type:'recordSignal',kind:'mechanical'});expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,wrong)).toBe(false);
    s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
-   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'},{type:'recordSignal',kind:'mechanical'});
+   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'},{type:'recordSignal',kind:'mechanical'});
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].signal).toHaveLength(6);
   });
  }

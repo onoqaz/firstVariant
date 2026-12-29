@@ -1,5 +1,6 @@
 import {useId,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
-import {scopePlotPath,scopeRisingEdge,SCOPE_SCREEN} from './scopeDisplay';
+import {acquireScope,scopeSamplesPath,SCOPE_SCREEN,type ScopeSettings} from './scopeDisplay';
+import {compareSignalFrame} from './signalCapture';
 import type {ScopeLead,ScopeNode,ScopeWiring} from './model';
 const LEADS:ScopeLead[]=['A','B','ref'];
 const NODES:ScopeNode[]=['scopeSource','scopeReceived','scopeGround'];
@@ -9,7 +10,7 @@ const nodeName:Record<ScopeNode,string>={scopeSource:'До соединения'
 const nodePosition:Record<ScopeNode,{x:number;y:number}>={scopeSource:{x:54,y:91},scopeReceived:{x:160,y:91},scopeGround:{x:266,y:91}};
 const portX:Record<ScopeLead,number>={A:54,B:160,ref:266};
 type TimingScope={cursors:{spark:number|null;tdc:number|null};onCursor:(kind:'spark'|'tdc',time:number)=>void;captureReady:boolean;timeReady:(timeDiv:number)=>boolean};
-type Props={timing?:TimingScope;wiring:ScopeWiring;active:boolean;working:boolean;ready:boolean;readVoltage:(node:ScopeNode,timeMs:number)=>number;onSelect:(lead:ScopeLead)=>void;onConnect:(node:ScopeNode)=>void;onClear:()=>void;onRecord:(timeDiv:number,two:boolean)=>void};
+type Props={timing?:TimingScope;wiring:ScopeWiring;active:boolean;working:boolean;ready:boolean;readVoltage:(node:ScopeNode,timeMs:number)=>number;onSelect:(lead:ScopeLead)=>void;onConnect:(node:ScopeNode)=>void;onClear:()=>void;onRecord:(settings:ScopeSettings)=>void};
 /** Scope front panel for simulated low-voltage signal circuits. Wiring stays in the order reducer. */
 export default function ScopeInstrument({wiring,active,working,ready,readVoltage,onSelect,onConnect,onClear,onRecord,timing}:Props){
  const [time,setTime]=useState(2),[volt,setVolt]=useState(1),[two,setTwo]=useState(true),[trigger,setTrigger]=useState(false);
@@ -18,15 +19,16 @@ export default function ScopeInstrument({wiring,active,working,ready,readVoltage
  const graphClip=useId(),diagramRef=useRef<SVGSVGElement>(null),drag=useRef<{lead:ScopeLead;pointer:number}|null>(null);
  const [dragTip,setDragTip]=useState<{lead:ScopeLead;x:number;y:number}|null>(null);
  const picked=wiring.selected;
- const validRef=wiring.ref==='scopeGround',canTrace=(lead:'A'|'B')=>working&&active&&validRef&&wiring[lead]!==null;
- const getSignal=(lead:'A'|'B',t:number)=>wiring[lead]?readVoltage(wiring[lead]!,t):0;
- const origin=!timing&&trigger&&canTrace('A')?scopeRisingEdge(t=>getSignal('A',t)):null;
- const start=origin??0;
- const graph= SCOPE_SCREEN,ys=(v:number)=>graph.y+graph.height-v/(volt*graph.voltageDivisions)*graph.height;
- const scopePath=(lead:'A'|'B')=>scopePlotPath(t=>getSignal(lead,t),time,volt,start);
+ const validRef=wiring.ref==='scopeGround';
+ const settings:ScopeSettings={timeDiv:time,voltDiv:volt,channels:two,trigger:!timing&&trigger};
+ const frame=acquireScope(wiring,settings,active&&working,'scopeGround',readVoltage);
+ const comparison=timing?null:compareSignalFrame(frame,wiring,active&&working);
+ const canTrace=(lead:'A'|'B')=>frame[lead]!==null;
+ const graph=SCOPE_SCREEN,ys=(v:number)=>graph.y+graph.height-v/(volt*graph.voltageDivisions)*graph.height;
+ const scopePath=(lead:'A'|'B')=>frame[lead]?scopeSamplesPath(frame[lead]!,volt):'';
  const timeReady=timing?timing.timeReady(time):time>=2&&time<=5;
- const missing=!active?(timing?'Включи просмотр двухканального архива.':'Запусти двигатель при подключённом питании.'):!validRef?'Подключи общую опору к массе.':!wiring.A||!wiring.B?'Подключи оба канала A и B.':!ready?(timing?'Подключи каналы к двум разным независимым адаптерам.':'A и B должны быть на разных сторонах соединения.'):!two?'Включи отображение A + B.':!timeReady?(timing?'Выбери окно 2–5 мс/дел, чтобы оба события были видны.':'Для сравнения импульсов выбери 2–5 мс/дел.'):timing&&!timing.captureReady?'Поставь два временных курсора точно на фронты: искра и независимая ВМТ.':'Два канала подключены, можно записывать.';
- const recordReady=working&&active&&ready&&two&&timeReady&&(!timing||timing.captureReady);
+ const missing=!active?(timing?'Включи просмотр двухканального архива.':'Запусти двигатель при подключённом питании.'):!validRef?'Подключи общую опору к массе.':!wiring.A||!wiring.B?'Подключи оба канала A и B.':!ready?(timing?'Подключи каналы к двум разным независимым адаптерам.':'A и B должны быть на разных сторонах соединения.'):!two?'Включи отображение A + B.':!timeReady?(timing?'Выбери окно 2–5 мс/дел, чтобы оба события были видны.':'Для сравнения импульсов выбери 2–5 мс/дел.'):timing&&!timing.captureReady?'Поставь два временных курсора точно на фронты: искра и независимая ВМТ.':comparison?.problem||'Два канала подключены, можно записывать.';
+ const recordReady=working&&active&&ready&&two&&timeReady&&(!timing||timing.captureReady)&&!comparison?.problem;
  const key=(e:KeyboardEvent,fn:()=>void)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};
  const coord=(e:PointerEvent)=>{const svg=diagramRef.current!;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const matrix=svg.getScreenCTM();return matrix?p.matrixTransform(matrix.inverse()):p;};
  const begin=(e:PointerEvent,lead:ScopeLead)=>{
@@ -68,12 +70,12 @@ export default function ScopeInstrument({wiring,active,working,ready,readVoltage
   </div>
   <div className="scope-dials">
    <label>Время / деление<select value={time} onChange={e=>setTime(Number(e.target.value))} data-testid="scope-time"><option value={.5}>0,5 мс</option><option value={2}>2 мс</option><option value={5}>5 мс</option><option value={10}>10 мс</option></select></label>
-   <label>Вольт / деление<select value={volt} onChange={e=>setVolt(Number(e.target.value))} data-testid="scope-voltage"><option value={1}>1 В</option><option value={2}>2 В</option><option value={5}>5 В</option></select></label>
+   <label>Вольт / деление<select value={volt} onChange={e=>setVolt(Number(e.target.value))} data-testid="scope-voltage">{!timing&&<option value={.5}>0,5 В</option>}<option value={1}>1 В</option><option value={2}>2 В</option><option value={5}>5 В</option>{!timing&&<option value={10}>10 В</option>}</select></label>
    <div><span>Каналы на экране</span><button aria-pressed={two} onClick={()=>setTwo(!two)}>{two?'A + B':'Только A'}</button></div>
    <div><span>Развёртка</span><button disabled={!!timing} aria-pressed={trigger} onClick={()=>setTrigger(!trigger)} data-testid="scope-trigger">{timing?'Свободная (для ВМТ и искры)':trigger?'Фронт A':'Свободная'}</button></div>
   </div>
   {timing&&<section className="timing-cursor-controls"><b>Курсоры времени</b><p className="scope-mini">Выбери событие и коснись его фронта на экране. Можно переместить курсор ползунком с шагом 0,05 мс.</p><div className="control-grid">{(['spark','tdc'] as const).map(k=><div key={k}><button aria-pressed={cursorKind===k} onClick={()=>setCursorKind(k)} data-testid={'timing-cursor-'+k}>{k==='spark'?'Искра':'ВМТ сжатия'} · {timing.cursors[k]===null?'—':timing.cursors[k]!.toFixed(2)+' мс'}</button><input aria-label={k==='spark'?'Время искры':'Время ВМТ'} data-testid={'timing-range-'+k} type="range" min="0" max={time*10} step=".05" value={timing.cursors[k]??0} disabled={!ready||!active} onChange={e=>timing.onCursor(k,Number(e.target.value))}/></div>)}</div><p data-testid="timing-cursor-delta">Δt = {timing.cursors.spark!==null&&timing.cursors.tdc!==null?(timing.cursors.tdc-timing.cursors.spark).toFixed(2)+' мс':'—'}</p></section>}
-  {trigger&&!timing&&<p className="scope-mini" data-testid="scope-trigger-state">{origin!==null?'Синхронизировано по фронту A (2,5 В)':'Ожидание фронта A; свободный обзор'}</p>}
+  {trigger&&!timing&&<p className="scope-mini" data-testid="scope-trigger-state">{frame.triggered?'Синхронизировано по фронту A (2,5 В)':'Ожидание фронта A; свободный обзор'}</p>}
   </>}
   <section className="scope-wiring-area">
    <h4>Подключение щупов</h4>
@@ -98,7 +100,7 @@ export default function ScopeInstrument({wiring,active,working,ready,readVoltage
    {working&&<p className="scope-mini">Выбран: <b style={{color:leadColor[picked]}}>{leadName[picked]}</b> · выбери нужную точку</p>}
    <button className="scope-clear" onClick={onClear}>Снять щупы осциллографа</button>
   </section>
-  {working&&<><p className={'scope-capture-status'+(recordReady?' scope-ready':'')} data-testid="scope-capture-status">{missing}</p><button className={recordReady?'primary scope-record':'scope-record'} onClick={()=>onRecord(time,two)}>{timing?'Записать измеренный угол':'Записать два канала осциллографа'}</button></>}
+  {working&&<><p className={'scope-capture-status'+(recordReady?' scope-ready':'')} data-testid="scope-capture-status">{missing}</p><button className={recordReady?'primary scope-record':'scope-record'} onClick={()=>onRecord(settings)}>{timing?'Записать измеренный угол':'Записать два канала осциллографа'}</button></>}
   <p className="scope-mini">Вымышленная низковольтная схема. Масштабы и опорная точка относятся к этой модели, не к любому реальному сигналу.</p>
  </section>;
 }

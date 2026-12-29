@@ -66,9 +66,9 @@ describe('record-based and phase-aware career evidence',()=>{
   s=actions(s,{type:'toggleLights'},{type:'finish'});expect(s.phase).toBe('done');
  });
  it('signal: missing independent check is exact and same criterion before and after',()=>{
-  let s=actions(start(11),{type:'toggleLights'},{type:'recordSignal',kind:'scope',timeDiv:2,channels:true});
+  let s=actions(start(11),{type:'toggleLights'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}});
   expect(count(s)).toBe(0);
-  s=actions(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',timeDiv:2,channels:true},{type:'recordSignal',kind:'motor'});
+  s=actions(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'});
   expect(count(s)).toBe(2);expect(orderMissing(s,false)).toContain('Независимый механический контроль');
   s=actions(s,{type:'recordSignal',kind:'mechanical'},{type:'diagnose',fault:'signalDropout'},{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'repair',fault:'signalDropout'});
   expect(count(s)).toBe(0);expect(reduce(s,{type:'hint'}).message).toContain('Двухканальная запись');
