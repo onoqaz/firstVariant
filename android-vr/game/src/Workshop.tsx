@@ -53,9 +53,9 @@ export default function Workshop({state,onInteract}:Props){
   };
   const box=(x:number,y:number,z:number,w:number,h:number,d:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
   const cylinder=(x:number,y:number,z:number,r:number,h:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
-  const txt=(message:string,w:number,h:number,x:number,y:number,z:number,rot=0,fg='#d9e8e5',bg='#24363c')=>{
+  const txt=(message:string,w:number,h:number,x:number,y:number,z:number,rot=0,fg='#d9e8e5',bg='#24363c',fontPx=42)=>{
     const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d')!;
-    ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 42px sans-serif';ctx.fillText(message,256,64,490);
+    ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+fontPx+'px sans-serif';ctx.fillText(message,256,64,490);
     const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
     const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
   };
@@ -308,24 +308,28 @@ export default function Workshop({state,onInteract}:Props){
   box(-.63,1.12,1.27,.23,.045,.10,'#b0764c',car);
   // Point markers in world coordinates: engine bay and front lamp. Rock-solid IDs.
   const tagNodes=[
-   marker(.68,1.33,.40,'batteryPlus','АКБ +','#db6757'),
-   marker(.48,1.33,.18,'batteryMinus','АКБ −','#d8e5e4'),
+   marker(.68,1.33,.40,'batteryPlus','АКБ + (30)','#db6757'),
+   marker(.48,1.33,.18,'batteryMinus','АКБ − (31)','#d8e5e4'),
    marker(.42,1.10,.90,'lampPlus','Питание правой фары','#db6757'),
-   marker(.88,1.10,.90,'lampMinus','Масса правой фары','#d8e5e4'),
+   marker(.88,1.10,.90,'lampMinus','Масса правой фары (31)','#d8e5e4'),
    marker(-.74,1.28,.37,'fuseIn','F1 вход','#db6757'),
    marker(-.49,1.28,.37,'fuseOut','F1 выход','#e4b768'),
   ];
   const relayTags=[
-   marker(-.91,1.30,.62,'relayIn','K1 сил. вход','#db6757'),
-   marker(-.67,1.30,.62,'relayOut','K1 сил. выход','#e4b768'),
-   marker(-.78,1.46,.55,'relayCoil','K1 вывод обм.','#88c3bc')
+   marker(-1.07,1.30,.62,'relayIn','K1/30 · вход','#db6757'),
+   marker(-.49,1.30,.62,'relayOut','K1/87 · выход','#e4b768'),
+   marker(-1.07,1.61,.62,'relayCoil','K1/86 · от S1','#88c3bc'),
+   marker(-.49,1.61,.62,'relayReturn','K1/85 · возврат','#88c3bc')
   ];
   box(-.79,1.13,.62,.27,.22,.25,'#303638');
   const starterTags=[
-   marker(-.46,1.34,.22,'starterPlus','Стартер +','#db6757'),
-   marker(-.80,1.34,.22,'starterMinus','Масса двигателя','#d8e5e4')
+   marker(-.46,1.34,.22,'starterPlus','Стартер + (30)','#db6757'),
+   marker(-.80,1.34,.22,'starterMinus','Масса двигателя (31)','#d8e5e4')
   ];
   box(-.59,1.12,.20,.22,.17,.35,'#718087');
+  // Functional terminal labels attached to the actual selectable points, not invented OEM plug cavity numbers.
+  const terminalMarkers:[Point,string][]=[['batteryPlus','30'],['batteryMinus','31'],['lampMinus','31'],['starterPlus','30'],['starterMinus','31'],['relayIn','K1/30'],['relayOut','K1/87'],['relayCoil','K1/86'],['relayReturn','K1/85']];
+  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const mesh=txt(label,.34,.135,pos.x,pos.y+.16,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
   marker(-1.25,1.13,-.05,'switch','Выключатель нагрузки');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
   // All additional measuring points are physical, labeled teaching terminals; positions are not OEM pinouts.
   const extraPositions:Record<ExtraPoint,[number,number,number]>={
@@ -345,6 +349,7 @@ export default function Workshop({state,onInteract}:Props){
   const breakoutLabel=txt('КОНТРОЛЬНЫЕ КЛЕММЫ',1.68,.20,1.68,1.78,-.53,-Math.PI/2,'#f3dda1','#435b59');
   const gen=cylinder(-.53,1.01,.60,.24,.32,'#85928d');gen.rotation.z=Math.PI/2;
   const extraTags=Object.entries(extraPositions).map(([name,xyz])=>({point:name as ExtraPoint,mesh:marker(...xyz,name as ExtraPoint,EXTRA_POINTS[name as ExtraPoint],name.includes('Minus')||name.includes('Gnd')||name.includes('Case')?'#d8e5e4':'#dcc16f')}));
+  for(const [point,label] of [['generatorPlus','B+'],['generatorCase','31']] as const){const pos=pointPositions.get(point)!;const mesh=txt(label,.34,.135,pos.x,pos.y+.16,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;terminalLabels.push({point,label,mesh});}
   const wirePositions:Record<ClampWire,[number,number,number]>={
    starterCable:[-.51,1.10,.50],lampWire:[.68,1.01,.80],motorWire:[-1.0,.77,-1.12],motorPair:[-1.0,.77,-1.69],
    batteryCable:[.65,1.13,.55],sleepBodyWire:[1.55,.59,-1.18],sleepAudioWire:[1.55,.59,-.60],sleepComfortWire:[1.55,.59,-.02]
@@ -454,7 +459,9 @@ export default function Workshop({state,onInteract}:Props){
    const legacyTags:Point[]=['batteryPlus','batteryMinus','lampPlus','lampMinus','fuseIn','fuseOut'];
    for(const [i,tag] of tagNodes.entries()){tag.visible=probeOn&&allowed.includes(legacyTags[i]);tag.quaternion.copy(camera.quaternion);}
    for(const [i,tag] of starterTags.entries()){tag.visible=probeOn&&allowed.includes(i===0?'starterPlus':'starterMinus');tag.quaternion.copy(camera.quaternion);}
-   for(const [i,tag] of relayTags.entries()){tag.visible=probeOn&&allowed.includes((['relayIn','relayOut','relayCoil'] as const)[i]);tag.quaternion.copy(camera.quaternion);}
+   for(const [i,tag] of relayTags.entries()){tag.visible=probeOn&&allowed.includes((['relayIn','relayOut','relayCoil','relayReturn'] as const)[i]);tag.quaternion.copy(camera.quaternion);}
+   for(const t of terminalLabels){t.mesh.visible=probeOn&&allowed.includes(t.point);t.mesh.quaternion.copy(camera.quaternion);}
+   renderer.domElement.dataset.terminalMarkings=terminalLabels.filter(t=>t.mesh.visible).map(t=>t.label).join(',');
    for(const {point,mesh} of extraTags){mesh.visible=(probeOn&&allowed.includes(point))||(isSignalCase(s.variant)&&s.phase!=='repair'&&point.startsWith('scope'));mesh.quaternion.copy(camera.quaternion);}
    for(const {wire,mesh,cable} of wireTags){mesh.visible=s.tool&&s.mode==='clamp'&&s.phase!=='repair'&&allowedWires.includes(wire);cable.visible=allowedWires.includes(wire);mesh.quaternion.copy(camera.quaternion);}
    breakoutBox.visible=true;breakoutLabel.visible=true;gen.visible=isChargeCase(s.variant);

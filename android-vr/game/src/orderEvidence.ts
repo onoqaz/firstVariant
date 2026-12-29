@@ -24,21 +24,25 @@ const voltageRow=(s:GameState,after:boolean,id:string,label:string,red:Point,bla
 // For light and starter the player needs only the measurements supporting their chosen hypothesis.
 export function classicPlan(s:GameState,after:boolean):EvidencePlan {
  const row=(id:string,label:string,a:Point,b:Point,loaded=true,condition=isStarter(s.variant)?'при пусковой нагрузке':'при включённых фарах')=>voltageRow(s,after,id,label,a,b,loaded,condition);
- if(after)return {alternative:false,comparison:'Сравни напряжение непосредственно на нагрузке с исправной цепью.',rows:[isStarter(s.variant)?row('starter-retest','Напряжение стартера: плюс ↔ масса двигателя','starterPlus','starterMinus'):row('lamp-retest','Напряжение фары: питание ↔ масса фары','lampPlus','lampMinus')]};
+ if(after)return {alternative:false,comparison:'Сравни напряжение непосредственно на нагрузке с исправной цепью.',rows:[isStarter(s.variant)?row('starter-retest','Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)','starterPlus','starterMinus'):row('lamp-retest','Напряжение фары: питание ↔ масса фары','lampPlus','lampMinus')]};
  if(isStarter(s.variant))return {alternative:true,comparison:'АКБ в покое и под пуском — проверка источника; если источник держит нагрузку, локализуй потерю на силовом участке.',rows:[
-  row('battery-rest','АКБ: + ↔ −','batteryPlus','batteryMinus',false,'без пусковой нагрузки, питание подключено'),
-  row('battery-load','АКБ: + ↔ −','batteryPlus','batteryMinus'),
-  row('starter-plus','Падение на плюсе: АКБ + ↔ плюс стартера','batteryPlus','starterPlus'),
-  row('starter-ground','Падение по массе: масса двигателя ↔ АКБ −','starterMinus','batteryMinus')
+  row('battery-rest','АКБ: 30 (+) ↔ 31 (−)','batteryPlus','batteryMinus',false,'без пусковой нагрузки, питание подключено'),
+  row('battery-load','АКБ: 30 (+) ↔ 31 (−)','batteryPlus','batteryMinus'),
+  row('starter-plus','Падение на плюсе: АКБ + ↔ плюс стартера (30)','batteryPlus','starterPlus'),
+  row('starter-ground','Падение по массе: масса двигателя ↔ АКБ − (31)','starterMinus','batteryMinus')
  ]};
- if(isRelay(s.variant))return {alternative:false,comparison:'S1 — источник команды. Сопоставь питание силового контакта K1, падение на нём и напряжение на выводе обмотки реле. Команда не равна замкнутому контакту.',rows:[
-  row('relay-feed','Питание K1: вход силового контакта ↔ АКБ −','relayIn','batteryMinus'),
-  row('relay-contact','Силовой контакт K1: вход ↔ выход','relayIn','relayOut'),
-  row('relay-command','Вывод обмотки реле K1 со стороны S1 ↔ АКБ −','relayCoil','batteryMinus')
+ if(isRelay(s.variant)){
+ const windingLabel='Обмотка реле K1: 86 ↔ 85 (или АКБ − / 31)';
+ const winding=row('relay-command',windingLabel,'relayCoil','relayReturn');
+ return {alternative:false,comparison:'S1 — источник команды. Сопоставь питание K1/30, падение между 30 и 87 и напряжение между выводами обмотки 86 и 85. В этой цепи 85 напрямую соединён с 31. Команда не равна замкнутому контакту.',rows:[
+  row('relay-feed','Питание K1: 30 ↔ 31 (АКБ −)','relayIn','batteryMinus'),
+  row('relay-contact','Силовой контакт K1: 30 ↔ 87','relayIn','relayOut'),
+  winding.recorded?winding:row('relay-command',windingLabel,'relayCoil','batteryMinus')
  ]};
+ }
  return {alternative:true,comparison:'Измерь между концами проверяемого участка. Подтверждение одной причины не требует измерений всех остальных участков.',rows:[
-  row('light-ground','Масса: масса фары ↔ АКБ −','lampMinus','batteryMinus'),
-  row('light-supply','Питание: АКБ + ↔ питание фары','batteryPlus','lampPlus'),
+  row('light-ground','Масса: масса фары ↔ АКБ − (31)','lampMinus','batteryMinus'),
+  row('light-supply','Питание: АКБ + (30) ↔ питание фары','batteryPlus','lampPlus'),
   row('light-fuse','Предохранитель F1: вход ↔ выход','fuseIn','fuseOut'),
   row('light-wire','После F1: выход F1 ↔ питание фары','fuseOut','lampPlus')
  ]};

@@ -128,7 +128,7 @@ try{
  assert.ok((await page.getByTestId('order-feedback').textContent()).includes('масса фары ↔ АКБ −'));
  assert.ok((await page.getByTestId('order-checklist').textContent()).includes('0/4 записано (не все обязательны)'));
  assert.equal(await page.getByTestId('evidence-light-ground').getAttribute('data-recorded'),'false');
- await click('Схема текущего заказа');await click('Схема: Питание правой фары');await click('Схема: Масса правой фары');assert.ok((await page.getByTestId('schematic-meter').textContent()).includes('9.20'));await click('Записать показание со схемы');await snap('33-live-schematic');await click('Вернуться к заказу');
+ await click('Схема текущего заказа');await click('Схема: Питание правой фары');await click('Схема: Масса правой фары (31)');assert.ok((await page.getByTestId('schematic-meter').textContent()).includes('9.20'));await click('Записать показание со схемы');await snap('33-live-schematic');await click('Вернуться к заказу');
  report('Actual order wiring diagram chooses probes and records real model voltage');
  await measure('lampPlus','lampMinus','9.20');
  await page.getByTestId('workshop-canvas').focus();await page.keyboard.press('q');
@@ -244,7 +244,7 @@ try{
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('не все обязательны'));
   await click(name);await phase('Согласованный ремонт');
   await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
-  await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: плюс ↔ масса двигателя'));
+  await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)'));
   await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct starter proof, safe repair and retest');
@@ -256,10 +256,19 @@ try{
   await click('Включить фары');await click('Взять мультиметр');
   assert.equal(await page.locator('.lights span').nth(0).locator('i').getAttribute('class'),'');
   await measure('relayIn','relayOut','12.40');await click(name);await phase('Диагностика');
-  assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Вывод обмотки реле K1 со стороны S1 ↔ АКБ −'));
+  assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Обмотка реле K1: 86 ↔ 85'));
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('1/3'));
   await measure('relayIn','batteryMinus','12.40');
-  if(xp==='800'){await click('Схема текущего заказа');assert.ok((await page.getByTestId('relay-command-source').textContent()).includes('Выключатель S1'));assert.ok(!/катушк/i.test(await page.locator('.console').innerText()));await click('Снять щупы со схемы');await click('Схема: Вывод обмотки реле K1 со стороны S1');await click('Схема: АКБ −');assert.ok((await page.getByTestId('schematic-meter').textContent()).includes(coil));await click('Записать показание со схемы');await snap('66-relay-command-source');await click('Вернуться к заказу');report('Relay schematic separates S1 command source, winding terminal and mechanical power contact; old ignition-coil ambiguity absent');}else await measure('relayCoil','batteryMinus',coil);
+  if(xp==='800'){await click('Схема текущего заказа');assert.ok((await page.getByTestId('relay-command-source').textContent()).includes('Выключатель S1'));assert.ok(!/катушк/i.test(await page.locator('.console').innerText()));await click('Снять щупы со схемы');await page.getByTestId('schematic-point-relayCoil').click();await page.getByTestId('schematic-point-relayReturn').click();assert.ok((await page.getByTestId('schematic-meter').textContent()).includes(coil));await click('Записать показание со схемы');for(const point of ['relayIn','relayOut','relayCoil','relayReturn'])await page.getByTestId('schematic-point-'+point).waitFor();
+   const scheme=page.locator('.wiring-diagram');for(const code of ['K1/30','K1/87','K1/86','K1/85'])assert.ok((await scheme.textContent()).includes(code));
+   await page.waitForFunction(()=>['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>document.querySelector('[data-testid="workshop-canvas"]')?.dataset.terminalMarkings?.split(',').includes(t)));
+   await snap('66-relay-command-source');await click('Справочник клемм · КПК');
+   await page.getByTestId('terminal-query').fill('15');await page.getByTestId('terminal-15').waitFor();assert.ok((await page.getByTestId('terminal-15').textContent()).includes('зажигания'));
+   await page.getByTestId('terminal-query').fill('87а');await page.getByTestId('terminal-87a').waitFor();assert.ok((await page.getByTestId('terminal-87a').textContent()).includes('замкнутый'));
+   await page.getByTestId('terminal-query').fill('');await page.getByRole('button',{name:'Реле',exact:true}).click();assert.equal(await page.locator('.terminal-row').count(),5);
+   await page.locator('.terminal-quick summary').click();await page.getByRole('button',{name:'5 выводов · переключение',exact:true}).click();assert.ok((await page.getByTestId('relay-reference-state').textContent()).includes('30–87a замкнуты'));await page.getByTestId('relay-reference-toggle').click();assert.ok((await page.getByTestId('relay-reference-state').textContent()).includes('30–87 замкнуты'));
+   await snap('76-terminal-reference-relay');await click('Назад в КПК');await click('Заказ');assert.ok((await page.getByTestId('order-checklist').textContent()).includes('3/3'));
+   report('Relay schematic separates S1 command source and marked K1 30/87/86/85; actual 86–85 measurement, visible 3D marker numbers, searchable DIN reference with NC/NO state, return to unchanged evidence');}else await measure('relayCoil','batteryMinus',coil);
   assert.ok(!/катушк/i.test(await page.locator('.console').innerText()));
   await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
   await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);
@@ -721,6 +730,9 @@ try{
   await np.getByTestId('ntc-node-ntcPin1').tap();await np.getByTestId('ntc-node-ntcPin2').tap();assert.ok((await np.getByTestId('meter-reading').textContent()).includes('660.00'));await np.getByTestId('measure').tap();
   assert.ok(await np.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await np.getByTestId('ntc-order').locator('svg.ntc-schematic').scrollIntoViewIfNeeded();await np.screenshot({path:path.join(artifacts,'75-mobile-ntc-probes.png')});
   report('Mobile 390×844 NTC: direct actual touchscreen probes, reading and record, no horizontal overflow');
+  await np.getByRole('button',{name:'КПК',exact:true}).tap();await np.getByTestId('terminal-reference-open').tap();await np.getByTestId('terminal-query').tap();await np.getByTestId('terminal-query').fill('31');await np.getByTestId('terminal-31').waitFor();assert.ok((await np.getByTestId('terminal-31').textContent()).includes('Масса'));assert.ok(await np.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await np.getByTestId('terminal-31').scrollIntoViewIfNeeded();await np.screenshot({path:path.join(artifacts,'77-mobile-terminal-reference.png')});
+  await np.getByRole('button',{name:'Назад в КПК',exact:true}).tap();await np.getByRole('button',{name:'Заказ',exact:true}).tap();await np.getByTestId('ntc-order').waitFor();
+  report('Mobile КПК terminal reference opens and searches 31 during NTC without modifying diagnostic state');
  }finally{await mobileNtc.close();}
 
  // Serve the exact Compose web build behind a strict project subpath, matching GitHub Pages.

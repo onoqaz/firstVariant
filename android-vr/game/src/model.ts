@@ -15,7 +15,7 @@ import {careerInitial,careerReduce,careerReward,validCareer,type CareerAction,ty
 import {LAB_IDS,SMOKE_ZONES,mixtureScan,mixtureSmoke,mixtureFuel,mixtureProof,mixtureRetest,signalSummary,signalProof,signalRetest,type SignalRecord,type LabId,type MixtureRecord,type MixtureRegime,type SmokeZone} from './advancedModel';
 // Pure, deterministic teaching model. All voltages refer to this fictional 12 V circuit.
 export type Fault = 'ground' | 'supply' | 'fuse' | 'wire' | 'battery' | 'starterSupply' | 'starterGround' | 'relay' | 'relayControl' | 'intakeLeak' | 'fuelSupply' | 'signalDropout' | 'cylinderWeak' | 'sleepLeak' | 'awakeModule' | 'chargeControl' | 'chargeRipple' | 'doorHarness' | 'windowJam' | 'sensorSignal' | 'sharedReference' | 'ntcBias' | 'ntcReturn';
-export type ClassicPoint = 'batteryPlus' | 'batteryMinus' | 'lampPlus' | 'lampMinus' | 'fuseIn' | 'fuseOut' | 'starterPlus' | 'starterMinus' | 'relayIn' | 'relayOut' | 'relayCoil';
+export type ClassicPoint = 'batteryPlus' | 'batteryMinus' | 'lampPlus' | 'lampMinus' | 'fuseIn' | 'fuseOut' | 'starterPlus' | 'starterMinus' | 'relayIn' | 'relayOut' | 'relayCoil' | 'relayReturn';
 export type Point=ClassicPoint|ExtraPoint;
 export type MeterMode=InstrumentMode;
 export type Phase = 'intro' | 'diagnose' | 'repair' | 'retest' | 'done';
@@ -38,7 +38,7 @@ export interface GameState {
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
-  batteryPlus:'АКБ +', batteryMinus:'АКБ −', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары', fuseIn:'Вход предохранителя F1', fuseOut:'Выход предохранителя F1', starterPlus:'Плюс стартера', starterMinus:'Масса двигателя',relayIn:'Вход силового контакта K1',relayOut:'Выход силового контакта K1',relayCoil:'Вывод обмотки реле K1 со стороны S1',...EXTRA_POINTS
+  batteryPlus:'АКБ + (30)', batteryMinus:'АКБ − (31)', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары (31)', fuseIn:'Вход предохранителя F1', fuseOut:'Выход предохранителя F1', starterPlus:'Плюс стартера (30)', starterMinus:'Масса двигателя (31)',relayIn:'K1/30 · вход силового контакта',relayOut:'K1/87 · выход силового контакта',relayCoil:'K1/86 · вывод обмотки со стороны S1',relayReturn:'K1/85 · возврат обмотки',...EXTRA_POINTS
 };
 export const CASES = {
   ground: { id:'L1-001', name:'Контакт массы', voltageDrop:3.2 },
@@ -82,12 +82,12 @@ export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolate
   // Ideal source 12.4 V, 3 Ω equivalent filament, 1.043478 Ω bad contact.
   // With the switch/load off, open branches are referenced to 0 via an ideal
   // teaching-model pull-down; real unreferenced nodes can float.
-  if(s.isolated)return {batteryPlus:0,batteryMinus:0,fuseIn:0,fuseOut:0,lampPlus:0,lampMinus:0,starterPlus:0,starterMinus:0,relayIn:0,relayOut:0,relayCoil:0};
+  if(s.isolated)return {batteryPlus:0,batteryMinus:0,fuseIn:0,fuseOut:0,lampPlus:0,lampMinus:0,starterPlus:0,starterMinus:0,relayIn:0,relayOut:0,relayCoil:0,relayReturn:0};
   if(isRelayCase(s.variant)){
     // Source and fuse intact; switch S1 is the explicit command source, winding returns directly to battery minus in this fictional topology; normally open power contacts.
     const v=12.4, coil=s.lights&&(s.repaired||s.variant!=='relayControl')?v:0;
     const out=coil>0&&s.repaired?v:0;
-    return {batteryPlus:v,batteryMinus:0,fuseIn:v,fuseOut:v,lampPlus:out,lampMinus:0,starterPlus:v,starterMinus:0,relayIn:v,relayOut:out,relayCoil:coil};
+    return {batteryPlus:v,batteryMinus:0,fuseIn:v,fuseOut:v,lampPlus:out,lampMinus:0,starterPlus:v,starterMinus:0,relayIn:v,relayOut:out,relayCoil:coil,relayReturn:0};
   }
   if(isStarterCase(s.variant)){
     // Fictional steady-state equivalent of a 12 V starter-load test (not actual engine speed).
@@ -97,7 +97,7 @@ export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolate
     const amps=s.lights?emf/(internal+rp+rn+load):0;
     const terminal=emf-amps*internal;
     return {batteryPlus:terminal,batteryMinus:0,fuseIn:terminal,fuseOut:terminal,lampPlus:terminal,lampMinus:0,
-      starterPlus:terminal-amps*rp,starterMinus:amps*rn,relayIn:terminal,relayOut:0,relayCoil:0};
+      starterPlus:terminal-amps*rp,starterMinus:amps*rn,relayIn:terminal,relayOut:0,relayCoil:0,relayReturn:0};
   }
   const v=12.4, load=3, bad=load*3.2/9.2;
   const fault=s.repaired?null:s.variant;
@@ -106,7 +106,7 @@ export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolate
   const drop=current*bad;
   const out=fault==='fuse'?0:v;
   return {batteryPlus:v,batteryMinus:0,fuseIn:v,fuseOut:out,
-    lampPlus:open?0:out-(fault==='supply'?drop:0),lampMinus:fault==='ground'?drop:0,starterPlus:v,starterMinus:0,relayIn:v,relayOut:0,relayCoil:0};
+    lampPlus:open?0:out-(fault==='supply'?drop:0),lampMinus:fault==='ground'?drop:0,starterPlus:v,starterMinus:0,relayIn:v,relayOut:0,relayCoil:0,relayReturn:0};
 }
 export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>,red:Point,black:Point):number {
   const v=voltages(s); return Math.round(((v[red as ClassicPoint]??0)-(v[black as ClassicPoint]??0))*100)/100;
@@ -187,7 +187,7 @@ export function hasProof(s:GameState,fault:Fault):boolean {
     const valid=s.readings.filter(m=>m.lights&&!m.afterRepair);
     const supply=valid.some(m=>pair(m,'relayIn','batteryMinus')&&Math.abs(m.value)>=12.3);
     const contacts=valid.some(m=>pair(m,'relayIn','relayOut')&&Math.abs(m.value)>=12.3);
-    const coil=valid.some(m=>pair(m,'relayCoil','batteryMinus')&&(fault==='relay'?Math.abs(m.value)>=12.3:Math.abs(m.value)<.1));
+    const coil=valid.some(m=>(pair(m,'relayCoil','batteryMinus')||pair(m,'relayCoil','relayReturn'))&&(fault==='relay'?Math.abs(m.value)>=12.3:Math.abs(m.value)<.1));
     return supply&&contacts&&coil;
   }
   if(isStarterCase(fault)){
@@ -263,7 +263,7 @@ export function reduce(s:GameState,a:Action):GameState {
   }
   if(a.type==='start') {
     if(s.phase!=='intro') return s;
-    return {...initialState(a.seed),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[],practice:s.practice,phase:'diagnose',message:isNtc(initialState(a.seed).variant)?'Клиент: показание температуры ниже ожидаемого. Сравни независимую температуру, сканер, напряжения и отдельный NTC в двух состояниях.':isSensorCase(initialState(a.seed).variant)?'Клиент: сканер сообщает о низком входе A. Проверь общий источник, две опоры, массы и сигналы в двух положениях.':isBodyCase(initialState(a.seed).variant)?'Клиент: стеклоподъёмник ненадёжен. Сравни две позиции двери, напряжение/ток и механическое состояние при остановленном и обесточенном приводе.':isChargeCase(initialState(a.seed).variant)?'Клиент: после поездки АКБ остаётся слабой. Сравни покой, холостой и нагрузочный режим, выход источника и пульсации.':isSleepCase(initialState(a.seed).variant)?'Клиент: АКБ разряжается после стоянки. Сравни ток в активном и спящем состоянии, затем локализуй ветвь.':isSignalCase(initialState(a.seed).variant)?'Клиент: двигатель работает неравномерно. Сравни форму сигнала до и после соединения, затем вклад цилиндров и независимый контроль.':isMixtureCase(initialState(a.seed).variant)?'Клиент: мотор работает неровно, сообщение о бедной смеси. Сканер показывает симптом; сравни два режима, герметичность и подачу.':isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Выключатель S1 подаёт команду; проверь напряжение на выводе обмотки реле K1 и силовой контакт отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
+    return {...initialState(a.seed),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[],practice:s.practice,phase:'diagnose',message:isNtc(initialState(a.seed).variant)?'Клиент: показание температуры ниже ожидаемого. Сравни независимую температуру, сканер, напряжения и отдельный NTC в двух состояниях.':isSensorCase(initialState(a.seed).variant)?'Клиент: сканер сообщает о низком входе A. Проверь общий источник, две опоры, массы и сигналы в двух положениях.':isBodyCase(initialState(a.seed).variant)?'Клиент: стеклоподъёмник ненадёжен. Сравни две позиции двери, напряжение/ток и механическое состояние при остановленном и обесточенном приводе.':isChargeCase(initialState(a.seed).variant)?'Клиент: после поездки АКБ остаётся слабой. Сравни покой, холостой и нагрузочный режим, выход источника и пульсации.':isSleepCase(initialState(a.seed).variant)?'Клиент: АКБ разряжается после стоянки. Сравни ток в активном и спящем состоянии, затем локализуй ветвь.':isSignalCase(initialState(a.seed).variant)?'Клиент: двигатель работает неравномерно. Сравни форму сигнала до и после соединения, затем вклад цилиндров и независимый контроль.':isMixtureCase(initialState(a.seed).variant)?'Клиент: мотор работает неровно, сообщение о бедной смеси. Сканер показывает симптом; сравни два режима, герметичность и подачу.':isRelayCase(initialState(a.seed).variant)?'Клиент: обе фары не загораются по команде. Выключатель S1 подаёт команду; проверь напряжение между выводами обмотки K1/86 и K1/85 и силовой контакт K1/30–87 отдельно.':isStarterCase(initialState(a.seed).variant)?'Клиент: стартер крутит вяло. Сравни АКБ в покое и под пусковой нагрузкой, проверь силовые участки.':isOpenCase(initialState(a.seed).variant)?'Клиент: правая фара не горит. Лампу уже проверили. Локализуй разрыв, прежде чем менять детали.':'Клиент: правая фара тусклее левой. Лампу уже меняли. Найди причину, не меняй исправные детали.'};
   }
   if(s.phase==='intro') return note(s,'Сначала поговори с мастером и прими заказ.');
   if(s.phase==='done') return note(s,'Заказ закрыт. Можно начать следующий вариант.');
