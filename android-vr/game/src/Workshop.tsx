@@ -17,6 +17,7 @@ import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {addWorkbenchProps} from './WorkbenchProps';
+import {addPegboardProps} from './PegboardProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
 import {homeAnchors} from './homeAccess';
@@ -251,7 +252,7 @@ export default function Workshop({state,onInteract,onMeterMode,allowMeterSelecto
   surface(box(-3.65,.86,-2.25,1.7,.16,2.35,'#a78a68'),'wood',3,2);
   for(const x of [-4.25,-3.05])for(const z of [-3.2,-1.3])box(x,.43,z,.09,.8,.09,'#35484c');
   box(-4.55,1.72,-2.3,.08,1.05,2.25,'#465958');
-  for(let i=0;i<7;i++){box(-4.49,1.5+i%2*.16,-3.15+i*.28,.045,.29,.06,'#b7c1b9');}
+  addPegboardProps(scene);
   const tool=box(-3.45,1.03,-2.0,.30,.16,.42,'#d6a549');
   box(-3.45,1.13,-2.04,.21,.022,.15,'#202c2c');box(-3.45,1.13,-1.91,.085,.025,.085,'#514b44');
   register(tool,'tool',multimeterLabel('interaction')); marker(multimeter.marker.x,multimeter.marker.y,multimeter.marker.z,'tool',multimeterLabel('name'));
@@ -259,7 +260,7 @@ export default function Workshop({state,onInteract,onMeterMode,allowMeterSelecto
   const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(-3.8,1.8,-3.25,'bench','Учебный стенд');
   for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}
   // Cable rack, pegboard, wall conduit, small signs and tool shapes.
-  for(let n=0;n<5;n++){box(-4.45,2.19,-3.15+n*.36,.04,.025,.26,'#646d6b');box(-4.48,2.06,-3.15+n*.36,.035,.25,.035,'#9fa7a1');}
+
   box(-4.58,2.82,0,.055,.06,9,'#697572');for(let z=-4.6;z<=4.6;z+=1.15)box(-4.55,2.82,z,.065,.12,.045,'#b7b8ac');
   txt('12 В · V⎓',.65,.23,-4.52,1.48,-3.35,Math.PI/2,'#e9e1c9','#555c51');
   // Separate calibration desk near the right wall.
