@@ -25,6 +25,15 @@ RELEASE_STEPS = (
     "Write exact release manifest",
     "Upload verified player build",
 )
+COURSE_STEPS = (
+    "Run npm run sync",
+    "Run node scripts/check-course-integrity.mjs",
+    "Run node scripts/wiper-model-regression.mjs",
+    "Validate reviewed course SVG files",
+    "Run npm run lint",
+    "Run npm run typecheck",
+    "Run npm run build",
+)
 HEX = re.compile(r"^[a-f0-9]{40}$")
 DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")
 
@@ -151,7 +160,7 @@ def course_status(api, repo, sha):
         if not valid_run(run, repo, repo_id, workflow, sha, {"main"}):
             return "red", None
         jobs = api(f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100").get("jobs", [])
-        if any(valid_job(j, run, "check") for j in jobs):
+        if any(valid_job(j, run, "check", COURSE_STEPS) for j in jobs):
             return "green", run["id"]
         return "red", None
     return "pending", None

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from release_proof import (
-    MANIFEST, RELEASE_STEPS, make_manifest, verify_manifest, valid_run,
+    MANIFEST, RELEASE_STEPS, COURSE_STEPS, make_manifest, verify_manifest, valid_run,
     valid_job, valid_artifact, select_proof, course_status, main_green,
 )
 
@@ -100,7 +100,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertIsNone(select_proof(api, REPO, SHA))
 
     def test_course_latest_main_result(self):
-        self.assertEqual(course_status(fake_api(jobs=[job("check")]), REPO, SHA), ("green", RUN_ID))
+        self.assertEqual(course_status(fake_api(jobs=[job("check", COURSE_STEPS)]), REPO, SHA), ("green", RUN_ID))
+        self.assertEqual(course_status(fake_api(jobs=[job("check", ())]), REPO, SHA), ("red", None))
         self.assertEqual(course_status(fake_api(course=[run("main", 8) | {"status": "in_progress"}]), REPO, SHA), ("pending", None))
         self.assertEqual(course_status(fake_api(course=[run("main", 8) | {"conclusion": "failure"}, run("main", 8)]), REPO, SHA), ("red", None))
 

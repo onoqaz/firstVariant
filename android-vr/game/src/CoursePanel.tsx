@@ -1,3 +1,4 @@
+import {trimProof} from './engineEvidenceModel';
 import {useState} from 'react';
 import {COURSE_MODULES,COURSE_LAB_LINKS} from './courseCoverage';
 import {CASES,FAULTS,completedSeeds,type GameState} from './model';
@@ -6,7 +7,8 @@ export default function CoursePanel({state:s,onLab}:{state:GameState;onLab:()=>v
  const done=completedSeeds(s);
  const solved=new Set([...done.filter(i=>!s.recoveredIntro||i>3).map(i=>CASES[FAULTS[i]].id),...(s.history||[]).map(x=>x.caseId)]);
  const special=new Set([...(s.compatCareer?.reports||[]).map(r=>r.job),...(s.purchaseCareer?.reports||[]).map(r=>r.job)]);
- const evidence=(module:typeof COURSE_MODULES[number])=>module.cases.filter(x=>solved.has(x)).length+module.labs.filter(x=>(s.advancedBadges||[]).some(a=>a===x)).length+(COURSE_LAB_LINKS[module.id]||[]).filter(x=>s.courseBadges?.includes(x)).length+(module.specializations||[]).filter(x=>special.has(x)).length;
+ const trimChecked=new Set((s.history||[]).filter(r=>(r.fault==='intakeLeak'||r.fault==='fuelSupply')&&r.trimRecords&&trimProof(r.trimRecords,r.fault)&&trimProof(r.trimRecords,r.fault,true)).map(r=>r.caseId));
+ const evidence=(module:typeof COURSE_MODULES[number])=>module.cases.filter(x=>(module.id===44?trimChecked:solved).has(x)).length+module.labs.filter(x=>(s.advancedBadges||[]).some(a=>a===x)).length+(COURSE_LAB_LINKS[module.id]||[]).filter(x=>s.courseBadges?.includes(x)).length+(module.specializations||[]).filter(x=>special.has(x)).length;
  return <div className="card course-panel"><span className="kicker">КУРС · {COURSE_MODULES.length} МОДУЛЯ</span><h2>Карта обучения</h2><p>Тема считается связанной с игрой, только если есть соответствующее упражнение или заказ. Отдельное доказательство не означает освоение всего модуля.</p><p data-testid="course-coverage-summary">Модулей с личными доказательствами: {COURSE_MODULES.filter(m=>evidence(m)>0).length}/{COURSE_MODULES.length}.</p>
  <p className="tiny">Первичная редакторская ревизия: {COURSE_MODULES.filter(m=>m.editorialReviewed).length}/{COURSE_MODULES.length}. Это оценка учебного материала, не профессиональная аттестация.</p><div className="lab-options"><button className="primary" onClick={onLab}>Лабораторные из курса</button></div>
  <div className="lab-mode-grid">{[0,1,2,3,4].map(l=><button key={l} className={level===l?'active-control':''} onClick={()=>setLevel(l)}>{l===0?'Все '+COURSE_MODULES.length:'Уровень '+l}</button>)}</div>

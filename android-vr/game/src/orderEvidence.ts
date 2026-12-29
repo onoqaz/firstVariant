@@ -1,3 +1,4 @@
+import {isTiming,TIMING_MODES,timingKinds,timingRecordText,TRIM_MODES,TRIM_PIDS,trimNames,trimNodeLabel,trimRecordText} from './engineEvidenceModel';
 import {isNtc,TEMPS,NTC_KINDS,NTC_LABELS,ntcUnit} from './ntcModel';
 import {traceReady,traceInstruction} from './doorWork';
 // Evidence checklists describe the player's recorded observations, not the hidden fault.
@@ -47,6 +48,30 @@ export function classicPlan(s:GameState,after:boolean):EvidencePlan {
   row('light-wire','После F1: выход F1 ↔ питание фары','fuseOut','lampPlus')
  ]};
 }
+function timingPlan(s:GameState,after:boolean):EvidencePlan{
+ const names={command:'Целевой угол сканера',event:'Курсоры ВМТ и искры',thermometer:'Независимый термометр',ecuTemperature:'Температура ЭБУ и ограничение',phase:'Отдельная угловая опора CKP/CMP',input:'Независимый отчёт входа'} as const;
+ const rows=TIMING_MODES.flatMap(mode=>timingKinds.map(kind=>{
+  const r=(s.timingRecords||[]).find(x=>x.mode===mode&&x.kind===kind&&x.afterRepair===after);
+  return {id:mode+'-'+kind,label:(mode==='idle'?'A · 1000':'B · 1500')+' · '+names[kind],conditions:kind==='event'?'двухканальный архив; общая опора, выбраны два отдельных фронта, 2–5 мс/дел':kind==='input'?'архив остановлен, щупы сняты, питание отключено':'архив активен; конкретный режим',recorded:!!r,observed:r?timingRecordText(r):undefined};
+ }));
+ return {rows,alternative:false,comparison:'Сопоставь цель и действительную искру, независимую фазовую опору и два наблюдения температуры. Одинаковый PID не заменяет независимый тест.'};
+}
+function trimPlan(s:GameState,after:boolean):EvidencePlan{
+ const rows:EvidenceRow[]=[];
+ for(const mode of TRIM_MODES){
+  const tag=mode==='idle'?'A · ХХ':'B · нагрузка',records=(s.trim?.records||[]).filter(x=>x.mode===mode&&x.afterRepair===after);
+  const pids=records.filter(x=>x.kind==='pid'&&x.adapted===after);
+  const missing=TRIM_PIDS.filter(pid=>!pids.some(x=>x.kind==='pid'&&x.pid===pid)).map(pid=>trimNames[pid]);
+  rows.push({id:mode+'-pids',label:tag+' · PID STFT/LTFT/λ/запрос',conditions:'B1, closed loop'+(after?', документированный цикл модели завершён':''),recorded:missing.length===0,missingPoints:missing,observed:pids.length?pids.map(trimRecordText).join(' · '):undefined});
+  const flow=records.find(r=>r.kind==='flow');
+  rows.push({id:mode+'-flow',label:tag+' · независимая подача',conditions:'сравнимый активный режим, независимый отчёт',recorded:!!flow,observed:flow?trimRecordText(flow):undefined});
+  const pairs=[['source','ground'],['feed','ground'],['source','feed']] as const;
+  const found=pairs.map(([a,b])=>records.find(r=>r.kind==='feed'&&((r.red===a&&r.black===b)||(r.red===b&&r.black===a))));
+  rows.push({id:mode+'-feed',label:tag+' · питание нагрузки',conditions:'V⎓ · под заданной нагрузкой, три пары',recorded:found.every(Boolean),missingPoints:pairs.filter((_,i)=>!found[i]).map(([a,b])=>trimNodeLabel[a]+' ↔ '+trimNodeLabel[b]),observed:found.filter((r):r is NonNullable<typeof r>=>!!r).map(trimRecordText).join(' · ')||undefined});
+ }
+ SMOKE_ZONES.forEach(zone=>{const r=(s.mixture||[]).find(x=>x.kind==='smoke'&&x.target===zone&&x.afterRepair===after);rows.push({id:'smoke-'+zone,label:'Трассер: '+zone,conditions:'двигатель остановлен, питание отключено',recorded:!!r,observed:r?(r.value?'выход виден':'выход не обнаружен'):undefined});});
+ return {rows,alternative:false,comparison:'Банк и условия обязательны. Сравни оба набора STFT/LTFT и независимую подачу, питание под нагрузкой и герметичность; одна коррекция не доказывает причину.'};
+}
 function mixturePlan(s:GameState,after:boolean):EvidencePlan{
  const rows:EvidenceRow[]=[];
  const record=(kind:'scan'|'smoke'|'fuel',target:string,label:string,conditions:string)=>{
@@ -82,7 +107,8 @@ export function careerEvidence(s:GameState,after=s.repaired):EvidencePlan{
   const condition=kind==='thermometer'?'независимый термометр':kind==='scan'?'питание включено, разъём соединён':kind==='resistance'?'Ω · питание отключено, разъём разъединён, выводы 1 ↔ 2 NTC':kind==='source'?'V⎓ · источник ↔ опорная масса ЭБУ, питание включено':kind==='signal'?'V⎓ · вход ECT ↔ опорная масса ЭБУ, питание включено':'V⎓ · возврат ECT ↔ опорная масса ЭБУ, питание включено';
   return {id:temp+'-'+kind,label:temp+' °C · '+NTC_LABELS[kind],conditions:condition,recorded:!!r,observed:r?fmt(r.value)+' '+ntcUnit(kind):undefined};
  }))};
- if(mixture(s.variant))return mixturePlan(s,after);
+ if(isTiming(s.variant))return timingPlan(s,after);
+ if(mixture(s.variant))return s.trim?trimPlan(s,after):mixturePlan(s,after);
  if(signal(s.variant))return signalPlan(s,after);
  if(isSensor(s.variant))return sensorPlan(s,after);
  return classicPlan(s,after);
@@ -122,6 +148,7 @@ export function failedEvidence(s:GameState,attempt:Fault):string{
 // These conditions intentionally mirror the existing issue gate. Charge and body use recorded
 // evidence across mutually exclusive modes; do not require needless restart after control.
 export function retestCondition(s:GameState):string{
+ if(isTiming(s.variant))return s.isolated?'Подключи питание модели.':s.lights?'':'Включи просмотр архива после завершения независимых тестов.';
  if(isNtc(s.variant))return s.ntcUnplugged?'Соедини разъём ECT.':s.isolated?'Подключи питание цепи ECT.':!s.lights?'Включи цепь ECT.':'';
  if(isBody(s.variant)||isCharge(s.variant))return '';
  if(isSleep(s.variant))return s.isolated?'Подключи питание цепи и дождись 20 минут после пробуждения.':(s.sleepMinutes||0)<20?'Подожди 20 минут после пробуждения сети.':'';
