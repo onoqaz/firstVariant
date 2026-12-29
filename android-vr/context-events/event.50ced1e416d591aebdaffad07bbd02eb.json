@@ -1,0 +1,15 @@
+{
+  "uid": "event.50ced1e416d591aebdaffad07bbd02eb",
+  "entity": "work.game.w57.action-log",
+  "op": 1,
+  "at": "2026-12-29T20:55:28.598173Z",
+  "state": "released",
+  "summary": "W57: скачиваемый локальный журнал, 3D трассер/ремонт, L0 курс и normal career partitions; точный full92 зелёный, Pages проверен",
+  "reason": "W56 остановлен 50m job cap после88, не продвигали; W57 exact descendant Docker52604458465/course52604458664 SUCCESS, actual browser28:27, Pages52611806829 confirmed",
+  "ref": "d6b4fc6d218d636dccd896d770ae06fb0ea7312e",
+  "next": "W58: отдельная реальная проверка Web Locks владения вкладками; старый full пока сохранён",
+  "related": [
+    "work.ci.family-projects",
+    "work.ci.p2.content"
+  ]
+}

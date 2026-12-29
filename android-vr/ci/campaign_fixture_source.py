@@ -163,7 +163,9 @@ PROBE_COMMON_PATHS = ("android-vr/ci/campaign-fixture-source.json",
                       "android-vr/qa/system/historicalCampaign.mjs",
                       "android-vr/ci/family_proof.py",
                       ".github/workflows/contact-ci.yml")
-PROBE_PROJECTS = ("save-compat","mobile-restore","career-purchase","career-compatibility")
+PROBE_PROJECTS = ("save-compat","mobile-restore","career-purchase","career-compatibility","save-ownership")
+# The secure local origin helper is shared only by these two partitions.
+PROBE_PROJECT_PATHS = {name: ("android-vr/qa/system/qaLocalOrigin.mjs",) for name in ("save-compat","save-ownership")}
 
 
 def probe_requested(sha,event,branch,project=None):
@@ -181,7 +183,8 @@ def probe_requested(sha,event,branch,project=None):
             return False
         projects = PROBE_PROJECTS if project is None else (project,)
         require(all(name in PROBE_PROJECTS for name in projects), "unknown historical project")
-        paths = (*PROBE_COMMON_PATHS,*(f"android-vr/qa/system/{name}.spec.mjs" for name in projects))
+        paths = (*PROBE_COMMON_PATHS,*(f"android-vr/qa/system/{name}.spec.mjs" for name in projects),
+                 *(path for name in projects for path in PROBE_PROJECT_PATHS.get(name,())))
         result=subprocess.run(["git","diff","--quiet","--no-renames",base,sha,"--",*paths],
                               cwd=root,capture_output=True,timeout=30)
         if result.returncode not in (0,1):
