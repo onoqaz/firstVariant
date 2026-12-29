@@ -53,9 +53,9 @@ export default function Workshop({state,onInteract}:Props){
   };
   const box=(x:number,y:number,z:number,w:number,h:number,d:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
   const cylinder=(x:number,y:number,z:number,r:number,h:number,color:string,parent:T.Object3D=scene)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,12),mat(color));m.position.set(x,y,z);parent.add(m);return m;};
-  const txt=(message:string,w:number,h:number,x:number,y:number,z:number,rot=0,fg='#d9e8e5',bg='#24363c')=>{
+  const txt=(message:string,w:number,h:number,x:number,y:number,z:number,rot=0,fg='#d9e8e5',bg='#24363c',fontPx=42)=>{
     const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d')!;
-    ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 42px sans-serif';ctx.fillText(message,256,64,490);
+    ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+fontPx+'px sans-serif';ctx.fillText(message,256,64,490);
     const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
     const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
   };
@@ -329,7 +329,7 @@ export default function Workshop({state,onInteract}:Props){
   box(-.59,1.12,.20,.22,.17,.35,'#718087');
   // Functional terminal labels attached to the actual selectable points, not invented OEM plug cavity numbers.
   const terminalMarkers:[Point,string][]=[['batteryPlus','30'],['batteryMinus','31'],['lampMinus','31'],['starterPlus','30'],['starterMinus','31'],['relayIn','K1/30'],['relayOut','K1/87'],['relayCoil','K1/86'],['relayReturn','K1/85']];
-  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const mesh=txt(label,.31,.10,pos.x,pos.y+.14,pos.z+.015,0,'#f1e2af','#24363c');mesh.visible=false;return {point,label,mesh};});
+  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const mesh=txt(label,.34,.135,pos.x,pos.y+.16,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
   marker(-1.25,1.13,-.05,'switch','Выключатель нагрузки');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
   // All additional measuring points are physical, labeled teaching terminals; positions are not OEM pinouts.
   const extraPositions:Record<ExtraPoint,[number,number,number]>={
@@ -349,7 +349,7 @@ export default function Workshop({state,onInteract}:Props){
   const breakoutLabel=txt('КОНТРОЛЬНЫЕ КЛЕММЫ',1.68,.20,1.68,1.78,-.53,-Math.PI/2,'#f3dda1','#435b59');
   const gen=cylinder(-.53,1.01,.60,.24,.32,'#85928d');gen.rotation.z=Math.PI/2;
   const extraTags=Object.entries(extraPositions).map(([name,xyz])=>({point:name as ExtraPoint,mesh:marker(...xyz,name as ExtraPoint,EXTRA_POINTS[name as ExtraPoint],name.includes('Minus')||name.includes('Gnd')||name.includes('Case')?'#d8e5e4':'#dcc16f')}));
-  for(const [point,label] of [['generatorPlus','B+'],['generatorCase','31']] as const){const pos=pointPositions.get(point)!;const mesh=txt(label,.31,.10,pos.x,pos.y+.14,pos.z+.015,0,'#f1e2af','#24363c');mesh.visible=false;terminalLabels.push({point,label,mesh});}
+  for(const [point,label] of [['generatorPlus','B+'],['generatorCase','31']] as const){const pos=pointPositions.get(point)!;const mesh=txt(label,.34,.135,pos.x,pos.y+.16,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;terminalLabels.push({point,label,mesh});}
   const wirePositions:Record<ClampWire,[number,number,number]>={
    starterCable:[-.51,1.10,.50],lampWire:[.68,1.01,.80],motorWire:[-1.0,.77,-1.12],motorPair:[-1.0,.77,-1.69],
    batteryCable:[.65,1.13,.55],sleepBodyWire:[1.55,.59,-1.18],sleepAudioWire:[1.55,.59,-.60],sleepComfortWire:[1.55,.59,-.02]
