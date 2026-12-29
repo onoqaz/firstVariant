@@ -1,3 +1,4 @@
+import {isNtc,TEMPS,NTC_KINDS,NTC_LABELS,ntcUnit} from './ntcModel';
 import {traceReady,traceInstruction} from './doorWork';
 // Evidence checklists describe the player's recorded observations, not the hidden fault.
 // Acceptance remains in hasProof/hasRetest; a checkmark never certifies a diagnosis.
@@ -72,6 +73,11 @@ export function sensorPlan(s:GameState,after:boolean):EvidencePlan{
  return {rows,alternative:false,comparison:'Сравни источник и обе опоры, обе массы, сигналы до соединения и на входах в двух положениях. Сканер показывает симптом, а не причину.'};
 }
 export function careerEvidence(s:GameState,after=s.repaired):EvidencePlan{
+ if(isNtc(s.variant))return {alternative:false,comparison:'Сравни независимый термометр со сканером и входным напряжением. Измерь падение обратной ветви под питанием, а характеристику NTC отдельно, на отключённом датчике.',rows:TEMPS.flatMap(temp=>NTC_KINDS.map(kind=>{
+  const r=(s.ntc||[]).find(x=>x.temp===temp&&x.kind===kind&&x.afterRepair===after);
+  const condition=kind==='thermometer'?'независимый термометр':kind==='scan'?'питание включено, разъём соединён':kind==='resistance'?'Ω · питание отключено, разъём разъединён, выводы 1 ↔ 2 NTC':kind==='source'?'V⎓ · источник ↔ опорная масса ЭБУ, питание включено':kind==='signal'?'V⎓ · вход ECT ↔ опорная масса ЭБУ, питание включено':'V⎓ · возврат ECT ↔ опорная масса ЭБУ, питание включено';
+  return {id:temp+'-'+kind,label:temp+' °C · '+NTC_LABELS[kind],conditions:condition,recorded:!!r,observed:r?fmt(r.value)+' '+ntcUnit(kind):undefined};
+ }))};
  if(mixture(s.variant))return mixturePlan(s,after);
  if(signal(s.variant))return signalPlan(s,after);
  if(isSensor(s.variant))return sensorPlan(s,after);
@@ -112,6 +118,7 @@ export function failedEvidence(s:GameState,attempt:Fault):string{
 // These conditions intentionally mirror the existing issue gate. Charge and body use recorded
 // evidence across mutually exclusive modes; do not require needless restart after control.
 export function retestCondition(s:GameState):string{
+ if(isNtc(s.variant))return s.ntcUnplugged?'Соедини разъём ECT.':s.isolated?'Подключи питание цепи ECT.':!s.lights?'Включи цепь ECT.':'';
  if(isBody(s.variant)||isCharge(s.variant))return '';
  if(isSleep(s.variant))return s.isolated?'Подключи питание цепи и дождись 20 минут после пробуждения.':(s.sleepMinutes||0)<20?'Подожди 20 минут после пробуждения сети.':'';
  if(s.lights)return '';

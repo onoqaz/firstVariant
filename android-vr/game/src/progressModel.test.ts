@@ -2,10 +2,10 @@ import {describe,it,expect} from 'vitest';
 import {initialState,reduce,type GameState} from './model';
 import {careerOverview,rankFor} from './progressModel';
 describe('career progress based on actual completed order IDs, not the card number',()=>{
- it('three varied orders mean 14% of chapter, three systems tried, not three fully mastered',()=>{
+ it('three varied orders mean 13% of chapter, three systems tried, not three fully mastered',()=>{
   const s:GameState={...initialState(13),completed:[0,4,17],xp:300};
   const x=careerOverview(s);
-  expect(x.count).toBe(3);expect(x.total).toBe(21);expect(x.percent).toBe(14);
+  expect(x.count).toBe(3);expect(x.total).toBe(23);expect(x.percent).toBe(13);
   expect(x.started).toBe(3);expect(x.completeSystems).toBe(0);
   expect(x.rank).toBe('Ученик');expect(x.next?.id).toBe('rank400');expect(x.next?.remaining).toBe('Ещё 100 XP');
   expect(x.segments.filter(a=>a.done)).toHaveLength(3);
@@ -21,11 +21,11 @@ describe('career progress based on actual completed order IDs, not the card numb
  });
  it('400 XP recovery preserves reported order progress but does not forge diagnostic history',()=>{
   const s=reduce(initialState(),{type:'recoverIntro'}),x=careerOverview(s);
-  expect(x.count).toBe(4);expect(x.percent).toBe(19);expect(x.documented).toBe(0);expect(x.completeSystems).toBe(2);
+  expect(x.count).toBe(4);expect(x.percent).toBe(17);expect(x.documented).toBe(0);expect(x.completeSystems).toBe(2);
  });
- it('final chapter is 100 percent based on all 21 orders, even if the last card has a low ID',()=>{
-  const s:GameState={...initialState(1),completed:Array.from({length:21},(_,i)=>i),xp:2100,advancedBadges:['tuning'],phase:'done'};
-  const x=careerOverview(s);expect(x.percent).toBe(100);expect(x.completeSystems).toBe(10);
+ it('final chapter is 100 percent based on all 23 orders, even if the last card has a low ID',()=>{
+  const s:GameState={...initialState(1),completed:Array.from({length:23},(_,i)=>i),xp:2300,advancedBadges:['tuning'],phase:'done'};
+  const x=careerOverview(s);expect(x.percent).toBe(100);expect(x.completeSystems).toBe(11);
   expect(x.milestones.find(m=>m.id==='compat')?.unlocked).toBe(true);expect(x.next).toBeUndefined();
  });
 });

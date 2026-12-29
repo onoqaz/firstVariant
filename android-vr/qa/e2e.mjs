@@ -26,7 +26,7 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
-let harnessMobileSave=null,connectorMobileSave=null;
+let harnessMobileSave=null,connectorMobileSave=null,ntcMobileSave=null;
 const harnessPlay=async(fault,repairLabel)=>{
  const box=page.getByTestId('harness-repair'),stage=page.getByTestId('harness-stage');
  const hclick=id=>page.getByTestId('harness-'+id).click();
@@ -209,13 +209,13 @@ try{
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct proof, isolation, repair, retest and cumulative reward');
   if(xp==='300'){
-   const hud=page.getByTestId('campaign-progress');assert.ok((await hud.textContent()).includes('3/21 заказов · 14%'));
+   const hud=page.getByTestId('campaign-progress');assert.ok((await hud.textContent()).includes('3/23 заказов · 13%'));
    assert.ok((await hud.textContent()).includes('Ещё 100 XP'));assert.ok(!(await page.locator('.status').textContent()).includes('СМЕНА 01'));
-   await hud.click();const overview=page.getByTestId('career-overview');assert.ok((await overview.textContent()).includes('3/21 заказов'));
+   await hud.click();const overview=page.getByTestId('career-overview');assert.ok((await overview.textContent()).includes('3/23 заказов'));
    assert.equal(await overview.getByRole('progressbar',{name:'Базовые заказы'}).getAttribute('aria-valuenow'),'3');
    assert.ok((await page.getByTestId('goal-rank400').textContent()).includes('Ещё 100 XP'));
    assert.ok((await page.getByTestId('goal-compat').textContent()).includes('Ещё 17 основных заказов'));
-   await snap('51-career-3-orders');await click('Заказ');report('Three completed jobs show 3/21 (14%), next rank 100 XP, actual compatibility requirements and no fake day counter');
+   await snap('51-career-3-orders');await click('Заказ');report('Three completed jobs show 3/23 (13%), next rank 100 XP, actual compatibility requirements and no fake day counter');
   }
 
  }
@@ -224,7 +224,7 @@ try{
  await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto(base,{waitUntil:'networkidle'});await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
- assert.ok((await page.getByTestId('campaign-progress').textContent()).includes('4/21 заказов · 19%'));
+ assert.ok((await page.getByTestId('campaign-progress').textContent()).includes('4/23 заказов · 17%'));
  await click('КПК');assert.equal(await page.locator('.archive-order').count(),4);await click('Заказ');
  // Force a damaged primary copy; a fresh tab must recover the newest complete backup.
  await page.evaluate(()=>localStorage.setItem('contact-save-v1','{broken'));
@@ -408,18 +408,39 @@ try{
   report(answer+': scanner and both branch values in two modes, defer, safe repair and independent retest');
  }
  report('Analog sensor checklist shows both positions independently, exact missing groups and probes after repair');
- await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);await snap('38-sensor-orders');
- await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('21/21 заказов'));
- assert.equal(await page.locator('.archive-order').count(),21);await page.locator('.archive-order button').first().click();
+ await snap('38-sensor-orders');
+ const thermal=async(temp)=>{const t=page.getByTestId('ntc-thermal');await t.scrollIntoViewIfNeeded();const box=await t.boundingBox();await page.mouse.move(box.x+box.width*(temp===20?.85:.15),box.y+box.height*.54);await page.mouse.down();await page.mouse.move(box.x+box.width*(temp===20?.15:.85),box.y+box.height*.54,{steps:4});await page.mouse.up();};
+ const ntcPowered=async(values)=>{await chooseMode('V');for(const [temp,signal,ret] of values){await thermal(temp);await page.getByTestId('ntc-thermometer').click();await page.getByTestId('ntc-scan').click();for(const [p,value] of [['ntcSupply','5.00'],['ntcInput',signal],['ntcReturn',ret]]){await page.getByTestId('ntc-node-'+p).click();await page.getByTestId('ntc-node-ntcGround').click();assert.ok((await page.getByTestId('meter-reading').textContent()).includes(value));await page.getByTestId('measure').click();}await click('Снять щупы');}};
+ const ntcResistance=async(values)=>{await chooseMode('ohm');for(const [temp,value] of values){await thermal(temp);await page.getByTestId('ntc-node-ntcPin1').click();await page.getByTestId('ntc-node-ntcPin2').click();assert.ok((await page.getByTestId('meter-reading').textContent()).includes(value));await page.getByTestId('measure').click();}await click('Снять щупы');};
+ for(const [answer,wrong,repair,xp,before,ohms] of [
+  ['Смещена характеристика NTC','Потери в обратной цепи ECT','Заменить NTC на деталь по паспорту','2200',[[20,'3.33','0.00'],[80,'1.05','0.00']],[[20,'4980.00'],[80,'660.00']]],
+  ['Потери в обратной цепи ECT','Смещена характеристика NTC','Восстановить обратную цепь ECT','2300',[[20,'2.92','0.84'],[80,'1.74','1.31']],[[20,'2490.00'],[80,'330.00']]]]){
+  await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
+  await click('Схема текущего заказа');assert.ok(await page.getByRole('group',{name:'Схема датчика температуры ECT: точки измерения'}).isVisible());await click('Вернуться к заказу');
+  await page.getByTestId('ntc-scan').click();assert.ok((await page.getByTestId('message').textContent()).includes('сканера'));
+  await click('Включить цепь ECT');await chooseMode('ohm');await page.getByTestId('ntc-node-ntcPin1').click();await page.getByTestId('ntc-node-ntcPin2').click();assert.ok(await page.getByTestId('measure').isDisabled());await click('Снять щупы');
+  await page.getByTestId('ntc-unplug').click();assert.ok((await page.getByTestId('message').textContent()).includes('отключи питание'));
+  await ntcPowered(before);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('10/12'));await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Сопротивление'));
+  await click('Выключить цепь ECT');await click('Отключить питание цепи');await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Соедини')||(await page.getByTestId('message').textContent()).includes('соедини'));
+  await ntcResistance(ohms);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));await click(wrong);await phase('Диагностика');
+  if(xp==='2200'){ntcMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('72-ntc-proof');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));}
+  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
+  await ntcResistance([[20,'2490.00'],[80,'330.00']]);await click('Выдать автомобиль');await phase('Контроль результата');
+  await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');await ntcPowered([[20,'2.50','0.00'],[80,'0.59','0.00']]);await snap(xp==='2200'?'73-ntc-bias-retest':'74-ntc-return-retest');
+  await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));report(answer+': two actual temperature states, independent thermometer/scan, direct voltage and isolated resistance, distinct proof and retest');
+ }
+ await page.getByTestId('campaign-end').waitFor();assert.equal(await button('Следующий заказ').count(),0);
+ await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('23/23 заказов'));
+ assert.equal(await page.locator('.archive-order').count(),23);await page.locator('.archive-order button').first().click();
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('3.20 В'));
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
- await page.locator('.archive-order button').last().click();assert.ok((await page.locator('.archive-order').last().textContent()).includes('Опора: источник / A / B'));await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),21);
+ await page.locator('.archive-order button').nth(20).click();assert.ok((await page.locator('.archive-order').nth(20).textContent()).includes('Опора: источник / A / B'));await page.locator('.archive-order button').last().click();assert.ok((await page.locator('.archive-order').last().textContent()).includes('Сопротивление снятого с цепи NTC'));await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),23);
  report('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
- await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2100 XP'));
- await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),21);await snap('16-practice');
+ await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2300 XP'));
+ await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),23);await snap('16-practice');
  report('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
  await click('Стенд');await click('Потери');assert.ok(/УЧЕБНЫЙ СТЕНД/u.test(await page.locator('.console').innerText()));report('Career orders use diegetic labels while independent training bench remains explicit');
  assert.ok(await page.getByTestId('lab-record').isDisabled());
@@ -577,9 +598,9 @@ try{
   assert.equal(await page.locator('.purchase-report').count(),i+1);await snap('53-purchase-'+job.id);
   report(job.id+': five evidence sources, numeric cost, four reasoned conclusions, incorrect action rejected, independent report issued');
  }
- await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
+ await page.getByTestId('purchase-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('4320 XP'));
  await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');await page.getByTestId('purchase-career-complete').waitFor();
- assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4120 XP'));
+ assert.equal(await page.locator('.purchase-report').count(),3);assert.ok((await page.locator('.status').textContent()).includes('4320 XP'));
  assert.ok((await page.getByTestId('purchase-memo-P-03-current').textContent()).includes('Михаил:'));
  const prior=page.locator('.purchase-report').filter({hasText:'P-01'});await prior.locator('summary').first().click();const memo=page.getByTestId('purchase-memo-P-01-archive');await memo.getByText('На чём основан вывод',{exact:false}).click();assert.ok((await memo.textContent()).includes('1,609344'));await snap('56-purchase-debrief');
  report('Buyer reaction and saved reasoning debrief are readable after reopening, with source and budget limitations');
@@ -627,7 +648,7 @@ try{
   await rp.waitForFunction(()=>document.querySelector('canvas')?.dataset.carColor==='#a58b6e');
   assert.ok((await rp.getByTestId('save-status').textContent()).includes('основная и резервная'));
   await rp.getByRole('button',{name:'КПК',exact:true}).click();
-  assert.ok((await rp.locator('.progress-book').textContent()).includes('4/21'));
+  assert.ok((await rp.locator('.progress-book').textContent()).includes('4/23'));
   assert.equal(await rp.locator('.archive-order').count(),0);
   const downloadPromise=rp.waitForEvent('download');await rp.getByRole('button',{name:'Скачать сохранение',exact:true}).click();const download=await downloadPromise;
   assert.equal(download.suggestedFilename(),'contact-progress.json');
@@ -692,6 +713,16 @@ try{
    await cp.screenshot({path:path.join(artifacts,'71-mobile-connector-crimp.png')});
    report('Mobile touch X2: restored extracted terminal checkpoint, preparation and crimp by pointer, no horizontal overflow');
  }finally{await mobileConnector.close();}
+ assert.ok(ntcMobileSave,'Valid NTC checkpoint');
+ const mobileNtc=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  await mobileNtc.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},ntcMobileSave);
+  const np=await mobileNtc.newPage();np.on('pageerror',x=>errors.push('mobile-ntc: '+x.message));await np.goto(base,{waitUntil:'networkidle'});await np.getByTestId('ntc-order').waitFor();
+  await np.getByTestId('ntc-node-ntcPin1').tap();await np.getByTestId('ntc-node-ntcPin2').tap();assert.ok((await np.getByTestId('meter-reading').textContent()).includes('660.00'));await np.getByTestId('measure').tap();
+  assert.ok(await np.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await np.getByTestId('ntc-order').locator('svg.ntc-schematic').scrollIntoViewIfNeeded();await np.screenshot({path:path.join(artifacts,'75-mobile-ntc-probes.png')});
+  report('Mobile 390×844 NTC: direct actual touchscreen probes, reading and record, no horizontal overflow');
+ }finally{await mobileNtc.close();}
+
  // Serve the exact Compose web build behind a strict project subpath, matching GitHub Pages.
  // Reject root-relative requests so accidental /assets paths cannot pass against a root server.
  const projectPrefix='/firstVariant/';
@@ -750,29 +781,29 @@ try{
   await secureWait(aa,'initial-owner',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
   const bb=await securePage();
   await bb.getByTestId('writer-notice').waitFor();
-  const importInto=async (p,label)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4120 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4120 XP'),JSON.stringify(await secureState(p)));};
+  const importInto=async (p,label)=>{p.once('dialog',d=>d.accept());await p.getByLabel('Загрузить сохранение',{exact:true}).setInputFiles(portablePath);await secureWait(p,label,()=>document.querySelector('.status')?.textContent.includes('4320 XP')||document.querySelector('[data-testid="save-status"]')?.textContent.includes('Файл не является'));assert.ok((await p.locator('.status').textContent()).includes('4320 XP'),JSON.stringify(await secureState(p)));};
   await aa.bringToFront();await importInto(aa,'fresh-profile-import');assert.ok((await aa.getByTestId('save-status').textContent()).includes('Сохранено'));
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
   assert.ok((await bb.getByTestId('save-status').textContent()).includes('только чтение'));
-  const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
-  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),21);
+  const cc=await securePage();assert.ok((await cc.locator('.status').textContent()).includes('4320 XP'));
+  await cc.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await cc.locator('.archive-order').count(),23);
   await cc.getByRole('button',{name:'Площадка осмотра · М37/42',exact:true}).click();await cc.getByTestId('purchase-career-complete').waitFor();assert.equal(await cc.locator('.purchase-report').count(),3);
   // Explicit reset cannot be undone by B, nor can B undo a subsequent explicit import.
   await aa.bringToFront();aa.once('dialog',d=>d.accept());await aa.getByRole('button',{name:'Новая игра',exact:true}).click();await secureWait(aa,'explicit-reset',()=>document.querySelector('.status strong')?.textContent==='0 XP');
   await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
   assert.equal(await cc.locator('.status strong').textContent(),'0 XP');
   await aa.bringToFront();await importInto(aa,'reimport-actual-export');await bb.getByRole('button',{name:'Принять первый заказ',exact:true}).click();await cc.reload({waitUntil:'networkidle'});
-  assert.ok((await cc.locator('.status').textContent()).includes('4120 XP'));
+  assert.ok((await cc.locator('.status').textContent()).includes('4320 XP'));
   await aa.close();await bb.bringToFront();
   // A closed page's lock can be released asynchronously. Verify that the actual browser owner
   // is gone before the explicit activation; the waiting tab still cannot write early.
   await secureWait(bb,'released-owner-lock',async()=>!(await navigator.locks.query()).held.some(l=>l.name==='contact-campaign-writer-v1'));
   await bb.getByRole('button',{name:'Активировать вкладку',exact:true}).click();
   await secureWait(bb,'ownership-transfer',()=>document.querySelector('[data-testid="save-writer"]')?.getAttribute('data-mode')==='owner');
-  assert.ok((await bb.locator('.status').textContent()).includes('4120 XP'));
-  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),21);
+  assert.ok((await bb.locator('.status').textContent()).includes('4320 XP'));
+  await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),23);
   await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
-  report('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 21 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
+  report('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 23 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
  }finally{await secure.close();await secureBrowser.close();relay.closeAllConnections();await new Promise(resolve=>relay.close(resolve));}
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));

@@ -1,15 +1,17 @@
+import {NtcDiagram} from './NtcOrder';
+import {isNtc} from './ntcModel';
 import MeterPanel from './MeterPanel';
 import {SensorDiagram} from './SensorOrder';
 import {POINTS,voltage,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,type GameState,type Point,type Action} from './model';
 type Node={point:Point;x:number;y:number};
 export default function OrderDiagram({state:s,run,onBack}:{state:GameState;run:(a:Action)=>void;onBack:()=>void}){
  const starter=isStarterCase(s.variant),relay=isRelayCase(s.variant);
- const available=!isMixtureCase(s.variant)&&!isSignalCase(s.variant)&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant);
+ const available=!isMixtureCase(s.variant)&&!isSignalCase(s.variant)&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant);
  let nodes:Node[]=starter?[{point:'batteryPlus',x:25,y:15},{point:'starterPlus',x:25,y:75},{point:'starterMinus',x:25,y:135},{point:'batteryMinus',x:25,y:195}]:relay?[{point:'batteryPlus',x:15,y:10},{point:'fuseIn',x:15,y:51},{point:'fuseOut',x:15,y:92},{point:'relayIn',x:15,y:133},{point:'relayOut',x:15,y:174},{point:'lampPlus',x:15,y:215},{point:'lampMinus',x:15,y:256},{point:'batteryMinus',x:15,y:297},{point:'relayCoil',x:185,y:154}]:[{point:'batteryPlus',x:25,y:10},{point:'fuseIn',x:25,y:55},{point:'fuseOut',x:25,y:100},{point:'lampPlus',x:25,y:145},{point:'lampMinus',x:25,y:190},{point:'batteryMinus',x:25,y:235}];
  const main=relay?nodes.slice(0,-1):nodes;
  const display=s.tool&&s.mode==='V'&&s.red&&s.black?voltage(s,s.red,s.black).toFixed(2):'— —';
  return <div className="card order-schematic"><span className="kicker">М10 · СХЕМА ТЕКУЩЕГО ЗАКАЗА</span><h2>Электрическая цепь</h2>
- {isSensorCase(s.variant)?<><SensorDiagram/><p>Две сигнальные ветви получают общую опору; сравни показания источника, опоры, массы и входов.</p><MeterPanel state={s} run={run}/></>:!available?<><p>Выбери физические точки на схеме; те же клеммы доступны в 3D.</p>{(isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant))&&<MeterPanel state={s} run={run}/>}</>:<>
+ {isNtc(s.variant)?<><NtcDiagram state={s} run={run}/><p>Подтяжка ЭБУ и NTC образуют делитель. Сравни вход и возврат относительно опорной массы; сопротивление NTC измеряй отдельно после изоляции.</p><MeterPanel state={s} run={run}/></>:isSensorCase(s.variant)?<><SensorDiagram/><p>Две сигнальные ветви получают общую опору; сравни показания источника, опоры, массы и входов.</p><MeterPanel state={s} run={run}/></>:!available?<><p>Выбери физические точки на схеме; те же клеммы доступны в 3D.</p>{(isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant))&&<MeterPanel state={s} run={run}/>}</>:<>
  <p>Выбирай точки на схеме как щупы мультиметра. Это та же цепь, что в 3D, скрытая неисправность не выделяется.</p>{relay&&<p>В этой машине выключатель S1 создаёт команду, обмотка реле её получает. Возврат обмотки — к АКБ −. Пунктир обозначает механическое действие реле, а не электрический провод.</p>}
  <svg className="scope-plot wiring-diagram" viewBox={relay?'0 0 340 338':'0 0 340 278'} role="img" aria-label="Схема измерительных точек текущего заказа">
  {main.slice(1).map((n,i)=><line key={n.point} x1={main[i].x+75} y1={main[i].y+29} x2={n.x+75} y2={n.y} stroke="#8eaaa2"/>)}

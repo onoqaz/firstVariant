@@ -1,6 +1,6 @@
 import {meterPoints,meterModes,clampWires,WIRES,type InstrumentReading,type InstrumentMode} from './instrument';
 import {POINTS,meterReading,meterText,type GameState,type Action} from './model';
-const MODE_LABELS:Record<InstrumentMode,string>={V:'V⎓',AC:'V~',mV:'mV',clamp:'Клещи DC',off:'Выкл.'};
+const MODE_LABELS:Record<InstrumentMode,string>={V:'V⎓',AC:'V~',mV:'mV',ohm:'Ω',clamp:'Клещи DC',off:'Выкл.'};
 export function instrumentRecordText(r:InstrumentReading){
  const from=r.mode==='clamp'&&r.wire?'Клещи: '+WIRES[r.wire]:r.red&&r.black?POINTS[r.red]+' → '+POINTS[r.black]:'Прибор';
  return from+' · '+r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2)+' '+r.unit+' · '+r.context;
@@ -10,11 +10,11 @@ export default function MeterPanel({state:s,run,showTake=true}:{state:GameState;
  return <div className="instrument-panel" data-testid="instrument-panel">
   {showTake&&<button className="secondary" onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button>}
   <div className="meter"><div className="meter-top"><span>{s.mode==='clamp'?'ТОКОВЫЕ КЛЕЩИ':'МУЛЬТИМЕТР'} <b>{MODE_LABELS[s.mode]}</b></span><span>{s.tool?'● ВЗЯТ':'○ НА ВЕРСТАКЕ'}</span></div>
-   <div className="lcd" data-testid="meter-reading">{meterText(s)}<small> {reading?.unit||(s.mode==='mV'?'мВ':s.mode==='clamp'?'А':s.mode==='AC'?'В AC':'В')}</small></div>
+   <div className="lcd" data-testid="meter-reading">{meterText(s)}<small> {reading?.unit||(s.mode==='mV'?'мВ':s.mode==='clamp'?'А':s.mode==='AC'?'В AC':s.mode==='ohm'?'Ω':'В')}</small></div>
    {s.mode==='clamp'?<div className="meter-probes"><span>◎ {s.clampWire?WIRES[s.clampWire]:'Выбери проводник'}</span></div>:<div className="meter-probes"><span className="red">● {s.red?POINTS[s.red]:'Красный щуп'}</span><span className="black">● {s.black?POINTS[s.black]:'Чёрный щуп'}</span></div>}
   </div>
   <div className="meter-mode-grid">{modes.map(mode=><button key={mode} data-testid={'meter-mode-'+mode} aria-pressed={s.mode===mode} className={s.mode===mode?'active-control':''} disabled={!s.tool} onClick={()=>run({type:'mode',mode})}>{MODE_LABELS[mode]}</button>)}</div>
-  <p className="tiny">{s.mode==='clamp'?'Выбери один проводник в 3D или здесь. Клещи не подключаются щупами поперёк АКБ.':s.mode==='off'?'Выбери режим измерения.':'Выбери точки в 3D или на карте. Сейчас: '+(s.next==='red'?'красный':'чёрный')+' щуп.'} R — записать, Q — снять.</p>
+  <p className="tiny">{s.mode==='clamp'?'Выбери один проводник в 3D или здесь. Клещи не подключаются щупами поперёк АКБ.':s.mode==='off'?'Выбери режим измерения.':s.mode==='ohm'?'Ω: обесточь и разъедини NTC, подключи щупы к выводам самого датчика.':'Выбери точки в 3D или на карте. Сейчас: '+(s.next==='red'?'красный':'чёрный')+' щуп.'} R — записать, Q — снять.</p>
   {s.mode==='clamp'?<div className="points">{wires.map(wire=><button key={wire} data-testid={'wire-'+wire} className={s.clampWire===wire?'active-control':''} disabled={!s.tool||s.phase==='repair'} onClick={()=>run({type:'clamp',wire})}>◎ {WIRES[wire]}</button>)}</div>:<div className="points">{points.map(point=><button key={point} data-testid={'point-'+point} className={s.red===point?'probe-red':s.black===point?'probe-black':''} disabled={!s.tool||s.mode==='off'||s.phase==='repair'} onClick={()=>run({type:'probe',point})}>{POINTS[point]}</button>)}</div>}
   <div className="control-grid"><button data-testid="measure" disabled={!reading||s.phase==='repair'} className="primary" onClick={()=>run({type:'measure'})}>Записать показание</button><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>
   {(s.instrumentReadings||[]).length>0&&<details className="instrument-history"><summary>Точки и показания · {s.instrumentReadings?.length}</summary><ol>{[...(s.instrumentReadings||[])].slice(-12).reverse().map((r,i)=><li key={i}>{instrumentRecordText(r)} <small>{r.afterRepair?'после':'до'}</small></li>)}</ol></details>}

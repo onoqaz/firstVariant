@@ -1,3 +1,4 @@
+import {isNtc} from './ntcModel';
 import {EXTRA_POINTS,WIRES,meterPoints,clampWires,type ClampWire,type ExtraPoint} from './instrument';
 import {meterReading,meterText} from './model';
 import {PURCHASE_JOBS} from './purchaseCareer';
@@ -333,6 +334,7 @@ export default function Workshop({state,onInteract}:Props){
    sleepBodyIn:[1.64,1.40,-1.18],sleepBodyOut:[1.64,.86,-1.18],
    sleepAudioIn:[1.64,1.40,-.60],sleepAudioOut:[1.64,.86,-.60],
    sleepComfortIn:[1.64,1.40,-.02],sleepComfortOut:[1.64,.86,-.02],
+   ntcSupply:[1.64,1.56,-1.33],ntcInput:[1.64,1.56,-.77],ntcReturn:[1.64,1.56,-.21],ntcGround:[1.64,1.13,-1.33],ntcPin1:[1.64,1.13,-.77],ntcPin2:[1.64,1.13,-.21],
    sensorRefSource:[1.64,1.56,-1.33],sensorRefA:[1.64,1.56,-.77],sensorRefB:[1.64,1.56,-.21],
    sensorGndA:[1.64,.72,-1.33],sensorGndB:[1.64,.72,-.77],
    sensorASignal:[1.64,1.13,-1.33],sensorAInput:[1.64,1.13,-.77],
@@ -445,7 +447,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    const allowed=meterPoints(s.variant),allowedWires=clampWires(s.variant),probeOn=s.tool&&s.mode!=='off'&&s.mode!=='clamp'&&s.phase!=='repair';
@@ -459,7 +461,7 @@ export default function Workshop({state,onInteract}:Props){
    if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else doorWindow.visible=false;
    if(mixture&&s.lights){car.position.y=Math.sin(now/(s.repaired?70:140))*(s.repaired?.003:.014);}else if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
    handheld.visible=s.tool;
-   const reading=meterReading(s);drawLCD(reading?meterText(s):'--',reading?.unit||(s.mode==='clamp'?'A dc':s.mode==='AC'?'V ac':s.mode==='mV'?'mV':'V dc'));clampJaw.visible=s.mode==='clamp';attachedClamp.visible=s.tool&&s.mode==='clamp'&&!!s.clampWire;if(s.clampWire&&attachedClamp.visible)attachedClamp.position.set(...wirePositions[s.clampWire]);renderer.domElement.dataset.meterMode=s.mode;
+   const reading=meterReading(s);drawLCD(reading?meterText(s):'--',reading?.unit||(s.mode==='clamp'?'A dc':s.mode==='AC'?'V ac':s.mode==='mV'?'mV':s.mode==='ohm'?'Ω':'V dc'));clampJaw.visible=s.mode==='clamp';attachedClamp.visible=s.tool&&s.mode==='clamp'&&!!s.clampWire;if(s.clampWire&&attachedClamp.visible)attachedClamp.position.set(...wirePositions[s.clampWire]);renderer.domElement.dataset.meterMode=s.mode;
    camera.updateMatrixWorld();handheld.updateMatrixWorld();
    updateLead(redLead,s.mode==='clamp'?null:s.red,-1);updateLead(blackLead,s.mode==='clamp'?null:s.black,1);
    const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp;
