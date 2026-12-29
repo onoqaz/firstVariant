@@ -50,7 +50,7 @@ export const LightingAndBodyInfographic: React.FC<LightingAndBodyInfographicProp
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-slate-300">
-              Нажали тормоз и включили поворотник: посмотрите, куда бежит ток при сгнившем минусовом пине фонаря:
+              В условной цепи с нитями накала и общим возвратом сравните путь тока. При реальном симптоме нужна запись обеих ветвей.
             </span>
             <button
               type="button"
@@ -86,8 +86,8 @@ export const LightingAndBodyInfographic: React.FC<LightingAndBodyInfographicProp
             {tailBadGround && (
               <path d="M 245 96 L 130 96" stroke="#f97316" strokeWidth="3.5" strokeDasharray="6 4" />
             )}
-            <text x="128" y="118" textAnchor="middle" fill={tailBadGround ? '#fb923c' : '#94a3b8'} fontSize="12" fontWeight="bold">
-              {tailBadGround ? 'Ток идёт в обратку через поворотник и габариты!' : 'Ток уходит прямо в кузов — лампы горят чётко.'}
+            <text x="230" y="118" textAnchor="middle" fill={tailBadGround ? '#fb923c' : '#94a3b8'} fontSize="12" fontWeight="bold">
+              {tailBadGround ? 'Возможен путь через соседнюю нить' : 'Штатный возврат модели к АКБ−'}
             </text>
           </svg>
         </div>
@@ -123,19 +123,19 @@ export const LightingAndBodyInfographic: React.FC<LightingAndBodyInfographicProp
               </div>
             </div>
             <p className="text-slate-300 leading-relaxed">
-              {wiperState === 'on' && 'Подрулевой переключатель подаёт питание на мотор — щётки непрерывно чистят стекло.'}
-              {wiperState === 'park-ok' && 'Рычаг выключен! Но пока щётки не доедут вниз, контактная пластина внутри редуктора САМА подаёт +12 В и останавливает мотор ровно у капота.'}
-              {wiperState === 'park-bad' && 'Окислился концевик парковки внутри редуктора: выключил рычаг — щётки замерли ровно поперёк лобового стекла!'}
+              {wiperState === 'on' && 'В этой схеме выбран отдельный путь скорости; фактическое движение проверяется отдельно.'}
+              {wiperState === 'park-ok' && 'В модели цепь парковки поддерживает питание после OFF до заданной позиции; реальная топология определяется схемой.'}
+              {wiperState === 'park-bad' && 'В модели отдельный путь парковки разорван: OFF прекращает движение раньше парковки; выбранная скорость может работать.'}
             </p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
             <div className="font-extrabold text-amber-400">Ловушка гофры водительской двери / багажника</div>
             <p className="text-slate-300 leading-relaxed">
-              При каждом открытии двери жгут гнётся на излом. Сначала трескается жёсткая от мороза ПВХ-изоляция, а затем переламывается медь самых толстых и тонких проводов (стеклоподъёмник, динамик, замок, CAN-шина).
+              Повторный изгиб может повредить проводник или контакт. Отказ нескольких функций в B — гипотеза общего пути; подтвердите A→B→A и питание/возврат.
             </p>
             <div className="text-emerald-400 font-bold">
-              Правило ремонта: пайку и жёсткие скрутки выносить В СТОРОНУ от места сгиба, в гофру пускать только мягкий силиконовый провод!
+              Метод соединения, провод и фиксация по спецификации жгута; жёсткий стык вне подвижного участка, если допускается.
             </div>
           </div>
         </div>
