@@ -1,7 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {aimAndUse} from './spatial.mjs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
+const sceneLayout=JSON.parse(readFileSync(new URL('../../game/src/data/harnessScene.json',import.meta.url),'utf8'));
 const SCENARIOS=[
  {...scenarioRef('wire','L1-002'),opened:false,answer:'Питающий контакт',repair:'Восстановить согласованный контакт',a:'X3',b:'X4',section:'s3'},
  {...scenarioRef('wire','L1-003'),opened:true,answer:'Обрыв после F1',repair:'Восстановить провод',a:'X2',b:'X3',section:'s2'}
@@ -27,14 +30,45 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  const {a,b,section}=scenario;
  await click(scenario.repair);await phase('Согласованный ремонт');
  await expect(page.getByTestId('message')).toContainText('Закончи поиск секции');
- await hclick('end-F1');await hclick('transmitter');await expect(page.getByTestId('message')).toContainText('оба конца');
- await hclick('end-L1');await hclick('transmitter');
- await hclick('node-N1');await hclick('node-'+a);await hclick('node-'+b);
+ const world=async(anchor,label)=>{
+  await page.waitForTimeout(360); // Wait for the renderer's sampled camera pose after the previous drag.
+  await aimAndUse(page,...anchor,label);
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+ };
+ const hud=page.getByTestId('hud-harness-message'),worldNode=node=>world(sceneLayout.nodes[node],'Точка жгута '+node);
+ if(scenario.opened){
+  // This case performs the same trace using real 3D target selection with the
+  // drawer closed. The other case retains all accessible panel actions.
+  await closePanel(page);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-harness-world','active');
+  await world(sceneLayout.ends.F1,'Разъём жгута F1');
+  await expect(hud).toContainText('F1 отсоединён');
+  await world(sceneLayout.transmitter,'Передатчик жгута');await expect(hud).toContainText('оба конца');
+  await world(sceneLayout.ends.L1,'Разъём жгута L1');
+  await world(sceneLayout.transmitter,'Передатчик жгута');
+  await worldNode('N1');await expect(hud).toContainText('Слабая наводка');
+  await worldNode(a);await expect(hud).toContainText('Устойчивый тон');
+  await worldNode(b);await expect(hud).toContainText('Тона нет');
+  await expect(page.getByTestId('hud-harness-records')).toContainText('Точки 3');
+  await testInfo.attach('world-tracer-receiver',{body:await page.screenshot(),contentType:'image/png'});
+  await openPanel(page);
+ }else{
+  await hclick('end-F1');await hclick('transmitter');await expect(page.getByTestId('message')).toContainText('оба конца');
+  await hclick('end-L1');await hclick('transmitter');
+  await hclick('node-N1');await hclick('node-'+a);await hclick('node-'+b);
+ }
  await expect(page.getByTestId('harness-tone-N1')).toContainText('Слабая наводка');
  await expect(page.getByTestId('harness-tone-'+a)).toContainText('Устойчивый тон');
  await expect(page.getByTestId('harness-tone-'+b)).toContainText(scenario.opened?'Тона нет':'Устойчивый тон');
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
- await hclick('transmitter');await hclick('tool-tester');await hclick('node-'+a);await hclick('node-'+b);
+ if(scenario.opened){
+  await closePanel(page);
+  await world(sceneLayout.transmitter,'Передатчик жгута');
+  await world(sceneLayout.tools.tester,'Прибор проверки секции');
+  await worldNode(a);await expect(hud).toContainText('Первый вывод');
+  await worldNode(b);await expect(hud).toContainText('OL');
+  await expect(page.getByTestId('hud-harness-records')).toContainText('секции 1');
+  await openPanel(page);
+ }else{await hclick('transmitter');await hclick('tool-tester');await hclick('node-'+a);await hclick('node-'+b);}
  await expect(page.getByTestId('harness-reading-'+section)).toContainText(scenario.opened?'OL':'Повышенное сопротивление');
  await hclick('segment-s0');await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Удали');

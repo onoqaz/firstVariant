@@ -1,3 +1,6 @@
+import {addHarnessScene} from './HarnessScene';
+import {harnessWorldActive,harnessWorldHud,harnessWorldTarget,isHarnessWorldId,type HarnessWorldId} from './harnessWorld';
+import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
 import {createWorldProjection,multimeter} from './data/worldCatalog';
@@ -20,7 +23,7 @@ import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire;
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId;
 interface Props {state:GameState;onInteract:(id:InteractId)=>void;presentation?:PresentationPort;spawn?:SceneSpawnId;inputBlocked?:boolean}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
@@ -408,6 +411,7 @@ export default function Workshop({state,onInteract,presentation,spawn='workshop'
   }
   const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный ремонт','#87cba6');
   const repairHit=targetList.find(t=>t.id==='repairTarget')!.mesh;
+  const harnessScene=addHarnessScene(scene,camera,register);
   const repairLocations:Record<string,T.Vector3>={
    ground:new T.Vector3(.88,1.24,.90),supply:new T.Vector3(.42,1.24,.90),
    fuse:new T.Vector3(-.61,1.40,.37),wire:new T.Vector3(-.18,1.26,.70),
@@ -426,7 +430,7 @@ export default function Workshop({state,onInteract,presentation,spawn='workshop'
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
    const starter=isStarterCase(stateRef.current.variant),relay=isRelayCase(stateRef.current.variant);
    const state=stateRef.current,points=meterPoints(state.variant),wires=clampWires(state.variant);
-   const selectable=targetList.filter(t=>(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
+   const selectable=targetList.filter(t=>(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
@@ -489,7 +493,8 @@ export default function Workshop({state,onInteract,presentation,spawn='workshop'
    breakoutBox.visible=true;breakoutLabel.visible=true;gen.visible=isChargeCase(s.variant);
    if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else doorWindow.visible=false;
    if(mixture&&s.lights){car.position.y=Math.sin(now/(s.repaired?70:140))*(s.repaired?.003:.014);}else if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
-   handheld.visible=s.tool;
+   harnessScene.update(s);renderer.domElement.dataset.harnessWorld=harnessWorldActive(s)?'active':'off';
+   handheld.visible=s.tool&&!harnessWorldActive(s);
    const reading=meterReading(s);drawLCD(reading?meterText(s):'--',reading?.unit||(s.mode==='clamp'?'A dc':s.mode==='AC'?'V ac':s.mode==='mV'?'mV':s.mode==='ohm'?'Ω':'V dc'));clampJaw.visible=s.mode==='clamp';attachedClamp.visible=s.tool&&s.mode==='clamp'&&!!s.clampWire;if(s.clampWire&&attachedClamp.visible)attachedClamp.position.set(...wirePositions[s.clampWire]);renderer.domElement.dataset.meterMode=s.mode;
    camera.updateMatrixWorld();handheld.updateMatrixWorld();
    updateLead(redLead,s.mode==='clamp'?null:s.red,-1);updateLead(blackLead,s.mode==='clamp'?null:s.black,1);
@@ -501,13 +506,14 @@ export default function Workshop({state,onInteract,presentation,spawn='workshop'
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return()=>{cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+  return()=>{harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
    for(const l of [redLead,blackLead]){l.geometry.dispose();(l.material as T.Material).dispose();}
    scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if('map'in m&&(m.map instanceof T.Texture))m.map.dispose();m.dispose();}}});renderer.dispose();renderer.domElement.remove();
   };
  },[]);
+ const harnessHUD=harnessWorldHud(state);
  const step=(key:string,aria:string,symbol:string)=> <button key={key} className={'move-'+key} data-testid={'move-'+key} aria-label={aria} onPointerDown={e=>{if(inputBlocked)return;e.preventDefault();touchKeys.current.add(key);e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={e=>{touchKeys.current.delete(key);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}} onPointerCancel={()=>touchKeys.current.delete(key)} onLostPointerCapture={()=>touchKeys.current.delete(key)}>{symbol}</button>;
- return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><button className="touch-toggle" aria-label="Мобильное управление" onClick={()=>{touchKeys.current.clear();setTouchControls(!touchControls);}}>{touchControls?'Скрыть':'Сенсор'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div>{touchControls&&<div className="touch-controls"><div className="touch-pad" aria-label="Перемещение">{step('w','Вперёд','↑')}{step('a','Влево','←')}{step('s','Назад','↓')}{step('d','Вправо','→')}</div><div className="touch-actions"><button aria-label="Действие" data-testid="touch-use" onClick={()=>touchUse.current()}>E</button><button aria-label="Записать показание" data-testid="touch-record" onClick={()=>{if(!inputBlocked)actionRef.current('recordMeter');}}>R</button><button aria-label="Снять щупы" data-testid="touch-clear" onClick={()=>{if(!inputBlocked)actionRef.current('clearMeter');}}>Q</button></div></div>}{state.tool&&<div className="hud-meter" data-testid="hud-meter" aria-label="Показание прибора"><strong>{meterText(state)} <small>{meterReading(state)?.unit||({clamp:'А',AC:'В AC',mV:'мВ',ohm:'Ω',V:'В',off:''} as const)[state.mode]}</small></strong><span>{state.mode==='clamp'?'Клещи DC':state.mode==='off'?'Прибор выключен':'R — запись · Q — снять'}</span><small aria-live="polite" data-testid="hud-meter-records">Записей: {state.readings.length+(state.instrumentReadings?.length||0)}</small></div>}<div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь · E / клик · R запись · Q снять'}</div></>}</section>
+ return <section className="scene-frame"><div ref={host} className="scene-host"/>{error?<div className="scene-error">{error}</div>:<><button className="scene-control" onClick={()=>lockFn.current()} aria-label="Включить управление камерой">{locked?'Esc — выйти':'▣ Управление камерой'}</button><button className="touch-toggle" aria-label="Мобильное управление" onClick={()=>{touchKeys.current.clear();setTouchControls(!touchControls);}}>{touchControls?'Скрыть':'Сенсор'}</button><span className="crosshair" aria-hidden="true">+</span><div className="scene-location"><b>БЕРЁЗОВКА</b><span><span data-testid="world-zone">{location}</span></span></div>{touchControls&&<div className="touch-controls"><div className="touch-pad" aria-label="Перемещение">{step('w','Вперёд','↑')}{step('a','Влево','←')}{step('s','Назад','↓')}{step('d','Вправо','→')}</div><div className="touch-actions"><button aria-label="Действие" data-testid="touch-use" onClick={()=>touchUse.current()}>E</button><button aria-label="Записать показание" data-testid="touch-record" onClick={()=>{if(!inputBlocked)actionRef.current('recordMeter');}}>R</button><button aria-label="Снять щупы" data-testid="touch-clear" onClick={()=>{if(!inputBlocked)actionRef.current('clearMeter');}}>Q</button></div></div>}{state.tool&&!harnessHUD&&<div className="hud-meter" data-testid="hud-meter" aria-label="Показание прибора"><strong>{meterText(state)} <small>{meterReading(state)?.unit||({clamp:'А',AC:'В AC',mV:'мВ',ohm:'Ω',V:'В',off:''} as const)[state.mode]}</small></strong><span>{state.mode==='clamp'?'Клещи DC':state.mode==='off'?'Прибор выключен':'R — запись · Q — снять'}</span><small aria-live="polite" data-testid="hud-meter-records">Записей: {state.readings.length+(state.instrumentReadings?.length||0)}</small></div>}{harnessHUD&&<div className="hud-meter hud-harness" data-testid="hud-harness" role="status" aria-live="polite"><strong>{harnessHUD.tool}</strong><span data-testid="hud-harness-message">{harnessHUD.message}</span><span>{harnessHUD.safe?'Источник отключён':'Сначала отключи питание'} · концы {harnessHUD.ends}/2 · TX {harnessHUD.transmitter?'подключён':'снят'}</span><small data-testid="hud-harness-records">Точки {harnessHUD.tones} · секции {harnessHUD.sections}</small></div>}<div className="scene-help">{aim?'E / клик • '+aim:'WASD · мышь · E / клик · R запись · Q снять'}</div></>}</section>
 }

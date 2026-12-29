@@ -1,3 +1,4 @@
+import {harnessWorldAction,harnessWorldState,isHarnessWorldId,playHarnessObservation} from './harnessWorld';
 import {COMPAT_JOBS} from './compatCareer';
 import {ShortWorkPanel} from './ShortWorkPanel';
 import {shortReady,shortText} from './shortModel';
@@ -225,6 +226,7 @@ export default function App(){
  },[debugSession]);
  const run=(a:Action)=>{setDialog('');dispatch(a);};
  const interact=(id:InteractId)=>{
+  if(isHarnessWorldId(id)){const action=harnessWorldAction(s,id);if(action){if(action.type==='node')playHarnessObservation(s,harnessWorldState(s),action.node);run({type:'harness',action});}return;}
   if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
   if(id==='busStop'){openMap();return;}
   if(id==='recordMeter'){run({type:'measure'});return;}
