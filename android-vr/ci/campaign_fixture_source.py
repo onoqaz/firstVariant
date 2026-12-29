@@ -158,15 +158,15 @@ def stage(files, receipt, dest):
 # explicit dispatch. An unavailable/expired source never produces a green
 # save-compat job: the project is omitted with an explicit nonqualification,
 # while the existing full release policy is untouched.
-PROBE_PATHS = ("android-vr/ci/campaign-fixture-source.json",
-               "android-vr/ci/campaign_fixture_source.py",
-               "android-vr/qa/system/historicalCampaign.mjs",
-               "android-vr/qa/system/save-compat.spec.mjs",
-               "android-vr/ci/family_proof.py",
-               ".github/workflows/contact-ci.yml")
+PROBE_COMMON_PATHS = ("android-vr/ci/campaign-fixture-source.json",
+                      "android-vr/ci/campaign_fixture_source.py",
+                      "android-vr/qa/system/historicalCampaign.mjs",
+                      "android-vr/ci/family_proof.py",
+                      ".github/workflows/contact-ci.yml")
+PROBE_PROJECTS = ("save-compat","mobile-restore")
 
 
-def probe_requested(sha,event,branch):
+def probe_requested(sha,event,branch,project=None):
     if event == "workflow_dispatch":
         return True
     try:
@@ -179,7 +179,10 @@ def probe_requested(sha,event,branch):
                                 check=True,capture_output=True,timeout=30).stdout.decode().strip()
         if not HEX.fullmatch(base) or base == "0"*40:
             return False
-        result=subprocess.run(["git","diff","--quiet","--no-renames",base,sha,"--",*PROBE_PATHS],
+        projects = PROBE_PROJECTS if project is None else (project,)
+        require(all(name in PROBE_PROJECTS for name in projects), "unknown historical project")
+        paths = (*PROBE_COMMON_PATHS,*(f"android-vr/qa/system/{name}.spec.mjs" for name in projects))
+        result=subprocess.run(["git","diff","--quiet","--no-renames",base,sha,"--",*paths],
                               cwd=root,capture_output=True,timeout=30)
         if result.returncode not in (0,1):
             print("Historical partition not selected: unknown diff; no fixture proof, existing full policy retained.")
@@ -189,22 +192,26 @@ def probe_requested(sha,event,branch):
         return False
 
 
-def probe_status(repo,sha,event,branch,api,pin_path=None):
-    if not probe_requested(sha,event,branch):
+def probe_status(repo,sha,event,branch,api,pin_path=None,requested=None):
+    if not (probe_requested(sha,event,branch) if requested is None else requested):
         print("Historical partition not requested for unchanged probe inputs; no new fixture proof.")
         return "unchanged"
     try:
         pin=json.loads((pin_path or Path(__file__).with_name("campaign-fixture-source.json")).read_text(encoding="utf-8"))
         verify_remote(pin,repo,api)
-        print("Historical fixture source available; select independent save-compat browser (actual stage/loader still required).")
+        print("Historical fixture source available; select requested independent browser project(s) (actual stage/loader still required).")
         return "available"
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as exc:
         print("Historical partition NONQUALIFIED: fixture source unavailable or invalid ("+type(exc).__name__+"); trusted qualification requires current full.")
         return "unavailable"
 
 
-def plan_probe(repo,sha,event,branch,api):
-    return probe_status(repo,sha,event,branch,api) == "available"
+def plan_probes(repo,sha,event,branch,api,projects):
+    requested=[name for name in projects if name in PROBE_PROJECTS and probe_requested(sha,event,branch,name)]
+    if not requested:
+        print("Historical partition not requested; no new fixture proof.")
+        return []
+    return requested if probe_status(repo,sha,event,branch,api,requested=True) == "available" else []
 
 def main():
     p = argparse.ArgumentParser()

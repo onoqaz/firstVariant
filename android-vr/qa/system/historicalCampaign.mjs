@@ -25,8 +25,8 @@ async function regular(dir,name,limit=5_000_000){
  req(stat.isFile()&&!stat.isSymbolicLink()&&stat.size>0&&stat.size<=limit,'invalid artifact member '+name);
  const content=await readFile(file);req(content.length===stat.size,'artifact member changed during read');return content;
 }
-export async function loadHistoricalCampaign(handle,dir=process.env.CONTACT_CAMPAIGN_FIXTURE_DIR){
- req(handles.includes(handle),'unknown handle');
+export async function loadHistoricalCampaigns(requested,dir=process.env.CONTACT_CAMPAIGN_FIXTURE_DIR){
+ req(Array.isArray(requested)&&requested.length>0&&new Set(requested).size===requested.length&&requested.every(handle=>handles.includes(handle)),'unknown or duplicate requested handle');
  const pin=JSON.parse(readFileSync(pinUrl,'utf8'));
  req(pin.schema===1&&Number.isSafeInteger(pin.artifactId)&&hex(pin.zipSha256)&&pin.source?.job==='docker-qa'&&/^[0-9a-f]{40}$/.test(pin.source?.sha||'')&&/^\d+$/.test(pin.source?.runId||'')&&/^\d+$/.test(pin.source?.attempt||'')&&typeof pin.source?.repository==='string','invalid approved source pin');
  req(typeof dir==='string'&&path.isAbsolute(dir),'verified artifact directory absent; retain full fallback');
@@ -48,7 +48,7 @@ export async function loadHistoricalCampaign(handle,dir=process.env.CONTACT_CAMP
  const server=await createServer({root:game,configFile:false,server:{middlewareMode:true,hmr:false,watch:null},appType:'custom',logLevel:'error'});
  try{
   const {loadSave}=await server.ssrLoadModule('/src/model.ts');
-  let selected;
+  const selected=new Map();
   for(const row of manifest.fixtures){
    req(row.file===row.handle+'.json'&&hex(row.sha256)&&hex(row.sourceSlotSha256)&&Number.isSafeInteger(row.bytes)&&row.bytes>0&&row.bytes<=5_000_000,'invalid fixture metadata');
    const portable=row.handle==='portable-25-purchase-3';
@@ -63,9 +63,13 @@ export async function loadHistoricalCampaign(handle,dir=process.env.CONTACT_CAMP
    req(done.size===state.completed.length&&archived.size===state.history.length&&done.size===archived.size&&[...done].every(seed=>archived.has(seed)),'archive/progress mismatch '+row.handle);
    req(state.phase==='done'?done.has(state.seed):!done.has(state.seed),'current phase/achievement mismatch '+row.handle);
    if(portable)req(row.orderUid==='order.0025'&&row.phase==='done'&&row.xp===4520&&row.completed===25&&row.history===25&&row.purchaseReports===3,'portable checkpoint is not the exact expected real campaign');
-   if(row.handle===handle)selected={raw,bytes,state,row,source:receipt.source,artifactId:receipt.artifactId,zipSha256:receipt.zipSha256,manifestSha256:receipt.manifestSha256};
+   if(requested.includes(row.handle))selected.set(row.handle,{raw,bytes,state,row,source:receipt.source,artifactId:receipt.artifactId,zipSha256:receipt.zipSha256,manifestSha256:receipt.manifestSha256});
   }
-  req(!!selected,'selected fixture absent');
+  req(selected.size===requested.length,'selected fixture absent');
   return selected;
  }finally{await server.close();}
+}
+
+export async function loadHistoricalCampaign(handle,dir=process.env.CONTACT_CAMPAIGN_FIXTURE_DIR){
+ return (await loadHistoricalCampaigns([handle],dir)).get(handle);
 }

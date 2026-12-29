@@ -465,7 +465,7 @@ jobs:
           docker compose config --quiet
           mkdir -p "artifacts/system/$SYSTEM"
       - name: Stage verified historical campaign source
-        if: matrix.project == 'save-compat'
+        if: matrix.project == 'save-compat' || matrix.project == 'mobile-restore'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 ci/campaign_fixture_source.py --pin ci/campaign-fixture-source.json --dest artifacts/verified-campaign-fixtures
@@ -477,7 +477,7 @@ jobs:
         run: |
           args=()
           if [[ "$SYSTEM" == story ]]; then args+=(-e CONTACT_SAVE_BENCH=1); fi
-          if [[ "$SYSTEM" == save-compat ]]; then
+          if [[ "$SYSTEM" == save-compat || "$SYSTEM" == mobile-restore ]]; then
             args+=(-e CONTACT_CAMPAIGN_FIXTURE_DIR=/artifacts/verified-campaign-fixtures -v "$PWD/ci/campaign-fixture-source.json:/workspace/android-vr/qa/campaign-fixture-source.json:ro")
           fi
           if [[ "$SYSTEM" == world && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
