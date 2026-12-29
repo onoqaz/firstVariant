@@ -19,5 +19,8 @@
   },
   "place.inspection": {
     "nameTextUid": "text.place.inspection.name"
+  },
+  "place.home": {
+    "nameTextUid": "text.place.home.name"
   }
 }

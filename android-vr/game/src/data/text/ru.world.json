@@ -79,5 +79,13 @@
   "text.world.donorJournal.label": "Журнал Павла",
   "text.world.donorJournal.line": "Маркировка экземпляра связана с паспортом каталога; осмотр не заменяет испытания.",
   "text.world.object.testWall.line.done": "Заказ уже прошёл контроль. В реальном сервисе свет проверяют по регламенту и заводским данным.",
-  "text.world.object.testWall.line.pending": "После ремонта повтори исходное условие в боксе. Эта площадка — ориентир будущего контроля света; автомобиль пока неподвижен."
+  "text.world.object.testWall.line.pending": "После ремонта повтори исходное условие в боксе. Эта площадка — ориентир будущего контроля света; автомобиль пока неподвижен.",
+  "text.place.home.name": "Комната героя",
+  "text.world.object.homeJournal.scene": "Мой блокнот",
+  "text.world.object.homeJournal.dialogue": "Рабочий блокнот",
+  "text.world.object.homeJournal.line.read": "Записал выводы из заказов и идеи для программы. Из каждой ошибки надо сделать следующий проверяемый шаг.",
+  "text.scene.home.nameSign": "ЖИЛЫЕ ДОМА",
+  "text.scene.home.numberSign": "УЛ. МИРА · 12",
+  "text.scene.street.wayHome": "← КОМНАТА",
+  "text.scene.arrival.waySto": "СТО · НАЛЕВО"
 }

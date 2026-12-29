@@ -12,6 +12,8 @@ import {advanceXZ,frameDelta} from './movement';
 import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
+import {addHomeScene} from './HomeScene';
+import {homeAnchors} from './homeAccess';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
@@ -165,6 +167,10 @@ export default function Workshop({state,onInteract,presentation}:Props){
   txt('МЕХАНИЧЕСКАЯ',1.15,.24,21.87,2.45,11.88,0,'#e8e2c5','#395659');marker(21.86,1.78,11.01,'busStop',worldObjectLabel('busStop','scene'));
   box(10.0,1.38,9.8,.76,1.05,.12,'#746b54');txt('ОБЪЯВЛЕНИЯ',.7,.19,10.0,1.75,9.69,0);marker(10.0,1.4,9.56,'streetNotice',worldObjectLabel('streetNotice','scene'));
   for(let x=10.5;x<22.5;x+=2.0)box(x,.16,15.1,1.9,.35,.25,'#83918a');
+  // W03: continuous route from street to the protagonist's modest room.
+  addHomeScene({scene,box,surface,txt,readText:uid=>text(uid,presentation),occluders});
+  const homeJournal=homeAnchors.journal.position;
+  marker(homeJournal[0],homeJournal[1],homeJournal[2],'homeJournal',worldObjectLabel('homeJournal','scene'));
   // W26: continuous eastern approach and dismantler's yard, behind the bus stop.
   surface(box(23.3,-.10,10.35,1.6,.15,9.7,'#a8aaa0'),'asphalt',2,7);
   surface(box(29.65,-.09,10.25,10.7,.16,9.1,'#9d9684'),'concrete',8,7);
