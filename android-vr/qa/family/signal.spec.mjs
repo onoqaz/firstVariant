@@ -45,6 +45,27 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await page.getByTestId('motor-mode-pressure').click();await page.getByTestId('motor-capture').click();await expect(record).toBeDisabled();
    await page.getByTestId('motor-mode-relative').click();await page.getByTestId('motor-capture').click();await expect(record).toBeEnabled();await record.click();
   };
+  const mechanical=async(after)=>{
+   const record=page.getByTestId('mechanical-record');
+   await record.click();await expect(page.getByTestId('message')).toContainText('Останови двигатель');
+   await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');
+   await expect(page.getByTestId('mechanical-safe')).toContainText('Архив доступен');
+   if(!after){await page.getByTestId('mechanical-profile-mixed').click();await expect(page.getByTestId('mechanical-condition')).toContainText('условия отличаются');await record.click();await expect(page.getByTestId('message')).toContainText('Условия измерений различаются');}
+   await page.getByTestId('mechanical-profile-matched').click();
+   const point=async(cylinder,index)=>{
+    const graph=page.getByTestId('mechanical-trace-'+cylinder);await graph.scrollIntoViewIfNeeded();
+    const bounds=await graph.boundingBox();if(!bounds)throw Error('Mechanical archive graph not visible');
+    const position={x:(30+index*30)/300*bounds.width,y:bounds.height*.48};
+    if(scenario.mobile)await graph.tap({position});else await graph.click({position});
+   };
+   const peaks=[3,4,5,3];
+   for(let i=0;i<4;i++)await point(i+1,!after&&i===0?1:peaks[i]);
+   if(!after){await record.click();await expect(page.getByTestId('message')).toContainText('не максимум');await point(1,3);}
+   const expected=[100,100,!after&&scenario.mobile?64:100,100];
+   for(let i=0;i<4;i++)await expect(page.getByTestId('mechanical-value-'+(i+1))).toContainText(expected[i]+' / 100');
+   if(!after)await testInfo.attach('mechanical-independent-archive',{body:await page.getByTestId('mechanical-station').screenshot(),contentType:'image/png'});
+   await record.click();await expect(page.getByTestId('mechanical-control-value')).toContainText(Math.min(...expected)+'/100');
+  };
   await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('два канала');
   await click('Только A');await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('Подключи два канала');
@@ -82,12 +103,13 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await motor();
   await click(scenario.answer);await phase('Диагностика');
   await expect(page.getByTestId('signal-checklist')).toContainText('2/3');await expect(page.getByTestId('order-feedback')).toContainText('Независимый механический контроль');
-  await click('Получить независимый контроль');await click(scenario.wrong);await phase('Диагностика');await click(scenario.answer);await phase('Согласованный ремонт');
-  await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');await click(scenario.repair);await phase('Контроль результата');
+  await mechanical(false);await click(scenario.wrong);await phase('Диагностика');await click(scenario.answer);await phase('Согласованный ремонт');
+  await click(scenario.repair);await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Запустить двигатель');await connect();
   await click('Записать два канала осциллографа');await motor();
   await click('Выдать автомобиль');await phase('Контроль результата');await expect(page.getByTestId('order-feedback')).toContainText('Независимый механический контроль');
-  await click('Получить независимый контроль');await click('Выдать автомобиль');
+  await mechanical(true);
+  await click('Подключить питание цепи');await click('Запустить двигатель');await click('Выдать автомобиль');
   await debugDone(page,order.uid,normal);
   const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
   const actions=events.filter(e=>e.kind==='action'&&e.name==='recordSignal'&&e.detail.action.kind==='scope');
@@ -103,6 +125,11 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    }
   }
   expect(actions.every(e=>!('variant' in e.context)&&!('aSamples' in (e.detail.captured||{}))&&!('bSamples' in (e.detail.captured||{})))).toBe(true);
+  const independent=events.filter(e=>e.kind==='action'&&e.name==='recordSignal'&&e.detail.action.kind==='mechanical');
+  const measured=independent.filter(e=>e.detail.captured);
+  expect(measured.map(e=>e.detail.captured)).toEqual([{cylinder1:100,cylinder2:100,cylinder3:scenario.mobile?64:100,cylinder4:100},{cylinder1:100,cylinder2:100,cylinder3:100,cylinder4:100}]);
+  expect(independent.some(e=>!e.detail.captured&&e.feedback?.includes('Условия измерений различаются'))).toBe(true);
+  expect(independent.every(e=>!('variant' in e.context)&&!('samples' in (e.detail.captured||{})))).toBe(true);
   expect(errors).toEqual([]);
  });
 });

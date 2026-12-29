@@ -70,7 +70,7 @@ describe('record-based and phase-aware career evidence',()=>{
   expect(count(s)).toBe(0);
   s=actions(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'});
   expect(count(s)).toBe(2);expect(orderMissing(s,false)).toContain('Независимый механический контроль');
-  s=actions(s,{type:'recordSignal',kind:'mechanical'},{type:'diagnose',fault:'signalDropout'},{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'repair',fault:'signalDropout'});
+  s=actions(s,{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'recordSignal',kind:'mechanical',mechanical:{profile:'matched',cursors:[3,4,5,3]}},{type:'diagnose',fault:'signalDropout'},{type:'repair',fault:'signalDropout'});
   expect(count(s)).toBe(0);expect(reduce(s,{type:'hint'}).message).toContain('Двухканальная запись');
  });
  it('sensor groups are unique across both positions and partial probe evidence is reported, not a false completed group',()=>{

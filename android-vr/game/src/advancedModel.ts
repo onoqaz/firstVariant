@@ -1,3 +1,4 @@
+import {mechanicalArchive} from './mechanicalEvidence';
 import {acquireScope} from './scopeDisplay';
 import {compareSignalFrame} from './signalCapture';
 // Deterministic fictional bench fixtures. No real ECU files, control channels, or calibration values.
@@ -73,13 +74,13 @@ export function mixtureRetest(records:MixtureRecord[]):boolean{
 // Diagnostic order fixtures: source A / received B, relative engine contribution, independent comparison.
 // These are fictional training signals and normalised indices, not an automotive specification.
 export type SignalFault='signalDropout'|'cylinderWeak';
-export type SignalRecord={kind:'scope'|'motor'|'mechanical';value:number;afterRepair:boolean;capture?:import('./signalCapture').SignalCaptureRecord};
+export type SignalRecord={kind:'scope'|'motor'|'mechanical';value:number;afterRepair:boolean;capture?:import('./signalCapture').SignalCaptureRecord;mechanical?:import('./mechanicalEvidence').MechanicalRecord};
 export function signalTrace(fault:SignalFault,repaired:boolean,t:number,ch:ScopeChannel):number{
  if(ch==='A')return scopeLevel(0,t,'A');
  return !repaired&&fault==='signalDropout'?scopeLevel(1,t,'A'):scopeLevel(0,t,'A');
 }
 export function signalMotor(fault:SignalFault,repaired:boolean):number[]{return !repaired&&fault==='cylinderWeak'?[99,98,61,100]:[100,98,101,99];}
-export function signalMechanical(fault:SignalFault,repaired:boolean):number{return !repaired&&fault==='cylinderWeak'?64:100;}
+export function signalMechanical(fault:SignalFault,repaired:boolean):number{return Math.min(...mechanicalArchive(fault,repaired,'matched').map(trace=>Math.max(...trace.samples)));}
 export function signalSummary(fault:SignalFault,repaired:boolean,kind:SignalRecord['kind']):number{
  if(kind==='scope'){
   // Expected diagnostic evidence comes from the same simulated waveform

@@ -219,9 +219,9 @@ describe('scope and motor tester orders',()=>{
    let s=take(seed);expect(reduce(s,{type:'recordSignal',kind:'scope',settings:{timeDiv:.5,voltDiv:1,channels:false,trigger:false}}).signal).toHaveLength(0);
    expect(reduce(s,{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}}).signal).toHaveLength(0);
    s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'});expect(hasProof(s,fault)).toBe(false);
-   s=reduce(s,{type:'recordSignal',kind:'mechanical'});expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,wrong)).toBe(false);
-   s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
-   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'},{type:'recordSignal',kind:'mechanical'});
+   s=apply(s,{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'recordSignal',kind:'mechanical',mechanical:{profile:'matched',cursors:[3,4,5,3]}});expect(hasProof(s,fault)).toBe(true);expect(hasProof(s,wrong)).toBe(false);
+   s=apply(s,{type:'diagnose',fault},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=apply(s,{type:'scopeProbe',node:'scopeSource'},{type:'scopeProbe',node:'scopeReceived'},{type:'scopeProbe',node:'scopeGround'},{type:'recordSignal',kind:'scope',settings:{timeDiv:2,voltDiv:1,channels:true,trigger:false}},{type:'recordSignal',kind:'motor'},{type:'toggleLights'},{type:'scopeClear'},{type:'isolate'},{type:'recordSignal',kind:'mechanical',mechanical:{profile:'matched',cursors:[3,4,5,3]}},{type:'isolate'},{type:'toggleLights'});
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');expect(s.history?.[0].signal).toHaveLength(6);
   });
  }
