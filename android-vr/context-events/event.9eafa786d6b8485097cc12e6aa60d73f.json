@@ -1,0 +1,15 @@
+{
+  "uid": "event.9eafa786d6b8485097cc12e6aa60d73f",
+  "entity": "work.course.r17",
+  "op": 2,
+  "at": "2026-12-29T10:41:57.871805Z",
+  "state": "qualified",
+  "summary": "R17 M51/52: 38/52 reviewed; course 52501695823 SUCCESS, Docker targeted smoke 52501695706 SUCCESS",
+  "reason": "Точная квалификация кандидата, без утверждения релиза и полной браузерной проверки.",
+  "ref": "5767e2cd536299956999a1d2cd596504929b0a6b",
+  "next": "Включить в следующий обычный пакет продукта",
+  "related": [
+    "course.51",
+    "course.52"
+  ]
+}

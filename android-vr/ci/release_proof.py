@@ -47,7 +47,7 @@ COURSE_STEPS = (
     "Validate reviewed course SVG files",
     "Run npm run lint",
     "Run npm run typecheck",
-    "Run npm run build",
+    "Build verified course",
 )
 HEX = re.compile(r"^[a-f0-9]{40}$")
 DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")

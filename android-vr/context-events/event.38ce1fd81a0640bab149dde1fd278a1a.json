@@ -1,0 +1,15 @@
+{
+  "uid": "event.38ce1fd81a0640bab149dde1fd278a1a",
+  "entity": "work.course.r16",
+  "op": 2,
+  "at": "2026-12-29T10:31:00.039777Z",
+  "state": "qualified",
+  "summary": "R16 M49/50: 36/52 checked; course 52500482638 SUCCESS, targeted Docker smoke 52500482640 SUCCESS",
+  "reason": "Обе проверки точного кандидата; не полная браузерная квалификация и не релиз.",
+  "ref": "6c04fa68c51c4f88b78670ac91ebe82e9df60872",
+  "next": "Интеграция в обычный выпуск продукта",
+  "related": [
+    "course.49",
+    "course.50"
+  ]
+}

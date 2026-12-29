@@ -67,6 +67,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  const file=testInfo.outputPath('actual-before-ending-v1.json');
  const [download]=await Promise.all([page.waitForEvent('download'),click('Скачать сохранение')]);await download.saveAs(file);
  const exported=JSON.parse(readFileSync(file,'utf8'));expect(exported.history).toEqual(before.history);expect(exported.storyEnding).toBeUndefined();
+ if(process.env.CONTACT_SAVE_BENCH==='1'){const {measureSaveDedup}=await import('./save-perf.mjs');await measureSaveDedup(file,testInfo.outputPath('save-dedup-benchmark.json'));}
  const verify=async(choice,title)=>{
   await page.getByTestId('story-end-'+choice).click();
   await expect(page.getByTestId('story-complete')).toContainText(title);

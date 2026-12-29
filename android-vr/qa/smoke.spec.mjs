@@ -4,13 +4,25 @@ import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 import {controls,playerSlots,watchErrors} from './family/support.mjs';
 
-test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page,context}) => {
+const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
+const browserLoad=page=>page.evaluate(()=>{
+  const nav=performance.getEntriesByType('navigation')[0];
+  const js=performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.endsWith('.js')).map(r=>({path:new URL(r.name).pathname,encodedBytes:r.encodedBodySize,decodedBytes:r.decodedBodySize,transferBytes:r.transferSize,responseEndMs:Math.round(r.responseEnd)}));
+  return {observedAtMs:Math.round(performance.now()),domContentLoadedMs:Math.round(nav?.domContentLoadedEventEnd||0),js,encodedJsBytes:js.reduce((n,r)=>n+r.encodedBytes,0),decodedJsBytes:js.reduce((n,r)=>n+r.decodedBytes,0),transferJsBytes:js.reduce((n,r)=>n+r.transferBytes,0)};
+});
+
+test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page,context},testInfo) => {
   test.setTimeout(120000);
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
   await page.goto('/');
   expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
   const canvas = page.locator('canvas[data-ready="true"]');
   await expect(canvas).toHaveCount(1);
+  const cold=await browserLoad(page);
+  expect(cold.js.length).toBeGreaterThan(0);
+  expect(cold.js.filter(r=>rareChunk.test(r.path))).toEqual([]);
+  await testInfo.attach('initial-browser-load',{body:JSON.stringify(cold,null,2),contentType:'application/json'});
+  console.log(`Cold browser sample: ${cold.encodedJsBytes} encoded JS bytes, ${cold.decodedJsBytes} decoded bytes, ready canvas observed at ${cold.observedAtMs} ms`);
   await canvas.focus();
   await expect(canvas).toHaveAttribute('data-position', /\d/);
   const before = await canvas.getAttribute('data-position');
@@ -67,10 +79,33 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await expect(page.getByLabel('Выбор следующего заказа')).toHaveValue('4');
   await page.getByRole('button',{name:'КПК',exact:true}).click();
   await expect(page.locator('.archive-order')).toHaveCount(1);
-  await page.getByTestId('course-map-open').click();
-  const expected=readCourseRegistry().map(m=>m.id);
-  await expect(page.locator('.course-panel [data-module-id]')).toHaveCount(expected.length);
-  expect(await page.locator('.course-panel [data-module-id]').evaluateAll(xs=>xs.map(x=>x.dataset.moduleId))).toEqual(expected);
+  const beforeCourse=await browserLoad(page);
+  expect(beforeCourse.js.filter(r=>rareChunk.test(r.path))).toEqual([]);
+  const worldHandle=await canvas.elementHandle();
+  // Hold just the requested lazy chunk so the localized loading affordance is exercised.
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  await page.route('**/CoursePanel-*.js',async route=>{await gate;await route.continue();});
+  try {
+    await page.getByTestId('course-map-open').click();
+    await expect(page.getByTestId('panel-loading')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Заказ',exact:true})).toBeVisible();
+    expect(await worldHandle.evaluate(el=>el.isConnected)).toBeTruthy();
+    await expect(page.locator('.status')).toContainText('100 XP');
+  } finally {release();}
+  const source=readCourseRegistry();
+  const expected=source.map(({id,sourceSha,questionSha,reviewStatus})=>({id,sourceSha,questionSha,reviewStatus}));
+  const cards=page.locator('.course-panel [data-module-id]');
+  await expect(cards).toHaveCount(expected.length);
+  expect(await cards.evaluateAll(xs=>xs.map(x=>({id:x.dataset.moduleId,sourceSha:x.dataset.sourceSha,questionSha:x.dataset.questionSha,reviewStatus:x.dataset.reviewStatus})))).toEqual(expected);
+  await expect(page.getByTestId('course-editorial-summary')).toContainText(source.filter(m=>m.editorialReviewed).length+'/'+source.length);
+  const afterCourse=await browserLoad(page);
+  expect(afterCourse.js.some(r=>/\/CoursePanel-[^/]+\.js$/.test(r.path))).toBeTruthy();
+  await testInfo.attach('demand-loaded-course',{body:JSON.stringify({before:beforeCourse,after:afterCourse},null,2),contentType:'application/json'});
+  await page.getByRole('button',{name:'Заказ',exact:true}).click();
+  await phase('Заказ выдан');
+  await expect(page.locator('.status')).toContainText('100 XP');
+  expect(await worldHandle.evaluate(el=>el.isConnected)).toBeTruthy();
   expect(errors).toEqual([]);
 });
 

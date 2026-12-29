@@ -11,7 +11,7 @@ import re
 import subprocess
 import zipfile
 
-from input_proof import tracked_digest
+from input_proof import tracked_digest, excluded
 from release_proof import (TRUSTED, HEX, canonical_hash, validate_input, valid_run,
                            valid_job, valid_artifact, gh_api, gh_archive, exact_receipt,
                            verified_original, select_proof, write_outputs)
@@ -246,9 +246,33 @@ def verify_current_family(api,repo,rid,attempt,sha,name,key,allow_current=False)
         raise ValueError("family inputs differ from original actual result")
 
 
+def course_only_paths(paths):
+    """A draft-only shortcut: actual course content/action or known nonruntime docs."""
+    paths=list(paths)
+    course=lambda p:p.startswith(("курс по автоэлектрике/","action/"))
+    return bool(paths) and any(course(p) for p in paths) and all(course(p) or excluded(p) for p in paths)
+
+
+def course_only_draft(sha):
+    try:
+        base=subprocess.run(["git","merge-base",sha,"refs/remotes/origin/main"],
+                            check=True,capture_output=True,timeout=30).stdout.decode().strip()
+        if not HEX.fullmatch(base):
+            return False
+        # Do not collapse a rename across input boundaries into only its destination.
+        raw=subprocess.run(["git","diff","--name-only","--no-renames","-z",base,sha,"--"],
+                           check=True,capture_output=True,timeout=30).stdout
+        return course_only_paths([n.decode("utf-8") for n in raw.split(b"\x00") if n])
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return False
+
+
 def plan(repo, sha, current, event, branch):
     configured = projects()
     profile = "release" if branch in TRUSTED and event in ("push","workflow_dispatch") else "draft"
+    if profile == "draft" and event == "push" and branch.startswith("contact/draft/") and course_only_draft(sha):
+        print("Course-only draft: fresh Docker build + ordinary browser course-map smoke and course integrity; no unrelated family/system matrix. Not release evidence.")
+        return [], profile
     # Main/alignment exact SHA already qualified: verify actual artifact receipt
     # rather than starting three duplicate Docker stacks. New SHA still uses keys.
     if profile == "release" and event == "push":

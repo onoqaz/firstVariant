@@ -240,6 +240,8 @@ jobs:
         working-directory: android-vr
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Plan actual independent browser projects
         id: plan
         env:
@@ -377,7 +379,11 @@ jobs:
       - name: Build system QA
         run: docker compose build qa
       - name: Run normal system scenarios
-        run: docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
+        run: |
+          args=()
+          if [[ "$SYSTEM" == story ]]; then args+=(-e CONTACT_SAVE_BENCH=1); fi
+          if [[ "$SYSTEM" == world ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
+          docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
       - name: Capture system diagnostics
         if: failure()
         run: docker compose logs --no-color > artifacts/system-compose.log

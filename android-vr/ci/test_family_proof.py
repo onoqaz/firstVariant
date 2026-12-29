@@ -1,6 +1,6 @@
 """Small receipt-routing fixtures, not gameplay unit tests."""
 import unittest
-from family_proof import projects, project_omissions, report_test_count
+from family_proof import projects, project_omissions, report_test_count, course_only_paths
 
 
 def report(project):
@@ -34,3 +34,12 @@ class FamilyReceiptPolicy(unittest.TestCase):
         omitted=project_omissions(name, configured)
         self.assertTrue(omitted.issubset({"android-vr/qa/family/"+p["spec"] for n,p in configured.items() if n!=name}))
         self.assertFalse(any("support.mjs" in p or "projects.json" in p or "game/" in p for p in omitted))
+
+    def test_course_only_draft_path_policy(self):
+        course="курс по автоэлектрике/metadata/M01.json"
+        self.assertTrue(course_only_paths([course,"action/src/course.ts","android-vr/42-course-compression-plan.md"]))
+        self.assertFalse(course_only_paths(["android-vr/42-course-compression-plan.md"]))
+        for shared in ("shared/course-registry.mjs","android-vr/game/src/App.tsx",
+                       "android-vr/qa/smoke.spec.mjs",".github/workflows/contact-ci.yml",
+                       "unknown/new-source.js"):
+            self.assertFalse(course_only_paths([course,shared]))

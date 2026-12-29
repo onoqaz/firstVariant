@@ -11,6 +11,16 @@ const targets:{id:TracerTarget;test:string;x:number;y:number;w:number;h:number;l
  {id:'впускной стык',test:'joint',x:187,y:86,w:54,h:49,label:'Впускной стык'},
  {id:'вакуумная ветвь',test:'vacuum',x:239,y:132,w:51,h:38,label:'Вакуумная ветвь'}
 ];
+// Desktop side console and mobile render at ~322 px. Keep callouts inside the
+// actual diagram and separate the two lower-right targets.
+const caption:Record<string,{x:number;y:number;anchor:'middle'|'end'}>={
+ port:{x:126,y:29,anchor:'middle'},
+ cap:{x:328,y:69,anchor:'end'},
+ wrong:{x:329,y:170,anchor:'end'},
+ filter:{x:153,y:151,anchor:'middle'},
+ joint:{x:209,y:140,anchor:'middle'},
+ vacuum:{x:236,y:181,anchor:'middle'}
+};
 const tools:{id:TracerTool;label:string;x:number}[]=[{id:'hose',label:'Шланг',x:49},{id:'plug',label:'Заглушка',x:163},{id:'lens',label:'Лупа',x:277}];
 type Props={fault:MixtureFault;repaired:boolean;safe:boolean;rows:MixtureRecord[];onRecord:(zone:SmokeZone)=>void};
 export default function SmokeTracer({fault,repaired,safe,rows,onRecord}:Props){
@@ -46,9 +56,10 @@ export default function SmokeTracer({fault,repaired,safe,rows,onRecord}:Props){
  <rect x="116" y="43" width="22" height="14" rx="3" fill="#41585b" stroke="#d6c18b"/><circle cx="126" cy="50" r="4" fill={s.hose?'#94c5ad':'#172a2e'}/>
  <circle cx="307" cy="48" r="7" fill={s.sealed?'#99845e':'#172a2e'} stroke="#c8bd8f" strokeWidth="2"/>{s.sealed&&<path d="M300 40H314V48H300Z" fill="#d6c18b"/>}
  {s.hose&&<path d="M83 117 C113 121 91 36 126 50" stroke="#b2b89d" strokeWidth="5" fill="none"/>}
- {s.running&&<><path d="M126 59L142 76H180L194 87H222L233 65H276L300 51M229 83V128L260 143" className="tracer-flow"/><text x="307" y="18" fontSize="9" textAnchor="end" fill="#a6d7cb">Поток по контуру</text></>}
+ {s.running&&<><path d="M126 59L142 76H180L194 87H222L233 65H276L300 51M229 83V128L260 143" className="tracer-flow"/><text x="328" y="17" fontSize="10" textAnchor="end" fill="#b9e4d4" stroke="#18292e" strokeWidth="2" paintOrder="stroke">Поток по контуру</text></>}
  {selected&&recordable&&<><ellipse cx={selected.x+selected.w/2} cy={selected.y+selected.h/2} rx={selected.w*.49} ry={selected.h*.43} fill="none" stroke="#f0d89d" strokeWidth="2.5" strokeDasharray="4 2"/>{plume&&<g className="tracer-plume" data-testid="tracer-plume"><path d={'M'+(selected.x+selected.w/2)+' '+(selected.y+selected.h/2)+'q-10 -18 4 -24t-3 -19'} stroke="#e2e6d8" strokeWidth="8" fill="none" strokeLinecap="round" opacity=".85"/><circle cx={selected.x+selected.w/2-3} cy={selected.y-9} r="9" fill="#d9e3d7" opacity=".5"/><circle cx={selected.x+selected.w/2+2} cy={selected.y-24} r="12" fill="#d9e3d7" opacity=".3"/></g>}</>}
- {targets.map(t=><g key={t.test} role="button" tabIndex={0} aria-label={t.label} data-testid={'tracer-target-'+t.test} onClick={()=>send({type:'target',target:t.id})} onKeyDown={e=>key(e,()=>send({type:'target',target:t.id}))}><rect x={t.x} y={t.y} width={t.w} height={t.h} rx="6" fill="transparent" stroke={s.observed===t.id?'#eacc82':'transparent'} strokeDasharray="3 3"/><text x={t.x+t.w/2} y={t.y+t.h+9} textAnchor="middle" fontSize="8.5" fill="#e4e6d5">{t.label}</text></g>)}
+ {targets.map(t=><g key={t.test} role="button" tabIndex={0} aria-label={t.label} data-testid={'tracer-target-'+t.test} onClick={()=>send({type:'target',target:t.id})} onKeyDown={e=>key(e,()=>send({type:'target',target:t.id}))}><rect x={t.x} y={t.y} width={t.w} height={t.h} rx="6" fill="transparent" stroke={s.observed===t.id?'#eacc82':'transparent'} strokeDasharray="3 3"/></g>)}
+ {targets.map(t=><text key={'caption-'+t.test} x={caption[t.test].x} y={caption[t.test].y} textAnchor={caption[t.test].anchor} fontSize="10" fill="#f0eee0" stroke="#18292e" strokeWidth="2.8" paintOrder="stroke" strokeLinejoin="round" pointerEvents="none">{t.label}</text>)}
  <rect x="7" y="188" width="326" height="31" rx="5" fill="#243c44" stroke="#587379"/>
  {tools.map(t=><g role="button" tabIndex={0} key={t.id} data-testid={'tracer-tool-'+t.id} aria-label={t.label} aria-pressed={s.tool===t.id} onPointerDown={e=>begin(e,t.id)} onKeyDown={e=>key(e,()=>send({type:'tool',tool:t.id}))}><rect x={t.x-42} y="190" width="84" height="26" rx="5" fill={s.tool===t.id?'#6a664a':'#172c33'} stroke={s.tool===t.id?'#e1ca85':'#607a7e'}/><text x={t.x} y="206" textAnchor="middle" fontSize="11" fill="#e9e6d5">{t.label}</text></g>)}
  {tip&&<circle cx={tip.x} cy={tip.y} r="9" fill="#e0d197" opacity=".72" pointerEvents="none"/>}

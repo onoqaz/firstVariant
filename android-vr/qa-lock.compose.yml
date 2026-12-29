@@ -1,0 +1,20 @@
+name: contact-qa-lock
+services:
+  lock:
+    image: mcr.microsoft.com/playwright:v1.51.1-noble@sha256:146d046a8d79a1b3a87596c4457b0b1c47f811bf4fc2cc1b99e873ae7f1cbbbd
+    volumes:
+      - ./qa/package.json:/input/package.json:ro
+      - ./artifacts/qa-lock:/output
+    command:
+      - sh
+      - -ec
+      - |
+        mkdir -p /tmp/contact-qa-lock
+        cp /input/package.json /tmp/contact-qa-lock/package.json
+        cd /tmp/contact-qa-lock
+        node --version
+        npm --version
+        npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        cp package.json package-lock.json /output/
+        sha256sum package-lock.json | tee /output/package-lock.sha256
+        node -e 'console.log("QA_LOCK_BASE64="+require("fs").readFileSync("package-lock.json").toString("base64"))'

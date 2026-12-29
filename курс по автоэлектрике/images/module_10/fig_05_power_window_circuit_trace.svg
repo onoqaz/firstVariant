@@ -5,7 +5,7 @@
 
   <!-- Power Rail 30 -->
   <line x1="40" y1="86" x2="720" y2="86" stroke="#dc2626" stroke-width="4"/>
-  <text x="46" y="78" font-size="12" font-weight="700" fill="#dc2626">Шина 30 (+12 В постоянно)</text>
+  <text x="46" y="78" font-size="12" font-weight="700" fill="#dc2626">Шина 30 (источник)</text>
 
   <!-- Fuse F27 -->
   <line x1="150" y1="86" x2="150" y2="112" stroke="#dc2626" stroke-width="2.5"/>
@@ -26,10 +26,10 @@
 
   <!-- Connector X106 & Motor M -->
   <rect x="412" y="160" width="166" height="120" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-  <text x="495" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">Мотор M + Модуль</text>
-  <text x="424" y="207" font-size="11" font-weight="700" fill="#dc2626">Пин 2 (X106): +12 В</text>
+  <text x="495" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">Модуль + мотор M</text>
+  <text x="424" y="207" font-size="11" font-weight="700" fill="#dc2626">Пин 2 (X106): вход</text>
   <text x="424" y="234" font-size="11" font-weight="700" fill="#2563eb">Пин 3 (X106): LIN / упр.</text>
-  <text x="424" y="261" font-size="11" font-weight="700" fill="#1e293b">Пин 1 (X106): Масса</text>
+  <text x="424" y="261" font-size="11" font-weight="700" fill="#1e293b">Пин 1 (X106): возврат</text>
 
   <!-- Control branch from BCM J519 -->
   <rect x="616" y="182" width="116" height="94" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
@@ -44,11 +44,11 @@
   <line x1="282" y1="257" x2="282" y2="294" stroke="#1e293b" stroke-width="3.5"/>
   <line x1="264" y1="294" x2="300" y2="294" stroke="#1e293b" stroke-width="3"/>
   <line x1="271" y1="300" x2="293" y2="300" stroke="#1e293b" stroke-width="2.5"/>
-  <text x="345" y="274" font-size="11" font-weight="700" fill="#1e293b">2.5 BR → Масса N01 (стойка)</text>
+  <text x="345" y="274" font-size="11" font-weight="700" fill="#1e293b">G01: возврат</text>
 
   <!-- 3 Diagnostic Steps Box -->
   <rect x="24" y="316" width="712" height="68" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
   <text x="38" y="336" font-size="12" font-weight="700" fill="#166534">Точки замеров на разъёме X106 до замены мотора:</text>
-  <text x="38" y="354" font-size="11" fill="#1e293b">1) Лампа 21 Вт между пин 2 и массой = горит ярко? (Нет → F27, K1 или красный провод в гофре).</text>
-  <text x="38" y="372" font-size="11" fill="#1e293b">2) Падение U пин 1 → масса кузова &lt; 0,1 В? (Нет → N01 / чёрно-коричневый провод). 3) Сигнал на пин 3? (Если всё есть — дефект мотора).</text>
+  <text x="38" y="354" font-size="11" fill="#1e293b">1) Архив под нагрузкой: АКБ 12,4 В; X106:2 к АКБ− 10,8 В. Падение плюса 1,6 В.</text>
+  <text x="38" y="372" font-size="11" fill="#1e293b">2) X106:1 к АКБ− 0,2 В: между входами 10,6 В. 3) Команда отдельно; далее локализовать ветвь.</text>
 </svg>

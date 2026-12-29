@@ -644,3 +644,50 @@ of a separate full per small branch. Source-only role of local
 developer tools merge_scope/scaffold explicitly excluded; unknown
 new tool paths still included by default. Generated game data remain
 tracked/validated.
+
+
+### Sprint product2 draft and remaining pipeline cost
+
+First trusted `23513958` run [52500993177](https://github.com/onoqaz/firstVariant/actions/runs/52500993177)
+was cancelled at 10:46:28 UTC in its full browser step;
+all 13 families and both system jobs had passed, but cancellation is
+**not** a release qualification. Owner confirmed manual cancellation
+because the newer candidate had already passed draft checks.
+The superseding
+product2 descendant `bd77e4bc` has actual draft
+[52501560405](https://github.com/onoqaz/firstVariant/actions/runs/52501560405)
+and course52501560412 green, wall5m10, 25 direct/13 groups, normal2,
+five system projects (story, world, compatibility, hints, tuning).
+The trusted qualification52505498712 is separate and pending at
+this snapshot. Do not repeat a cancelled obsolete build merely to
+release an ancestor: qualify the actual current descendant instead.
+
+Independent job preparation measured sum946s across15 Docker
+builds (~15m46 runner work), critical path ~63s, not 15m wall.
+Course sync1s/job38s: do not overengineer job parallelism there.
+QA Playwright deps now have a real lock generated inside pinned
+Docker (generator52503635302, artifact18136923495, SHA256
+2b43e5543298e0cd1a205c3e3a5f36d2f846882a11009033bb38bd471891d811).
+`npm ci` is before frequently changed game/course COPY, keeping
+that layer stable for future cache work. Developer build retains
+prebuild, verified CI build runs Vite after explicit sync/integrity,
+lint and typecheck; no double prebuild. Cache speed not claimed
+until actual comparable cold/warm observations.
+
+Course-only **draft** push route: merge-base with origin/main,
+complete no-renames path diff. At least one actual course/action
+path, everything else known nonruntime. Unknown/shared/game/QA/
+workflow changes => ordinary matrix; explicit dispatch/PR ordinary
+matrix. Course-only draft builds exact web in Docker and runs normal
+browser XP/save + actual course card source/question SHA and review
+status/count, independent course CI remains. No unrelated family
+or world/story replay; no publication or trusted release evidence.
+Trusted qualification remains unchanged until an actual course-only
+release proof is designed and demonstrated.
+
+Next performance draft records actual cold/demand-load browser
+resources vs product2 Vite entry 1572.82kB JS / gzip435.53kB,
+optional story genuine save archive benchmark, and world idle RAF/
+WebGL clear count/response proxy. Profiling is not a production
+scheduler or save-format change. No standalone full solely for
+these measurements.
