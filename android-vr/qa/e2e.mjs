@@ -89,7 +89,7 @@ const harnessPlay=async(fault,repairLabel)=>{
  await click(repairLabel);await phase('Контроль результата');await click('Выдать автомобиль');await phase('Контроль результата');
 };
 const takeMeter=async()=>{const b=button('Взять мультиметр');if(await b.count())await b.click();};
-const chooseMode=async mode=>{await takeMeter();await page.getByTestId('meter-mode-'+mode).click();};
+const chooseMode=async mode=>{await takeMeter();await page.getByTestId('meter-mode-'+mode).click();if(mode==='clamp'&&(await page.getByTestId('clamp-status').innerText()).includes('ZERO нужен'))await page.getByTestId('clamp-zero').click();};
 const sampleVoltage=async(mode,red,black,expected)=>{await chooseMode(mode);await page.getByTestId('point-'+red).click();await page.getByTestId('point-'+black).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
 const sampleClamp=async(wire,expected)=>{await chooseMode('clamp');await page.getByTestId('wire-'+wire).click();if(expected!==undefined)assert.ok((await page.getByTestId('meter-reading').textContent()).includes(expected));await page.getByTestId('measure').click();await click('Снять щупы');};
 const labProbe=async(mode,red,black,expected,diagram=false)=>{

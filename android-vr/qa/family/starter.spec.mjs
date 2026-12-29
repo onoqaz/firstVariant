@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
-import {aimAndUse} from './spatial.mjs';
+import {aimAndUseFast} from './spatial.mjs';
 
 const SCENARIOS=[
  {...scenarioRef('starter','L1-010'),answer:'Недозаряд АКБ',repair:'Восстановить заряд АКБ',rest:'12.00',load:'7.74',clamp:true},
@@ -32,10 +32,22 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   // A mode alone cannot create an observation. Select the actual conductor
   // in the 3D world and use the ordinary record key, not a panel button.
   await expect(hud).not.toContainText('77.42');
-  await aimAndUse(page,-.51,1.10,.50,'Силовой провод стартера');
+  await aimAndUseFast(page,-.51,1.10,.50,'Силовой провод стартера');
+  await expect(canvas).toHaveAttribute('data-clamp-attached','true');
+  await expect(page.getByTestId('hud-clamp-status')).toContainText('ZERO нужен');
+  await canvas.focus();await page.keyboard.press('r');await expect(records).toHaveText('Записей: '+before);
+  // ZERO on a current-carrying wire is rejected. Detach, zero, then use real raycast again.
+  await page.getByTestId('hud-clamp-zero').click();await expect(page.getByTestId('hud-clamp-status')).toContainText('ZERO нужен');
+  await canvas.focus();await page.keyboard.press('q');await expect(canvas).toHaveAttribute('data-clamp-attached','false');
+  await page.getByTestId('hud-clamp-zero').click();await expect(page.getByTestId('hud-clamp-status')).toContainText('ZERO ✓');
+  await aimAndUseFast(page,-.51,1.10,.50,'Силовой провод стартера');
   await expect(hud).toContainText('77.42');
+  await page.getByTestId('hud-clamp-reverse').click();await expect(canvas).toHaveAttribute('data-clamp-direction','-1');await expect(hud).toContainText('-77.42');
   await canvas.focus();await page.keyboard.press('r');
   await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(before+1);
+  await page.getByTestId('hud-clamp-reverse').click();await expect(canvas).toHaveAttribute('data-clamp-direction','1');await expect(hud).not.toContainText('-77.42');
+  await canvas.focus();await page.keyboard.press('r');
+  await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(before+2);
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
   await testInfo.attach('held-meter-clamp',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(selector).toHaveCount(0);
@@ -43,6 +55,8 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await expect(page.getByTestId('meter-reading')).toContainText('77.42');
   const history=page.locator('.instrument-history');await history.locator('summary').click();
   await expect(history.locator('li').filter({hasText:'Клещи: Силовой провод стартера'}).first()).toContainText('77.42 А');
+  await expect(history.locator('li').filter({hasText:'Клещи: Силовой провод стартера'}).last()).toContainText('-77.42 А');
+  await expect(page.getByTestId('clamp-status')).toContainText('ZERO ✓');
   await click('Снять щупы');await chooseMode('V');
  }
  await measure('batteryPlus','batteryMinus',scenario.load);
