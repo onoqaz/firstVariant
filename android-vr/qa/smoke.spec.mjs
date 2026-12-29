@@ -171,7 +171,9 @@ test.describe('mobile', () => {
     await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await testInfo.attach('mobile-immersive-closed',{body:await page.screenshot(),contentType:'image/png'});
-    await page.getByTestId('panel-toggle').tap();
+    const canvas=page.getByTestId('workshop-canvas'),beforeLookup=await playerSlots(page);
+    await expect(canvas).toHaveAttribute('data-position',/\d/);await canvas.focus();
+    await page.keyboard.press('KeyI');
     await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
     await expect(page.locator('.world')).toHaveAttribute('inert','');
     const stationary=await page.getByTestId('workshop-canvas').getAttribute('data-position');
@@ -179,8 +181,18 @@ test.describe('mobile', () => {
     await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-position',stationary);
     await page.getByRole('button', {name:'КПК',exact:true}).tap();
     await page.getByTestId('terminal-reference-open').tap();
-    await page.getByTestId('terminal-query').fill('31');
-    await expect(page.getByTestId('terminal-31')).toContainText('Масса');
+    const query=page.getByTestId('terminal-query');
+    await query.fill('31');await expect(page.getByTestId('terminal-31')).toContainText('Масса');
+    // The physical I key remains normal editing input; Escape is a drawer action.
+    await query.press('End');await query.press('i');await expect(query).toHaveValue('31i');
+    await expect(page.getByTestId('diagnostic-panel')).toBeVisible();
+    await query.fill('31');await expect(query).toBeFocused();
+    await query.press('Escape');
+    await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+    await expect(canvas).toBeFocused();await expect(canvas).toHaveAttribute('data-position',stationary);
+    await expect(page.locator('.status')).toContainText('0 XP');expect(await playerSlots(page)).toEqual(beforeLookup);
+    await page.getByTestId('panel-toggle').tap();
+    await expect(query).toHaveValue('31');await expect(page.getByTestId('terminal-31')).toContainText('Масса');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
     const mobile=await scrollGeometry(page);
     expect(mobile.panel.overflowY).toBe('auto');
@@ -191,6 +203,14 @@ test.describe('mobile', () => {
     expect(mobileBottom.footer.bottom).toBeLessThanOrEqual(mobileBottom.panel.bottom+1);
     await testInfo.attach('mobile-scroll-geometry',{body:JSON.stringify({before:mobile,after:mobileBottom},null,2),contentType:'application/json'});
     await testInfo.attach('mobile-drawer-scroll',{body:await page.screenshot(),contentType:'image/png'});
+    // Measurement-only landscape investigation: log actual outer/document,
+    // diagnostic content and navigation rail extents before proposing a layout change.
+    await page.setViewportSize({width:740,height:320});
+    await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
+    const landscape=await scrollGeometry(page),rail=await page.locator('.panel-tabs').evaluate(e=>({clientHeight:e.clientHeight,scrollHeight:e.scrollHeight,scrollTop:e.scrollTop,overflowY:getComputedStyle(e).overflowY}));
+    await testInfo.attach('mobile-landscape-scroll-geometry',{body:JSON.stringify({landscape,rail},null,2),contentType:'application/json'});
+    console.log('Mobile landscape scroll: '+JSON.stringify({viewport:landscape.viewport,root:landscape.root,panel:landscape.panel,rail}));
+    await page.setViewportSize({width:390,height:844});
     // Report current accessibility debt from the specialist engine, rather than
     // inventing more bespoke DOM assertions or claiming legacy views are WCAG compliant.
     const result = await new AxeBuilder({page})

@@ -198,10 +198,12 @@ export default function App(){
  useEffect(()=>{
   const listener=(e:KeyboardEvent)=>{
    if(e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+   // Escape closes an open panel even from a focused search/input, but
+   // pointer lock keeps its native Escape behavior and local handlers win.
+   if(e.key==='Escape'&&panelOpen&&!document.pointerLockElement){e.preventDefault();if(tab==='orientation')closeMap();else closePanel();return;}
    const focused=e.target instanceof HTMLElement?e.target:null;
    if(focused?.matches('input,textarea,select,[contenteditable="true"]'))return;
    if(e.code==='KeyI'){e.preventDefault();if(panelOpen){if(tab==='orientation')closeMap();else closePanel();}else openPanel();}
-   if(e.key==='Escape'&&panelOpen&&!document.pointerLockElement){e.preventDefault();if(tab==='orientation')closeMap();else closePanel();}
   };
   window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);
  },[panelOpen,tab]);
