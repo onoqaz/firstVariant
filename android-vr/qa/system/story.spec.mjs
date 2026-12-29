@@ -13,6 +13,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
   await click('Следующий заказ');await phase('Знакомство');await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',uid);
   await click('Принять заказ');await phase('Диагностика');
  };
+ const note=async value=>{if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();await expect(page.getByTestId('story-notebook-line')).toContainText(value);};
  const story=async()=>{await page.getByTestId('story-open').click();await expect(page.getByTestId('story-panel')).toBeVisible();};
  const done=async xp=>{await click('Выдать автомобиль');await phase('Заказ выдан');await expect.poll(async()=>(await primary())?.xp).toBe(xp);};
  const ground=async()=>{
@@ -44,9 +45,9 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  };
  await page.goto('/');await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);await saveReady();
  expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
- await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','arrival');await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);
+ await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','arrival');await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);await note('Пока нет ни одного собственного диагноза');
  await click('Заказ');await click('Принять первый заказ');await phase('Диагностика');await ground();
- await story();await expect(page.getByTestId('story-goal-first')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','first');
+ await story();await expect(page.getByTestId('story-goal-first')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','first');await note('Первая запись о машине');
  await starter('order.0005','Недозаряд АКБ','Восстановить заряд АКБ','12.00','7.74',null,200);
  await starter('order.0006','Потери по плюсу стартера','Восстановить силовой плюс','12.60','11.42',['batteryPlus','starterPlus'],300);
  await relay('order.0008','Не замыкается контакт K1','Восстановить контакт реле','12.40',400);
@@ -58,7 +59,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await clamp('420');await sleepRecords('150',['0.100','0.075','1.080']);await click('Паразитная нагрузка при спящей сети');await phase('Согласованный ремонт');
  await click('Отключить питание цепи');await click('Устранить паразитную нагрузку');await phase('Контроль результата');
  await click('Подключить питание цепи');await sleepRecords('25',['0.100','0.075','0.080']);await done(600);
- await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','offer');await expect(page.getByTestId('story-final-report')).toContainText('L1-015A');await expect(page.getByTestId('story-goal-ready')).toHaveClass(/unlocked/);
+ await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','offer');await expect(page.getByTestId('story-final-report')).toContainText('L1-015A');await expect(page.getByTestId('story-goal-ready')).toHaveClass(/unlocked/);await note('Заключительный отчёт в архиве');
  const before=await primary();expect(before.version).toBe(1);expect(before.completed).toHaveLength(6);expect(before.history).toHaveLength(6);expect(before.storyEnding).toBeUndefined();
  const report=before.history.find(h=>h.orderUid==='order.0014');expect(report.sleep.some(r=>r.afterRepair===false)).toBe(true);expect(report.sleep.some(r=>r.afterRepair===true)).toBe(true);
  // Actual portable export; the second choice starts from this genuine evidence,
@@ -69,6 +70,9 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  const verify=async(choice,title)=>{
   await page.getByTestId('story-end-'+choice).click();
   await expect(page.getByTestId('story-complete')).toContainText(title);
+  // Notebook derives a distinct ending without another progression mutation.
+  if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();
+  await expect(page.getByTestId('story-notebook-line')).toContainText(choice.endsWith('hybrid')?'рядом схема':'На столе договор');
   await expect(page.locator('.world-dialog')).toContainText('Добро пожаловать');
   await expect.poll(async()=>(await primary())?.storyEnding).toEqual({choiceUid:choice,caseUid:'order.0014'});
   const after=await primary();expect(after.xp).toBe(before.xp);expect(after.cash).toBe(before.cash);expect(after.history).toEqual(before.history);

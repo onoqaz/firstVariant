@@ -1,5 +1,6 @@
 import {usesHintLadder,hintGoal} from './hintLadder';
 import {STORY,STORY_ENDINGS} from './storyModel';
+import {storyScene,storyNotebook} from './storyScenes';
 import {text,type TextUid} from './data/texts';
 import {createDebugSession,debugEnabled} from './debugSession';
 import {debugCatalog} from './data/debugCatalog';
@@ -176,8 +177,8 @@ export default function App(){
   if(id==='recordMeter'){run({type:'measure'});return;}
   if(id==='clearMeter'){run({type:'clearProbes'});return;}
   if(id==='repairTarget'){setTab('order');if(s.doorWork&&s.guess==='doorHarness'){setDialog('Осмотри X2: проверка контактов и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="connector-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess&&isHarnessFault(s.guess)){setDialog('Осмотри жгут: трассировка и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="harness-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess)run({type:'repair',fault:s.guess});return;}
-  if(id==='master'){if(s.phase==='intro')run({type:'start',seed:s.seed});else if(storyEnabled&&s.phase==='done'){setTab('progress');setDialog(story.ending?text(STORY_ENDINGS[story.ending.choiceUid].mentorReplyTextUid as TextUid,presentation):text(story.narrativeTextUid,presentation));}else run({type:'hint'});return;}
-  if(String(id)==='homeJournal'&&storyEnabled){setTab('progress');setDialog(text((story.ending?STORY.homeAfterTextUid:STORY.homeTextUid) as TextUid,presentation));return;}
+  if(id==='master'){if(s.phase==='intro'){run({type:'start',seed:s.seed});if(storyEnabled&&story.stage==='arrival')setDialog(text('text.npc.master.scene',presentation)+': '+text('text.story.scene.master.arrival',presentation));}else if(storyEnabled&&s.phase==='done'){setTab('progress');const line=storyScene('master',story.stage);setDialog(story.ending?text(STORY_ENDINGS[story.ending.choiceUid].mentorReplyTextUid as TextUid,presentation):text('text.npc.master.scene',presentation)+': '+text(line??story.narrativeTextUid,presentation));}else run({type:'hint'});return;}
+  if(String(id)==='homeJournal'&&storyEnabled){setTab('progress');setDialog(text('text.story.notebook.title',presentation)+': '+text(storyNotebook(story.stage,story.ending),presentation));return;}
   if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
   if(id==='switch'){if(isChargeCase(s.variant))run({type:'chargeMode',mode:s.lights?'off':'idle'});else if(isBodyCase(s.variant))run({type:'bodyCommand'});else if(isSleepCase(s.variant))run({type:'sleepWake'});else run({type:'toggleLights'});return;}
   if(id==='lena'){dispatch({type:'cafeQuest',action:'discover'});setTab('side');const d=worldLine('lena',s,presentation);setDialog(d.name+': '+d.line);return;}
@@ -198,7 +199,7 @@ export default function App(){
   if(isSignalCase(s.variant)&&String(id).startsWith('scope')){run({type:'scopeProbe',node:id as import('./model').ScopeNode});return;}
   if(id in POINTS){run({type:'probe',point:id as Point});return;}
   if(id in WIRES){run({type:'clamp',wire:id as ClampWire});return;}
-  const dialogue=worldLine(id as WorldInteract,s,presentation);setTab('order');setDialog(dialogue.name+': '+dialogue.line);
+  const dialogue=worldLine(id as WorldInteract,s,presentation);setTab('order');const scene=storyEnabled&&(s.phase==='intro'||s.phase==='done')?storyScene(id,story.stage):undefined;setDialog(dialogue.name+': '+(scene?text(scene,presentation)+(id==='tamara'?' '+dialogue.line:''):dialogue.line));
  };
  const timing=isTiming(s.variant),starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant),signal=isSignalCase(s.variant),sleep=isSleepCase(s.variant),charge=isChargeCase(s.variant),body=isBodyCase(s.variant),sensor=isSensorCase(s.variant),ntc=isNtc(s.variant);
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;

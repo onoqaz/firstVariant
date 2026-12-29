@@ -1,5 +1,6 @@
 import {STORY,STORY_ENDINGS,type StoryEndingUid} from './storyModel';
 import {storyProgress,type GameState} from './model';
+import {storyNotebook} from './storyScenes';
 import {text,type TextUid} from './data/texts';
 
 type Props={state:GameState;onEnding:(choice:StoryEndingUid)=>void;onOrder:(seed:number)=>void};
@@ -11,6 +12,7 @@ export default function StoryPanel({state:s,onEnding,onOrder}:Props){
   <div className="success"><b>✓ История завершена</b><span>{t(ending.endingTextUid)}</span></div>
   {view.report&&<p className="tiny">Заключительный отчёт: {view.report.caseId} · {view.report.complaint} · {view.report.observations} записей.</p>}
   <p>{t(STORY.completeTextUid)}</p>
+  <details data-testid="story-notebook"><summary>{text('text.story.notebook.title')}</summary><p data-testid="story-notebook-line">{text(storyNotebook(view.stage,view.ending))}</p><small>{text('text.story.place.home')}</small></details>
  </section>;
  const goals=[
   {id:'first',title:'Первый клиент',done:view.first,detail:Math.min(view.count,STORY.firstOrders)+'/'+STORY.firstOrders+' заказ'},
@@ -22,6 +24,7 @@ export default function StoryPanel({state:s,onEnding,onOrder}:Props){
  return <section className="career-overview" data-testid="story-panel" data-stage={view.stage}>
   <span className="kicker">СЮЖЕТ · БЕРЁЗОВКА</span><h2>{t(STORY.titleTextUid)}</h2>
   <p data-testid="story-narrative">{text(view.narrativeTextUid)}</p>
+  <details data-testid="story-notebook"><summary>{text('text.story.notebook.title')}</summary><p data-testid="story-notebook-line">{text(storyNotebook(view.stage,view.ending))}</p><small>{text('text.story.place.home')}</small></details>
   <div className="career-milestones">{goals.map(goal=><div key={goal.id} className={'career-milestone '+(goal.done?'unlocked':next?.id===goal.id?'current':'')} data-testid={'story-goal-'+goal.id}>
    <span className="milestone-mark">{goal.done?'✓':next?.id===goal.id?'◎':'○'}</span><div><b>{goal.title}</b><small>{goal.detail}</small></div>
   </div>)}</div>
@@ -31,7 +34,7 @@ export default function StoryPanel({state:s,onEnding,onOrder}:Props){
    {s.phase!=='done'&&<span>Заверши или прими текущую карточку; следующую можно выбрать после выдачи.</span>}
   </div>}
   {view.report&&<p className="tiny" data-testid="story-final-report">В архиве: {view.report.caseId} · {view.report.complaint} · {view.report.observations} записей.</p>}
-  {view.stage==='offer'&&<div className="task" data-testid="story-ending-offer"><b>Решение о будущем</b>
+  {view.stage==='offer'&&<div className="task" data-testid="story-ending-offer"><b>Решение о будущем</b><span>{text('text.story.place.master')}</span>
    {view.canFinish?(Object.keys(STORY_ENDINGS) as StoryEndingUid[]).map(uid=><button key={uid} className="primary" data-testid={'story-end-'+uid} onClick={()=>onEnding(uid)}>{t(STORY_ENDINGS[uid].buttonTextUid)}</button>):<span>Выдай текущий автомобиль, затем обсуди решение с мастером.</span>}
   </div>}
  </section>;
