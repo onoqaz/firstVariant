@@ -1,8 +1,10 @@
 import layout from './data/harnessScene.json';
-import {HARNESS_NODES,harnessTone,isHarnessFault,newHarness,type HarnessAction,type HarnessNode,type HarnessState} from './harnessModel';
+import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,harnessReady,harnessTone,isHarnessFault,newHarness,sectionLabel,type HarnessAction,type HarnessNode,type HarnessState,type HarnessSegment,type HarnessTool,type Joint} from './harnessModel';
 import type {GameState} from './model';
 
-export type HarnessWorldId=`harness-node-${HarnessNode}`|'harness-end-F1'|'harness-end-L1'|'harness-transmitter'|'harness-tool-receiver'|'harness-tool-tester';
+type WireId=typeof HARNESS_WIRES[number]['id'];
+export type HarnessSceneId=`harness-node-${HarnessNode}`|'harness-end-F1'|'harness-end-L1'|'harness-transmitter'|'harness-tool-receiver'|'harness-tool-tester'|`harness-segment-${HarnessSegment}`|`harness-joint-${Joint}`;
+export type HarnessWorldId=HarnessSceneId|`harness-tool-${HarnessTool}`|`harness-wire-${WireId}`;
 type XYZ=readonly [number,number,number];
 function coordinate(values:readonly number[],name:string):XYZ{
  if(values.length!==3||!values.every(Number.isFinite))throw new Error('Invalid harness scene coordinate: '+name);
@@ -24,50 +26,79 @@ export const harnessWorldLayout:{
  transmitter:coordinate(layout.transmitter,'transmitter'),
  tools:{receiver:coordinate(layout.tools.receiver,'tools.receiver'),tester:coordinate(layout.tools.tester,'tools.tester')}
 };
-export const HARNESS_WORLD_IDS:readonly HarnessWorldId[]=[...HARNESS_NODES.map(n=>`harness-node-${n}` as const),'harness-end-F1','harness-end-L1','harness-transmitter','harness-tool-receiver','harness-tool-tester'];
+export const HARNESS_REPAIR_TOOLS=HARNESS_TOOLS.filter(tool=>tool!=='receiver'&&tool!=='tester');
+const JOINTS=['left','right'] as const;
+export const HARNESS_SCENE_IDS:readonly HarnessSceneId[]=[
+ ...HARNESS_NODES.map(n=>`harness-node-${n}` as const),'harness-end-F1','harness-end-L1','harness-transmitter','harness-tool-receiver','harness-tool-tester',
+ ...HARNESS_SEGMENTS.map(seg=>`harness-segment-${seg.id}` as const),...JOINTS.map(j=>`harness-joint-${j}` as const)
+];
+export const HARNESS_WORLD_IDS:readonly HarnessWorldId[]=[...HARNESS_SCENE_IDS,...HARNESS_REPAIR_TOOLS.map(tool=>`harness-tool-${tool}` as const),...HARNESS_WIRES.map(w=>`harness-wire-${w.id}` as const)];
 export const isHarnessWorldId=(id:unknown):id is HarnessWorldId=>typeof id==='string'&&HARNESS_WORLD_IDS.includes(id as HarnessWorldId);
 export const harnessWorldState=(s:GameState)=>s.harness||newHarness();
 export const harnessWorldSafe=(s:GameState)=>!!s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire;
-export function harnessWorldActive(s:GameState):boolean{
- return s.phase==='repair'&&isHarnessFault(s.variant)&&['locate','checked'].includes(harnessWorldState(s).phase);
-}
+export function harnessWorldActive(s:GameState):boolean{return s.phase==='repair'&&isHarnessFault(s.variant);}
+export function harnessSceneVisible(s:GameState):boolean{return harnessWorldActive(s)||(isHarnessFault(s.variant)&&['retest','done'].includes(s.phase)&&harnessReady(s.harness)===true);}
 export function harnessWorldToolHeld(s:GameState):boolean{
  if(!harnessWorldActive(s))return false;const h=harnessWorldState(s);return h.phase==='locate'&&harnessWorldSafe(s)&&h.ends.length===2&&(h.tool==='receiver'||h.tool==='tester');
 }
+const repairStage=(h:HarnessState)=>h.phase!=='locate'&&h.phase!=='checked'&&h.phase!=='ready';
+const jointsStage=(h:HarnessState)=>repairStage(h)&&h.phase!=='confirmed'&&h.selected!==null&&h.wire!==null;
 export function harnessWorldTarget(s:GameState,id:HarnessWorldId):boolean{
  if(!harnessWorldActive(s))return false;
  const h=harnessWorldState(s);
  if(id==='harness-end-F1'||id==='harness-end-L1'){
   const n=id==='harness-end-F1'?'F1':'L1';return h.phase==='locate'?!h.ends.includes(n):h.phase==='checked'&&h.ends.includes(n);
  }
- return h.phase==='locate';
+ if(id==='harness-transmitter'||id.startsWith('harness-node-'))return h.phase==='locate';
+ if(id.startsWith('harness-segment-'))return h.phase==='confirmed';
+ if(id.startsWith('harness-joint-'))return jointsStage(h);
+ if(id.startsWith('harness-wire-'))return h.phase==='removed';
+ if(id.startsWith('harness-tool-'))return id==='harness-tool-receiver'||id==='harness-tool-tester'?h.phase==='locate':repairStage(h);
+ return false;
 }
 export function harnessWorldAction(s:GameState,id:HarnessWorldId):HarnessAction|null{
  if(!harnessWorldTarget(s,id))return null;
  const h=harnessWorldState(s);
  if(id==='harness-end-F1'||id==='harness-end-L1')return {type:h.phase==='checked'?'reconnect':'disconnect',node:id==='harness-end-F1'?'F1':'L1'};
  if(id==='harness-transmitter')return h.transmitter?{type:'transmitter',connect:false}:{type:'transmitter',connect:true,node:'F1'};
- if(id==='harness-tool-receiver'||id==='harness-tool-tester')return {type:'tool',tool:id==='harness-tool-receiver'?'receiver':'tester'};
- return {type:'node',node:id.slice('harness-node-'.length) as HarnessNode};
+ if(id.startsWith('harness-tool-')){const tool=HARNESS_TOOLS.find(t=>id===`harness-tool-${t}`);return tool?{type:'tool',tool}:null;}
+ if(id.startsWith('harness-wire-')){const wire=HARNESS_WIRES.find(w=>id===`harness-wire-${w.id}`);return wire?{type:'wire',wire:wire.id}:null;}
+ if(id.startsWith('harness-segment-')){const segment=HARNESS_SEGMENTS.find(seg=>id===`harness-segment-${seg.id}`);return segment?{type:'segment',segment:segment.id}:null;}
+ if(id==='harness-joint-left'||id==='harness-joint-right')return {type:'joint',joint:id==='harness-joint-left'?'left':'right'};
+ const node=HARNESS_NODES.find(n=>id===`harness-node-${n}`);return node?{type:'node',node}:null;
 }
 export function harnessWorldLabel(id:HarnessWorldId):string{
  if(id==='harness-end-F1'||id==='harness-end-L1')return 'Разъём жгута '+(id==='harness-end-F1'?'F1':'L1');
  if(id==='harness-transmitter')return 'Передатчик жгута';
  if(id==='harness-tool-receiver')return 'Приёмник трассировки';
  if(id==='harness-tool-tester')return 'Прибор проверки секции';
+ if(id==='harness-joint-left'||id==='harness-joint-right')return id==='harness-joint-left'?'Левый стык жгута':'Правый стык жгута';
+ if(id.startsWith('harness-segment-')){const segment=HARNESS_SEGMENTS.find(seg=>id===`harness-segment-${seg.id}`);if(segment)return 'Участок жгута · '+segment.label;}
+ if(id.startsWith('harness-tool-')){const tool=HARNESS_TOOLS.find(t=>id===`harness-tool-${t}`);if(tool)return HARNESS_TOOL_LABELS[tool];}
+ if(id.startsWith('harness-wire-')){const w=HARNESS_WIRES.find(row=>id===`harness-wire-${row.id}`);if(w)return w.label;}
  return 'Точка жгута '+id.slice('harness-node-'.length);
 }
-export function harnessWorldAnchor(id:HarnessWorldId):XYZ{
+export function harnessSegmentPoint(segment:HarnessSegment,t:number):XYZ{
+ const row=HARNESS_SEGMENTS.find(seg=>seg.id===segment);
+ if(!row)throw Error('Unknown harness segment');
+ const a=harnessWorldLayout.nodes[row.a],b=harnessWorldLayout.nodes[row.b];
+ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+}
+export function harnessWorldAnchor(id:HarnessSceneId,selected:HarnessSegment|null=null):XYZ{
  if(id==='harness-end-F1'||id==='harness-end-L1')return harnessWorldLayout.ends[id==='harness-end-F1'?'F1':'L1'];
  if(id==='harness-transmitter')return harnessWorldLayout.transmitter;
  if(id==='harness-tool-receiver'||id==='harness-tool-tester')return harnessWorldLayout.tools[id==='harness-tool-receiver'?'receiver':'tester'];
- return harnessWorldLayout.nodes[id.slice('harness-node-'.length) as HarnessNode];
+ if(id==='harness-joint-left'||id==='harness-joint-right')return selected?harnessSegmentPoint(selected,id==='harness-joint-left' ? .22 : .78):[0,0,0];
+ if(id.startsWith('harness-segment-')){const row=HARNESS_SEGMENTS.find(seg=>id===`harness-segment-${seg.id}`);if(row)return harnessSegmentPoint(row.id,.5);}
+ const node=HARNESS_NODES.find(n=>id===`harness-node-${n}`);if(node)return harnessWorldLayout.nodes[node];
+ throw Error('Unknown harness world anchor: '+id);
 }
 export function harnessWorldHud(s:GameState){
  if(!harnessWorldActive(s))return null;
  const h=harnessWorldState(s);
- return {tool:h.tool==='receiver'?'Приёмник трассировки':h.tool==='tester'?'Проверка секции':'Жгут',message:s.message,tones:Object.keys(h.tones).length,sections:Object.keys(h.sections).length,
-  transmitter:h.transmitter,safe:harnessWorldSafe(s),ends:h.ends.length,phase:h.phase};
+ return {tool:h.tool==='receiver'?'Приёмник трассировки':h.tool==='tester'?'Проверка секции':HARNESS_TOOL_LABELS[h.tool],message:s.message,tones:Object.keys(h.tones).length,sections:Object.keys(h.sections).length,
+  transmitter:h.transmitter,safe:harnessWorldSafe(s),ends:h.ends.length,phase:h.phase,stage:HARNESS_PHASE_LABELS[h.phase],selectedTool:h.tool,wire:h.wire,worked:h.worked.length,selected:h.selected?sectionLabel(h.selected):null,
+  tools:repairStage(h)?HARNESS_REPAIR_TOOLS.map(id=>({id,label:HARNESS_TOOL_LABELS[id]})):[],wires:h.phase==='removed'?HARNESS_WIRES:[]};
 }
 /** The same observable tone in the 2D accessible panel and the physical world.
  * Only a legitimate receiver action with the isolated branch can play a tone. */

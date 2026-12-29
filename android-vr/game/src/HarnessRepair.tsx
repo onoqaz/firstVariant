@@ -1,28 +1,26 @@
 import {playHarnessObservation} from './harnessWorld';
 import type {KeyboardEvent} from 'react';
-import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,newHarness,toneLabel,sectionResultLabel,sectionLabel,type HarnessAction,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
+import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,HARNESS_PHASES,newHarness,toneLabel,sectionResultLabel,sectionLabel,type HarnessAction,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
 import type {Action,GameState} from './model';
 const positions:Record<HarnessNode,[number,number]>={F1:[30,52],X1:[94,52],X2:[158,52],X3:[222,52],X4:[286,52],L1:[350,52],N1:[222,108]};
-const tools={receiver:'Приёмник',tester:'Проверка секции',cutters:'Бокорезы',stripper:'Стриппер',sleeve:'Манжета',crimper:'Кримпер',pliers:'Пассатижи',heater:'Фен',inspect:'Контроль качества'};
-const captions={locate:'Найди повреждённую секцию',confirmed:'Удали только согласованный участок',removed:'Подбери вставку и подготовь оба стыка',prepared:'Надень термоусадку на оба стыка',sleeved:'Обожми обе совместимые гильзы',joined:'Усаживай манжеты контролируемым нагревом',sealed:'Проверь качество обоих стыков',checked:'Восстанови оба разъёма',ready:'Можно подтвердить ремонт'};
 export default function HarnessRepair({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const h=s.harness||newHarness(),send=(action:HarnessAction)=>run({type:'harness',action});
  const node=(id:HarnessNode)=>{playHarnessObservation(s,h,id);send({type:'node',node:id});},segment=(id:HarnessSegment)=>send({type:'segment',segment:id}),joint=(id:Joint)=>send({type:'joint',joint:id});
  const locked=!s.isolated||!!(s.red||s.black||s.clampWire||s.lights);
  const press=(fn:()=>void)=>({onClick:fn,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}},tabIndex:0,role:'button' as const});
- const index=['locate','confirmed','removed','prepared','sleeved','joined','sealed','checked','ready'].indexOf(h.phase);
+ const index=HARNESS_PHASES.indexOf(h.phase);
  return <section className="card harness-card" aria-label="Ремонт жгута" data-testid="harness-repair">
   <h3>Жгут правой фары · трассировка и ремонт</h3>
   <p className="tiny">Паспорт этой машины: медная жила класса K1, изоляция H, гильза K1 и клеевые манжеты; ремонт секции согласован, соседние жилы не трогаем. Условия относятся к игровой машине.</p>
-  <strong data-testid="harness-stage">{captions[h.phase]}</strong>
+  <strong data-testid="harness-stage">{HARNESS_PHASE_LABELS[h.phase]}</strong>
   <div className="harness-steps" aria-label="Этапы ремонта">{['Поиск','Участок','Удаление','Зачистка','Манжеты','Обжим','Усадка','Контроль','Сборка'].map((x,i)=><span key={x} className={index>=i?'complete':''}>{index>i?'✓ ':''}{x}</span>)}</div>
   {locked?<p className="harness-warning">Выключи фары, сними щупы и отключи питание цепи. Прибор трассировки подключается только к отдельно изолированной жиле.</p>:<>
   <div className="control-grid">
    {(['F1','L1'] as const).map(n=><button key={n} data-testid={'harness-end-'+n} disabled={h.phase==='locate'?h.ends.includes(n):h.phase!=='checked'||!h.ends.includes(n)} onClick={()=>send({type:h.phase==='checked'?'reconnect':'disconnect',node:n})}>{h.ends.includes(n)?(h.phase==='checked'?'Подключить '+n:n+' отсоединён'):h.phase==='locate'?'Отсоединить '+n:n+' подключён'}</button>)}
    {h.phase==='locate'&&<button className={h.transmitter?'active-control':''} data-testid="harness-transmitter" onClick={()=>send(h.transmitter?{type:'transmitter',connect:false}:{type:'transmitter',connect:true,node:'F1'})}>{h.transmitter?'Снять передатчик':'Подключить передатчик к F1'}</button>}
   </div>
-  <p className="tiny">{h.phase==='locate'?'Приёмник: коснись точек на трассе или сверни панель, чтобы подойти к открытому жгуту под капотом и проверить точки в мире. Слабая наводка на соседней жиле не доказывает её связь. Сними передатчик, выбери проверку секции и два её вывода; тон сам по себе не исключает высокое сопротивление.':h.phase==='confirmed'?'Выбери бокорезы и щёлкни подтверждённый участок на схеме.':h.phase==='removed'?'Выбери вставку по паспорту, затем стриппер и оба стыка на рисунке.':h.phase==='ready'?'Стыки проверены, разъёмы собраны. Подтверди выполненный ремонт; электрический контроль ещё впереди.':'Выбери подходящий инструмент и обработай оба стыка на рисунке.'}</p>
-  <div className="harness-tools">{HARNESS_TOOLS.filter(t=>h.phase==='locate'?['receiver','tester'].includes(t):!['receiver','tester'].includes(t)).map(t=><button key={t} data-testid={'harness-tool-'+t} className={h.tool===t?'active-control':''} aria-pressed={h.tool===t} onClick={()=>send({type:'tool',tool:t})}>{tools[t]}</button>)}</div>
+  <p className="tiny">{h.phase==='locate'?'Приёмник: коснись точек на трассе или сверни панель, чтобы подойти к открытому жгуту под капотом и проверить точки в мире. Слабая наводка на соседней жиле не доказывает её связь. Сними передатчик, выбери проверку секции и два её вывода; тон сам по себе не исключает высокое сопротивление.':h.phase==='confirmed'?'Выбери бокорезы и щёлкни подтверждённый участок на схеме или под капотом в мире.':h.phase==='removed'?'Выбери вставку по паспорту, затем стриппер и оба стыка на рисунке.':h.phase==='ready'?'Стыки проверены, разъёмы собраны. Подтверди выполненный ремонт; электрический контроль ещё впереди.':'Выбери подходящий инструмент и обработай оба стыка на рисунке.'}</p>
+  <div className="harness-tools">{HARNESS_TOOLS.filter(t=>h.phase==='locate'?['receiver','tester'].includes(t):!['receiver','tester'].includes(t)).map(t=><button key={t} data-testid={'harness-tool-'+t} className={h.tool===t?'active-control':''} aria-pressed={h.tool===t} onClick={()=>send({type:'tool',tool:t})}>{HARNESS_TOOL_LABELS[t]}</button>)}</div>
   <svg className="harness-route" viewBox="0 0 380 146" aria-label="Трасса жгута, точки и секции">
    <rect x="5" y="10" width="370" height="126" rx="12" fill="#182a30" stroke="#54717b"/>
    {HARNESS_SEGMENTS.map(seg=>{
