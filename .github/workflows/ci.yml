@@ -38,4 +38,5 @@ jobs:
           PY
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run build
+      - name: Build verified course
+        run: npm run build:verified

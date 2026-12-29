@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "npm run sync",
     "build": "tsc -b && vite build",
+    "build:verified": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint src",
