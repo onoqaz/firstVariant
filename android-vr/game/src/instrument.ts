@@ -12,15 +12,21 @@ export const EXTRA_POINTS={generatorPlus:'Генератор B+',generatorCase:'
 export type ExtraPoint=keyof typeof EXTRA_POINTS;
 export const WIRES={starterCable:'Силовой провод стартера',lampWire:'Провод правой фары',motorWire:'Отдельный провод привода',motorPair:'Оба провода привода',batteryCable:'Один провод АКБ',sleepBodyWire:'Ветвь кузова',sleepAudioWire:'Ветвь аудио',sleepComfortWire:'Ветвь комфорта'} as const;
 export type ClampWire=keyof typeof WIRES;
+export type ClampDirection=1|-1;
+export type ClampSetup=Readonly<{zeroed:boolean;direction:ClampDirection}>;
+export const freshClamp=():ClampSetup=>({zeroed:false,direction:1});
+// Existing v1 sessions without this optional field used an ideal auto-zeroed head.
+export const clampSetupFor=(s:{clampSetup?:ClampSetup}):ClampSetup=>s.clampSetup||{zeroed:true,direction:1};
+export const validClampSetup=(value:unknown):value is ClampSetup=>!!value&&typeof value==='object'&&'zeroed' in value&&typeof value.zeroed==='boolean'&&'direction' in value&&(value.direction===1||value.direction===-1);
 export type InstrumentMode='off'|'V'|'AC'|'mV'|'clamp'|'ohm';
 export const INSTRUMENT_MODE_LABELS:Readonly<Record<InstrumentMode,string>>={V:'V⎓',AC:'V~',mV:'mV',ohm:'Ω',clamp:'Клещи DC',off:'Выкл.'};
 export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
 // Capability boundary: a measuring tool sees only circuit state, probe selection
 // and two read-only simulation queries; it cannot reach XP, save or NPC state.
 export type InstrumentCircuitState=Readonly<Pick<GameState,'variant'|'repaired'|'lights'|'isolated'|'chargeMode'|'doorPosition'|'sleepMinutes'|'ntcTemp'|'ntcUnplugged'|'sensorMode'>> & {readonly trim?:Readonly<Pick<NonNullable<GameState['trim']>,'mode'>>};
-export type MeterReadState=InstrumentCircuitState&Readonly<Pick<GameState,'tool'|'mode'|'red'|'black'|'clampWire'>>;
+export type MeterReadState=InstrumentCircuitState&Readonly<Pick<GameState,'tool'|'mode'|'red'|'black'|'clampWire'|'clampSetup'>>;
 export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number}
-export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean};
+export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean;clampDirection?:ClampDirection};
 export const isCharge=(f:Fault)=>inFamily(f,'charge');
 export const isBody=(f:Fault)=>inFamily(f,'body');
 export const isSleep=(f:Fault)=>inFamily(f,'sleep');
@@ -50,6 +56,7 @@ export function clampWires(f:Fault):ClampWire[]{
  if(isSleep(f))return ['batteryCable','sleepBodyWire','sleepAudioWire','sleepComfortWire'];
  return isStarter(f)?['starterCable']:['lampWire'];
 }
+export const clampHead=(f:Fault)=>isSleep(f)?'DC · малые токи (мА)':'DC · ток нагрузки (А)';
 export function meterModes(f:Fault):InstrumentMode[]{
  if(noMeter(f))return ['off'];
  return ['V',...(isNtc(f)?['ohm' as const]:[]),...(isCharge(f)?['AC' as const]:[]),...(isSleep(f)?['mV' as const]:[]),...(clampWires(f).length?['clamp' as const]:[]),'off'];
@@ -102,7 +109,11 @@ export function clampReading(s:InstrumentCircuitState,wire:ClampWire,legacyLampV
 }
 export function readMeter(s:MeterReadState,port:Readonly<CircuitReadPort>):{value:number;unit:InstrumentUnit}|null{
  if(!s.tool||s.mode==='off')return null;
- if(s.mode==='clamp')return s.clampWire?clampReading(s,s.clampWire,port.lampVoltage()):null;
+ if(s.mode==='clamp'){
+  const setup=clampSetupFor(s);if(!setup.zeroed||!s.clampWire)return null;
+  const reading=clampReading(s,s.clampWire,port.lampVoltage());
+  return reading?{...reading,value:reading.value===0?0:reading.value*setup.direction}:null;
+ }
  if(!s.red||!s.black||!meterPoints(s.variant).includes(s.red)||!meterPoints(s.variant).includes(s.black))return null;
  if(s.mode==='ohm'){
   if(!isNtc(s.variant)||!s.isolated||s.lights||!s.ntcUnplugged||!pairPoints(s.red,s.black,'ntcPin1','ntcPin2'))return null;
@@ -115,10 +126,10 @@ export function instrumentContext(s:InstrumentCircuitState):string{
  return isTrimCase(s.variant)?'trim:'+(s.trim?.mode||'idle')+':'+(s.lights?'on':'off'):isNtc(s.variant)?'ntc:'+(s.ntcTemp||20)+':'+(s.lights?'on':'off')+':'+(s.ntcUnplugged?'disconnected':'connected'):isCharge(s.variant)?'charge:'+(s.chargeMode||'off'):isBody(s.variant)?'door:'+(s.doorPosition||'A')+':'+(s.lights?'on':'off'):isSleep(s.variant)?'sleep:'+(s.sleepMinutes||0):isSensor(s.variant)?'sensor:'+(s.sensorMode||'A')+':'+(s.lights?'on':'off'):'circuit:'+(s.lights?'load':'off');
 }
 export function instrumentLatest(records:InstrumentReading[]):InstrumentReading[]{
- const map=new Map<string,InstrumentReading>();for(const r of records)map.set([r.mode,r.red,r.black,r.wire,r.context,r.afterRepair].join(':'),r);return [...map.values()].slice(-160);
+ const map=new Map<string,InstrumentReading>();for(const r of records)map.set([r.mode,r.red,r.black,r.wire,r.context,r.afterRepair,r.mode==='clamp'?(r.clampDirection??1):''].join(':'),r);return [...map.values()].slice(-160);
 }
 export function validInstrumentRecord(r:InstrumentReading):boolean{
- return !!r&&['V','AC','mV','clamp','ohm'].includes(r.mode)&&['В','В AC','мВ','А','мА','Ω'].includes(r.unit)&&Number.isFinite(r.value)&&typeof r.afterRepair==='boolean'&&typeof r.context==='string'&&r.context.length<80&&(r.mode==='clamp'?r.red===null&&r.black===null&&typeof r.wire==='string'&&Object.hasOwn(WIRES,r.wire):r.wire===null&&typeof r.red==='string'&&typeof r.black==='string');
+ return !!r&&['V','AC','mV','clamp','ohm'].includes(r.mode)&&['В','В AC','мВ','А','мА','Ω'].includes(r.unit)&&Number.isFinite(r.value)&&typeof r.afterRepair==='boolean'&&typeof r.context==='string'&&r.context.length<80&&(r.clampDirection===undefined||r.mode==='clamp'&&(r.clampDirection===1||r.clampDirection===-1))&&(r.mode==='clamp'?r.red===null&&r.black===null&&typeof r.wire==='string'&&Object.hasOwn(WIRES,r.wire):r.wire===null&&typeof r.red==='string'&&typeof r.black==='string');
 }
 export function sensorPartialValues(records:InstrumentReading[],mode:'A'|'B',afterRepair:boolean,kind:Exclude<SensorKind,'scan'>):(number|null)[]{
  const filtered=records.filter(r=>r.mode==='V'&&r.context==='sensor:'+mode+':on'&&r.afterRepair===afterRepair);

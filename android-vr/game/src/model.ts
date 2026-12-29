@@ -13,7 +13,7 @@ import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type N
 import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,connectorReady,connectorReduce,connectorInstruction,validDoorWork,type DoorWork,type ConnectorAction} from './doorWork';
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
-import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
+import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,clampSetupFor,freshClamp,validClampSetup,type ClampSetup,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
 import {PURCHASE_JOBS,purchaseInitial,purchaseReduce,validPurchase,type PurchaseCareer,type PurchaseAction} from './purchaseCareer';
 import {COMPAT_JOBS,compatInitial,compatReduce,compatReward,validCompat,type CompatCareer,type CompatAction} from './compatCareer';
 import {sensorFixture,sensorProof,validSensorRecord,type SensorRecord,type SensorMode} from './sensorModel';
@@ -38,7 +38,7 @@ export const scopeReady=(s:GameState)=>s.scopeWiring?.ref==='scopeGround'&&((s.s
 export interface OrderRecord{seed:number;caseId:string;fault:Fault;orderUid?:OrderUid;hints:number;measurements:Measurement[];instrumentReadings?:InstrumentReading[];mixture?:MixtureRecord[];signal?:SignalRecord[];sleep?:SleepRecord[];charge?:ChargeRecord[];body?:BodyRecord[];sensor?:SensorRecord[];harness?:HarnessState;doorWork?:DoorWork;shortWork?:ShortWork;ntc?:NtcRecord[];timingRecords?:TimingRecord[];trimRecords?:TrimRecord[]}
 export interface GameState {
   version:1; seed:number; variant:Fault; orderUid?:OrderUid; phase:Phase; lights:boolean; repaired:boolean;
-  isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black'; clampWire?:ClampWire|null; instrumentReadings?:InstrumentReading[];
+  isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black'; clampWire?:ClampWire|null; clampSetup?:ClampSetup; instrumentReadings?:InstrumentReading[];
   readings:Measurement[]; guess:Fault|null; hints:number; mentorHint?:MentorHintCursor; contactWork?:ContactWork;
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
   knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
@@ -64,7 +64,7 @@ export const isBodyCase=(fault:Fault):fault is 'doorHarness'|'windowJam'=>inFami
 export const isSensorCase=(fault:Fault):fault is 'sensorSignal'|'sharedReference'=>inFamily(fault,'sensor');
 export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
- | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point} | {type:'clamp';wire:ClampWire}
+ | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point} | {type:'clamp';wire:ClampWire} | {type:'clampZero'} | {type:'clampReverse'}
  | {type:'timingMode';mode:TimingMode} | {type:'timingRecord';kind:TimingKind;timeDiv?:number;channels?:boolean;cursors?:TimingCursor} | {type:'trimMode';mode:TrimMode} | {type:'trimBank';bank:TrimBank} | {type:'trimCapture';pid:TrimPid} | {type:'trimFlow'} | {type:'trimAdapt'} | {type:'ntcTemp';temp:NtcTemp} | {type:'ntcUnplug'} | {type:'ntcRecord';kind:'thermometer'|'scan'} | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'scopeSelect';lead:ScopeLead} | {type:'scopeProbe';node:ScopeNode} | {type:'scopeClear'} | {type:'recordSignal';kind:SignalRecord['kind'];timeDiv?:number;channels?:boolean} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
@@ -73,7 +73,7 @@ const note = (s:GameState,message:string):GameState => ({...s,message});
 export function initialState(seed=0):GameState {
   const order=requireOrder(seed);
   return {version:1,seed,variant:order.fault,orderUid:order.uid,phase:'intro',
-    lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',clampWire:null,instrumentReadings:[],
+    lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',clampWire:null,clampSetup:freshClamp(),instrumentReadings:[],
     readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],courseBadges:[],mixture:[],signal:[],sleep:[],sleepMinutes:0,charge:[],chargeMode:'off',body:[],doorPosition:'A',...(order.fault==='fuse'?{shortWork:newShortWork()}:{}),...(isBodyCase(order.fault)?{doorWork:newDoorWork()}:{}),sensor:[],sensorMode:'A',...(isNtc(order.fault)?{ntc:[],ntcTemp:20 as const,ntcUnplugged:false}:{}),...(isTiming(order.fault)?{timingMode:'idle' as const,timingRecords:[]}:{}),...(isMixtureCase(order.fault)?{trim:initialTrim()}:{}),message:'Первый день на СТО. Познакомься с мастером.'};
 }
 export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):Record<ClassicPoint,number> {
@@ -109,7 +109,7 @@ export function meterReading(s:GameState):{value:number;unit:InstrumentUnit}|nul
 export function meterText(s:GameState){const r=meterReading(s);return r?r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2):'— —';}
 function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReading>>):GameState{
  if(s.mode==='off')return note(s,'Выбери режим и подключи прибор.');
- const entry:InstrumentReading={mode:s.mode,red:s.mode==='clamp'?null:s.red,black:s.mode==='clamp'?null:s.black,wire:s.mode==='clamp'?s.clampWire||null:null,value:r.value,unit:r.unit,context:instrumentContext(s)+(s.isolated?':isolated':''),afterRepair:s.repaired};
+ const entry:InstrumentReading={mode:s.mode,red:s.mode==='clamp'?null:s.red,black:s.mode==='clamp'?null:s.black,wire:s.mode==='clamp'?s.clampWire||null:null,value:r.value,unit:r.unit,context:instrumentContext(s)+(s.isolated?':isolated':''),afterRepair:s.repaired,...(s.mode==='clamp'?{clampDirection:clampSetupFor(s).direction}:{})};
  const instrumentReadings=instrumentLatest([...(s.instrumentReadings||[]),entry]);
  const recorded={...s,instrumentReadings,message:'Записано: '+r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2)+' '+r.unit+'.'};
  if(isMixtureCase(s.variant)&&s.trim&&s.mode==='V'&&s.lights&&!s.isolated&&TRIM_MODES.includes(s.trim.mode as 'idle'|'load')&&isTrimPoint(entry.red)&&isTrimPoint(entry.black)&&entry.red!==entry.black){const r:TrimRecord={kind:'feed',mode:s.trim.mode as 'idle'|'load',red:TRIM_POINT_MAP[entry.red],black:TRIM_POINT_MAP[entry.black],value:entry.value,afterRepair:s.repaired};return {...recorded,trim:{...s.trim,records:trimLatest(s.trim.records,r)},message:'Записано: '+trimRecordText(r)};}
@@ -397,9 +397,9 @@ export function reduce(s:GameState,a:Action):GameState {
       if(s.isolated&&isHarnessFault(s.variant)&&s.harness&&s.harness.ends.length)return note(s,'Жгут разъединён. Закончи проверку и восстанови разъёмы перед подключением питания.');
       if(s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,isBodyCase(s.variant)?'Останови привод и сними щупы/клещи перед изменением питания.':isChargeCase(s.variant)?'Останови двигатель и сними щупы/клещи перед изменением питания.':isSleepCase(s.variant)?'Сними щупы и клещи перед изменением питания.':(isSensorCase(s.variant)||isNtc(s.variant))?'Останови датчики и сними щупы.':(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?'Останови двигатель и сними сигнальные щупы.':isStarterCase(s.variant)?'Останови пусковую нагрузку и сними щупы.':'Выключи фары и сними щупы перед изменением питания.');
       return {...s,isolated:!s.isolated,...(isSleepCase(s.variant)?{sleepMinutes:0}:{}),message:!s.isolated?'Источник отключён. Все точки этой цепи обесточены.':'Источник подключён.'};
-    case 'takeTool': if(noMeter(s.variant))return note(s,'Для этой задачи используй предусмотренный сканер, осциллограф или мотортестер.');return {...s,tool:true,mode:'V',red:null,black:null,clampWire:null,next:'red',message:'Мультиметр взят. Выбери режим и подключи точки.'};
-    case 'returnTool': return {...s,tool:false,mode:'off',red:null,black:null,clampWire:null,next:'red',message:'Прибор возвращён.'};
-    case 'mode': return s.tool&&meterModes(s.variant).includes(a.mode)?{...s,mode:a.mode,red:null,black:null,clampWire:null,next:'red',message:a.mode==='clamp'?'Токовые клещи DC. Выбери один проводник.':a.mode==='AC'?'Переменное напряжение. Выбери две точки.':a.mode==='mV'?'Милливольты. Выбери обе стороны участка.':a.mode==='V'?'Измерение постоянного напряжения.':a.mode==='ohm'?'Омметр: только на обесточенном, разъединённом NTC.':'Прибор выключен.'}:note(s,'Возьми мультиметр и выбери допустимый режим.');
+    case 'takeTool': if(noMeter(s.variant))return note(s,'Для этой задачи используй предусмотренный сканер, осциллограф или мотортестер.');return {...s,tool:true,mode:'V',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Мультиметр взят. Выбери режим и подключи точки.'};
+    case 'returnTool': return {...s,tool:false,mode:'off',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Прибор возвращён.'};
+    case 'mode': return s.tool&&meterModes(s.variant).includes(a.mode)?{...s,mode:a.mode,red:null,black:null,clampWire:null,clampSetup:a.mode==='off'?freshClamp():clampSetupFor(s),next:'red',message:a.mode==='clamp'?(clampSetupFor(s).zeroed?'Токовые клещи DC. Выбери один проводник.':'Токовые клещи DC. Сначала ZERO на сомкнутых губках без проводника.'):a.mode==='AC'?'Переменное напряжение. Выбери две точки.':a.mode==='mV'?'Милливольты. Выбери обе стороны участка.':a.mode==='V'?'Измерение постоянного напряжения.':a.mode==='ohm'?'Омметр: только на обесточенном, разъединённом NTC.':'Прибор выключен.'}:note(s,'Возьми мультиметр и выбери допустимый режим.');
     case 'probe': {
       if(!s.tool||!['V','AC','mV','ohm'].includes(s.mode)||s.phase==='repair')return note(s,'Возьми прибор и выбери режим напряжения.');
       if(!meterPoints(s.variant).includes(a.point))return note(s,'Эта точка не входит в текущую цепь.');
@@ -409,12 +409,21 @@ export function reduce(s:GameState,a:Action):GameState {
     case 'clamp':{
       if(!s.tool||s.mode!=='clamp'||s.phase==='repair')return note(s,'Возьми прибор и выбери токовые клещи.');
       if(!clampWires(s.variant).includes(a.wire))return note(s,'Этот проводник не относится к текущей цепи.');
-      return {...s,clampWire:a.wire,message:'Клещи: '+WIRES[a.wire]+'. Запиши показание.'};
+      return {...s,clampWire:a.wire,message:'Клещи: '+WIRES[a.wire]+(clampSetupFor(s).zeroed?'. Запиши показание.':'. Нуль не установлен: сними клещи и выполни ZERO.')};
+    }
+    case 'clampZero':{
+      if(!s.tool||s.mode!=='clamp'||s.phase==='repair')return note(s,'Выбери токовые клещи DC.');
+      if(s.clampWire)return note(s,'Сними клещи с проводника: ZERO выполняется с сомкнутыми пустыми губками.');
+      return {...s,clampSetup:{...clampSetupFor(s),zeroed:true},message:'ZERO: нуль установлен вне проводника.'};
+    }
+    case 'clampReverse':{
+      if(!s.tool||s.mode!=='clamp'||s.phase==='repair')return note(s,'Выбери токовые клещи DC.');
+      const setup=clampSetupFor(s);return {...s,clampSetup:{...setup,direction:setup.direction===1?-1:1},message:'Клещи развёрнуты. Проверь знак тока относительно стрелки.'};
     }
     case 'clearProbes':return {...s,red:null,black:null,clampWire:null,next:'red',message:'Щупы и клещи сняты.'};
     case 'measure':{
       const r=meterReading(s);
-      if(!r||s.phase==='repair')return note(s,'Выбери режим и две точки напряжения либо один проводник для клещей.');
+      if(!r||s.phase==='repair')return note(s,s.mode==='clamp'&&!clampSetupFor(s).zeroed?'Сними клещи с проводника и выполни ZERO перед записью.':'Выбери режим и две точки напряжения либо один проводник для клещей.');
       if(isSpecialMeter(s.variant)||s.mode==='clamp')return recordInstrument(s,r);
       if(s.mode!=='V'||!s.red||!s.black)return note(s,'Нужен режим V⎓ и две точки.');
       const entry:Measurement={red:s.red,black:s.black,value:r.value,lights:s.lights,afterRepair:s.repaired};
@@ -493,7 +502,7 @@ export function loadSave(raw:string|null):GameState|null {
       typeof d.repaired!=='boolean'||(d.isolated!==undefined&&typeof d.isolated!=='boolean')||typeof d.lights!=='boolean'||typeof d.tool!=='boolean'||
       !['V','AC','mV','clamp','ohm','off'].includes(d.mode||'')||!['red','black'].includes(d.next||'')||
       (d.red!==null&&!isPoint(d.red))||(d.black!==null&&!isPoint(d.black))||
-      (d.clampWire!==undefined&&d.clampWire!==null&&!Object.hasOwn(WIRES,d.clampWire))||(d.instrumentReadings!==undefined&&(!Array.isArray(d.instrumentReadings)||d.instrumentReadings.length>160||!d.instrumentReadings.every(x=>validInstrumentRecord(x)&&(x.mode==='clamp'||isPoint(x.red)&&isPoint(x.black)))))||
+      (d.clampWire!==undefined&&d.clampWire!==null&&!Object.hasOwn(WIRES,d.clampWire))||(d.clampSetup!==undefined&&!validClampSetup(d.clampSetup))||(d.instrumentReadings!==undefined&&(!Array.isArray(d.instrumentReadings)||d.instrumentReadings.length>160||!d.instrumentReadings.every(x=>validInstrumentRecord(x)&&(x.mode==='clamp'||isPoint(x.red)&&isPoint(x.black)))))||
       (d.guess!==null&&!FAULTS.includes(d.guess as Fault))||
       !Array.isArray(d.readings)||d.readings.length>80||!d.readings.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean')||
       (d.doorWork!==undefined&&(!isBodyCase(d.variant as Fault)||!validDoorWork(d.doorWork,d.variant as import('./bodyModel').BodyFault)||(connectorOpen(d.doorWork.connector)&&(!d.isolated||d.lights||d.phase!=='repair'))||(d.variant==='doorHarness'&&(d.phase==='retest'||d.phase==='done')&&!connectorReady(d.doorWork.connector))||((d.phase==='intro'||d.phase==='diagnose')&&d.doorWork.connector.stage!=='closed')||((d.phase==='repair'||d.phase==='retest'||d.phase==='done')&&!traceReady(d.doorWork,false))||(d.phase==='done'&&!traceReady(d.doorWork,true))))||

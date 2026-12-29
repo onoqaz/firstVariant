@@ -29,6 +29,7 @@ export function controls(page) {
     const take=button('Взять мультиметр');
     if(await take.count())await take.click();
     await page.getByTestId('meter-mode-'+mode).click();
+    if(mode==='clamp'&&(await page.getByTestId('clamp-status').innerText()).includes('ZERO нужен'))await page.getByTestId('clamp-zero').click();
   };
   const measure=async(red,black,expected,{prefix='point-',clear=true}={})=>{
     await openPanel(page);

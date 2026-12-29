@@ -11,3 +11,8 @@
 .hud-meter .hud-smoke-record{pointer-events:auto;min-height:34px;cursor:pointer}
 .hud-meter .hud-smoke-record:focus-visible{outline:2px solid #e5cb83;outline-offset:2px}
 @media(pointer:coarse){.hud-meter .hud-smoke-record{min-height:44px}}
+
+.clamp-controls{display:grid;gap:5px;padding:5px 0;color:#dce6da;font-size:12px}.clamp-buttons{display:flex;gap:5px;flex-wrap:wrap}.clamp-buttons button{flex:1;min-height:34px}.hud-clamp-controls{display:grid;gap:4px;text-align:left;font-size:10px;max-width:155px}.hud-clamp-controls .clamp-buttons button{pointer-events:auto;font-size:10px;padding:4px 5px;min-height:34px;white-space:nowrap}.hud-clamp-controls small{white-space:normal;text-align:left}
+@media(pointer:coarse){.hud-clamp-controls .clamp-buttons button{min-height:44px}.hud-clamp-controls{max-width:120px}}
+
+.clamp-closeup{width:100%;max-height:76px;display:block}

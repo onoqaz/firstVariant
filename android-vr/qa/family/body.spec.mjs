@@ -19,7 +19,9 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': real door positions, vol
  }};
  await expect(page.getByTestId('body-checklist')).toContainText('0/7');
  await expect(button('Независимый контроль направляющей')).toBeDisabled();
- await click('Подать команду приводу');await observe(false);
+ await click('Подать команду приводу');
+ if(scenario.connector){await chooseMode('clamp');await page.getByTestId('wire-motorPair').click();await expect(page.getByTestId('meter-reading')).toContainText('0.00');await page.getByTestId('measure').click();await expect(page.getByTestId('message')).toContainText('компенсируются');await expect(page.getByTestId('body-checklist')).toContainText('0/7');await click('Снять щупы');}
+ await observe(false);
  const door=page.getByTestId('door-motion');await door.scrollIntoViewIfNeeded();const db=await door.boundingBox();
  await page.mouse.move(db.x+db.width*.8,db.y+db.height*.7);await page.mouse.down();await page.mouse.move(db.x+db.width*.25,db.y+db.height*.7,{steps:5});await page.mouse.up();
  await expect(page.getByLabel('Открытие двери')).toHaveValue('0');await sampleVoltage('12.40');
