@@ -16,9 +16,9 @@ export function NtcDiagram({state:s,run}:{state:GameState;run:(a:Action)=>void})
  <path d="M242 104V127L235 132L249 140L235 148L249 156L242 163V192M231 163L254 137" fill="none" stroke="#e6c074" strokeWidth="3"/>
  {!s.ntcUnplugged&&<path d="M154 104H242M154 192H242" fill="none" stroke="#a5c4b6" strokeWidth="3"/>}
  <text x="187" y="143" textAnchor="middle">{s.ntcUnplugged?'×':'X3'}</text><text x="187" y="159" textAnchor="middle">{s.ntcUnplugged?'разъём снят':'разъём'}</text>
- {nodes.map(([point,x,y,label])=><g key={point} role="button" tabIndex={0} aria-label={POINTS[point]} data-testid={'ntc-node-'+point} onClick={()=>pick(point)} onKeyDown={e=>key(e,point)}>
- <rect x={x-22} y={y-16} width="44" height="32" rx="5" fill="transparent"/><circle cx={x} cy={y} r="10" fill={s.red===point?'#eb795f':s.black===point?'#8190a0':'#d7b971'} stroke="#162529" strokeWidth="2"/>
- <text x={point.startsWith('ntcPin')?x+20:x-15} y={y+4} textAnchor={point.startsWith('ntcPin')?'start':'end'} style={{fontSize:point==='ntcReturn'||point==='ntcGround'?9:10}}>{label}</text></g>)}
+ {nodes.map(([point,x,y,label])=><g key={point}><text pointerEvents="none" x={point.startsWith('ntcPin')?x+20:x-15} y={y+4} textAnchor={point.startsWith('ntcPin')?'start':'end'} style={{fontSize:point==='ntcReturn'||point==='ntcGround'?9:10}}>{label}</text>
+ <g role="button" tabIndex={0} aria-label={POINTS[point]} data-testid={'ntc-node-'+point} onClick={()=>pick(point)} onKeyDown={e=>key(e,point)}>
+ <rect x={x-20} y={y-16} width="40" height="32" rx="5" fill="transparent" pointerEvents="all"/><circle cx={x} cy={y} r="10" fill={s.red===point?'#eb795f':s.black===point?'#8190a0':'#d7b971'} stroke="#162529" strokeWidth="2"/></g></g>)}
  </svg>;
 }
 export default function NtcOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
@@ -26,7 +26,7 @@ export default function NtcOrder({state:s,run}:{state:GameState;run:(a:Action)=>
  const temp=s.ntcTemp||20,f=ntcFixture(s.variant,s.repaired,temp),on=s.lights&&!s.isolated&&!s.ntcUnplugged,working=s.phase!=='repair';
  const move=(e:PointerEvent<SVGSVGElement>)=>{const r=e.currentTarget.getBoundingClientRect(),t:NtcTemp=(e.clientX-r.left)/r.width<.5?20:80;if(working&&t!==temp)run({type:'ntcTemp',temp:t});};
  return <><div className="card controls" data-testid="ntc-order"><span className="kicker">М21 · М27</span><h3>Температура двигателя · ECT</h3>
- <p>В карте этой модели: NTC 2490 Ω при 20 °C, 330 Ω при 80 °C; источник 5 В и подтяжка 2490 Ω. Это паспорт вымышленной машины, не универсальные нормы.</p>
+ <p>В карте этой модели: NTC 2490 Ω при 20 °C, 330 Ω при 80 °C; источник 5 В и подтяжка 2490 Ω. Это паспорт вымышленной машины, не универсальные нормы. Контрольный вывод 5 В доступен на её диагностическом адаптере; вскрывать ЭБУ не требуется.</p>
  <p className="tiny">Сравни два стабилизированных температурных состояния модели. В реальности условия и метод измерения задаёт документация: горячую систему охлаждения не вскрывают.</p>
  <svg className="scope-plot ntc-thermal" data-testid="ntc-thermal" viewBox="0 0 320 100" role="group" aria-label="Перемещение между холодной и прогретой точками" style={{touchAction:'none'}} onPointerDown={e=>{if(working){e.currentTarget.setPointerCapture(e.pointerId);move(e);}}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))move(e);}} onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){move(e);e.currentTarget.releasePointerCapture(e.pointerId);}}}>
  <rect x="15" y="8" width="290" height="82" rx="8" fill="#273c44" stroke="#829a9c"/><rect x="30" y="48" width="260" height="12" rx="6" fill="#3d6f94"/><rect x="160" y="48" width="130" height="12" rx="6" fill="#b87549"/><circle cx={temp===20?50:270} cy="54" r="16" fill="#e1bd77" stroke="#15242a" strokeWidth="3"/><text x="50" y="31" textAnchor="middle">Холодная</text><text x="270" y="31" textAnchor="middle">Прогретая</text><text x="160" y="82" textAnchor="middle">Потяни ползунок ↔</text></svg>
