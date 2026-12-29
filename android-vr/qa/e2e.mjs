@@ -166,7 +166,12 @@ try{
  assert.ok((await page.getByTestId('message').textContent()).includes('Выключи фары'));
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Отключи питание цепи'));
- await click('Отключить питание цепи');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));report('Agreed repair target clicked directly in 3D after power isolation');
+ const contactPlay=async(method='clean')=>{
+  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+  await page.getByTestId('contact-method-'+method).click();if(method==='replace')await page.getByTestId('contact-part-A').click();
+  for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+ };
+ await click('Отключить питание цепи');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Согласованный ремонт');await contactPlay();await click('Восстановить согласованный контакт');await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));report('Agreed repair target clicked directly in 3D after power isolation');
  await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение фары: питание ↔ масса фары'));
  assert.ok((await page.getByTestId('order-checklist').textContent()).includes('0/1'));
  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');assert.ok((await page.getByTestId('order-checklist').textContent()).includes('1/1'));await snap('02-retest');
@@ -262,7 +267,7 @@ try{
   if(seed!==4){await click(name);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes(seed===5?'АКБ + ↔ плюс стартера':'масса двигателя ↔ АКБ −'));await measure(seed===5?'batteryPlus':'starterMinus',seed===5?'starterPlus':'batteryMinus','3.54');}
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('не все обязательны'));
   await click(name);await phase('Согласованный ремонт');
-  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');if(seed===6)await contactPlay('replace');await click(repair);await phase('Контроль результата');
   await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)'));
   await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
@@ -544,7 +549,7 @@ try{
  report('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
- await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
+ await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await contactPlay();await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
  await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));
  await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),25);await snap('16-practice');
  report('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');

@@ -34,6 +34,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  // Keep this refusal explicit: loaded circuit is not a safe repair state.
  await click(scenario.repair);await phase('Согласованный ремонт');
  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');
+ if(scenario.caseId==='L1-013'){for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();await expect(page.getByTestId('contact-inspection')).toContainText('Питтинг');await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('не устраняются очисткой');await page.getByTestId('contact-method-replace').click();await page.getByTestId('contact-part-B').click();await page.getByTestId('contact-area-face').click();await expect(page.getByTestId('message')).toContainText('совместимую деталь');await page.getByTestId('contact-part-A').click();for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();}
  await click(scenario.repair);await phase('Контроль результата');
  await click('Спросить у мастера');
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');

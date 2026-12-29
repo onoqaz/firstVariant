@@ -29,7 +29,17 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  await click('Выключить фары');await click('Снять щупы');
  await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  await expect(page.getByTestId('message')).toContainText('Отключи питание цепи');
- await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await phase('Контроль результата');
+ await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('Сначала осмотри');
+ for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+ await expect(page.getByTestId('contact-inspection')).toContainText('Поверхностная плёнка');
+ await page.getByTestId('contact-method-replace').click();await expect(page.getByTestId('message')).toContainText('замену не согласовали');
+ await page.getByTestId('contact-method-clean').click();
+ for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+ await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+ await testInfo.attach('contact-inspection',{body:await page.getByTestId('contact-inspection').screenshot(),contentType:'image/png'});
+ await click('Восстановить согласованный контакт');await phase('Контроль результата');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение фары: питание ↔ масса фары');
  await expect(page.getByTestId('order-checklist')).toContainText('0/1');

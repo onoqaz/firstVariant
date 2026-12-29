@@ -11,6 +11,14 @@ const sample=(s:GameState,mode:'V'|'AC'|'mV'|'clamp',red?:Point,black?:Point,wir
  return apply(s,{type:'measure'},{type:'clearProbes'});
 };
 const measure=(s:GameState,red:Point,black:Point)=>apply(s,{type:'clearProbes'},{type:'probe',point:red},{type:'probe',point:black},{type:'measure'});
+const repairContact=(s:GameState)=>{
+ if(!s.contactWork)return s;
+ const method=s.variant==='ground'?'clean':'replace';
+ s=apply(s,{type:'contactWork',action:{type:'observe',area:'face'}},{type:'contactWork',action:{type:'observe',area:'seat'}},{type:'contactWork',action:{type:'method',method}});
+ if(method==='replace')s=apply(s,{type:'contactWork',action:{type:'part',part:'A'}});
+ for(const type of ['work','check'] as const)for(const area of ['face','seat'] as const)s=apply(s,{type:'contactWork',action:{type,area}});
+ return s;
+};
 const repairHarness=(s:GameState,f:HarnessFault)=>{
  const seg=HARNESS_SEGMENTS.find(x=>x.id===defectiveSegment(f))!;
  const act=(action:HarnessAction)=>{s=reduce(s,{type:'harness',action});};
@@ -51,7 +59,7 @@ describe('full order and safety',()=>{
    expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
    s=apply(s,{type:'toggleLights'},{type:'clearProbes'});
    expect(reduce(s,{type:'repair',fault}).repaired).toBe(false);
-   s=apply(s,{type:'isolate'});if(isHarnessFault(fault))s=repairHarness(s,fault);s=apply(s,{type:'repair',fault});
+   s=apply(s,{type:'isolate'});if(isHarnessFault(fault))s=repairHarness(s,fault);s=repairContact(s);s=apply(s,{type:'repair',fault});
    expect(s.phase).toBe('retest');expect(s.repaired).toBe(true);
    expect(reduce(s,{type:'finish'}).phase).toBe('retest');
    s=apply(s,{type:'isolate'},{type:'toggleLights'});s=measure(s,'lampPlus','lampMinus');
@@ -109,7 +117,7 @@ describe('Starter equivalent and progression',()=>{
    expect(hasProof(s,'battery')).toBe(false);
    s=apply(s,{type:'diagnose',fault},{type:'toggleLights'},{type:'clearProbes'});
    expect(reduce(s,{type:'repair',fault}).phase).toBe('repair');
-   s=apply(s,{type:'isolate'},{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
+   s=apply(s,{type:'isolate'});s=repairContact(s);s=apply(s,{type:'repair',fault},{type:'isolate'},{type:'toggleLights'});
    s=measure(s,'starterPlus','starterMinus');expect(voltage(s,'starterPlus','starterMinus')).toBe(10.96);
    expect(hasRetest(s)).toBe(true);s=reduce(s,{type:'finish'});expect(s.phase).toBe('done');
    if(seed===6)expect(reduce(s,{type:'nextOrder',seed:7}).seed).toBe(7);
@@ -170,7 +178,7 @@ describe('persistent evidence archive and NPC encounters',()=>{
  it('completing an order archives actual before/after readings once',()=>{
   let s=take(0);s=reduce(s,{type:'meetNpc',npc:'master'});s=reduce(s,{type:'meetNpc',npc:'master'});
   expect(s.knownNPCs).toEqual(['master']);
-  s=measure(s,'lampMinus','batteryMinus');s=apply(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault:'ground'},{type:'isolate'},{type:'toggleLights'});
+  s=measure(s,'lampMinus','batteryMinus');s=apply(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'});s=repairContact(s);s=apply(s,{type:'repair',fault:'ground'},{type:'isolate'},{type:'toggleLights'});
   s=measure(s,'lampPlus','lampMinus');s=reduce(s,{type:'finish'});
   expect(s.history).toHaveLength(1);expect(s.history?.[0].measurements.map(x=>x.value)).toEqual([3.2,12.4]);
   expect(s.history?.[0].measurements[1].afterRepair).toBe(true);expect(reduce(s,{type:'finish'}).history).toHaveLength(1);
@@ -183,7 +191,7 @@ describe('practice state',()=>{
  it('full practice order pays no additional XP or money and cannot advance campaign',()=>{
   let s=reduce(initialState(),{type:'practiceSetup',seed:0,ownedLamp:true,shopKnown:true});
   expect(s.practice).toBe(true);s=apply(s,{type:'start',seed:0},{type:'takeTool'},{type:'toggleLights'});
-  s=measure(s,'lampMinus','batteryMinus');s=apply(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'},{type:'repair',fault:'ground'},{type:'isolate'},{type:'toggleLights'});
+  s=measure(s,'lampMinus','batteryMinus');s=apply(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'clearProbes'},{type:'isolate'});s=repairContact(s);s=apply(s,{type:'repair',fault:'ground'},{type:'isolate'},{type:'toggleLights'});
   s=measure(s,'lampPlus','lampMinus');s=reduce(s,{type:'finish'});
   expect(s.phase).toBe('done');expect(s.xp).toBe(0);expect(s.cash).toBe(0);expect(reduce(s,{type:'nextOrder'})).toEqual(s);
  });

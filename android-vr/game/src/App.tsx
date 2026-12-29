@@ -6,6 +6,7 @@ import TrimOrder from './TrimOrder';
 import {isTiming,timingRecordText,trimRecordText} from './engineEvidenceModel';
 import {connectorArchive} from './DoorWork';
 import HarnessRepair from './HarnessRepair';
+import ContactInspection from './ContactInspection';
 import {isHarnessFault,sectionLabel,sectionResultLabel,toneLabel} from './harnessModel';
 import {OrderEvidence,OrderFeedback} from './OrderEvidence';
 import {careerMessage} from './careerCopy';
@@ -166,7 +167,7 @@ export default function App(){
   if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
   if(id==='recordMeter'){run({type:'measure'});return;}
   if(id==='clearMeter'){run({type:'clearProbes'});return;}
-  if(id==='repairTarget'){setTab('order');if(s.doorWork&&s.guess==='doorHarness'){setDialog('Осмотри X2: проверка контактов и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="connector-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess&&isHarnessFault(s.guess)){setDialog('Осмотри жгут: трассировка и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="harness-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess)run({type:'repair',fault:s.guess});return;}
+  if(id==='repairTarget'){setTab('order');if(s.contactWork&&s.contactWork.stage!=='ready'){setDialog('Осмотри контакт массы и согласуй метод по видимому состоянию.');requestAnimationFrame(()=>document.querySelector('[data-testid="contact-inspection"]')?.scrollIntoView({block:'start'}));return;}if(s.doorWork&&s.guess==='doorHarness'){setDialog('Осмотри X2: проверка контактов и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="connector-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess&&isHarnessFault(s.guess)){setDialog('Осмотри жгут: трассировка и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="harness-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess)run({type:'repair',fault:s.guess});return;}
   if(id==='master'){if(s.phase==='intro')run({type:'start',seed:s.seed});else run({type:'hint'});return;}
   if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
   if(id==='switch'){if(isChargeCase(s.variant))run({type:'chargeMode',mode:s.lights?'off':'idle'});else if(isBodyCase(s.variant))run({type:'bodyCommand'});else if(isSleepCase(s.variant))run({type:'sleepWake'});else run({type:'toggleLights'});return;}
@@ -240,6 +241,7 @@ export default function App(){
       </div>}
       {s.phase==='diagnose'&&<div className="card decision"><h3>Диагноз</h3><div className="control-grid">{relay?<><button onClick={()=>run({type:'diagnose',fault:'relay'})}>Не замыкается контакт K1</button><button onClick={()=>run({type:'diagnose',fault:'relayControl'})}>Нет напряжения на выводе обмотки реле K1</button></>:starting?<><button onClick={()=>run({type:'diagnose',fault:'battery'})}>Недозаряд АКБ</button><button onClick={()=>run({type:'diagnose',fault:'starterSupply'})}>Потери по плюсу стартера</button><button onClick={()=>run({type:'diagnose',fault:'starterGround'})}>Потери по массе двигателя</button></>:<><button onClick={()=>run({type:'diagnose',fault:'ground'})}>Плохая масса</button><button onClick={()=>run({type:'diagnose',fault:'supply'})}>Питающий контакт</button><button onClick={()=>run({type:'diagnose',fault:'fuse'})}>Разрыв в F1</button><button onClick={()=>run({type:'diagnose',fault:'wire'})}>Обрыв после F1</button></>}</div></div>}
       {s.phase==='repair'&&isHarnessFault(s.variant)&&<HarnessRepair state={s} run={run}/>}
+      {s.phase==='repair'&&s.contactWork&&<ContactInspection state={s} run={run}/>}
       {s.phase==='repair'&&<div className="card decision"><h3>Ремонт</h3>{s.guess==='fuse'&&<p>Мастер подтвердил отсутствие перегрузки и проверил причину срабатывания F1. Не увеличивай номинал защиты.</p>}<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='relay'?'Восстановить контакт реле':s.guess==='relayControl'?'Восстановить командную цепь':s.guess==='battery'?'Восстановить заряд АКБ':s.guess==='starterSupply'?'Восстановить силовой плюс':s.guess==='starterGround'?'Восстановить массу двигателя':s.guess==='fuse'?'Восстановить цепь F1':s.guess==='wire'?'Восстановить провод':'Восстановить согласованный контакт'}</button></div>}
       {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
       <OrderFeedback state={s}/>

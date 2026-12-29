@@ -25,7 +25,7 @@ describe('record-based and phase-aware career evidence',()=>{
   s=sample(s,'batteryMinus','lampMinus');expect(count(s)).toBe(2);expect(hasProof(s,'ground')).toBe(true);
   for(let i=0;i<90;i++)s=sample(s,'batteryMinus','lampMinus');
   expect(count(s)).toBe(2);expect(s.readings.length).toBe(3);
-  s=actions(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'isolate'},{type:'repair',fault:'ground'});
+  s=actions(s,{type:'diagnose',fault:'ground'},{type:'toggleLights'},{type:'isolate'});for(const area of ['face','seat'] as const)s=actions(s,{type:'contactWork',action:{type:'observe',area}});s=actions(s,{type:'contactWork',action:{type:'method',method:'clean'}});for(const type of ['work','check'] as const)for(const area of ['face','seat'] as const)s=actions(s,{type:'contactWork',action:{type,area}});s=actions(s,{type:'repair',fault:'ground'});
   expect(count(s)).toBe(0);expect(orderMissing(s,true)).toContain('Напряжение фары');
   s=actions(s,{type:'isolate'},{type:'toggleLights'});s=sample(s,'lampPlus','lampMinus');expect(count(s)).toBe(1);expect(hasRetest(s)).toBe(true);
   s=actions(s,{type:'toggleLights'});expect(reduce(s,{type:'finish'}).message).toBe('Включи фары.');
