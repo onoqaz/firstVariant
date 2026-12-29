@@ -1,0 +1,40 @@
+[
+  {
+    "name": "light",
+    "spec": "light.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0003",
+        "caseId": "L1-004"
+      }
+    ]
+  },
+  {
+    "name": "ntc",
+    "spec": "ntc.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0022",
+        "caseId": "L2-NTC-A"
+      },
+      {
+        "uid": "order.0023",
+        "caseId": "L2-NTC-B"
+      }
+    ]
+  },
+  {
+    "name": "timing",
+    "spec": "timing.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0024",
+        "caseId": "L3-UOZ-A"
+      },
+      {
+        "uid": "order.0025",
+        "caseId": "L3-UOZ-B"
+      }
+    ]
+  }
+]
