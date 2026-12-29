@@ -296,62 +296,71 @@ export function mode06UsagePercent(value: number, maxLimit: number, monitorCompl
 
 export function sentTickUs(syncPulseUs: number): number | null {
   if (!Number.isFinite(syncPulseUs) || syncPulseUs <= 0) return null;
-  return Math.round((syncPulseUs / 56) * 100) / 100;
+  const tick=syncPulseUs/56;
+  // Documented model range; not an automatic physical layer validator.
+  return tick>=3 && tick<=90 ? Math.round(tick * 100) / 100 : null;
 }
 
 export function sentNibbleFromPulseUs(pulseUs: number, tickUs: number): number | null {
-  if (!Number.isFinite(pulseUs) || !Number.isFinite(tickUs) || tickUs <= 0) return null;
-  const val = Math.round(pulseUs / tickUs) - 12;
-  return val >= 0 && val <= 15 ? val : null;
+  if (!Number.isFinite(pulseUs) || !Number.isFinite(tickUs) || pulseUs<=0 || tickUs<=0) return null;
+  const ticks=pulseUs/tickUs;
+  const rounded=Math.round(ticks);
+  // Exact synthetic intervals with floating-point tolerance, not SAE timing tolerances.
+  if(Math.abs(ticks-rounded)>1e-6) return null;
+  const val=rounded-12;
+  return val>=0&&val<=15?val:null;
 }
 
 export function EcuStrategyArchiveWidget(){
- const [scenario,setScenario]=useState<'substituted'|'permanent'>('substituted');
+ const [scenario,setScenario]=useState<'substituted'|'permanent'|'limit'>('substituted');
  const [independent,setIndependent]=useState<'no'|'yes'>('no');
  const [readinessChecked,setReadinessChecked]=useState(false);
+ const [monitor,setMonitor]=useState<'valid'|'unknown'>('unknown');
  const [feedback,setFeedback]=useState('');
- const usage=mode06UsagePercent(0.42,0.45,true);
- const change=(s:'substituted'|'permanent')=>{setScenario(s);setIndependent('no');setReadinessChecked(false);setFeedback('');};
- const answer=(guess:'substituted'|'permanent')=>{
-  if(independent!=='yes'||!readinessChecked){setFeedback('Сначала проверь статус мониторов ($0A/Readiness) и независимое измерение.');return;}
-  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь код цепи, статус мониторов и независимый замер.');
+ const usage=mode06UsagePercent(0.42,0.45,monitor==='valid'&&readinessChecked);
+ const change=(s:'substituted'|'permanent'|'limit')=>{setScenario(s);setIndependent('no');setReadinessChecked(false);setMonitor('unknown');setFeedback('');};
+ const answer=(guess:'substituted'|'permanent'|'limit')=>{
+  if(independent!=='yes'||!readinessChecked||(scenario==='limit'&&usage===null)){setFeedback('Сначала открой статус/условия конкретного монитора и независимый отчёт; для доли подтвердить результат и положительный верхний предел.');return;}
+  setFeedback(guess===scenario?'Верно: вывод ограничен данным архивом; не маскировать ошибки и не объявлять неполный монитор успешным.':'Сверь тип поля, статус монитора и независимый отчёт.');
  };
  return <section className={shell} aria-label="Архив стратегий ЭБУ и OBD-II">
   <h3 className="font-extrabold">Интерактив · стратегии ЭБУ, Mode $06 и $0A</h3>
-  <p className="text-xs text-slate-300">Вымышленный архив: оценка запаса Mode $06, подменных значений и Permanent DTC ($0A).</p>
-  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='substituted'?selected:'')} onClick={()=>change('substituted')}>Архив 1</button><button className={button+(scenario==='permanent'?selected:'')} onClick={()=>change('permanent')}>Архив 2</button></div>
-  <p className="font-mono text-xs">{scenario==='substituted'?'OBD-II ECT: 85 °C · вентилятор: MAX · активен код цепи ECT':`Mode $0A: P0420 · $03/$07 пусты · Mode $06 запас: ${usage}% (0,42 / 0,45)`}</p>
-  <button className={button+(readinessChecked?selected:'')} onClick={()=>setReadinessChecked(true)}>Проверить Readiness и Enable Criteria</button>
-  {readinessChecked&&<p className="text-sm">{scenario==='substituted'?'Монитор цепи ECT зафиксировал выход за диапазон; показание 85 °C может быть аварийной подменой.':'EVAP/CAT = INCOMPLETE; уровень топлива 95% и активен блокирующий код P0128.'}</p>}
-  <label className="block text-xs">Независимая проверка<select aria-label="Независимая проверка" className="block w-full rounded bg-slate-800 p-2" value={independent} onChange={e=>setIndependent(e.target.value==='yes'?'yes':'no')}><option value="no">Не выполнялась (только OBD-II)</option><option value="yes">Выполнена (термометр / разъём / схема)</option></select></label>
-  {independent==='yes'&&<p className="text-sm">{scenario==='substituted'?'На разъёме ЭБУ 5,00 В (обрыв Pull-Up), независимый термометр показывает 25 °C.':'После устранения P0128 и выполнения окна топлива требуется ездовой цикл для самоочистки $0A.'}</p>}
-  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('substituted')}>Подменное значение при обрыве</button><button className={button} onClick={()=>answer('permanent')}>Незавершённый монитор и $0A</button></div>
+  <p className="text-xs text-slate-300">Вымышленные записи, не реальные команды очистки или управление блоком.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='substituted'?selected:'')} onClick={()=>change('substituted')}>Архив 1 · ECT</button><button className={button+(scenario==='permanent'?selected:'')} onClick={()=>change('permanent')}>Архив 2 · PDTC</button><button className={button+(scenario==='limit'?selected:'')} onClick={()=>change('limit')}>Архив 3 · предел</button></div>
+  <p className="font-mono text-xs">{scenario==='substituted'?'Расчётный расширенный ECT: 85 °C · вентилятор MAX · активен код цепи':scenario==='permanent'?'Mode $0A: P0420 · $03/$07 пусты · CAT INCOMPLETE':usage===null?'Value 0,42 · Max 0,45 · статус/единицы не подтверждены':`Доля от верхней границы: ${usage}% · абсолютный запас 0,03. Не вероятность отказа.`}</p>
+  <button className={button+(readinessChecked?selected:'')} onClick={()=>setReadinessChecked(true)}>Открыть статус монитора и условия</button>
+  {readinessChecked&&<p className="text-sm">{scenario==='substituted'?'Поле расчётное, монитор цепи сообщает отклонение. Это не обычный generic PID.':scenario==='permanent'?'Документ модели: CAT не выполнен, зарегистрированное условие разрешения температуры не достигнуто. Наличие PDTC не доказывает повторный отказ.':'Документ модели: данный выполненный тест имеет положительный верхний предел и общие единицы результата/границы.'}</p>}
+  {scenario==='limit'&&<label className="block text-xs">Валидность теста<select aria-label="Валидность результата Mode 06" className="block w-full rounded bg-slate-800 p-2" value={monitor} onChange={e=>setMonitor(e.target.value==='valid'?'valid':'unknown')}><option value="unknown">Статус/граница неизвестны</option><option value="valid">Результат выполнен, Max положительный, единицы одинаковы</option></select></label>}
+  <label className="block text-xs">Независимый отчёт<select aria-label="Независимая проверка" className="block w-full rounded bg-slate-800 p-2" value={independent} onChange={e=>setIndependent(e.target.value==='yes'?'yes':'no')}><option value="no">Не открыт</option><option value="yes">Открыт</option></select></label>
+  {independent==='yes'&&<p className="text-sm">{scenario==='substituted'?'В модели известная подтяжка: вход 5,00 В к опоре; термометр 25 °C; отдельная проверка изолированной модели подтвердила разрыв X1.':scenario==='permanent'?'Отчёт ремонта сохранён, но проверка CAT ещё не завершилась. Не обещать дату удаления PDTC и не повторять сброс.':'В архиве пока нет независимого признака отказа, 0,03 — расстояние до границы в единицах теста. Повторить сопоставимую проверку по документации.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('substituted')}>Расчётное значение и подтверждённый разрыв X1</button><button className={button} onClick={()=>answer('permanent')}>Незавершённый CAT и PDTC</button><button className={button} onClick={()=>answer('limit')}>Доля от предела, не прогноз ресурса</button></div>
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }
 
 export function SentUdsArchiveWidget(){
- const [scenario,setScenario]=useState<'sent'|'uds'>('sent');
+ const [scenario,setScenario]=useState<'sent'|'uds'|'denied'>('sent');
  const [tool,setTool]=useState<'dmm'|'dso'>('dmm');
+ const [profile,setProfile]=useState<'unknown'|'confirmed'>('unknown');
  const [checked,setChecked]=useState(false);
  const [feedback,setFeedback]=useState('');
  const tick=sentTickUs(168);
  const nibble=tick===null?null:sentNibbleFromPulseUs(51,tick);
- const change=(s:'sent'|'uds')=>{setScenario(s);setTool('dmm');setChecked(false);setFeedback('');};
- const answer=(guess:'sent'|'uds')=>{
-  if(scenario==='sent'&&tool!=='dso'){setFeedback('На линии SENT мультиметр DC усредняет до ~2,5 В. Подключи DSO с декодером.');return;}
-  if(!checked){setFeedback('Сначала открой отчёт декодера / кода ответа NRC.');return;}
-  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь данные осциллографа/CRC и расшифровку кода NRC.');
+ const change=(s:'sent'|'uds'|'denied')=>{setScenario(s);setTool('dmm');setProfile('unknown');setChecked(false);setFeedback('');};
+ const answer=(guess:'sent'|'uds'|'denied')=>{
+  if(scenario==='sent'&&(tool!=='dso'||profile!=='confirmed')){setFeedback('DC-среднее не кодирует ниббл. Нужна архивная DSO запись, подтверждённая калибровка и профиль.');return;}
+  if(!checked){setFeedback('Сначала открой архивный отчёт CRC или NRC.');return;}
+  setFeedback(guess===scenario?'Верно: вывод по данной записи, не доказательство общего здоровья блока/датчика. При отказе доступа — остановка.':'Сверь профиль и независимый факт либо значение NRC.');
  };
  return <section className={shell} aria-label="Архив SENT и UDS">
-  <h3 className="font-extrabold">Интерактив · декодер SENT (J2716) и UDS NRC</h3>
-  <p className="text-xs text-slate-300">Вымышленные кадры без обхода защитных шлюзов SGW/SFD.</p>
-  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='sent'?selected:'')} onClick={()=>change('sent')}>Архив 1 (SENT)</button><button className={button+(scenario==='uds'?selected:'')} onClick={()=>change('uds')}>Архив 2 (UDS)</button></div>
-  <label className="block text-xs">Прибор<select aria-label="Выбор прибора" className="block w-full rounded bg-slate-800 p-2" value={tool} onChange={e=>setTool(e.target.value==='dso'?'dso':'dmm')}><option value="dmm">Мультиметр DC</option><option value="dso">Осциллограф (DSO) + декодер / UDS-лог</option></select></label>
-  <p className="font-mono text-xs">{scenario==='sent'?(tool==='dmm'?'Мультиметр DC: 2,5 В постоянно (усреднение)':`Sync 168 мкс → ${tick} мкс/тик · импульс 51 мкс → ниббл ${nibble}`):'Ответ блока на $31: 0x7F 31 22'}</p>
+  <h3 className="font-extrabold">Интерактив · архив SENT и отрицательные ответы UDS</h3>
+  <p className="text-xs text-slate-300">Только готовые вымышленные записи; не подключаются к автомобилю, не отправляют команды, не обходят защиту.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='sent'?selected:'')} onClick={()=>change('sent')}>Архив 1 · SENT</button><button className={button+(scenario==='uds'?selected:'')} onClick={()=>change('uds')}>Архив 2 · NRC 22</button><button className={button+(scenario==='denied'?selected:'')} onClick={()=>change('denied')}>Архив 3 · NRC 33</button></div>
+  {scenario==='sent'&&<><label className="block text-xs">Запись прибора<select aria-label="Выбор прибора" className="block w-full rounded bg-slate-800 p-2" value={tool} onChange={e=>{setTool(e.target.value==='dso'?'dso':'dmm');setChecked(false);}}><option value="dmm">Мультиметр DC (среднее)</option><option value="dso">Готовый DSO архив</option></select></label><label className="block text-xs">Профиль записи<select aria-label="Профиль SENT" className="block w-full rounded bg-slate-800 p-2" value={profile} onChange={e=>{setProfile(e.target.value==='confirmed'?'confirmed':'unknown');setChecked(false);}}><option value="unknown">Sync/формат неизвестны</option><option value="confirmed">Калибровка/падающие фронты и формат подтверждены</option></select></label></>}
+  <p className="font-mono text-xs">{scenario==='sent'?(tool==='dmm'?'DC: в модели около 2,5 В; физический смысл не установлен':profile==='confirmed'?`Sync 168 мкс → ${tick} мкс/тик · 51 мкс между фронтами → ниббл ${nibble}`:'Интервалы видны, но профиль не подтверждён'):scenario==='uds'?'Ответ архива: 0x7F 31 22':'Ответ архива: 0x7F 31 33'}</p>
   <button className={button+(checked?selected:'')} onClick={()=>setChecked(true)}>Открыть отчёт CRC / NRC</button>
-  {checked&&<p className="text-sm">{scenario==='sent'?'Кадры живые; ошибки CRC резко растут при росте оборотов (помехи EMI / масса жгута).':'NRC 0x22 = ConditionsNotCorrect: напряжение АКБ и температура вне окна предусловий. Блок исправен.'}</p>}
-  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('sent')}>Живой SENT с помехами CRC (EMI)</button><button className={button} onClick={()=>answer('uds')}>Отказ предусловий UDS NRC 0x22</button></div>
+  {checked&&<p className="text-sm">{scenario==='sent'?'Декодер фиксирует CRC-ошибки. Нужны сверка профиля, фронтов, опоры и независимое наблюдение. EMI — гипотеза, не доказанная деталь.':scenario==='uds'?'NRC 0x22: условия не выполнены; отчёт модели показывает недостающее разрешённое условие. Не доказывает исправность блока.':'NRC 0x33: запрошенный доступ не разрешён. Конкретный шлюз не установлен; остановка, только штатный авторизованный сервис.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('sent')}>Проверить профиль и сигнал при CRC-ошибках</button><button className={button} onClick={()=>answer('uds')}>NRC 22 — сверить предусмотренные условия</button><button className={button} onClick={()=>answer('denied')}>NRC 33 — остановить неразрешённое действие</button></div>
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }

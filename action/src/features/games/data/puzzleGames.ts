@@ -2366,7 +2366,7 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           ],
           "prompt": "Какой вывод верен?",
           "options": [
-            { "id": "a", "label": "Это ожидаемо: $0A снимает только успешное прохождение монитора", "feedback": "Сброс $04 и снятие клеммы не удаляют Permanent DTC.", "isCorrect": true },
+            { "id": "a", "label": "В поддерживаемой модели PDTC ожидает предусмотренного подтверждения", "feedback": "Сброс $04 и снятие клеммы не удаляют Permanent DTC.", "isCorrect": true },
             { "id": "b", "label": "Повторно менять катализатор немедленно", "feedback": "Монитор ещё не проверил новый узел.", "isCorrect": false },
             { "id": "c", "label": "Снова нажимать сброс $04, пока не исчезнет", "feedback": "Команда $04 не способна стереть $0A.", "isCorrect": false }
           ]
@@ -2377,13 +2377,13 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           "diagramTitle": "READINESS · 2 НЕДЕЛИ",
           "diagramLines": [
             { "label": "EVAP Monitor", "value": "INCOMPLETE", "tone": "warn" },
-            { "label": "Уровень топлива", "value": "95% (вне 15–85%)", "tone": "bad" },
-            { "label": "Активный код", "value": "P0128 (недогрев)", "tone": "bad" },
+            { "label": "Уровень топлива", "value": "95% (вне окна этой модели)", "tone": "bad" },
+            { "label": "Активный код", "value": "P0128; разрешение EVAP не выяснено", "tone": "bad" },
             { "label": "Жалоба", "value": "«Не могу пройти осмотр»", "tone": "neutral" }
           ],
           "prompt": "Что мешает запуску теста?",
           "options": [
-            { "id": "a", "label": "Не выполнены Enable Criteria и активен блокирующий код P0128", "feedback": "Сначала устранить недогрев и обеспечить нужное окно уровня топлива.", "isCorrect": true },
+            { "id": "a", "label": "Не выполнено условие уровня; связь P0128 проверить по OEM", "feedback": "Условия и блокирующие коды конкретного монитора; диагноз недогрева отдельно.", "isCorrect": true },
             { "id": "b", "label": "Неисправен диагностический сканер", "feedback": "Статус INCOMPLETE сообщает сам ЭБУ.", "isCorrect": false },
             { "id": "c", "label": "Программно отключить монитор EVAP", "feedback": "Недопустимая маскировка неисправности.", "isCorrect": false }
           ]
@@ -2391,7 +2391,7 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
         {
           "id": "m49-mode06",
           "title": "Запас в Mode $06",
-          "diagramTitle": "РЕЗУЛЬТАТ МОНИТОРА",
+          "diagramTitle": "ВЫПОЛНЕННЫЙ ТЕСТ · ЕДИНИЦЫ СОВПАДАЮТ",
           "diagramLines": [
             { "label": "MIL", "value": "Не горит", "tone": "good" },
             { "label": "Value", "value": "0,42", "tone": "warn" },
@@ -2400,7 +2400,7 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           ],
           "prompt": "Как оценить состояние узла?",
           "options": [
-            { "id": "a", "label": "Пограничное состояние на грани отказа, требует внимания", "feedback": "MIL OFF не гарантирует большой запас ресурса.", "isCorrect": true },
+            { "id": "a", "label": "Результат в пределах этого теста, отступ 0,03; ресурс неизвестен", "feedback": "93,3% от верхнего предела — не вероятность отказа.", "isCorrect": true },
             { "id": "b", "label": "Узел «как новый» с огромным запасом", "feedback": "Запас составляет всего 0,03.", "isCorrect": false },
             { "id": "c", "label": "Стереть Mode $06 для «ремонта»", "feedback": "Сброс не меняет физическое состояние.", "isCorrect": false }
           ]
@@ -2415,18 +2415,18 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
         {
           "id": "m49-subst",
           "title": "Вентилятор на макс. при 85 °C",
-          "diagramTitle": "OBD-II vs РАЗЪЁМ",
+          "diagramTitle": "РАСЧЁТНОЕ ПОЛЕ vs ФИЗИКА",
           "diagramLines": [
-            { "label": "OBD-II ECT", "value": "85 °C", "tone": "neutral" },
+            { "label": "Расширенное расчётное поле ECT", "value": "85 °C", "tone": "neutral" },
             { "label": "Код", "value": "Обрыв цепи ECT", "tone": "bad" },
-            { "label": "Вход ЭБУ", "value": "5,00 В (обрыв Pull-Up)", "tone": "bad" },
+            { "label": "Вход ЭБУ", "value": "5,00 В к опоре", "tone": "bad" },
             { "label": "Термометр", "value": "25 °C", "tone": "warn" }
           ],
           "prompt": "Откуда взялись 85 °C?",
           "options": [
-            { "id": "a", "label": "Аварийное подменное значение ЭБУ при обрыве датчика", "feedback": "Проверять реальную цепь и независимый термометр.", "isCorrect": true },
+            { "id": "a", "label": "В модели аварийное расчётное поле, причина цепи требует проверки X1", "feedback": "Отдельный отчёт X1 и назначение поля; 5 В не локализует причину.", "isCorrect": true },
             { "id": "b", "label": "Двигатель мгновенно прогрелся до 85 °C", "feedback": "Независимый термометр показывает 25 °C.", "isCorrect": false },
-            { "id": "c", "label": "Сломался вентилятор охлаждения", "feedback": "Аварийное включение — защита при отказе ECT.", "isCorrect": false }
+            { "id": "c", "label": "Сломался вентилятор охлаждения", "feedback": "В модели это возможная защитная стратегия, не доказательство состояния вентилятора.", "isCorrect": false }
           ]
         },
         {
@@ -2441,7 +2441,7 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           ],
           "prompt": "Правильный ответ?",
           "options": [
-            { "id": "a", "label": "Нет: оба сканера читают одно и то же подменное значение из ЭБУ", "feedback": "Нужен независимый физический источник (термометр / вход датчика).", "isCorrect": true },
+            { "id": "a", "label": "Нет: оба сканера читают одно и то же поле из ЭБУ", "feedback": "Нужен независимый физический источник (термометр / вход датчика).", "isCorrect": true },
             { "id": "b", "label": "Да, два разных бренда полностью независимы", "feedback": "Источник данных у обоих один — ЭБУ.", "isCorrect": false },
             { "id": "c", "label": "Нужно подключить третий сканер", "feedback": "Он прочитает тот же самый PID.", "isCorrect": false }
           ]
@@ -2467,9 +2467,9 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
     }
   ],
   "takeaways": [
-    "Permanent DTC ($0A) не стирается $04 — его снимает только успешный монитор.",
+    "PDTC снимается ЭБУ по условиям подтверждения; общий сброс его не удаляет.",
     "Статус INCOMPLETE требует проверить Enable Criteria и блокирующие коды.",
-    "Подменное значение в сканере разоблачает только независимый замер."
+    "Назначение расчётного поля и физику различают независимым отчётом."
   ]
 },
   {
@@ -2501,8 +2501,8 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           ],
           "prompt": "Правильное действие?",
           "options": [
-            { "id": "a", "label": "Подключить осциллограф (DSO) с декодером: мультиметр усредняет импульсы", "feedback": "Данные SENT закодированы в микросекундных интервалах.", "isCorrect": true },
-            { "id": "b", "label": "Заменить датчик сразу", "feedback": "2,5 В — нормальное среднее значение на живой шине SENT.", "isCorrect": false },
+            { "id": "a", "label": "Изучить запись DSO по известному профилю; DC среднее не декодирует данные", "feedback": "Данные SENT закодированы в микросекундных интервалах.", "isCorrect": true },
+            { "id": "b", "label": "Заменить датчик сразу", "feedback": "Среднее 2,5 В в этом примере не подтверждает ни исправность, ни поломку.", "isCorrect": false },
             { "id": "c", "label": "Проверить выход лампой-контролькой 21 Вт", "feedback": "Опасная нагрузка на сигнальный выход датчика.", "isCorrect": false }
           ]
         },
@@ -2513,7 +2513,7 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           "diagramLines": [
             { "label": "Sync Pulse", "value": "168 мкс (56 тиков)", "tone": "neutral" },
             { "label": "Tick Time", "value": "168 / 56 = 3,0 мкс", "tone": "good" },
-            { "label": "Импульс данных", "value": "51 мкс", "tone": "neutral" },
+            { "label": "Интервал между спадами", "value": "51 мкс", "tone": "neutral" },
             { "label": "Формула", "value": "(Pulse / Tick) − 12", "tone": "neutral" }
           ],
           "prompt": "Какое значение ниббла передаётся?",
@@ -2535,9 +2535,9 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           ],
           "prompt": "Какая ветвь приоритетна?",
           "options": [
-            { "id": "a", "label": "Помехи EMI, плохая масса или повреждение экрана", "feedback": "Живой Sync и рост ошибок CRC указывают на искажение сигнала.", "isCorrect": true },
-            { "id": "b", "label": "Обрыв питания 5 В датчика", "feedback": "При обрыве пропал бы сам Sync Pulse.", "isCorrect": false },
-            { "id": "c", "label": "Сбой термостата P0128", "feedback": "Не вызывает ошибок контрольной суммы SENT.", "isCorrect": false }
+            { "id": "a", "label": "Проверить профиль, фронты и опору; EMI — гипотеза", "feedback": "Рост CRC требует установить формат и физическую причину; не доказывает EMI.", "isCorrect": true },
+            { "id": "b", "label": "Обрыв питания 5 В датчика", "feedback": "Наличие кадров не подтверждает постоянный обрыв питания.", "isCorrect": false },
+            { "id": "c", "label": "Сбой термостата P0128", "feedback": "Связь с формированием кадра не установлена.", "isCorrect": false }
           ]
         }
       ]
@@ -2549,34 +2549,34 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
       "questions": [
         {
           "id": "m50-nrc22",
-          "title": "Ответ 0x7F 31 22",
-          "diagramTitle": "ЗАПУСК РУТИНЫ UDS $31",
+          "title": "Ответ NRC 0x22",
+          "diagramTitle": "АРХИВ ОТКАЗА ЧТЕНИЯ UDS",
           "diagramLines": [
-            { "label": "Команда", "value": "$31 (RoutineControl)", "tone": "neutral" },
-            { "label": "Ответ блока", "value": "0x7F 31 22", "tone": "warn" },
+            { "label": "Команда", "value": "Архив: чтение", "tone": "neutral" },
+            { "label": "Ответ блока", "value": "NRC 0x22", "tone": "warn" },
             { "label": "Напряжение АКБ", "value": "Ниже окна допуска", "tone": "bad" },
             { "label": "Активный DTC", "value": "Есть", "tone": "warn" }
           ],
           "prompt": "Что означает NRC 0x22?",
           "options": [
-            { "id": "a", "label": "ConditionsNotCorrect: не выполнены предусловия запуска рутины", "feedback": "Блок исправен — выполни температуру, напряжение и устрани блокирующие DTC.", "isCorrect": true },
+            { "id": "a", "label": "ConditionsNotCorrect: условия чтения не выполнены", "feedback": "Отказ условий не доказывает исправность блока. Проверить документацию, не запускать операции.", "isCorrect": true },
             { "id": "b", "label": "Полный отказ процессора ЭБУ", "feedback": "Блок отвечает корректным протокольным кодом NRC.", "isCorrect": false },
-            { "id": "c", "label": "Нужно срочно обходить SGW", "feedback": "Отказ доступа — это NRC 0x33, а не 0x22.", "isCorrect": false }
+            { "id": "c", "label": "Нужно срочно обходить SGW", "feedback": "Не предпринимать попыток доступа или обхода.", "isCorrect": false }
           ]
         },
         {
           "id": "m50-nrc33",
-          "title": "Ответ 0x7F 27 33",
-          "diagramTitle": "ДОСТУП К ШЛЮЗУ SGW / SFD",
+          "title": "Ответ NRC 0x33",
+          "diagramTitle": "АРХИВ ОТКАЗА ДОСТУПА",
           "diagramLines": [
-            { "label": "Команда", "value": "$27 / $31", "tone": "neutral" },
-            { "label": "Ответ блока", "value": "0x7F 27 33", "tone": "bad" },
-            { "label": "Шлюз SGW", "value": "Закрыт", "tone": "bad" },
-            { "label": "Идея новичка", "value": "«Подпаять обход напрямую»", "tone": "bad" }
+            { "label": "Команда", "value": "Архив: чтение", "tone": "neutral" },
+            { "label": "Ответ блока", "value": "NRC 0x33", "tone": "bad" },
+            { "label": "Причина отказа", "value": "Не локализована", "tone": "bad" },
+            { "label": "Идея новичка", "value": "«Игнорировать отказ»", "tone": "bad" }
           ],
           "prompt": "Правильное решение?",
           "options": [
-            { "id": "a", "label": "SecurityAccessDenied: использовать только штатную авторизацию OEM", "feedback": "Несанкционированные обходы SGW/SFD недопустимы.", "isCorrect": true },
+            { "id": "a", "label": "SecurityAccessDenied: без установленного допуска остановиться", "feedback": "Отказ не идентифицирует конкретный шлюз. Не предпринимать попыток доступа.", "isCorrect": true },
             { "id": "b", "label": "Подключаться в обход защитного шлюза", "feedback": "Нарушение безопасности и контроля доступа.", "isCorrect": false },
             { "id": "c", "label": "Заменить датчик SENT", "feedback": "Не связано с авторизацией UDS.", "isCorrect": false }
           ]
@@ -2593,7 +2593,7 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
           ],
           "prompt": "Какая расшифровка верна?",
           "options": [
-            { "id": "a", "label": "$19 — статусы DTC, $22 — чтение DID, $31 — запуск рутин", "feedback": "Базовая тройка сервисов для ежедневной работы сканером.", "isCorrect": true },
+            { "id": "a", "label": "$19 — статусы DTC, $22 — чтение DID, $31 — запуск рутин", "feedback": "Это назначения сервисов, а не разрешение на их запуск.", "isCorrect": true },
             { "id": "b", "label": "$19 — свет, $22 — печка, $31 — стеклоподъёмник", "feedback": "Неверно: это коды сервисов протокола, а не реле.", "isCorrect": false },
             { "id": "c", "label": "Все три означают сброс ошибок", "feedback": "Очистка DTC в UDS — сервис $14.", "isCorrect": false }
           ]
@@ -2603,8 +2603,8 @@ export const PUZZLE_GAMES: PuzzleGameConfig[] = [
   ],
   "takeaways": [
     "SENT диагностируют осциллографом (Sync = 56 тиков, ниббл 12..27, CRC).",
-    "Живой Sync + рост ошибок CRC при нагрузке = поиск помех EMI / массы.",
-    "UDS NRC 0x22 = условия; NRC 0x33 = штатная авторизация, без обхода SGW."
+    "CRC-ошибка требует проверки профиля, фронтов и опоры; EMI — гипотеза.",
+    "UDS NRC 0x22 = условия; NRC 0x33 = доступ не разрешён; без допуска — стоп."
   ]
 },
   {
