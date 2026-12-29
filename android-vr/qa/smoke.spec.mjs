@@ -203,11 +203,22 @@ test.describe('mobile', () => {
     expect(mobileBottom.footer.bottom).toBeLessThanOrEqual(mobileBottom.panel.bottom+1);
     await testInfo.attach('mobile-scroll-geometry',{body:JSON.stringify({before:mobile,after:mobileBottom},null,2),contentType:'application/json'});
     await testInfo.attach('mobile-drawer-scroll',{body:await page.screenshot(),contentType:'image/png'});
-    // Measurement-only landscape investigation: log actual outer/document,
-    // diagnostic content and navigation rail extents before proposing a layout change.
+    // Short landscape previously measured a 346px rail inside a 320px drawer.
+    // Keep the navigation within view and preserve 44px touch targets.
     await page.setViewportSize({width:740,height:320});
     await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
-    const landscape=await scrollGeometry(page),rail=await page.locator('.panel-tabs').evaluate(e=>({clientHeight:e.clientHeight,scrollHeight:e.scrollHeight,scrollTop:e.scrollTop,overflowY:getComputedStyle(e).overflowY}));
+    const landscape=await scrollGeometry(page),rail=await page.locator('.panel-tabs').evaluate(e=>{
+      const bounds=e.getBoundingClientRect();
+      return {clientHeight:e.clientHeight,scrollHeight:e.scrollHeight,scrollTop:e.scrollTop,overflowY:getComputedStyle(e).overflowY,
+        controls:[...e.querySelectorAll('button')].map(b=>{const r=b.getBoundingClientRect();return {label:b.getAttribute('aria-label')||b.innerText,width:r.width,height:r.height,inside:r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1&&r.left>=bounds.left-1&&r.right<=bounds.right+1};})};
+    });
+    expect(landscape.viewport.height).toBe(320);
+    expect(landscape.root.scrollHeight).toBeLessThanOrEqual(landscape.root.clientHeight+1);
+    expect(landscape.panel.overflowY).toBe('auto');
+    expect(landscape.panel.scrollHeight).toBeGreaterThan(landscape.panel.clientHeight);
+    expect(rail.controls).toHaveLength(6);
+    expect(rail.controls.every(b=>b.inside&&b.width>=44&&b.height>=44)).toBeTruthy();
+    expect(rail.scrollHeight).toBeLessThanOrEqual(rail.clientHeight+1);
     await testInfo.attach('mobile-landscape-scroll-geometry',{body:JSON.stringify({landscape,rail},null,2),contentType:'application/json'});
     console.log('Mobile landscape scroll: '+JSON.stringify({viewport:landscape.viewport,root:landscape.root,panel:landscape.panel,rail}));
     await page.setViewportSize({width:390,height:844});
