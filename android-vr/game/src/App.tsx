@@ -1,3 +1,4 @@
+import {COMPAT_JOBS} from './compatCareer';
 import {ShortWorkPanel} from './ShortWorkPanel';
 import {shortReady,shortText} from './shortModel';
 import {createDebugSession,debugEnabled} from './debugSession';
@@ -158,9 +159,9 @@ export default function App(){
  useEffect(()=>{
   if(!debugSession)return;
   return debugSession.attach(window,{
-   replaceFixture:state=>{applyLocal(state);setPractice(false);setTab('order');setDialog('');setNextChoice(null);setSaveStatus(debugStatus);setDebugRevision(r=>r+1);},
+   replaceFixture:state=>{applyLocal(state);setPractice(false);setTab(state.debugActivity==='compatibility'?'bench':'order');if(state.debugActivity==='compatibility')setBenchMode('compat');setDialog('');setNextChoice(null);setSaveStatus(debugStatus);setDebugRevision(r=>r+1);},
    presentationChanged:()=>{setDialog('');setDebugRevision(r=>r+1);},
-   summary:()=>{const state=campaignRef.current;return {uid:requireOrder(state.seed).uid,phase:state.phase,xp:state.xp,cash:state.cash,ephemeral:true};}
+   summary:()=>{const state=campaignRef.current;return {uid:requireOrder(state.seed).uid,phase:state.phase,xp:state.xp,cash:state.cash,ephemeral:true,...(state.debugActivity==='compatibility'&&state.compatCareer?{activity:'compatibility' as const,job:COMPAT_JOBS[state.compatCareer.index].id}:{})};}
   });
  },[debugSession]);
  const run=(a:Action)=>{setDialog('');dispatch(a);};

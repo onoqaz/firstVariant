@@ -37,7 +37,7 @@ export interface GameState {
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black'; clampWire?:ClampWire|null; instrumentReadings?:InstrumentReading[];
   readings:Measurement[]; guess:Fault|null; hints:number;
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
-  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
   harness?:HarnessState; doorWork?:DoorWork; shortWork?:ShortWork; ntc?:NtcRecord[];ntcTemp?:NtcTemp;ntcUnplugged?:boolean;timingMode?:TimingMode;timingRecords?:TimingRecord[];trim?:TrimState;
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
@@ -192,7 +192,7 @@ export function hasRetest(s:GameState):boolean {
   return lampRetest(lampEvidencePort(s.readings));
 }
 export const purchaseUnlocked=(s:GameState)=>!s.practice&&s.xp>=400&&completedSeeds(s).length>=4;
-export const compatUnlocked=(s:GameState)=>!s.practice&&s.xp>=2000&&completedSeeds(s).length>=20;
+export const compatUnlocked=(s:GameState)=>(s.practice===true&&s.debugActivity==='compatibility')||(!s.practice&&s.xp>=2000&&completedSeeds(s).length>=20);
 export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='reset') return orderBySeed(a.seed)?{...initialState(a.seed),completed:[],recoveredIntro:false}:s;
   if(a.type==='recoverIntro'){
@@ -215,8 +215,8 @@ export function reduce(s:GameState,a:Action):GameState {
   }
   if(a.type==='compatCareer'){
     if(!compatUnlocked(s))return note(s,'Специализация требует 20 основных заказов и 2000 XP.');
-    const before=s.compatCareer||compatInitial(),compatCareer=compatReduce(before,a.action);
-    const reward=compatCareer.reports.length>before.reports.length?compatReward(COMPAT_JOBS[before.index]):{xp:0,cash:0};
+    const before=s.compatCareer||compatInitial(),next=compatReduce(before,a.action),compatCareer=s.debugActivity==='compatibility'?{...next,message:next.message.replace(/\s*\+\d+ XP\.$/,' · DEBUG: XP не начислен.')}:next;
+    const reward=!s.practice&&compatCareer.reports.length>before.reports.length?compatReward(COMPAT_JOBS[before.index]):{xp:0,cash:0};
     return {...s,compatCareer,xp:s.xp+reward.xp,cash:s.cash+reward.cash,message:compatCareer.message};
   }
   if(a.type==='tuningCareer'){
@@ -457,7 +457,7 @@ export function loadSave(raw:string|null):GameState|null {
     const d=JSON.parse(raw) as Partial<GameState>;
     const isPoint=(x:unknown):x is Point=>typeof x==='string'&&Object.hasOwn(POINTS,x);
     const sleepRecordValid=(x:SleepRecord)=>!!x&&['clamp','status','fuse'].includes(x.kind)&&Number.isFinite(x.value)&&Number.isFinite(x.minutes)&&typeof x.afterRepair==='boolean'&&(x.kind!=='fuse'||!!x.branch&&SLEEP_BRANCHES.includes(x.branch));
-    if(d.version!==1||!matchesCurrentOrder(d.seed,d.variant,d.orderUid)||
+    if(d.version!==1||d.debugActivity!==undefined||!matchesCurrentOrder(d.seed,d.variant,d.orderUid)||
       (d.completed!==undefined&&(!Array.isArray(d.completed)||d.completed.length>FAULTS.length||d.completed.some(i=>!Number.isInteger(i)||i<0||i>=FAULTS.length)))||
       (d.saveRevision!==undefined&&(!Number.isSafeInteger(d.saveRevision)||d.saveRevision<0))||(d.recoveredIntro!==undefined&&typeof d.recoveredIntro!=='boolean')||
       !['intro','diagnose','repair','retest','done'].includes(d.phase||'')||

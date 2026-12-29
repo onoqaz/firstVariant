@@ -1,0 +1,10 @@
+.fitment-panel{display:grid;gap:9px;min-width:0}
+.fitment-panel p{margin:0}
+.fitment-drawing{display:block;width:100%;height:auto;max-height:260px;border:1px solid #698685;border-radius:8px;background:#102326}
+.fitment-drawing [role=button]{cursor:pointer;outline:none}
+.fitment-drawing [role=button]:focus-visible{outline:2px solid #f4d08a;outline-offset:-2px}
+.fitment-panel button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.fitment-panel .control-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr));gap:7px}
+.fitment-panel .lcd{color:#edd49a;text-align:center;font-variant-numeric:tabular-nums}
+.fitment-logic{display:grid;gap:8px;border-top:1px solid #708887;padding-top:9px}
+.fitment-signal{max-height:125px}

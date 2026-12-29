@@ -1,3 +1,4 @@
+import {compatFitmentFlow} from './family/fitmentFlow.mjs';
 import {shortFlow} from './family/shortFlow.mjs';
 import {chromium} from 'playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
@@ -634,12 +635,12 @@ try{
  await click('S-17U · VZ-008');assert.ok((await page.getByTestId('donor-record').textContent()).includes('История нагрузки неизвестна'));await snap('46-salvage-ledger');
  await click('Взять карточку в текущий заказ');assert.ok((await page.getByTestId('compat-part-S-17U').getAttribute('class')).includes('active-control'));
  report('Continuous salvage route, physical donor label, Pavel dialogue, revision and provenance, matching expert card transfer');
- await click('Прямая замена');await click('Заполнить паспорт совместимости');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));
- await page.getByTestId('compat-part-S-17').click();await click('Прямая замена');await click('Заполнить паспорт совместимости');assert.equal(await page.getByTestId('compat-total').textContent(),'1200 ₽');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap('39-donor-direct');
+ await click('Прямая замена');await compatFitmentFlow(page);await click('Заполнить паспорт совместимости');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));
+ await page.getByTestId('compat-part-S-17').click();await click('Прямая замена');await compatFitmentFlow(page);await click('Заполнить паспорт совместимости');assert.equal(await page.getByTestId('compat-total').textContent(),'1200 ₽');await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap('39-donor-direct');
  report('Direct donor: reject voltage and worn part, full cost and four tests');
  for(const [id,setup,method,label] of [['L-31','Согласованный переходник и крепление','Обратимая адаптация','40-donor-adapter'],['V-44','Согласованный переходник и крепление','Функциональная замена','41-donor-functional'],['KIT-6','Документированный компонентный набор','Инженерная самоделка','42-donor-design']]){
   await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await page.getByTestId('compat-part-'+id).click();await click(method);await click('Заполнить паспорт совместимости');await click('Испытать: Номинальный режим');assert.ok((await page.getByTestId('compat-message').textContent()).includes('не разрешено'));
-  await click(setup);await click('Заполнить паспорт совместимости');await click('Испытать: Номинальный режим');await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap(label);
+  await click(setup);await compatFitmentFlow(page);await click('Заполнить паспорт совместимости');await click('Испытать: Номинальный режим');await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('четыре успешных'));await compatTestAll();await click('Сдать обоснованную замену');assert.ok((await page.getByTestId('compat-message').textContent()).includes('✓'));await snap(label);
   report(method+': documented setup and independent bench evidence');
  }
  await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await click('Обосновать отказ и направить в сервис');assert.ok((await page.getByTestId('compat-message').textContent()).includes('обосновать'));await click('Проверить допустимость работ');await click('Обосновать отказ и направить в сервис');await page.getByTestId('compat-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('3860 XP'));await snap('43-donor-refusal');
