@@ -452,13 +452,28 @@ export default function Workshop({state,onInteract,onMeterMode,allowMeterSelecto
   const md=(e:MouseEvent)=>{if(inputBlockedRef.current||performance.now()-lastTouchAt<500)return;renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
   const mu=()=>{down=false;};
   const click=(e:MouseEvent)=>{if(inputBlockedRef.current||dragged||performance.now()-lastTouchAt<500)return;const t=document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY);if(t)actionRef.current(t.id);};
-  const keydown=(e:KeyboardEvent)=>{if(inputBlockedRef.current||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement)return;
-   const k=e.key.toLowerCase();if(k==='m'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&meterModeRef.current&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){e.preventDefault();keys.clear();touchKeys.current.clear();if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();meterModeRef.current.focus({preventScroll:true});return;}if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){if(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement){keys.add(k);e.preventDefault();}}
+  let focusMeterAfterUnlock=false;
+  const keydown=(e:KeyboardEvent)=>{
+   const focused=e.target instanceof HTMLElement?e.target:null;
+   if(inputBlockedRef.current||e.defaultPrevented||focused?.closest('input,textarea,select,[contenteditable="true"]'))return;
+   const k=e.key.toLowerCase();
+   // Explicit physical KeyM works with both Latin and Russian keyboard layouts.
+   // The selector exists only while the held tool is relevant and the drawer
+   // is closed; this shortcut merely focuses it, never changes the mode.
+   if((e.code==='KeyM'||k==='m')&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&meterModeRef.current){
+    e.preventDefault();keys.clear();touchKeys.current.clear();
+    if(document.pointerLockElement===renderer.domElement){
+     focusMeterAfterUnlock=true;document.exitPointerLock?.();
+     if(!document.pointerLockElement)meterModeRef.current.focus({preventScroll:true});
+    }else meterModeRef.current.focus({preventScroll:true});
+    return;
+   }
+   if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){if(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement){keys.add(k);e.preventDefault();}}
    if(k==='e'&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){const t=pick();if(t)actionRef.current(t.id);}
    if((k==='r'||k==='q')&&(e.target===renderer.domElement||document.pointerLockElement===renderer.domElement)){e.preventDefault();if(!e.repeat)actionRef.current(k==='r'?'recordMeter':'clearMeter');}
   };
   const keyup=(e:KeyboardEvent)=>keys.delete(e.key.toLowerCase());const blur=()=>{keys.clear();touchKeys.current.clear();};
-  const change=()=>{setLocked(document.pointerLockElement===renderer.domElement);keys.clear();};
+  const change=()=>{const locked=document.pointerLockElement===renderer.domElement;setLocked(locked);keys.clear();if(!locked&&focusMeterAfterUnlock){focusMeterAfterUnlock=false;meterModeRef.current?.focus({preventScroll:true});}};
   lockFn.current=()=>{if(inputBlockedRef.current)return;renderer.domElement.focus();try {void Promise.resolve(renderer.domElement.requestPointerLock?.()).catch(()=>{});}catch{/* drag fallback */}};
   const returnView=()=>{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();};
   renderer.domElement.addEventListener('pointerdown',touchDown);renderer.domElement.addEventListener('pointermove',touchMove);renderer.domElement.addEventListener('pointerup',touchUp);renderer.domElement.addEventListener('pointercancel',touchUp);

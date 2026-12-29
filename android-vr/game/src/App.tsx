@@ -177,6 +177,11 @@ export default function App(){
  const closePanel=()=>{
   setPanelOpen(false);
   requestAnimationFrame(()=>{
+   // Restore the opener only while focus was lost or remains inside the closed
+   // drawer. An intervening deliberate world focus (e.g. the meter shortcut)
+   // must not be stolen by this deferred callback.
+   const focused=document.activeElement;
+   if(focused instanceof HTMLElement&&focused.isConnected&&focused!==document.body&&focused!==document.documentElement&&!drawerRef.current?.contains(focused))return;
    const target=returnFocus.current;
    if(target?.isConnected&&target!==document.body&&!drawerRef.current?.contains(target))target.focus({preventScroll:true});
    else document.querySelector<HTMLCanvasElement>('[data-testid="workshop-canvas"]')?.focus({preventScroll:true});

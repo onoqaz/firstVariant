@@ -23,7 +23,8 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await expect(selector).toBeVisible();
   expect(await selector.locator('option').evaluateAll(options=>options.map(option=>option.value))).toEqual(['V','clamp','off']);
   await expect(selector).toHaveValue('V');
-  await canvas.focus();await page.keyboard.press('m');
+  await canvas.focus();await expect(canvas).toBeFocused();
+  await page.keyboard.press('KeyM');
   await expect(selector).toBeFocused();await expect(selector).toHaveValue('V'); // Keyboard shortcut never changes the mode.
   await selector.selectOption('clamp');await expect(canvas).toHaveAttribute('data-meter-mode','clamp');
   await expect(selector).toHaveValue('clamp');await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
