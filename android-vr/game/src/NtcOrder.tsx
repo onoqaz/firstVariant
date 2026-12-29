@@ -39,5 +39,5 @@ export default function NtcOrder({state:s,run}:{state:GameState;run:(a:Action)=>
  <div className="journal"><h3>Записи</h3><ol>{(s.ntc||[]).map((r,i)=><li key={i}><span>{ntcRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'ntcBias'})}>Смещена характеристика NTC</button><button onClick={()=>run({type:'diagnose',fault:'ntcReturn'})}>Потери в обратной цепи ECT</button></div></div>}
  {s.phase==='repair'&&<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='ntcBias'?'Заменить NTC на деталь по паспорту':'Восстановить обратную цепь ECT'}</button>}
- {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

@@ -13,7 +13,7 @@ export function SensorDiagram(){
 }
 export default function SensorOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isSensorCase(s.variant))return null;const mode=s.sensorMode||'A',on=s.lights&&!s.isolated,records=s.sensor||[];
- return <><div className="card controls"><span className="kicker">М21 · М27</span><h3>Два аналоговых входа</h3><OrderEvidence state={s} testId="sensor-checklist"/><p>Жалоба сканера указывает на вход A, а не на конкретную деталь. Исследуй обе ветви при двух положениях датчиков.</p>
+ return <><div className="card controls"><span className="kicker">М21 · М27</span><h3>Два аналоговых входа</h3><OrderEvidence state={s} testId="sensor-checklist"/><p>На схеме два аналоговых входа и два положения датчиков.</p>
  <SensorDiagram/><p className="tiny">Эталон стенда: источник и опора 5 В, массы 0 В; A: 2 / 4 В, B: 1,5 / 3 В в положениях A/B. Сигнал до соединения и на входе должен совпадать.</p>
  <div className="control-grid">{SENSOR_MODES.map(m=><button className={mode===m?'active-control':''} key={m} onClick={()=>run({type:'sensorMode',mode:m})}>Положение датчиков {m}</button>)}</div>
  <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить датчики':'Включить датчики'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
@@ -23,5 +23,5 @@ export default function SensorOrder({state:s,run}:{state:GameState;run:(a:Action
  <div className="journal"><h3>Доказательства</h3><ol>{records.map((r,i)=><li key={i}><span>{sensorRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'sensorSignal'})}>Локальная потеря сигнала A в соединении</button><button onClick={()=>run({type:'diagnose',fault:'sharedReference'})}>Потеря общей опоры после источника</button><button onClick={()=>run({type:'sensorDefer'})}>Причина пока не доказана</button></div></div>}
  {s.phase==='repair'&&<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='sensorSignal'?'Восстановить сигнальный контакт':'Восстановить общую опору'}</button>}
- {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

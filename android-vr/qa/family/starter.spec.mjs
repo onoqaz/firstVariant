@@ -35,7 +35,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await click(scenario.repair);await phase('Согласованный ремонт');
  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');
  await click(scenario.repair);await phase('Контроль результата');
- await click('Спросить у мастера');
+ for(const level of ['1','2','3']){await click('Спросить у мастера');await expect(page.getByTestId('mentor-hint-state')).toHaveAttribute('data-hint-level',level);}
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
  await click('Подключить питание цепи');await click('Включить пусковую нагрузку');
  await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');
