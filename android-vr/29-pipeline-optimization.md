@@ -178,7 +178,9 @@ Main [52456670186](https://github.com/onoqaz/firstVariant/actions/runs/524566701
 * Канонический SHA256 списка (path, mode, SHA256 **реального содержимого**)
   всех tracked файлов, кроме независимого action/, `android-vr/assets-lab/`,
   root ACTION_ROADMAP, непосредственных MD-планов `android-vr/*.md`,
-  независимого локального `android-vr/tools/source_index.py`. С W42 курс
+  независимых локальных `android-vr/tools/source_index.py`, `context_log.py`
+  и только `android-vr/context-events/event.<32 hex>.json` (не любые файлы
+  в этом каталоге). С W42 курс
   **весь включён** в runtime fingerprint, как и shared/*, root .dockerignore,
   генератор карты и источники/metadata: game/QA root context потребляет их.
   Курсовая CI остаётся обязательна. **Неизвестный путь
@@ -241,10 +243,7 @@ Changed-runtime draft `0e73519c`, [52465701966](https://github.com/onoqaz/firstV
 изменён только комментарий в CSS. 2 браузерных сценария за 19,1 с,
 тот же Azure kernel и те же фактические зависимости, tracked hash
 f3eeda… → 228163…, полный key 4e2983… → 2d5aff…; фактический miss,
-только smoke-артефакт 18121965913, не playable. Docs-only SHA
-`9b260c6a` [52465674865](https://github.com/onoqaz/firstVariant/actions/runs/52465674865)
-без изменения game/runtime вошёл в fallback full; причина и время
-проверяются после завершения (не выдаём это за cache hit).
+только smoke-артефакт 18121965913, не playable. Docs-only SHA `9b260c6a` [52465674865](https://github.com/onoqaz/firstVariant/actions/runs/52465674865) без изменения game/runtime вошёл в full fallback 40m52. Подтверждён Azure key 4e2983… (такой же, как draft), отличный от AWS original full 9245024c…; первоначальный строгий fingerprint не нашёл эквивалентного полного источника. Архив не был выбран. Не выдаём этот результат за cache hit.
 Это не per-family/state-machine P2.2: монолитная кампания всё ещё
 нужна для изменённых runtime inputs.
 
@@ -267,10 +266,11 @@ export; нельзя отрезать произвольную группу, п�
    Playwright project/контекст с проверяемым исходным состоянием,
    независимо от номера теста. Полная кампания с реальным portable
    export/import остаётся одним отдельным системным сценарием.
-2. **P2.2 — явный граф affected inputs.** Лёгкий manifest
-   `qa/groups.json`:
+2. **P2.2 — явный граф affected inputs.** Не заводим отдельную ручную глобальную карту: используем вложенные
+   системные capability contracts, fixture inputs и программно выводимые
+   imports/замыкание. Возможный производный manifest:
    `{uid, project, dependsOn:[source groups], inputs:[paths], fixtures:[uid], invalidates:[...], kind}`.
-   Пример: `relay` зависит от relay family rules, circuit spec, meter
+   Пример производной группы: `relay` зависит от relay family rules, circuit spec, meter
    UI, evidence, save/catalog common; `pda-reference` зависит от
    справочника, навигации и UI shell; `secure-save` зависит от storage,
    decoder/migration, order catalog, XP/evidence для архива . Из
@@ -447,3 +447,30 @@ GLB, размеры/triangle/texture/pivot и удобство редактир�
 игровую карту; пока не выделены независимые P2.2 проекты, это намеренный
 full miss. `action/` остаётся отдельной сборкой и CI. Shared registry,
 root .dockerignore и все неизвестные файлы включаются. 
+
+## Фактический независимый поздний сценарий W44 (черновая проверка)
+
+W43 внедряет узкие DI-порты MeterReadState/CircuitReadPort/TextReadPort,
+реляционные UID/FK и словари. Вместо новой рукописной карты зависимостей
+дальнейший scope выводится из actual imports, injected tool capabilities,
+fixture inputs и потребляемых данных. Неизвестный общий input invalidates
+консервативно. W44 opt-in debug сценарий с отдельным ephemeral state
+позволяет загружать конкретный order UID без прохода предыдущих заказов,
+но не даёт поддельного доказательства: реальный browser NTC path от
+измерения до ремонта/повторного контроля, неверные действия отклонены,
+XP/cash=0, нормальный save и backup byte-identical. Без debug параметра
+обычного публичного API нет. Отладочный контекст не годится как доказательство
+реальной полной кампании/портативного импорта; те проверки пока сохраняются.
+
+Точный draft W43/W44 `14224945b37582b32341c5d2b60804385e97acff`, Docker
+[52473265762](https://github.com/onoqaz/firstVariant/actions/runs/52473265762),
+курс [52473265722](https://github.com/onoqaz/firstVariant/actions/runs/52473265722)
+зелёные: 3 browser smoke за 48,5 с, реальный validator UID/FK и TypeScript.
+Это **не** full release qualification. Следующий шаг — вынести independent
+scenario в стандартный Playwright project/fixture и переиспользовать
+доказательство только при эквивалентных фактических входах. Не проверять
+весь путь снова только потому, что сменился текст; не обещать per-family
+кэш, пока нет реального hit. W42 draft 52470266557 прошёл 2 smoke за 14,6 с,
+99 с весь job, реальный software renderer probe schema2 (584 inputs,
+key a2318d7938…), course52470266500; точный доверенный full52470673321
+в процессе на момент подготовки этой записи.

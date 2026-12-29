@@ -1,0 +1,12 @@
+{
+  "uid": "event.1906fe01f9514f3eb2fbebb6649bf29a",
+  "entity": "work.tools.source-index",
+  "op": 1,
+  "at": "2026-12-29T07:30:09.992246Z",
+  "state": "qualified",
+  "summary": "Локальный Git и SQLite FTS5, индексирование по blob SHA проверены",
+  "reason": "Уменьшить повторные чтения и поиск исходников",
+  "ref": "6d72ae6d2c352413dcfc8b639bdce77712777e99",
+  "next": "Включить в обычный релиз",
+  "related": []
+}

@@ -1,0 +1,14 @@
+{
+  "uid": "event.d47a04deac33438d82243b99c6e127cb",
+  "entity": "work.merge.denis-29122026",
+  "op": 2,
+  "at": "2026-12-29T07:30:09.618999Z",
+  "state": "released",
+  "summary": "Ветка Дениса, R12 и W41 объединены в main; Pages проверен",
+  "reason": "Сохранить обе истории и все новые материалы; 2 CI зелёные",
+  "ref": "b7ff1a6e1422b1cd78d042effbe3347e99fb9d93",
+  "next": "",
+  "related": [
+    "work.course.r12"
+  ]
+}

@@ -166,6 +166,9 @@ class ReleaseEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_input(report|{"input":bad,"input_hash":canonical_hash(bad)})
         self.assertTrue(excluded("android-vr/tools/source_index.py"))
+        self.assertTrue(excluded("android-vr/tools/context_log.py"))
+        self.assertTrue(excluded("android-vr/context-events/event."+"a"*32+".json"))
+        self.assertFalse(excluded("android-vr/context-events/runtime.json"))
         self.assertFalse(excluded("android-vr/tools/new_runtime_tool.py"))
         self.assertFalse(excluded("курс по автоэлектрике/metadata/M01.json"))
         self.assertFalse(excluded("shared/course-registry.mjs"))
