@@ -5,7 +5,7 @@ import {COMPAT_IDS} from './compatCareer';
 import {CASES} from './model';
 describe('source course traceability and original exercises',()=>{
  it('all 44 module IDs and question files are mapped, existing cases valid',()=>{
-  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:44},(_,i)=>i+1));
+  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:52},(_,i)=>i+1));
   for(const id of [43,44]){const m=COURSE_MODULES.find(x=>x.id===id);expect(m?.editorialReviewed).toBe(true);expect(m?.cases).toEqual(id===43?['L3-UOZ-A','L3-UOZ-B']:['L2-017','L2-018']);}
   for(const m of COURSE_MODULES){
    expect(m.sourceSha).toHaveLength(40);expect(m.questionSha).toHaveLength(40);

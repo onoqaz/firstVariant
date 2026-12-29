@@ -268,4 +268,13 @@ export const STANDALONE_LABS: StandaloneLabMeta[] = [
     level: 1,
     external: true,
   },
+  {
+    id: 'ckp-cmp-3d',
+    title: '3D-стенд: ДПКВ 60-2 + ДПРВ и ГРМ',
+    desc: 'Диск 60-2, привод ГРМ 2:1, живой 2-канальный осциллограф, P0016 и зазор ДПКВ',
+    to: '/models-3d/automotive-ckp-cmp-sync.html',
+    badge: '3D-разрез',
+    level: 2,
+    external: true,
+  },
 ];

@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useState } from 'react';
 import { Box, CheckCircle2, ExternalLink, Microscope, Sliders, Wrench } from 'lucide-react';
-import { TimingArchiveWidget, TrimArchiveWidget } from './EngineEvidenceWidgets';
+import { CurrentRampArchiveWidget, EcuStrategyArchiveWidget, MechNvhArchiveWidget, MisfireArchiveWidget, ModernSystemsArchiveWidget, SentUdsArchiveWidget, TimingArchiveWidget, TrimArchiveWidget, VeLogArchiveWidget, VvtArchiveWidget } from './EngineEvidenceWidgets';
 import type { InfographicTab } from './OhmKirchhoffInfographic';
 
 const OhmKirchhoffInfographic = lazy(() =>
@@ -183,6 +183,14 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   const renderContent = (): React.ReactNode => {
     if (moduleId === '43') return chapterIndex===1 || /угол, задержка|фазов.*опор|практик/.test(title) ? <TimingArchiveWidget/> : null;
     if (moduleId === '44') return chapterIndex===1 || /проценты|практик/.test(title) ? <TrimArchiveWidget/> : null;
+    if (moduleId === '45') return chapterIndex===1 || /mode \$06|практик/.test(title) ? <MisfireArchiveWidget/> : null;
+    if (moduleId === '46') return chapterIndex===1 || /синхронизац|практик/.test(title) ? <VvtArchiveWidget/> : null;
+    if (moduleId === '47') return chapterIndex===1 || /лог|практик/.test(title) ? <VeLogArchiveWidget/> : null;
+    if (moduleId === '48') return chapterIndex===1 || /рампиров|бензонасос|практик/.test(title) ? <CurrentRampArchiveWidget/> : null;
+    if (moduleId === '49') return chapterIndex===1 || /mode \$06|подмен|практик/.test(title) ? <EcuStrategyArchiveWidget/> : null;
+    if (moduleId === '50') return chapterIndex===1 || /структура кадра|uds|практик/.test(title) ? <SentUdsArchiveWidget/> : null;
+    if (moduleId === '51') return chapterIndex===1 || /nvh|практик/.test(title) ? <MechNvhArchiveWidget/> : null;
+    if (moduleId === '52') return chapterIndex===1 || /гбо|48 в|практик/.test(title) ? <ModernSystemsArchiveWidget/> : null;
     // Module 01: pick exact Ohm/Kirchhoff/Relay/PWM/NTC tab for each subchapter
     if (moduleId === '01') {
       let tab: InfographicTab | null = null;

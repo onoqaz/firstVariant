@@ -4,13 +4,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { EDITORIAL_DISTRACTORS } from './editorialDistractors.mjs';
+import { PRIMARY_REVIEWED_MODULE_IDS } from './courseEditorialStatus.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const course=path.join(root,'курс по автоэлектрике');
 const data=path.join(root,'action','public','data');
 const sourceFiles=fs.readdirSync(course).filter(f=>/^Module_\d+[a-z]?_.+\.md$/i.test(f)&&!f.endsWith('_questions.md'));
 const moduleId=f=>f.match(/^Module_(\d+[a-z]?)_/i)[1];
-const reviewed=new Set(['01','02','03','04','05','09','16','18','19','20','22','23','24','25','26','27','31','32','33','34','35','36','37','38','39','42','43','44']);
+const reviewed=PRIMARY_REVIEWED_MODULE_IDS;
+const authoredModules=new Set([...reviewed,'45','46','47','48','49','50','51','52']);
 const blind=JSON.parse(fs.readFileSync(path.join(data,'blind-cases.json'),'utf8'));
 assert.equal(blind.length,15,'M27 archive case count');
 assert.deepEqual(blind.map(x=>x.id),Array.from({length:15},(_,i)=>'case-'+(i+1)),'M27 stable case IDs');
@@ -20,7 +22,7 @@ for(const c of blind){
 const index=JSON.parse(fs.readFileSync(path.join(data,'course-index.json'),'utf8'));
 assert.equal(index.length,sourceFiles.length,'all source modules must appear in course index');
 assert.equal(new Set(index.map(x=>x.id)).size,index.length,'unique course module IDs');
-assert.deepEqual(index.slice(-2).map(m=>m.id),['43','44'],'new specialist modules must follow all existing course modules');
+assert.deepEqual(index.slice(-10).map(m=>m.id),['43','44','45','46','47','48','49','50','51','52'],'new specialist modules must follow all existing course modules');
 const hashSource=fs.readFileSync(path.join(root,'android-vr','game','src','courseCoverage.ts'),'utf8');
 const coverageMatch=hashSource.match(/export const COURSE_MODULES:CourseModule\[\]=([\s\S]*?\n\]);/);
 assert.ok(coverageMatch,'game source coverage table cannot be read');
@@ -53,7 +55,7 @@ for(const file of sourceFiles){
  assert.equal(Boolean(row.editorialReviewed),reviewed.has(id),'game editorial status '+id);
  checkedQuestions+=qids.length;
  assert.equal(Boolean(mod.editorialReviewed),reviewed.has(id),'editorial status '+id);
- if(!reviewed.has(id))continue;
+ if(!authoredModules.has(id))continue;
  // Validate requested/edited internal material, without claiming the other modules are reviewed.
  for(const match of text.matchAll(/\]\(((?:Module_|images\/)[^)#]+)(?:#[^)]*)?\)/g)){
   const relative=decodeURIComponent(match[1]);
@@ -91,4 +93,4 @@ for(const name of ['automotive-starter','automotive-alternator']){
  assert.ok(config.evidence.sources.some(src=>src.id==='course-module05'&&src.sha256===m05sha256),'3D M05 evidence hash '+name);
  assert.ok(!html.includes('При отсоединении разъёма LIN на работающем моторе большинство'),'obsolete LIN advice '+name);
 }
-console.log('Course integrity:',sourceFiles.length,'modules;',checkedQuestions,'paired questions;',authoredQuestions,'reviewed questions with authored alternatives;',reviewedMcq,'generated reviewed MCQ; all game source hashes match.');
+console.log('Course integrity:',sourceFiles.length,'modules;',checkedQuestions,'paired questions;',authoredQuestions,'questions with authored alternatives;',reviewedMcq,'generated MCQ with authored alternatives; all game source hashes match.');

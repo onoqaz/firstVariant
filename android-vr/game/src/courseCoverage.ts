@@ -1,4 +1,4 @@
-// Source traceability for the 39 original Markdown modules plus M40–44. This records partial evidence, not certification.
+// Source traceability for the 39 original Markdown modules plus M40–52. This records partial evidence, not certification.
 export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];specializations?:string[];editorialReviewed?:boolean;next:string;file:string;sourceSha:string;question:string;questionSha:string}
 export const COURSE_MODULES:CourseModule[]=[
   {
@@ -733,7 +733,10 @@ export const COURSE_MODULES:CourseModule[]=[
     "name": "Угол опережения зажигания",
     "level": 4,
     "concepts": "ВМТ, BTDC/ATDC, цель и событие, опора CKP/CMP, dwell, детонация и ограничения",
-    "cases": ["L3-UOZ-A","L3-UOZ-B"],
+    "cases": [
+      "L3-UOZ-A",
+      "L3-UOZ-B"
+    ],
     "labs": [],
     "next": "Два заказа: причина ограничения и рассогласование искры с независимой ВМТ.",
     "file": "Module_43_Угол_опережения_зажигания.md",
@@ -747,17 +750,123 @@ export const COURSE_MODULES:CourseModule[]=[
     "name": "Топливные коррекции",
     "level": 4,
     "concepts": "STFT/LTFT, контур, банк, множители, MAF/MAP, A/F, ложная бедность, независимая проверка",
-    "cases": ["L2-017","L2-018"],
+    "cases": [
+      "L2-017",
+      "L2-018"
+    ],
     "labs": [],
     "next": "Два углублённых заказа: поток после MAF и расхождение подачи с запросом; контроль A/B. Старый архив без новых PID не считается практикой М44; повторить можно без потери XP.",
     "file": "Module_44_Топливные_коррекции.md",
-    "sourceSha": "9ce5e2aae974ef299a861906af061dca475434e8",
+    "sourceSha": "e5cd284f9f11cfa767b2bddd166b6d2bdd0ea99a",
     "question": "Module_44_Топливные_коррекции_questions.md",
     "questionSha": "52752f0fb2c8dca04e343f71b9cd2df93a05ee5a",
     "editorialReviewed": true
+  },
+  {
+    "id": 45,
+    "name": "Пропуски воспламенения",
+    "level": 4,
+    "concepts": "CKP, Mode $06, счётчики пропусков, независимая проверка",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_45_Пропуски_воспламенения.md",
+    "sourceSha": "27cb49bfd956a58cc38befe208f8ed4662566d1f",
+    "question": "Module_45_Пропуски_воспламенения_questions.md",
+    "questionSha": "ee8cb96f319359e5cbb8d244195505f2ab7f3aef"
+  },
+  {
+    "id": 46,
+    "name": "Фазорегуляторы VVT и синхронизация ГРМ",
+    "level": 4,
+    "concepts": "VVT, OCV, CKP/CMP, цель и фактическая фаза",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_46_Фазорегуляторы_VVT_и_синхронизация_ГРМ.md",
+    "sourceSha": "f53de37c18158961cd79ba90d9fcb0262ea1f832",
+    "question": "Module_46_Фазорегуляторы_VVT_и_синхронизация_ГРМ_questions.md",
+    "questionSha": "c7d3c55bfe0b1ec82fc7b88aff5518d2c3f71c80"
+  },
+  {
+    "id": 47,
+    "name": "Объёмная эффективность и анализ логов",
+    "level": 4,
+    "concepts": "VE, MAF, BARO/IAT, контекст PID и частота записи",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_47_Объёмная_эффективность_и_анализ_логов.md",
+    "sourceSha": "af6d55ac4396fe377e10431ef6f7e0e7a2dcdc1b",
+    "question": "Module_47_Объёмная_эффективность_и_анализ_логов_questions.md",
+    "questionSha": "021a8330d8397cb1e359d67d68caa1ac0e0785c1"
+  },
+  {
+    "id": 48,
+    "name": "Токовое рампирование актуаторов",
+    "level": 4,
+    "concepts": "Токограмма, пульсации, клещи, нагрузка и механика",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_48_Токовое_рампирование_актуаторов.md",
+    "sourceSha": "7df348044814090c6eccd1d673d394df30a3c15e",
+    "question": "Module_48_Токовое_рампирование_актуаторов_questions.md",
+    "questionSha": "6db7ea6f064d8110b88be7ded644aef9a4336212"
+  },
+  {
+    "id": 49,
+    "name": "Стратегии ЭБУ и OBD-мониторы",
+    "level": 4,
+    "concepts": "Статусы DTC, Readiness, условия мониторов, подменные PID",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_49_Стратегии_ЭБУ_и_OBD_мониторы.md",
+    "sourceSha": "13312261ebd0ccd35274906418bd5fef223643d9",
+    "question": "Module_49_Стратегии_ЭБУ_и_OBD_мониторы_questions.md",
+    "questionSha": "9641b22f189694e9b5e0816de901940dced57fd0"
+  },
+  {
+    "id": 50,
+    "name": "Протокол SENT и сервисы UDS",
+    "level": 4,
+    "concepts": "SENT, временная опора, CRC, UDS и условия доступности",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_50_Протокол_SENT_и_сервисы_UDS.md",
+    "sourceSha": "9c3378e1f24ae5e3bcecf10578019dd0593ee3d9",
+    "question": "Module_50_Протокол_SENT_и_сервисы_UDS_questions.md",
+    "questionSha": "635a3dd903896fa84f5f6f023d4ba79ced0fb4df"
+  },
+  {
+    "id": 51,
+    "name": "Безразборная диагностика механики и NVH",
+    "level": 4,
+    "concepts": "Пневмотест, давление масла, NVH и независимая проверка",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_51_Безразборная_диагностика_механики_и_NVH.md",
+    "sourceSha": "06fac5ebc4c7450593b59d0134ab70b44279aaa0",
+    "question": "Module_51_Безразборная_диагностика_механики_и_NVH_questions.md",
+    "questionSha": "923e9e9aa0c0f2880f4a291930044c6be9070b9e"
+  },
+  {
+    "id": 52,
+    "name": "Современная экология, ГБО, 48 В и китайские авто",
+    "level": 4,
+    "concepts": "GPF/SAI, LPG/CNG, 48 В MHEV и архитектуры DHT/REEV",
+    "cases": [],
+    "labs": [],
+    "next": "Материал импортирован; предметная редактура и отдельный игровой сценарий запланированы.",
+    "file": "Module_52_Современная_экология_ГБО_48В_и_китайские_авто.md",
+    "sourceSha": "1cccfd98157c19451e191f7e6b90afc3af3fc192",
+    "question": "Module_52_Современная_экология_ГБО_48В_и_китайские_авто_questions.md",
+    "questionSha": "abe898c24567fc8a0ad895c35b6a38b3d3e35d70"
   }
-];
-export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';
+];export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';
 export const COURSE_LAB_IDS:CourseLabId[]=['divider','pullup','pwm','reverse','schemeDe','schemeAsia','schemeUs'];
 export const COURSE_LAB_LINKS:Record<number,CourseLabId[]>={1:['divider','pullup','pwm','reverse'],2:['divider','pullup','pwm','reverse'],21:['pullup'],10:['schemeDe','schemeAsia','schemeUs'],11:['schemeDe'],12:['schemeAsia'],13:['schemeUs']};
 export function dividerVoltage(source:number,topOhms:number,bottomOhms:number):number{

@@ -41,6 +41,38 @@ export function getSubchapterPractice(
     push({id:'m43-scope',title:'Веб-осциллограф: чтение сигналов',reason:'Сопоставь тип сигнала, опору и временную разметку; не принимай индекс зубьев за ВМТ.',badge:'Осциллограф',to:'/scope'});
     return items;
   }
+  if(moduleId==='45') {
+    push({id:'m45-scope',title:'Веб-осциллограф: пропуски и компрессия',reason:'Сопоставь вторичку, ток и условия режима; не отключай защиту катализатора.',badge:'Осциллограф',to:'/scope'});
+    return items;
+  }
+  if(moduleId==='46') {
+    push({id:'m46-scope',title:'Веб-осциллограф: CKP + CMP + OCV',reason:'Проверяй базовую синхронизацию при подтверждённом OCV = 0%, затем активный отклик.',badge:'Осциллограф',to:'/scope'});
+    return items;
+  }
+  if(moduleId==='47') {
+    push({id:'m47-trims',title:'Тренажёр коррекций: связь VE и STFT',reason:'Сопоставь нагрузку, воздух и топливные коррекции в двух валидных режимах.',badge:'VE / STFT',to:'/fuel-trims'});
+    return items;
+  }
+  if(moduleId==='48') {
+    push({id:'m48-scope',title:'Веб-осциллограф: чтение фронтов тока',reason:'Отработай анализ наклона, пульсаций и масштабирования развёртки.',badge:'Осциллограф',to:'/scope'});
+    return items;
+  }
+  if(moduleId==='49') {
+    push({id:'m49-trims',title:'Тренажёр коррекций: режимы и валидность',reason:'Отделяй неактивный/замороженный параметр от нуля и проверяй статус контура.',badge:'OBD / Контур',to:'/fuel-trims'});
+    return items;
+  }
+  if(moduleId==='50') {
+    push({id:'m50-scope',title:'Веб-осциллограф: цифровые импульсы SENT',reason:'Оценивай микросекундные интервалы и фронты, не доверяя усреднению мультиметра.',badge:'Осциллограф',to:'/scope'});
+    return items;
+  }
+  if(moduleId==='51') {
+    push({id:'m51-scope',title:'Веб-осциллограф: анализ сигналов и частот',reason:'Связывай частоту пика с порядками вращения E0.5/E1/E2 и T1.',badge:'Осциллограф',to:'/scope'});
+    return items;
+  }
+  if(moduleId==='52') {
+    push({id:'m52-trims',title:'Тренажёр коррекций: влияние ГБО на LTFT',reason:'Отделяй сдвиг карты и утечку газа от бензиновых форсунок.',badge:'ГБО / LTFT',to:'/fuel-trims'});
+    return items;
+  }
   // Specific module-level high-precision matches first
   if (moduleId === '02' && /стартер|втягивающ|пуск/i.test(titleLow)) {
     push({

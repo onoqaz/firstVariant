@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { EDITORIAL_DISTRACTORS } from './editorialDistractors.mjs';
+import { PRIMARY_REVIEWED_MODULE_IDS } from './courseEditorialStatus.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -73,7 +74,7 @@ const CURRICULUM_PLAN = [
   { id: '19', level: 3, track: 'Дооснащение и охрана' },
   { id: '20', level: 3, track: 'Дооснащение и охрана' },
 
-  // Уровень 4 — Мастер-эксперт (13 модулей; расширения М43/44 в конце сохраняют старый порядок)
+  // Уровень 4 — Мастер-эксперт (21 модуль; расширения М43–52 в конце сохраняют старый порядок)
   { id: '31', level: 4, track: 'Сложные системы' },
   { id: '32', level: 4, track: 'Сложные системы' },
   { id: '33', level: 4, track: 'Специализации' },
@@ -87,6 +88,14 @@ const CURRICULUM_PLAN = [
   { id: '42', level: 4, track: 'Экспертиза подержанных авто' },
   { id: '43', level: 4, track: 'Углублённая диагностика ДВС' },
   { id: '44', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '45', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '46', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '47', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '48', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '49', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '50', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '51', level: 4, track: 'Углублённая диагностика ДВС' },
+  { id: '52', level: 4, track: 'Углублённая диагностика ДВС' },
 ];
 
 const CURRICULUM_META_BY_ID = new Map(
@@ -832,7 +841,7 @@ const formatStats = { mcq: 0, numeric: 0, visual: 0, order: 0 };
 for (const mod of modules) {
   mod.workOrder = WORK_ORDERS_BY_MODULE[mod.id];
   const reviewedQuestions = quizByModuleId.get(mod.id) || [];
-  mod.editorialReviewed = reviewedQuestions.length > 0 && reviewedQuestions.every(q => Array.isArray(EDITORIAL_DISTRACTORS[q.id]) && EDITORIAL_DISTRACTORS[q.id].length === 2);
+  mod.editorialReviewed = PRIMARY_REVIEWED_MODULE_IDS.has(mod.id) && reviewedQuestions.length > 0 && reviewedQuestions.every(q => Array.isArray(EDITORIAL_DISTRACTORS[q.id]) && EDITORIAL_DISTRACTORS[q.id].length === 2);
   mod.connections = CONNECTIONS_BY_MODULE[mod.id];
   const subs = splitModuleIntoSubchapters(mod, quizByModuleId.get(mod.id) || []);
   mod.subchapters = subs;

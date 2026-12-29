@@ -2095,8 +2095,8 @@ body[data-guide-talks]:not(:has([data-playing="true"])) .sd-subtitle-wrap { visi
       <span class="sd-hint">Крутите мышью · Колесо — зум</span>
       <button type="button" class="sd-inferred-pill" id="sd-inferred-pill" hidden title="Some internal structures are conceptual reconstructions"><span class="sd-inferred-dot" aria-hidden="true"></span><span class="sd-inferred-text">Translucent parts inferred</span></button>
       <div class="sd-modes" role="group" aria-label="Presentation">
-        <button type="button" data-mode="interactive" title="Explore the model">Interactive</button>
-        <button type="button" data-mode="studio" title="Follow the guided steps">Studio</button>
+        <button type="button" data-mode="interactive" title="Explore the model">Обзор</button>
+        <button type="button" data-mode="studio" title="Follow the guided steps">По шагам</button>
       </div>
     </div>
     <nav class="sd-steps" id="sd-steps" aria-label="Story steps"><button type="button" class="sd-step" data-step="0" title="Как мотор, червяк и медный диск паркуют дворники" aria-current="step"><span class="sd-step-num">01</span><span class="sd-step-name">Устройство</span></button><button type="button" class="sd-step" data-step="1" title="Смещённая щётка 53b даёт вторую скорость"><span class="sd-step-num">02</span><span class="sd-step-name">2 скорости</span></button><button type="button" class="sd-step" data-step="2" title="Медная дорожка держит +12 В до конца цикла"><span class="sd-step-num">03</span><span class="sd-step-name">Доводка 53e</span></button><button type="button" class="sd-step" data-step="3" title="Разрыв парковки замыкает якорь на массу 31"><span class="sd-step-num">04</span><span class="sd-step-name">Тормоз GND</span></button><button type="button" class="sd-step" data-step="4" title="Обрыв 53a оставляет дворники там, где их выключили"><span class="sd-step-num">05</span><span class="sd-step-name">Замер на стекле</span></button><button type="button" class="sd-step" data-step="5" title="Отдели отказ парковки от поломки самого мотора"><span class="sd-step-num">06</span><span class="sd-step-name">Диагностика</span></button></nav>
@@ -2104,9 +2104,9 @@ body[data-guide-talks]:not(:has([data-playing="true"])) .sd-subtitle-wrap { visi
       <div class="sd-telemetry" id="sd-telemetry" aria-live="polite"></div>
       <div class="sd-utils">
         <button type="button" class="sd-util-btn" id="sd-evidence-btn" aria-haspopup="dialog" aria-controls="sd-evidence">Evidence</button>
-        <button type="button" class="sd-util-btn sd-session-trigger" id="sd-session-btn" aria-haspopup="dialog" aria-controls="sd-session" aria-label="Compare and session"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h4.5v8H2.5zM9 4h4.5v8H9zM7 8h2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Compare</span></button>
-        <button type="button" class="sd-util-btn" id="sd-theme-btn" aria-label="Toggle color theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4"/><path d="M8 1.6v1.4M8 13v1.4M1.6 8H3M13 8h1.4M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg><span>Dark</span></button>
-        <button type="button" class="sd-util-btn" id="sd-sound-btn" hidden aria-pressed="true" aria-label="Toggle narration sound"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5z"/><path class="sd-sound-wave" d="M11 5.3a3.8 3.8 0 0 1 0 5.4M12.9 3.6a6.2 6.2 0 0 1 0 8.8"/></svg><span>Sound</span></button>
+        <button type="button" class="sd-util-btn sd-session-trigger" id="sd-session-btn" aria-haspopup="dialog" aria-controls="sd-session" aria-label="Compare and session"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h4.5v8H2.5zM9 4h4.5v8H9zM7 8h2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Сравнить</span></button>
+        <button type="button" class="sd-util-btn" id="sd-theme-btn" aria-label="Toggle color theme"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4"/><path d="M8 1.6v1.4M8 13v1.4M1.6 8H3M13 8h1.4M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg><span>Тема</span></button>
+        <button type="button" class="sd-util-btn" id="sd-sound-btn" hidden aria-pressed="true" aria-label="Toggle narration sound"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.2h2.6l3.4-2.8v9.2L5.1 9.8H2.5z"/><path class="sd-sound-wave" d="M11 5.3a3.8 3.8 0 0 1 0 5.4M12.9 3.6a6.2 6.2 0 0 1 0 8.8"/></svg><span>Звук</span></button>
       </div>
     </div>
   </header>
@@ -2121,13 +2121,13 @@ body[data-guide-talks]:not(:has([data-playing="true"])) .sd-subtitle-wrap { visi
   </dialog>
   <aside class="sd-challenge" id="sd-challenge" data-verified="false" aria-live="polite" hidden>
     <div class="sd-challenge-head">
-      <span class="sd-challenge-kicker">Now you try</span>
-      <span class="sd-challenge-badge">✓ Verified</span>
+      <span class="sd-challenge-kicker">Практика</span>
+      <span class="sd-challenge-badge">✓ Выполнено</span>
     </div>
     <p class="sd-challenge-prompt" id="sd-challenge-prompt"></p>
     <p class="sd-challenge-status" id="sd-challenge-status"></p>
     <div class="sd-challenge-actions">
-      <button type="button" class="sd-continue-btn" id="sd-continue-btn">Continue →</button>
+      <button type="button" class="sd-continue-btn" id="sd-continue-btn">Дальше →</button>
     </div>
   </aside>
 
@@ -2144,14 +2144,15 @@ body[data-guide-talks]:not(:has([data-playing="true"])) .sd-subtitle-wrap { visi
   <footer class="sd-dock" role="toolbar" aria-label="Playback and controls">
     <div class="sd-dock-group">
       <button type="button" class="sd-btn sd-btn-icon" id="sd-prev" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h1.8v11H3zM13.5 2.5v11L5.8 8z"/></svg></button>
-      <button type="button" class="sd-btn sd-btn-play" id="sd-play" data-playing="false" aria-label="Play narration"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.4v11.2L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z"/></svg><span class="sd-play-label">Play</span></button>
+      <button type="button" class="sd-btn sd-btn-play" id="sd-play" data-playing="false" aria-label="Play narration"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.4v11.2L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z"/></svg><span class="sd-play-label">Старт</span></button>
       <button type="button" class="sd-btn sd-btn-icon" id="sd-next" aria-label="Next step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.2 2.5H13v11h-1.8zM2.5 2.5v11L10.2 8z"/></svg></button>
     </div>
     <div class="sd-divider" aria-hidden="true"></div><div class="sd-variants" role="group" aria-label="What-if presets"><button type="button" class="sd-variant-btn" data-variant="healthy" aria-pressed="true">Исправный концевик</button><button type="button" class="sd-variant-btn" data-variant="park_open" aria-pressed="false">Обрыв парковки (53a)</button><button type="button" class="sd-variant-btn" data-variant="linkage_jam" aria-pressed="false">Заклинивание трапеции</button></div>
     <div class="sd-divider" aria-hidden="true"></div>
     <div class="sd-dock-group">
-      <button type="button" class="sd-btn sd-btn-toggle" id="sd-tune-btn" aria-pressed="false" aria-controls="sd-tune"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h3.5a1.5 1.5 0 0 0 3 0H14v1.4H8.5a1.5 1.5 0 0 0-3 0H2V4zm0 6.6h6.5a1.5 1.5 0 0 0 3 0H14V12h-2.5a1.5 1.5 0 0 0-3 0H2v-1.4z"/></svg><span>Tune</span></button>
-      <button type="button" class="sd-btn sd-btn-toggle" id="sd-challenge-btn" aria-pressed="false" aria-controls="sd-challenge"><span>Challenge</span></button>
+      <button type="button" class="sd-btn sd-btn-toggle" id="sd-tune-btn" aria-pressed="false" aria-controls="sd-tune"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h3.5a1.5 1.5 0 0 0 3 0H14v1.4H8.5a1.5 1.5 0 0 0-3 0H2V4zm0 6.6h6.5a1.5 1.5 0 0 0 3 0H14V12h-2.5a1.5 1.5 0 0 0-3 0H2v-1.4z"/></svg><span>Параметры</span></button>
+      <button type="button" class="sd-btn sd-btn-toggle" id="sd-challenge-btn" aria-pressed="false" aria-controls="sd-challenge"><span>Задание</span></button>
+      <button type="button" class="sd-btn sd-btn-toggle sd-mm-trigger" id="sd-mm-btn" aria-pressed="false" aria-controls="sd-mm" title="Инструкция прозвонки мультиметром"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="5" y="3.5" width="6" height="3" rx="0.6" fill="currentColor"/><circle cx="8" cy="10.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 10.2l1.3-1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Мультиметр</span></button>
       <button type="button" class="sd-btn sd-btn-icon" id="sd-reset-btn" aria-label="Reset camera view" title="Reset view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.8a5.2 5.2 0 1 1-5 6.5h1.6A3.6 3.6 0 1 0 8 4.4v2.3L4.4 3.6 8 .5z"/></svg></button>
     </div>
   </footer>
@@ -8899,7 +8900,7 @@ window.addEventListener("hashchange", function pauseForSilentLink() {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "sd-challenge-close";
-  back.textContent = "Back to model";
+  back.textContent = "К модели";
   dialog.append(back);
   panel.before(dialog);
   const state = studio.state;
@@ -8971,6 +8972,987 @@ window.addEventListener("hashchange", function pauseForSilentLink() {
 "use strict";(()=>{var tt=Object.freeze(["interactive","studio"]);function $e(e,t){if(!Array.isArray(e)||!t.length||t.length>32)return null;let n=Object.create(null);for(let[a,i]of t){if(typeof a!="string"||!/^[a-zA-Z_][a-zA-Z0-9_-]{0,63}$/.test(a)||["__proto__","constructor","prototype"].includes(a)||Object.hasOwn(n,a)||!Number.isFinite(i))return null;let l=e.filter(u=>u?.id===a);if(l.length!==1)return null;let{values:r,min:d,max:p,step:c}=l[0];if(r!==void 0){if(!Array.isArray(r)||!r.every(Number.isFinite)||!r.includes(i))return null}else{if(![d,p,c].every(Number.isFinite)||c<=0||i<d||i>p)return null;let u=(i-d)/c,w=Math.min(1e-7,8*Number.EPSILON*Math.max(1,Math.abs(u),Math.abs(d/c)));if(!Number.isSafeInteger(Math.round(u))||Math.abs(u-Math.round(u))>w)return null}n[a]=i}return n}var st="visualize.session/1",Ae=48*1024,Ie=32,Ve=6,ge=32,rt=1e9,Te=new Set(["__proto__","constructor","prototype"]),At=/^[a-f0-9]{64}$/,ze=/^[a-z][a-z0-9_-]{0,39}$/,xe=/^note-[1-9]\d{0,5}$/,Vt=["step","callout","claim","variant"],Tt=["light","dark"],ot=["user","agent"],Fe=["set_view","set_baseline","clear_baseline","add_variant","update_step_copy","add_note","remove_note"],xt=new TextEncoder,m=class extends Error{constructor(t,n){super(n),this.name="SessionError",this.code=t}},Q=e=>!!e&&typeof e=="object"&&!Array.isArray(e)&&!Object.getOwnPropertyNames(e).some(t=>Te.has(t));function qe(e,t=0){if(t>20)throw new m("INVALID_INPUT","Session nesting depth exceeded.");if(!e||typeof e!="object")return;if(Array.isArray(e)){for(let a of e)qe(a,t+1);return}let n=Object.getPrototypeOf(e);if(n!==Object.prototype&&n!==null)throw new m("INVALID_INPUT","Forbidden prototype detected in session object.");for(let a of Object.getOwnPropertyNames(e)){if(Te.has(a))throw new m("INVALID_INPUT","Forbidden key "+a+" in session.");qe(e[a],t+1)}}function V(e,t,n=[]){if(!Q(e))return!1;let a=new Set([...t,...n]);for(let i of t)if(!Object.hasOwn(e,i))return!1;for(let i of Object.keys(e))if(!a.has(i))return!1;return!0}function Z(e,t,n){if(typeof e!="string")throw new m("INVALID_INPUT",n+" must be text.");let a=e.trim();if(!a||a.length>t||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(a))throw new m("INVALID_INPUT",n+" must be nonempty text up to "+t+" characters.");return a}var Ot=e=>{let t={};for(let n of Object.keys(e).sort())t[n]=e[n];return t};function ie(e,t,{allowEmpty:n=!1}={}){if(!Q(t))throw new m("INVALID_CONTROL","Control values must be an object.");let a=Object.entries(t);if(!a.length){if(n)return{};throw new m("INVALID_CONTROL","Supply at least one declared control value.")}let i=Array.isArray(e.controls)?e.controls:[],l=$e(i,a);if(!l)throw new m("INVALID_CONTROL","Control values must match declared control IDs, ranges and steps.");return Ot(l)}function ve(e){let t=new Set;for(let n of e.steps??[]){for(let a of n.focus??[])typeof a=="string"&&a&&t.add(a);for(let a of n.callouts??[])typeof a?.target=="string"&&a.target&&t.add(a.target)}return t}function Lt(e){let t=ve(e);for(let n of e.steps??[])for(let a of n.reveal??[])typeof a=="string"&&a&&t.add(a);return t}function lt(e,t){if(t===null)return null;if(!V(t,[],["hidden","frame","camera","finish"])||!Object.keys(t).length)throw new m("INVALID_INPUT","scene accepts hidden, frame, camera and finish.");let n=Lt(e),a={};for(let i of["hidden","frame"]){if(t[i]===void 0)continue;let l=t[i];if(!Array.isArray(l)||l.length>n.size||new Set(l).size!==l.length||l.some(r=>!n.has(r)))throw new m("INVALID_INPUT","scene."+i+" must list parts from: "+[...n].join(", ")+".");a[i]=[...l]}if(a.hidden&&a.hidden.length>=n.size)throw new m("INVALID_INPUT","Leave at least one part visible.");if(a.frame){if(!a.frame.length||t.camera!==void 0)throw new m("INVALID_INPUT","Frame at least one part, or name a camera, not both.");let i=a.frame.find(l=>a.hidden?.includes(l));if(i)throw new m("INVALID_INPUT","Cannot frame "+i+" while it is hidden.")}if(t.camera!==void 0){let i=[...new Set((e.steps??[]).map(l=>l.camera?.preset).filter(Boolean))];if(!i.includes(t.camera))throw new m("INVALID_INPUT","scene.camera must be one of: "+i.join(", ")+".");a.camera=t.camera}if(t.finish!==void 0){if(t.finish!=="steel")throw new m("INVALID_INPUT","scene.finish must be steel.");a.finish=t.finish}return a}function Ne(e){let t=ve(e);for(let n of e.controls??[])n?.id&&t.add(n.id);for(let n of e.telemetry??[])n?.id&&t.add(n.id);for(let n of e.evidence?.claims??[])n?.id&&t.add(n.id);return t}function oe(e){return Array.isArray(e.variants)&&e.variants.length?e.variants:[{name:"default",label:"Default",defaults:{}}]}function $(e,t,n){let a=oe(e),i=a.find(r=>r.name===n);if(i)return{builtIn:!0,name:i.name,baseVariant:i.name,defaults:i.defaults??{}};let l=(t?.variants??[]).find(r=>r.name===n);if(l){let r=a.find(d=>d.name===l.baseVariant);if(!r)throw new m("INVALID_VARIANT","Overlay variant references an unknown baseVariant.");return{builtIn:!1,name:l.name,baseVariant:r.name,defaults:{...r.defaults??{},...l.defaults}}}throw new m("INVALID_VARIANT","Unknown variant "+String(n)+".")}function Le(e,t,n,a){let i=e.steps?.[n];if(!i)throw new m("INVALID_STEP","Step index out of range.");let l=$(e,t,a);if(i.variant&&l.baseVariant!==i.variant)throw new m("INVALID_INPUT","Variant "+a+" is incompatible with step "+n+" (requires "+i.variant+").");return l}function Oe(e,t,n,a){let i=Array.isArray(e.controls)?e.controls:[],l=$(e,t,n),r={};for(let d of i)Object.hasOwn(l.defaults,d.id)&&Number.isFinite(l.defaults[d.id])?r[d.id]=l.defaults[d.id]:Array.isArray(d.values)&&d.values.length?r[d.id]=d.values[0]:Number.isFinite(d.min)&&(r[d.id]=d.min);if(a!==void 0){let d=ie(e,a,{allowEmpty:!0});Object.assign(r,d)}return i.length?ie(e,r,{allowEmpty:!0}):{}}function He(e,t,n,a,i,{answering:l=!1}={}){let r=Array.isArray(e.controls)?e.controls:[],d=e.steps?.[n];if(!d)throw new m("INVALID_STEP","Step index out of range.");let p=oe(e),c=Le(e,t,n,a),u={...c.defaults??{},...d.sim??{}};if(p.length>1&&c.baseVariant!==p[0].name){let f=p[0].defaults??{},o=p.find(E=>E.name===c.baseVariant)?.defaults??{};for(let[E,T]of Object.entries(o))(f[E]!==T||l&&e.spec&&r.find(U=>U.id===E)?.hidden)&&(u[E]=T)}c.builtIn||Object.assign(u,c.defaults);let w={};for(let f of r)Object.hasOwn(u,f.id)&&Number.isFinite(u[f.id])?w[f.id]=u[f.id]:Array.isArray(f.values)&&f.values.length?w[f.id]=f.values[0]:Number.isFinite(f.min)&&(w[f.id]=f.min);if(i!==void 0){let f=ie(e,i,{allowEmpty:!0});Object.assign(w,f)}return r.length?ie(e,w,{allowEmpty:!0}):{}}function We(e,t,n,a){if(!/^(?:0|[1-9]\d*)$/.test(t)||Number(t)>=(e.steps?.length??0))throw new m("INVALID_STEP","Invalid stepCopy key "+t+".");if(!V(n,[],["title","narration","narrationByVariant","callouts"])||!Object.keys(n).length)throw new m("INVALID_INPUT","stepCopy entry must modify title, narration, narrationByVariant or callouts.");let i={};if(n.title!==void 0&&(i.title=Z(n.title,140,"title")),n.narration!==void 0&&(i.narration=Z(n.narration,1200,"narration")),n.narrationByVariant!==void 0){if(!Q(n.narrationByVariant)||!Object.keys(n.narrationByVariant).length)throw new m("INVALID_INPUT","narrationByVariant must be a nonempty object.");let l={};for(let[r,d]of Object.entries(n.narrationByVariant)){if(!a.has(r))throw new m("INVALID_VARIANT","Unknown variant in narrationByVariant: "+r);l[r]=Z(d,1200,"narrationByVariant."+r)}i.narrationByVariant=l}if(n.callouts!==void 0){if(!Array.isArray(n.callouts)||n.callouts.length>2)throw new m("INVALID_INPUT","stepCopy callouts accepts at most 2 callouts per step.");let l=ve(e);i.callouts=n.callouts.map(r=>{if(!V(r,["target","label"],["place"]))throw new m("INVALID_INPUT","Each callout needs target and label.");if(typeof r.target!="string"||!l.has(r.target))throw new m("INVALID_INPUT","Unknown callout target "+String(r.target)+".");let d={target:r.target,label:Z(r.label,80,"callout.label")};if(r.place!==void 0){if(!["top","bottom","left","right"].includes(r.place))throw new m("INVALID_INPUT","Invalid callout placement.");d.place=r.place}return d})}return i}function Ke(e,t,n){if(!V(n,["kind","id"])||!Vt.includes(n.kind)||typeof n.id!="string")throw new m("INVALID_INPUT","Note target requires a valid kind and id.");if(n.kind==="step"){if(!/^(?:0|[1-9]\d*)$/.test(n.id)||Number(n.id)>=(e.steps?.length??0))throw new m("INVALID_INPUT","Note target step out of range.")}else if(n.kind==="callout"){if(!ve(e).has(n.id))throw new m("INVALID_INPUT","Unknown callout note target "+n.id+".")}else if(n.kind==="claim"){if(!(e.evidence?.claims??[]).some(a=>a.id===n.id))throw new m("INVALID_INPUT","Unknown claim note target "+n.id+".")}else n.kind==="variant"&&$(e,t,n.id);return{kind:n.kind,id:n.id}}function Ce(e,t,n){if(n===null)return null;if(!V(n,["label","variant","params"]))throw new m("INVALID_INPUT","Baseline must include label, variant and params.");let a=Z(n.label,60,"baseline.label");$(e,t,n.variant);let i=ie(e,n.params,{allowEmpty:!e.controls?.length});return{label:a,variant:n.variant,params:i}}function dt(e,t){if(t===null)return null;let n=(e.spec?.depths??[]).find(a=>a.id===t);if(!n)throw new m("INVALID_INPUT","This lesson has no depth "+String(t)+".");return n.steps?t:null}function ct(e,t,n){if(!V(n,["step","variant","mode","muted","theme","params","focusEntity"],["scene","depth"]))throw new m("INVALID_INPUT","Invalid session view.");if(!Number.isSafeInteger(n.step)||n.step<0||n.step>=(e.steps?.length??0))throw new m("INVALID_STEP","Session step out of range.");if(Le(e,t,n.step,n.variant),e.mode){if(!tt.includes(n.mode))throw new m("INVALID_INPUT","Mode must be interactive or studio.")}else if(n.mode!==null)throw new m("INVALID_INPUT","Legacy no-mode lessons require view.mode to be null.");if(typeof n.muted!="boolean")throw new m("INVALID_INPUT","view.muted must be boolean.");if(!Tt.includes(n.theme))throw new m("INVALID_INPUT","view.theme must be light or dark.");if(ie(e,n.params,{allowEmpty:!e.controls?.length}),n.focusEntity!==null&&(typeof n.focusEntity!="string"||!Ne(e).has(n.focusEntity)))throw new m("INVALID_INPUT","Unknown focusEntity "+String(n.focusEntity)+".");if(n.scene!==void 0&&lt(e,n.scene),n.depth!==void 0&&dt(e,n.depth)!==n.depth)throw new m("INVALID_INPUT","view.depth must name a reworded depth.");return n}function ut(e,t,n){if(!V(n,["name","label","baseVariant","defaults"])||typeof n.name!="string"||!ze.test(n.name)||t.has(n.name)||typeof n.baseVariant!="string"||!t.has(n.baseVariant))throw new m("INVALID_VARIANT","Invalid overlay variant.");return Z(n.label,48,"variant.label"),ie(e,n.defaults,{allowEmpty:!e.controls?.length}),n}function nt(e,t,n){if(!V(n,["id","target","text","author"])||typeof n.id!="string"||!xe.test(n.id)||!ot.includes(n.author))throw new m("INVALID_INPUT","Invalid session note.");return Ke(e,t,n.target),Z(n.text,600,"note.text"),n}function at(e,t,n,a,i,l,r){if(!Q(r))throw new m("INVALID_INPUT","Invalid history delta.");if(i==="set_view"){if(!V(r,["view"]))throw new m("INVALID_INPUT","Invalid set_view history delta.");ct(e,t,r.view)}else if(i==="set_baseline"||i==="clear_baseline"){if(!V(r,["baseline"]))throw new m("INVALID_INPUT","Invalid baseline history delta.");Ce(e,t,r.baseline)}else if(i==="add_variant")if(l==="before"){if(!V(r,["removeVariant"])||typeof r.removeVariant!="string"||!ze.test(r.removeVariant))throw new m("INVALID_INPUT","Invalid add_variant before delta.")}else{if(!V(r,["addVariant"]))throw new m("INVALID_INPUT","Invalid add_variant after delta.");ut(e,n,r.addVariant)}else if(i==="update_step_copy"){if(!V(r,["stepCopy"])||!Q(r.stepCopy))throw new m("INVALID_INPUT","Invalid update_step_copy history delta.");let d=Object.keys(r.stepCopy);if(!d.length||d.length>(e.steps?.length??0))throw new m("INVALID_INPUT","Invalid stepCopy keys in history delta.");for(let[p,c]of Object.entries(r.stepCopy)){if(!/^(?:0|[1-9]\d*)$/.test(p)||Number(p)>=(e.steps?.length??0))throw new m("INVALID_STEP","Invalid step index in history delta: "+p);c!==null&&We(e,p,c,a)}}else if(i==="add_note")if(l==="before"){if(!V(r,["removeNote"])||typeof r.removeNote!="string"||!xe.test(r.removeNote))throw new m("INVALID_INPUT","Invalid add_note before delta.")}else{if(!V(r,["addNote"]))throw new m("INVALID_INPUT","Invalid add_note after delta.");nt(e,t,r.addNote)}else if(i==="remove_note"){if(l==="before"){if(!V(r,["addNote","index"])||!Number.isSafeInteger(r.index)||r.index<0||r.index>ge)throw new m("INVALID_INPUT","Invalid remove_note before delta.");nt(e,t,r.addNote)}else if(!V(r,["removeNote"])||typeof r.removeNote!="string"||!xe.test(r.removeNote))throw new m("INVALID_INPUT","Invalid remove_note after delta.")}}function it(e,t,n,a,i){if(!Array.isArray(i)||i.length>Ie)throw new m("INVALID_INPUT","History exceeds "+Ie+" entries.");for(let l of i){if(!V(l,["revision","op","summary","before","after"])||!Number.isSafeInteger(l.revision)||l.revision<0||l.revision>rt||!Fe.includes(l.op)||typeof l.summary!="string"||l.summary.length>160||!Q(l.before)||!Q(l.after))throw new m("INVALID_INPUT","Invalid history entry.");at(e,t,n,a,l.op,"before",l.before),at(e,t,n,a,l.op,"after",l.after)}}function Ct(e){let t=xt.encode(JSON.stringify(e)).length;if(t>Ae)throw new m("LIMIT","Session exceeds "+Ae+" bytes.");return t}function ee(e,t){if(qe(t),!V(t,["schema","lessonId","sceneId","htmlSha256","revision","view","baseline","overlays","history"]))throw new m("INVALID_INPUT","Session does not match visualize.session/1 fields.");if(t.schema!==st)throw new m("INVALID_INPUT","Unsupported session schema.");if(typeof t.lessonId!="string"||!t.lessonId.trim()||t.lessonId.length>256)throw new m("INVALID_INPUT","Invalid session lessonId.");if(t.sceneId!==e.sceneId)throw new m("SCENE_MISMATCH","Session sceneId does not match this lesson.");if(t.htmlSha256!==null&&(typeof t.htmlSha256!="string"||!At.test(t.htmlSha256)))throw new m("INVALID_INPUT","Invalid session htmlSha256.");if(!Number.isSafeInteger(t.revision)||t.revision<0||t.revision>rt)throw new m("INVALID_INPUT","Invalid session revision.");if(!V(t.overlays,["variants","stepCopy","notes"]))throw new m("INVALID_INPUT","Invalid session overlays.");if(!Array.isArray(t.overlays.variants)||t.overlays.variants.length>Ve)throw new m("INVALID_INPUT","At most "+Ve+" overlay variants are allowed.");let n=new Set(oe(e).map(p=>p.name)),a=new Set(n);for(let p of t.overlays.variants){if(!V(p,["name","label","baseVariant","defaults"])||typeof p.name!="string"||!ze.test(p.name)||a.has(p.name)||typeof p.baseVariant!="string"||!n.has(p.baseVariant))throw new m("INVALID_VARIANT","Invalid or duplicate overlay variant.");Z(p.label,48,"variant.label"),ie(e,p.defaults,{allowEmpty:!e.controls?.length}),a.add(p.name)}if(!Q(t.overlays.stepCopy))throw new m("INVALID_INPUT","Invalid stepCopy map.");for(let[p,c]of Object.entries(t.overlays.stepCopy))We(e,p,c,a);if(!Array.isArray(t.overlays.notes)||t.overlays.notes.length>ge)throw new m("INVALID_INPUT","At most "+ge+" notes are allowed.");let i=new Set;for(let p of t.overlays.notes){if(!V(p,["id","target","text","author"])||typeof p.id!="string"||!xe.test(p.id)||i.has(p.id)||!ot.includes(p.author))throw new m("INVALID_INPUT","Invalid or duplicate session note.");Ke(e,t.overlays,p.target),Z(p.text,600,"note.text"),i.add(p.id)}if(ct(e,t.overlays,t.view),Ce(e,t.overlays,t.baseline),!V(t.history,["past","future"]))throw new m("INVALID_INPUT","Invalid session history.");let l=new Map(t.overlays.variants.map(p=>[p.name,p]));for(let p of[t.history.past,t.history.future])if(Array.isArray(p)){for(let c of p)if(c?.op==="add_variant"&&Q(c.after?.addVariant)){let u=c.after.addVariant;typeof u.name=="string"&&!l.has(u.name)&&!n.has(u.name)&&(ut(e,n,u),l.set(u.name,u))}}let r={...t.overlays,variants:[...l.values()]},d=new Set([...n,...l.keys()]);return it(e,r,n,d,t.history.past),it(e,r,n,d,t.history.future),Ct(t),t}function pt(e,{lessonId:t,htmlSha256:n=null,step:a=0,variant:i,mode:l,muted:r,theme:d,params:p,baseline:c=null,focusEntity:u=null}={}){if(!Number.isSafeInteger(a)||a<0||a>=(e.steps?.length??0))throw new m("INVALID_STEP","Use a zero-based step within this lesson.");let w=oe(e),f=i??e.steps[a]?.variant??w[0].name,o={variants:[],stepCopy:{},notes:[]};Le(e,o,a,f);let E=e.mode?l??e.mode:l==null?null:(()=>{throw new m("INVALID_INPUT","This lesson does not support presentation modes.")})(),T=r??(e.mode?!!e.muted:!1),U=d??(e.themeDefault==="dark"?"dark":"light"),N=He(e,o,a,f,p),I=null;if(c!==null){if(!Q(c))throw new m("INVALID_INPUT","Baseline must be an object.");let x=c.variant??f,A=Oe(e,o,x,c.params);I=Ce(e,o,{label:c.label??"Baseline",variant:x,params:A})}let y={schema:st,lessonId:t??e.sceneId,sceneId:e.sceneId,htmlSha256:n,revision:0,view:{step:a,variant:f,mode:E,muted:T,theme:U,params:N,focusEntity:u},baseline:I,overlays:o,history:{past:[],future:[]}};return ee(e,y)}function Ye(e,t){let n={};for(let f of["step","variant","mode","muted","theme","focusEntity"])e.view[f]!==t.view[f]&&(n[f]={before:e.view[f],after:t.view[f]});JSON.stringify(e.view.scene??null)!==JSON.stringify(t.view.scene??null)&&(n.scene={before:e.view.scene??null,after:t.view.scene??null}),e.view.depth!==t.view.depth&&(n.depth={before:e.view.depth??null,after:t.view.depth??null});let a={},i=new Set([...Object.keys(e.view.params),...Object.keys(t.view.params)]);for(let f of[...i].sort())e.view.params[f]!==t.view.params[f]&&(a[f]={before:e.view.params[f],after:t.view.params[f]});Object.keys(a).length&&(n.params=a);let l=JSON.stringify(e.baseline)!==JSON.stringify(t.baseline),r={},d=t.overlays.variants.filter(f=>!e.overlays.variants.some(o=>o.name===f.name)).map(f=>f.name),p=e.overlays.variants.filter(f=>!t.overlays.variants.some(o=>o.name===f.name)).map(f=>f.name);(d.length||p.length)&&(r.variants={added:d,removed:p});let c=[...new Set([...Object.keys(e.overlays.stepCopy),...Object.keys(t.overlays.stepCopy)])].filter(f=>JSON.stringify(e.overlays.stepCopy[f])!==JSON.stringify(t.overlays.stepCopy[f])).map(Number).sort((f,o)=>f-o);c.length&&(r.stepCopySteps=c);let u=t.overlays.notes.filter(f=>!e.overlays.notes.some(o=>o.id===f.id)).map(f=>f.id),w=e.overlays.notes.filter(f=>!t.overlays.notes.some(o=>o.id===f.id)).map(f=>f.id);return(u.length||w.length)&&(r.notes={added:u,removed:w}),{...Object.keys(n).length?{view:n}:{},...l?{baseline:{before:e.baseline,after:t.baseline}}:{},...Object.keys(r).length?{overlays:r}:{}}}function be(e,t){let n=[];if(t.baseline)for(let c of e.controls??[]){let u=t.baseline.params[c.id],w=t.view.params[c.id];Number.isFinite(u)&&Number.isFinite(w)&&u!==w&&n.push({id:c.id,label:c.label,unit:c.unit??"",baseline:u,current:w,delta:Number((w-u).toPrecision(12))})}let a=new Set,i=new Set,l=new Set,r=e.evidence?.claims??[],d=e.evidence?.coverage??null;for(let[c,u]of Object.entries(t.overlays.stepCopy)){let w=Number(c);a.add(w),(u.narration!==void 0||u.narrationByVariant!==void 0)&&i.add(w);let f=[];if(u.title!==void 0&&f.push("title"),u.narration!==void 0&&f.push("narration"),u.narrationByVariant)for(let T of Object.keys(u.narrationByVariant))f.push("variant."+T);u.callouts!==void 0&&f.push("callout.0","callout.1");let o=d?.[w],E=!1;if(o)for(let T of f)for(let U of o[T]??[])l.add(U),E=!0;if(!E)for(let T of r)T.steps?.includes(w)&&l.add(T.id)}for(let c of t.overlays.notes)c.target.kind==="step"&&a.add(Number(c.target.id));for(let c of t.overlays.variants)for(let u of r)(u.checks?.length||u.kind==="simulated")&&(!u.variant||u.variant===c.baseVariant)&&l.add(u.id);let p=t.overlays.variants.length>0||Object.keys(t.overlays.stepCopy).length>0;return{reviewInvalidated:p,status:p?"modified-in-session":"clean",scopeNote:p?"In-session edits are unreviewed drafts and do not carry prior review approval.":"Session state only; authored lesson copy and presets are unchanged.",affectedSteps:[...a].sort((c,u)=>c-u),affectedClaims:[...l].sort(),audioInvalidatedSteps:[...i].sort((c,u)=>c-u),baselineParamDeltas:n}}function ft(e,t){let n=structuredClone(e);if(t.view&&(n.view=structuredClone(t.view)),Object.hasOwn(t,"baseline")&&(n.baseline=structuredClone(t.baseline)),t.addVariant&&n.overlays.variants.push(structuredClone(t.addVariant)),t.removeVariant&&(n.overlays.variants=n.overlays.variants.filter(a=>a.name!==t.removeVariant)),t.stepCopy){let a=Object.create(null);for(let[i,l]of Object.entries(n.overlays.stepCopy))Te.has(i)||(a[i]=l);for(let[i,l]of Object.entries(t.stepCopy)){if(Te.has(i))throw new m("INVALID_INPUT","Forbidden key in stepCopy delta.");l===null?delete a[i]:a[i]=structuredClone(l)}n.overlays.stepCopy=Object.assign({},a)}if(t.addNote){let a=Number.isSafeInteger(t.index)?t.index:n.overlays.notes.length;n.overlays.notes.splice(Math.min(a,n.overlays.notes.length),0,structuredClone(t.addNote))}return t.removeNote&&(n.overlays.notes=n.overlays.notes.filter(a=>a.id!==t.removeNote)),n}function Se(e,t,n,{dryRun:a=!1}={}){if(ee(e,t),!Q(n)||!Fe.includes(n.op))throw new m("INVALID_INPUT","Edit must specify a supported op: "+Fe.join(", ")+".");if(!Number.isSafeInteger(n.baseRevision)||n.baseRevision!==t.revision)throw new m("CONFLICT","Session revision mismatch (expected "+t.revision+").");let i,l,r,d=structuredClone(t);if(n.op==="set_view"){if(!V(n,["baseRevision","op"],["step","variant","mode","muted","theme","params","focusEntity","scene","depth"]))throw new m("INVALID_INPUT","Unexpected field in set_view edit.");let p=structuredClone(t.view),c=n.step??t.view.step;if(!Number.isSafeInteger(c)||c<0||c>=(e.steps?.length??0))throw new m("INVALID_STEP","Step out of range.");let u=e.steps[c],w=c!==t.view.step&&(e.spec?.whatIfs||e.spec?.comparisons)&&oe(e).some(N=>N.name===t.view.variant),f=n.variant??(n.step!==void 0&&u?.variant?u.variant:w?oe(e)[0].name:t.view.variant);Le(e,t.overlays,c,f);let E=c!==t.view.step||f!==t.view.variant?He(e,t.overlays,c,f,n.params,{answering:n.step===void 0}):n.params!==void 0?{...t.view.params,...ie(e,n.params,{allowEmpty:!0})}:{...t.view.params};d.view={step:c,variant:f,mode:n.mode!==void 0?n.mode:t.view.mode,muted:n.muted!==void 0?n.muted:t.view.muted,theme:n.theme!==void 0?n.theme:t.view.theme,params:E,focusEntity:n.focusEntity!==void 0?n.focusEntity:t.view.focusEntity};let T=n.scene!==void 0?lt(e,n.scene):c===t.view.step?t.view.scene??null:null;T&&(d.view.scene=T);let U=n.depth!==void 0?dt(e,n.depth):t.view.depth;U&&(d.view.depth=U),i={view:p},l={view:structuredClone(d.view)},r="Update view"}else if(n.op==="set_baseline"){if(!V(n,["baseRevision","op"],["label","variant","params"]))throw new m("INVALID_INPUT","Unexpected field in set_baseline edit.");let p=n.variant??t.view.variant,c=n.params!==void 0?Oe(e,t.overlays,p,n.params):n.variant!==void 0&&n.variant!==t.view.variant?Oe(e,t.overlays,p):{...t.view.params},u=Ce(e,t.overlays,{label:n.label??"Baseline",variant:p,params:c});i={baseline:structuredClone(t.baseline)},l={baseline:structuredClone(u)},d.baseline=u,r="Pin baseline "+u.label}else if(n.op==="clear_baseline"){if(!V(n,["baseRevision","op"]))throw new m("INVALID_INPUT","Unexpected field in clear_baseline edit.");i={baseline:structuredClone(t.baseline)},l={baseline:null},d.baseline=null,r="Clear baseline"}else if(n.op==="add_variant"){if(!V(n,["baseRevision","op","name","label","defaults"],["baseVariant"]))throw new m("INVALID_INPUT","add_variant requires name, label and defaults.");if(t.overlays.variants.length>=Ve)throw new m("LIMIT","At most "+Ve+" overlay variants are allowed.");let p=oe(e),c=n.baseVariant??p[0].name,u=ie(e,n.defaults,{allowEmpty:!e.controls?.length}),w={name:n.name,label:Z(n.label,48,"label"),baseVariant:c,defaults:u};d.overlays.variants.push(w),i={removeVariant:w.name},l={addVariant:structuredClone(w)},r="Add variant "+w.name}else if(n.op==="update_step_copy"){if(!V(n,["baseRevision","op","step"],["title","narration","narrationByVariant","callouts"]))throw new m("INVALID_INPUT","Unexpected field in update_step_copy edit.");if(!Number.isSafeInteger(n.step)||n.step<0||n.step>=(e.steps?.length??0))throw new m("INVALID_STEP","Step out of range.");let p=String(n.step),c=t.overlays.stepCopy[p]?structuredClone(t.overlays.stepCopy[p]):null,u={...c??{}};n.title!==void 0&&(u.title=n.title),n.narration!==void 0&&(u.narration=n.narration),n.narrationByVariant!==void 0&&(u.narrationByVariant={...u.narrationByVariant??{},...n.narrationByVariant}),n.callouts!==void 0&&(u.callouts=n.callouts);let w=new Set([...oe(e).map(o=>o.name),...t.overlays.variants.map(o=>o.name)]),f=We(e,p,u,w);d.overlays.stepCopy[p]=f,i={stepCopy:{[p]:c}},l={stepCopy:{[p]:structuredClone(f)}},r="Edit step "+(n.step+1)+" copy"}else if(n.op==="add_note"){if(!V(n,["baseRevision","op","target","text"],["author"]))throw new m("INVALID_INPUT","add_note requires target and text.");if(t.overlays.notes.length>=ge)throw new m("LIMIT","At most "+ge+" notes are allowed.");let c={id:"note-"+(t.overlays.notes.reduce((u,w)=>Math.max(u,Number(w.id.slice(5))||0),0)+1),target:Ke(e,t.overlays,n.target),text:Z(n.text,600,"text"),author:n.author??"user"};d.overlays.notes.push(c),i={removeNote:c.id},l={addNote:structuredClone(c)},r="Add note "+c.id}else if(n.op==="remove_note"){if(!V(n,["baseRevision","op","id"]))throw new m("INVALID_INPUT","remove_note requires id.");let p=t.overlays.notes.findIndex(u=>u.id===n.id);if(p<0)throw new m("NOT_FOUND","Note "+String(n.id)+" not found.");let[c]=d.overlays.notes.splice(p,1);i={addNote:structuredClone(c),index:p},l={removeNote:c.id},r="Remove note "+c.id}return d.revision=t.revision+1,d.history.past=[...t.history.past,{revision:t.revision,op:n.op,summary:r,before:i,after:l}].slice(-Ie),d.history.future=[],ee(e,d),{session:d,diff:Ye(t,d),impact:be(e,d),dryRun:!!a}}function mt(e,t,{baseRevision:n}={}){if(ee(e,t),!Number.isSafeInteger(n)||n!==t.revision)throw new m("CONFLICT","Session revision mismatch (expected "+t.revision+").");if(!t.history.past.length)throw new m("EMPTY_HISTORY","Nothing to undo.");let a=t.history.past.at(-1),i=ft(t,a.before);return i.revision=t.revision+1,i.history.past=t.history.past.slice(0,-1),i.history.future=[...t.history.future,a].slice(-Ie),ee(e,i),{session:i,diff:Ye(t,i),impact:be(e,i)}}function ht(e,t,{baseRevision:n}={}){if(ee(e,t),!Number.isSafeInteger(n)||n!==t.revision)throw new m("CONFLICT","Session revision mismatch (expected "+t.revision+").");if(!t.history.future.length)throw new m("EMPTY_HISTORY","Nothing to redo.");let a=t.history.future.at(-1),i=ft(t,a.after);return i.revision=t.revision+1,i.history.future=t.history.future.slice(0,-1),i.history.past=[...t.history.past,a].slice(-Ie),ee(e,i),{session:i,diff:Ye(t,i),impact:be(e,i)}}function vt(e,t,{sessionVersion:n=null,controlLinkVersion:a=null,mode:i=null}={}){ee(e,t);let l=new URLSearchParams,r=$(e,t.overlays,t.view.variant),d=t.overlays.variants.length>0||Object.keys(t.overlays.stepCopy).length>0||t.overlays.notes.length>0;i&&(t.view.mode&&l.set("mode",t.view.mode),t.view.muted&&l.set("mute","1")),l.set("step",String(t.view.step)),l.set("variant",r.baseVariant),t.view.theme!==(e.themeDefault==="dark"?"dark":"light")&&l.set("theme",t.view.theme);let p=He(e,{variants:[],stepCopy:{},notes:[]},t.view.step,r.baseVariant),c=Object.keys(t.view.params).some(f=>t.view.params[f]!==p[f]),u="step-only",w=d||!r.builtIn||c||!!t.baseline||!!t.view.focusEntity;if(a===1){u=n===1?"full":"controls-only";for(let f of Object.keys(t.view.params).sort())l.set("p."+f,String(t.view.params[f]));w=d||!r.builtIn||!!t.baseline||!!t.view.focusEntity}if(n===1){if(t.baseline){let f=$(e,t.overlays,t.baseline.variant);l.set("b.variant",f.baseVariant),t.baseline.label!=="Baseline"&&l.set("b.label",t.baseline.label);for(let o of Object.keys(t.baseline.params).sort())l.set("b.p."+o,String(t.baseline.params[o]));w=d||!r.builtIn||!f.builtIn}else w=d||!r.builtIn;t.view.focusEntity&&l.set("focus",t.view.focusEntity)}return(t.view.scene||t.view.depth)&&(w=!0),{hash:l.toString(),linkSupport:u,requiresSessionFile:w}}function bt(e,t){let n=String(t??"").replace(/^#/,"");if(!n)return{baseline:null,focusEntity:null};let a=new URLSearchParams(n),i=null,l=a.get("focus");l&&Ne(e).has(l)&&(i=l);let r=null,d=a.get("b.variant");if(d&&oe(e).some(p=>p.name===d)){let p=[],c=!0;for(let[u,w]of a){if(!u.startsWith("b.p."))continue;let f=Number(w);if(String(f)!==w||p.length>=32){c=!1;break}p.push([u.slice(4),f])}if(c){let u=p.length?$e(e.controls??[],p):{};if(u!==null){let w=(a.get("b.label")||"Baseline").trim().slice(0,60)||"Baseline",f=Oe(e,{variants:[],stepCopy:{},notes:[]},d,u);r={label:w,variant:d,params:f}}}}return{baseline:r,focusEntity:i}}var Dt=e=>String(e??"").replace(/\s+/g," ").trim().split(/(?<=[.?!][”"')]?)\s+(?=[A-Z0-9“"'(])/).filter(Boolean);function wt(e,t){let n=t&&typeof t=="object"?t:{};return Object.fromEntries(Dt(e).filter(a=>Object.hasOwn(n,a)).map(a=>[a,n[a]]).filter(([,a])=>a&&/^audio\/(mp4|wav)$/.test(a.type)&&Number.isFinite(a.duration)&&a.duration>0&&a.duration<=120&&typeof a.audio=="string"&&a.audio.length<=4e6&&/^[A-Za-z0-9+/]+={0,2}$/.test(a.audio)))}var Pe=new Set(["__proto__","constructor","prototype"]),Je=Object.freeze({min:(...e)=>Math.min(...e),max:(...e)=>Math.max(...e),abs:e=>Math.abs(e),sqrt:e=>Math.sqrt(e),round:(e,t=0)=>{let n=10**Math.max(0,Math.min(8,Math.trunc(t)));return Math.round(e*n)/n},floor:e=>Math.floor(e),ceil:e=>Math.ceil(e),log:e=>Math.log(e),log10:e=>Math.log10(e),exp:e=>Math.exp(e),pow:(e,t)=>Math.pow(e,t),clamp:(e,t,n)=>Math.min(n,Math.max(t,e)),sin:e=>Math.sin(e),cos:e=>Math.cos(e)}),D=class extends Error{constructor(t){super(t),this.name="ExprError"}};function Pt(e){if(typeof e!="string"||!e.trim()||e.length>512)throw new D("Expression must be nonempty text up to 512 characters.");let t=[],n=0;for(;n<e.length;){if(t.length>=160)throw new D("Expression exceeds token limit.");let a=e[n];if(/\s/.test(a)){n++;continue}let i=e.slice(n,n+2);if(["<=",">=","==","!=","&&","||"].includes(i)){t.push({type:"op",value:i}),n+=2;continue}if("+-*/^?:(),<>!".includes(a)){t.push({type:"op",value:a}),n++;continue}if(/\d/.test(a)||a==="."&&/\d/.test(e[n+1]??"")){let l=/^\d*(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(e.slice(n)),r=Number(l[0]);if(!l[0]||!Number.isFinite(r))throw new D("Invalid number in expression.");t.push({type:"num",value:r}),n+=l[0].length;continue}if(/[A-Za-z_]/.test(a)){let l=/^[A-Za-z_][A-Za-z0-9_]*/.exec(e.slice(n));if(Pe.has(l[0]))throw new D("Forbidden identifier: "+l[0]);t.push({type:"id",value:l[0]}),n+=l[0].length;continue}throw new D("Unexpected character in expression: "+a)}return t}function je(e){let t=Pt(e),n=0,a=()=>t[n],i=()=>t[n++],l=I=>a()?.type==="op"&&a().value===I?(n++,!0):!1;function r(I){if(I>24)throw new D("Expression nesting too deep.");return d(I)}function d(I){let y=p(I);if(!l("?"))return y;let x=r(I+1);if(!l(":"))throw new D("Expected ':' in ternary expression.");let A=r(I+1);return{kind:"ternary",cond:y,thenNode:x,elseNode:A}}function p(I){let y=c(I);for(;l("||");)y={kind:"bin",op:"||",left:y,right:c(I+1)};return y}function c(I){let y=u(I);for(;l("&&");)y={kind:"bin",op:"&&",left:y,right:u(I+1)};return y}function u(I){let y=w(I);for(;a()?.type==="op"&&(a().value==="=="||a().value==="!=");)y={kind:"bin",op:i().value,left:y,right:w(I+1)};return y}function w(I){let y=f(I);for(;a()?.type==="op"&&["<","<=",">",">="].includes(a().value);)y={kind:"bin",op:i().value,left:y,right:f(I+1)};return y}function f(I){let y=o(I);for(;a()?.type==="op"&&(a().value==="+"||a().value==="-");)y={kind:"bin",op:i().value,left:y,right:o(I+1)};return y}function o(I){let y=E(I);for(;a()?.type==="op"&&(a().value==="*"||a().value==="/");)y={kind:"bin",op:i().value,left:y,right:E(I+1)};return y}function E(I){return a()?.type==="op"&&["-","+","!"].includes(a().value)?{kind:"unary",op:i().value,arg:E(I+1)}:T(I)}function T(I){let y=U(I);return l("^")?{kind:"bin",op:"^",left:y,right:E(I+1)}:y}function U(I){let y=a();if(!y)throw new D("Unexpected end of expression.");if(y.type==="num")return i(),{kind:"lit",value:y.value};if(y.type==="id"){if(i(),y.value==="true")return{kind:"lit",value:!0};if(y.value==="false")return{kind:"lit",value:!1};if(y.value==="PI")return{kind:"lit",value:Math.PI};if(l("(")){if(!Object.hasOwn(Je,y.value))throw new D("Unknown function: "+y.value);let x=[];if(!l(")")){do x.push(r(I+1));while(l(","));if(!l(")"))throw new D("Expected ')' after function arguments.")}return{kind:"call",name:y.value,args:x}}return{kind:"id",name:y.value}}if(l("(")){let x=r(I+1);if(!l(")"))throw new D("Expected ')'.");return x}throw new D("Unexpected token: "+y.value)}let N=r(0);if(n!==t.length)throw new D("Unexpected trailing token: "+t[n].value);return N}function se(e,t=new Set){if(!e)return t;if(e.kind==="id")t.add(e.name);else if(e.kind==="unary")se(e.arg,t);else if(e.kind==="bin")se(e.left,t),se(e.right,t);else if(e.kind==="ternary")se(e.cond,t),se(e.thenNode,t),se(e.elseNode,t);else if(e.kind==="call")for(let n of e.args)se(n,t);return t}function P(e){let t=Number(e);if(!Number.isFinite(t))throw new D("Expression produced a non-finite number.");return t}function Y(e,t){if(e.kind==="lit")return e.value;if(e.kind==="id"){if(!Object.hasOwn(t,e.name))throw new D("Unknown variable: "+e.name);if(t[e.name]==null)throw new D("Readout is outside its domain: "+e.name);let n=t[e.name];if(typeof n=="number"&&!Number.isFinite(n))throw new D("Non-finite variable value: "+e.name);return n}if(e.kind==="unary"){let n=Y(e.arg,t);return e.op==="!"?!n:e.op==="-"?-P(n):P(n)}if(e.kind==="ternary")return Y(e.cond,t)?Y(e.thenNode,t):Y(e.elseNode,t);if(e.kind==="bin"){if(e.op==="&&")return!!Y(e.left,t)&&!!Y(e.right,t);if(e.op==="||")return!!Y(e.left,t)||!!Y(e.right,t);let n=Y(e.left,t),a=Y(e.right,t);switch(e.op){case"+":return P(P(n)+P(a));case"-":return P(P(n)-P(a));case"*":return P(P(n)*P(a));case"/":{let i=P(a);if(i===0)throw new D("Division by zero in expression.");return P(P(n)/i)}case"^":return P(Math.pow(P(n),P(a)));case"<":return P(n)<P(a);case"<=":return P(n)<=P(a);case">":return P(n)>P(a);case">=":return P(n)>=P(a);case"==":return n===a;case"!=":return n!==a}}if(e.kind==="call"){if(typeof e.name!="string"||!Object.hasOwn(Je,e.name)||!Array.isArray(e.args))throw new D("Unknown function or malformed call: "+String(e.name));let n=Je[e.name],a=e.args.map(i=>P(Y(i,t)));return P(n(...a))}throw new D("Unsupported AST node.")}var De=new Map;function Ut(e){let t=De.get(e);return t||(De.size>=512&&De.clear(),De.set(e,t=je(e))),t}function Ue(e,t={}){let n=typeof e=="string"?Ut(e):e,a=Y(n,t);if(typeof a=="number"&&!Number.isFinite(a))throw new D("Expression produced a non-finite number.");return a}function yt(e,t={},n=[]){let a=Object.create(null);for(let i of n??[])i&&typeof i.id=="string"&&!Pe.has(i.id)&&Number.isFinite(i.value)&&(a[i.id]=i.value);for(let[i,l]of Object.entries(t))if(!Pe.has(i))if(typeof l=="number"){if(!Number.isFinite(l))throw new D("Parameter must be a finite number: "+i);a[i]=l}else typeof l=="boolean"&&(a[i]=l);for(let i of e??[]){if(!i||typeof i.id!="string"||Pe.has(i.id))throw new D("Invalid or forbidden equation identifier.");let l=i.definedWhen===void 0?!0:Ue(i.definedWhen,a);if(typeof l!="boolean")throw new D("definedWhen must evaluate to a boolean.");a[i.id]=l?Ue(i.expr,a):null}return{...a}}var Xt=Object.freeze(["pid-second-order-v1"]),It=6,z=.01,Ge=.4,jt=.15,Zt=Object.freeze({kp:"N/m",ki:"N/(m*s)",kd:"N*s/m",target:"m"}),Qt=Object.freeze({damping:"",overshootPct:"%",steadyError:"m",settlingS:"s"});function Xe(e,t,n){let a=(Ge+n)*e-t;return{margin:a,status:a>0?"stable":a<0?"unstable":"marginal"}}var he=(e,t=2)=>{let n=10**t;return Math.round(e*n)/n};function Mt(e,t,n,a){if(![e,t,n,a].every(Number.isFinite)||e<=0||t<0||n<0||a<=0)throw new RangeError("Invalid PID parameters.");let i=Math.round(It/z),l=[],r=jt*a,{margin:d,status:p}=Xe(e,t,n),c=d>0,u=0,w=0,f=0,o=0,E=0,T=!1,U=.02*a,N=(H,F,L)=>{let v=a-H,S=e*v+t*L-n*F,s=Math.max(-250,Math.min(250,S-Ge*F-r));return[F,s,v]};for(let H=0;H<=i;H++){let F=Number((H*z).toFixed(3)),L=a-u,v=e*L,S=t*f,s=-n*w,b=v+S+s;if(H%5===0&&l.push({t:F,y:u,v:w,err:L,integral:f,pForce:v,iForce:S,dForce:s,u:b}),u>o&&(o=u),Math.abs(L)>U&&(E=F),Math.abs(u)>25*a||!Number.isFinite(u)){T=!0;break}let[_,k,J]=N(u,w,f),[te,ne,W]=N(u+.5*z*_,w+.5*z*k,f+.5*z*J),[le,we,ke]=N(u+.5*z*te,w+.5*z*ne,f+.5*z*W),[de,ye,G]=N(u+z*le,w+z*we,f+z*ke);u+=z/6*(_+2*te+2*le+de),w+=z/6*(k+2*ne+2*we+ye),f=Math.max(-80,Math.min(80,f+z/6*(J+2*W+2*ke+G)))}let I=l[l.length-1],y=I.y,x=he(Math.max(0,(o-a)/a*100),1),A=he(Math.abs(a-y),3),R=he((Ge+n)/(2*Math.sqrt(e)),2),O=c&&!T&&E<=It-.5&&A<=U*1.1&&Math.abs(I.v)<.08*a?he(E,2):null;return{samples:l,peak:he(o,3),finalY:he(y,3),overshootPct:x,steadyError:A,settlingS:O,damping:R,routhMargin:he(d,3),stable:c&&!T,divergent:T||d<0,status:p}}function Ze(e,t={}){let n=e?.model??{},a=n.equations??[],i=n.constants??[];if(n.integrator==="pid-second-order-v1"){let l=e?.visual?.bindings??{},r=t[l.kp??"kp"],d=t[l.ki??"ki"],p=t[l.kd??"kd"],c=t[l.target??"target"],u=Mt(r,d,p,c),w={...t};for(let f of a)w[f.id]=u[f.output];return w}return yt(a,t,i)}function Me(e){return e&&e!=="%"&&e!=="\xB0"?" "+e.trim():e||""}function _e(e){return String(e??"").toLowerCase().replace(/[^a-z0-9_-]+/g," ").trim()}function Rt(e,t){let n=new Set(t.split(/\s+/));return(e.entities??[]).find(a=>n.has(a.id.toLowerCase())||t.includes(a.label.toLowerCase())||a.id.toLowerCase().split(/[-_]/).every(i=>i.length>=3&&n.has(i)))??null}function Bt(e,t){let n=new Set(t.split(/\s+/));return(e.model?.equations??[]).find(a=>n.has(a.id.toLowerCase())||a.label&&_e(a.label)&&(" "+t+" ").includes(" "+_e(a.label)+" "))??null}function $t(e,t){let n=new Set(t.split(/\s+/)),a=(e.claims??[]).find(d=>n.has(d.id.toLowerCase()));if(a)return a;let i=[...n].filter(d=>d.length>=4&&!["does","what","when","where","which","with","from","that","this","into","about","current","value","compared","baseline"].includes(d));if(!i.length)return null;let l=null,r=0;for(let d of e.claims??[]){let p=_e(`${d.id} ${d.text} ${d.basis}`),c=i.filter(u=>p.includes(u)).length;c>=2&&c>r&&(l=d,r=c)}return l}function Ft(e,t){let n=new Set(t.split(/\s+/));return(e.parameters??[]).find(a=>n.has(a.id.toLowerCase())||a.label&&t.includes(_e(a.label))||a.id.toLowerCase().split(/[-_]/).every(i=>i.length>=3&&n.has(i)))??null}function gt(e,t,{session:n=null,sim:a=null,baselineSim:i=null}={}){let l=String(t??"").trim(),r=_e(l),d=Array.isArray(e.model?.equations)?e.model.equations:[],p=d.length>0,c=e.model?.readoutsAvailable===!1||!p&&a==null,u=Object.fromEntries((e.parameters??[]).map(v=>[v.id,v.default])),w={...u,...n?.view?.params},f=n?.baseline?{...u,...n.baseline.params}:null,o=(v,S)=>v[S.id]==null?S.unavailable||"unavailable":String(v[S.id])+Me(S.unit),E=a??(p?Ze(e,w):{...w}),T=i??(n?.baseline&&p?Ze(e,f):n?.baseline?{...n.baseline.params}:null),U=e.model?.provenance;if(U?.kind==="synthetic"&&(/\b(?:synthetic|provenance)\b/.test(r)||/\b(?:real|measured|trained|generated|production|actual)\b/.test(r)&&/\b(?:data|weights?|inputs?|logits?|model|tokens?|examples?)\b/.test(r)))return{kind:"assumptions",answer:[U.disclosure,U.limitation].filter(Boolean).join(" "),citations:[{type:"assumption",text:U.disclosure}],highlightEntities:[]};if(/\b(?:(?:did|do|have|can) (?:i|we) (?:pass|passed|succeed|succeeded|solve|solved)|(?:pass|passed|solve|solved|complete|completed|meet) (?:the |this )?challenge|challenge (?:status|progress|result|solved|complete|passed)|is (?:the |this )?challenge (?:solved|complete|passed))\b/.test(r)){let v=(e.steps??[]).filter(S=>S.tryOut?.expr);if(v.length&&!c)return{kind:"challenge",answer:v.map(({tryOut:s})=>{let b=!1;try{b=!!Ue(s.expr,E)}catch(_){if(!(_ instanceof D&&/outside its domain/i.test(_.message)))throw _}return(b?"Passed":"Not yet")+" at the current settings. "+s.prompt}).join(" "),citations:v.map(({tryOut:s})=>({type:"challenge",text:s.prompt})),highlightEntities:[]}}if(/\b(?:assumptions?|limits?|limitations?|caveats?|valid|approx)\b/.test(r)){let v=e.model?.assumptions??[],S=e.model?.limits??[];return{kind:"assumptions",answer:`Model "${e.model?.id??e.id}" assumes: ${v.join("; ")}. Limits: ${S.join("; ")}.`,citations:[...v.map(s=>({type:"assumption",text:s})),...S.map(s=>({type:"limit",text:s}))],highlightEntities:[]}}if(e.learningLoop&&/\b(?:predict|prediction|transfer|apply|new situation|experiment|discover|learning)\b/.test(r)){let v=e.learningLoop,S=/\b(?:transfer|apply|new situation)\b/.test(r)&&v.transfer?[["Transfer",v.transfer]]:/\b(?:predict|prediction)\b/.test(r)&&v.predict?[["Predict",v.predict],...v.manipulate?[["Manipulate",v.manipulate]]:[]]:Object.entries(v).filter(([,s])=>typeof s=="string").map(([s,b])=>[s[0].toUpperCase()+s.slice(1),b]);return{kind:"learning-loop",answer:S.map(([s,b])=>`${s}: ${b}`).join(" "),citations:S.map(([s,b])=>({type:"learning-loop",stage:s.toLowerCase(),text:b})),highlightEntities:[]}}let N=Bt(e,r),I=/\b(?:change|changed|delta|baseline|compare|compared|diff|differ|difference|higher|lower|spike|drop|rose|fell|increas\w*|decreas\w*)\b/.test(r)||/\bwhy\s+did\b/.test(r)||!!N&&/\bwhy\b/.test(r),y=e.model?.integrator==="pid-second-order-v1",x=e.visual?.bindings;function A(v){let{status:S,margin:s}=Xe(v[x.kp],v[x.ki],v[x.kd]);return`${S} (Routh margin ${Number(s.toPrecision(8))})`}function R(v){if(v.output)return{type:"integrator",id:v.id,integrator:e.model.integrator,output:v.output,dependsOn:(v.output==="damping"?["kp","kd"]:["kp","ki","kd","target"]).map(s=>x[s])};let S=[...new Set([...se(je(v.expr)),...v.definedWhen?se(je(v.definedWhen)):[]])];return{type:"equation",id:v.id,expr:v.expr,dependsOn:S}}let fe=()=>({type:"integrator",integrator:e.model.integrator,output:"routhMargin",dependsOn:[x.kp,x.ki,x.kd]});if(I&&(N||n?.baseline||/\b(?:baseline|compare|compared|delta|changed?)\b/.test(r))){let v=N??(y?d.find(s=>s.output==="overshootPct"):d.find(s=>s.id===x?.outputVal)??d[0]),S=[];if(y&&S.push(f?`Baseline loop ${A(f)} \u2192 current loop ${A(w)}.`:`The loop is ${A(w)}.`),v&&(!N&&v.id===x?.outputVal?S.push("Weighted output is currently "+o(E,v)+"."):S.push(e.model?.integrator?`${v.label||v.id} via ${e.model.integrator} (currently ${o(E,v)}).`:`${v.label||v.id} = ${v.expr} (currently ${o(E,v)}).`)),n?.baseline){let s=(e.parameters??[]).filter(b=>f[b.id]!==w[b.id]).map(b=>`${b.label}: ${f[b.id]}${Me(b.unit)} \u2192 ${w[b.id]}${Me(b.unit)}`);if(v&&T)S.push(`Compared to baseline "${n.baseline.label}": ${o(T,v)} \u2192 ${o(E,v)}.`);else if(!p&&a&&i&&Array.isArray(e.model?.telemetryLabels)){let b=e.model.telemetryLabels.filter(_=>Object.hasOwn(a,_.id)&&Object.hasOwn(i,_.id)).map(_=>`${_.label}: ${i[_.id]} \u2192 ${a[_.id]}`);b.length&&S.push(`Observed readouts vs baseline "${n.baseline.label}": ${b.join(", ")}.`)}S.push(s.length?`Changed inputs vs baseline "${n.baseline.label}": ${s.join(", ")}.`:`No input parameters differ from the pinned baseline "${n.baseline.label}".`),c&&S.push("Computed model readouts are unavailable without executing the lesson.")}else c&&S.push("Computed model readouts are unavailable without executing the lesson."),S.push("No baseline is pinned yet. Pin a baseline in Compare to inspect scenario deltas.");return{kind:"delta",answer:S.join(" "),citations:[...y?[fe()]:[],...v?[R(v)]:[]],highlightEntities:(e.entities??[]).filter(s=>s.props?.metric===v?.id).map(s=>s.id)}}if(!/\b(?:claims?|evidence|sources?|proof|verified)\b/.test(r)){if(y&&/\b(?:stable|unstable|stability|marginal|routh margin)\b/.test(r))return{kind:"readout",answer:`The loop is ${A(w)}. Stability requires (0.4 + Kd) \xD7 Kp > Ki.`,citations:[fe()],highlightEntities:[x.controller]};if(N&&!c&&!/\b(?:affect|impact|depend|drive|influence)\w*\b/.test(r))return{kind:"readout",answer:`${N.label||N.id} is currently ${o(E,N)}.`,citations:[R(N)],highlightEntities:(e.entities??[]).filter(v=>v.props?.metric===N.id).map(v=>v.id)}}let O=Ft(e,r),H=O&&/\bwhat\s+does\b/.test(r)&&(e.entities??[]).some(v=>v.label?.toLowerCase()===O.label.toLowerCase());if(O&&!H&&(/\b(?:current|value|setting|set|now|what\s+is|range|min|max)\b/.test(r)||!/\b(?:claims?|evidence|sources?|proof|verified)\b/.test(r))){let v=w[O.id]??O.default,S=Me(O.unit),s=_=>O.states?.[Math.round((_-O.min)/O.step)]??`${_}${S}`,b=[`${O.label} (${O.id}) is currently ${s(v)}`];if(O.states?b[0]+=` (${O.states.join(" or ")}).`:Number.isFinite(O.min)&&Number.isFinite(O.max)?b[0]+=` (range ${O.min}..${O.max}${S}).`:b[0]+=".",n?.baseline&&Object.hasOwn(n.baseline.params??{},O.id)){let _=n.baseline.params[O.id];b.push(_===v?`Matches baseline "${n.baseline.label}" (${s(_)}).`:`Compared to baseline "${n.baseline.label}": ${s(_)} \u2192 ${s(v)}.`)}return c&&b.push("Computed model readouts are unavailable without executing the lesson."),{kind:"parameter",answer:b.join(" "),citations:[{type:"parameter",id:O.id,value:v,unit:O.unit||""}],highlightEntities:[]}}let F=$t(e,r);if(F||/\b(?:claims?|evidence|sources?|proof|verified)\b/.test(r)){let v=n?.view?.step??0,S=F?[F]:(e.claims??[]).filter(s=>!s.steps||s.steps.includes(v));return S.length?{kind:"evidence",answer:S.map(s=>`[${s.id} \xB7 ${s.kind}] ${s.text} (Basis: ${s.basis})`).join(" "),citations:S.map(s=>({type:"claim",id:s.id,kind:s.kind,basis:s.basis,sources:s.sources??[]})),highlightEntities:[...new Set(S.flatMap(s=>s.entityIds??[]))]}:{kind:"evidence",answer:"No explicit claims are attached to this step. Check model assumptions and limits.",citations:[],highlightEntities:[]}}let L=Rt(e,r)??(n?.view?.focusEntity?(e.entities??[]).find(v=>v.id===n.view.focusEntity):null);if(L){let v=(e.relationships??[]).filter(k=>k.to===L.id),S=(e.relationships??[]).filter(k=>k.from===L.id),s=(e.claims??[]).filter(k=>(L.claimIds??[]).includes(k.id)||(k.entityIds??[]).includes(L.id)),b=[`${L.label} (${L.kind}${L.inferred?", inferred":""}): ${L.description||"Declared component."}`];v.length&&b.push("Receives from: "+v.map(k=>`${k.from} (${k.kind}${k.label?": "+k.label:""})`).join(", ")+"."),S.length&&b.push("Feeds/affects: "+S.map(k=>`${k.to} (${k.kind}${k.label?": "+k.label:""})`).join(", ")+"."),!c&&L.props?.metric&&Object.hasOwn(E,L.props.metric)&&b.push(`Live readout ${L.props.metric} = ${E[L.props.metric]??d.find(k=>k.id===L.props.metric)?.unavailable??"unavailable"}.`),s.length&&b.push("Linked claims: "+s.map(k=>k.id).join(", ")+".");let _=/\b(?:depend|upstream|downstream|feed|connect|impact|affect)/.test(r)?[...new Set([L.id,...v.map(k=>k.from),...S.map(k=>k.to)])]:[L.id];return{kind:"entity",answer:b.join(" "),citations:[{type:"entity",id:L.id,kind:L.kind},...v.map(k=>({type:"relationship",from:k.from,to:k.to,kind:k.kind})),...S.map(k=>({type:"relationship",from:k.from,to:k.to,kind:k.kind})),...s.map(k=>({type:"claim",id:k.id,kind:k.kind}))],highlightEntities:_}}return{kind:"overview",answer:`${e.title} (${e.intent} \xB7 ${e.entities.length} entities, ${e.relationships.length} relationships). Ask about a specific entity (${e.entities.map(v=>v.id).join(", ")}), model assumptions, claims, or baseline deltas.`,citations:[{type:"spec",id:e.id,intent:e.intent}],highlightEntities:[]}}function h(e,t,...n){let a=document.createElement(e);t&&(a.className=t);for(let i of n)i==null||i===!1||a.append(typeof i=="string"?document.createTextNode(i):i);return a}function B(e,t,n="sd-util-btn"){let a=h("button",n,e);return a.type="button",a.addEventListener("click",t),a}function Re(e){return Number.isFinite(e)?Math.abs(e)>=1e3||Math.abs(e)>0&&Math.abs(e)<.01?e.toPrecision(4):String(Number(e.toPrecision(4))):"\u2014"}function Nt(e,t,n=""){if(!Number.isFinite(e)||!Number.isFinite(t))return"\u2014";let a=Number((t-e).toPrecision(6));return a===0?"0"+n:(a>0?"+":"\u2212")+Re(Math.abs(a))+n}function St(e,t){return e.eq!==void 0?t===e.eq:!(!Number.isFinite(t)||e.min!==void 0&&t<e.min||e.max!==void 0&&t>e.max)}function qt(e,t){let n=document.getElementById("sd-session-btn"),a=document.getElementById("sd-session"),i=document.getElementById("sd-session-body");if(!n||!a||!i||!t)return;let l=ve(e),r=[...Ne(e)].sort(),d=!1,p="null",c="",u=null;function w(){return typeof globalThis.STUDIO_SPEC=="object"&&globalThis.STUDIO_SPEC?globalThis.STUDIO_SPEC:{id:e.sceneId,title:e.title,intent:"simulate",entities:[...l].map(s=>({id:s,kind:"stage",label:s,description:"Visible scene component."})),relationships:[],parameters:(e.controls??[]).map(s=>({id:s.id,label:s.label,unit:s.unit||"",default:s.min??0})),model:{id:e.sceneId,readoutsAvailable:!0,assumptions:["Interactive offline simulation model."],equations:[],telemetryLabels:(e.telemetry??[]).map(s=>({id:s.id,label:s.label??s.id})),limits:e.evidence?.limits??["See Evidence panel for model scope."]},claims:e.evidence?.claims??[]}}function f(){let s=t.state(),b={};for(let _ of e.controls??[])Number.isFinite(s.params?.[_.id])&&(b[_.id]=s.params[_.id]);return{step:s.step,variant:s.variant,mode:s.mode||e.mode||null,muted:!s.soundOn,theme:s.theme==="dark"?"dark":"light",params:b}}let o=pt(e,{lessonId:e.sceneId,htmlSha256:null,...f()});function E(){let s=be(e,o);n.dataset.draft=String(s.reviewInvalidated),n.dataset.comparing=String(!!o.baseline);let b=n.querySelector("span");b&&(b.textContent=s.reviewInvalidated?"Compare \xB7 Draft":o.baseline?"Compare \xB7 On":"Compare")}function T(){let s=document.querySelector(".sd-variants");if(s){for(let b of s.querySelectorAll('[data-session-overlay="true"]'))b.remove();for(let b of o.overlays.variants){let _=document.createElement("button");_.type="button",_.className="sd-variant-btn sd-variant-overlay",_.dataset.variant=b.name,_.dataset.sessionOverlay="true",_.setAttribute("aria-pressed",String(o.view.variant===b.name)),_.textContent=b.label+" (Draft)",_.addEventListener("click",()=>{I({baseRevision:o.revision,op:"set_view",variant:b.name})}),s.appendChild(_)}}}function U(s){d=!0;try{let b=t.state();s.view.theme!==b.theme&&t.setTheme(s.view.theme),s.view.mode&&s.view.mode!==b.mode&&t.setMode&&t.setMode(s.view.mode),s.view.step!==b.step&&(t.seekStep(s.view.step),p="null");let _=$(e,s.overlays,s.view.variant);_.baseVariant!==t.state().variant&&t.setVariant(_.baseVariant),Object.keys(s.view.params).length&&t.setSim(s.view.params),!!s.view.muted===t.state().soundOn&&document.getElementById("sd-sound-btn")?.click(),t.setSessionOverlays?.(s.overlays);let k=s.view.focusEntity&&l.has(s.view.focusEntity)?s.view.focusEntity:null;t.setFocusEntity?.(k);let J=JSON.stringify(s.view.scene??null);J!==p&&(t.setScene?.(s.view.scene??null),p=J),t.causes?.depth!==(s.view.depth??null)&&t.causes?.setDepth?.(s.view.depth??null),T();for(let te of document.querySelectorAll('.sd-variant-btn[data-session-overlay="true"]'))te.setAttribute("aria-pressed",String(te.dataset.variant===s.view.variant))}finally{d=!1}E()}function N(){if(d)return;let s=f(),b=o.view,_=$(e,o.overlays,b.variant),k=Object.keys(s.params).every(ne=>s.params[ne]===b.params[ne]),J=s.variant===_.baseVariant;if(s.step===b.step&&J&&s.mode===b.mode&&s.muted===b.muted&&s.theme===b.theme&&k)return;let te=J&&!_.builtIn&&k?b.variant:s.variant;try{o=Se(e,o,{baseRevision:o.revision,op:"set_view",step:s.step,variant:te,mode:s.mode,muted:s.muted,theme:s.theme,params:s.params}).session,s.step!==b.step&&(p="null"),E()}catch{}}function I(s,b={}){N();let _={...s,baseRevision:s.baseRevision??o.revision},k=Se(e,o,_,b);return b.dryRun||(o=k.session,U(o),a.open&&A()),k}function y(s){N();let b=s==="redo"?ht(e,o,{baseRevision:o.revision}):mt(e,o,{baseRevision:o.revision});return o=b.session,U(o),c=(s==="redo"?"Redid":"Undid")+" to revision "+o.revision+".",a.open&&A(),b}function x(s){let b=ee(e,s);return o=structuredClone(b),U(o),c="Loaded session revision "+o.revision+".",a.open&&A(),o}function A(){N();let s=be(e,o);i.replaceChildren();let b=h("div","sd-sess-meta",h("span","sd-sess-pill","Rev "+o.revision),h("span","sd-sess-pill","Step "+(o.view.step+1)+" \xB7 "+o.view.variant),s.reviewInvalidated?h("span","sd-sess-pill sd-sess-warn","Unreviewed draft"):null,o.htmlSha256?h("span","sd-sess-pill","Claimed "+o.htmlSha256.slice(0,8)+" (unverified offline)"):h("span","sd-sess-pill","Browser draft"));if(i.append(b),c){let g=h("output","sd-sess-status",c);g.setAttribute("aria-live","polite"),i.append(g)}if(s.reviewInvalidated){let g=h("div","sd-sess-banner",h("strong","","Modified in session \u2014 unreviewed draft"),h("p","",s.scopeNote+(s.affectedClaims.length?" Affected claims: "+s.affectedClaims.join(", ")+".":"")),s.audioInvalidatedSteps.length?h("p","","Pre-recorded narration suppressed on edited step(s): "+s.audioInvalidatedSteps.map(j=>j+1).join(", ")+"."):null),C=B("Clear overlays",()=>{let j={...structuredClone(o),view:{...o.view,variant:$(e,o.overlays,o.view.variant).baseVariant},baseline:o.baseline?{...o.baseline,variant:$(e,o.overlays,o.baseline.variant).baseVariant}:null,overlays:{variants:[],stepCopy:{},notes:o.overlays.notes.filter(q=>q.target.kind!=="variant"||(e.variants??[]).some(ue=>ue.name===q.target.id))},revision:o.revision+1,history:{past:[],future:[]}};o=ee(e,j),U(o),c="Cleared in-session overlays.",A()});g.append(C),i.append(g)}let _=h("div","sd-sess-actions");_.append(B(o.baseline?"Update baseline":"Pin current as baseline",()=>{I({baseRevision:o.revision,op:"set_baseline",label:o.baseline?.label||"Baseline"}),c="Pinned current experiment as baseline.",A()}));let k=B("Clear baseline",()=>{I({baseRevision:o.revision,op:"clear_baseline"}),c="Cleared baseline.",A()});k.disabled=!o.baseline,_.append(k),o.baseline&&_.append(B("Swap with baseline",()=>{let g=structuredClone(o.baseline),C=structuredClone(o.view);I({baseRevision:o.revision,op:"set_baseline",label:g.label,variant:C.variant,params:C.params});try{I({baseRevision:o.revision,op:"set_view",variant:g.variant,params:g.params}),c="Swapped live experiment with baseline."}catch(j){c=j.message}A()}));let J=B("Undo",()=>{try{y("undo")}catch(g){c=g.message,A()}});J.disabled=!o.history.past.length;let te=B("Redo",()=>{try{y("redo")}catch(g){c=g.message,A()}});if(te.disabled=!o.history.future.length,_.append(J,te),i.append(_),o.baseline){let g=$(e,o.overlays,o.baseline.variant),C=$(e,o.overlays,o.view.variant),j=t.evalSim?.(o.baseline.params,g.baseVariant,0)??{sim:null,telemetry:[]},q=t.evalSim?.(o.view.params,C.baseVariant,0)??{sim:null,telemetry:[]},ue=h("section","sd-sess-section",h("h3","","Baseline vs. Current ("+o.baseline.label+" \xB7 "+o.baseline.variant+" \u2192 "+o.view.variant+")"));if((e.controls??[]).length){let X=h("table","sd-sess-table",h("thead","",h("tr","",h("th","","Parameter"),h("th","","Baseline"),h("th","","Current"),h("th","","Delta")))),pe=h("tbody");for(let K of e.controls){let M=o.baseline.params[K.id],ae=o.view.params[K.id],re=K.unit||"";pe.append(h("tr",M!==ae?"sd-sess-changed":"",h("td","",K.label),h("td","",Re(M)+re),h("td","",Re(ae)+re),h("td","",Nt(M,ae,re))))}X.append(pe),ue.append(X)}if(q.telemetry.length){let X=h("table","sd-sess-table",h("thead","",h("tr","",h("th","","Live model readout"),h("th","","Baseline"),h("th","","Current"),h("th","","Delta")))),pe=h("tbody");for(let K=0;K<q.telemetry.length;K++){let M=q.telemetry[K],ae=j.telemetry[K]||{value:"\u2014"},re=j.sim?.[M.id],Ee=q.sim?.[M.id],Et=Number.isFinite(re)&&Number.isFinite(Ee)?Nt(re,Ee):ae.value===M.value?"same":"changed";pe.append(h("tr",ae.value!==M.value?"sd-sess-changed":"",h("td","",M.label),h("td","",ae.value||"\u2014"),h("td","",M.value||"\u2014"),h("td","",Et)))}X.append(pe),ue.append(X)}let et=(e.evidence?.claims??[]).filter(X=>X.steps?.includes(o.view.step)&&X.checks?.length);if(et.length){let X=h("table","sd-sess-table",h("thead","",h("tr","",h("th","","Claim target"),h("th","","Baseline"),h("th","","Current"),h("th","","Rule")))),pe=h("tbody");for(let K of et)for(let M of K.checks){let ae=j.sim?.[M.field]??o.baseline.params[M.field],re=q.sim?.[M.field]??o.view.params[M.field],Ee=M.eq!==void 0?"= "+M.eq:[M.min!==void 0?"\u2265 "+M.min:"",M.max!==void 0?"\u2264 "+M.max:""].filter(Boolean).join(" & ");pe.append(h("tr","",h("td","",K.id+" \xB7 "+M.field),h("td","",String(ae??"\u2014")+(St(M,ae)?" \u2713":" \u2715")),h("td","",String(re??"\u2014")+(St(M,re)?" \u2713":" \u2715")),h("td","",Ee)))}X.append(pe),ue.append(X)}i.append(ue)}else i.append(h("p","sd-sess-hint","Pin the current settings as a baseline, then adjust Tune sliders or presets to compare live model outputs and claim targets side by side."));let ne=h("section","sd-sess-section",h("h3","","Ask about this visualization")),W=h("input","sd-sess-input");W.id="sd-followup-input",W.type="text",W.maxLength=240,W.placeholder="Ask what an entity does, what depends on it, assumptions, or why a value changed\u2026",W.setAttribute("aria-label","Follow-up question");let le=g=>{let C=String(g??W.value).trim();if(!C)return;let j=$(e,o.overlays,o.view.variant),q=t.evalSim?.(o.view.params,j.baseVariant,0)?.sim??t.state().sim,ue=o.baseline?t.evalSim?.(o.baseline.params,$(e,o.overlays,o.baseline.variant).baseVariant,0)?.sim:null;u={q:C,...gt(w(),C,{session:o,sim:q,baselineSim:ue})},u.highlightEntities?.length&&l.has(u.highlightEntities[0])&&t.setFocusEntity?.(u.highlightEntities[0]),A()},we=B("Ask",()=>le(W.value));we.id="sd-followup-btn",W.addEventListener("keydown",g=>{g.key==="Enter"&&(g.preventDefault(),le(W.value))});let ke=h("div","sd-sess-actions",B("Assumptions & limits",()=>le("What are the assumptions?")),B("Claims",()=>le("Which claims cover this step?")),o.baseline?B("Why did it change?",()=>le("Why did it change?")):null);if(ne.append(h("div","sd-sess-actions",W,we),ke),u){let g=h("div","sd-sess-note",h("small","","Grounded answer \xB7 "+u.kind),h("p","sd-followup-answer",u.answer));u.highlightEntities?.length&&g.append(B("Highlight "+u.highlightEntities.join(", "),()=>{let C=u.highlightEntities[0];C&&Ne(e).has(C)&&I({baseRevision:o.revision,op:"set_view",focusEntity:C}),a.close()})),ne.append(g)}i.append(ne);let de=h("section","sd-sess-section",h("h3","","Focus entity")),ye=h("div","sd-sess-actions"),G=h("select","sd-sess-select");G.setAttribute("aria-label","Focus entity"),G.add(new Option("None (step default)",""));for(let g of r)G.add(new Option(g,g));if(G.value=o.view.focusEntity||"",G.addEventListener("change",()=>{I({baseRevision:o.revision,op:"set_view",focusEntity:G.value||null}),c=G.value?"Focused "+G.value+".":"Cleared focus entity.",A()}),ye.append(G),o.view.focusEntity&&ye.append(B("Clear focus",()=>{I({baseRevision:o.revision,op:"set_view",focusEntity:null}),c="Cleared focus entity.",A()})),de.append(ye),o.view.focusEntity){let g=o.view.focusEntity,C=(e.controls??[]).find(q=>q.id===g),j=(e.evidence?.claims??[]).find(q=>q.id===g);C?(de.append(h("p","sd-sess-hint","Control: "+C.label+" = "+Re(o.view.params[g])+(C.unit||""))),de.append(B("Jump to slider in Tune",()=>{a.close(),t.toggleControls(!0),document.getElementById("sd-ctrl-"+g)?.focus()}))):j?de.append(h("div","sd-sess-note",h("strong","",j.id+" ("+j.kind+")"),h("p","",j.text),h("small","",j.basis))):l.has(g)&&de.append(h("p","sd-sess-hint","Scene part highlighted on stage: "+g))}i.append(de);let Be=h("section","sd-sess-section",h("h3","","Follow-up notes ("+o.overlays.notes.length+")"));for(let g of o.overlays.notes){let C=h("div","sd-sess-note",h("small","",(g.author==="agent"?"Agent note":"User note")+" \xB7 "+g.target.kind+":"+g.target.id),h("p","",g.text),B("Remove",()=>{I({baseRevision:o.revision,op:"remove_note",id:g.id}),c="Removed "+g.id+".",A()}));Be.append(C)}let me=h("input","sd-sess-input");me.type="text",me.maxLength=600,me.placeholder="Add a note on this step (not verified evidence)\u2026",me.setAttribute("aria-label","Follow-up note");let _t=B("Add note",()=>{if(me.value.trim())try{I({baseRevision:o.revision,op:"add_note",target:{kind:"step",id:String(o.view.step)},text:me.value,author:"user"}),c="Added note.",A()}catch(g){c=g.message,A()}});Be.append(h("div","sd-sess-actions",me,_t)),i.append(Be);let Qe=h("section","sd-sess-section",h("h3","","Portable session handoff")),ce=h("input");ce.type="file",ce.accept=".json,application/json",ce.hidden=!0,ce.addEventListener("change",async()=>{let[g]=ce.files;if(ce.value="",!!g)try{if(g.size>Ae+16*1024)throw new Error("Session file exceeds 48 KiB limit.");let C=JSON.parse(await g.text());x(C)}catch(C){c="Rejected session file: "+(C?.message||"Invalid JSON."),A()}});let kt=h("div","sd-sess-actions",B("Save session.json",()=>{N();let g=JSON.stringify(o,null,2)+`
 `,C=new Blob([g],{type:"application/json"}),j=document.createElement("a");j.href=URL.createObjectURL(C),j.download="session-"+e.sceneId+"-r"+o.revision+".json",j.click(),setTimeout(()=>URL.revokeObjectURL(j.href),5e3),c="Saved session.json (rev "+o.revision+").",A()}),B("Load session.json",()=>ce.click()),B("Copy resume link",async()=>{N();let{hash:g,requiresSessionFile:C}=vt(e,o,{sessionVersion:1,controlLinkVersion:1,mode:e.mode}),j=location.href.split("#")[0]+(g?"#"+g:"");try{await navigator.clipboard?.writeText(j)}catch{}c=C?"Resume link copied (save session.json to preserve overlays/notes).":"Resume link copied.",A()}),ce);Qe.append(kt),i.append(Qe)}let R=document.getElementById("sd-evidence"),fe=document.getElementById("sd-evidence-btn"),O=0;function H(){let s=a.open?"session":R?.open?"evidence":"";s?document.body.dataset.inspector=s:delete document.body.dataset.inspector,n.setAttribute("aria-expanded",String(!!a.open)),fe?.setAttribute("aria-expanded",String(!!R?.open)),window.dispatchEvent(new Event("resize")),O&&cancelAnimationFrame(O),O=requestAnimationFrame(()=>{O=0,window.dispatchEvent(new Event("resize"))})}function F(s){s?.open&&HTMLDialogElement.prototype.close.call(s),H()}function L(s){s===a&&R?.open&&F(R),s===R&&a.open&&F(a),s.open||HTMLDialogElement.prototype.show.call(s),H(),s.scrollTop=0}a.close=()=>F(a),R&&fe&&(R.showModal=()=>L(R),R.close=()=>F(R),fe.addEventListener("click",s=>{R.open&&(s.stopImmediatePropagation(),R.close())},!0),R.addEventListener("close",H)),n.addEventListener("click",()=>{if(a.open){a.close();return}t.pause(),A(),L(a)}),a.addEventListener("close",()=>{H(),(!document.activeElement||document.activeElement===document.body||a.contains(document.activeElement))&&n.focus()}),a.addEventListener("keydown",s=>{if(s.key==="Escape"&&a.open){s.preventDefault(),a.close();return}s.stopPropagation()}),R?.addEventListener("keydown",s=>{if(s.key==="Escape"&&R.open){s.preventDefault(),R.close();return}s.stopPropagation()});function v(){N(),a.open&&!a.contains(document.activeElement)&&A()}document.getElementById("sd-tune")?.addEventListener("change",v),document.getElementById("sd-steps")?.addEventListener("click",()=>queueMicrotask(v)),document.querySelector(".sd-variants")?.addEventListener("click",()=>queueMicrotask(v)),window.addEventListener("keydown",s=>{if(s.key==="Escape"){if(a.open){s.preventDefault(),a.close();return}if(R?.open){s.preventDefault(),R.close();return}}if(!s.target.closest?.("input, select, textarea, dialog, [contenteditable=true]")&&!(!(s.metaKey||s.ctrlKey)||s.altKey||s.key.toLowerCase()!=="z")){s.preventDefault();try{y(s.shiftKey?"redo":"undo")}catch{}}});function S(){let{baseline:s,focusEntity:b}=bt(e,location.hash);if(N(),s)try{o=Se(e,o,{baseRevision:o.revision,op:"set_baseline",label:s.label,variant:s.variant,params:s.params}).session}catch{}if(b)try{o=Se(e,o,{baseRevision:o.revision,op:"set_view",focusEntity:b}).session}catch{}U(o)}queueMicrotask(S),window.addEventListener("hashchange",()=>queueMicrotask(S)),t.session={get:()=>(N(),structuredClone(o)),load:x,edit:(s,b)=>I(s,b),undo:()=>y("undo"),redo:()=>y("redo"),open:()=>{t.pause(),A(),a.open||L(a)},close:()=>{a.open&&a.close()}}}function zt(e,t){if(window.parent===window||location.hash!=="#live")return;let n=r=>(t.evalSim(r.params,r.variant).telemetry??[]).map(({id:d,label:p,value:c})=>({id:d,label:p,value:c})),a=(r,d)=>({params:d.params,variant:$(e,r.overlays,d.variant).baseVariant});function i(){let r=t.session.get(),{view:d,baseline:p}=r,c=t.causes?.words()??globalThis.STUDIO_SPEC,u=new Map((c?.entities??[]).map(N=>[N.id,N])),w=[...e.steps,...c?.steps??[]].flatMap(N=>N.callouts??[]),f=new Map((globalThis.STUDIO_SPEC?.entities??[]).map(N=>[N.id,N.label])),o=document.getElementById("studio-canvas")?.__studioStage,E=o?.getAbsentIds?.()??[],T=(t.diagnostics().registeredIds??[]).filter(N=>!E.includes(N)),U=d.scene?.hidden??T.filter(N=>e.steps[d.step].reveal&&!e.steps[d.step].reveal.includes(N));return{revision:r.revision,title:e.title,theme:d.theme,step:d.step,stepTitle:e.steps[d.step].title,variant:d.variant,params:d.params,parts:T.map(N=>{let I=u.get(N),y=I?.label??N.replace(/[-_]/g," ");return{id:N,label:y,hidden:U.includes(N),kind:I?.kind,description:I?.description,names:[...new Set([y,f.get(N)??y,N.replace(/[-_]/g," "),...w.filter(x=>x.target===N).map(x=>x.label)])]}}),canFinish:!!o?.setFinish,scene:d.scene??null,readouts:n(a(r,d)),baseline:p&&{label:p.label,params:p.params,readouts:n(a(r,p))},canUndo:r.history.past.length>0,whatIf:t.causes?.current()??null,depth:t.causes?.depth??null}}let l=()=>({steps:e.steps.map((r,d)=>({step:d,title:r.title,camera:r.camera?.preset??null})),controls:(e.controls??[]).map(({id:r,label:d,min:p,max:c,step:u,unit:w,values:f})=>({id:r,label:d,min:p,max:c,step:u,unit:w,values:f,names:[d,...(globalThis.STUDIO_SPEC?.depths??[]).map(o=>o.labels?.[r]).filter(Boolean)]})),variants:(e.variants??[]).map(({name:r,label:d})=>({name:r,label:d})),whatIfs:(globalThis.STUDIO_SPEC?.whatIfs??[]).map(({id:r,question:d,asks:p,set:c,variant:u})=>({id:r,question:d,asks:p,set:c,variant:u})),comparisons:(globalThis.STUDIO_SPEC?.comparisons??[]).map(({question:r,asks:d,variant:p})=>({question:r,asks:d,variant:p})),depths:(globalThis.STUDIO_SPEC?.depths??[]).map(({id:r,label:d,asks:p,steps:c})=>({id:r,label:d,asks:p,asWritten:!c}))});window.addEventListener("message",r=>{let d=r.data;if(r.source!==window.parent||d?.schema!=="visualize.live/1"||typeof d.id!="string")return;let p=u=>window.parent.postMessage({schema:"visualize.live/1",id:d.id,...u},"*"),c=t.session.get().revision;try{if(d.action==="edit")t.session.edit({...d.edit,baseRevision:void 0});else if(d.action==="undo"||d.action==="redo")t.session[d.action]();else if(d.action==="working")matchMedia("(prefers-reduced-motion: reduce)").matches||document.getElementById("studio-canvas")?.__studioStage?.setWorking?.(!!d.on);else if(d.action==="speak"){if(typeof d.text!="string"||d.text.length>400)throw Error("Expected text up to 400 characters.");let u=wt(d.text,d.clips);t.speech&&t.state().soundOn&&(t.pause(),t.speech.say([d.text],{clips:u}))}else if(d.action!=="state")throw Error("Unknown live action.");p({ok:!0,state:i(),...d.action==="state"?{lesson:l()}:{}})}catch(u){if(d.action==="edit"&&t.session.get().revision!==c)try{t.session.undo()}catch{}p({ok:!1,error:String(u?.message??u).slice(0,600),state:i()})}}),window.parent.postMessage({schema:"visualize.live/1",id:"ready"},"*")}typeof STUDIO_CONFIG=="object"&&globalThis.__studio&&(qt(STUDIO_CONFIG,globalThis.__studio),zt(STUDIO_CONFIG,globalThis.__studio));})();
 
+</script>
+<style id="sd-mm-style">
+.sd-mm-trigger {
+  border-color: rgba(217, 119, 6, 0.5) !important;
+  color: inherit;
+}
+.sd-mm-trigger[aria-pressed="true"] {
+  background: rgba(217, 119, 6, 0.16) !important;
+  border-color: rgba(217, 119, 6, 0.85) !important;
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25);
+}
+body[data-theme="dark"] .sd-mm-trigger {
+  border-color: rgba(251, 191, 36, 0.5) !important;
+}
+body[data-theme="dark"] .sd-mm-trigger[aria-pressed="true"] {
+  background: rgba(251, 191, 36, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.85) !important;
+}
+#sd-mm[hidden] { display: none !important; }
+#sd-mm {
+  position: fixed;
+  right: 16px;
+  top: 80px;
+  bottom: 82px;
+  width: min(404px, calc(100vw - 24px));
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-family: "Studio Sans", system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.42;
+}
+body[data-theme="dark"] #sd-mm {
+  background: rgba(15, 23, 42, 0.93);
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #e2e8f0;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.52);
+}
+.sd-mm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  flex-shrink: 0;
+}
+body[data-theme="dark"] .sd-mm-head {
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+.sd-mm-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.sd-mm-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  flex-shrink: 0;
+}
+body[data-theme="dark"] .sd-mm-icon {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fbbf24;
+}
+.sd-mm-icon svg { width: 16px; height: 16px; }
+.sd-mm-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.sd-mm-sub {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-theme="dark"] .sd-mm-sub { color: #94a3b8; }
+.sd-mm-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.sd-mm-close:hover { background: rgba(15, 23, 42, 0.07); }
+body[data-theme="dark"] .sd-mm-close { border-color: rgba(148, 163, 184, 0.28); }
+body[data-theme="dark"] .sd-mm-close:hover { background: rgba(148, 163, 184, 0.14); }
+.sd-mm-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sd-mm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.sd-mm-tab {
+  appearance: none;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: rgba(241, 245, 249, 0.9);
+  color: #1e293b;
+  border-radius: 9px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.sd-mm-tab:hover { border-color: rgba(217, 119, 6, 0.55); }
+.sd-mm-tab[aria-selected="true"] {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #0f172a;
+}
+.sd-mm-tab-mode {
+  font-family: "Studio Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.08);
+  color: #475569;
+}
+.sd-mm-tab[aria-selected="true"] .sd-mm-tab-mode {
+  background: rgba(251, 191, 36, 0.22);
+  color: #fcd34d;
+}
+body[data-theme="dark"] .sd-mm-tab {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #cbd5e1;
+}
+body[data-theme="dark"] .sd-mm-tab-mode {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+}
+body[data-theme="dark"] .sd-mm-tab[aria-selected="true"] {
+  background: #f59e0b;
+  color: #0f172a;
+  border-color: #f59e0b;
+}
+body[data-theme="dark"] .sd-mm-tab[aria-selected="true"] .sd-mm-tab-mode {
+  background: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+}
+.sd-mm-lcd {
+  border-radius: 13px;
+  padding: 10px 12px 11px;
+  background: linear-gradient(180deg, #1b2430 0%, #111827 100%);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+.sd-mm-lcd-screen {
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: #0b1612;
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+.sd-mm-lcd[data-status="warn"] .sd-mm-lcd-screen {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.sd-mm-lcd[data-status="bad"] .sd-mm-lcd-screen {
+  border-color: rgba(248, 113, 113, 0.42);
+}
+.sd-mm-lcd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.sd-mm-badge {
+  font-family: "Studio Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  letter-spacing: 0.03em;
+}
+.sd-mm-preset {
+  font-size: 10px;
+  color: #94a3b8;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-mm-lcd-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sd-mm-value {
+  font-family: "Studio Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #34d399;
+}
+.sd-mm-lcd[data-status="warn"] .sd-mm-value { color: #fbbf24; }
+.sd-mm-lcd[data-status="bad"] .sd-mm-value { color: #f87171; }
+.sd-mm-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  white-space: nowrap;
+}
+.sd-mm-lcd[data-status="warn"] .sd-mm-pill {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+.sd-mm-lcd[data-status="bad"] .sd-mm-pill {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+.sd-mm-subline {
+  margin-top: 4px;
+  font-family: "Studio Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+.sd-mm-verdict {
+  margin: 8px 1px 0;
+  font-size: 12px;
+  line-height: 1.38;
+  color: #e2e8f0;
+}
+.sd-mm-subbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sd-mm-subrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.sd-mm-subbtn {
+  appearance: none;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background: rgba(241, 245, 249, 0.9);
+  color: #334155;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sd-mm-subbtn[aria-pressed="true"] {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.sd-mm-subbtn.is-fault[aria-pressed="true"] {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+body[data-theme="dark"] .sd-mm-subbtn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+}
+body[data-theme="dark"] .sd-mm-subbtn[aria-pressed="true"] {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #0f172a;
+}
+body[data-theme="dark"] .sd-mm-subbtn.is-fault[aria-pressed="true"] {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+.sd-mm-card {
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(248, 250, 252, 0.85);
+  padding: 10px 11px;
+}
+body[data-theme="dark"] .sd-mm-card {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+.sd-mm-card-title {
+  margin: 0 0 7px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+body[data-theme="dark"] .sd-mm-card-title { color: #94a3b8; }
+.sd-mm-probe-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12.2px;
+}
+.sd-mm-probe-row:last-child { margin-bottom: 0; }
+.sd-mm-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.sd-mm-dot-red {
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+}
+.sd-mm-dot-blk {
+  background: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.18);
+}
+.sd-mm-dot-mode {
+  background: #f59e0b;
+  border-radius: 3px;
+}
+.sd-mm-probe-label {
+  font-weight: 700;
+  margin-right: 4px;
+}
+.sd-mm-safety {
+  margin-top: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border-left: 3px solid #d97706;
+  background: rgba(245, 158, 11, 0.12);
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+body[data-theme="dark"] .sd-mm-safety {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fde68a;
+  border-left-color: #fbbf24;
+}
+.sd-mm-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.sd-mm-act {
+  appearance: none;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 6px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.08s, border-color 0.15s, background 0.15s;
+}
+.sd-mm-act:hover { border-color: rgba(15, 23, 42, 0.35); background: #f1f5f9; }
+.sd-mm-act:active { transform: translateY(1px); }
+.sd-mm-act-ok {
+  border-color: rgba(5, 150, 105, 0.35);
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.08);
+}
+.sd-mm-act-ok:hover { background: rgba(16, 185, 129, 0.16); border-color: rgba(5, 150, 105, 0.6); }
+.sd-mm-act-bad {
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #991b1b;
+  background: rgba(239, 68, 68, 0.08);
+}
+.sd-mm-act-bad:hover { background: rgba(239, 68, 68, 0.16); border-color: rgba(220, 38, 38, 0.6); }
+body[data-theme="dark"] .sd-mm-act {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #e2e8f0;
+}
+body[data-theme="dark"] .sd-mm-act-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+body[data-theme="dark"] .sd-mm-act-bad {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+}
+.sd-mm-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sd-mm-gitem {
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 11.9px;
+  line-height: 1.38;
+  border: 1px solid transparent;
+}
+.sd-mm-gitem strong { display: block; margin-bottom: 1px; font-size: 11.5px; }
+.sd-mm-g-ok {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(5, 150, 105, 0.24);
+  color: #064e3b;
+}
+.sd-mm-g-bad {
+  background: rgba(239, 68, 68, 0.09);
+  border-color: rgba(220, 38, 38, 0.24);
+  color: #7f1d1d;
+}
+body[data-theme="dark"] .sd-mm-g-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.3);
+  color: #a7f3d0;
+}
+body[data-theme="dark"] .sd-mm-g-bad {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fecaca;
+}
+@media (max-height: 640px) {
+  #sd-mm {
+    top: 58px;
+    bottom: 66px;
+    border-radius: 13px;
+  }
+  .sd-mm-head { padding: 8px 12px; }
+  .sd-mm-body { padding: 9px 11px 11px; gap: 8px; }
+  .sd-mm-value { font-size: 21px; }
+}
+@media (max-width: 700px) {
+  #sd-mm {
+    top: 58px;
+    bottom: 66px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+  .sd-mm-actions { grid-template-columns: 1fr; }
+}
+</style>
+<aside id="sd-mm" role="region" aria-label="Мультиметр и прозвонка" hidden>
+  <div class="sd-mm-head">
+    <div class="sd-mm-title-wrap">
+      <div class="sd-mm-icon" aria-hidden="true">
+        <svg viewBox="0 0 16 16"><rect x="3" y="1.5" width="10" height="13" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="5" y="3.5" width="6" height="3" rx="0.6" fill="currentColor"/><circle cx="8" cy="10.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 10.2l1.3-1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h2 class="sd-mm-title">Мультиметр и прозвонка</h2>
+        <p class="sd-mm-sub" id="sd-mm-subtitle"></p>
+      </div>
+    </div>
+    <button type="button" class="sd-mm-close" id="sd-mm-close" aria-label="Закрыть панель мультиметра">×</button>
+  </div>
+  <div class="sd-mm-body">
+    <div class="sd-mm-tabs" id="sd-mm-tabs" role="tablist" aria-label="Точки замера"></div>
+    <div class="sd-mm-lcd" id="sd-mm-lcd" data-status="ok">
+      <div class="sd-mm-lcd-screen">
+        <div class="sd-mm-lcd-top">
+          <span class="sd-mm-badge" id="sd-mm-mode-badge">DC V</span>
+          <span class="sd-mm-preset" id="sd-mm-preset-badge"></span>
+        </div>
+        <div class="sd-mm-lcd-main">
+          <span class="sd-mm-value" id="sd-mm-value">--</span>
+          <span class="sd-mm-pill" id="sd-mm-pill">● НОРМА</span>
+        </div>
+        <div class="sd-mm-subline" id="sd-mm-subline"></div>
+      </div>
+      <p class="sd-mm-verdict" id="sd-mm-verdict"></p>
+    </div>
+    <div class="sd-mm-subbar" id="sd-mm-subbar" hidden></div>
+    <div class="sd-mm-card">
+      <h3 class="sd-mm-card-title">Куда приложить щупы</h3>
+      <div class="sd-mm-probe-row">
+        <span class="sd-mm-dot sd-mm-dot-red" aria-hidden="true"></span>
+        <div><span class="sd-mm-probe-label">Красный (+ / VΩ):</span><span id="sd-mm-red"></span></div>
+      </div>
+      <div class="sd-mm-probe-row">
+        <span class="sd-mm-dot sd-mm-dot-blk" aria-hidden="true"></span>
+        <div><span class="sd-mm-probe-label">Чёрный (COM):</span><span id="sd-mm-black"></span></div>
+      </div>
+      <div class="sd-mm-probe-row">
+        <span class="sd-mm-dot sd-mm-dot-mode" aria-hidden="true"></span>
+        <div><span class="sd-mm-probe-label">Режим и условие:</span><span id="sd-mm-cond"></span></div>
+      </div>
+      <div class="sd-mm-safety" id="sd-mm-safety" hidden></div>
+    </div>
+    <div class="sd-mm-actions">
+      <button type="button" class="sd-mm-act" id="sd-mm-act-focus">Навести 3D на узел</button>
+      <button type="button" class="sd-mm-act sd-mm-act-ok" id="sd-mm-act-norm">Показать норму</button>
+      <button type="button" class="sd-mm-act sd-mm-act-bad" id="sd-mm-act-fault">Смоделировать дефект</button>
+    </div>
+    <div class="sd-mm-card">
+      <h3 class="sd-mm-card-title">Расшифровка показаний</h3>
+      <div class="sd-mm-guide" id="sd-mm-guide"></div>
+    </div>
+  </div>
+</aside>
+<script id="sd-mm-script">
+(function installMultimeter() {
+  const studio = window.__studio;
+  const trigger = document.getElementById("sd-mm-btn");
+  const panel = document.getElementById("sd-mm");
+  const closeBtn = document.getElementById("sd-mm-close");
+  if (!studio || !trigger || !panel) return;
+
+  const DATA = {
+    subtitle: "Редуктор дворников и концевик парковки · 5 проверок",
+    variantLabels: {
+      healthy: "Исправный концевик",
+      park_open: "Обрыв парковки (53a)",
+      linkage_jam: "Заклинивание трапеции",
+    },
+    checks: [
+      {
+        id: "p53a",
+        label: "Питание 53a",
+        mode: "DC V",
+        dial: "VDC (20 В)",
+        step: 4,
+        red: "контакт 53a в разъёме мотор-редуктора (питание концевика от клеммы 15).",
+        black: "контакт 31 (масса в разъёме) или кузов автомобиля.",
+        cond: "зажигание ON, подрулевой переключатель в любом положении (даже «ВЫКЛ»).",
+        safety: "",
+        normAction: { variant: "healthy", sim: { stalkMode: 0, gearAngleDeg: 180 } },
+        faultAction: { variant: "park_open", sim: { stalkMode: 0, gearAngleDeg: 180 } },
+        guide: {
+          ok: "12.2–12.7 В (напряжение АКБ) при включённом зажигании постоянно, независимо от положения рычага.",
+          bad: [
+            "0 В на 53a: сгорел предохранитель цепи парковки (или пред дворников), обрыв провода 53a в жгуте трапеции или окисел пина в разъёме — щётки замрут там, где их выключили."
+          ]
+        },
+        read(st) {
+          const s = st.sim || {};
+          const v = s.park53aOk ? 12.6 : 0.0;
+          const sub = "Угол диска: " + Math.round(Number(s.gearAngleDeg ?? 0)) + "° · рычаг: " + (s.stalkLabel || "—");
+          if (s.park53aOk) {
+            return { value: v.toFixed(2) + " В", status: "ok", sub, verdict: "Постоянные +12.6 В доводки приходят на медный диск концевика парковки." };
+          }
+          return { value: "0.00 В", status: "bad", sub, verdict: "0 В на пине 53a! Обрыв провода или сгорел пред — дворники не вернутся вниз при выключении рычага." };
+        }
+      },
+      {
+        id: "p53e",
+        label: "Выход 53e",
+        mode: "DC V",
+        dial: "VDC (20 В)",
+        step: 2,
+        red: "контакт 53e (выход скользящего контакта парковки к подрулевому/реле).",
+        black: "контакт 31 (масса в разъёме).",
+        cond: "зажигание ON; плавно проворачивать редуктор («Угол шестерни» 0°…350°).",
+        safety: "",
+        normAction: { variant: "healthy", sim: { stalkMode: 0, gearAngleDeg: 180 } },
+        faultAction: { variant: "park_open", sim: { stalkMode: 0, gearAngleDeg: 180 } },
+        guide: {
+          ok: "Вне парковки (20°…340°) = +12.6 В (доводка идёт); в зоне парковки (0° ± 15°) = 0.0 В (контакт сошёл с медной дорожки на массу 31).",
+          bad: [
+            "0 В на всех углах при живом 53a: окислилась/подгорела контактная лапка или стёрта дорожка диска внутри крышки редуктора.",
+            "Постоянные +12.6 В даже на 0°: залип контакт парковки — дворники машут непрерывно и не останавливаются!"
+          ]
+        },
+        read(st) {
+          const s = st.sim || {};
+          const v = Number(s.park53eV ?? 0);
+          const ang = Math.round(Number(s.gearAngleDeg ?? 0));
+          const sub = "Угол: " + ang + "° · " + (s.inParkZone ? "зона разрыва (0° ± 15°)" : "медная дорожка (20°…340°)");
+          if (!s.inParkZone && v > 10) return { value: v.toFixed(2) + " В", status: "ok", sub, verdict: "На медной дорожке +12.6 В — мотор доводит щётки вниз к зоне парковки." };
+          if (s.inParkZone && v < 0.5) return { value: v.toFixed(2) + " В", status: "ok", sub, verdict: "Зона парковки (0° ± 15°): контакт 53e сошёл на массу 31 — доводка завершена." };
+          return { value: v.toFixed(2) + " В", status: "bad", sub, verdict: "Вне парковки (" + ang + "°) на 53e ноль! Обрыв 53a или окислен скользящий контакт под крышкой редуктора." };
+        }
+      },
+      {
+        id: "brushes",
+        label: "Щётки 53/53b",
+        mode: "DC V",
+        dial: "VDC (20 В)",
+        step: 1,
+        red: "контакт 53 (1-я ск.) или смещённая щётка 53b (2-я ск.).",
+        black: "контакт 31 (масса).",
+        cond: "зажигание ON; переключать рычаг «ВЫКЛ → 1-я ск. → 2-я ск.».",
+        safety: "",
+        normAction: { variant: "park_open", sim: { stalkMode: 2, gearAngleDeg: 180, loadPct: 35 } },
+        faultAction: { variant: "park_open", sim: { stalkMode: 0, gearAngleDeg: 180, loadPct: 35 } },
+        guide: {
+          ok: "В «1-й ск.» +12.6 В на 53; во «2-й ск.» +12.6 В на 53b (в обход концевика 53a!).",
+          bad: [
+            "Главный приём: если 2-я скорость (53b) крутит бодро, а при выключении щётки замирают посреди стекла — сам мотор и трапеция живы! Дефект строго в цепи парковки 53a / 53e.",
+            "Если на 53/53b есть +12.6 В, но 0 об/мин и ток > 16 А — заклинила трапеция."
+          ]
+        },
+        read(st) {
+          const s = st.sim || {};
+          const v53 = Number(s.brush53V ?? 0);
+          const v53b = Number(s.brush53bV ?? 0);
+          const val = "53: " + v53.toFixed(1) + " · 53b: " + v53b.toFixed(1) + " В";
+          const sub = "Рычаг: " + (s.stalkLabel || "—") + " · " + Math.round(Number(s.motorRpm ?? 0)) + " об/мин · " + Number(s.currentA ?? 0).toFixed(1) + " А";
+          if (s.poweredStall) return { value: val, status: "bad", sub, verdict: "Питание +12.6 В до щёток доходит, но 0 об/мин и ток " + Number(s.currentA ?? 0).toFixed(1) + " А — механический клин трапеции!" };
+          if (s.stalkMode === 2 && v53b > 10 && s.motorRunning) return { value: val, status: "ok", sub, verdict: "2-я скорость (53b) работает в обход 53a — сам мотор и трапеция исправны!" };
+          if (s.stalkMode === 1 && v53 > 10 && s.motorRunning) return { value: val, status: "ok", sub, verdict: "1-я скорость (53) получает +12.6 В и вращает редуктор штатно." };
+          if (s.regime === "park_lost") return { value: val, status: "bad", sub, verdict: "В «ВЫКЛ» на 53 нет питания доводки — включи 2-ю скорость (53b), чтобы отделить обрыв 53a от поломки мотора!" };
+          return { value: val, status: "ok", sub, verdict: "Питание на щётках соответствует положению подрулевого переключателя." };
+        }
+      },
+      {
+        id: "brake",
+        label: "Тормоз Ω",
+        mode: "Ω",
+        dial: "Омметр (200 Ω)",
+        step: 3,
+        red: "пин 53e на самом мотор-редукторе.",
+        black: "пин 31 (масса редуктора); контрольно также пара 53e ↔ 53a.",
+        cond: "проворачивать вал/шестерню между 0° (парковка) и 180° (ход по стеклу).",
+        safety: "Внимание: сними разъём с мотор-редуктора (выключи зажигание) и измеряй сопротивление строго со стороны самого редуктора!",
+        normAction: { variant: "healthy", sim: { stalkMode: 0, gearAngleDeg: 0 } },
+        faultAction: { variant: "park_open", sim: { stalkMode: 0, gearAngleDeg: 180 } },
+        guide: {
+          ok: "На 0°: 53e ↔ 31 < 1 Ом (тормоз якоря на массу), 53e ↔ 53a = OL. На 180°: наоборот (53e ↔ 53a < 1 Ом, 53e ↔ 31 = OL).",
+          bad: [
+            "На 0° между 53e и 31 показывает OL: нет динамического тормоза — щётки по инерции проскакивают разрыв и снова уходят на круг!",
+            "На 180° между 53e и 53a показывает OL: окислилась или сгорела дорожка/лапка внутри крышки редуктора."
+          ]
+        },
+        read(st) {
+          const s = st.sim || {};
+          const ang = Math.round(Number(s.gearAngleDeg ?? 0));
+          if (s.inParkZone) {
+            return {
+              value: "53e↔31: 0.2 Ω",
+              status: "ok",
+              sub: "53e↔53a: OL · зона парковки " + ang + "°",
+              verdict: "Якорь закорочен на массу 31 — динамический тормоз мгновенно гасит выбег без проскока."
+            };
+          }
+          if (s.park53aOk) {
+            return {
+              value: "53e↔31: OL",
+              status: "ok",
+              sub: "53e↔53a: 0.3 Ω · медная дорожка " + ang + "°",
+              verdict: "Вне парковки 53e замкнут на 53a (< 1 Ом) — цепь самодоводки исправна."
+            };
+          }
+          return {
+            value: "53e↔53a: OL!",
+            status: "bad",
+            sub: "53e↔31: OL · угол " + ang + "°",
+            verdict: "Обрыв между 53a и 53e на медной дорожке — окислена/сгорела контактная лапка внутри редуктора."
+          };
+        }
+      },
+      {
+        id: "stall",
+        label: "Ток / клин",
+        mode: "A DC",
+        dial: "Токовые клещи DC",
+        step: 5,
+        red: "охватить клещами DC провод 53 или 53b (лучше без разрыва цепи).",
+        black: "если амперметр в разрыв — осторожно: при клине > 16 А сгорит пред 10 А!",
+        cond: "включить 1-ю или 2-ю скорость; сравнить влажное стекло и клин трапеции.",
+        safety: "",
+        normAction: { variant: "healthy", sim: { stalkMode: 1, gearAngleDeg: 180, loadPct: 35 } },
+        faultAction: { variant: "linkage_jam", sim: { stalkMode: 1, gearAngleDeg: 180, loadPct: 60 } },
+        guide: {
+          ok: "2.2–8.0 А на влажном стекле при 30–60 об/мин — трапеция и редуктор ходят свободно.",
+          bad: [
+            "10–14 А: сухое стекло или начинающие закисать втулки поводков — пора разобрать и смазать оси.",
+            "> 15–21 А при 0 об/мин: механический клин трапеции или примерзшие щётки. НЕ меняй мотор, пока не расклинишь трапецию!"
+          ]
+        },
+        read(st) {
+          const s = st.sim || {};
+          const amps = Number(s.currentA ?? 0);
+          const sub = "Входная мощность: " + Math.round(Number(s.powerW ?? 0)) + " Вт · " + Math.round(Number(s.motorRpm ?? 0)) + " об/мин · нагрузка " + Math.round(Number(s.loadPct ?? 0)) + "%";
+          if (s.poweredStall || amps >= 15) {
+            return { value: amps.toFixed(1) + " А", status: "bad", sub, verdict: "Клин трапеции под питанием! Ток " + amps.toFixed(1) + " А (" + Math.round(Number(s.powerW ?? 0)) + " Вт) при 0 об/мин — риск сжечь якорь!" };
+          }
+          if (amps > 10) return { value: amps.toFixed(1) + " А", status: "warn", sub, verdict: "Повышенный ток (сухое стекло или тугие оси трапеции) — проверь и смажь втулки поводков." };
+          if (amps === 0) return { value: "0.0 А", status: "ok", sub, verdict: "Мотор остановлен (ток 0 А). Включи 1-ю или 2-ю скорость для замера рабочего тока." };
+          return { value: amps.toFixed(1) + " А", status: "ok", sub, verdict: "Рабочий ток в норме — трапеция и червячный редуктор двигаются без заеданий." };
+        }
+      }
+    ]
+  };
+
+  let activeId = DATA.checks[0].id;
+  let activeSub = {};
+  let benchFault = false;
+  let timer = null;
+
+  const els = {
+    subtitle: document.getElementById("sd-mm-subtitle"),
+    tabs: document.getElementById("sd-mm-tabs"),
+    lcd: document.getElementById("sd-mm-lcd"),
+    modeBadge: document.getElementById("sd-mm-mode-badge"),
+    presetBadge: document.getElementById("sd-mm-preset-badge"),
+    value: document.getElementById("sd-mm-value"),
+    pill: document.getElementById("sd-mm-pill"),
+    subline: document.getElementById("sd-mm-subline"),
+    verdict: document.getElementById("sd-mm-verdict"),
+    subbar: document.getElementById("sd-mm-subbar"),
+    red: document.getElementById("sd-mm-red"),
+    black: document.getElementById("sd-mm-black"),
+    cond: document.getElementById("sd-mm-cond"),
+    safety: document.getElementById("sd-mm-safety"),
+    guide: document.getElementById("sd-mm-guide"),
+    actFocus: document.getElementById("sd-mm-act-focus"),
+    actNorm: document.getElementById("sd-mm-act-norm"),
+    actFault: document.getElementById("sd-mm-act-fault"),
+  };
+
+  els.subtitle.textContent = DATA.subtitle;
+
+  function getCheck() {
+    return DATA.checks.find((c) => c.id === activeId) || DATA.checks[0];
+  }
+
+  function getSub(check) {
+    if (!check.subTests || !check.subTests.length) return null;
+    const id = activeSub[check.id] || check.subTests[0].id;
+    return check.subTests.find((s) => s.id === id) || check.subTests[0];
+  }
+
+  function statusText(status) {
+    if (status === "bad") return "✕ НЕИСПРАВНОСТЬ";
+    if (status === "warn") return "▲ ВНИМАНИЕ";
+    return "● НОРМА";
+  }
+
+  function renderTabs() {
+    els.tabs.textContent = "";
+    for (const c of DATA.checks) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sd-mm-tab";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(c.id === activeId));
+      const nm = document.createElement("span");
+      nm.textContent = c.label;
+      const md = document.createElement("span");
+      md.className = "sd-mm-tab-mode";
+      md.textContent = c.mode;
+      btn.append(nm, md);
+      btn.addEventListener("click", () => {
+        activeId = c.id;
+        benchFault = false;
+        renderTabs();
+        renderStatic();
+        refreshLive();
+      });
+      els.tabs.append(btn);
+    }
+  }
+
+  function renderSubbar(check) {
+    if (!check.subTests && !check.benchToggle) {
+      els.subbar.hidden = true;
+      els.subbar.textContent = "";
+      return;
+    }
+    els.subbar.hidden = false;
+    els.subbar.textContent = "";
+    if (check.subTests) {
+      const row = document.createElement("div");
+      row.className = "sd-mm-subrow";
+      const cur = getSub(check);
+      for (const s of check.subTests) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sd-mm-subbtn";
+        b.textContent = s.label;
+        b.setAttribute("aria-pressed", String(cur && s.id === cur.id));
+        b.addEventListener("click", () => {
+          activeSub[check.id] = s.id;
+          renderStatic();
+          refreshLive();
+        });
+        row.append(b);
+      }
+      els.subbar.append(row);
+    }
+    if (check.benchToggle) {
+      const row = document.createElement("div");
+      row.className = "sd-mm-subrow";
+      const okB = document.createElement("button");
+      okB.type = "button";
+      okB.className = "sd-mm-subbtn";
+      okB.textContent = check.benchToggle.okLabel;
+      okB.setAttribute("aria-pressed", String(!benchFault));
+      okB.addEventListener("click", () => {
+        benchFault = false;
+        renderSubbar(check);
+        refreshLive();
+      });
+      const badB = document.createElement("button");
+      badB.type = "button";
+      badB.className = "sd-mm-subbtn is-fault";
+      badB.textContent = check.benchToggle.faultLabel;
+      badB.setAttribute("aria-pressed", String(benchFault));
+      badB.addEventListener("click", () => {
+        benchFault = true;
+        renderSubbar(check);
+        refreshLive();
+      });
+      row.append(okB, badB);
+      els.subbar.append(row);
+    }
+  }
+
+  function renderStatic() {
+    const check = getCheck();
+    const sub = getSub(check);
+    renderSubbar(check);
+    els.modeBadge.textContent = check.dial;
+    els.red.textContent = sub ? sub.red : check.red;
+    els.black.textContent = sub ? sub.black : check.black;
+    els.cond.textContent = check.cond;
+    if (check.safety) {
+      els.safety.hidden = false;
+      els.safety.textContent = check.safety;
+    } else {
+      els.safety.hidden = true;
+      els.safety.textContent = "";
+    }
+    els.guide.textContent = "";
+    const okDiv = document.createElement("div");
+    okDiv.className = "sd-mm-gitem sd-mm-g-ok";
+    const okS = document.createElement("strong");
+    okS.textContent = "✓ НОРМА";
+    const okT = document.createElement("span");
+    okT.textContent = check.guide.ok;
+    okDiv.append(okS, okT);
+    els.guide.append(okDiv);
+    for (const msg of check.guide.bad) {
+      const bDiv = document.createElement("div");
+      bDiv.className = "sd-mm-gitem sd-mm-g-bad";
+      const bS = document.createElement("strong");
+      bS.textContent = "✕ НЕИСПРАВНОСТЬ";
+      const bT = document.createElement("span");
+      bT.textContent = msg;
+      bDiv.append(bS, bT);
+      els.guide.append(bDiv);
+    }
+  }
+
+  function refreshLive() {
+    if (panel.hidden) return;
+    let st;
+    try { st = studio.state(); } catch { return; }
+    const check = getCheck();
+    const sub = getSub(check);
+    const presetLabel = DATA.variantLabels[st.variant] || st.variant || "";
+    els.presetBadge.textContent = presetLabel ? "3D: " + presetLabel : "";
+    let out;
+    if (sub) {
+      out = benchFault
+        ? { value: sub.badVal, status: "bad", sub: sub.badSub, verdict: sub.badVerdict }
+        : { value: sub.okVal, status: "ok", sub: sub.okSub, verdict: sub.okVerdict };
+    } else {
+      out = check.read(st, { benchFault });
+    }
+    els.lcd.dataset.status = out.status;
+    els.value.textContent = out.value;
+    els.pill.textContent = statusText(out.status);
+    els.subline.textContent = out.sub || "";
+    els.verdict.textContent = out.verdict || "";
+  }
+
+  function applyAction(action, faultMode) {
+    if (!action) return;
+    benchFault = Boolean(faultMode && getCheck().benchToggle);
+    if (action.variant && typeof studio.setVariant === "function") {
+      try { studio.setVariant(action.variant); } catch {}
+    }
+    if (action.sim && Object.keys(action.sim).length && typeof studio.setSim === "function") {
+      try { studio.setSim(action.sim); } catch {}
+    }
+    renderSubbar(getCheck());
+    setTimeout(refreshLive, 40);
+    refreshLive();
+  }
+
+  els.actFocus.addEventListener("click", () => {
+    const check = getCheck();
+    if (typeof check.step === "number" && typeof studio.seekStep === "function") {
+      try { studio.seekStep(check.step); } catch {}
+    }
+    if (check.focusSim && typeof studio.setSim === "function") {
+      try { studio.setSim(check.focusSim); } catch {}
+    }
+    setTimeout(refreshLive, 60);
+  });
+  els.actNorm.addEventListener("click", () => applyAction(getCheck().normAction, false));
+  els.actFault.addEventListener("click", () => applyAction(getCheck().faultAction, true));
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    trigger.setAttribute("aria-pressed", String(open));
+    if (open) {
+      renderTabs();
+      renderStatic();
+      refreshLive();
+      if (!timer) timer = setInterval(refreshLive, 180);
+    } else if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  trigger.addEventListener("click", () => setOpen(panel.hidden));
+  closeBtn.addEventListener("click", () => {
+    setOpen(false);
+    trigger.focus();
+  });
+  panel.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      trigger.focus();
+      return;
+    }
+    e.stopPropagation();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) {
+      e.preventDefault();
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+  document.getElementById("sd-tune")?.addEventListener("input", () => setTimeout(refreshLive, 20));
+  document.getElementById("sd-tune")?.addEventListener("change", () => setTimeout(refreshLive, 20));
+  document.querySelector(".sd-variants")?.addEventListener("click", () => setTimeout(refreshLive, 40));
+  document.getElementById("sd-steps")?.addEventListener("click", () => setTimeout(refreshLive, 40));
+})();
 </script>
 </body>
 </html>
