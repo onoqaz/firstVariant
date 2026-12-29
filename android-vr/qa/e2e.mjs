@@ -270,7 +270,13 @@ try{
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('не все обязательны'));
   await click(name);await phase('Согласованный ремонт');
   await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');if(seed===6)await contactPlay('replace');await click(repair);await phase('Контроль результата');
-  await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)'));
+  // Progressive mentor hints now reveal the actionable retest on level 3.
+  // An actual premature handover still names the missing evidence independently.
+  const starterMissing='Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)';
+  await click('Выдать автомобиль');await phase('Контроль результата');
+  assert.ok((await page.getByTestId('order-feedback').textContent()).includes(starterMissing));
+  for(const level of ['1','2','3']){await click('Спросить у мастера');assert.equal(await page.getByTestId('mentor-hint-state').getAttribute('data-hint-level'),level);}
+  assert.ok((await page.getByTestId('order-feedback').textContent()).includes(starterMissing));
   await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct starter proof, safe repair and retest');
