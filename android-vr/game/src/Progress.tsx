@@ -19,12 +19,13 @@ const names:Record<NpcId,string>={master:'Игорь Саныч · настав�
 export function completedCount(s:GameState){return completedSeeds(s).length;}
 export {SKILLS as skills} from './progressModel';
 import {careerOverview} from './progressModel';
-export default function Progress({state:s,onPractice,onCafe,onCourse,onCompat,onPurchase}:{state:GameState;onPractice:(seed:number)=>void;onCafe:()=>void;onCourse:()=>void;onCompat:()=>void;onPurchase:()=>void}){
+export default function Progress({state:s,onPractice,onReference,onCafe,onCourse,onCompat,onPurchase}:{state:GameState;onPractice:(seed:number)=>void;onReference:()=>void;onCafe:()=>void;onCourse:()=>void;onCompat:()=>void;onPurchase:()=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
  const overview=careerOverview(s),done=overview.done,complete=overview.count,known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
  return <div className="card progress-book">
   <span className="kicker">КПК · ЛИЧНЫЙ ЖУРНАЛ УЧЕНИКА</span><h2>Мой путь</h2><p>По специальности работу в Берёзовке найти не удалось. Игорь Саныч предложил испытательный срок в СТО. Отладка теперь начинается не в консоли программиста, а на машине.</p>
+  <button className="primary" onClick={onReference} data-testid="terminal-reference-open">Справочник · Клеммы и обозначения</button>
   <section className="career-overview" data-testid="career-overview">
     <span className="kicker">ГЛАВА 1 · УЧЕНИЧЕСТВО</span><h3>Базовый этап · {complete}/{overview.total} заказов</h3>
     <div className="career-metrics"><div><b>{overview.percent}%</b><small>базовых заказов</small></div><div><b>{overview.started}/{overview.systems.length}</b><small>систем попробовано</small></div><div><b>{overview.completeSystems}/{overview.systems.length}</b><small>систем закрыто</small></div></div>
