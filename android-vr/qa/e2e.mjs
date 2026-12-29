@@ -1,5 +1,6 @@
 import {compatFitmentFlow} from './family/fitmentFlow.mjs';
 import {shortFlow} from './family/shortFlow.mjs';
+import {mobileArrivalFlow} from './family/mobileArrivalFlow.mjs';
 import {chromium} from 'playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 import {existsSync,readFileSync} from 'node:fs';
@@ -796,23 +797,9 @@ try{
  try{
   const mp=await mobile.newPage();mp.on('pageerror',x=>errors.push(x.message));
   await mp.goto(base,{waitUntil:'networkidle'});await mp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
-  const mc=mp.getByTestId('workshop-canvas');await mp.getByTestId('move-w').waitFor();
-  const b=await mc.boundingBox(),f=b.height/(2*Math.tan(35*Math.PI/180));
-  await mp.touchscreen.tap(b.x+b.width/2-.313*f,b.y+b.height/2+.041*f);
-  await mp.waitForFunction(()=>document.querySelector('[data-testid="phase"]')?.textContent?.includes('Диагностика'));
-  const cdp=await mobile.newCDPSession(mp);const mb=await mp.getByTestId('move-w').boundingBox();
-  const old=await mc.getAttribute('data-position');
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mb.x+mb.width/2,y:mb.y+mb.height/2}]});
-  try{await mp.waitForFunction(v=>document.querySelector('canvas')?.dataset.position!==v,old,{timeout:15000});}
-  finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
-  const oldYaw=await mc.getAttribute('data-yaw'),bb=await mc.boundingBox();
-  const tx=bb.x+bb.width*.52,ty=bb.y+bb.height*.35;
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty}]});
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:tx+70,y:ty}]});
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await mp.waitForFunction(v=>document.querySelector('canvas')?.dataset.yaw!==v,oldYaw,{timeout:15000});
+  await mobileArrivalFlow(mp);
   await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
-  report('Mobile viewport: real touch click, sustained movement and touch drag look');
+  report('Mobile fresh arrival: real touch shortcut, actual workshop master hit, sustained movement and touch drag look');
  }finally{await mobile.close();}
  // Restore an actual incomplete signal order from the campaign, then connect in reverse A/B order like the author's screenshot.
  assert.ok(scopeMobileSave,'Valid signal campaign checkpoint');

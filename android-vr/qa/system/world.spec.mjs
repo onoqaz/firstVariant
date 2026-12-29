@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {aimAt,aimAndUse,walkTo} from '../family/spatial.mjs';
 import {watchErrors} from '../family/support.mjs';
+import {mobileArrivalFlow} from '../family/mobileArrivalFlow.mjs';
 import {installIdleProfile,profileIdle,profileMovement} from './idle-profile.mjs';
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
 const projection=source('workbenchProjection.json'),home=source('scenes/home.json'),text=source('text/ru.world.json');
@@ -60,6 +61,8 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
 test.describe('mobile visual baseline',()=>{
  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
  test('actual local workbench assets load in mobile renderer',async({page},testInfo)=>{
-  const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');const canvas=await ready(page);await expect(canvas).toHaveAttribute('data-spawn','arrival');await frame(page,testInfo,'mobile-arrival');await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();await ready(page);await expect(canvas).toHaveAttribute('data-spawn','workshop');await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');expect(errors).toEqual([]);
+  const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');await ready(page);
+  await mobileArrivalFlow(page,{onArrival:()=>frame(page,testInfo,'mobile-arrival'),onWorkshop:async()=>{await ready(page);await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');}});
+  await frame(page,testInfo,'mobile-touch-movement');expect(errors).toEqual([]);
  });
 });
