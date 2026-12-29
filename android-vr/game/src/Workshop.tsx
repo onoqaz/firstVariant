@@ -13,6 +13,7 @@ import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
 import {addHomeScene} from './HomeScene';
+import {addRouteScenery} from './RouteScenery';
 import {homeAnchors} from './homeAccess';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
@@ -169,6 +170,7 @@ export default function Workshop({state,onInteract,presentation}:Props){
   for(let x=10.5;x<22.5;x+=2.0)box(x,.16,15.1,1.9,.35,.25,'#83918a');
   // W03: continuous route from street to the protagonist's modest room.
   addHomeScene({scene,box,surface,txt,readText:uid=>text(uid,presentation),occluders});
+  addRouteScenery({scene,txt,readText:uid=>text(uid,presentation)});
   const homeJournal=homeAnchors.journal.position;
   marker(homeJournal[0],homeJournal[1],homeJournal[2],'homeJournal',worldObjectLabel('homeJournal','scene'));
   // W26: continuous eastern approach and dismantler's yard, behind the bus stop.

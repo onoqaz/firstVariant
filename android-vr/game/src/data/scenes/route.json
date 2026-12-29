@@ -1,0 +1,744 @@
+{
+  "schema": 1,
+  "uid": "scene.berezovka.route",
+  "units": "m",
+  "up": "Y",
+  "visualOnly": true,
+  "boxes": [
+    {
+      "uid": "visual.route.home-crosswalk-0",
+      "center": [
+        18.35,
+        0.022,
+        6.02
+      ],
+      "size": [
+        1.27,
+        0.012,
+        0.14
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.home-crosswalk-1",
+      "center": [
+        18.35,
+        0.022,
+        6.35
+      ],
+      "size": [
+        1.27,
+        0.012,
+        0.14
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.home-crosswalk-2",
+      "center": [
+        18.35,
+        0.022,
+        6.68
+      ],
+      "size": [
+        1.27,
+        0.012,
+        0.14
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.home-crosswalk-3",
+      "center": [
+        18.35,
+        0.022,
+        7.01
+      ],
+      "size": [
+        1.27,
+        0.012,
+        0.14
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.home-crosswalk-4",
+      "center": [
+        18.35,
+        0.022,
+        7.34
+      ],
+      "size": [
+        1.27,
+        0.012,
+        0.14
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-0",
+      "center": [
+        8.5,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-1",
+      "center": [
+        7.82,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-2",
+      "center": [
+        7.14,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-3",
+      "center": [
+        6.46,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-4",
+      "center": [
+        5.779999999999999,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-5",
+      "center": [
+        5.1,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-6",
+      "center": [
+        4.42,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-7",
+      "center": [
+        3.7399999999999993,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-8",
+      "center": [
+        3.0599999999999996,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-walk-9",
+      "center": [
+        2.38,
+        0.025,
+        7.43
+      ],
+      "size": [
+        0.38,
+        0.012,
+        0.075
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-entry-0",
+      "center": [
+        2.18,
+        0.025,
+        7.12
+      ],
+      "size": [
+        0.075,
+        0.012,
+        0.25
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-entry-1",
+      "center": [
+        2.18,
+        0.025,
+        6.68
+      ],
+      "size": [
+        0.075,
+        0.012,
+        0.25
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.yard-entry-2",
+      "center": [
+        2.18,
+        0.025,
+        6.24
+      ],
+      "size": [
+        0.075,
+        0.012,
+        0.25
+      ],
+      "color": "#dcc486",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.gate-crossing-0",
+      "center": [
+        9.03,
+        0.025,
+        7.91
+      ],
+      "size": [
+        0.84,
+        0.012,
+        0.08
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.gate-crossing-1",
+      "center": [
+        9.03,
+        0.025,
+        8.17
+      ],
+      "size": [
+        0.84,
+        0.012,
+        0.08
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.gate-crossing-2",
+      "center": [
+        9.03,
+        0.025,
+        8.43
+      ],
+      "size": [
+        0.84,
+        0.012,
+        0.08
+      ],
+      "color": "#d4c8a7",
+      "kind": "paint"
+    },
+    {
+      "uid": "visual.route.shelter-end-panel",
+      "center": [
+        22.23,
+        1.55,
+        11.42
+      ],
+      "size": [
+        0.065,
+        0.85,
+        0.93
+      ],
+      "color": "#849794",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.shelter-frame-low",
+      "center": [
+        22.23,
+        1.1,
+        11.42
+      ],
+      "size": [
+        0.08,
+        0.065,
+        0.98
+      ],
+      "color": "#4d6366",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.shelter-frame-high",
+      "center": [
+        22.23,
+        1.99,
+        11.42
+      ],
+      "size": [
+        0.08,
+        0.06,
+        0.98
+      ],
+      "color": "#4d6366",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.shelter-back-lower",
+      "center": [
+        21.87,
+        0.26,
+        11.87
+      ],
+      "size": [
+        0.85,
+        0.09,
+        0.06
+      ],
+      "color": "#536b6c",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.shelter-curb",
+      "center": [
+        21.87,
+        0.025,
+        10.72
+      ],
+      "size": [
+        0.84,
+        0.05,
+        0.18
+      ],
+      "color": "#c1b79b",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.home-birch-verge",
+      "center": [
+        14.02,
+        -0.015,
+        3.1
+      ],
+      "size": [
+        2.2,
+        0.035,
+        1.02
+      ],
+      "color": "#7f9373",
+      "kind": "outsideWalk"
+    },
+    {
+      "uid": "visual.route.bus-paper-0",
+      "center": [
+        21.58,
+        0.74,
+        11.885
+      ],
+      "size": [
+        0.08,
+        0.045,
+        0.009
+      ],
+      "color": "#e0d3b2",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.bus-paper-1",
+      "center": [
+        21.7,
+        0.79,
+        11.885
+      ],
+      "size": [
+        0.08,
+        0.045,
+        0.009
+      ],
+      "color": "#b2ae95",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.bus-paper-2",
+      "center": [
+        21.819999999999997,
+        0.74,
+        11.885
+      ],
+      "size": [
+        0.08,
+        0.045,
+        0.009
+      ],
+      "color": "#e0d3b2",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.bus-paper-3",
+      "center": [
+        21.939999999999998,
+        0.79,
+        11.885
+      ],
+      "size": [
+        0.08,
+        0.045,
+        0.009
+      ],
+      "color": "#b2ae95",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.bus-paper-4",
+      "center": [
+        22.06,
+        0.74,
+        11.885
+      ],
+      "size": [
+        0.08,
+        0.045,
+        0.009
+      ],
+      "color": "#e0d3b2",
+      "kind": "existingObstacle"
+    },
+    {
+      "uid": "visual.route.sign-bracket-10.1",
+      "center": [
+        10.1,
+        2.45,
+        6.045
+      ],
+      "size": [
+        0.84,
+        0.23,
+        0.11
+      ],
+      "color": "#405c59",
+      "kind": "aboveWalk"
+    },
+    {
+      "uid": "visual.route.sign-bracket-14.1",
+      "center": [
+        14.1,
+        2.45,
+        6.045
+      ],
+      "size": [
+        0.84,
+        0.23,
+        0.11
+      ],
+      "color": "#405c59",
+      "kind": "aboveWalk"
+    }
+  ],
+  "signs": [
+    {
+      "uid": "sign.route.street.14",
+      "textKey": "text.scene.route.stoLeft",
+      "center": [
+        14.1,
+        2.45,
+        6.1
+      ],
+      "size": [
+        0.84,
+        0.23
+      ],
+      "yaw": 0,
+      "color": "#405c59",
+      "ink": "#e5dec5"
+    },
+    {
+      "uid": "sign.route.street.10",
+      "textKey": "text.scene.route.stoLeft",
+      "center": [
+        10.1,
+        2.45,
+        6.1
+      ],
+      "size": [
+        0.84,
+        0.23
+      ],
+      "yaw": 0,
+      "color": "#405c59",
+      "ink": "#e5dec5"
+    },
+    {
+      "uid": "sign.route.gate",
+      "textKey": "text.scene.route.stoGate",
+      "center": [
+        9.105,
+        1.82,
+        6.4
+      ],
+      "size": [
+        0.92,
+        0.26
+      ],
+      "yaw": 1.5707963267948966,
+      "color": "#536f63",
+      "ink": "#f0e0b5"
+    },
+    {
+      "uid": "sign.route.yard.walk",
+      "textKey": "text.scene.route.walk",
+      "center": [
+        4.35,
+        2.05,
+        5.51
+      ],
+      "size": [
+        0.55,
+        0.23
+      ],
+      "yaw": 0,
+      "color": "#537064",
+      "ink": "#f1e1b9"
+    },
+    {
+      "uid": "sign.route.notice.job",
+      "textKey": "text.scene.route.jobNotice",
+      "center": [
+        10,
+        1.14,
+        9.72
+      ],
+      "size": [
+        0.61,
+        0.22
+      ],
+      "yaw": 3.141592653589793,
+      "color": "#d4c7a4",
+      "ink": "#4f5c50"
+    },
+    {
+      "uid": "sign.route.bus.schedule",
+      "textKey": "text.scene.route.schedule",
+      "center": [
+        21.87,
+        0.99,
+        11.87
+      ],
+      "size": [
+        0.72,
+        0.18
+      ],
+      "yaw": 3.141592653589793,
+      "color": "#d1c7a7",
+      "ink": "#40534e"
+    }
+  ],
+  "map": {
+    "uid": "sign.route.arrival.map",
+    "center": [
+      21.87,
+      1.5,
+      11.87
+    ],
+    "size": [
+      0.82,
+      0.61
+    ],
+    "yaw": 3.141592653589793,
+    "titleTextKey": "text.scene.route.mapTitle",
+    "nodes": [
+      {
+        "uid": "place.box",
+        "textKey": "text.scene.route.mapSto",
+        "point": [
+          0.12,
+          0.42
+        ]
+      },
+      {
+        "uid": "place.cafe",
+        "textKey": "text.scene.route.mapCafe",
+        "point": [
+          0.32,
+          0.42
+        ]
+      },
+      {
+        "uid": "place.shop",
+        "textKey": "text.scene.route.mapShop",
+        "point": [
+          0.52,
+          0.42
+        ]
+      },
+      {
+        "uid": "world.object.busStop",
+        "textKey": "text.scene.route.mapArrival",
+        "point": [
+          0.72,
+          0.42
+        ],
+        "here": true
+      },
+      {
+        "uid": "place.salvage",
+        "textKey": "text.scene.route.mapSalvage",
+        "point": [
+          0.92,
+          0.42
+        ]
+      },
+      {
+        "uid": "place.home",
+        "textKey": "text.scene.route.mapHome",
+        "point": [
+          0.52,
+          0.75
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "place.box",
+        "place.cafe"
+      ],
+      [
+        "place.cafe",
+        "place.shop"
+      ],
+      [
+        "place.shop",
+        "world.object.busStop"
+      ],
+      [
+        "world.object.busStop",
+        "place.salvage"
+      ],
+      [
+        "place.shop",
+        "place.home"
+      ]
+    ],
+    "hereTextKey": "text.scene.route.mapHere"
+  },
+  "tree": {
+    "uid": "landmark.route.home-birch",
+    "position": [
+      14.02,
+      0,
+      3.1
+    ],
+    "trunkHeight": 3.65,
+    "radius": 0.13,
+    "canopy": [
+      {
+        "center": [
+          -0.47,
+          3.08,
+          0
+        ],
+        "radius": 1,
+        "color": "#768c70"
+      },
+      {
+        "center": [
+          0.37,
+          3.22,
+          0.05
+        ],
+        "radius": 0.91,
+        "color": "#657c63"
+      },
+      {
+        "center": [
+          0,
+          3.73,
+          -0.1
+        ],
+        "radius": 0.86,
+        "color": "#8a9a76"
+      }
+    ]
+  }
+}

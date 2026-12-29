@@ -87,5 +87,18 @@
   "text.scene.home.nameSign": "ЖИЛЫЕ ДОМА",
   "text.scene.home.numberSign": "УЛ. МИРА · 12",
   "text.scene.street.wayHome": "← КОМНАТА",
-  "text.scene.arrival.waySto": "СТО · НАЛЕВО"
+  "text.scene.arrival.waySto": "СТО · УЛ. МИРА",
+  "text.scene.route.stoLeft": "← СТО",
+  "text.scene.route.stoGate": "КОНТАКТ · ВХОД",
+  "text.scene.route.walk": "ПЕШЕХОДЫ",
+  "text.scene.route.jobNotice": "В СТО НУЖЕН УЧЕНИК",
+  "text.scene.route.schedule": "РАСПИСАНИЕ",
+  "text.scene.route.mapTitle": "БЕРЁЗОВКА · СХЕМА",
+  "text.scene.route.mapSto": "СТО",
+  "text.scene.route.mapCafe": "КАФЕ",
+  "text.scene.route.mapShop": "ЗАПЧАСТИ",
+  "text.scene.route.mapArrival": "ОСТАНОВКА",
+  "text.scene.route.mapSalvage": "РАЗБОРКА",
+  "text.scene.route.mapHome": "ДОМ",
+  "text.scene.route.mapHere": "ВЫ ЗДЕСЬ"
 }
