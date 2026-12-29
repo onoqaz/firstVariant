@@ -432,9 +432,9 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Сканер freeze frame и токовые клещи; сеть учебных блоков",
     "file": "Module_25_Диагностика_автомобильной_электрики.md",
-    "sourceSha": "6072a5a51cf3af2668fb4c6d5d9007e53e5c641e",
+    "sourceSha": "090a06f642668b792064cdb1da6d428b599a191b",
     "question": "Module_25_Диагностика_автомобильной_электрики_questions.md",
-    "questionSha": "3d7adacbe3244ad7d8ac78edf4f239a108461d95",
+    "questionSha": "d8862d5d71f89fb16bbde5d6407e36f5ee447d91",
     "editorialReviewed": true
   },
   {
@@ -471,9 +471,9 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Плавающий дефект в разных условиях, общая зависимость нескольких блоков и итоговый отчёт.",
     "file": "Module_27_Алгоритмы_диагностики_неисправностей.md",
-    "sourceSha": "c381e6d24636d67a67d42be8951e36d6b3486f74",
+    "sourceSha": "99508e76cc8abfb3ce06fe0ffccef8cab0a94267",
     "question": "Module_27_Алгоритмы_диагностики_неисправностей_questions.md",
-    "questionSha": "920a4706b8be4a136ade480b511c26376f6da7d7",
+    "questionSha": "63d884f401fdb0fac2f94a635b2196096376fcf7",
     "editorialReviewed": true
   },
   {
