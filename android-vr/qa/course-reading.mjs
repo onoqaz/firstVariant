@@ -53,7 +53,7 @@ try{
   await goto('/course/'+m.id);
   await page.getByRole('button',{name:chosen.index+'. '+chosen.title,exact:true}).click();
  };
- await openChapter(m27,'/garage-sim');
+ await openChapter(m27,'Открыть 15 слепых кейсов в тренажёре заказов');
  const link=page.getByRole('link',{name:'Открыть 15 слепых кейсов в тренажёре заказов',exact:true});
  await link.waitFor({state:'visible'});assert.equal(await link.getAttribute('href'),'/garage-sim');
  await snap('m27-reference-link');await link.click();
@@ -85,6 +85,7 @@ try{
  assert.deepEqual(errors,[]);
  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,marks,errors},null,2));
 }catch(error){
+ console.error('[course browser failure page]',page.url(),(await page.locator('article').count()?await page.locator('article').first().innerText({timeout:1000}).catch(()=>''):await page.locator('body').innerText({timeout:1000}).catch(()=>'')).slice(0,1600));
  await page.screenshot({path:path.join(out,'course-reading-failure.png')}).catch(()=>{});
  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:false,marks,errors,error:String(error)},null,2));
  throw error;
