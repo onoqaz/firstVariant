@@ -1,7 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {aimAndUseFast} from './spatial.mjs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
+const smokeLayout=JSON.parse(readFileSync(new URL('../../game/src/data/smokeScene.json',import.meta.url),'utf8'));
 const SCENARIOS=[
  {...scenarioRef('mixture','L2-017'),answer:'Неучтённый воздух во впуске',wrong:'Подтверждена потеря подачи под нагрузкой',repair:'Восстановить подтверждённый участок впуска',supplyFault:false,baseline:{idle:['+18 %','+8 %','0.99','40 у. е.'],load:['+3 %','+4 %','1.00','100 у. е.']}},
  {...scenarioRef('mixture','L2-018'),answer:'Подтверждена потеря подачи под нагрузкой',wrong:'Неучтённый воздух во впуске',repair:'Восстановить доказанную питающую ветвь',supplyFault:true,baseline:{idle:['+4 %','+3 %','1.00','40 у. е.'],load:['+17 %','+9 %','1.02','100 у. е.']}}
@@ -53,8 +56,29 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   const record=page.getByTestId('tracer-record');
   await expect(record).toBeDisabled();await page.getByTestId('tracer-power').click();await expect(page.getByTestId('tracer-message')).toContainText('Нужны');
   await page.getByTestId('tracer-tool-hose').click();await page.getByTestId('tracer-target-wrong').click();await expect(page.getByTestId('tracer-message')).toContainText('только');
-  await page.getByTestId('tracer-target-port').click();await page.getByTestId('tracer-target-cap').click();await page.getByTestId('tracer-power').click();
-  for(const point of leakPoints){await page.getByTestId('tracer-target-'+point).click();await expect(record).toBeEnabled();await expect(page.getByTestId('tracer-plume')).toHaveCount(!after&&!scenario.supplyFault&&point==='joint'?1:0);if(!after&&!scenario.supplyFault&&point==='joint')await testInfo.attach('tracer-station',{body:await page.getByTestId('tracer-station').screenshot(),contentType:'image/png'});await record.click();}
+  const physical=!after&&!scenario.supplyFault;
+  if(physical){
+   const canvas=page.getByTestId('workshop-canvas'),hud=page.getByTestId('hud-smoke-message');
+   await closePanel(page);
+   await expect(canvas).toHaveAttribute('data-smoke-hose','false');
+   await expect(canvas).toHaveAttribute('data-smoke-plume','false');
+   await aimAndUseFast(page,...smokeLayout.port,'Порт трассера');await expect(hud).toContainText('состыкован');await expect(canvas).toHaveAttribute('data-smoke-hose','true');
+   await aimAndUseFast(page,...smokeLayout.cap,'Свободный порт');await expect(hud).toContainText('заглушён');await expect(canvas).toHaveAttribute('data-smoke-cap','true');
+   await aimAndUseFast(page,...smokeLayout.power,'Выключатель трассера');await expect(hud).toContainText('Осмотри');await expect(canvas).toHaveAttribute('data-smoke-plume','false');
+   await aimAndUseFast(page,...smokeLayout.joint,'Впускной стык');
+   await expect(page.getByTestId('hud-smoke-observation')).toContainText('виден след');
+   await expect(canvas).toHaveAttribute('data-smoke-plume','true');
+   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+   await testInfo.attach('world-smoke-plume',{body:await page.screenshot(),contentType:'image/png'});
+   await page.getByTestId('hud-smoke-record').click();
+   await openPanel(page);
+   // Identical shared session and real record survive presentation switch.
+   await expect(page.getByTestId('tracer-station')).toContainText('Записано 1/3');
+   await expect(page.getByTestId('tracer-plume')).toBeVisible();
+  }else{
+   await page.getByTestId('tracer-target-port').click();await page.getByTestId('tracer-target-cap').click();await page.getByTestId('tracer-power').click();
+  }
+  for(const point of physical?leakPoints.slice(1):leakPoints){await page.getByTestId('tracer-target-'+point).click();await expect(record).toBeEnabled();await expect(page.getByTestId('tracer-plume')).toHaveCount(!after&&!scenario.supplyFault&&point==='joint'?1:0);if(!after&&!scenario.supplyFault&&point==='joint')await testInfo.attach('tracer-station',{body:await page.getByTestId('tracer-station').screenshot(),contentType:'image/png'});await record.click();}
   await page.getByTestId('tracer-power').click();await expect(record).toBeDisabled();
  };
  await page.getByTestId('tracer-power').click();await expect(page.getByTestId('tracer-message')).toContainText('Останови двигатель');
@@ -70,5 +94,19 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await expect(page.getByTestId('order-feedback')).toContainText('STFT/LTFT');
  await click('Подключить питание цепи');await click('Запустить двигатель');
  await observe(true);await click('Выдать автомобиль');
- await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ await debugDone(page,order.uid,normal);
+ // The same ephemeral session records actual closed-drawer and SVG actions
+ // without a second persisted observation/action or a hidden variant field.
+ const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+ const ephemeral=events.filter(e=>e.kind==='ui'&&e.name==='smoke-action');
+ expect(ephemeral.some(e=>e.detail.target==='wrong'&&e.detail.outcome==='feedback-only'&&e.feedback.includes('только'))).toBe(true);
+ expect(ephemeral.some(e=>e.detail.target==='port'&&e.detail.outcome==='applied')).toBe(true);
+ const observed=ephemeral.filter(e=>e.detail.type==='target'&&typeof e.detail.shown==='boolean');
+ expect(observed.map(e=>e.detail.target)).toEqual(['joint','vacuum','filter','joint','vacuum','filter']);
+ expect(observed.filter(e=>e.detail.shown).map(e=>e.detail.target)).toEqual(scenario.supplyFault?[]:['joint']);
+ const persisted=events.filter(e=>e.kind==='action'&&e.name==='smokeMixture');
+ expect(persisted.map(e=>e.detail.action.zone)).toEqual(['joint','vacuum','filter','joint','vacuum','filter']);
+ expect(persisted).toHaveLength(6);
+ expect(ephemeral.every(e=>!('variant' in e.context)&&!('fault' in e.detail))).toBe(true);
+ expect(errors).toEqual([]);
 });

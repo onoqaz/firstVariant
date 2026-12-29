@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
-import {SMOKE_ZONES,mixtureSmoke,type SmokeZone,type MixtureFault,type MixtureRecord} from './advancedModel';
-import {tracerCanRecord,tracerInitial,tracerMove,type TracerAction,type TracerTarget,type TracerTool} from './tracerPuzzle';
+import {SMOKE_ZONES,mixtureSmoke,type MixtureFault,type MixtureRecord} from './advancedModel';
+import {tracerCanRecord,type TracerTarget,type TracerTool} from './tracerPuzzle';
+import type {SmokeSession} from './smokeWorld';
 import './SmokeTracer.css';
 
 const targets:{id:TracerTarget;test:string;x:number;y:number;w:number;h:number;label:string}[]=[
@@ -22,21 +23,20 @@ const caption:Record<string,{x:number;y:number;anchor:'middle'|'end'}>={
  vacuum:{x:236,y:181,anchor:'middle'}
 };
 const tools:{id:TracerTool;label:string;x:number}[]=[{id:'hose',label:'Шланг',x:49},{id:'plug',label:'Заглушка',x:163},{id:'lens',label:'Лупа',x:277}];
-type Props={fault:MixtureFault;repaired:boolean;safe:boolean;rows:MixtureRecord[];onRecord:(zone:SmokeZone)=>void};
-export default function SmokeTracer({fault,repaired,safe,rows,onRecord}:Props){
- const [state,setState]=useState(tracerInitial);
+type Props={fault:MixtureFault;repaired:boolean;session:SmokeSession;rows:MixtureRecord[]};
+export default function SmokeTracer({fault,repaired,session,rows}:Props){
+ const {state:s,safe,send,record}=session;
  const svg=useRef<SVGSVGElement>(null),drag=useRef<{pointer:number;tool:TracerTool}|null>(null);
  const [tip,setTip]=useState<{x:number;y:number}|null>(null);
- const send=(a:TracerAction)=>setState(s=>tracerMove(s,a,safe));
- useEffect(()=>{if(!safe){drag.current=null;setTip(null);setState(tracerInitial());}},[safe]);
- const s=safe?state:tracerInitial(),recordable=tracerCanRecord(s,safe);
+ useEffect(()=>{if(!safe){drag.current=null;setTip(null);}},[safe]);
+ const recordable=tracerCanRecord(s,safe);
  const selected=targets.find(t=>s.observed===t.id);
  const plume=!!selected&&recordable&&mixtureSmoke(fault,repaired,s.observed!)===1;
  const verified=SMOKE_ZONES.filter(zone=>rows.some(r=>r.kind==='smoke'&&r.target===zone&&r.afterRepair===repaired)).length;
  const key=(e:KeyboardEvent,fn:()=>void)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};
  const moveTip=(e:PointerEvent)=>{const element=svg.current;if(!element)return;const p=element.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=element.getScreenCTM();if(m){const q=p.matrixTransform(m.inverse());setTip({x:q.x,y:q.y});}};
  const begin=(e:PointerEvent,tool:TracerTool)=>{if(!safe)return;e.preventDefault();send({type:'tool',tool});drag.current={pointer:e.pointerId,tool};moveTip(e);svg.current?.setPointerCapture(e.pointerId);};
- const end=(e:PointerEvent)=>{if(drag.current?.pointer!==e.pointerId)return;const tool=drag.current.tool,hit=targets.find(t=>{const r=svg.current?.querySelector('[data-testid="tracer-target-'+t.test+'"]')?.getBoundingClientRect();return r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});if(hit)setState(prev=>tracerMove({...prev,tool},{type:'target',target:hit.id},safe));drag.current=null;setTip(null);};
+ const end=(e:PointerEvent)=>{if(drag.current?.pointer!==e.pointerId)return;const tool=drag.current.tool,hit=targets.find(t=>{const r=svg.current?.querySelector('[data-testid="tracer-target-'+t.test+'"]')?.getBoundingClientRect();return r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});if(hit){send({type:'tool',tool});send({type:'target',target:hit.id});}drag.current=null;setTip(null);};
  return <section className="tracer-station" data-testid="tracer-station"><header><h4>Дымогенератор · осмотр впуска</h4><span>Записано {verified}/3</span></header>
  <p className="tracer-notice">Виртуальный трассер без газа и давления. При смене режима стенд безопасно отключается, а записи сохраняются.</p>
  <svg ref={svg} className="tracer-scene" viewBox="0 0 340 225" role="group" aria-label="Перспективная схема поста трассера" onPointerMove={e=>{if(drag.current?.pointer===e.pointerId)moveTip(e);}} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setTip(null);}}>
@@ -68,7 +68,7 @@ export default function SmokeTracer({fault,repaired,safe,rows,onRecord}:Props){
  <p data-testid="tracer-message" className="tracer-notice" aria-live="polite">{safe?s.note:'Останови двигатель, сними приборы и отключи питание.'}</p>
  <div className="control-grid"><button data-testid="tracer-power" aria-pressed={s.running} className={s.running?'active-control':''} onClick={()=>send({type:'switch'})}>{s.running?'Остановить трассер':'Включить трассер'}</button><button data-testid="tracer-reset" onClick={()=>send({type:'reset'})}>Убрать стенд</button></div>
  <div className="tracer-observation" data-testid="tracer-observation">{recordable?s.observed+': '+(plume?'виден след трассера':'выход трассера не наблюдается'):'Локальный осмотр ещё не выполнен'}</div>
- <button data-testid="tracer-record" className={recordable?'primary':''} disabled={!recordable} onClick={()=>{if(recordable&&s.observed)onRecord(s.observed);}}>Записать осмотр участка</button>
+ <button data-testid="tracer-record" className={recordable?'primary':''} disabled={!recordable} onClick={record}>Записать осмотр участка</button>
  <details><summary>Управление постом</summary><p>Выбери инструмент и коснись нужной области либо перетащи инструмент. Цветной контур показывает выбранную область, светлый след — только видимое наблюдение. Схема устройства условная.</p></details>
  </section>;
 }

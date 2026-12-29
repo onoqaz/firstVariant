@@ -73,7 +73,7 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
   const loose=cylindrical(.047,.11,'#555e61',joint==='left' ? .11 : -.11);
   const tight=cylindrical(.039,.13,'#386b56');
   const inspection=new T.Mesh(new T.TorusGeometry(.047,.007,6,14),new T.MeshBasicMaterial({color:'#78c99e'}));inspection.rotation.x=Math.PI/2;base.add(inspection);
-  const hit=hitAt(id,new T.Vector3(),.13),sprite=label(joint==='left'?'Левый':'Правый',new T.Vector3());sprite.visible=false;
+  const hit=hitAt(id,new T.Vector3(),.13),sprite=label(joint==='left'?'Левый':'Правый',new T.Vector3());sprite.visible=false;sprite.scale.set(.40,.12,1);
   return {joint,id,base,copper,crimp,loose,tight,inspection,hit,sprite};
  });
  // Existing hand-held receiver/checker silhouette, independent of repair tools.
@@ -81,10 +81,10 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
  box(held,.12,.24,.06,'#775b40');box(held,.092,.076,.012,'#24403c',0,.048,.036);box(held,.027,.13,.027,'#84928a',0,.17,.005);
  const heldLed=new T.Mesh(new T.SphereGeometry(.018,8,6),new T.MeshBasicMaterial({color:colors.neutral}));heldLed.position.set(0,.048,.048);held.add(heldLed);
  type Projection={gap:boolean;inserted:boolean;shrunk:Joint[]};
- let previous:GameState|undefined,projection:Projection={gap:false,inserted:false,shrunk:[]};
+ let previous:GameState|undefined,projection:Projection={gap:false,inserted:false,shrunk:[]},labelRevision=0;
  const update=(s:GameState):Projection=>{
   // Pure state projection does not need to be rebuilt on camera-only frames.
-  if(s===previous)return projection;previous=s;
+  if(s===previous)return projection;previous=s;labelRevision++;
   const visible=harnessSceneVisible(s),active=harnessWorldActive(s);group.visible=visible;held.visible=active&&harnessWorldToolHeld(s);
   if(!visible)return projection={gap:false,inserted:false,shrunk:[]};
   const h=harnessWorldState(s),index=HARNESS_PHASES.indexOf(h.phase),locating=h.phase==='locate',confirmed=h.phase==='confirmed',selected=h.selected;
@@ -119,5 +119,50 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
   // Read-only visible projection, not a second source of evidence.
   return projection={gap:changed&&!insert.visible,inserted:insert.visible,shrunk:jointViews.filter(v=>v.base.visible&&v.tight.visible).map(v=>v.joint)};
  };
- return {update,dispose(){for(const item of textures)item.dispose();for(const item of sprites)item.dispose();}};
+ // The two adjacent joint labels are billboards, not click targets. Keep both
+ // visible, with their original horizontal association, and only stagger when
+ // their actual projected rectangles collide. Camera-only frames also lay out
+ // the pair; nominal anchors come from the unchanged physical hit meshes.
+ type ProjectedRect={x:number;y:number;hw:number;hh:number;depth:number};
+ type LabelBox={joint:Joint;left:number;right:number;bottom:number;top:number};
+ const jointLabelOffset=new T.Vector3(0,.18,0),cameraUp=new T.Vector3();
+ const emptyBoxes:LabelBox[]=[],lastLabelCamera=new T.Matrix4(),lastLabelProjection=new T.Matrix4();
+ let laidOutRevision=-1,lastBoxes=emptyBoxes;
+ const layoutJointLabels=():LabelBox[]=>{
+  if(!group.visible||!(camera instanceof T.PerspectiveCamera)||!jointViews.every(v=>v.sprite.visible))return emptyBoxes;
+  if(laidOutRevision===labelRevision&&lastLabelCamera.equals(camera.matrixWorldInverse)&&lastLabelProjection.equals(camera.projectionMatrix))return lastBoxes;
+  laidOutRevision=labelRevision;lastLabelCamera.copy(camera.matrixWorldInverse);lastLabelProjection.copy(camera.projectionMatrix);
+  const [left,right]=jointViews;
+  for(const view of jointViews)view.sprite.position.copy(view.hit.position).add(jointLabelOffset);
+  const fx=camera.projectionMatrix.elements[0],fy=camera.projectionMatrix.elements[5],near=camera.near;
+  const rect=(view:typeof left):ProjectedRect|null=>{
+   // group is an untransformed scene child; local positions are world metres.
+   const p=view.sprite.position.clone().applyMatrix4(camera.matrixWorldInverse),depth=-p.z;
+   if(depth<=near)return null;
+   const center=p.applyMatrix4(camera.projectionMatrix),hw=view.sprite.scale.x*fx/(2*depth),hh=view.sprite.scale.y*fy/(2*depth);
+   return {x:center.x,y:center.y,hw,hh,depth};
+  };
+  const a=rect(left),b=rect(right);if(!a||!b)return lastBoxes=emptyBoxes;
+  const gap=.018;
+  if(Math.abs(a.x-b.x)<a.hw+b.hw+gap&&Math.abs(a.y-b.y)<a.hh+b.hh+gap){
+   cameraUp.setFromMatrixColumn(camera.matrixWorld,1).normalize();
+   const move=(view:typeof left,r:ProjectedRect,y:number)=>view.sprite.position.addScaledVector(cameraUp,(y-r.y)*r.depth/fy);
+   const separated=a.hh+b.hh+gap,upper=a.y+separated,lower=a.y-separated;
+   const fits=(y:number,h:number)=>y-h>=-.98&&y+h<=.98;
+   if(fits(upper,b.hh))move(right,b,upper);
+   else if(fits(lower,b.hh))move(right,b,lower);
+   else {
+    // Near the viewport edge distribute the pair only if both still fit.
+    const span=2*a.hh+2*b.hh+gap;
+    if(span<=1.96){
+     const bottom=T.MathUtils.clamp(Math.min(a.y-a.hh,b.y-b.hh),-.98,.98-span);
+     move(left,a,bottom+a.hh);move(right,b,bottom+2*a.hh+gap+b.hh);
+    }
+   }
+  }
+  // Actual final billboard bounds in normalized device coordinates, for
+  // the existing wire browser screenshot assertion (never selects a hit).
+  return lastBoxes=jointViews.flatMap(view=>{const r=rect(view);return r?[{joint:view.joint,left:r.x-r.hw,right:r.x+r.hw,bottom:r.y-r.hh,top:r.y+r.hh}]:[];});
+ };
+ return {update,layoutJointLabels,dispose(){for(const item of textures)item.dispose();for(const item of sprites)item.dispose();}};
 }
