@@ -7,12 +7,27 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  const errors=watchErrors(page),{click,phase,measure}=controls(page);
  const order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
- await click('Включить фары');await click('Взять мультиметр');
+ await click('Взять мультиметр');
  await click('Плохая масса');await phase('Диагностика');
  await expect(page.getByTestId('message')).toContainText('Нет достаточного доказательства');
  await expect(page.getByTestId('order-feedback')).toContainText('масса фары ↔ АКБ −');
  await expect(page.getByTestId('order-checklist')).toContainText('0/4 записано (не все обязательны)');
  await expect(page.getByTestId('evidence-light-ground')).toHaveAttribute('data-recorded','false');
+ // User's real repro: same F1 terminals and same 0 V reading, but load
+ // determines whether the observation belongs to the neutral checklist.
+ await measure('fuseIn','fuseOut','0.00');
+ await expect(page.getByTestId('order-feedback')).toContainText('Замер сохранён в журнале, но для контрольной отметки включи фары и повтори измерение');
+ await expect(page.getByTestId('evidence-light-fuse')).toHaveAttribute('data-recorded','false');
+ await expect(page.getByTestId('order-checklist')).toContainText('0/4');
+ await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
+ await click('Включить фары');
+ await expect(page.getByTestId('meter-reading')).toContainText('0.00');
+ await page.getByTestId('measure').click();
+ await expect(page.getByTestId('evidence-light-fuse')).toHaveAttribute('data-recorded','true');
+ await expect(page.getByTestId('order-checklist')).toContainText('1/4');
+ await expect(page.getByRole('button',{name:'Журнал 2',exact:true})).toBeVisible();
+ await expect(page.getByTestId('order-feedback')).not.toContainText('включи фары');
+ await click('Снять щупы');
  await click('Схема текущего заказа');
  await click('Схема: Питание правой фары');await click('Схема: Масса правой фары (31)');
  await expect(page.getByTestId('schematic-meter')).toContainText('9.20');

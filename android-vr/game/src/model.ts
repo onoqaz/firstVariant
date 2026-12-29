@@ -418,7 +418,11 @@ export function reduce(s:GameState,a:Action):GameState {
       if(isSpecialMeter(s.variant)||s.mode==='clamp')return recordInstrument(s,r);
       if(s.mode!=='V'||!s.red||!s.black)return note(s,'Нужен режим V⎓ и две точки.');
       const entry:Measurement={red:s.red,black:s.black,value:r.value,lights:s.lights,afterRepair:s.repaired};
-      return {...s,readings:[...s.readings.filter(r=>!(r.red===entry.red&&r.black===entry.black&&r.value===entry.value&&r.lights===entry.lights&&r.afterRepair===entry.afterRepair)),entry].slice(-80),message:'Записано: '+r.value.toFixed(2)+' В.'};
+      // The numerical observation is valid in the journal, but the lamp/relay
+      // checklist measures a loaded circuit, not an unloaded voltage coincidence.
+      const unloadedLamp=!s.lights&&(!!lampFaultFor(s.variant)||isRelayCase(s.variant));
+      const context=unloadedLamp?' Замер сохранён в журнале, но для контрольной отметки '+(s.isolated?'подключи питание цепи, ':'')+'включи фары и повтори измерение.':'';
+      return {...s,readings:[...s.readings.filter(r=>!(r.red===entry.red&&r.black===entry.black&&r.value===entry.value&&r.lights===entry.lights&&r.afterRepair===entry.afterRepair)),entry].slice(-80),message:'Записано: '+r.value.toFixed(2)+' В.'+context};
     }
     case 'diagnose':
       if(s.phase!=='diagnose') return note(s,'Диагноз уже принят либо заказ не готов.');
