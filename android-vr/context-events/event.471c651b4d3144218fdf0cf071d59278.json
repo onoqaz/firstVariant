@@ -1,0 +1,15 @@
+{
+  "entity": "work.sprint.product1",
+  "op": 1,
+  "state": "active",
+  "summary": "Первый frozen продукт: story/world/short/multischematic/smoke/motor/contact, draft all25+normal+story+world green",
+  "reason": "Actual 6-order ending and compact world visual route, no synthetic progress",
+  "ref": "23513958c698e8ab2a5b20906518b9d81fbe83c4",
+  "next": "Trusted common-risk full qualification, then exact Pages/playtest",
+  "related": [
+    "work.arch.horizontal",
+    "work.qa.debug-scenario"
+  ],
+  "uid": "event.471c651b4d3144218fdf0cf071d59278",
+  "at": "2026-12-29T10:30:53.700Z"
+}

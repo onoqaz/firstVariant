@@ -1,3 +1,4 @@
+import {compatInitial} from './compatCareer';
 import {initialState,reduce,type GameState} from './model';
 import type {PresentationPort} from './data/presentationPort';
 
@@ -5,6 +6,7 @@ export type DebugPhase='intro'|'diagnose';
 export type DebugOrder=Readonly<{uid:string;seed:number;caseId:string;customerUid:string;vehicleUid:string}>;
 export type DebugText=Readonly<{uid:string;value:string}>;
 export type DebugVehicle=Readonly<{uid:string;color:string}>;
+export type DebugCompatibility=Readonly<{uid:string;index:number;name:string}>;
 export type DebugNpc=Readonly<{uid:string;labelTextUids:readonly string[]}>;
 /** Read-only catalog capability: authoring and normal saves never pass through this interface. */
 export interface DebugCatalogPort{
@@ -12,8 +14,9 @@ export interface DebugCatalogPort{
  texts():readonly DebugText[];
  vehicles():readonly DebugVehicle[];
  npcs():readonly DebugNpc[];
+ compatibility():readonly DebugCompatibility[];
 }
-export interface DebugSummary{uid:string;phase:GameState['phase'];xp:number;cash:number;ephemeral:true}
+export interface DebugSummary{uid:string;phase:GameState['phase'];xp:number;cash:number;ephemeral:true;activity?:'compatibility';job?:string}
 interface DebugRuntimePort{
  replaceFixture(state:GameState):void;
  presentationChanged():void;
@@ -24,6 +27,8 @@ export interface ContactDebugApi{
  listTexts(filter?:string):DebugText[];
  listVehicles():DebugVehicle[];
  listNpcs():DebugNpc[];
+ listCompatibilityJobs():DebugCompatibility[];
+ loadCompatibility(uid:string):DebugSummary;
  loadOrder(uid:string,phase?:DebugPhase):DebugSummary;
  setEntityText(uid:string,value:string):void;
  setVehicleColor(uid:string,color:string):void;
@@ -70,6 +75,14 @@ export function createDebugSession(catalog:DebugCatalogPort){
   },
   listVehicles:()=>catalog.vehicles().map(x=>({...x,color:colors.get(x.uid)??x.color})),
   listNpcs:()=>catalog.npcs().map(x=>({uid:x.uid,labelTextUids:[...x.labelTextUids]})),
+  listCompatibilityJobs:()=>catalog.compatibility().map(x=>({...x})),
+  loadCompatibility:(uid:string)=>{
+   const r=port(),job=typeof uid==='string'?catalog.compatibility().find(x=>x.uid===uid):undefined,order=catalog.orders().find(o=>o.seed===0);
+   if(!job||!order)throw new RangeError('Неизвестная карточка совместимости. Используй listCompatibilityJobs().');
+   // A legitimate starting specialist fixture, no earlier reports, XP or fabricated evidence.
+   const state={...createFixture(order,'intro'),debugActivity:'compatibility' as const,compatCareer:compatInitial(job.index)};
+   r.replaceFixture(state);return r.summary();
+  },
   loadOrder:(uid:string,phase:DebugPhase='intro')=>{
    const r=port(),order=typeof uid==='string'?catalog.orders().find(x=>x.uid===uid):undefined;
    if(!order)throw new RangeError('Неизвестный UID заказа. Используй listOrders().');

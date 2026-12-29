@@ -1,0 +1,14 @@
+{
+  "entity": "work.ci.family-projects",
+  "op": 2,
+  "state": "released",
+  "summary": "W46 25/25 независимых UI случаев, 13 genuine family receipts, trusted baseline и Pages",
+  "reason": "Не проходить всю кампанию в каждой итерации; actual direct fixtures и normal XP/save",
+  "ref": "7714af018a5e09ae1e732b6fdd4e2e4d3fe1bbbc",
+  "next": "",
+  "related": [
+    "work.ci.scoped-release"
+  ],
+  "uid": "event.86bafb5a3daf4cfd8be93f9afc5f6a17",
+  "at": "2026-12-29T10:30:53.700Z"
+}

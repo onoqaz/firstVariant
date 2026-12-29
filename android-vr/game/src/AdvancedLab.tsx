@@ -1,3 +1,4 @@
+import TuningPlot from './TuningPlot';
 import {useState} from 'react';
 import {LAB_IDS,LAB_NAMES,scopeLevel,scopeEvidence,motorSamples,SMOKE_ZONES,smokeLeak,smokeEvidence,scannerFixture,STOCK_MAP,TUNE_MODES,tuneBench,tuneCanSave,type LabId,type ScopeCase,type ScopeChannel,type SmokeZone,type ScanRegime,type MapIndex,type TuneRegime,type TuneResult} from './advancedModel';
 type Done=()=>void;
@@ -46,7 +47,7 @@ function Tuning({done}:{done:Done}){
  <button className="secondary" onClick={()=>{setHealthy(!healthy);setBaseline(false);setResults({});setMessage('Состояние учебного двигателя изменилось.');}}>{healthy?'Состояние: исправен':'Состояние: первичный дефект'}</button>
  <button className="primary" onClick={()=>{setBaseline(healthy);setResults({});setMessage(healthy?'Штатный эталон записан.':'Стенд заблокирован: сначала устранить первичный дефект.');}}>Записать штатный эталон</button>
  <div className="tune-sliders">{TUNE_MODES.map((label,i)=><label key={label}>{label}<b>{map[i]}</b><input aria-label={label} type="range" min="85" max="115" step="1" value={map[i]} onChange={ev=>update(i as TuneRegime,Number(ev.target.value))}/></label>)}</div>
- <button className="secondary" onClick={()=>{setMap(STOCK_MAP);setResults({});}}>Вернуть штатную карту</button><p className="tiny">Испытай кандидат во всех трёх условных режимах.</p>
+ <TuningPlot map={map} baseline={baseline?{0:tuneBench(STOCK_MAP,0,true),1:tuneBench(STOCK_MAP,1,true),2:tuneBench(STOCK_MAP,2,true)}:{}} results={results} onEdit={update} onRestore={()=>{setMap([...STOCK_MAP]);setResults({});setMessage('Штатный эталон восстановлен; испытания кандидата сброшены.');}} restoreLabel="Вернуть штатную карту"/><p className="tiny">Испытай кандидат во всех трёх условных режимах.</p>
  {TUNE_MODES.map((label,i)=>{const result=results[i as TuneRegime];return <div className="tune-line" key={label}><button onClick={()=>{if(!baseline||!healthy){setMessage('Сначала исправный двигатель и штатный эталон.');return;}setResults({...results,[i]:tuneBench(map,i as TuneRegime,healthy)});setMessage('Стендовая проверка записана.');}}>Тест: {label}</button>{result&&<small>{result.safe?'✓ Допустимо':'⚠ Риск'} · отклик {result.response} · резерв {result.thermalReserve} · устойчивость {result.stability} · экономичность {result.economy}</small>}</div>})}
  <button className="primary" onClick={()=>{if(tuneCanSave(baseline,healthy,map,results)){setMessage('✓ Условная карта прошла ограничения модели. Сохранена только учебная запись, не файл для автомобиля.');done();}else setMessage('Сохранение запрещено: эталон, три проверки и запас в допустимых пределах обязательны.');}}>Сохранить учебную калибровку</button><div className="message" data-testid="tuning-message">{message}</div></>;
 }

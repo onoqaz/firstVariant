@@ -1,0 +1,14 @@
+{
+  "entity": "work.ci.scoped-release",
+  "op": 1,
+  "state": "released",
+  "summary": "Обычный NTC scoped release: 12 семейных proof reuse, NTC2 actual, normal2, gate+HTTPS; wall3m29",
+  "reason": "Canonical common input unchanged, changed group only NTC text leaves",
+  "ref": "5cea201ad35bb531550bd8e169cb2a7553441d63",
+  "next": "",
+  "related": [
+    "work.ci.family-projects"
+  ],
+  "uid": "event.5fb0c1880eb84ac282a177c70936e908",
+  "at": "2026-12-29T10:30:53.700Z"
+}

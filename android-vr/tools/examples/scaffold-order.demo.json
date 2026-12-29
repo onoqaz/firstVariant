@@ -1,0 +1,49 @@
+{
+  "orderUid": "order.0026",
+  "legacy": {
+    "seed": 25,
+    "caseId": "L1-DEMO",
+    "fault": "demoGroundVariant"
+  },
+  "faultUid": "fault.0026",
+  "fault": {
+    "familyUid": "family.voltage-drop",
+    "lampSegmentUid": "circuit.headlamp.ground",
+    "voltageDrop": 3.2,
+    "title": {
+      "uid": "text.fault.0026.title",
+      "value": "ДЕМО · повторная конфигурация контакта массы"
+    }
+  },
+  "customer": {
+    "uid": "customer.0001"
+  },
+  "vehicle": {
+    "uid": "vehicle.0001"
+  },
+  "skillUid": "skill.voltage-drop",
+  "complaint": {
+    "uid": "text.complaint.headlamp-dim"
+  },
+  "quote": {
+    "uid": "text.order.0026.quote",
+    "value": "ДЕМО структуры: использовать только как образец подготовки."
+  },
+  "requiresCompleted": [],
+  "campaignAfterUid": null,
+  "courseModuleIds": [
+    "01"
+  ],
+  "research": {
+    "sources": [
+      {
+        "reference": "W47 2e6123: android-vr/game/src/data/entities/faults/fault.0001.json",
+        "claim": "Повторяем существующий условный параметр 3,2 В, не придумываем новую норму.",
+        "scope": "Только существующая вымышленная модель контакта массы"
+      }
+    ],
+    "proofRationale": "Существующий профиль участка массы; отдельная проверка под нагрузкой.",
+    "repairRationale": "Существующий согласованный безопасный ремонт, интеграция новой карточки пока не выполняется.",
+    "retestRationale": "Существующий контроль напряжения самой фары после ремонта."
+  }
+}

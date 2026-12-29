@@ -14,7 +14,9 @@ from release_proof import (HEX, canonical_hash, file_hashes, validate_static, va
 # These namespaces are independently validated or are design-only. All other
 # tracked files, including unknown additions, are included by default.
 def excluded(name):
-    return (name in ("ACTION_ROADMAP.md", "android-vr/tools/source_index.py", "android-vr/tools/context_log.py")
+    return (name in ("ACTION_ROADMAP.md", "android-vr/tools/source_index.py", "android-vr/tools/context_log.py",
+                        "android-vr/tools/merge_scope.py", "android-vr/tools/scaffold-order.mjs",
+                        "android-vr/tools/README-scaffold-order.md", "android-vr/tools/examples/scaffold-order.demo.json")
             or re.fullmatch(r"android-vr/context-events/event\.[a-f0-9]{32}\.json", name) is not None
             or re.fullmatch(r"android-vr/[^/]+\.md", name) is not None
             or name.startswith(("action/", "android-vr/assets-lab/")))

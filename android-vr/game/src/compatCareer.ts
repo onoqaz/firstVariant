@@ -1,3 +1,4 @@
+import {newFitment,resetFitAssembly,fitReduce,fitmentReady,validFitment,type FitAction,type Fitment} from './compatFitment';
 // M40/41. Fictional donor catalogue; names, part codes, prices and limits are teaching data.
 export type CompatMethod='direct'|'adapter'|'functional'|'design';
 export type CompatSetup='none'|'catalog'|'kit'|'unknown';
@@ -69,10 +70,10 @@ export function compatBench(job:CompatJob,c:Candidate,test:CompatTest):BenchReco
  case 'sleep':return {test,pass:c.off<=job.maxOff,detail:c.off+' мА при пределе '+job.maxOff+' мА'};
  }
 }
-export interface CompatReport{job:string;candidate:string|null;method:CompatMethod|'refusal';setup:CompatSetup;cost:number;budget:number;passport:Check[];tests:BenchRecord[];result:'accepted'|'referred'}
-export interface CompatCareer{index:number;stage:'brief'|'work'|'done';selected:string|null;setup:CompatSetup;method:CompatMethod|null;passport:Check[];tests:BenchRecord[];scopeReviewed:boolean;reports:CompatReport[];message:string}
-export type CompatAction={type:'accept'}|{type:'select';id:string}|{type:'setup';value:CompatSetup}|{type:'method';value:CompatMethod}|{type:'review'}|{type:'test';test:CompatTest}|{type:'submit'}|{type:'refer'}|{type:'next'};
-export const compatInitial=(index=0,reports:CompatReport[]=[]):CompatCareer=>({index,stage:'brief',selected:null,setup:'none',method:null,passport:[],tests:[],scopeReviewed:false,reports,message:'Сергей: сначала задание и документы, потом донор. Клиент платит за результат, а не эксперимент.'});
+export interface CompatReport{job:string;candidate:string|null;method:CompatMethod|'refusal';setup:CompatSetup;cost:number;budget:number;passport:Check[];tests:BenchRecord[];fitment?:Fitment;result:'accepted'|'referred'}
+export interface CompatCareer{index:number;stage:'brief'|'work'|'done';selected:string|null;setup:CompatSetup;method:CompatMethod|null;passport:Check[];tests:BenchRecord[];fitment?:Fitment;scopeReviewed:boolean;reports:CompatReport[];message:string}
+export type CompatAction={type:'accept'}|{type:'select';id:string}|{type:'setup';value:CompatSetup}|{type:'method';value:CompatMethod}|{type:'review'}|{type:'fitment';action:FitAction}|{type:'test';test:CompatTest}|{type:'submit'}|{type:'refer'}|{type:'next'};
+export const compatInitial=(index=0,reports:CompatReport[]=[]):CompatCareer=>({index,stage:'brief',selected:null,setup:'none',method:null,passport:[],tests:[],fitment:newFitment(),scopeReviewed:false,reports,message:'Сергей: сначала задание и документы, потом донор. Клиент платит за результат, а не эксперимент.'});
 export const compatReward=(job:CompatJob)=>({xp:job.reward,cash:job.safety?1000:1500});
 export function compatReduce(s:CompatCareer,a:CompatAction):CompatCareer{
  const job=COMPAT_JOBS[s.index],c=job.parts.find(p=>p.id===s.selected),note=(message:string)=>({...s,message});
@@ -87,13 +88,21 @@ export function compatReduce(s:CompatCareer,a:CompatAction):CompatCareer{
  if(job.safety)return note('Для этого заказа допустимы только проверка области применения и обоснованный отказ.');
  if(a.type==='select'){
   if(!job.parts.some(p=>p.id===a.id))return note('Нет такого кандидата.');
-  return {...s,selected:a.id,setup:'none',method:null,passport:[],tests:[],message:'Кандидат изменён. Паспорт и испытания сброшены.'};
+  return {...s,selected:a.id,setup:'none',method:null,passport:[],tests:[],fitment:newFitment(),message:'Кандидат изменён. Сравнение, паспорт и испытания сброшены.'};
  }
  if(!c)return note('Сначала выбери изделие из каталога.');
- if(a.type==='setup')return {...s,setup:a.value,passport:[],tests:[],message:'Конфигурация изменена; требуются новые доказательства.'};
+ if(a.type==='setup')return {...s,setup:a.value,passport:[],tests:[],...(s.fitment?{fitment:resetFitAssembly(s.fitment)}:{}),message:'Конфигурация изменена; требуются новые доказательства сборки.'};
+ if(a.type==='fitment'){
+  if(!s.fitment)return note('Для прежнего сохранения доступен старый маршрут; новая деталь включает физическую примерку.');
+  const result=fitReduce(s.fitment,a.action,job,c,s.setup),changed=result.state!==s.fitment;
+  // Read-only cursor movement does not erase a verified passport; a new assembly or
+  // recorded result does, until the exact variant is reviewed again.
+  const invalidate=changed&&(a.action.type==='assemble'||a.action.type==='recordGauge'||a.action.type==='recordOutput');
+  return {...s,fitment:result.state,...(invalidate?{passport:[],tests:[]}:{}),message:result.message};
+ }
  if(a.type==='method')return {...s,method:a.value,message:'Тип решения выбран. Он должен соответствовать фактам каталога.'};
- if(a.type==='review'){const passport=compatPassport(job,c,s.setup);return {...s,passport,tests:[],message:passport.every(x=>x.pass)?'Паспорт подтверждён для испытаний на стенде; выполни четыре испытания.':'В паспорте есть несоответствие либо отсутствует подтверждение.'};}
- const admitted=s.passport.length===6&&s.passport.every(x=>x.pass)&&compatPassport(job,c,s.setup).every(x=>x.pass);
+ if(a.type==='review'){const passport=compatPassport(job,c,s.setup);if(s.fitment&&passport.every(x=>x.pass)&&!fitmentReady(s.fitment,job,c,s.setup))return {...s,passport:[],tests:[],message:'Подтверди физическое сопряжение: шесть размеров и отклик собранного варианта в A/B.'};return {...s,passport,tests:[],message:passport.every(x=>x.pass)?'Паспорт подтверждён для испытаний на стенде; выполни четыре испытания.':'В паспорте есть несоответствие либо отсутствует подтверждение.'};}
+ const admitted=s.passport.length===6&&s.passport.every(x=>x.pass)&&compatPassport(job,c,s.setup).every(x=>x.pass)&&(!s.fitment||fitmentReady(s.fitment,job,c,s.setup));
  if(a.type==='test'){
   if(!admitted)return note('Испытание не разрешено: сначала подтвердить паспорт, интерфейс и защиту.');
   const record=compatBench(job,c,a.test),tests=[...s.tests.filter(t=>t.test!==a.test),record];return {...s,tests,message:TEST_LABELS[a.test]+': '+record.detail+' · '+(record.pass?'пройдено':'не пройдено')};
@@ -103,7 +112,7 @@ export function compatReduce(s:CompatCareer,a:CompatAction):CompatCareer{
   if(s.method!==c.method)return note('Неверно определён вид замены. Сравни исходный узел, донор и конструкцию.');
   if(!TESTS.every(t=>s.tests.some(r=>r.test===t&&r.pass&&compatBench(job,c,t).pass)))return note('Выдача запрещена: нужны четыре успешных испытания именно этого варианта.');
   if(compatCost(c)>job.budget)return note('Полная стоимость выше согласованного бюджета. Выбери другой подтверждённый вариант.');
-  const report:CompatReport={job:job.id,candidate:c.id,method:c.method,setup:s.setup,cost:compatCost(c),budget:job.budget,passport:s.passport,tests:s.tests,result:'accepted'};
+  const report:CompatReport={job:job.id,candidate:c.id,method:c.method,setup:s.setup,cost:compatCost(c),budget:job.budget,passport:s.passport,tests:s.tests,...(s.fitment?{fitment:s.fitment}:{}),result:'accepted'};
   return {...s,stage:'done',reports:[...s.reports,report],message:'✓ Выдача согласована: все доказательства, полная стоимость и ограничение сохранены. +'+job.reward+' XP.'};
  }
  return note('Сначала закрой текущий заказ.');
@@ -117,6 +126,7 @@ export function validCompat(value:unknown):value is CompatCareer{
  const tests=(x:unknown)=>Array.isArray(x)&&x.length<=4&&x.every(t=>t&&TESTS.includes(t.test)&&typeof t.pass==='boolean'&&typeof t.detail==='string');
  if(!Number.isInteger(s.index)||s.index<0||s.index>=COMPAT_JOBS.length||!['brief','work','done'].includes(s.stage)||!validSetup(s.setup)||(s.method!==null&&!validMethod(s.method))||!checks(s.passport)||!tests(s.tests)||typeof s.scopeReviewed!=='boolean'||typeof s.message!=='string'||!Array.isArray(s.reports)||s.reports.length>COMPAT_JOBS.length)return false;
  if(s.reports.length!==s.index+(s.stage==='done'?1:0))return false;
- const job=COMPAT_JOBS[s.index];if(s.selected!==null&&!job.parts.some(p=>p.id===s.selected))return false;
- return s.reports.every((r,i)=>{const j=COMPAT_JOBS[i];return !!r&&r.job===j.id&&validSetup(r.setup)&&checks(r.passport)&&tests(r.tests)&&Number.isFinite(r.cost)&&r.budget===j.budget&&(r.result==='referred'?j.safety&&r.method==='refusal'&&r.candidate===null:r.result==='accepted'&&!j.safety&&validMethod(r.method)&&j.parts.some(c=>c.id===r.candidate));});
+ const job=COMPAT_JOBS[s.index],selected=job.parts.find(p=>p.id===s.selected)||null;if(s.selected!==null&&!selected)return false;
+ if(s.fitment!==undefined&&(!validFitment(s.fitment,job,selected,s.setup)||(s.passport.length===6&&s.passport.every(x=>x.pass)&&(!selected||!fitmentReady(s.fitment,job,selected,s.setup)))))return false;
+ return s.reports.every((r,i)=>{const j=COMPAT_JOBS[i],picked=j.parts.find(c=>c.id===r?.candidate);return !!r&&r.job===j.id&&(r.fitment===undefined||r.result==='accepted'&&!!picked&&validFitment(r.fitment,j,picked,r.setup)&&fitmentReady(r.fitment,j,picked,r.setup))&&validSetup(r.setup)&&checks(r.passport)&&tests(r.tests)&&Number.isFinite(r.cost)&&r.budget===j.budget&&(r.result==='referred'?j.safety&&r.method==='refusal'&&r.candidate===null:r.result==='accepted'&&!j.safety&&validMethod(r.method)&&j.parts.some(c=>c.id===r.candidate));});
 }

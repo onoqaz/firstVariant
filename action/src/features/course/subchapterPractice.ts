@@ -46,7 +46,7 @@ export function getSubchapterPractice(
     return items;
   }
   if(moduleId==='46') {
-    push({id:'m46-scope',title:'Веб-осциллограф: CKP + CMP + OCV',reason:'Проверяй базовую синхронизацию при подтверждённом OCV = 0%, затем активный отклик.',badge:'Осциллограф',to:'/scope'});
+    push({id:'m46-scope',title:'Веб-осциллограф: CKP + CMP + OCV',reason:'Сравни условные сигналы; отдельная команда и физический упор нужны в архиве VVT.',badge:'Осциллограф',to:'/scope'});
     return items;
   }
   if(moduleId==='47') {

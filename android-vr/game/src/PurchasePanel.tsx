@@ -1,4 +1,5 @@
 import {careerMessage} from './careerCopy';
+import PurchaseOverview from './PurchaseOverview';
 import {useState} from 'react';
 import {PURCHASE_JOBS,PURCHASE_SOURCES,PURCHASE_LABELS,PURCHASE_DECISIONS,DECISION_LABELS,purchaseInitial,type PurchaseAction,type PurchaseReport} from './purchaseCareer';
 import {purchaseUnlocked,type GameState} from './model';
@@ -29,6 +30,7 @@ export default function PurchasePanel({state:s,onAction,onBack}:{state:GameState
    <div className="purchase-brief"><span className="kicker">{job.id} · {job.vehicle}</span><h3>{job.name}</h3><b>Клиент: {job.customer}</b><p>{job.description}</p><div className="purchase-money"><span>Бюджет клиента <b>{rub(job.budget)}</b></span><span>Цена объявления <b>{rub(job.offer)}</b></span></div></div>
    {state.stage==='brief'&&<button className="primary" onClick={()=>onAction({type:'accept'})}>Согласовать независимый осмотр</button>}
    {state.stage==='work'&&<>
+    <PurchaseOverview job={job} observed={state.observed} onObserve={source=>onAction({type:'observe',source})}/>
     <h3>Источники · {state.observed.length}/5</h3>
     <p className="tiny">Продавец у машины, папка истории и сканер у поста, отчёт условий на автомобиле и смета на столике. Можно читать здесь же при управлении без 3D.</p>
     {PURCHASE_SOURCES.map(source=><div key={source} className="purchase-source"><button className={state.observed.includes(source)?'active-control':''} data-testid={'purchase-source-'+source} onClick={()=>onAction({type:'observe',source})}>{state.observed.includes(source)?'✓ ':'○ '}{PURCHASE_LABELS[source]}</button>{state.observed.includes(source)&&<p>{job.files[source]}</p>}</div>)}

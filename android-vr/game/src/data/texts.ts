@@ -9,7 +9,8 @@ import skills from './text/ru.skills.json';
 import world from './text/ru.world.json';
 import circuit from './text/ru.circuit.json';
 import story from './text/ru.story.json';
-export const TEXTS=Object.freeze({...orders,...customers,...vehicles,...faults,...skills,...world,...circuit,...story});
+import hints from './text/ru.hints.json';
+export const TEXTS=Object.freeze({...orders,...customers,...vehicles,...faults,...skills,...world,...circuit,...story,...hints});
 export type TextUid=keyof typeof TEXTS;
 export const isTextUid=(uid:unknown):uid is TextUid=>typeof uid==='string'&&Object.hasOwn(TEXTS,uid);
 export function text(uid:TextUid,presentation?:PresentationPort):string{

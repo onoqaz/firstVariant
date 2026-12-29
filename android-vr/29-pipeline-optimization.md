@@ -601,3 +601,46 @@ family receipts. Initial W46 full baseline seeds these inputs; actual
 release-path scoped hit still **unproven until ordinary next change**.
 Full 91 historical campaign remains deliberate common/high-risk/
 periodic qualification, not default for proven local scoped edits.
+
+### W46 actual scoped release and sprint first cut
+
+Exact W46 draft 7714af01 [52488679570](https://github.com/onoqaz/firstVariant/actions/runs/52488679570):
+25/25 actual UI case variants, 13 separate projects, wall4m37,
+normal 2 smoke. All group keys from independent Docker jobs exactly
+matched the common snapshot; no full campaign. Trusted baseline
+52490062865: 91 browser marks, full30m57/job32m51, 13 genuine
+family receipts, course52490062864 green; common d8f3a896…
+
+Ordinary actual NTC quote update + roadmap `5cea201a`,
+[52496006674](https://github.com/onoqaz/firstVariant/actions/runs/52496006674):
+**scoped release wall3m29**, common unchanged, changed groups only
+ntc. 12 actual original family receipts reused (23 orders), NTC
+2 actual scenarios 1.6m, normal XP/save smoke2 55.1s, full skipped.
+Final gate independently verified all13 current actual/reused receipts
+in 18s, new exact playable18133173813, course52496006684 green.
+Main exact reuse/course green, Pages52496833888 independently verified
+all13 again, proof_mode scoped/original full52490062865, HTTPS exact
+5cea 10:03:42 UTC. This is real ordinary scoped publication, not
+synthetic benchmark. 13 small build jobs remain an optimization
+candidate for future source-only preplan; during the content sprint
+do not add another proof framework just to optimize a rare path.
+
+First frozen product draft `23513958`
+[52499812701](https://github.com/onoqaz/firstVariant/actions/runs/52499812701)
+green (course52499812661), wall5m21: all25 family, normal2 smoke,
+normal system story 6 real orders/four systems/final report/both
+endings/v1 reload 1.3m, world actual GLB3/workbench→street→home
+journal→exit→bus/notice/mobile 2.9m. Previous draft80c world test
+timed out only on redundant final long backtracking; fix removed
+that duplicate, not geometry/time limit. Actual world/story artifacts
+18134868897/18136435280. Exact first trusted qualification pending
+at preparation of next cut; no claim released before evidence.
+
+System specs discovered from actual files (story, world, subsequent
+compatibility/hints/tuning), independent project jobs in parallel;
+normal smoke remains 2. Keep periodic/shared-high-risk full campaign
+for common model/save/feature unions, batch actual features instead
+of a separate full per small branch. Source-only role of local
+developer tools merge_scope/scaffold explicitly excluded; unknown
+new tool paths still included by default. Generated game data remain
+tracked/validated.

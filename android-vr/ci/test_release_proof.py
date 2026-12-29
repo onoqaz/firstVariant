@@ -173,6 +173,9 @@ class ReleaseEvidenceTests(unittest.TestCase):
             validate_input(report|{"input":bad,"input_hash":canonical_hash(bad)})
         self.assertTrue(excluded("android-vr/tools/source_index.py"))
         self.assertTrue(excluded("android-vr/tools/context_log.py"))
+        for tool in ("merge_scope.py","scaffold-order.mjs","README-scaffold-order.md","examples/scaffold-order.demo.json"):
+            self.assertTrue(excluded("android-vr/tools/"+tool))
+        self.assertFalse(excluded("android-vr/tools/examples/unknown-runtime.json"))
         self.assertTrue(excluded("android-vr/context-events/event."+"a"*32+".json"))
         self.assertFalse(excluded("android-vr/context-events/runtime.json"))
         self.assertFalse(excluded("android-vr/tools/new_runtime_tool.py"))
