@@ -8,7 +8,7 @@ from release_proof import (
     MANIFEST, RELEASE_STEPS, COURSE_STEPS, make_manifest, verify_manifest, valid_run,
     valid_job, valid_artifact, select_proof, course_status, main_green,
     INPUT_FULL_STEPS, CONTENT_STEPS, canonical_hash, file_hashes, exact_receipt,
-    verified_original,
+    verified_original, validate_input,
 )
 
 from input_proof import excluded, find_original
@@ -143,6 +143,32 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertTrue(excluded("android-vr/assets-lab/tools.json"))
         self.assertFalse(excluded("android-vr/game/src/model.ts"))
         self.assertFalse(excluded("android-vr/unclassified.json"))
+
+    def test_semantic_graphics_and_kernel_abi(self):
+        # Same pinned execution stack with two observed cloud kernel flavours
+        # can share a key; different major/minor ABI or backend cannot.
+        env={"runner_os":"Linux","runner_arch":"X64","image_os":"ubuntu24","image_version":"1",
+             "host_os_release":"a"*64,"docker":"28","compose":"2","kernel_abi":"Linux 7.0 x86_64",
+             "container":{"node":"22","npm":"10","browser":"134","playwright":"1.51.1",
+                          "platform":"linux","arch":"x64","qa_dependencies":"b"*64,"game_dependencies":"c"*64,
+                          "graphics":{"vendor":"Google","renderer":"SwiftShader","version":"WebGL 2",
+                                      "shading_language":"GLSL ES 3.0","max_texture_size":8192,
+                                      "fragment_high_float":[127,127,23],
+                                      "launch_args":["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]}}}
+        payload={"schema":2,"tracked_input_hash":"a"*64,"environment":env}
+        report={"input":payload,"input_hash":canonical_hash(payload),"observed":{"host_kernel":"Linux 7.0.0-1018-aws x86_64"}}
+        other=report|{"observed":{"host_kernel":"Linux 7.0.0-1020-azure x86_64"}}
+        self.assertEqual(validate_input(report),validate_input(other))
+        with self.assertRaises(ValueError):
+            validate_input(report|{"observed":{"host_kernel":"Linux 7.1.0-1020-azure x86_64"}})
+        no_gpu=env|{"container":env["container"]|{"graphics":env["container"]["graphics"]|{"renderer":"unknown"}}}
+        bad=payload|{"environment":no_gpu}
+        with self.assertRaises(ValueError):
+            validate_input(report|{"input":bad,"input_hash":canonical_hash(bad)})
+        self.assertTrue(excluded("android-vr/tools/source_index.py"))
+        self.assertFalse(excluded("android-vr/tools/new_runtime_tool.py"))
+        self.assertFalse(excluded("курс по автоэлектрике/metadata/M01.json"))
+        self.assertFalse(excluded("shared/course-registry.mjs"))
 
     def test_manifest_checked_against_all_actual_files(self):
         with tempfile.TemporaryDirectory() as tmp:

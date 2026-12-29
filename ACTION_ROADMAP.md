@@ -2,7 +2,7 @@
 
 > Обновлено: 2026-12-28 · Единый документ (объединяет бывшие `REFACTORING_PLAN.md` и `SVG_TO_SIMULATORS_PLAN.md`).
 > Стек: React 19 + Vite 6 + Tailwind 4 + TS 5.8 (strict) · API: Node 22 `node:sqlite` · Деплой: Docker (nginx + api).
-> **Фактический масштаб:** **44 модуля** (`01`–`44`), **214 SVG** в `курс по автоэлектрике/images/`, **111 интерактивных замен** (51,9 %) в `svgReplacementRegistry.ts`, **3** автономных 3D-разреза в `public/models-3d/` (`automotive-starter.html`, `automotive-alternator.html`, `automotive-wiper-park.html`).
+> **Фактический масштаб:** **52 модуля** (`01`–`52`), **246 SVG** в `курс по автоэлектрике/images/`, **111 интерактивных замен** (45,1 %) в `svgReplacementRegistry.ts`, **3** автономных 3D-разреза в `public/models-3d/` (`automotive-starter.html`, `automotive-alternator.html`, `automotive-wiper-park.html`).
 > **Локальные проверки:** `action/node_modules` установлен, `npm run lint`, `npm run typecheck`, `npm test` запускаются напрямую.
 
 ---

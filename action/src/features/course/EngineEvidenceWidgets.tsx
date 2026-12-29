@@ -87,3 +87,325 @@ export function TrimArchiveWidget(){
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }
+
+export function misfireRatePercent(misfireCount: number, rpm: number, windowSec: number, validWindow: boolean): number | null {
+  if (!validWindow || !Number.isFinite(misfireCount) || misfireCount < 0 || !Number.isFinite(rpm) || rpm <= 0 || !Number.isFinite(windowSec) || windowSec <= 0) {
+    return null;
+  }
+  const events = (rpm / 120) * windowSec;
+  return Math.round((misfireCount / events) * 10000) / 100;
+}
+
+export function crankDegFromCamDeg(camDeg: number): number | null {
+  return Number.isFinite(camDeg) ? Math.round(camDeg * 2 * 100) / 100 : null;
+}
+
+export function vvtTrackingError(targetDeg: number, actualDeg: number, ocvLogged: boolean): number | null {
+  if (!ocvLogged || !Number.isFinite(targetDeg) || !Number.isFinite(actualDeg)) return null;
+  return Math.round((actualDeg - targetDeg) * 100) / 100;
+}
+
+export function MisfireArchiveWidget(){
+ const [scenario,setScenario]=useState<'coil'|'mech'>('coil');
+ const [step,setStep]=useState<'before'|'after'>('before');
+ const [mode,setMode]=useState<'same'|'other'>('same');
+ const [mil,setMil]=useState<'solid'|'blink'>('solid');
+ const [entries,setEntries]=useState<Partial<Record<'before'|'after',boolean>>>({});
+ const [archive,setArchive]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const counts=step==='before'
+  ?{c2:scenario==='coil'?42:55,c3:0}
+  :scenario==='coil'?{c2:0,c3:38}:{c2:54,c3:0};
+ const rate=misfireRatePercent(counts.c2||counts.c3,1200,10,mode==='same'&&mil==='solid');
+ const change=(s:'coil'|'mech')=>{setScenario(s);setStep('before');setMode('same');setMil('solid');setEntries({});setArchive(false);setFeedback('');};
+ const record=()=>{
+  if(mil==='blink'){setFeedback('Стоп-фактор: при мигающем MIL продолжать нагрузку нельзя.');return;}
+  if(mode!=='same'){setFeedback('Нужен сопоставимый режим до и после перестановки.');return;}
+  setEntries(x=>({...x,[step]:true}));setFeedback('Запись Mode $06 сохранена ('+(step==='before'?'до swap':'после swap')+').');
+ };
+ const ready=Boolean(entries.before&&entries.after&&archive&&mil==='solid');
+ const answer=(guess:'coil'|'mech')=>setFeedback(!ready?'Сначала сохрани записи до/после в одном режиме и открой независимый отчёт.':guess===scenario?'Верно: вывод подтверждён в учебной модели. После ремонта повторить тот же режим (0/0).':'Сверь перенос счётчика после одиночного swap и независимый отчёт.');
+ return <section className={shell} aria-label="Архив пропусков воспламенения">
+  <h3 className="font-extrabold">Интерактив · пропуски воспламенения и swap-тест</h3>
+  <p className="text-xs text-slate-300">Вымышленные данные Mode $06 (1200 об/мин, окно 10 с, 100 рабочих ходов на цилиндр).</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='coil'?selected:'')} onClick={()=>change('coil')}>Архив 1</button><button className={button+(scenario==='mech'?selected:'')} onClick={()=>change('mech')}>Архив 2</button></div>
+  <div className="flex gap-2 flex-wrap"><button className={button+(step==='before'?selected:'')} onClick={()=>setStep('before')}>До одиночного swap</button><button className={button+(step==='after'?selected:'')} onClick={()=>setStep('after')}>После swap катушки 2↔3</button></div>
+  <label className="block text-xs">Режим наблюдения<select aria-label="Режим наблюдения" className="block w-full rounded bg-slate-800 p-2" value={mode} onChange={e=>setMode(e.target.value==='same'?'same':'other')}><option value="same">Тот же режим (нагрузка, прогрет)</option><option value="other">Другой режим / неизвестно</option></select></label>
+  <label className="block text-xs">Статус MIL<select aria-label="Статус MIL" className="block w-full rounded bg-slate-800 p-2" value={mil} onChange={e=>setMil(e.target.value==='solid'?'solid':'blink')}><option value="solid">Горит постоянно (учебное окно)</option><option value="blink">Мигает (стоп-фактор)</option></select></label>
+  <p className="font-mono" aria-live="polite">{`Mode $06: Цил.2 = ${counts.c2} · Цил.3 = ${counts.c3} · оценка доли: ${rate===null?'невалидно':rate.toLocaleString('ru-RU')+'%'}`}</p>
+  <button className={button} onClick={record}>Записать окно Mode $06</button>
+  <p>Записи: {Object.keys(entries).length}/2</p>
+  <button className={button} onClick={()=>setArchive(true)}>Открыть независимый отчёт</button>
+  {archive&&<p className="text-sm">{scenario==='coil'?'Переставлена только катушка 2↔3; Fuel Cut не активен; относительная компрессия ровная по цилиндрам.':'После отдельных swap катушки и свечи счётчик остался на цил. 2; относительная компрессия просажена по цил. 2.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('coil')}>Ветвь катушки цилиндра 2</button><button className={button} onClick={()=>answer('mech')}>Механическая гипотеза цилиндра 2</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function VvtArchiveWidget(){
+ const [scenario,setScenario]=useState<'hydraulic'|'mechanical'>('hydraulic');
+ const [point,setPoint]=useState<'base'|'active'>('base');
+ const [ocv,setOcv]=useState<'logged'|'missing'>('logged');
+ const [entries,setEntries]=useState<Partial<Record<'base'|'active',number>>>({});
+ const [archive,setArchive]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const row=point==='base'
+  ?scenario==='hydraulic'?{target:0,actual:0,duty:0}:{target:0,actual:14,duty:0}
+  :scenario==='hydraulic'?{target:20,actual:8,duty:75}:{target:20,actual:34,duty:60};
+ const err=vvtTrackingError(row.target,row.actual,ocv==='logged');
+ const change=(s:'hydraulic'|'mechanical')=>{setScenario(s);setPoint('base');setOcv('logged');setEntries({});setArchive(false);setFeedback('');};
+ const record=()=>{
+  if(err===null){setFeedback('Без фиксации команды OCV оценка цепи и отклика недопустима.');return;}
+  setEntries(x=>({...x,[point]:err}));setFeedback('Точка VVT зафиксирована ('+(point==='base'?'OCV = 0%':'активный режим')+').');
+ };
+ const ready=entries.base!==undefined&&entries.active!==undefined&&archive;
+ const answer=(guess:'hydraulic'|'mechanical')=>setFeedback(!ready?'Сначала сохрани базовую и активную точки с OCV и открой независимый отчёт.':guess===scenario?'Верно: вывод относится к учебной модели. Повторить обе точки после ремонта.':'Сопоставь базовую точку при OCV = 0%, ошибку Error = Actual − Target и отчёт.');
+ return <section className={shell} aria-label="Архив фазорегулятора VVT">
+  <h3 className="font-extrabold">Интерактив · CKP + CMP + команда OCV</h3>
+  <p className="text-xs text-slate-300">Вымышленная модель (градусы коленвала, 1° CMP = 2° CKP).</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='hydraulic'?selected:'')} onClick={()=>change('hydraulic')}>Архив 1</button><button className={button+(scenario==='mechanical'?selected:'')} onClick={()=>change('mechanical')}>Архив 2</button></div>
+  <div className="flex gap-2 flex-wrap"><button className={button+(point==='base'?selected:'')} onClick={()=>setPoint('base')}>База (OCV = 0%)</button><button className={button+(point==='active'?selected:'')} onClick={()=>setPoint('active')}>Активный режим</button></div>
+  <label className="block text-xs">Запись команды OCV<select aria-label="Запись команды OCV" className="block w-full rounded bg-slate-800 p-2" value={ocv} onChange={e=>setOcv(e.target.value==='logged'?'logged':'missing')}><option value="logged">OCV записан в том же архиве</option><option value="missing">OCV не записан (неизвестно)</option></select></label>
+  <p className="font-mono" aria-live="polite">{err===null?'Нет записи OCV — данных недостаточно':`Target ${signed(row.target)}° · Actual ${signed(row.actual)}° · OCV ${row.duty}% · Error: ${signed(err)}° КВ`}</p>
+  <button className={button} onClick={record}>Записать точку VVT</button>
+  <p>Записи: {Object.keys(entries).length}/2</p>
+  <button className={button} onClick={()=>setArchive(true)}>Открыть независимый отчёт</button>
+  {archive&&<p className="text-sm">{scenario==='hydraulic'?'На горячем моторе давление/подвижность OCV снижены; базовая фаза CKP/CMP при OCV = 0% совпадает с эталоном.':'При подтверждённом OCV = 0% вал CMP смещён на 7° распредвала (14° коленвала) от эталона.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('hydraulic')}>Гидравлический / исполнительный отклик</button><button className={button} onClick={()=>answer('mechanical')}>Механический сдвиг базы ГРМ</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function volumetricEfficiency(
+  mafGs: number,
+  displacementL: number,
+  rpm: number,
+  baroKpa: number,
+  iatC: number,
+  validLog: boolean
+): number | null {
+  if (
+    !validLog ||
+    ![mafGs, displacementL, rpm, baroKpa, iatC].every(Number.isFinite) ||
+    mafGs < 0 ||
+    displacementL <= 0 ||
+    rpm <= 0 ||
+    baroKpa <= 0 ||
+    iatC + 273.15 <= 0
+  ) {
+    return null;
+  }
+  const rho = baroKpa / (0.28705 * (iatC + 273.15));
+  const theoreticalGs = (displacementL * rpm * rho) / 120;
+  return Math.round((mafGs / theoreticalGs) * 1000) / 10;
+}
+
+export function fuelPumpRpmFromPeriodMs(revPeriodMs: number, singleWireClamp: boolean): number | null {
+  if (!singleWireClamp || !Number.isFinite(revPeriodMs) || revPeriodMs <= 0) return null;
+  return Math.round(60000 / revPeriodMs);
+}
+
+export function coilRampSlopeApMs(supplyV: number, inductanceMh: number): number | null {
+  if (!Number.isFinite(supplyV) || !Number.isFinite(inductanceMh) || supplyV <= 0 || inductanceMh <= 0) {
+    return null;
+  }
+  return Math.round((supplyV / inductanceMh) * 100) / 100;
+}
+
+export function VeLogArchiveWidget(){
+ const [scenario,setScenario]=useState<'maf'|'exhaust'>('maf');
+ const [sampling,setSampling]=useState<'fast'|'slow'>('fast');
+ const [meta,setMeta]=useState<'present'|'missing'>('present');
+ const [logged,setLogged]=useState(false);
+ const [archive,setArchive]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const ve=volumetricEfficiency(33,2.0,3000,101.3,20,sampling==='fast'&&meta==='present');
+ const change=(s:'maf'|'exhaust')=>{setScenario(s);setSampling('fast');setMeta('present');setLogged(false);setArchive(false);setFeedback('');};
+ const record=()=>{
+  if(ve===null){setFeedback('Недостаточно данных: нужен быстрый лог (4–5 PID) с TPS и BARO.');return;}
+  setLogged(true);setFeedback('Короткий лог VE зафиксирован.');
+ };
+ const answer=(guess:'maf'|'exhaust')=>setFeedback(!logged||!archive?'Сначала зафиксируй валидный короткий лог и открой независимый отчёт.':guess===scenario?'Верно: вывод подтверждён в учебной модели. Повторить тот же короткий лог после ремонта.':'Сверь коррекции STFT/LTFT и независимый отчёт выпуска.');
+ return <section className={shell} aria-label="Архив объёмной эффективности VE">
+  <h3 className="font-extrabold">Интерактив · расчёт VE и частота опроса лога</h3>
+  <p className="text-xs text-slate-300">Вымышленный 2,0 л ДВС: 3000 об/мин, BARO 101,3 кПа, IAT 20 °C, MAF = 33 г/с.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='maf'?selected:'')} onClick={()=>change('maf')}>Архив 1</button><button className={button+(scenario==='exhaust'?selected:'')} onClick={()=>change('exhaust')}>Архив 2</button></div>
+  <label className="block text-xs">Список PID<select aria-label="Список PID" className="block w-full rounded bg-slate-800 p-2" value={sampling} onChange={e=>setSampling(e.target.value==='fast'?'fast':'slow')}><option value="fast">4–5 ключевых PID (шаг 200 мс)</option><option value="slow">25 PID (шаг 1200 мс, aliasing)</option></select></label>
+  <label className="block text-xs">TPS и BARO в логе<select aria-label="TPS и BARO" className="block w-full rounded bg-slate-800 p-2" value={meta} onChange={e=>setMeta(e.target.value==='present'?'present':'missing')}><option value="present">Записаны</option><option value="missing">Отсутствуют</option></select></label>
+  <p className="font-mono" aria-live="polite">{ve===null?'Лог невалиден для оценки VE':`Расчётная VE ≈ ${ve.toLocaleString('ru-RU')}% · STFT под нагрузкой: ${scenario==='maf'?'+18% / LTFT +9%':'≈ 0% / LTFT +1%'}`}</p>
+  <button className={button} onClick={record}>Зафиксировать короткий лог</button>
+  <button className={button} onClick={()=>setArchive(true)}>Открыть независимый отчёт</button>
+  {archive&&<p className="text-sm">{scenario==='maf'?'Противодавление выпуска в пределах нормы модели; требуется проверка MAF и герметичности впуска.':'Независимый тест Px / противодавления показал повышенное сопротивление на выпуске.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('maf')}>Занижающий MAF / ошибка учёта воздуха</button><button className={button} onClick={()=>answer('exhaust')}>Ограничение выпуска</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function CurrentRampArchiveWidget(){
+ const [scenario,setScenario]=useState<'pump'|'coil'>('pump');
+ const [wires,setWires]=useState<'one'|'two'>('one');
+ const [zeroed,setZeroed]=useState<'yes'|'no'>('yes');
+ const [recorded,setRecorded]=useState(false);
+ const [archive,setArchive]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const valid=wires==='one'&&zeroed==='yes';
+ const pumpRpm=fuelPumpRpmFromPeriodMs(10,wires==='one');
+ const coilSlope=coilRampSlopeApMs(12,scenario==='coil'?2:4);
+ const change=(s:'pump'|'coil')=>{setScenario(s);setWires('one');setZeroed('yes');setRecorded(false);setArchive(false);setFeedback('');};
+ const record=()=>{
+  if(wires==='two'){setFeedback('Захвачены два встречных провода (+ и −): клещи показывают 0,0 А.');return;}
+  if(zeroed!=='yes'){setFeedback('Сначала выполни обнуление (Zero) DC-клещей.');return;}
+  setRecorded(true);setFeedback('Токограмма зафиксирована на одном проводе с обнулением.');
+ };
+ const answer=(guess:'pump'|'coil')=>setFeedback(!recorded||!archive?'Сначала зафиксируй валидный замер клещами и открой независимый отчёт.':guess===scenario?'Верно: вывод подтверждён в учебной модели. Повторить токограмму после ремонта.':'Сверь период/форму пульсаций и наклон dI/dt с отчётом.');
+ return <section className={shell} aria-label="Архив токового рампирования">
+  <h3 className="font-extrabold">Интерактив · токовые клещи DC и форма тока</h3>
+  <p className="text-xs text-slate-300">Вымышленная низковольтная цепь (не GDI/пьезо). Диапазон клещей: 20–60 А.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='pump'?selected:'')} onClick={()=>change('pump')}>Архив 1</button><button className={button+(scenario==='coil'?selected:'')} onClick={()=>change('coil')}>Архив 2</button></div>
+  <label className="block text-xs">Охват проводников<select aria-label="Охват проводников" className="block w-full rounded bg-slate-800 p-2" value={wires} onChange={e=>setWires(e.target.value==='one'?'one':'two')}><option value="one">Строго 1 проводник</option><option value="two">Оба провода (+ и −)</option></select></label>
+  <label className="block text-xs">Обнуление клещей<select aria-label="Обнуление клещей" className="block w-full rounded bg-slate-800 p-2" value={zeroed} onChange={e=>setZeroed(e.target.value==='yes'?'yes':'no')}><option value="yes">Выполнено (Zero)</option><option value="no">Не выполнено</option></select></label>
+  <p className="font-mono" aria-live="polite">{!valid?(wires==='two'?'Показание: 0,0 А (магнитная компенсация)':'Требуется обнуление DC-клещей'):scenario==='pump'?`8 ламелей, T_об = 10 мс → ${pumpRpm} об/мин · провал 2 горбов раз за оборот`:`Катушка цил. 2: dI/dt = ${coilSlope?.toLocaleString('ru-RU')} А/мс (соседние: 3,0 А/мс)`}</p>
+  <button className={button} onClick={record}>Зафиксировать токограмму</button>
+  <button className={button} onClick={()=>setArchive(true)}>Открыть независимый отчёт</button>
+  {archive&&<p className="text-sm">{scenario==='pump'?'Первичные фронты катушек ровные (3,0 А/мс); на коллекторном насосе повторяющийся провал 2 соседних ламелей.':'Насос даёт ровные 8 горбов; на катушке цил. 2 наклон dI/dt удвоен (снижение индуктивности L).'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('pump')}>Износ ламелей коллектора насоса</button><button className={button} onClick={()=>answer('coil')}>Межвитковое КЗ катушки цил. 2</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function mode06UsagePercent(value: number, maxLimit: number, monitorCompleted: boolean): number | null {
+  if (!monitorCompleted || !Number.isFinite(value) || !Number.isFinite(maxLimit) || maxLimit <= 0 || value < 0) {
+    return null;
+  }
+  return Math.round((value / maxLimit) * 1000) / 10;
+}
+
+export function sentTickUs(syncPulseUs: number): number | null {
+  if (!Number.isFinite(syncPulseUs) || syncPulseUs <= 0) return null;
+  return Math.round((syncPulseUs / 56) * 100) / 100;
+}
+
+export function sentNibbleFromPulseUs(pulseUs: number, tickUs: number): number | null {
+  if (!Number.isFinite(pulseUs) || !Number.isFinite(tickUs) || tickUs <= 0) return null;
+  const val = Math.round(pulseUs / tickUs) - 12;
+  return val >= 0 && val <= 15 ? val : null;
+}
+
+export function EcuStrategyArchiveWidget(){
+ const [scenario,setScenario]=useState<'substituted'|'permanent'>('substituted');
+ const [independent,setIndependent]=useState<'no'|'yes'>('no');
+ const [readinessChecked,setReadinessChecked]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const usage=mode06UsagePercent(0.42,0.45,true);
+ const change=(s:'substituted'|'permanent')=>{setScenario(s);setIndependent('no');setReadinessChecked(false);setFeedback('');};
+ const answer=(guess:'substituted'|'permanent')=>{
+  if(independent!=='yes'||!readinessChecked){setFeedback('Сначала проверь статус мониторов ($0A/Readiness) и независимое измерение.');return;}
+  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь код цепи, статус мониторов и независимый замер.');
+ };
+ return <section className={shell} aria-label="Архив стратегий ЭБУ и OBD-II">
+  <h3 className="font-extrabold">Интерактив · стратегии ЭБУ, Mode $06 и $0A</h3>
+  <p className="text-xs text-slate-300">Вымышленный архив: оценка запаса Mode $06, подменных значений и Permanent DTC ($0A).</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='substituted'?selected:'')} onClick={()=>change('substituted')}>Архив 1</button><button className={button+(scenario==='permanent'?selected:'')} onClick={()=>change('permanent')}>Архив 2</button></div>
+  <p className="font-mono text-xs">{scenario==='substituted'?'OBD-II ECT: 85 °C · вентилятор: MAX · активен код цепи ECT':`Mode $0A: P0420 · $03/$07 пусты · Mode $06 запас: ${usage}% (0,42 / 0,45)`}</p>
+  <button className={button+(readinessChecked?selected:'')} onClick={()=>setReadinessChecked(true)}>Проверить Readiness и Enable Criteria</button>
+  {readinessChecked&&<p className="text-sm">{scenario==='substituted'?'Монитор цепи ECT зафиксировал выход за диапазон; показание 85 °C может быть аварийной подменой.':'EVAP/CAT = INCOMPLETE; уровень топлива 95% и активен блокирующий код P0128.'}</p>}
+  <label className="block text-xs">Независимая проверка<select aria-label="Независимая проверка" className="block w-full rounded bg-slate-800 p-2" value={independent} onChange={e=>setIndependent(e.target.value==='yes'?'yes':'no')}><option value="no">Не выполнялась (только OBD-II)</option><option value="yes">Выполнена (термометр / разъём / схема)</option></select></label>
+  {independent==='yes'&&<p className="text-sm">{scenario==='substituted'?'На разъёме ЭБУ 5,00 В (обрыв Pull-Up), независимый термометр показывает 25 °C.':'После устранения P0128 и выполнения окна топлива требуется ездовой цикл для самоочистки $0A.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('substituted')}>Подменное значение при обрыве</button><button className={button} onClick={()=>answer('permanent')}>Незавершённый монитор и $0A</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function SentUdsArchiveWidget(){
+ const [scenario,setScenario]=useState<'sent'|'uds'>('sent');
+ const [tool,setTool]=useState<'dmm'|'dso'>('dmm');
+ const [checked,setChecked]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const tick=sentTickUs(168);
+ const nibble=tick===null?null:sentNibbleFromPulseUs(51,tick);
+ const change=(s:'sent'|'uds')=>{setScenario(s);setTool('dmm');setChecked(false);setFeedback('');};
+ const answer=(guess:'sent'|'uds')=>{
+  if(scenario==='sent'&&tool!=='dso'){setFeedback('На линии SENT мультиметр DC усредняет до ~2,5 В. Подключи DSO с декодером.');return;}
+  if(!checked){setFeedback('Сначала открой отчёт декодера / кода ответа NRC.');return;}
+  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь данные осциллографа/CRC и расшифровку кода NRC.');
+ };
+ return <section className={shell} aria-label="Архив SENT и UDS">
+  <h3 className="font-extrabold">Интерактив · декодер SENT (J2716) и UDS NRC</h3>
+  <p className="text-xs text-slate-300">Вымышленные кадры без обхода защитных шлюзов SGW/SFD.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='sent'?selected:'')} onClick={()=>change('sent')}>Архив 1 (SENT)</button><button className={button+(scenario==='uds'?selected:'')} onClick={()=>change('uds')}>Архив 2 (UDS)</button></div>
+  <label className="block text-xs">Прибор<select aria-label="Выбор прибора" className="block w-full rounded bg-slate-800 p-2" value={tool} onChange={e=>setTool(e.target.value==='dso'?'dso':'dmm')}><option value="dmm">Мультиметр DC</option><option value="dso">Осциллограф (DSO) + декодер / UDS-лог</option></select></label>
+  <p className="font-mono text-xs">{scenario==='sent'?(tool==='dmm'?'Мультиметр DC: 2,5 В постоянно (усреднение)':`Sync 168 мкс → ${tick} мкс/тик · импульс 51 мкс → ниббл ${nibble}`):'Ответ блока на $31: 0x7F 31 22'}</p>
+  <button className={button+(checked?selected:'')} onClick={()=>setChecked(true)}>Открыть отчёт CRC / NRC</button>
+  {checked&&<p className="text-sm">{scenario==='sent'?'Кадры живые; ошибки CRC резко растут при росте оборотов (помехи EMI / масса жгута).':'NRC 0x22 = ConditionsNotCorrect: напряжение АКБ и температура вне окна предусловий. Блок исправен.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('sent')}>Живой SENT с помехами CRC (EMI)</button><button className={button} onClick={()=>answer('uds')}>Отказ предусловий UDS NRC 0x22</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function leakDownPercent(inputBar: number, cylinderBar: number, tdcCompressionConfirmed: boolean): number | null {
+  if (!tdcCompressionConfirmed || !Number.isFinite(inputBar) || !Number.isFinite(cylinderBar) || inputBar <= 0 || cylinderBar < 0 || cylinderBar > inputBar) {
+    return null;
+  }
+  return Math.round(((inputBar - cylinderBar) / inputBar) * 1000) / 10;
+}
+
+export function orderFrequencyHz(rpm: number, order: number): number | null {
+  if (!Number.isFinite(rpm) || !Number.isFinite(order) || rpm <= 0 || order <= 0) return null;
+  return Math.round((rpm / 60) * order * 100) / 100;
+}
+
+export function busCurrentAmps(powerW: number, voltageV: number): number | null {
+  if (!Number.isFinite(powerW) || !Number.isFinite(voltageV) || powerW < 0 || voltageV <= 0) return null;
+  return Math.round((powerW / voltageV) * 100) / 100;
+}
+
+export function MechNvhArchiveWidget(){
+ const [scenario,setScenario]=useState<'leakdown'|'nvh'>('leakdown');
+ const [check,setCheck]=useState<'none'|'valid'>('none');
+ const [report,setReport]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const leak=leakDownPercent(6.0,4.2,check==='valid');
+ const t1=orderFrequencyHz(600,1);
+ const e2=orderFrequencyHz(1800,2);
+ const change=(s:'leakdown'|'nvh')=>{setScenario(s);setCheck('none');setReport(false);setFeedback('');};
+ const answer=(guess:'leakdown'|'nvh')=>{
+  if(check!=='valid'||!report){setFeedback('Сначала подтверди условие теста (ВМТ сжатия / смену передачи) и открой отчёт.');return;}
+  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь направление утечки и привязку частоты к скорости/оборотам.');
+ };
+ return <section className={shell} aria-label="Архив механики и NVH">
+  <h3 className="font-extrabold">Интерактив · Leak-Down и частотный NVH</h3>
+  <p className="text-xs text-slate-300">Безразборная диагностика до снятия ГБЦ или замены подушек ДВС.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='leakdown'?selected:'')} onClick={()=>change('leakdown')}>Архив 1 (Leak-Down)</button><button className={button+(scenario==='nvh'?selected:'')} onClick={()=>change('nvh')}>Архив 2 (NVH)</button></div>
+  <label className="block text-xs">{scenario==='leakdown'?'Положение цилиндра':'Проверка на скорости 80 км/ч'}<select aria-label="Условие проверки" className="block w-full rounded bg-slate-800 p-2" value={check} onChange={e=>setCheck(e.target.value==='valid'?'valid':'none')}><option value="none">Не подтверждено</option><option value="valid">{scenario==='leakdown'?'ВМТ сжатия + фиксация КВ':'Переключение 5→4 (частота не изменилась)'}</option></select></label>
+  <p className="font-mono text-xs">{scenario==='leakdown'?(leak===null?'Нужна ВМТ сжатия':`Leak-Down: 6,0 → 4,2 бар = ${leak}%`):`Пик вибрации: 10 Гц · T1 колеса (600 об/мин): ${t1} Гц · E2 (1800): ${e2} Гц`}</p>
+  <button className={button+(report?selected:'')} onClick={()=>setReport(true)}>Открыть независимый отчёт</button>
+  {report&&<p className="text-sm">{scenario==='leakdown'?'Шипение слышно в выхлопной трубе; пузырей в бачке ОЖ на холодную нет.':'Пик 10 Гц стабилен при смене передачи и совпадает с T1 вращения колеса.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('leakdown')}>Негерметичность выпускного клапана</button><button className={button} onClick={()=>answer('nvh')}>Дисбаланс / биение колеса (T1)</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}
+
+export function ModernSystemsArchiveWidget(){
+ const [scenario,setScenario]=useState<'lpg'|'mhev'>('lpg');
+ const [step,setStep]=useState<'no'|'yes'>('no');
+ const [report,setReport]=useState(false);
+ const [feedback,setFeedback]=useState('');
+ const i48=busCurrentAmps(2400,48);
+ const i12=busCurrentAmps(2400,12);
+ const change=(s:'lpg'|'mhev')=>{setScenario(s);setStep('no');setReport(false);setFeedback('');};
+ const answer=(guess:'lpg'|'mhev')=>{
+  if(step!=='yes'||!report){setFeedback('Сначала выполни безопасный разделяющий шаг и открой отчёт.');return;}
+  setFeedback(guess===scenario?'Верно: вывод подтверждён в учебной модели.':'Сверь влияние перекрытия газа и работу DC-DC 48→12 В.');
+ };
+ return <section className={shell} aria-label="Архив ГБО и 48 В MHEV">
+  <h3 className="font-extrabold">Интерактив · ГБО и 48 В MHEV</h3>
+  <p className="text-xs text-slate-300">Вымышленный архив: отделение газовой системы и расчёт токов 48 В vs 12 В.</p>
+  <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='lpg'?selected:'')} onClick={()=>change('lpg')}>Архив 1 (ГБО)</button><button className={button+(scenario==='mhev'?selected:'')} onClick={()=>change('mhev')}>Архив 2 (48 В)</button></div>
+  <p className="font-mono text-xs">{scenario==='lpg'?'LTFT: −20% · жалобы на утренний и горячий пуск':`P = 2400 Вт → 48 В: ${i48} А · 12 В: ${i12} А (потери I²R ниже в 16×)`}</p>
+  <button className={button+(step==='yes'?selected:'')} onClick={()=>setStep('yes')}>{scenario==='lpg'?'Безопасно перекрыть газ и проверить на бензине':'Проверить статус и выход DC-DC 48→12 В'}</button>
+  <button className={button+(report?selected:'')} onClick={()=>setReport(true)}>Открыть независимый отчёт</button>
+  {report&&<p className="text-sm">{scenario==='lpg'?'На чистом бензине коррекции выравниваются; на вакуумной трубке редуктора выявлена утечка газа.':'BSG заряжает литиевую АКБ 48 В, но преобразователь DC-DC не выдаёт заряд в сеть 12 В.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('lpg')}>Ветвь ГБО (утечка редуктора)</button><button className={button} onClick={()=>answer('mhev')}>Отказ ветви DC-DC 48→12 В</button></div>
+  {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
+ </section>;
+}

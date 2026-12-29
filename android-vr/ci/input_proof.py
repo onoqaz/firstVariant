@@ -14,9 +14,9 @@ from release_proof import (HEX, canonical_hash, file_hashes, validate_static, va
 # These namespaces are independently validated or are design-only. All other
 # tracked files, including unknown additions, are included by default.
 def excluded(name):
-    return (name == "ACTION_ROADMAP.md"
+    return (name in ("ACTION_ROADMAP.md", "android-vr/tools/source_index.py")
             or re.fullmatch(r"android-vr/[^/]+\.md", name) is not None
-            or name.startswith(("action/", "курс по автоэлектрике/", "android-vr/assets-lab/")))
+            or name.startswith(("action/", "android-vr/assets-lab/")))
 
 
 def command(args, timeout=30, cwd=None):
@@ -78,10 +78,36 @@ const output={
   playwright:require('playwright/package.json').version,platform:process.platform,arch:process.arch,
   browser:cp.execFileSync(browser,['--version'],{encoding:'utf8'}).trim(),
   browsers:fs.readdirSync('/ms-playwright').sort(),
-  qa_dependencies:hashTree('/workspace/qa/node_modules'),
-  game_dependencies:hashTree('/workspace/game/node_modules')
+  qa_dependencies:hashTree('/workspace/android-vr/qa/node_modules'),
+  game_dependencies:hashTree('/workspace/android-vr/game/node_modules')
 };
-console.log(JSON.stringify(output));
+// Capture the actual software renderer in the pinned browser. Host kernel
+// cloud flavour is observational only after this semantic check succeeds.
+const launchArgs=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'];
+(async()=>{
+  const browser=await pw.chromium.launch({headless:true,args:launchArgs});
+  try{
+    const page=await browser.newPage();
+    output.graphics=await page.evaluate(()=>{
+      const gl=document.createElement('canvas').getContext('webgl2');
+      if(!gl)throw Error('WebGL2 unavailable');
+      const debug=gl.getExtension('WEBGL_debug_renderer_info');
+      if(!debug)throw Error('Renderer identity unavailable');
+      const high=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
+      return {
+        vendor:gl.getParameter(debug.UNMASKED_VENDOR_WEBGL),
+        renderer:gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+        version:gl.getParameter(gl.VERSION),
+        shading_language:gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+        max_texture_size:gl.getParameter(gl.MAX_TEXTURE_SIZE),
+        fragment_high_float:[high.rangeMin,high.rangeMax,high.precision]
+      };
+    });
+    output.graphics.launch_args=launchArgs;
+    if(!/swiftshader/i.test(output.graphics.renderer))throw Error('Expected explicit SwiftShader software backend');
+    console.log(JSON.stringify(output));
+  }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
 """
 
 
@@ -92,19 +118,25 @@ def fingerprint():
     for key in ("node","npm","playwright","browser","qa_dependencies","game_dependencies"):
         if not container.get(key):
             raise ValueError("incomplete container fingerprint")
+    kernel = command(["uname", "-mrs"])
+    abi = re.fullmatch(r"Linux (\d+\.\d+)\.\d+[-\w.]* (x86_64)", kernel)
+    if not abi:
+        raise ValueError("unclassified host kernel ABI")
     env = {
         "runner_os": os.environ.get("RUNNER_OS", ""),
         "runner_arch": os.environ.get("RUNNER_ARCH", ""),
         "image_os": os.environ.get("ImageOS", ""),
         "image_version": os.environ.get("ImageVersion", ""),
         "host_os_release": hashlib.sha256(Path("/etc/os-release").read_bytes()).hexdigest(),
-        "kernel": command(["uname", "-mrs"]),
+        "kernel_abi": f"Linux {abi.group(1)} {abi.group(2)}",
         "docker": command(["docker", "version","--format","{{.Client.Version}} {{.Server.Version}} {{.Server.Arch}}"]),
         "compose": command(["docker","compose","version","--short"]),
         "container": container,
     }
-    payload = {"schema": 1, "tracked_input_hash": tracked, "environment": env}
-    report = {"input": payload, "input_hash": canonical_hash(payload)}
+    if not all(env.get(k) for k in ("runner_os","runner_arch","image_os","image_version","docker","compose")):
+        raise ValueError("unknown runner identity")
+    payload = {"schema": 2, "tracked_input_hash": tracked, "environment": env}
+    report = {"input": payload, "input_hash": canonical_hash(payload), "observed": {"host_kernel": kernel}}
     validate_input(report)
     print(f"Browser input hash {report['input_hash']} from {count} tracked execution inputs and actual container/tool identity")
     return report
@@ -134,7 +166,9 @@ def find_original(api, repo, current_sha, current_run, report, fresh, origin_rea
             continue
         try:
             receipt = origin_reader(api, repo, source)
-        except (ValueError, OSError, subprocess.SubprocessError):
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            # Log the failure class, not any URL, archive content or credentials.
+            print(f"Original full artifact {rid} rejected: {type(exc).__name__}")
             continue
         if receipt.get("input_hash") == key and receipt.get("input") == report["input"] and receipt.get("files") == hashes:
             print(f"Identical complete input and fresh static output; original full run {rid} SHA {sha}, input hash {key}")

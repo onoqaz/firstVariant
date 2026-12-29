@@ -579,11 +579,12 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     config: { preset: 'dx-cranking', faultLevel: 45 },
   },
   '/course-images/module_29/fig_05_ckp_cmp_phase_shift.svg': {
-    engine: 'scope',
-    title: 'Интерактив: Уход фаз ГРМ на осциллограмме',
-    task: 'Сдвинь фазу ДПРВ на +1…+2 зуба относительно пропуска 60-2.',
-    fullscreenUrl: '/scope',
-    config: { preset: 'ckp-cmp', faultLevel: 55 },
+    engine: 'model-3d',
+    title: '3D-стенд: Синхронизация ДПКВ (60-2) и ДПРВ на осциллографе',
+    task: 'Запусти 3D-стенд и сравни совмещение метки ГРМ с фронтом ДПРВ на зубе #10, сдвиг +2 зуба (+12° ПКВ · P0016) и влияние зазора ДПКВ > 2 мм.',
+    activationMode: 'click',
+    fullscreenUrl: '/models-3d/automotive-ckp-cmp-sync.html',
+    config: { iframeSrc: '/models-3d/automotive-ckp-cmp-sync.html' },
   },
 
   // === Модуль 30: Катализатор и лямбда ===
@@ -672,13 +673,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     config: { preset: 'flood-car-zones' },
   },
 
-  // === Модуль 39: Итоговый проект ===
-  '/course-images/module_39/fig_05_starter_trace_example.svg': {
-    engine: 'probe-trace',
-    title: 'Интерактив: Трасса запуска стартера (50 / 30 / G102)',
-    task: 'Проверь падение напряжения под нагрузкой на косичке массы блока ДВС.',
-    config: { preset: 'starter-trace', fault: 'bad-ground' },
-  },
+  // M39: оригинальная условная таблица до/после; не заменять показания другой моделью.
 
   // === Дополнительная партия (22 SVG): расширение интерактивного покрытия до 125/206 ===
   '/course-images/module_03/fig_04_alternator_diode_brush_check.svg': {

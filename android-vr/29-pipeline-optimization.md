@@ -176,10 +176,12 @@ Main [52456670186](https://github.com/onoqaz/firstVariant/actions/runs/524566701
 
 Новый консервативный шаг реализует `input_proof.py` и schema 2:
 * Канонический SHA256 списка (path, mode, SHA256 **реального содержимого**)
-  всех tracked файлов, кроме уже установленных независимых пространств
-  `action/` и «курс по автоэлектрике» (их отдельная CI остаётся обязательна),
-  `android-vr/assets-lab/` (не входит в runtime/QA COPY), root ACTION_ROADMAP
-  и непосредственных MD-планов `android-vr/*.md`. **Неизвестный путь
+  всех tracked файлов, кроме независимого action/, `android-vr/assets-lab/`,
+  root ACTION_ROADMAP, непосредственных MD-планов `android-vr/*.md`,
+  независимого локального `android-vr/tools/source_index.py`. С W42 курс
+  **весь включён** в runtime fingerprint, как и shared/*, root .dockerignore,
+  генератор карты и источники/metadata: game/QA root context потребляет их.
+  Курсовая CI остаётся обязательна. **Неизвестный путь
   включается по умолчанию.** Игровые assets, game source, оба Dockerfile,
   game lockfile, QA e2e/Playwright fixtures, все CI/workflow и общие
   конфиги входят. Если возникает новая реальная зависимость от
@@ -187,9 +189,17 @@ Main [52456670186](https://github.com/onoqaz/firstVariant/actions/runs/524566701
   tracked; изменение closure либо свежего output не может молча
   получить cache hit. Незакоммиченный runtime input блокирует reuse.
 * Образы Node, nginx и Playwright закреплены по digest, наблюдавшемуся в
-  действительном W41 Docker run. В ключ добавляются фактические Docker,
-  Compose, runner OS/kernel/architecture, Node/npm/Chromium/Playwright
-  и SHA256 дерева реально установленных game/QA npm dependencies.
+  действительном W41 Docker run. В fingerprint v2 семантический ключ
+  включает Docker/Compose, runner OS/image/arch, kernel ABI major.minor,
+  Node/npm/Chromium/Playwright, SHA256 установленных зависимостей,
+  действительный WebGL2 vendor/renderer/software SwiftShader,
+  GLSL/version, precision и texture limit под фиксированными launch args.
+  Точное имя host kernel (cloud suffix/patch) сохраняем отдельным
+  observed полем в отчёте и receipt, не в ключе. Разные ABI/backend
+  invalidate; неизвестный renderer/ABI не получает cache hit. Pinned
+  контейнер, одинаковый software renderer, byte-identical новый static
+  output и реальный fresh smoke — узкие условия такой эквивалентности.
+  Не считать перенос доказанным до первого реального hit.
   Даже transitive npm drift изменяет ключ. Смена образа — явная обычная
   правка, требует полной квалификации; не оставлять digest навсегда
   без проверки security updates. 
@@ -227,9 +237,14 @@ inputs, fingerprint за 1 с. Хеши содержимого и зависим
 но GitHub выделил разные ядра Linux (AWS и Azure), поэтому полный ключ
 отличается. Это намеренный консервативный miss для отличающегося
 runtime environment; не считать его доказанной эквивалентностью.
-Следующая квалификация с изменением только MD проверит реальный hit
-при одинаковом runtime environment, changed-input draft проверит miss.
-Результат последующих прогонов отдельно записывается после завершения.
+Changed-runtime draft `0e73519c`, [52465701966](https://github.com/onoqaz/firstVariant/actions/runs/52465701966):
+изменён только комментарий в CSS. 2 браузерных сценария за 19,1 с,
+тот же Azure kernel и те же фактические зависимости, tracked hash
+f3eeda… → 228163…, полный key 4e2983… → 2d5aff…; фактический miss,
+только smoke-артефакт 18121965913, не playable. Docs-only SHA
+`9b260c6a` [52465674865](https://github.com/onoqaz/firstVariant/actions/runs/52465674865)
+без изменения game/runtime вошёл в fallback full; причина и время
+проверяются после завершения (не выдаём это за cache hit).
 Это не per-family/state-machine P2.2: монолитная кампания всё ещё
 нужна для изменённых runtime inputs.
 
@@ -422,3 +437,13 @@ Blender. План сравнить в отдельном Docker профиле �
 Одинаковые три props (разъём, корпус реле, реквизит СТО), time-to-valid
 GLB, размеры/triangle/texture/pivot и удобство редактирования; не менять
 игровой runtime или current CI ради отдельного эксперимента.
+
+### W42: реальный build-time dependency graph важнее удобного исключения
+
+Новый game и QA Docker root context читает `shared/course-registry.mjs`,
+модульные MD и metadata; `game/scripts/generate-course-map.mjs`
+собирает derived JSON до build/typecheck. Поэтому course subtree больше
+не исключается из P2A fingerprint. Даже учебная правка может менять
+игровую карту; пока не выделены независимые P2.2 проекты, это намеренный
+full miss. `action/` остаётся отдельной сборкой и CI. Shared registry,
+root .dockerignore и все неизвестные файлы включаются. 

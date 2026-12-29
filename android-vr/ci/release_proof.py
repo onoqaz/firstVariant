@@ -229,11 +229,25 @@ def canonical_hash(value):
 
 def validate_input(report):
     payload = report.get("input") if isinstance(report, dict) else None
-    if (not isinstance(payload, dict) or payload.get("schema") != 1
+    if (not isinstance(payload, dict) or payload.get("schema") not in (1, 2)
             or not re.fullmatch(r"[a-f0-9]{64}", payload.get("tracked_input_hash", ""))
             or not isinstance(payload.get("environment"), dict) or not payload["environment"]
             or report.get("input_hash") != canonical_hash(payload)):
         raise ValueError("missing or inconsistent browser input fingerprint")
+    if payload["schema"] == 2:
+        env = payload["environment"]
+        observed = report.get("observed")
+        kernel = observed.get("host_kernel", "") if isinstance(observed, dict) else ""
+        abi = re.fullmatch(r"Linux (\d+\.\d+)\.\d+[-\w.]* (x86_64)", kernel)
+        container = env.get("container")
+        graphics = container.get("graphics") if isinstance(container, dict) else None
+        if (not abi or observed != {"host_kernel": kernel} or env.get("kernel_abi") != f"Linux {abi.group(1)} {abi.group(2)}"
+                or not all(env.get(k) for k in ("runner_os","runner_arch","image_os","image_version","host_os_release","docker","compose"))
+                or not isinstance(graphics, dict) or "swiftshader" not in str(graphics.get("renderer", "")).lower()
+                or graphics.get("launch_args") != ["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]
+                or not all(graphics.get(k) for k in ("vendor","version","shading_language","max_texture_size","fragment_high_float"))
+                or not all(container.get(k) for k in ("node","npm","playwright","browser","platform","arch","qa_dependencies","game_dependencies"))):
+            raise ValueError("unclassified semantic environment or observed kernel")
     return report["input_hash"]
 
 
@@ -251,6 +265,8 @@ def exact_receipt(receipt, sha, run_id, attempt, repo, hashes):
     if mode not in ("full", "content-reused"):
         raise ValueError("unknown proof mode")
     base.update({"proof_mode": mode, "input_hash": receipt["input_hash"], "input": receipt["input"]})
+    if receipt["input"]["schema"] == 2:
+        base["observed"] = receipt["observed"]
     if mode == "content-reused":
         source = receipt.get("original_full")
         if not isinstance(source, dict) or source.get("proof_mode") != "full" or source.get("sha") == sha or source.get("run_id") == run_id:
@@ -315,6 +331,8 @@ def make_manifest(root, sha, run_id, attempt, repo, input_path=None, content_pat
     if input_path:
         report = json.loads(Path(input_path).read_text(encoding="utf-8"))
         receipt.update({"schema": 2, "proof_mode": "full", "input_hash": validate_input(report), "input": report["input"]})
+        if report["input"]["schema"] == 2:
+            receipt["observed"] = report["observed"]
         if content_path:
             match = json.loads(Path(content_path).read_text(encoding="utf-8"))
             source = match["source"]

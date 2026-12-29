@@ -4,11 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync-course": "node scripts/generate-course-map.mjs",
+    "predev": "npm run sync-course",
     "dev": "vite --host 0.0.0.0",
     "build": "node scripts/check-order-catalog.mjs && tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "prebuild": "npm run sync-course",
+    "pretypecheck": "npm run sync-course",
+    "pretest": "npm run sync-course"
   },
   "dependencies": {
     "react": "^19.1.0",

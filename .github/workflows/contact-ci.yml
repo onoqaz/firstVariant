@@ -11,6 +11,9 @@ on:
   pull_request:
     paths:
       - 'android-vr/**'
+      - 'shared/**'
+      - 'курс по автоэлектрике/**'
+      - '.dockerignore'
       - '.github/workflows/contact-ci.yml'
       - '.github/workflows/contact-pages.yml'
   workflow_dispatch:
@@ -106,10 +109,10 @@ jobs:
         run: python3 ci/input_proof.py find --report artifacts/input-report.json --fresh artifacts/fresh-build --out artifacts/content-source.json
       - name: Fast specialist smoke in Docker
         if: steps.route.outputs.profile == 'smoke'
-        run: docker compose run --rm qa sh -c 'cd /workspace/game && npm run typecheck && cd /workspace/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
+        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
       - name: Fast specialist content smoke in Docker
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched == 'true'
-        run: docker compose run --rm qa sh -c 'cd /workspace/game && npm run typecheck && cd /workspace/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
+        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
       - name: Typecheck and browser tests in Docker
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true'
         run: docker compose run --rm qa

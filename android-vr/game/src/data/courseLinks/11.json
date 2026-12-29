@@ -1,0 +1,11 @@
+{
+  "level": 3,
+  "concepts": "DIN и вертикальные дорожки, узлы VAG, BMW, Mercedes",
+  "cases": [],
+  "advancedLabs": [],
+  "courseLabs": [
+    "schemeDe"
+  ],
+  "next": "Одна вымышленная цепь в стиле дорожек и переходов между листами",
+  "displayName": "Немецкая школа схем"
+}

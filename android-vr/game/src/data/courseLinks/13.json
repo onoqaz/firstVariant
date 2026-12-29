@@ -1,0 +1,11 @@
+{
+  "level": 3,
+  "concepts": "Power Distribution, Circuit Number, спайки и массы",
+  "cases": [],
+  "advancedLabs": [],
+  "courseLabs": [
+    "schemeUs"
+  ],
+  "next": "Найти общий участок двух ветвей по номеру цепи в условной схеме",
+  "displayName": "Американская школа схем"
+}

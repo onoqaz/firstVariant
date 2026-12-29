@@ -41,7 +41,7 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
   const [tab, setTab] = useState<'algo' | 'bench' | 'project'>(defaultTab);
   const [algoKey, setAlgoKey] = useState<'single' | 'can' | 'crank'>('single');
   const [benchShort, setBenchShort] = useState(true);
-  const [projectSteps, setProjectSteps] = useState<number[]>([1, 2, 3]);
+  const [projectSteps, setProjectSteps] = useState<number[]>([]);
 
   const toggleProject = (id: number) => {
     setProjectSteps((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
@@ -165,10 +165,10 @@ export const DiagFlowAndProjectInfographic: React.FC<DiagFlowProps> = ({
             <span className="text-emerald-400">{projectSteps.length} / 5 готово</span>
           </div>
           {[
-            { id: 1, text: '1. Жалоба клиента и условия проявления неисправности' },
-            { id: 2, text: '2. Pre-Scan всех блоков и проверка базового питания / АКБ' },
-            { id: 3, text: '3. Фрагмент электросхемы + 3 ключевых замера (В / ΔU / осциллограмма)' },
-            { id: 4, text: '4. Точная локализация (фото дефекта) и качественный ремонт' },
+            { id: 1, text: '1. Допуск, жалоба клиента и условия проявления' },
+            { id: 2, text: '2. Исходные записи, доступные блоки и план проверки' },
+            { id: 3, text: '3. Схема, режим, опора и независимые наблюдения' },
+            { id: 4, text: '4. Доказанный вывод или остановка, согласованное решение' },
             { id: 5, text: '5. Контроль в исходном режиме, статус мониторов и ограничения отчёта' },
           ].map((item) => {
             const ok = projectSteps.includes(item.id);

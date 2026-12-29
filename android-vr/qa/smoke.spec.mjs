@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 function watchErrors(page) {
   const errors = [];
@@ -34,6 +35,11 @@ test('desktop: built workshop, evidence gate, first measurement and reload', asy
   await page.reload();
   await expect(canvas).toHaveCount(1);
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
+  await page.getByRole('button',{name:'КПК',exact:true}).click();
+  await page.getByTestId('course-map-open').click();
+  const expected=readCourseRegistry().map(m=>m.id);
+  await expect(page.locator('.course-panel [data-module-id]')).toHaveCount(expected.length);
+  expect(await page.locator('.course-panel [data-module-id]').evaluateAll(xs=>xs.map(x=>x.dataset.moduleId))).toEqual(expected);
   expect(errors).toEqual([]);
 });
 
