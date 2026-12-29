@@ -1,5 +1,4 @@
 import {readFileSync} from 'node:fs';
-import {aimAndUse} from './spatial.mjs';
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
@@ -30,10 +29,43 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  const {a,b,section}=scenario;
  await click(scenario.repair);await phase('Согласованный ремонт');
  await expect(page.getByTestId('message')).toContainText('Закончи поиск секции');
- const world=async(anchor,label)=>{
-  await page.waitForTimeout(360); // Wait for the renderer's sampled camera pose after the previous drag.
-  await aimAndUse(page,...anchor,label);
+ const world=async([x,y,z],label)=>{
+  const started=Date.now(),canvas=page.getByTestId('workshop-canvas');
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+  await expect(canvas).toHaveAttribute('data-ready','true');
+  await expect(canvas).toHaveAttribute('data-yaw',/^-?\d/);
+  const pose=await canvas.evaluate(el=>({position:el.dataset.position.split(',').map(Number),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch)}));
+  const [px,py,pz]=pose.position,desired=Math.atan2(-(x-px),-(z-pz));
+  const delta=Math.atan2(Math.sin(desired-pose.yaw),Math.cos(desired-pose.yaw));
+  const pitchDelta=Math.atan2(y-py,Math.hypot(x-px,z-pz))-pose.pitch;
+  const bounds=await canvas.boundingBox();
+  if(!bounds)throw Error('World canvas is not visible');
+  const cx=bounds.x+bounds.width/2,cy=bounds.y+bounds.height/2,moveX=-delta/.0032,moveY=-pitchDelta/.0032;
+  // The game's drag reducer consumes the actual pointer delta; intermediate
+  // samples do not change input semantics. On software-WebGL each scripted
+  // 10-step drag forced many redundant render/input frames. Split only when
+  // the moved pointer would leave the visible canvas.
+  if(Math.abs(moveX)+Math.abs(moveY)>=3){
+   const parts=Math.max(1,Math.ceil(Math.max(Math.abs(moveX)/Math.max(1,bounds.width/2-18),Math.abs(moveY)/Math.max(1,bounds.height/2-18))));
+   for(let n=0;n<parts;n++){
+    await page.mouse.move(cx,cy);await page.mouse.down();
+    await page.mouse.move(cx+moveX/parts,cy+moveY/parts);await page.mouse.up();
+   }
+   // Wait for the renderer's *observed* pose, not an arbitrary sleep. The
+   // next target therefore never computes its delta from a stale sample.
+   await page.waitForFunction(({yaw,pitch})=>{
+    const el=document.querySelector('[data-testid="workshop-canvas"]');
+    const actualYaw=Number(el?.dataset.yaw),actualPitch=Number(el?.dataset.pitch);
+    const angle=Math.atan2(Math.sin(actualYaw-yaw),Math.cos(actualYaw-yaw));
+    return Number.isFinite(angle)&&Number.isFinite(actualPitch)&&Math.abs(angle)<.016&&Math.abs(actualPitch-pitch)<.016;
+   },{yaw:pose.yaw+delta,pitch:pose.pitch+pitchDelta},{timeout:12000});
+  }
+  // Keep the actual raycast/crosshair label check, real center click and
+  // closed-drawer assertion from the original scenario.
+  await expect(page.locator('.scene-help')).toContainText(label);
+  await page.mouse.click(cx,cy);
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+  console.log('world tracer input '+label+': '+(Date.now()-started)+' ms');
  };
  const hud=page.getByTestId('hud-harness-message'),worldNode=node=>world(sceneLayout.nodes[node],'Точка жгута '+node);
  if(scenario.opened){
