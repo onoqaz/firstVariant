@@ -11,7 +11,7 @@ interface Data {[key:string]:Primitive|Data}
 type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
-const fields=new Set(['type','mode','kind','point','wire','lead','node','seed','bank','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
+const fields=new Set(['type','mode','kind','point','wire','lead','node','seed','bank','block','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
 const unitFields=new Set(['unit','value']);
 const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
 const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;

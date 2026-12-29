@@ -29,7 +29,7 @@ import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId;
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin';
 interface Props {state:GameState;smoke:SmokeSession;onInteract:(id:InteractId)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
@@ -422,6 +422,9 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    const end=target.clone();const a=line.geometry.getAttribute('position') as T.BufferAttribute;
    a.setXYZ(0,start.x,start.y,start.z);a.setXYZ(1,start.x,start.y-.16,start.z);a.setXYZ(2,mid.x,mid.y,mid.z);a.setXYZ(3,end.x,end.y,end.z);a.needsUpdate=true;
   }
+  // Exterior access to the driver's cabin. The small marker opens the actual
+  // lower-dashboard close-up rather than pretending the DLC sits outside.
+  const scannerCabinMark=marker(-.98,1.36,-1.15,'scannerCabin','Салон · диагностический разъём','#86c7c0',.8);scannerCabinMark.visible=false;
   const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный ремонт','#87cba6');
   const repairHit=targetList.find(t=>t.id==='repairTarget')!.mesh;
   const smokeScene=addSmokeScene(scene,camera,register);let lastSmokeVisual:ReturnType<typeof smokeScene.update>|undefined;
@@ -444,7 +447,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
    const starter=isStarterCase(stateRef.current.variant),relay=isRelayCase(stateRef.current.variant);
    const state=stateRef.current,points=meterPoints(state.variant),wires=clampWires(state.variant);
-   const selectable=targetList.filter(t=>(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
+   const selectable=targetList.filter(t=>(t.id!=='scannerCabin'||!!state.scanner&&(state.phase==='diagnose'||state.phase==='retest'))&&(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
@@ -520,6 +523,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    for(const {point,mesh} of extraTags){mesh.visible=(probeOn&&allowed.includes(point))||((isSignalCase(s.variant)&&point.startsWith('scope')||isTiming(s.variant)&&point.startsWith('timing'))&&s.phase!=='repair');mesh.quaternion.copy(camera.quaternion);}
    for(const {wire,mesh,cable} of wireTags){mesh.visible=s.tool&&s.mode==='clamp'&&s.phase!=='repair'&&allowedWires.includes(wire);cable.visible=allowedWires.includes(wire);mesh.quaternion.copy(camera.quaternion);}
    breakoutBox.visible=true;breakoutLabel.visible=true;gen.visible=isChargeCase(s.variant);
+   scannerCabinMark.visible=!!s.scanner&&(s.phase==='diagnose'||s.phase==='retest');scannerCabinMark.quaternion.copy(camera.quaternion);
    if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else doorWindow.visible=false;
    if(mixture&&s.lights){car.position.y=Math.sin(now/(s.repaired?70:140))*(s.repaired?.003:.014);}else if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
    const smokeVisual=smokeScene.update(s,smokeRef.current.state);if(lastSmokeVisual!==smokeVisual){lastSmokeVisual=smokeVisual;renderer.domElement.dataset.smokeHose=String(smokeVisual.hose);renderer.domElement.dataset.smokeCap=String(smokeVisual.cap);renderer.domElement.dataset.smokePlume=String(smokeVisual.plume);}

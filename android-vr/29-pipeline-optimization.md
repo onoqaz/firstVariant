@@ -987,3 +987,31 @@ speedup; фактические доказательства ждут следу
 
 
 **W58/W59 actual releases.** W58 exact `8d79194f` draft52612427005 wall5:31, real secure save-ownership1/1 in6.0s, artifact18183797295; trusted [Docker52613616713](https://github.com/onoqaz/firstVariant/actions/runs/52613616713)/course52613616705 green, full92/errors=[]/passed=true, browser28:11/job30:46; owner artifact18184635445; Humanizer actual reader preserves C02 structure/safety. Pages52620075480 exact21:44:02.098Z. W59 exact `cbc0be56` draft52614940777 wall5:53; signed DC clamp ZERO/refusal/direction and real desktop/mobile schematic verified, old historic save decoder/ownership actual green. Trusted [Docker52620476894](https://github.com/onoqaz/firstVariant/actions/runs/52620476894)/course52620476912 green, full92/errors=[]/passed=true, browser28:28/job30:07; Pages52625860829 exact22:18:58.865Z. Both capture OFF existing valid pin. Owner partition now actual parity for the specific Web Locks reset/reimport/transfer path, still not a whole-suite substitute. Next `save-recovery` is explicitly selected by the same canonical PROBE_PROJECTS when its QA/provenance inputs change.
+
+### W60: normal practice — сохранения и настоящий replay
+
+W60 draft `8306b300` [52627013243](https://github.com/onoqaz/firstVariant/actions/runs/52627013243)
+[job162855726185](https://github.com/onoqaz/firstVariant/actions/runs/52627013243/job/162855726185)
+фактически прошёл два save-recovery теста за 17,3 с, artifact18188889934.
+Это отдельная actual parity для marker20/81; trusted exact
+52628531794 ещё выполняется, отдельный релиз не утверждаем.
+
+Следующий малый `career-practice` переносит marker55 и ограниченную
+часть56. На подтверждённом W59 full52620476894 фактический marker55
+занял 13,416 с после предыдущего маркера. Same verified source
+`career-04`, normal file import и reload, настоящий выбор уже закрытого
+`order.0001` в КПК. Повторение проходит с нуля: реальные щупы
+3,20 В, доказанная масса, осмотр/очистка контакта, запрещённая
+преждевременная выдача, отдельный контроль 12,40 В. Это практика
+игрока, не DEBUG и не искусственное завершение.
+
+Сравниваются **байты обеих** normal campaign slots до/после и на
+каждом ключевом этапе, не только XP: 400 XP, деньги, все четыре
+исторических отчёта и текущий order.0004 остаются неизменны. После
+выхода из практики и reload исходные состояние/архив возвращаются.
+Смежная проверка одной реальной карточки без «учебн» и отдельного
+«УЧЕБНЫЙ СТЕНД» сохраняет контекст marker56, но не заменяет проверку
+копирайта всех25 семейных карточек. Независимый browser ориентир
+12–30 секунд (оценка; новых реальных замеров ещё нет). Старый
+монолит и release fallback не изменены; Pages subpath, системный
+инструментальный/мировой путь и остальные лаборатории ещё уникальны.

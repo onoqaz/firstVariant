@@ -17,6 +17,25 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  expect(normal).toEqual([null,null]);
  const capture=page.getByTestId('trim-capture'),loop=page.getByTestId('trim-loop');
  await capture.click();await expect(page.getByTestId('message')).toContainText('активный');
+ if(!scenario.supplyFault){
+  await closePanel(page);
+  await aimAndUseFast(page,-.98,1.36,-1.15,'Салон · диагностический разъём');
+  await expect(page.getByTestId('diagnostic-panel')).toBeVisible();
+  await expect(page.getByTestId('scanner-cabin')).toBeVisible();
+ }
+ const link=page.getByTestId('scanner-link-status'),engine=page.getByTestId('scanner-block-engine');
+ await expect(link).toContainText('не подключён');
+ await engine.click();await expect(page.getByTestId('message')).toContainText('Сначала подключи');
+ await page.getByTestId('scanner-dlc').click();await expect(link).toContainText('Зажигание выключено');
+ await engine.click();await expect(page.getByTestId('message')).toContainText('Сначала подключи');
+ await page.getByTestId('scanner-ignition').click();await expect(link).toContainText('выбери блок');
+ await page.getByTestId('scanner-block-body').click();await expect(link).toContainText('не отвечает');
+ await expect(page.getByTestId('trim-pid-stft')).toContainText('—');
+ await capture.click();await expect(page.getByTestId('message')).toContainText('активный сеанс');
+ await engine.click();await expect(link).toContainText('Связь с ЭБУ двигателя установлена');
+ await expect(loop).toContainText('двигатель остановлен');
+ await capture.click();await expect(page.getByTestId('message')).toContainText('замкнутого контура');
+ if(!scenario.supplyFault)await testInfo.attach('scan-driver-footwell',{body:await page.getByTestId('scanner-cabin').screenshot(),contentType:'image/png'});
  await click('Запустить двигатель');
  await page.getByTestId('trim-bank-B2').click();await expect(loop).toContainText('не поддерживается');
  await capture.click();await expect(page.getByTestId('message')).toContainText('банк');
@@ -85,7 +104,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await page.getByTestId('tracer-power').click();await expect(record).toBeDisabled();
  };
  await page.getByTestId('tracer-power').click();await expect(page.getByTestId('tracer-message')).toContainText('Останови двигатель');
- await click('Остановить двигатель');await click('Отключить питание цепи');await tracer(false);
+ await click('Остановить двигатель');await click('Отключить питание цепи');await expect(link).toContainText('Питание цепи отключено');await tracer(false);
  await click(scenario.wrong);await phase('Диагностика');
  await expect(page.getByTestId('order-feedback')).toContainText('выбранная гипотеза не подтверждается');
  await expect(page.getByTestId('mixture-checklist')).toContainText('9/9');
@@ -96,11 +115,16 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await click('Выдать автомобиль');await phase('Контроль результата');
  await expect(page.getByTestId('order-feedback')).toContainText('STFT/LTFT');
  await click('Подключить питание цепи');await click('Запустить двигатель');
+ await expect(link).toContainText('выбери блок');await engine.click();await expect(link).toContainText('Связь с ЭБУ двигателя установлена');
  await observe(true);await click('Выдать автомобиль');
  await debugDone(page,order.uid,normal);
  // The same ephemeral session records actual closed-drawer and SVG actions
  // without a second persisted observation/action or a hidden variant field.
  const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+ const scannerEvents=events.filter(e=>e.kind==='action'&&e.name==='scannerSelect');
+ expect(scannerEvents.some(e=>e.detail.action.block==='body'&&e.feedback.includes('не отвечает'))).toBe(true);
+ expect(scannerEvents.filter(e=>e.detail.action.block==='engine'&&e.detail.outcome==='applied')).toHaveLength(2);
+ if(!scenario.supplyFault)expect(events.some(e=>e.kind==='world'&&e.name==='interact'&&e.detail.target==='scannerCabin')).toBe(true);
  const ephemeral=events.filter(e=>e.kind==='ui'&&e.name==='smoke-action');
  expect(ephemeral.some(e=>e.detail.target==='wrong'&&e.detail.outcome==='feedback-only'&&e.feedback.includes('только'))).toBe(true);
  expect(ephemeral.some(e=>e.detail.target==='port'&&e.detail.outcome==='applied')).toBe(true);

@@ -33,7 +33,7 @@ describe('W40 timing career',()=>{
  }
 });
 function trimObserve(s:GameState,adapt:boolean){
- s=powered(s);s=apply(s,{type:'takeTool'});
+ s=powered(s);if(s.scanner&&!s.scanner.plugged)s=apply(s,{type:'scannerPlug'});if(s.scanner)s=apply(s,{type:'scannerSelect',block:'engine'});s=apply(s,{type:'takeTool'});
  for(const mode of TRIM_MODES){
   s=apply(s,{type:'trimMode',mode},{type:'trimBank',bank:'B1'});
   if(adapt)s=apply(s,{type:'trimAdapt'});
@@ -58,7 +58,7 @@ describe('W40 fuel-trim career and save compatibility',()=>{
   });
  }
  it('old in-progress mixture retains its original evidence, can finish legacy path and replay with new evidence',()=>{
-  const {trim,...legacy}=start(9);let s=loadSave(JSON.stringify(legacy))!;expect(s.trim).toBeUndefined();expect(s.variant).toBe('intakeLeak');
+  const {trim,scanner,...legacy}=start(9);let s=loadSave(JSON.stringify(legacy))!;expect(s.trim).toBeUndefined();expect(s.variant).toBe('intakeLeak');
   s=powered(s);s=apply(s,{type:'scanMixture',regime:'idle'},{type:'scanMixture',regime:'load'},{type:'fuelMixture'});s=iso(s);for(const zone of SMOKE_ZONES)s=apply(s,{type:'smokeMixture',zone});
   expect(hasProof(s,'intakeLeak')).toBe(true);s=apply(s,{type:'diagnose',fault:'intakeLeak'},{type:'repair',fault:'intakeLeak'});for(const zone of SMOKE_ZONES)s=apply(s,{type:'smokeMixture',zone});s=powered(s);s=apply(s,{type:'scanMixture',regime:'idle'},{type:'scanMixture',regime:'load'},{type:'fuelMixture'},{type:'finish'});
   expect(s.phase).toBe('done');expect(s.xp).toBe(100);expect(s.history?.[0].trimRecords).toBeUndefined();expect(loadSave(JSON.stringify(s))).toEqual(s);

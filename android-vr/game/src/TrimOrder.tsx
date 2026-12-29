@@ -1,4 +1,6 @@
 import {useState} from 'react';
+import ScannerConnection from './ScannerConnection';
+import {scannerLinked} from './scannerModel';
 import MeterPanel from './MeterPanel';
 import {OrderEvidence} from './OrderEvidence';
 import SmokeTracer from './SmokeTracer';
@@ -18,15 +20,15 @@ export function TrimSupplyDiagram({state:s,run}:{state:GameState;run:(a:Action)=
 export default function TrimOrder({state:s,run,smoke}:{state:GameState;run:(a:Action)=>void;smoke:SmokeSession}){
  const [pid,setPid]=useState<TrimPid>('stft');
  if(!isMixtureCase(s.variant)||!s.trim)return null;
- const {mode,bank,adaptedModes,records}=s.trim,active=s.lights&&!s.isolated,working=s.phase!=='repair',adapted=adaptedModes.includes(mode as 'idle'|'load'),f=trimFixture(s.variant,s.repaired,mode,adapted),valid=active&&f.closed&&bank==='B1';
+ const {mode,bank,adaptedModes,records}=s.trim,active=s.lights&&!s.isolated,working=s.phase!=='repair',adapted=adaptedModes.includes(mode as 'idle'|'load'),f=trimFixture(s.variant,s.repaired,mode,adapted),linked=scannerLinked(s),valid=active&&linked&&f.closed&&bank==='B1';
  const fmt=(p:TrimPid,value:number)=>p==='stft'||p==='ltft'?(value>0?'+':'')+value+' %':p==='upstream'?value.toFixed(2):value+' у. е.';
  return <><section className="card controls mixture" data-testid="trim-order"><h3>Топливные коррекции · поток данных</h3>
  <p>Однобанковая MAF-модель. B1S1 — управляющая обратная связь, показана λ, а не напряжение. Знак поправки — действие ЭБУ, а не готовое объяснение причины.</p>
  <div className="control-grid"><button className={active?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
- {working&&<><div className="engine-live" data-testid="trim-scanner"><span className="kicker">СКАНЕР · PID LIVE DATA</span><div className="control-grid">{(['warmup','idle','load'] as TrimMode[]).map(m=><button key={m} aria-pressed={mode===m} className={mode===m?'active-control':''} data-testid={'trim-mode-'+m} onClick={()=>run({type:'trimMode',mode:m})}>{m==='warmup'?'Прогрев / open loop':m==='idle'?'A · ХХ':'B · нагрузка'}</button>)}</div>
+ {working&&<>{s.scanner&&<ScannerConnection state={s} run={run}/>}<div className="engine-live" data-testid="trim-scanner"><span className="kicker">СКАНЕР · PID LIVE DATA</span><div className="control-grid">{(['warmup','idle','load'] as TrimMode[]).map(m=><button key={m} aria-pressed={mode===m} className={mode===m?'active-control':''} data-testid={'trim-mode-'+m} onClick={()=>run({type:'trimMode',mode:m})}>{m==='warmup'?'Прогрев / open loop':m==='idle'?'A · ХХ':'B · нагрузка'}</button>)}</div>
  <div className="control-grid">{(['B1','B2'] as const).map(b=><button key={b} aria-pressed={b===bank} className={b===bank?'active-control':''} data-testid={'trim-bank-'+b} onClick={()=>run({type:'trimBank',bank:b})}>{b}</button>)}</div>
- <p data-testid="trim-loop" className={'scope-capture-status'+(valid?' scope-ready':'')}>{!active?'Связь не активна':bank==='B2'?'B2 — не поддерживается этой моделью':f.closed?'CLOSED LOOP · данные актуальны':'OPEN LOOP · коррекции невалидны для сравнения'}</p>
- <div className="engine-context">{active?f.rpm+' об/мин · '+f.temp+' °C · нагрузка '+f.load+'%':'—'}</div>
+ <p data-testid="trim-loop" className={'scope-capture-status'+(valid?' scope-ready':'')}>{!linked?'Связь не активна · подключи адаптер и выбери ЭБУ':!active?(s.scanner?'Связь установлена · двигатель остановлен, коррекции недоступны':'Связь не активна'):bank==='B2'?'B2 — не поддерживается этой моделью':f.closed?'CLOSED LOOP · данные актуальны':'OPEN LOOP · коррекции невалидны для сравнения'}</p>
+ <div className="engine-context">{active&&linked?f.rpm+' об/мин · '+f.temp+' °C · нагрузка '+f.load+'%':'—'}</div>
  <div role="group" aria-label="Выбор PID" className="trim-pids">{TRIM_PIDS.map(p=><button key={p} data-testid={'trim-pid-'+p} aria-pressed={pid===p} className={pid===p?'active-control':''} onClick={()=>setPid(p)}><span>{trimNames[p]}</span><strong>{valid?fmt(p,f[p]):'—'}</strong></button>)}</div>
  <button data-testid="trim-capture" className="primary" onClick={()=>run({type:'trimCapture',pid})}>Записать выбранный PID</button>
  <div className="task"><span>Условный коэффициент подачи этой модели: (1 + STFT/100) × (1 + LTFT/100).</span><strong data-testid="trim-factor">{valid?trimMultiplier(f.stft,f.ltft).toFixed(4):'—'}</strong><p>Поправки могут частично компенсировать ошибку, а λ оставаться близкой к цели. Сравни оба режима и независимый тест.</p></div>
