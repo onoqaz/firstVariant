@@ -470,7 +470,7 @@ try{
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));report(answer+': two actual temperature states, independent thermometer/scan, direct voltage and isolated resistance, distinct proof and retest');
  }
 
- const timingCursor=async(kind,ms)=>{await page.getByTestId('timing-cursor-'+kind).click();const graph=page.getByTestId('scope-display');await graph.scrollIntoViewIfNeeded();const b=await graph.boundingBox();await page.mouse.click(b.x+b.width*(32+ms/20*280)/320,b.y+b.height*.44);};
+ const timingCursor=async(kind,ms)=>{await page.getByTestId('timing-cursor-'+kind).click();const graph=page.getByTestId('scope-display');await graph.scrollIntoViewIfNeeded();const pt=await graph.evaluate((el,t)=>{const p=el.createSVGPoint();p.x=32+t/20*280;p.y=58;const q=p.matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y};},ms);await page.mouse.click(pt.x,pt.y);};
  const timingObserve=async(after,referenceFault)=>{
   for(const mode of ['idle','load']){
    await page.getByTestId('timing-mode-'+mode).click();await click('Подключить питание модели');await click('Включить просмотр архива');
@@ -830,7 +830,7 @@ try{
  try{
   await timingMobile.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},timingMobileSave);
   const tp=await timingMobile.newPage();tp.on('pageerror',x=>errors.push('mobile-timing: '+x.message));await tp.goto(base,{waitUntil:'networkidle'});await tp.getByTestId('timing-order').waitFor();
-  for(const [kind,ms] of [['spark',9],['tdc',10]]){await tp.getByTestId('timing-cursor-'+kind).tap();const graph=tp.getByTestId('scope-display');await graph.scrollIntoViewIfNeeded();const b=await graph.boundingBox();await tp.touchscreen.tap(b.x+b.width*(32+ms/20*280)/320,b.y+b.height*.44);}
+  for(const [kind,ms] of [['spark',9],['tdc',10]]){await tp.getByTestId('timing-cursor-'+kind).tap();const graph=tp.getByTestId('scope-display');await graph.scrollIntoViewIfNeeded();const pt=await graph.evaluate((el,t)=>{const p=el.createSVGPoint();p.x=32+t/20*280;p.y=58;const q=p.matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y};},ms);await tp.touchscreen.tap(pt.x,pt.y);}
   assert.ok((await tp.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));await tp.getByRole('button',{name:'Записать измеренный угол',exact:true}).tap();assert.ok((await tp.getByTestId('message').textContent()).includes('Записано'));
   assert.ok(await tp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await tp.getByTestId('scope-instrument').screenshot({path:path.join(artifacts,'84-mobile-timing-cursors.png')});
   report('Mobile M43: actual cursor selection and touch on two independent rising events, angle capture and no overflow');
