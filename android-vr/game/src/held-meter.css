@@ -1,0 +1,8 @@
+/* Only the explicit held-instrument selector captures input; the readout still
+ * lets world gestures pass through. Native select supports touch and keyboard. */
+.hud-meter .hud-mode-control{display:grid;gap:2px;pointer-events:auto;text-align:left}
+.hud-meter .hud-mode-control>span{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#d7e1d4}
+.hud-meter .hud-mode-control kbd{font:inherit;border:1px solid #7c938d;border-radius:3px;padding:0 3px;color:#d8e7cc}
+.hud-meter .hud-mode-select{pointer-events:auto;min-height:34px;max-width:124px;width:100%;margin:0;padding:3px 5px;background:#283c3d;color:#ecf0dc;border:1px solid #80998e;border-radius:4px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.hud-meter .hud-mode-select:focus-visible{outline:2px solid #e5cb83;outline-offset:2px}
+@media(pointer:coarse){.hud-meter .hud-mode-select{min-height:44px;max-width:112px;font-size:12px}.hud-meter .hud-mode-control kbd{display:none}}

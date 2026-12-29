@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 import {aimAndUse} from './spatial.mjs';
 
@@ -17,11 +17,32 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await measure('batteryPlus','batteryMinus',scenario.rest);
  await click('Включить пусковую нагрузку');
  if(scenario.clamp){
-  await chooseMode('clamp');
+  const canvas=page.getByTestId('workshop-canvas'),selector=page.getByTestId('hud-meter-mode'),hud=page.getByTestId('hud-meter');
+  await expect(selector).toHaveCount(0); // The open drawer retains its original controls.
+  await closePanel(page);await expect(canvas).toHaveAttribute('data-handheld','true');
+  await expect(selector).toBeVisible();
+  expect(await selector.locator('option').evaluateAll(options=>options.map(option=>option.value))).toEqual(['V','clamp','off']);
+  await expect(selector).toHaveValue('V');
+  await canvas.focus();await page.keyboard.press('m');
+  await expect(selector).toBeFocused();await expect(selector).toHaveValue('V'); // Keyboard shortcut never changes the mode.
+  await selector.selectOption('clamp');await expect(canvas).toHaveAttribute('data-meter-mode','clamp');
+  await expect(selector).toHaveValue('clamp');await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+  const records=page.getByTestId('hud-meter-records'),before=Number((await records.innerText()).match(/\d+/)[0]);
+  // A mode alone cannot create an observation. Select the actual conductor
+  // in the 3D world and use the ordinary record key, not a panel button.
+  await expect(hud).not.toContainText('77.42');
   await aimAndUse(page,-.51,1.10,.50,'Силовой провод стартера');
+  await expect(hud).toContainText('77.42');
+  await canvas.focus();await page.keyboard.press('r');
+  await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(before+1);
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+  await testInfo.attach('held-meter-clamp',{body:await page.screenshot(),contentType:'image/png'});
+  await openPanel(page);await expect(selector).toHaveCount(0);
   await expect(page.locator('.meter-probes')).toContainText('Силовой провод стартера');
   await expect(page.getByTestId('meter-reading')).toContainText('77.42');
-  await page.getByTestId('measure').click();await click('Снять щупы');await chooseMode('V');
+  const history=page.locator('.instrument-history');await history.locator('summary').click();
+  await expect(history.locator('li').filter({hasText:'Клещи: Силовой провод стартера'}).first()).toContainText('77.42 А');
+  await click('Снять щупы');await chooseMode('V');
  }
  await measure('batteryPlus','batteryMinus',scenario.load);
  if(scenario.branch){

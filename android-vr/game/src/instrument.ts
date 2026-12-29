@@ -13,6 +13,7 @@ export type ExtraPoint=keyof typeof EXTRA_POINTS;
 export const WIRES={starterCable:'Силовой провод стартера',lampWire:'Провод правой фары',motorWire:'Отдельный провод привода',motorPair:'Оба провода привода',batteryCable:'Один провод АКБ',sleepBodyWire:'Ветвь кузова',sleepAudioWire:'Ветвь аудио',sleepComfortWire:'Ветвь комфорта'} as const;
 export type ClampWire=keyof typeof WIRES;
 export type InstrumentMode='off'|'V'|'AC'|'mV'|'clamp'|'ohm';
+export const INSTRUMENT_MODE_LABELS:Readonly<Record<InstrumentMode,string>>={V:'V⎓',AC:'V~',mV:'mV',ohm:'Ω',clamp:'Клещи DC',off:'Выкл.'};
 export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
 // Capability boundary: a measuring tool sees only circuit state, probe selection
 // and two read-only simulation queries; it cannot reach XP, save or NPC state.
