@@ -33,6 +33,6 @@ describe('ECT: physical divider and independent diagnosis',()=>{
  });
  it('old finished campaign preserves 21 IDs and XP; new seeds remain uncompleted',()=>{
   const old={...initialState(20),phase:'done' as const,xp:2100,completed:Array.from({length:21},(_,i)=>i)};
-  const loaded=loadSave(JSON.stringify(old))!;expect(availableOrders(loaded)).toEqual([21,22]);expect(loaded.xp).toBe(2100);
+  const loaded=loadSave(JSON.stringify(old))!;expect(availableOrders(loaded)).toEqual([21,22,23,24]);expect(loaded.xp).toBe(2100);
  });
 });
