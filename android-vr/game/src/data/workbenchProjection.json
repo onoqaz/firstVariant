@@ -1,0 +1,429 @@
+{
+  "generated": "Do not edit: scene-lab/compile-workbench.mjs",
+  "schema": 1,
+  "sceneUid": "scene.workshop.electrical-corner",
+  "sourceSHA256": {
+    "scene": "971eeebb1efe28c0001f8718cf2455307dd13a47822806655a6339133febe941",
+    "assetManifest": "2933caf69eedbd998fd154e11cb1a7e70c88ada5d0bfaa33d6d058e31dfec98f",
+    "provenance": "d42b61c822d7f636e7e3ec28428b9b15acf5fb94f37e2f83699cd652d8818edd"
+  },
+  "placement": {
+    "position": [
+      -3.23,
+      0.09,
+      -2.45
+    ],
+    "rotationYDegrees": 90
+  },
+  "entities": [
+    {
+      "uid": "entity.electrical-corner.toolbox",
+      "assetUid": "asset.workshop-toolbox-v1",
+      "position": [
+        -0.61,
+        0.85,
+        -0.76
+      ],
+      "rotationYDegrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "textKey": "object.toolbox",
+      "supportUid": "entity.electrical-corner.bench"
+    },
+    {
+      "uid": "entity.electrical-corner.mat",
+      "assetUid": "asset.scene.work-mat",
+      "position": [
+        0.01,
+        0.85,
+        -0.69
+      ],
+      "rotationYDegrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "textKey": null,
+      "supportUid": "entity.electrical-corner.bench"
+    },
+    {
+      "uid": "entity.electrical-corner.relay",
+      "assetUid": "asset.relay-housing-v1",
+      "position": [
+        -0.05,
+        0.856,
+        -0.66
+      ],
+      "rotationYDegrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "textKey": "object.relay",
+      "supportUid": "entity.electrical-corner.mat"
+    },
+    {
+      "uid": "entity.electrical-corner.connector",
+      "assetUid": "asset.connector-housing-v1",
+      "position": [
+        0.12,
+        0.856,
+        -0.61
+      ],
+      "rotationYDegrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "textKey": "object.connector",
+      "supportUid": "entity.electrical-corner.mat"
+    },
+    {
+      "uid": "entity.electrical-corner.tray",
+      "assetUid": "asset.scene.parts-tray",
+      "position": [
+        0.61,
+        0.85,
+        -0.74
+      ],
+      "rotationYDegrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "textKey": "object.tray",
+      "supportUid": "entity.electrical-corner.bench"
+    },
+    {
+      "uid": "entity.electrical-corner.job-card",
+      "assetUid": "asset.scene.job-card",
+      "position": [
+        0.34,
+        0.85,
+        -0.73
+      ],
+      "rotationYDegrees": 0,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "textKey": "object.jobCard",
+      "supportUid": "entity.electrical-corner.bench"
+    }
+  ],
+  "materials": [
+    {
+      "uid": "material.scene.tray",
+      "baseColor": "#435452",
+      "roughness": 0.68
+    },
+    {
+      "uid": "material.scene.paper",
+      "baseColor": "#d9d1b8",
+      "roughness": 0.95
+    },
+    {
+      "uid": "material.scene.rubber",
+      "baseColor": "#2d3533",
+      "roughness": 0.91
+    }
+  ],
+  "primitives": [
+    {
+      "uid": "asset.scene.parts-tray",
+      "parts": [
+        {
+          "name": "base",
+          "center": [
+            0,
+            0.009,
+            0
+          ],
+          "size": [
+            0.24,
+            0.018,
+            0.18
+          ],
+          "materialUid": "material.scene.tray"
+        },
+        {
+          "name": "rim_l",
+          "center": [
+            -0.116,
+            0.029,
+            0
+          ],
+          "size": [
+            0.008,
+            0.04,
+            0.18
+          ],
+          "materialUid": "material.scene.tray"
+        },
+        {
+          "name": "rim_r",
+          "center": [
+            0.116,
+            0.029,
+            0
+          ],
+          "size": [
+            0.008,
+            0.04,
+            0.18
+          ],
+          "materialUid": "material.scene.tray"
+        },
+        {
+          "name": "rim_b",
+          "center": [
+            0,
+            0.029,
+            -0.086
+          ],
+          "size": [
+            0.224,
+            0.04,
+            0.008
+          ],
+          "materialUid": "material.scene.tray"
+        },
+        {
+          "name": "rim_f",
+          "center": [
+            0,
+            0.029,
+            0.086
+          ],
+          "size": [
+            0.224,
+            0.04,
+            0.008
+          ],
+          "materialUid": "material.scene.tray"
+        }
+      ],
+      "colliderMode": "parts",
+      "surface": {
+        "center": [
+          0,
+          0.018,
+          0
+        ],
+        "sizeXZ": [
+          0.224,
+          0.164
+        ]
+      }
+    },
+    {
+      "uid": "asset.scene.work-mat",
+      "parts": [
+        {
+          "name": "mat",
+          "center": [
+            0,
+            0.003,
+            0
+          ],
+          "size": [
+            0.42,
+            0.006,
+            0.3
+          ],
+          "materialUid": "material.scene.rubber"
+        }
+      ],
+      "colliderMode": "none",
+      "surface": {
+        "center": [
+          0,
+          0.006,
+          0
+        ],
+        "sizeXZ": [
+          0.42,
+          0.3
+        ]
+      }
+    },
+    {
+      "uid": "asset.scene.job-card",
+      "parts": [
+        {
+          "name": "card",
+          "center": [
+            0,
+            0.001,
+            0
+          ],
+          "size": [
+            0.15,
+            0.002,
+            0.21
+          ],
+          "materialUid": "material.scene.paper"
+        }
+      ],
+      "colliderMode": "none"
+    }
+  ],
+  "imports": [
+    {
+      "uid": "asset.workshop-toolbox-v1",
+      "size": [
+        0.32,
+        0.15,
+        0.16
+      ],
+      "anchors": {
+        "grasp": [
+          0,
+          0.15,
+          0
+        ],
+        "lid_hinge": [
+          0,
+          0.105,
+          -0.08
+        ],
+        "body": [
+          0,
+          0.05,
+          0
+        ]
+      },
+      "file": "toolbox.glb",
+      "sha256": "666f234efe2f33011d54aee1c37fc7a2c9899364bf5a807b7f98384f7d6879cd",
+      "triangles": 212
+    },
+    {
+      "uid": "asset.relay-housing-v1",
+      "size": [
+        0.03,
+        0.033,
+        0.03
+      ],
+      "anchors": {
+        "grasp": [
+          0,
+          0.024,
+          0
+        ],
+        "terminal_a": [
+          -0.008,
+          0,
+          0.008
+        ],
+        "terminal_b": [
+          0.008,
+          0,
+          0.008
+        ],
+        "terminal_c": [
+          -0.008,
+          0,
+          -0.008
+        ],
+        "terminal_d": [
+          0.008,
+          0,
+          -0.008
+        ]
+      },
+      "file": "relay.glb",
+      "sha256": "be707ddd1308f019a3433835a67b3362d7718a66a58c5f9b8f52846ed288f7c6",
+      "triangles": 152
+    },
+    {
+      "uid": "asset.connector-housing-v1",
+      "size": [
+        0.024,
+        0.022,
+        0.016
+      ],
+      "anchors": {
+        "grasp": [
+          0,
+          0.007,
+          0
+        ],
+        "cavity_a": [
+          -0.006,
+          0.02,
+          0
+        ],
+        "cavity_b": [
+          0.006,
+          0.02,
+          0
+        ],
+        "latch": [
+          0,
+          0.022,
+          0
+        ]
+      },
+      "file": "connector.glb",
+      "sha256": "d797293dc2ed922c2cbc0fbcde63e26fac9f3f27fcf093e01fd5442884d5cd27",
+      "triangles": 88
+    }
+  ],
+  "anchors": [
+    {
+      "uid": "anchor.electrical-corner.inspection",
+      "position": [
+        0,
+        1.15,
+        -0.03
+      ],
+      "yawDegrees": 180
+    }
+  ],
+  "interactions": [
+    {
+      "uid": "interaction.electrical-corner.toolbox",
+      "entityUid": "entity.electrical-corner.toolbox",
+      "kind": "inspect",
+      "textKey": "inspect.toolbox",
+      "assetAnchor": "grasp"
+    },
+    {
+      "uid": "interaction.electrical-corner.relay",
+      "entityUid": "entity.electrical-corner.relay",
+      "kind": "inspect",
+      "textKey": "inspect.relay",
+      "assetAnchor": "grasp"
+    },
+    {
+      "uid": "interaction.electrical-corner.connector",
+      "entityUid": "entity.electrical-corner.connector",
+      "kind": "inspect",
+      "textKey": "inspect.connector",
+      "assetAnchor": "latch"
+    },
+    {
+      "uid": "interaction.electrical-corner.tray",
+      "entityUid": "entity.electrical-corner.tray",
+      "kind": "inspect",
+      "textKey": "inspect.tray",
+      "anchorUid": "anchor.electrical-corner.inspection"
+    },
+    {
+      "uid": "interaction.electrical-corner.job-card",
+      "entityUid": "entity.electrical-corner.job-card",
+      "kind": "read",
+      "textKey": "inspect.jobCard",
+      "anchorUid": "anchor.electrical-corner.inspection"
+    }
+  ],
+  "visualOnly": true
+}

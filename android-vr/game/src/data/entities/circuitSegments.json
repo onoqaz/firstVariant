@@ -1,0 +1,59 @@
+{
+  "circuit.headlamp.ground": {
+    "circuitUid": "circuit.headlamp",
+    "displayOrder": 1,
+    "evidenceId": "light-ground",
+    "points": [
+      "lampMinus",
+      "batteryMinus"
+    ],
+    "labelTextUid": "text.circuit.headlamp.ground",
+    "effect": "resistive",
+    "deltaNodes": {
+      "lampMinus": 1
+    }
+  },
+  "circuit.headlamp.supply": {
+    "circuitUid": "circuit.headlamp",
+    "displayOrder": 2,
+    "evidenceId": "light-supply",
+    "points": [
+      "batteryPlus",
+      "lampPlus"
+    ],
+    "labelTextUid": "text.circuit.headlamp.supply",
+    "effect": "resistive",
+    "deltaNodes": {
+      "lampPlus": -1
+    }
+  },
+  "circuit.headlamp.fuse": {
+    "circuitUid": "circuit.headlamp",
+    "displayOrder": 3,
+    "evidenceId": "light-fuse",
+    "points": [
+      "fuseIn",
+      "fuseOut"
+    ],
+    "labelTextUid": "text.circuit.headlamp.fuse",
+    "effect": "open",
+    "zeroNodes": [
+      "fuseOut",
+      "lampPlus"
+    ]
+  },
+  "circuit.headlamp.wire": {
+    "circuitUid": "circuit.headlamp",
+    "displayOrder": 4,
+    "evidenceId": "light-wire",
+    "points": [
+      "fuseOut",
+      "lampPlus"
+    ],
+    "labelTextUid": "text.circuit.headlamp.wire",
+    "effect": "open",
+    "zeroNodes": [
+      "lampPlus"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import {advanceXZ,frameDelta} from './movement';
 import {bodyFixture} from './bodyModel';
 import {useEffect,useRef,useState} from 'react';
 import * as T from 'three';
+import {addWorkbenchProps} from './WorkbenchProps';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
@@ -238,7 +239,7 @@ export default function Workshop({state,onInteract,presentation}:Props){
   const tool=box(-3.45,1.03,-2.0,.30,.16,.42,'#d6a549');
   box(-3.45,1.13,-2.04,.21,.022,.15,'#202c2c');box(-3.45,1.13,-1.91,.085,.025,.085,'#514b44');
   register(tool,'tool',multimeterLabel('interaction')); marker(multimeter.marker.x,multimeter.marker.y,multimeter.marker.z,'tool',multimeterLabel('name'));
-  box(-3.8,1.03,-2.85,.46,.16,.22,'#586c73');box(-3.42,1.05,-2.85,.22,.2,.22,'#894a3e');
+  const cancelWorkbenchProps=addWorkbenchProps(scene,renderer.domElement);
   const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(-3.8,1.8,-3.25,'bench','Учебный стенд');
   for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}
   // Cable rack, pegboard, wall conduit, small signs and tool shapes.
@@ -486,7 +487,7 @@ export default function Workshop({state,onInteract,presentation}:Props){
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return()=>{cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+  return()=>{cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
    for(const l of [redLead,blackLead]){l.geometry.dispose();(l.material as T.Material).dispose();}

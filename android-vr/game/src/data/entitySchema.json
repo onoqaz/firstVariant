@@ -86,6 +86,37 @@
         "interactionTextUid",
         "marker"
       ]
+    },
+    "circuits": {
+      "file": "entities/circuits.json",
+      "uidPattern": "^circuit\\.[a-z-]+$",
+      "required": [
+        "sourceVoltage",
+        "filamentOhms",
+        "nodes",
+        "proofResistiveMin",
+        "proofResistiveMaxExclusive",
+        "proofOpenMin",
+        "retestMinVoltage",
+        "retestId",
+        "retestPoints",
+        "retestLabelTextUid",
+        "loadedConditionTextUid",
+        "compareTextUid",
+        "retestCompareTextUid"
+      ]
+    },
+    "circuitSegments": {
+      "file": "entities/circuitSegments.json",
+      "uidPattern": "^circuit\\.[a-z-]+\\.[a-z-]+$",
+      "required": [
+        "circuitUid",
+        "displayOrder",
+        "evidenceId",
+        "points",
+        "labelTextUid",
+        "effect"
+      ]
     }
   },
   "texts": {
@@ -220,6 +251,42 @@
     {
       "from": "tools",
       "field": "interactionTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "faults",
+      "field": "lampSegmentUid",
+      "to": "circuitSegments",
+      "optional": true
+    },
+    {
+      "from": "circuitSegments",
+      "field": "circuitUid",
+      "to": "circuits"
+    },
+    {
+      "from": "circuitSegments",
+      "field": "labelTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "circuits",
+      "field": "retestLabelTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "circuits",
+      "field": "loadedConditionTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "circuits",
+      "field": "compareTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "circuits",
+      "field": "retestCompareTextUid",
       "to": "texts"
     }
   ],

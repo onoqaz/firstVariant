@@ -1,6 +1,7 @@
+import {headlampVoltages,lampEvidencePort,lampProof,lampRetest} from './headlampModel';
 import {NPC_IDS,type NpcId} from './data/worldCatalog';
 export {NPC_IDS,type NpcId} from './data/worldCatalog';
-import {CASES,FAULTS,CAMPAIGN_ORDER,complaint,inFamily,orderBySeed,requireOrder,prerequisitesMet,matchesCurrentOrder,matchesArchiveOrder,type Fault,type OrderUid} from './data/orderCatalog';
+import {CASES,FAULTS,CAMPAIGN_ORDER,complaint,inFamily,lampFaultFor,orderBySeed,requireOrder,prerequisitesMet,matchesCurrentOrder,matchesArchiveOrder,type Fault,type OrderUid} from './data/orderCatalog';
 export {CASES,FAULTS,CAMPAIGN_ORDER,complaint,type Fault} from './data/orderCatalog';
 import {isTiming,timingFixture,timingProof,timingCursorsValid,timingAngle,timingLatest,timingRecordText,validTimingRows,TIMING_MODES,trimFixture,trimProof,trimLatest,trimRecordText,initialTrim,validTrimState,validTrimRecord,TRIM_POINT_MAP,isTrimPoint,TRIM_PIDS,TRIM_MODES,type TimingRecord,type TimingMode,type TimingKind,type TimingCursor,type TrimState,type TrimMode,type TrimBank,type TrimPid,type TrimRecord} from './engineEvidenceModel';
 import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type NtcRecord,type NtcTemp} from './ntcModel';
@@ -71,9 +72,7 @@ export function initialState(seed=0):GameState {
     readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],courseBadges:[],mixture:[],signal:[],sleep:[],sleepMinutes:0,charge:[],chargeMode:'off',body:[],doorPosition:'A',...(isBodyCase(order.fault)?{doorWork:newDoorWork()}:{}),sensor:[],sensorMode:'A',...(isNtc(order.fault)?{ntc:[],ntcTemp:20 as const,ntcUnplugged:false}:{}),...(isTiming(order.fault)?{timingMode:'idle' as const,timingRecords:[]}:{}),...(isMixtureCase(order.fault)?{trim:initialTrim()}:{}),message:'Первый день на СТО. Познакомься с мастером.'};
 }
 export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):Record<ClassicPoint,number> {
-  // Ideal source 12.4 V, 3 Ω equivalent filament, 1.043478 Ω bad contact.
-  // With the switch/load off, open branches are referenced to 0 via an ideal
-  // teaching-model pull-down; real unreferenced nodes can float.
+  // Classic fixture dispatch; headlamp parameters/evidence share the authored circuit profile.
   if(s.isolated)return {batteryPlus:0,batteryMinus:0,fuseIn:0,fuseOut:0,lampPlus:0,lampMinus:0,starterPlus:0,starterMinus:0,relayIn:0,relayOut:0,relayCoil:0,relayReturn:0};
   if(isRelayCase(s.variant)){
     // Source and fuse intact; switch S1 is the explicit command source, winding returns directly to battery minus in this fictional topology; normally open power contacts.
@@ -91,14 +90,8 @@ export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolate
     return {batteryPlus:terminal,batteryMinus:0,fuseIn:terminal,fuseOut:terminal,lampPlus:terminal,lampMinus:0,
       starterPlus:terminal-amps*rp,starterMinus:amps*rn,relayIn:terminal,relayOut:0,relayCoil:0,relayReturn:0};
   }
-  const v=12.4, load=3, bad=load*3.2/9.2;
-  const fault=s.repaired?null:s.variant;
-  const open=fault==='fuse'||fault==='wire';
-  const current=s.lights&&!open?v/(load+(fault==='ground'||fault==='supply'?bad:0)):0;
-  const drop=current*bad;
-  const out=fault==='fuse'?0:v;
-  return {batteryPlus:v,batteryMinus:0,fuseIn:v,fuseOut:out,
-    lampPlus:open?0:out-(fault==='supply'?drop:0),lampMinus:fault==='ground'?drop:0,starterPlus:v,starterMinus:0,relayIn:v,relayOut:0,relayCoil:0,relayReturn:0};
+  const lamp=headlampVoltages({loaded:s.lights,repaired:s.repaired,isolated:s.isolated},lampFaultFor(s.variant));
+  return {...lamp,starterPlus:lamp.batteryPlus,starterMinus:0,relayIn:lamp.batteryPlus,relayOut:0,relayCoil:0,relayReturn:0};
 }
 export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>,red:Point,black:Point):number {
   const v=voltages(s); return Math.round(((v[red as ClassicPoint]??0)-(v[black as ClassicPoint]??0))*100)/100;
@@ -182,10 +175,8 @@ export function hasProof(s:GameState,fault:Fault):boolean {
     const [a,b]:[Point,Point]=fault==='starterSupply'?['batteryPlus','starterPlus']:['starterMinus','batteryMinus'];
     return battery.some(m=>m.lights&&Math.abs(m.value)>10.5)&&s.readings.some(m=>m.lights&&!m.afterRepair&&pair(m,a,b)&&Math.abs(m.value)>3);
   }
-  const target:Record<Exclude<Fault,'battery'|'starterSupply'|'starterGround'|'relay'|'relayControl'|'intakeLeak'|'fuelSupply'|'signalDropout'|'cylinderWeak'|'sleepLeak'|'awakeModule'|'chargeControl'|'chargeRipple'|'doorHarness'|'windowJam'|'sensorSignal'|'sharedReference'|'ntcBias'|'ntcReturn'|'timingThermal'|'timingReference'>,[Point,Point]>={ground:['lampMinus','batteryMinus'],supply:['batteryPlus','lampPlus'],fuse:['fuseIn','fuseOut'],wire:['fuseOut','lampPlus']};
-  const [a,b]=target[fault];
-  return s.readings.some(m=>m.lights&&!m.afterRepair&&pair(m,a,b)&&
-    (isOpenCase(fault)?Math.abs(m.value)>=12.3:Math.abs(m.value)>=2.5&&Math.abs(m.value)<6));
+  const profile=lampFaultFor(fault);
+  return profile?lampProof(profile,lampEvidencePort(s.readings)):false;
 }
 export function hasRetest(s:GameState):boolean {
   if(isTiming(s.variant))return timingProof(s.timingRecords||[],s.variant,true);
@@ -197,7 +188,7 @@ export function hasRetest(s:GameState):boolean {
   if(isSignalCase(s.variant))return signalRetest(s.signal||[]);
   if(isMixtureCase(s.variant))return s.trim?trimProof(s.trim.records,s.variant,true)&&SMOKE_ZONES.every(zone=>(s.mixture||[]).some(r=>r.kind==='smoke'&&r.target===zone&&r.afterRepair&&r.value===0)):mixtureRetest(s.mixture||[]);
   if(isStarterCase(s.variant))return s.readings.some(m=>m.afterRepair&&m.lights&&pair(m,'starterPlus','starterMinus')&&Math.abs(m.value)>=10.8);
-  return s.readings.some(m=>m.afterRepair&&m.lights&&pair(m,'lampPlus','lampMinus')&&Math.abs(m.value)>=12.3);
+  return lampRetest(lampEvidencePort(s.readings));
 }
 export const purchaseUnlocked=(s:GameState)=>!s.practice&&s.xp>=400&&completedSeeds(s).length>=4;
 export const compatUnlocked=(s:GameState)=>!s.practice&&s.xp>=2000&&completedSeeds(s).length>=20;
