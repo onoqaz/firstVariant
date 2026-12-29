@@ -4,7 +4,26 @@ import type {GameState} from './model';
 
 export type HarnessWorldId=`harness-node-${HarnessNode}`|'harness-end-F1'|'harness-end-L1'|'harness-transmitter'|'harness-tool-receiver'|'harness-tool-tester';
 type XYZ=readonly [number,number,number];
-export const harnessWorldLayout=layout as {nodes:Record<HarnessNode,XYZ>;ends:Record<'F1'|'L1',XYZ>;transmitter:XYZ;tools:Record<'receiver'|'tester',XYZ>};
+function coordinate(values:readonly number[],name:string):XYZ{
+ if(values.length!==3||!values.every(Number.isFinite))throw new Error('Invalid harness scene coordinate: '+name);
+ return [values[0],values[1],values[2]];
+}
+function exactKeys(value:object,expected:readonly string[],name:string){
+ const actual=Object.keys(value);
+ if(actual.length!==expected.length||!expected.every(key=>actual.includes(key)))throw new Error('Invalid harness scene IDs: '+name);
+}
+exactKeys(layout.nodes,HARNESS_NODES,'nodes');
+exactKeys(layout.ends,['F1','L1'],'ends');
+exactKeys(layout.tools,['receiver','tester'],'tools');
+exactKeys(layout,['nodes','ends','transmitter','tools'],'layout');
+export const harnessWorldLayout:{
+ nodes:Record<HarnessNode,XYZ>;ends:Record<'F1'|'L1',XYZ>;transmitter:XYZ;tools:Record<'receiver'|'tester',XYZ>;
+}={
+ nodes:{F1:coordinate(layout.nodes.F1,'nodes.F1'),X1:coordinate(layout.nodes.X1,'nodes.X1'),X2:coordinate(layout.nodes.X2,'nodes.X2'),X3:coordinate(layout.nodes.X3,'nodes.X3'),X4:coordinate(layout.nodes.X4,'nodes.X4'),L1:coordinate(layout.nodes.L1,'nodes.L1'),N1:coordinate(layout.nodes.N1,'nodes.N1')},
+ ends:{F1:coordinate(layout.ends.F1,'ends.F1'),L1:coordinate(layout.ends.L1,'ends.L1')},
+ transmitter:coordinate(layout.transmitter,'transmitter'),
+ tools:{receiver:coordinate(layout.tools.receiver,'tools.receiver'),tester:coordinate(layout.tools.tester,'tools.tester')}
+};
 export const HARNESS_WORLD_IDS:readonly HarnessWorldId[]=[...HARNESS_NODES.map(n=>`harness-node-${n}` as const),'harness-end-F1','harness-end-L1','harness-transmitter','harness-tool-receiver','harness-tool-tester'];
 export const isHarnessWorldId=(id:unknown):id is HarnessWorldId=>typeof id==='string'&&HARNESS_WORLD_IDS.includes(id as HarnessWorldId);
 export const harnessWorldState=(s:GameState)=>s.harness||newHarness();
