@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {scenarioRef} from './projectRegistry.mjs';
+import {aimAndUse} from './spatial.mjs';
+
+const SCENARIOS=[
+ {...scenarioRef('starter','L1-010'),answer:'Недозаряд АКБ',repair:'Восстановить заряд АКБ',rest:'12.00',load:'7.74',clamp:true},
+ {...scenarioRef('starter','L1-012'),answer:'Потери по плюсу стартера',repair:'Восстановить силовой плюс',rest:'12.60',load:'11.42',branch:['batteryPlus','starterPlus'],missing:'АКБ + ↔ плюс стартера'},
+ {...scenarioRef('starter','L1-013'),answer:'Потери по массе двигателя',repair:'Восстановить массу двигателя',rest:'12.60',load:'11.42',branch:['starterMinus','batteryMinus'],missing:'масса двигателя ↔ АКБ −'}
+];
+for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — loaded voltage and safety proof',async({page},testInfo)=>{
+ const errors=watchErrors(page),{click,phase,chooseMode,measure}=controls(page);
+ const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
+ expect(normal).toEqual([null,null]);
+ await expect(page.locator('.order h2')).toContainText('Стартер');
+ await click('Взять мультиметр');
+ await measure('batteryPlus','batteryMinus',scenario.rest);
+ await click('Включить пусковую нагрузку');
+ if(scenario.clamp){
+  await chooseMode('clamp');
+  await aimAndUse(page,-.51,1.10,.50,'Силовой провод стартера');
+  await expect(page.locator('.meter-probes')).toContainText('Силовой провод стартера');
+  await expect(page.getByTestId('meter-reading')).toContainText('77.42');
+  await page.getByTestId('measure').click();await click('Снять щупы');await chooseMode('V');
+ }
+ await measure('batteryPlus','batteryMinus',scenario.load);
+ if(scenario.branch){
+  await click(scenario.answer);await phase('Диагностика');
+  await expect(page.getByTestId('order-feedback')).toContainText(scenario.missing);
+  await measure(...scenario.branch,'3.54');
+ }
+ await expect(page.getByTestId('order-checklist')).toContainText('не все обязательны');
+ await click(scenario.answer);await phase('Согласованный ремонт');
+ // Keep this refusal explicit: loaded circuit is not a safe repair state.
+ await click(scenario.repair);await phase('Согласованный ремонт');
+ await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');
+ await click(scenario.repair);await phase('Контроль результата');
+ await click('Спросить у мастера');
+ await expect(page.getByTestId('order-feedback')).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
+ await click('Подключить питание цепи');await click('Включить пусковую нагрузку');
+ await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');
+ await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

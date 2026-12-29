@@ -111,8 +111,9 @@ jobs:
           mode=$(jq -r '.proof_mode // "full"' site/contact-release-proof.json)
           original=$(jq -r '.original_full.run_id // .run_id' site/contact-release-proof.json)
           input_hash=$(jq -r '.input_hash // ""' site/contact-release-proof.json)
+          scoped_groups=$(jq -c '.changed_groups // []' site/contact-release-proof.json)
           rm site/contact-release-proof.json
-          jq -n --arg sha "$BUILD_SHA" --arg qr "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg course "$COURSE_RUN" --arg artifact "$ARTIFACT_ID" --arg mode "$mode" --arg original "$original" --arg hash "$input_hash" '{sha:$sha,docker_qa_run:$qr,docker_qa_attempt:$attempt,course_ci_run:$course,artifact_id:$artifact,proof_mode:$mode,original_full_run:$original,input_hash:$hash}' > site/contact-build.json
+          jq -n --arg sha "$BUILD_SHA" --arg qr "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg course "$COURSE_RUN" --arg artifact "$ARTIFACT_ID" --arg mode "$mode" --arg original "$original" --arg hash "$input_hash" --argjson groups "$scoped_groups" '{sha:$sha,docker_qa_run:$qr,docker_qa_attempt:$attempt,course_ci_run:$course,artifact_id:$artifact,proof_mode:$mode,original_full_run:$original,input_hash:$hash,scoped_groups:$groups}' > site/contact-build.json
           echo "Release proof mode: $mode; original full browser run $original."
           echo 'publish=true' >> "$GITHUB_OUTPUT"
           echo "Docker QA run $BUILD_RUN and main course run $COURSE_RUN both passed for $BUILD_SHA."

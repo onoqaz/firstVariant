@@ -7,7 +7,7 @@ from pathlib import Path
 from release_proof import (
     MANIFEST, RELEASE_STEPS, COURSE_STEPS, make_manifest, verify_manifest, valid_run,
     valid_job, valid_artifact, select_proof, course_status, main_green,
-    INPUT_FULL_STEPS, CONTENT_STEPS, canonical_hash, file_hashes, exact_receipt,
+    INPUT_FULL_STEPS, CONTENT_STEPS, SCOPED_STEPS, canonical_hash, file_hashes, exact_receipt,
     verified_original, validate_input,
 )
 
@@ -97,6 +97,12 @@ class ReleaseEvidenceTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertFalse(valid_artifact(artifact() | changes, run(), REPO_ID, job(), NOW))
                 self.assertIsNone(select_proof(fake_api(artifacts=[artifact() | changes]), REPO, SHA))
+
+    def test_scoped_artifact_requires_actual_final_family_gate(self):
+        scoped=job(steps=SCOPED_STEPS)
+        self.assertIsNone(select_proof(fake_api(jobs=[scoped]),REPO,SHA))
+        gate=job("family-scope-gate",("Verify current scoped family receipts",))
+        self.assertEqual(select_proof(fake_api(jobs=[scoped,gate]),REPO,SHA)["proof_mode"],"scoped")
 
     def test_main_green_is_not_itself_full_artifact_proof(self):
         api = fake_api(runs=[run("main")], jobs=[job(steps=())])

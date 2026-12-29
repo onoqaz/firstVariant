@@ -498,3 +498,106 @@ static files. Lookup ≈4,5 с, 2 Playwright smoke 19,7 с, весь job 120 с,
 release path с новым exact артефактом, если исходный full ещё действителен.
 Не запускать дополнительные synthetic benchmark full; при любом miss
 безопасный полный fallback. Пер-семейная выборка ещё не реализована.
+
+## P2.2 / W45: самостоятельные браузерные семейства вместо повторной кампании
+
+Фактический P2 release (не synthetic): `dad50e79`, Docker
+[52483120907](https://github.com/onoqaz/firstVariant/actions/runs/52483120907)
+2m58, content-reused, новый exact artifact18129066433, 3 реальных smoke
+1,4m; оригинальный полный W43/W44 52476375447 (43m20, 91 browser).
+Новый static output byte-identical и исходный trusted proof проверен.
+Main 52483783164/52483783193 green; Pages52483829065: 08:42:29 UTC
+HTTPS exact SHA, receipt mode content-reused и original full run
+52476375447 подтверждены. Реальное ускорение release job ≈14,6×;
+не путать с proof при изменившемся runtime.
+
+Четыре уровня: (1) build/typecheck и структура UID/FK/contract, не
+обязательные game unit; (2) изолированные браузерные семейства с
+реальными щупами/проверками/ремонтом; (3) короткий обычный E2E с
+XP, save/reload и stale ownership; (4) полная система для общей модели,
+неизвестного влияния, рискованного сохранения и периодического
+контрольного прохода. Пока миграция не завершена, не удалять 91
+проверку молча. W45 — первый actual slice, не обещание готовой выборочной
+публикации всех 25 заказов.
+
+- `qa/family/projects.json` — **один** фактический Playwright project
+  config и UID fixtures, читается самим runner и CI (не ручная карта
+  зависимостей). light L1-004, ntc L2-NTC-A/B, timing L3-UOZ-A/B:
+  пять независимых реальных сценариев. Debug fixture только задаёт UID
+  и пустое ephemeral состояние; все доказательства получены UI,
+  XP/cash остаются 0, реальные save slots не изменяются. Обычная
+  smoke отдельно проверяет настоящее сохранение/награду.
+- `family-plan` + параллельная GitHub Actions matrix в том же Docker
+  Compose: один project на runner, отдельные standard JSON/trace
+  и артефакты. Workflow общий: failure любого project блокирует
+  qualification. Exact prior immutable SHA с настоящим проверенным
+  artifact не повторяет matrix на main/alignment.
+- `ci/family_proof.py`: ключ группы из фактического semantic browser
+  identity, всех общих tracked source/asset/lock/CI/fixture inputs и
+  своего scenario entrypoint. Только отдельные sibling specs можно
+  исключить по **тому же project config**; если QA module ссылается
+  на sibling spec, он опять общий. Не исключаем произвольный runtime
+  или созданную вручную карту. Неизвестный/common change инвалидирует.
+  Результат содержит actual Playwright JSON с точными order-uid
+  annotations, не skipped/flaky/failure, exact repo/SHA/run/attempt,
+  immutable artifact digest. Reuse ищет только подлинный успешный
+  browser job, не цепочки повторных reuse. Trusted release не берёт
+  draft/PR evidence; draft может reuse same-repo trusted/draft proof,
+  но не выдаёт playable release. При miss — фактический affected project.
+- W45 initial trusted full baseline квалифицирует изменившийся CI/QA
+  и впервые seed-ит independent receipts. Дальше разнести остальные
+  семейства из stateful монолита, используя injected narrow circuit/tool
+  contracts и UID fixtures; common lifecycle/save/unknown/high risk
+  остаются full. Пока group key включает весь runtime, кроме
+  sibling spec-only: это намеренно безопасный первый срез, не заявляем
+  selective runtime game release до покрытия нужных семей.
+  Следующая ступень — classifying scoped isolated entity/circuit data
+  из фактического contract/UID refs, не из отдельной ручной карты.
+  Измерить project durations, реальные cache hits и короткий normal
+  save E2E; переносить только решения с фактическими результатами.
+
+### W45 pilot — actual independent group evidence
+
+Exact draft `495a8282`, [Docker 52484920891](https://github.com/onoqaz/firstVariant/actions/runs/52484920891), course52484920781 green; wall 4m08 (parallel, not sum).
+Light 1 browser 23,8 с (job101 с); timing 2 browser 1,2m (job146 с);
+NTC 2 browser 2,4m (job234 с); normal 2 smoke 1,6m (job188 с).
+Actual family proof artifacts 18129451458,18129192023,18128759863;
+all receipt annotations checked, no playable/no deploy on draft.
+
+### W46: complete direct coverage and narrow scoped gate (candidate)
+
+Current project registry lists **13 independent projects, 25 distinct
+order UID**, actual canonical alias set compared (no missing cases).
+Visible legacy case IDs are derived from the canonical alias table,
+not authored twice in project config. Each family drives real UI
+measurements, evidence gates, repairs/retest; generic projection check
+uses canonical source text/vehicle color, not game's own API. Some
+system-wide persistence and walking remain in real normal/campaign
+paths; isolated ephemeral tests do not pretend to prove full history.
+Draft actual matrix must pass all cases; no claim green until observed.
+
+Scoped release rule: original trusted full baseline receipt with
+`scope` snapshot, same semantic environment and common hash.
+Per-project hash from canonical order UID → customer/vehicle/text
+references and actual independent spec. Only customer/vehicle names,
+order complaint/quote, vehicle color wholly owned by covered order
+groups, and independent spec entrypoint changes are local. All shared,
+uncovered, diagnostic/fault text, UID/FK/progression/alias, source
+registry, runtime code, common helper, lock/build/config, unknown
+inputs remain common. Unknown/common/high-risk/periodic dispatch
+requires full. No duplicated manual dependency map.
+A common hash is computed once and data/own spec per project combined;
+unchanged groups reuse immutable actual family proofs, changed group
+runs real browser. New release builds exact current files and performs
+normal XP/save smoke; scoped manifest names original full source and
+affected groups. Final workflow gate verifies all current actual or
+reused family receipts, exact JSON/ZIP digest and original source
+(no chain reuse, no trusted draft evidence), before overall green.
+Pages independently repeats receipt provenance and publishes exact
+current SHA + scoped_groups, never claims full browser for new input.
+If scope or any proof is absent/untrusted/expired, fail closed or
+full fallback before qualification; no scope published on missing
+family receipts. Initial W46 full baseline seeds these inputs; actual
+release-path scoped hit still **unproven until ordinary next change**.
+Full 91 historical campaign remains deliberate common/high-risk/
+periodic qualification, not default for proven local scoped edits.

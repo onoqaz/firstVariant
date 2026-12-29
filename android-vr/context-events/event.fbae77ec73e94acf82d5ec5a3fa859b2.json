@@ -1,0 +1,15 @@
+{
+  "uid": "event.fbae77ec73e94acf82d5ec5a3fa859b2",
+  "entity": "work.ci.family-projects",
+  "op": 2,
+  "at": "2026-12-29T09:11:56.829Z",
+  "state": "active",
+  "summary": "W45 5 direct scenarios + 2 normal smoke, wall 4m08; all three actual family receipts green",
+  "reason": "Изолированные группы в параллели вместо повторного прохождения; W46 расширяет до всех 25 UID",
+  "ref": "495a8282c7621adcf7a4c1477c909e432fc3b2cd",
+  "next": "Один объединённый draft 25 variants, затем trusted baseline и proven scoped release",
+  "related": [
+    "work.ci.p2.content",
+    "work.qa.debug-scenario"
+  ]
+}

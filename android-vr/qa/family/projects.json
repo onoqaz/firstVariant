@@ -1,0 +1,155 @@
+[
+  {
+    "name": "light",
+    "spec": "light.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0003"
+      }
+    ]
+  },
+  {
+    "name": "ntc",
+    "spec": "ntc.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0022"
+      },
+      {
+        "uid": "order.0023"
+      }
+    ]
+  },
+  {
+    "name": "timing",
+    "spec": "timing.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0024"
+      },
+      {
+        "uid": "order.0025"
+      }
+    ]
+  },
+  {
+    "name": "starter",
+    "spec": "starter.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0005"
+      },
+      {
+        "uid": "order.0006"
+      },
+      {
+        "uid": "order.0007"
+      }
+    ]
+  },
+  {
+    "name": "charge",
+    "spec": "charge.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0016"
+      },
+      {
+        "uid": "order.0017"
+      }
+    ]
+  },
+  {
+    "name": "relay",
+    "spec": "relay.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0008"
+      },
+      {
+        "uid": "order.0009"
+      }
+    ]
+  },
+  {
+    "name": "body",
+    "spec": "body.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0018"
+      },
+      {
+        "uid": "order.0019"
+      }
+    ]
+  },
+  {
+    "name": "wire",
+    "spec": "wire.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0004"
+      },
+      {
+        "uid": "order.0002"
+      }
+    ]
+  },
+  {
+    "name": "sensor",
+    "spec": "sensor.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0020"
+      },
+      {
+        "uid": "order.0021"
+      }
+    ]
+  },
+  {
+    "name": "mixture",
+    "spec": "mixture.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0010"
+      },
+      {
+        "uid": "order.0011"
+      }
+    ]
+  },
+  {
+    "name": "sleep",
+    "spec": "sleep.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0014"
+      },
+      {
+        "uid": "order.0015"
+      }
+    ]
+  },
+  {
+    "name": "signal",
+    "spec": "signal.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0012"
+      },
+      {
+        "uid": "order.0013"
+      }
+    ]
+  },
+  {
+    "name": "ground",
+    "spec": "ground.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0001"
+      }
+    ]
+  }
+]

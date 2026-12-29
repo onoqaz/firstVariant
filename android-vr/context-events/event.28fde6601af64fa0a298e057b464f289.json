@@ -1,0 +1,14 @@
+{
+  "entity": "work.ci.p2.content",
+  "op": 2,
+  "state": "released",
+  "summary": "Реальный cross-SHA release 2m58 вместо 43m20; exact receipt и HTTPS Pages проверены",
+  "reason": "Полный semantic input и свежий static output совпали; оригинальный browser proof переиспользован, smoke реально выполнен",
+  "ref": "dad50e79e6129764df46811fddb15f4a593cea79",
+  "next": "",
+  "related": [
+    "work.ci.family-projects"
+  ],
+  "uid": "event.28fde6601af64fa0a298e057b464f289",
+  "at": "2026-12-29T08:47:59.462Z"
+}

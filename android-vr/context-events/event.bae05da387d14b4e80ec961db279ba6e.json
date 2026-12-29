@@ -1,0 +1,15 @@
+{
+  "entity": "work.qa.debug-scenario",
+  "op": 2,
+  "state": "released",
+  "summary": "W44 opt-in ephemeral сценарии с защитой обычных сохранений; Pages проверен",
+  "reason": "Поздний заказ можно тестировать отдельно, без прошлого прохождения",
+  "ref": "1dcb4554efd3347bc5fd88713a95c7739e0c04a9",
+  "next": "",
+  "related": [
+    "work.arch.entity-text",
+    "work.ci.family-projects"
+  ],
+  "uid": "event.bae05da387d14b4e80ec961db279ba6e",
+  "at": "2026-12-29T08:47:59.462Z"
+}

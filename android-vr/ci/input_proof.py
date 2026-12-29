@@ -24,7 +24,7 @@ def command(args, timeout=30, cwd=None):
     return subprocess.run(args, cwd=cwd, check=True, capture_output=True, timeout=timeout).stdout.decode("utf-8").strip()
 
 
-def tracked_digest():
+def tracked_digest(omit=frozenset()):
     root = Path(command(["git", "rev-parse", "--show-toplevel"]))
     # No reuse if checkout has tracked edits. Unknown generated game files also
     # invalidate; normal CI creates only the ignored artifacts directory.
@@ -41,7 +41,7 @@ def tracked_digest():
         header, name = entry.split(b"\t", 1)
         mode, _, stage = header.decode("ascii").split()
         name = name.decode("utf-8")
-        if excluded(name):
+        if excluded(name) or name in omit:
             continue
         if stage != "0" or mode not in ("100644", "100755"):
             raise ValueError(f"unclassified tracked input mode: {name}")

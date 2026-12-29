@@ -34,6 +34,10 @@ CONTENT_STEPS = (
     "Fast specialist content smoke in Docker", "Export verified web build",
     "Write exact release manifest", "Upload verified player build",
 )
+SCOPED_STEPS = ("Verify Docker Compose configuration", "Build and start web", "Build QA container",
+                "Fingerprint browser execution inputs", "Capture scoped input snapshot",
+                "Find proven scoped family inputs", "Fast specialist scoped smoke in Docker",
+                "Export verified web build", "Write exact release manifest", "Upload verified player build")
 INPUT_FULL_STEPS = RELEASE_STEPS + ("Build QA container", "Fingerprint browser execution inputs",
                                    "Upload full content index")
 COURSE_STEPS = (
@@ -62,13 +66,13 @@ def complete_green(item):
     return item.get("status") == "completed" and item.get("conclusion") == "success"
 
 
-def valid_run(run, repo, repo_id, workflow, sha, allowed=TRUSTED, exclude=0):
+def valid_run(run, repo, repo_id, workflow, sha, allowed=TRUSTED, exclude=0, require_green=True):
     return (
         isinstance(run.get("id"), int) and run["id"] > 0 and run["id"] != exclude
         and run.get("workflow_id") == workflow
         and run.get("head_sha") == sha
         and run.get("head_branch") in allowed
-        and run.get("event") in EVENTS and complete_green(run)
+        and run.get("event") in EVENTS and (not require_green or complete_green(run))
         and run.get("repository", {}).get("id") == repo_id
         and run.get("repository", {}).get("full_name") == repo
         and run.get("head_repository", {}).get("id") == repo_id
@@ -88,17 +92,17 @@ def valid_job(job, run, name, steps=()):
     )
 
 
-def valid_artifact(artifact, run, repo_id, job, now):
+def valid_artifact(artifact, run, repo_id, job, now, expected_name="contact-playable", upload_step="Upload verified player build"):
     source = artifact.get("workflow_run") or {}
     try:
         # Reject an artifact left from a different attempt, including retained artifacts
         # after a rerun where the export step did not execute.
-        upload = next(s for s in job["steps"] if s["name"] == "Upload verified player build")
+        upload = next(s for s in job["steps"] if s["name"] == upload_step)
         created = timestamp(artifact.get("created_at"))
         start = timestamp(upload.get("started_at"))
         end = timestamp(upload.get("completed_at"))
         return (
-            artifact.get("name") == "contact-playable"
+            artifact.get("name") == expected_name
             and isinstance(artifact.get("id"), int) and artifact["id"] > 0
             and artifact.get("expired") is False
             and isinstance(artifact.get("size_in_bytes"), int) and artifact["size_in_bytes"] > 0
@@ -122,10 +126,12 @@ def run_proof(api, repo, repo_id, workflow, run, sha, allowed=TRUSTED, exclude=0
     jobs = api(f"/actions/runs/{rid}/attempts/{attempt}/jobs?per_page=100").get("jobs", [])
     modes = [("full", INPUT_FULL_STEPS if input_index else RELEASE_STEPS)]
     if not full_only and not input_index:
-        modes.append(("content-reused", CONTENT_STEPS))
+        modes.extend((("content-reused", CONTENT_STEPS), ("scoped", SCOPED_STEPS)))
     for mode, steps in modes:
         qualifying = [j for j in jobs if valid_job(j, run, "docker-qa", steps)]
         if len(qualifying) != 1:
+            continue
+        if mode == "scoped" and not any(valid_job(j,run,"family-scope-gate",("Verify current scoped family receipts",)) for j in jobs):
             continue
         artifacts = api(f"/actions/runs/{rid}/artifacts?name=contact-playable&per_page=100").get("artifacts", [])
         artifacts = [a for a in artifacts if a.get("name") == "contact-playable"]
@@ -262,16 +268,24 @@ def exact_receipt(receipt, sha, run_id, attempt, repo, hashes):
         raise ValueError("unsupported receipt schema")
     validate_input(receipt)
     mode = receipt.get("proof_mode")
-    if mode not in ("full", "content-reused"):
+    if mode not in ("full", "content-reused", "scoped"):
         raise ValueError("unknown proof mode")
     base.update({"proof_mode": mode, "input_hash": receipt["input_hash"], "input": receipt["input"]})
     if receipt["input"]["schema"] == 2:
         base["observed"] = receipt["observed"]
-    if mode == "content-reused":
+    if "scope" in receipt:
+        from scope_proof import validate_scope
+        base["scope"] = validate_scope(receipt["scope"])
+    if mode in ("content-reused", "scoped"):
         source = receipt.get("original_full")
         if not isinstance(source, dict) or source.get("proof_mode") != "full" or source.get("sha") == sha or source.get("run_id") == run_id:
             raise ValueError("invalid original full proof")
         base["original_full"] = source
+    if mode == "scoped":
+        changed = receipt.get("changed_groups")
+        if not isinstance(changed,list) or not changed or sorted(set(changed))!=changed or not set(changed).issubset(receipt.get("scope",{}).get("groups",{})):
+            raise ValueError("invalid affected presentation scope")
+        base["changed_groups"] = changed
     if receipt != base:
         raise ValueError("invalid receipt or changed static files")
     return mode
@@ -323,7 +337,7 @@ def verified_original(api, repo, source, archive=gh_archive):
     return receipt
 
 
-def make_manifest(root, sha, run_id, attempt, repo, input_path=None, content_path=None):
+def make_manifest(root, sha, run_id, attempt, repo, input_path=None, content_path=None, scope_path=None, scope_source=None):
     hashes = file_hashes(root)
     validate_static(root, hashes)
     receipt = {"schema": 1, "profile": "release", "repository": repo, "sha": sha,
@@ -333,6 +347,11 @@ def make_manifest(root, sha, run_id, attempt, repo, input_path=None, content_pat
         receipt.update({"schema": 2, "proof_mode": "full", "input_hash": validate_input(report), "input": report["input"]})
         if report["input"]["schema"] == 2:
             receipt["observed"] = report["observed"]
+        if scope_path:
+            from scope_proof import validate_scope
+            receipt["scope"] = validate_scope(json.loads(Path(scope_path).read_text()))
+        if content_path and scope_source:
+            raise ValueError("content and scoped proof mutually exclusive")
         if content_path:
             match = json.loads(Path(content_path).read_text(encoding="utf-8"))
             source = match["source"]
@@ -340,8 +359,13 @@ def make_manifest(root, sha, run_id, attempt, repo, input_path=None, content_pat
             if original["input_hash"] != receipt["input_hash"] or original["input"] != receipt["input"] or original["files"] != hashes:
                 raise ValueError("new build differs from original full input/output proof")
             receipt.update({"proof_mode": "content-reused", "original_full": source})
-    elif content_path:
-        raise ValueError("content reuse without fingerprint")
+        if scope_source:
+            from scope_proof import verify_scope_original
+            match=json.loads(Path(scope_source).read_text())
+            receipt.update({"proof_mode":"scoped","original_full":match["source"],"changed_groups":match["changed_groups"]})
+            verify_scope_original(gh_api(repo),repo,receipt)
+    elif content_path or scope_path or scope_source:
+        raise ValueError("reuse without fingerprint")
     exact_receipt(receipt, sha, run_id, attempt, repo, hashes)
     (Path(root) / MANIFEST).write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     return receipt
@@ -356,6 +380,11 @@ def verify_manifest(root, sha, run_id, attempt, repo, api=None, archive=gh_archi
         original = verified_original(api or gh_api(repo), repo, receipt["original_full"], archive)
         if original["input_hash"] != receipt["input_hash"] or original["input"] != receipt["input"] or original["files"] != hashes:
             raise ValueError("original full proof not equivalent to present input and artifact")
+    if mode == "scoped":
+        from scope_proof import verify_scope_original, verify_scope_families
+        backend=api or gh_api(repo)
+        verify_scope_original(backend,repo,receipt)
+        verify_scope_families(backend,repo,receipt)
     return receipt
 
 def write_outputs(**values):
@@ -387,7 +416,9 @@ def main():
     parser.add_argument("--directory")
     parser.add_argument("--input-report")
     parser.add_argument("--content-source")
-    parser.add_argument("--expected-mode", choices=["full","content-reused"])
+    parser.add_argument("--scope-report")
+    parser.add_argument("--scope-source")
+    parser.add_argument("--expected-mode", choices=["full","content-reused","scoped"])
     parser.add_argument("--run-id", type=int)
     parser.add_argument("--attempt", type=int)
     args = parser.parse_args()
@@ -419,7 +450,7 @@ def main():
             parser.error("manifest operations require directory, run-id and attempt")
         if args.command == "make-manifest":
             proof = make_manifest(args.directory, args.sha, args.run_id, args.attempt, args.repo,
-                                  args.input_report, args.content_source)
+                                  args.input_report, args.content_source, args.scope_report, args.scope_source)
         else:
             proof = verify_manifest(args.directory, args.sha, args.run_id, args.attempt, args.repo)
             if args.expected_mode and proof.get("proof_mode", "full") != args.expected_mode:
