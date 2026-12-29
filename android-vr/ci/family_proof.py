@@ -288,7 +288,9 @@ def main():
     repo, sha, rid, attempt = (os.environ[k] for k in ("GITHUB_REPOSITORY","GITHUB_SHA","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT"))
     if args.command == "plan":
         names, profile = plan(repo, sha, int(rid), os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_REF_NAME"])
-        write_outputs(projects=json.dumps(names,separators=(",",":")), run="true" if names else "false", profile=profile)
+        system_dir=PROJECTS.parent.parent/"system"
+        systems=sorted(p.name.removesuffix(".spec.mjs") for p in system_dir.glob("*.spec.mjs") if re.fullmatch(r"[a-z-]+\.spec\.mjs",p.name)) if names else []
+        write_outputs(projects=json.dumps(names,separators=(",",":")), systems=json.dumps(systems,separators=(",",":")), run="true" if names else "false", profile=profile)
     elif args.command == "key":
         report = compute_key(args.project, json.loads(args.environment.read_text(encoding="utf-8")))
         args.output.parent.mkdir(parents=True, exist_ok=True)

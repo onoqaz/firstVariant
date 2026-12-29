@@ -1,5 +1,6 @@
 import {OrderEvidence,OrderFeedback} from './OrderEvidence';
 import ScopeInstrument from './ScopeInstrument';
+import MotorTester from './MotorTester';
 import {signalTrace,signalMotor,type SignalRecord,type ScopeChannel} from './advancedModel';
 import {isSignalCase,scopeReady,type GameState,type Action} from './model';
 export const signalRecordText=(r:SignalRecord)=>r.kind==='scope'?'Двухканальная запись · '+(r.value?'в полученном сигнале отсутствует импульс':'формы сигналов совпадают'):r.kind==='motor'?'Мотортестер · минимальный относительный вклад '+r.value:'Независимый механический контроль · индекс '+r.value+'/100';
@@ -15,9 +16,7 @@ export default function SignalOrder({state:s,run}:{state:GameState;run:(a:Action
  onSelect={lead=>run({type:'scopeSelect',lead})} onConnect={node=>run({type:'scopeProbe',node})} onClear={()=>run({type:'scopeClear'})}
  onRecord={(timeDiv,channels)=>run({type:'recordSignal',kind:'scope',timeDiv,channels})}/>
  <OrderEvidence state={s} testId="signal-checklist"/>
- {working&&<><section className="scope-secondary"><h4>Мотортестер · относительный вклад</h4><p>Сравни вклад четырёх цилиндров. Индекс около 100 — условная база этой модели, не давление компрессии и не абсолютная мощность.</p>
- <svg className="scope-plot motor-display" viewBox="0 0 320 124" role="img" aria-label="Относительный вклад цилиндров, модельный индекс"><line x1="10" x2="310" y1="26" y2="26" strokeDasharray="4 3"/><text x="308" y="18" textAnchor="end">База 100</text>{contribution.map((val,i)=>{const v=active?val:0;return <g key={i}><rect x={21+i*76} y={96-v*.7} width="34" height={v*.7} rx="3" fill="#9dc3ad"/><text x={38+i*76} y={active?Math.max(11,90-v*.7):85} textAnchor="middle">{active?v:'—'}</text><text x={38+i*76} y="112" textAnchor="middle">Цил. {i+1}</text></g>})}</svg>
- <button onClick={()=>run({type:'recordSignal',kind:'motor'})}>Записать сравнительный вклад</button></section>
+ {working&&<><MotorTester key={s.seed+'-'+s.repaired} active={active} values={contribution} onRecord={()=>run({type:'recordSignal',kind:'motor'})}/>
  <section className="scope-secondary"><h4>Независимый механический контроль</h4><p>Отдельный модельный тест состояния цилиндра, не вывод по осциллограмме. Сопоставь результат с относительным вкладом и сигналом.</p><div className="scope-mechanical-value" data-testid="mechanical-control-value">{mechanical?'Записанный индекс: '+mechanical.value+'/100':'Пока нет записи независимой проверки'}</div><button onClick={()=>run({type:'recordSignal',kind:'mechanical'})}>Получить независимый контроль</button></section></>}
  {(s.signal||[]).length>0&&<div className="journal"><h3>Сравнительные записи</h3><ol>{s.signal?.map((r,i)=><li key={i}><span>{signalRecordText(r)}</span><small>{r.afterRepair?'после':'до'} устранения причины</small></li>)}</ol></div>}
  </div>

@@ -1,12 +1,20 @@
+import {shortFlow} from './shortFlow.mjs';
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
 const SCENARIO={...scenarioRef('light','L1-004')};
-test('fuse: same visible symptom, distinct loaded proof, safe repair and retest',async({page},testInfo)=>{
+test('fuse: actual multi-sheet branch isolation, short localization, protection and loaded retest',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase,measure}=controls(page);
  const order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
+ await click('Схема текущего заказа');
+ await expect(page.getByTestId('short-map')).toBeVisible();
+ await page.getByTestId('short-link-junction').click();
+ await page.getByTestId('short-link-front').click();
+ await expect(page.getByTestId('short-sheet-title')).toContainText('Лист 3');
+ await page.getByTestId('short-link-junction').click();await page.getByTestId('short-link-power').click();
+ await click('Вернуться к заказу');
  await click('Включить фары');
  await click('Взять мультиметр');
  await expect(page.locator('.order h2')).toContainText('не горит');
@@ -19,6 +27,8 @@ test('fuse: same visible symptom, distinct loaded proof, safe repair and retest'
  // Verify repair isn't possible while the load is powered.
  await click('Восстановить цепь F1');await phase('Согласованный ремонт');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
+ await click('Восстановить цепь F1');await phase('Согласованный ремонт');
+ await shortFlow(page);
  await click('Восстановить цепь F1');await phase('Контроль результата');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await click('Подключить питание цепи');await click('Включить фары');

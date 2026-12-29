@@ -1,0 +1,16 @@
+{
+  "story.ending.workshop": {
+    "storyUid": "story.contact",
+    "buttonTextUid": "text.story.ending.workshop.button",
+    "titleTextUid": "text.story.ending.workshop.title",
+    "endingTextUid": "text.story.ending.workshop.body",
+    "mentorReplyTextUid": "text.story.ending.workshop.mentor"
+  },
+  "story.ending.hybrid": {
+    "storyUid": "story.contact",
+    "buttonTextUid": "text.story.ending.hybrid.button",
+    "titleTextUid": "text.story.ending.hybrid.title",
+    "endingTextUid": "text.story.ending.hybrid.body",
+    "mentorReplyTextUid": "text.story.ending.hybrid.mentor"
+  }
+}

@@ -2,10 +2,11 @@ import {expect} from '@playwright/test';
 
 // Read the actual renderer's visible camera pose, then operate it with ordinary
 // drag/click input. No direct mutation of camera, engine or fixture state.
-export async function aimAndUse(page,x,y,z,label){
+export async function aimAt(page,x,y,z){
  const canvas=page.getByTestId('workshop-canvas');
  await expect(canvas).toHaveAttribute('data-ready','true');
  await expect(canvas).toHaveAttribute('data-yaw',/^-?\d/);
+ await expect(canvas).toHaveAttribute('data-position',/\d/);
  const [px,py,pz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
  const yaw=Number(await canvas.getAttribute('data-yaw')),pitch=Number(await canvas.getAttribute('data-pitch'));
  const desired=Math.atan2(-(x-px),-(z-pz)),delta=Math.atan2(Math.sin(desired-yaw),Math.cos(desired-yaw));
@@ -20,6 +21,25 @@ export async function aimAndUse(page,x,y,z,label){
    await page.mouse.up();
   }
  }
+ return canvas;
+}
+export async function aimAndUse(page,x,y,z,label){
+ const canvas=await aimAt(page,x,y,z);
  await expect(page.locator('.scene-help')).toContainText(label);
  await canvas.click();
+}
+
+export async function walkTo(page,x,z){
+ const canvas=page.getByTestId('workshop-canvas'),deadline=Date.now()+60000;
+ while(Date.now()<deadline){
+  await expect(canvas).toHaveAttribute('data-position',/\d/);
+  const [px,,pz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+  if(Math.hypot(x-px,z-pz)<.45)return;
+  await aimAt(page,x,1.65,z);await page.waitForTimeout(350);
+  await canvas.focus();await page.keyboard.down('w');
+  try{await page.waitForFunction(([tx,tz])=>{const [x,,z]=document.querySelector('canvas')?.dataset.position?.split(',').map(Number)||[];return Math.hypot(tx-x,tz-z)<.45;},[x,z],{timeout:7000});return;}
+  catch(error){if(error.name!=='TimeoutError')throw error;}
+  finally{await page.keyboard.up('w');}
+ }
+ throw Error('Cannot reach physical waypoint '+[x,z]+' from '+await canvas.getAttribute('data-position'));
 }

@@ -41,6 +41,9 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
     await measure('lampMinus','batteryMinus','3.20');
     await click('Плохая масса');await phase('Согласованный ремонт');
     await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
+    for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+    await page.getByTestId('contact-method-clean').click();
+    for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
     await click('Восстановить согласованный контакт');await phase('Контроль результата');
     await click('Выдать автомобиль');await phase('Контроль результата');
     await click('Подключить питание цепи');await click('Включить фары');

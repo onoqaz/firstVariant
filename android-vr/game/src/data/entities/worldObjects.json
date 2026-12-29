@@ -43,5 +43,10 @@
     "placeUid": "place.yard",
     "dialogueTextUid": "text.world.object.testWall.label",
     "sceneTextUid": "text.world.object.testWall.label"
+  },
+  "world.object.homeJournal": {
+    "placeUid": "place.home",
+    "dialogueTextUid": "text.world.object.homeJournal.dialogue",
+    "sceneTextUid": "text.world.object.homeJournal.scene"
   }
 }

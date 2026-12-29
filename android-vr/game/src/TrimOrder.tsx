@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import MeterPanel from './MeterPanel';
 import {OrderEvidence,OrderFeedback} from './OrderEvidence';
-import {SMOKE_ZONES} from './advancedModel';
+import SmokeTracer from './SmokeTracer';
 import {trimFixture,trimRecordText,trimNames,TRIM_PIDS,trimMultiplier,type TrimPid,type TrimMode} from './engineEvidenceModel';
 import {isMixtureCase,type GameState,type Action} from './model';
 import {recordText} from './MixtureOrder';
@@ -33,7 +33,7 @@ export default function TrimOrder({state:s,run}:{state:GameState;run:(a:Action)=
  </div>
  <section className="scope-secondary"><h4>Независимый тест подачи</h4><p>Нормализованный отчёт другого измерительного поста: запрос и фактическая подача. Это не реальное давление и не подключение к топливу.</p><div className="engine-cell" data-testid="trim-flow"><b>{active&&f.closed?'Запрос '+f.request+' / факт '+f.actual:'Нужно активировать сравнимый режим A или B'}</b><button onClick={()=>run({type:'trimFlow'})}>Записать независимый отчёт подачи</button></div>
  <h4>Питающая ветвь нагрузки</h4><p>В условной цепи 12 В проверь источник, вход нагрузки и падение на питающем участке под выбранным режимом. Не подключайся к топливной системе реальной машины.</p><TrimSupplyDiagram state={s} run={run}/><MeterPanel state={s} run={run}/></section>
- <section className="scope-secondary"><h4>Герметичность впуска</h4><p>Перед отдельным тестом останови двигатель, сними приборы и отключи питание. В игре трассер показывает независимое наблюдение по трём участкам без газа и давления.</p><div className="lab-options">{SMOKE_ZONES.map(zone=><button key={zone} onClick={()=>run({type:'smokeMixture',zone})}>{'Проверить: '+zone}</button>)}</div></section></>}
+ <SmokeTracer key={s.seed+'-'+s.repaired} fault={s.variant} repaired={s.repaired} safe={!s.lights&&!!s.isolated&&!s.red&&!s.black&&!s.clampWire} rows={s.mixture||[]} onRecord={zone=>run({type:'smokeMixture',zone})}/></>}
  {!working&&<div className="control-grid"><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button><button onClick={()=>run({type:'returnTool'})}>Вернуть мультиметр</button></div>}
  <OrderEvidence state={s} testId="mixture-checklist"/>
  <div className="journal"><h3>Записи</h3><ol>{records.map((r,i)=><li key={'trim'+i}><span>{trimRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}{(s.mixture||[]).map((r,i)=><li key={'old'+i}><span>{recordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></section>

@@ -117,6 +117,41 @@
         "labelTextUid",
         "effect"
       ]
+    },
+    "stories": {
+      "file": "entities/stories.json",
+      "uidPattern": "^story\\.[a-z-]+$",
+      "required": [
+        "mentorNpcUid",
+        "mentorPlaceUid",
+        "firstOrders",
+        "trustOrders",
+        "trustSystems",
+        "readyOrders",
+        "readySystems",
+        "finalSkillUids",
+        "titleTextUid",
+        "arrivalTextUid",
+        "firstTextUid",
+        "trustTextUid",
+        "readyTextUid",
+        "finalTextUid",
+        "offerTextUid",
+        "homeTextUid",
+        "completeTextUid",
+        "homeAfterTextUid"
+      ]
+    },
+    "storyEndings": {
+      "file": "entities/storyEndings.json",
+      "uidPattern": "^story\\.ending\\.[a-z-]+$",
+      "required": [
+        "storyUid",
+        "buttonTextUid",
+        "titleTextUid",
+        "endingTextUid",
+        "mentorReplyTextUid"
+      ]
     }
   },
   "texts": {
@@ -287,6 +322,97 @@
     {
       "from": "circuits",
       "field": "retestCompareTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "mentorNpcUid",
+      "to": "npcs"
+    },
+    {
+      "from": "stories",
+      "field": "mentorPlaceUid",
+      "to": "places"
+    },
+    {
+      "from": "stories",
+      "field": "finalSkillUids",
+      "to": "skills",
+      "many": true
+    },
+    {
+      "from": "stories",
+      "field": "titleTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "arrivalTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "firstTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "trustTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "readyTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "finalTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "offerTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "homeTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "completeTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "storyEndings",
+      "field": "storyUid",
+      "to": "stories"
+    },
+    {
+      "from": "storyEndings",
+      "field": "buttonTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "storyEndings",
+      "field": "titleTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "storyEndings",
+      "field": "endingTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "homeAfterTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "storyEndings",
+      "field": "mentorReplyTextUid",
       "to": "texts"
     }
   ],

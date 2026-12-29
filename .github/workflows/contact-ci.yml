@@ -232,6 +232,7 @@ jobs:
     timeout-minutes: 3
     outputs:
       projects: ${{ steps.plan.outputs.projects }}
+      systems: ${{ steps.plan.outputs.systems }}
       run: ${{ steps.plan.outputs.run }}
       profile: ${{ steps.plan.outputs.profile }}
     defaults:
@@ -348,3 +349,48 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
         run: python3 ci/scope_proof.py gate --directory artifacts/scoped-gate
+
+
+  system-qa:
+    name: system-qa (${{ matrix.project }})
+    needs: family-plan
+    if: needs.family-plan.outputs.run == 'true' && needs.family-plan.outputs.systems != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.family-plan.outputs.systems) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SYSTEM: ${{ matrix.project }}
+    defaults:
+      run:
+        working-directory: android-vr
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare actual system Docker stack
+        run: |
+          docker compose config --quiet
+          mkdir -p "artifacts/system/$SYSTEM"
+      - name: Build system web
+        run: docker compose up -d --build --wait web
+      - name: Build system QA
+        run: docker compose build qa
+      - name: Run normal system scenarios
+        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
+      - name: Capture system diagnostics
+        if: failure()
+        run: docker compose logs --no-color > artifacts/system-compose.log
+      - name: Upload actual system evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-system-${{ matrix.project }}
+          path: |
+            android-vr/artifacts/system/${{ matrix.project }}/
+            android-vr/artifacts/system-compose.log
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Stop system stack
+        if: always()
+        run: docker compose down --remove-orphans

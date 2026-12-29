@@ -1,3 +1,4 @@
+import {shortFlow} from './family/shortFlow.mjs';
 import {chromium} from 'playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 import {existsSync,readFileSync} from 'node:fs';
@@ -166,7 +167,12 @@ try{
  assert.ok((await page.getByTestId('message').textContent()).includes('Выключи фары'));
  await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Отключи питание цепи'));
- await click('Отключить питание цепи');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));report('Agreed repair target clicked directly in 3D after power isolation');
+ const contactPlay=async(method='clean')=>{
+  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+  await page.getByTestId('contact-method-'+method).click();if(method==='replace')await page.getByTestId('contact-part-A').click();
+  for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+ };
+ await click('Отключить питание цепи');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Согласованный ремонт');await contactPlay();await click('Восстановить согласованный контакт');await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));report('Agreed repair target clicked directly in 3D after power isolation');
  await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение фары: питание ↔ масса фары'));
  assert.ok((await page.getByTestId('order-checklist').textContent()).includes('0/1'));
  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');assert.ok((await page.getByTestId('order-checklist').textContent()).includes('1/1'));await snap('02-retest');
@@ -223,7 +229,7 @@ try{
   await measure('lampPlus','lampMinus','0.00');
   await measure('batteryPlus','lampPlus','12.40');await click('Питающий контакт');await phase('Диагностика');
   await measure(red,black,'12.40');await click(wrong);await phase('Диагностика');await click(name);await phase('Согласованный ремонт');
-  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');if(name==='Обрыв после F1'){await harnessPlay('wire',repair);report('Open harness: actual SVG probe/cut/joint interaction, weak neighbor rejected, saved mid-repair reload and independent post-repair check');}else await click(repair);await phase('Контроль результата');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');if(name==='Обрыв после F1'){await harnessPlay('wire',repair);report('Open harness: actual SVG probe/cut/joint interaction, weak neighbor rejected, saved mid-repair reload and independent post-repair check');}else {await shortFlow(page,{checkpoint:async()=>{await page.reload({waitUntil:'networkidle'});await phase('Согласованный ремонт');assert.equal(await page.getByTestId('short-records').locator('li').count(),3);assert.ok((await page.getByTestId('short-sheet-title').textContent()).includes('Лист 2'));}});await click(repair);}await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct proof, isolation, repair, retest and cumulative reward');
@@ -262,7 +268,7 @@ try{
   if(seed!==4){await click(name);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes(seed===5?'АКБ + ↔ плюс стартера':'масса двигателя ↔ АКБ −'));await measure(seed===5?'batteryPlus':'starterMinus',seed===5?'starterPlus':'batteryMinus','3.54');}
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('не все обязательны'));
   await click(name);await phase('Согласованный ремонт');
-  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
+  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');if(seed===6)await contactPlay('replace');await click(repair);await phase('Контроль результата');
   await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)'));
   await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
@@ -312,6 +318,20 @@ try{
    }
   }
  };
+ const traceIntake=async(expectLeak=false,shot=false)=>{
+  await page.getByTestId('tracer-station').scrollIntoViewIfNeeded();
+  assert.ok(await page.getByTestId('tracer-record').isDisabled());
+  await page.getByTestId('tracer-power').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('Нужны'));
+  await page.getByTestId('tracer-tool-hose').click();await page.getByTestId('tracer-target-wrong').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('только'));
+  await page.getByTestId('tracer-target-port').click();await page.getByTestId('tracer-target-cap').click();await page.getByTestId('tracer-power').click();
+  for(const zone of ['joint','vacuum','filter']){
+   await page.getByTestId('tracer-target-'+zone).click();assert.ok(!(await page.getByTestId('tracer-record').isDisabled()));
+   assert.equal(await page.getByTestId('tracer-plume').count(),expectLeak&&zone==='joint'?1:0);
+   if(shot&&zone==='joint'){await page.getByTestId('tracer-station').scrollIntoViewIfNeeded();await snap('86-tracer-plume');}
+   await page.getByTestId('tracer-record').click();
+  }
+  await page.getByTestId('tracer-power').click();assert.ok(await page.getByTestId('tracer-record').isDisabled());
+ };
  for(const [answer,wrong,repair,xp,supplyFault] of [
   ['Неучтённый воздух во впуске','Подтверждена потеря подачи под нагрузкой','Восстановить подтверждённый участок впуска','1000',false],
   ['Подтверждена потеря подачи под нагрузкой','Неучтённый воздух во впуске','Восстановить доказанную питающую ветвь','1100',true]]){
@@ -323,18 +343,25 @@ try{
   await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));const missing=await page.getByTestId('order-feedback').textContent();assert.ok(missing.includes('Трассер: впускной стык')&&missing.includes('двигатель остановлен, питание отключено'));
   await click('Записать независимый отчёт подачи');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));
   if(!supplyFault){trimMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('81-trim-before');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));}
-  await click('Остановить двигатель');await click('Отключить питание цепи');for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Проверить: '+q);
+  await page.getByTestId('tracer-power').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('Останови двигатель'));assert.ok(await page.getByTestId('tracer-record').isDisabled());await click('Остановить двигатель');await click('Отключить питание цепи');await traceIntake(!supplyFault,!supplyFault);
   await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('выбранная гипотеза не подтверждается'));assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('9/9'));
   await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('0/9'));
-  for(const q of ['впускной стык','вакуумная ветвь','корпус фильтра'])await click('Проверить: '+q);
+  await traceIntake(false);
   await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('STFT/LTFT'));if(!supplyFault)await snap('59-mixture-retest-missing');
   await click('Подключить питание цепи');await click('Запустить двигатель');await trimObserve(true,supplyFault);
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(answer+': supported B1/closed-loop PIDs, real probe pairs, independent flow and leak evidence, retained adaptation and full before/after');
  }
  report('Mixture checklist: duplicate observation does not advance count, B2/open loop unavailable; wrong hypothesis rejected and old case IDs retained');
+ report('Smoke tracer scene: unsafe start, wrong connector and absent setup refused; fit virtual hose/plug, inspect actual plume vs no leak, record and repeat after repair');
  await snap('22-mixture-orders');
 
+ const motorFixture=async()=>{
+  const record=page.getByTestId('motor-record');assert.ok(await record.isDisabled());
+  await page.getByTestId('motor-capture').click();await page.getByTestId('motor-port-marker').click();await page.getByTestId('motor-port-contribution').click();
+  await page.getByTestId('motor-mode-pressure').click();await page.getByTestId('motor-capture').click();assert.ok(await record.isDisabled());
+  await page.getByTestId('motor-mode-relative').click();await page.getByTestId('motor-capture').click();assert.ok(!(await record.isDisabled()));await record.click();
+ };
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику и принять результат','1300']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
@@ -352,10 +379,10 @@ try{
    await page.getByTestId('scope-time').selectOption('2');await page.getByTestId('scope-voltage').selectOption('1');
    await page.getByTestId('scope-instrument').scrollIntoViewIfNeeded();await snap('79-scope-connected');report('Oscilloscope instrument: visible connection status, correct traces, actual voltage scale and trigger, invalid sweep rejected');
   }
-  await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('signal-checklist').textContent()).includes('2/3'));assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));
+  await click('Записать два канала осциллографа');await motorFixture();await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('signal-checklist').textContent()).includes('2/3'));assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));
   await click('Получить независимый контроль');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
   await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Запустить двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));await click('Получить независимый контроль');
+  await click('Подключить питание цепи');await click('Запустить двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await motorFixture();await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));await click('Получить независимый контроль');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(answer+': scope, motor tester and independent confirmation before/after');
  }
@@ -523,7 +550,7 @@ try{
  report('RPG skills, actual completed measurement archives and persistence');
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
- await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
+ await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await contactPlay();await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
  await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));
  await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),25);await snap('16-practice');
  report('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');
