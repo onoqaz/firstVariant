@@ -1,4 +1,4 @@
-import { test, expect, devices } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 function watchErrors(page) {
@@ -37,7 +37,7 @@ test('desktop: built workshop, evidence gate, first measurement and reload', asy
 });
 
 test.describe('mobile', () => {
-  test.use({...devices['Pixel 5'], viewport:{width:390,height:844}, screen:{width:390,height:844}, deviceScaleFactor:1});
+  test.use({isMobile:true, hasTouch:true, viewport:{width:390,height:844}, screen:{width:390,height:844}, deviceScaleFactor:1});
   test('real touch: PDA reference and specialist accessibility baseline', async ({page}, testInfo) => {
     const errors = watchErrors(page);
     await page.goto('/');
