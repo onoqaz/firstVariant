@@ -53,6 +53,7 @@ def main():
     parser.add_argument("--attempt", type=int)
     parser.add_argument("--profile", choices=["smoke", "release"])
     parser.add_argument("--reused", default="false")
+    parser.add_argument("--content-reused", default="false")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--log", type=Path, help="Optional completed GitHub E2E log; prints >30s checkpoint intervals")
     args = parser.parse_args()
@@ -68,11 +69,12 @@ def main():
     rows = completed_steps(json.loads(response.stdout)["jobs"], "docker-qa")
     data = {"run_id": args.run_id, "attempt": args.attempt,
             "profile": args.profile, "reused": args.reused == "true",
+            "content_reused": args.content_reused == "true",
             "partial_snapshot": True, "threshold_seconds": 30, "steps": rows}
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "steps.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     md = ["### Pipeline timing (advisory, completed-step snapshot)",
-          f"Profile: {args.profile}; exact artifact reused: {args.reused}.",
+          f"Profile: {args.profile}; exact artifact reused: {args.reused}; identical input proof reused: {args.content_reused}.",
           "Flag >30s or repeated work for durable optimization; not a failed check.",
           "", "| Completed step | Seconds | Result | Optimize |", "|---|---:|---|---|"]
     for row in sorted(rows, key=lambda x: -x["seconds"]):

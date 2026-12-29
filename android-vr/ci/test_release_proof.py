@@ -7,7 +7,11 @@ from pathlib import Path
 from release_proof import (
     MANIFEST, RELEASE_STEPS, COURSE_STEPS, make_manifest, verify_manifest, valid_run,
     valid_job, valid_artifact, select_proof, course_status, main_green,
+    INPUT_FULL_STEPS, CONTENT_STEPS, canonical_hash, file_hashes, exact_receipt,
+    verified_original,
 )
+
+from input_proof import excluded, find_original
 
 SHA = "a" * 40
 REPO = "onoqaz/firstVariant"
@@ -104,6 +108,41 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(course_status(fake_api(jobs=[job("check", ())]), REPO, SHA), ("red", None))
         self.assertEqual(course_status(fake_api(course=[run("main", 8) | {"status": "in_progress"}]), REPO, SHA), ("pending", None))
         self.assertEqual(course_status(fake_api(course=[run("main", 8) | {"conclusion": "failure"}, run("main", 8)]), REPO, SHA), ("red", None))
+
+    def test_cross_sha_input_and_output_proof_never_chains(self):
+        payload={"schema":1,"tracked_input_hash":"a"*64,"environment":{"runner":"pinned"}}
+        report={"input":payload,"input_hash":canonical_hash(payload)}
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"assets").mkdir()
+            (root/"index.html").write_text('<script src="./assets/x.js"></script><link href="./assets/x.css">')
+            (root/"assets/x.js").write_text("const x=1;")
+            (root/"assets/x.css").write_text("body{}")
+            hashes=file_hashes(root)
+            full={"schema":2,"profile":"release","repository":REPO,"sha":SHA,"run_id":RUN_ID,
+                  "run_attempt":1,"files":hashes,"proof_mode":"full",**report}
+            orig_api=fake_api(jobs=[job(steps=INPUT_FULL_STEPS)])
+            source=select_proof(orig_api,REPO,SHA)
+            self.assertEqual(verified_original(orig_api,REPO,source,lambda repo, proof: (full,hashes)),full)
+            index={"name":"contact-full-input-"+report["input_hash"],"expired":False,
+                   "workflow_run":artifact()["workflow_run"]}
+            def api(path):
+                return {"artifacts":[index]} if path.startswith("/actions/artifacts?") else orig_api(path)
+            match=find_original(api,REPO,"b"*40,99,report,root,lambda *args:full)
+            self.assertEqual(match["source"],source)
+            wrong=report|{"input":{"schema":1,"tracked_input_hash":"c"*64,"environment":{"runner":"pinned"}}}
+            wrong["input_hash"]=canonical_hash(wrong["input"])
+            self.assertIsNone(find_original(api,REPO,"b"*40,99,wrong,root,lambda *args:full))
+            (root/"assets/x.js").write_text("const x=2;")
+            self.assertIsNone(find_original(api,REPO,"b"*40,99,report,root,lambda *args:full))
+            reused=full|{"sha":"b"*40,"run_id":99,"proof_mode":"content-reused","original_full":source}
+            self.assertEqual(exact_receipt(reused,"b"*40,99,1,REPO,hashes),"content-reused")
+            with self.assertRaises(ValueError):
+                verified_original(fake_api(jobs=[job(steps=CONTENT_STEPS)]),REPO,source,lambda repo,proof:(reused,hashes))
+        self.assertTrue(excluded("android-vr/29-pipeline-optimization.md"))
+        self.assertTrue(excluded("android-vr/assets-lab/tools.json"))
+        self.assertFalse(excluded("android-vr/game/src/model.ts"))
+        self.assertFalse(excluded("android-vr/unclassified.json"))
 
     def test_manifest_checked_against_all_actual_files(self):
         with tempfile.TemporaryDirectory() as tmp:

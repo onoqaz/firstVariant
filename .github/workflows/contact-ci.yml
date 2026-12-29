@@ -21,7 +21,9 @@ permissions:
 
 jobs:
   docker-qa:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     timeout-minutes: 50
     defaults:
       run:
@@ -65,10 +67,12 @@ jobs:
         env:
           SOURCE_RUN: ${{ steps.lookup.outputs.run_id }}
           SOURCE_ATTEMPT: ${{ steps.lookup.outputs.run_attempt }}
+          SOURCE_MODE: ${{ steps.lookup.outputs.proof_mode }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 ci/release_proof.py verify-manifest --directory artifacts/prior-proof --sha "$GITHUB_SHA" --run-id "$SOURCE_RUN" --attempt "$SOURCE_ATTEMPT"
-          echo "Reused full Docker QA run $SOURCE_RUN for immutable SHA $GITHUB_SHA."
+          python3 ci/release_proof.py verify-manifest --directory artifacts/prior-proof --sha "$GITHUB_SHA" --run-id "$SOURCE_RUN" --attempt "$SOURCE_ATTEMPT" --expected-mode "$SOURCE_MODE"
+          echo "Reused exact Docker QA run $SOURCE_RUN for immutable SHA $GITHUB_SHA."
       - name: Verify Docker Compose configuration
         if: steps.reuse.outputs.verified != 'true'
         run: |
@@ -80,12 +84,35 @@ jobs:
       - name: Build and start web
         if: steps.reuse.outputs.verified != 'true'
         run: docker compose up -d --build --wait web
+      - name: Build QA container
+        if: steps.reuse.outputs.verified != 'true'
+        run: docker compose build qa
+      - name: Fingerprint browser execution inputs
+        id: fingerprint
+        if: steps.reuse.outputs.verified != 'true' && github.event_name != 'pull_request'
+        continue-on-error: true
+        run: python3 ci/input_proof.py fingerprint --report artifacts/input-report.json
+      - name: Export fresh candidate build
+        if: steps.fingerprint.outcome == 'success'
+        run: |
+          mkdir -p artifacts/fresh-build
+          docker compose cp web:/usr/share/nginx/html/. artifacts/fresh-build/
+      - name: Find identical original full proof
+        id: content
+        if: steps.fingerprint.outcome == 'success' && github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/input_proof.py find --report artifacts/input-report.json --fresh artifacts/fresh-build --out artifacts/content-source.json
       - name: Fast specialist smoke in Docker
         if: steps.route.outputs.profile == 'smoke'
-        run: docker compose run --rm --build qa sh -c 'cd /workspace/game && npm run typecheck && cd /workspace/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
+        run: docker compose run --rm qa sh -c 'cd /workspace/game && npm run typecheck && cd /workspace/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
+      - name: Fast specialist content smoke in Docker
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched == 'true'
+        run: docker compose run --rm qa sh -c 'cd /workspace/game && npm run typecheck && cd /workspace/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
       - name: Typecheck and browser tests in Docker
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
-        run: docker compose run --rm --build qa
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true'
+        run: docker compose run --rm qa
       - name: Export verified web build
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
         run: |
@@ -93,13 +120,30 @@ jobs:
           docker compose cp web:/usr/share/nginx/html/. artifacts/web-dist/
       - name: Write exact release manifest
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
-        run: python3 ci/release_proof.py make-manifest --directory artifacts/web-dist --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTENT_MATCH: ${{ steps.content.outputs.matched }}
+          INPUT_HASH: ${{ steps.fingerprint.outputs.input_hash }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$INPUT_HASH" ]]; then args+=(--input-report artifacts/input-report.json); fi
+          if [[ "$CONTENT_MATCH" == true ]]; then args+=(--content-source artifacts/content-source.json); fi
+          python3 ci/release_proof.py make-manifest --directory artifacts/web-dist --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" "${args[@]}"
       - name: Upload verified player build
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: contact-playable
           path: android-vr/artifacts/web-dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload full content index
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.fingerprint.outputs.input_hash != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-full-input-${{ steps.fingerprint.outputs.input_hash }}
+          path: android-vr/artifacts/input-report.json
           if-no-files-found: error
           retention-days: 7
       - name: Capture logs
@@ -115,7 +159,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PROFILE: ${{ steps.route.outputs.profile }}
           REUSED: ${{ steps.reuse.outputs.verified }}
-        run: python3 ci/timing_report.py --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --profile "$PROFILE" --reused "${REUSED:-false}" --output-dir artifacts/timing
+          CONTENT_REUSED: ${{ steps.content.outputs.matched }}
+        run: python3 ci/timing_report.py --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --profile "$PROFILE" --reused "${REUSED:-false}" --content-reused "${CONTENT_REUSED:-false}" --output-dir artifacts/timing
       - name: Upload QA evidence
         if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
         uses: actions/upload-artifact@v4
@@ -125,9 +170,10 @@ jobs:
             android-vr/artifacts/
             !android-vr/artifacts/web-dist/**
             !android-vr/artifacts/prior-proof/**
+            !android-vr/artifacts/fresh-build/**
           retention-days: 7
       - name: Upload lightweight visual QA
-        if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
+        if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: contact-visual-qa
@@ -143,6 +189,7 @@ jobs:
           name: contact-smoke-qa
           path: |
             android-vr/artifacts/smoke/
+            android-vr/artifacts/input-report.json
             android-vr/artifacts/timing/
             android-vr/artifacts/compose-state.txt
             android-vr/artifacts/compose.log

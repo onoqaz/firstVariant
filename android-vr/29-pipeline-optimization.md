@@ -162,6 +162,67 @@ save import 51 с. Это **интервалы между отметками**, 
 декларативные маршруты состояния по P2. Долги описываются в MD с
 идентификатором и измерением, не повторными ручными списками успехов.
 
+## Фаза 2A: полный browser proof для идентичных входов между SHA (кандидат)
+
+Фаза 1 подтверждена на W40: `6c2a94dffc6f1d4b426e4f7183d976d9e28b1966`,
+[полная Docker 52453342351](https://github.com/onoqaz/firstVariant/actions/runs/52453342351)
+90 браузерных отметок, 1401 с (23m21), без обязательных product units.
+Main [52456670186](https://github.com/onoqaz/firstVariant/actions/runs/52456670186)
+проверил то же доказательство за 8 с; выравнивание ветки
+[52456698327](https://github.com/onoqaz/firstVariant/actions/runs/52456698327) за 11 с.
+[Pages 52456706081](https://github.com/onoqaz/firstVariant/actions/runs/52456706081)
+опубликовал точный W40 из оригинального trust artifact после main course CI;
+публичный HTTPS marker независимо сверён. Это **не** означало reuse между разными SHA.
+
+Новый консервативный шаг реализует `input_proof.py` и schema 2:
+* Канонический SHA256 списка (path, mode, SHA256 **реального содержимого**)
+  всех tracked файлов, кроме уже установленных независимых пространств
+  `action/` и «курс по автоэлектрике» (их отдельная CI остаётся обязательна),
+  `android-vr/assets-lab/` (не входит в runtime/QA COPY), root ACTION_ROADMAP
+  и непосредственных MD-планов `android-vr/*.md`. **Неизвестный путь
+  включается по умолчанию.** Игровые assets, game source, оба Dockerfile,
+  game lockfile, QA e2e/Playwright fixtures, все CI/workflow и общие
+  конфиги входят. Если возникает новая реальная зависимость от
+  исключённого пространства, её экспорт в игру/конфиг должен быть
+  tracked; изменение closure либо свежего output не может молча
+  получить cache hit. Незакоммиченный runtime input блокирует reuse.
+* Образы Node, nginx и Playwright закреплены по digest, наблюдавшемуся в
+  действительном W41 Docker run. В ключ добавляются фактические Docker,
+  Compose, runner OS/kernel/architecture, Node/npm/Chromium/Playwright
+  и SHA256 дерева реально установленных game/QA npm dependencies.
+  Даже transitive npm drift изменяет ключ. Смена образа — явная обычная
+  правка, требует полной квалификации; не оставлять digest навсегда
+  без проверки security updates. 
+* Реальная full release записывает schema 2 manifest и маленький
+  индекс `contact-full-input-<input_hash>`. Индекс лишь ускоряет поиск:
+  проверяем GitHub workflow/branch/SHA/attempt/job/steps, unexpired
+  artifact metadata, скачиваем original full ZIP через gh, сверяем ZIP
+  digest, content hashes и receipt. Никогда не используем дымовой
+  результат или цепочку content-reused как исходную full проверку.
+* Новый SHA строит **новый** web/QA, вычисляет key и сравнивает
+  все файлы нового статического output с оригинальным full artifact.
+  Hit требует **и одинаковый complete input hash, и byte-identical
+  output**. Затем выполняется современный реальный 2-case
+  Playwright smoke, typecheck и текущая course CI. Новый playable
+  имеет собственные exact SHA/run/attempt, `proof_mode:
+  content-reused` и `original_full`. Это reuse уже доказанного поведения,
+  **не новый полный E2E run**. Любой miss по ключу, окружению, статике,
+  истёкшему или отсутствующему доказательству — полный browser E2E.
+  Ручной workflow_dispatch принудительно full и может обновить index.
+* Exact FF в main или доверенную ветку повторно проверяет receipt,
+  в том числе оригинальный полный source при content-reused.
+  Pages заново подтверждает original full source и current exact
+  release manifest, текущую course CI и актуальный main. Публичный
+  marker показывает `proof_mode`, original_full_run и input_hash,
+  без выдачи старого artifact за новый SHA. Если proof исчез в
+  промежутке после smoke — отказ с безопасным восстановлением full dispatch.
+
+Пилот этой фазы требует реально зелёной новой full qualification,
+следующего SHA с изменением только документации (hit + fresh smoke)
+и изменённого game input (miss). Цифры будут записаны после эксперимента.
+Это не per-family/state-machine P2.2: монолитная кампания всё ещё
+нужна для изменённых runtime inputs.
+
 ## Фаза 2: проверка изменившихся входов, а не числа коммитов (решение 29.12, 09:49)
 
 Запрос автора: один раз доказать поведение, затем не прогонять одинаковое

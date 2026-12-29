@@ -7,12 +7,14 @@ The same pure validation is exercised by test_release_proof.py.
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import zipfile
 
 TRUSTED = {"main", "contact/web-first-mvp", "contact/course-editorial", "contact/ci-optimization"}
 EVENTS = {"push", "workflow_dispatch"}
@@ -25,6 +27,15 @@ RELEASE_STEPS = (
     "Write exact release manifest",
     "Upload verified player build",
 )
+CONTENT_STEPS = (
+    "Verify Docker Compose configuration", "Build and start web",
+    "Build QA container", "Fingerprint browser execution inputs",
+    "Export fresh candidate build", "Find identical original full proof",
+    "Fast specialist content smoke in Docker", "Export verified web build",
+    "Write exact release manifest", "Upload verified player build",
+)
+INPUT_FULL_STEPS = RELEASE_STEPS + ("Build QA container", "Fingerprint browser execution inputs",
+                                   "Upload full content index")
 COURSE_STEPS = (
     "Run npm run sync",
     "Run node scripts/check-course-integrity.mjs",
@@ -104,18 +115,16 @@ def valid_artifact(artifact, run, repo_id, job, now):
         return False
 
 
-def select_proof(api, repo, sha, exclude=0, branch_only=False):
-    info = api("")
-    repo_id = info["id"]
-    workflow = api("/actions/workflows/contact-ci.yml")["id"]
-    query = f"/actions/workflows/contact-ci.yml/runs?head_sha={sha}&status=success&per_page=100"
-    allowed = TRUSTED - {"main"} if branch_only else TRUSTED
-    for run in api(query).get("workflow_runs", []):
-        if not valid_run(run, repo, repo_id, workflow, sha, allowed, exclude):
-            continue
-        rid, attempt = run["id"], run["run_attempt"]
-        jobs = api(f"/actions/runs/{rid}/attempts/{attempt}/jobs?per_page=100").get("jobs", [])
-        qualifying = [j for j in jobs if valid_job(j, run, "docker-qa", RELEASE_STEPS)]
+def run_proof(api, repo, repo_id, workflow, run, sha, allowed=TRUSTED, exclude=0, full_only=False, input_index=False):
+    if not valid_run(run, repo, repo_id, workflow, sha, allowed, exclude):
+        return None
+    rid, attempt = run["id"], run["run_attempt"]
+    jobs = api(f"/actions/runs/{rid}/attempts/{attempt}/jobs?per_page=100").get("jobs", [])
+    modes = [("full", INPUT_FULL_STEPS if input_index else RELEASE_STEPS)]
+    if not full_only and not input_index:
+        modes.append(("content-reused", CONTENT_STEPS))
+    for mode, steps in modes:
+        qualifying = [j for j in jobs if valid_job(j, run, "docker-qa", steps)]
         if len(qualifying) != 1:
             continue
         artifacts = api(f"/actions/runs/{rid}/artifacts?name=contact-playable&per_page=100").get("artifacts", [])
@@ -124,9 +133,25 @@ def select_proof(api, repo, sha, exclude=0, branch_only=False):
             continue
         return {"sha": sha, "run_id": rid, "run_attempt": attempt,
                 "artifact_id": artifacts[0]["id"], "artifact_digest": artifacts[0]["digest"],
-                "branch": run["head_branch"], "job_id": qualifying[0]["id"]}
+                "branch": run["head_branch"], "job_id": qualifying[0]["id"], "proof_mode": mode}
     return None
 
+
+def select_proof(api, repo, sha, exclude=0, branch_only=False):
+    repo_id = api("")["id"]
+    workflow = api("/actions/workflows/contact-ci.yml")["id"]
+    query = f"/actions/workflows/contact-ci.yml/runs?head_sha={sha}&status=success&per_page=100"
+    allowed = TRUSTED - {"main"} if branch_only else TRUSTED
+    content = None
+    for run in api(query).get("workflow_runs", []):
+        proof = run_proof(api, repo, repo_id, workflow, run, sha, allowed, exclude)
+        if proof and proof["proof_mode"] == "full":
+            return proof
+        if proof and not content:
+            content = proof
+    # Exact SHA content-reused artifacts still need original-full verification
+    # at download. Never qualify one as a new original full input index.
+    return content
 
 def main_green(api, repo, sha, trigger=None):
     repo_id = api("")["id"]
@@ -197,26 +222,123 @@ def validate_static(root, hashes):
             raise ValueError("missing relative entry JS/CSS file")
 
 
-def make_manifest(root, sha, run_id, attempt, repo):
-    # Called only after Docker QA and export both completed successfully.
+def canonical_hash(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def validate_input(report):
+    payload = report.get("input") if isinstance(report, dict) else None
+    if (not isinstance(payload, dict) or payload.get("schema") != 1
+            or not re.fullmatch(r"[a-f0-9]{64}", payload.get("tracked_input_hash", ""))
+            or not isinstance(payload.get("environment"), dict) or not payload["environment"]
+            or report.get("input_hash") != canonical_hash(payload)):
+        raise ValueError("missing or inconsistent browser input fingerprint")
+    return report["input_hash"]
+
+
+def exact_receipt(receipt, sha, run_id, attempt, repo, hashes):
+    base = {"schema": receipt.get("schema"), "profile": "release", "repository": repo, "sha": sha,
+            "run_id": int(run_id), "run_attempt": int(attempt), "files": hashes}
+    if receipt.get("schema") == 1:
+        if receipt != base:
+            raise ValueError("wrong SHA/run/attempt or changed content in playable artifact")
+        return "full"
+    if receipt.get("schema") != 2:
+        raise ValueError("unsupported receipt schema")
+    validate_input(receipt)
+    mode = receipt.get("proof_mode")
+    if mode not in ("full", "content-reused"):
+        raise ValueError("unknown proof mode")
+    base.update({"proof_mode": mode, "input_hash": receipt["input_hash"], "input": receipt["input"]})
+    if mode == "content-reused":
+        source = receipt.get("original_full")
+        if not isinstance(source, dict) or source.get("proof_mode") != "full" or source.get("sha") == sha or source.get("run_id") == run_id:
+            raise ValueError("invalid original full proof")
+        base["original_full"] = source
+    if receipt != base:
+        raise ValueError("invalid receipt or changed static files")
+    return mode
+
+
+def gh_archive(repo, artifact):
+    """Read one authorized small static ZIP; validate API digest before parsing."""
+    endpoint = f"repos/{repo}/actions/artifacts/{int(artifact['artifact_id'])}/zip"
+    p = subprocess.run(["gh", "api", "--method", "GET", endpoint],
+                       check=True, capture_output=True, timeout=60)
+    raw = p.stdout
+    if hashlib.sha256(raw).hexdigest() != artifact["artifact_digest"].removeprefix("sha256:"):
+        raise ValueError("original artifact ZIP digest mismatch")
+    if len(raw) > 100 * 1024 * 1024:
+        raise ValueError("original artifact too large for bounded manifest validation")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        infos = [i for i in z.infolist() if not i.is_dir()]
+        if (len({i.filename for i in infos}) != len(infos) or
+                sum(i.file_size for i in infos) > 200 * 1024 * 1024):
+            raise ValueError("duplicate or oversize original artifact entries")
+        for i in infos:
+            path = Path(i.filename)
+            if path.is_absolute() or ".." in path.parts or "\\" in i.filename or (i.external_attr >> 16) & 0o170000 == 0o120000:
+                raise ValueError("unsafe original artifact entry")
+        hashes = {i.filename: hashlib.sha256(z.read(i)).hexdigest() for i in infos if i.filename != MANIFEST}
+        if "contact-build.json" in hashes or "index.html" not in hashes:
+            raise ValueError("invalid original static artifact")
+        html = z.read("index.html").decode("utf-8")
+        for pattern in (r'src="(\./assets/[^"]+\.js)"', r'href="(\./assets/[^"]+\.css)"'):
+            match = re.search(pattern, html)
+            if not match or match.group(1)[2:] not in hashes:
+                raise ValueError("original artifact JS/CSS missing")
+        receipt = json.loads(z.read(MANIFEST))
+    return receipt, hashes
+
+
+def verified_original(api, repo, source, archive=gh_archive):
+    """Original proof must a genuine full run. Content-reused chains forbidden."""
+    repo_id = api("")["id"]
+    workflow = api("/actions/workflows/contact-ci.yml")["id"]
+    run = api(f"/actions/runs/{int(source['run_id'])}")
+    proven = run_proof(api, repo, repo_id, workflow, run, source["sha"], full_only=True, input_index=True)
+    if proven != source:
+        raise ValueError("original full run/attempt/artifact no longer proven")
+    receipt, hashes = archive(repo, source)
+    mode = exact_receipt(receipt, source["sha"], source["run_id"], source["run_attempt"], repo, hashes)
+    if mode != "full" or receipt.get("schema") != 2:
+        raise ValueError("original artifact is not a content-indexed full release")
+    return receipt
+
+
+def make_manifest(root, sha, run_id, attempt, repo, input_path=None, content_path=None):
     hashes = file_hashes(root)
     validate_static(root, hashes)
     receipt = {"schema": 1, "profile": "release", "repository": repo, "sha": sha,
                "run_id": int(run_id), "run_attempt": int(attempt), "files": hashes}
+    if input_path:
+        report = json.loads(Path(input_path).read_text(encoding="utf-8"))
+        receipt.update({"schema": 2, "proof_mode": "full", "input_hash": validate_input(report), "input": report["input"]})
+        if content_path:
+            match = json.loads(Path(content_path).read_text(encoding="utf-8"))
+            source = match["source"]
+            original = verified_original(gh_api(repo), repo, source)
+            if original["input_hash"] != receipt["input_hash"] or original["input"] != receipt["input"] or original["files"] != hashes:
+                raise ValueError("new build differs from original full input/output proof")
+            receipt.update({"proof_mode": "content-reused", "original_full": source})
+    elif content_path:
+        raise ValueError("content reuse without fingerprint")
+    exact_receipt(receipt, sha, run_id, attempt, repo, hashes)
     (Path(root) / MANIFEST).write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     return receipt
 
 
-def verify_manifest(root, sha, run_id, attempt, repo):
+def verify_manifest(root, sha, run_id, attempt, repo, api=None, archive=gh_archive):
     hashes = file_hashes(root)
     validate_static(root, hashes)
     receipt = json.loads((Path(root) / MANIFEST).read_text(encoding="utf-8"))
-    expected = {"schema": 1, "profile": "release", "repository": repo, "sha": sha,
-                "run_id": int(run_id), "run_attempt": int(attempt), "files": hashes}
-    if receipt != expected:
-        raise ValueError("wrong SHA/run/attempt or changed content in playable artifact")
+    mode = exact_receipt(receipt, sha, run_id, attempt, repo, hashes)
+    if mode == "content-reused":
+        original = verified_original(api or gh_api(repo), repo, receipt["original_full"], archive)
+        if original["input_hash"] != receipt["input_hash"] or original["input"] != receipt["input"] or original["files"] != hashes:
+            raise ValueError("original full proof not equivalent to present input and artifact")
     return receipt
-
 
 def write_outputs(**values):
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -245,6 +367,9 @@ def main():
     parser.add_argument("--branch-only", action="store_true")
     parser.add_argument("--trigger-run", type=int)
     parser.add_argument("--directory")
+    parser.add_argument("--input-report")
+    parser.add_argument("--content-source")
+    parser.add_argument("--expected-mode", choices=["full","content-reused"])
     parser.add_argument("--run-id", type=int)
     parser.add_argument("--attempt", type=int)
     args = parser.parse_args()
@@ -254,10 +379,10 @@ def main():
     if args.command == "select":
         proof = select_proof(api, args.repo, args.sha, args.exclude_run, args.branch_only)
         if proof:
-            print("Exact full Docker QA proof: " + json.dumps(proof, sort_keys=True))
+            print("Exact Docker QA proof: " + json.dumps(proof, sort_keys=True))
             write_outputs(**proof)
         else:
-            print("No reusable full proof for the exact SHA; run full Docker QA.")
+            print("No reusable exact SHA proof; qualify this commit.")
     elif args.command == "main-green":
         rid = main_green(api, args.repo, args.sha, args.trigger_run)
         if not rid:
@@ -274,11 +399,16 @@ def main():
     else:
         if not args.directory or not args.run_id or not args.attempt:
             parser.error("manifest operations require directory, run-id and attempt")
-        fn = make_manifest if args.command == "make-manifest" else verify_manifest
-        proof = fn(args.directory, args.sha, args.run_id, args.attempt, args.repo)
+        if args.command == "make-manifest":
+            proof = make_manifest(args.directory, args.sha, args.run_id, args.attempt, args.repo,
+                                  args.input_report, args.content_source)
+        else:
+            proof = verify_manifest(args.directory, args.sha, args.run_id, args.attempt, args.repo)
+            if args.expected_mode and proof.get("proof_mode", "full") != args.expected_mode:
+                raise ValueError("receipt proof mode does not match the actual completed job steps")
         print(f"Verified {len(proof['files'])} static files, exact SHA {args.sha}, run {args.run_id}, attempt {args.attempt}")
         if args.command == "verify-manifest":
-            write_outputs(verified="true")
+            write_outputs(verified="true", proof_mode=proof.get("proof_mode", "full"), original_full_run=proof.get("original_full", {}).get("run_id", proof["run_id"]))
     return 0
 
 

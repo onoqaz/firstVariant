@@ -100,15 +100,20 @@ jobs:
           BUILD_ATTEMPT: ${{ steps.gate.outputs.run_attempt }}
           COURSE_RUN: ${{ steps.gate.outputs.course_run_id }}
           ARTIFACT_ID: ${{ steps.gate.outputs.artifact_id }}
+          PROOF_MODE: ${{ steps.gate.outputs.proof_mode }}
         run: |
           set -euo pipefail
-          python3 android-vr/ci/release_proof.py verify-manifest --directory site --sha "$BUILD_SHA" --run-id "$BUILD_RUN" --attempt "$BUILD_ATTEMPT"
+          python3 android-vr/ci/release_proof.py verify-manifest --directory site --sha "$BUILD_SHA" --run-id "$BUILD_RUN" --attempt "$BUILD_ATTEMPT" --expected-mode "$PROOF_MODE"
           if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" != "$BUILD_SHA" ]]; then
             echo 'A newer main exists; leave current site in place.'
             exit 0
           fi
+          mode=$(jq -r '.proof_mode // "full"' site/contact-release-proof.json)
+          original=$(jq -r '.original_full.run_id // .run_id' site/contact-release-proof.json)
+          input_hash=$(jq -r '.input_hash // ""' site/contact-release-proof.json)
           rm site/contact-release-proof.json
-          printf '{"sha":"%s","docker_qa_run":"%s","docker_qa_attempt":"%s","course_ci_run":"%s","artifact_id":"%s"}\n' "$BUILD_SHA" "$BUILD_RUN" "$BUILD_ATTEMPT" "$COURSE_RUN" "$ARTIFACT_ID" > site/contact-build.json
+          jq -n --arg sha "$BUILD_SHA" --arg qr "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg course "$COURSE_RUN" --arg artifact "$ARTIFACT_ID" --arg mode "$mode" --arg original "$original" --arg hash "$input_hash" '{sha:$sha,docker_qa_run:$qr,docker_qa_attempt:$attempt,course_ci_run:$course,artifact_id:$artifact,proof_mode:$mode,original_full_run:$original,input_hash:$hash}' > site/contact-build.json
+          echo "Release proof mode: $mode; original full browser run $original."
           echo 'publish=true' >> "$GITHUB_OUTPUT"
           echo "Docker QA run $BUILD_RUN and main course run $COURSE_RUN both passed for $BUILD_SHA."
 
