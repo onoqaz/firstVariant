@@ -8,6 +8,9 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  const order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
  await click('Взять мультиметр');
+ // Actual R with no probes is a rejected recording, not a numerical observation.
+ await page.getByTestId('workshop-canvas').focus();await page.keyboard.press('r');
+ await expect(page.getByTestId('order-feedback')).toContainText('Выбери режим и две точки');
  await click('Плохая масса');await phase('Диагностика');
  await expect(page.getByTestId('message')).toContainText('Нет достаточного доказательства');
  await expect(page.getByTestId('order-feedback')).toContainText('масса фары ↔ АКБ −');
@@ -27,6 +30,12 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  await expect(page.getByTestId('order-checklist')).toContainText('1/4');
  await expect(page.getByRole('button',{name:'Журнал 2',exact:true})).toBeVisible();
  await expect(page.getByTestId('order-feedback')).not.toContainText('включи фары');
+ const entries=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')).events.filter(e=>e.kind==='action'&&e.name==='measure'));
+ expect(entries).toHaveLength(3);expect(entries[0].detail.observed).toBeUndefined();
+ expect(entries[0].feedback).toContain('Выбери режим и две точки');
+ expect(entries[1].context.load).toBe(false);expect(entries[1].detail.observed).toEqual({value:0,unit:'В'});
+ expect(entries[1].feedback).toContain('Замер сохранён в журнале');
+ expect(entries[2].context.load).toBe(true);expect(entries[2].detail.observed).toEqual({value:0,unit:'В'});
  await click('Снять щупы');
  await click('Схема текущего заказа');
  await click('Схема: Питание правой фары');await click('Схема: Масса правой фары (31)');

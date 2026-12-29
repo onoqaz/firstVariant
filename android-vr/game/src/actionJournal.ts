@@ -68,7 +68,6 @@ function parseEvents(raw:string|null):Event[]{
   return result;
  }catch{return [];}
 }
-const storageRead=()=>{try{return parseEvents(window.localStorage.getItem(ACTION_LOG_KEY));}catch{return [];}};
 function merge(a:Event[],b:Event[]):Event[]{
  const m=new Map<string,Event>();for(const e of [...a,...b])m.set(e.session+':'+e.seq,e);
  // Group each session by its monotonic sequence, then merge their timestamped
@@ -95,14 +94,20 @@ function entryAsset():string|null{
 export function createActionJournal(){
  const session=(()=>{try{return crypto.randomUUID();}catch{return 'session-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}})();
  let sequence=0,started=false,events:Event[]=[],storageError=false;
+ let lastRaw:string|null|undefined,lastShared:Event[]=[];
  const asset=entryAsset();
+ // The browser must still be read before every immediate durable append.
+ // If the raw value is unchanged, reuse our already validated event array;
+ // another tab's new value is parsed and merged on the next action.
+ const shared=()=>{try{const raw=window.localStorage.getItem(ACTION_LOG_KEY);if(raw!==lastRaw){lastRaw=raw;lastShared=parseEvents(raw);}return lastShared;}catch{storageError=true;return [];}};
+ const write=(ring:{events:Event[];raw:string})=>{try{window.localStorage.setItem(ACTION_LOG_KEY,ring.raw);lastRaw=ring.raw;lastShared=ring.events;}catch{storageError=true;}};
  const append=(mode:Mode,kind:Kind,name:string,s:GameState,detail?:Data,feedback?:string)=>{
   // Logging must never throw into a gameplay or save path.
   try{
    const n=token(name);if(!n)return;
    const event:Event={session,seq:++sequence,at:new Date().toISOString(),mode,kind,name:n,buildAsset:asset,context:stateContext(s),detail:safeDetail(detail),feedback:publicText(feedback)};
-   const ring=bounded(merge(merge(events,storageRead()),[event]));events=ring.events;
-   try{window.localStorage.setItem(ACTION_LOG_KEY,ring.raw);}catch{storageError=true;}
+   const existing=shared(),ring=bounded(existing===events?[...events,event]:merge(events,[...existing,event]));
+   events=ring.events;write(ring);
   }catch{storageError=true;}
  };
  const start=(mode:Mode,s:GameState,loadStatus:string,spawn:string)=>{
@@ -123,7 +128,7 @@ export function createActionJournal(){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2000);
    try{const url=new URL('contact-build.json',document.baseURI);if(url.origin===location.origin){const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(response.ok){const meta=await response.json();if(typeof meta.sha==='string'&&/^[a-f0-9]{40}$/.test(meta.sha)){sha=meta.sha;provenance='pages-manifest-at-export';}}}}catch{/* asset identity remains */}finally{clearTimeout(timer);}
   }
-  const ring=bounded(merge(events,storageRead()));events=ring.events;
+  const existing=shared(),ring=bounded(existing===events?events:merge(events,existing));events=ring.events;
   return JSON.stringify({schema:'contact.action-log',version:VERSION,exportedAt:new Date().toISOString(),build:{sha,asset,provenance},retention:{maxEvents:MAX_EVENTS,maxBytes:MAX_BYTES,storageError},events:ring.events});
  }
  return {append,start,action,exportJson};

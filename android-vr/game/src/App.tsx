@@ -47,7 +47,7 @@ import TerminalReference from './TerminalReference';
 import {careerOverview} from './progressModel';
 import type {SceneSpawnId} from './sceneSpawn';
 import Workshop,{type InteractId} from './Workshop';
-import {initialState,reduce,loadSave,availableOrders,completedSeeds,storyProgress,type GameState,POINTS,meterReading,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,starterVoltage,FAULTS,LAMP_PRICE,NPC_IDS,type NpcId,type Point,type Action} from './model';
+import {initialState,reduce,loadSave,availableOrders,completedSeeds,storyProgress,type GameState,POINTS,voltage,lampVoltage,complaint,isOpenCase,isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,starterVoltage,FAULTS,LAMP_PRICE,NPC_IDS,type NpcId,type Point,type Action} from './model';
 const PurchasePanel=lazy(()=>import('./PurchasePanel'));
 const DonorYard=lazy(()=>import('./DonorYard'));
 const CompatCareerPanel=lazy(()=>import('./CompatCareerPanel'));
@@ -62,9 +62,27 @@ type PanelTab='order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'|'
 const actionJournal=createActionJournal();
 // Do not copy an imported/stale message back into diagnostics. Only new
 // public reducer feedback is exported; numerical observations are separate.
-function actionFeedback(before:GameState,next:GameState){
- const previous=[before.message,before.tuningCareer?.message,before.compatCareer?.message,before.purchaseCareer?.message,before.cafeQuest?.message];
- return previous.includes(next.message)?undefined:careerMessage(next.message);
+function actionFeedback(a:Action,before:GameState,next:GameState){
+ // Only the specialist channel actually acted upon is relevant. Its public
+ // panel feedback takes precedence, even when main feedback happens to match.
+ const channel=a.type==='compatCareer'?'compatCareer':a.type==='purchaseCareer'?'purchaseCareer':a.type==='tuningCareer'?'tuningCareer':a.type==='cafeQuest'?'cafeQuest':null;
+ const current=channel?next[channel]?.message:undefined,previous=channel?before[channel]?.message:undefined;
+ if(current&&current!==previous)return careerMessage(current);
+ // A fresh main message can be a gate/refusal before the specialist runs.
+ // Never copy a stale specialist message recovered from an imported save.
+ return next.message!==before.message&&next.message!==current?careerMessage(next.message):undefined;
+}
+function actionObservation(a:Action,before:GameState,next:GameState):{value:number;unit:string}|undefined{
+ if(a.type!=='measure')return undefined;
+ // Reducer makes a fresh entry on every valid recording, including a
+ // replacement of a same-value duplicate; rejection keeps both arrays intact.
+ if(next.instrumentReadings!==before.instrumentReadings){
+  const previous=new Set(before.instrumentReadings||[]),instrument=(next.instrumentReadings||[]).find(row=>!previous.has(row));
+  if(instrument)return {value:instrument.value,unit:instrument.unit};
+ }
+ if(next.readings===before.readings)return undefined;
+ const previous=new Set(before.readings),classic=next.readings.find(row=>!previous.has(row));
+ return classic?{value:classic.value,unit:'В'}:undefined;
 }
 const phaseText={intro:'Знакомство',diagnose:'Диагностика',repair:'Согласованный ремонт',retest:'Контроль результата',done:'Заказ выдан'};
 export default function App(){
@@ -157,7 +175,7 @@ export default function App(){
   const next=reduce(before,a);
   if(next===before){actionJournal.action(mode,a,before,before,'unchanged');return;}
   const applied=persist(next,a.type==='reset'||a.type==='recoverIntro');
-  actionJournal.action(mode,a,before,campaignRef.current,applied?(Object.keys(next).some(k=>k!=='message'&&next[k as keyof GameState]!==before[k as keyof GameState])?'applied':'feedback-only'):'not-applied',applied?(actionFeedback(before,next)):lastSaveStatus.current,applied&&a.type==='measure'&&next.message.startsWith('Записано:')?meterReading(before):undefined);
+  actionJournal.action(mode,a,before,campaignRef.current,applied?(Object.keys(next).some(k=>k!=='message'&&next[k as keyof GameState]!==before[k as keyof GameState])?'applied':'feedback-only'):'not-applied',applied?(actionFeedback(a,before,next)):lastSaveStatus.current,applied?actionObservation(a,before,next):undefined);
  };
  const download=(raw:string,name:string)=>{
   const href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
@@ -178,7 +196,7 @@ export default function App(){
 
  const [training,setTraining]=useState(()=>initialState());
  const trainingRef=useRef(training);
- const trainingDispatch=(a:Action)=>{const before=trainingRef.current,next=reduce(before,a);trainingRef.current=next;setTraining(next);actionJournal.action('practice',a,before,next,next===before?'unchanged':Object.keys(next).some(k=>k!=='message'&&next[k as keyof GameState]!==before[k as keyof GameState])?'applied':'feedback-only',actionFeedback(before,next),a.type==='measure'&&next.message.startsWith('Записано:')?meterReading(before):undefined);};
+ const trainingDispatch=(a:Action)=>{const before=trainingRef.current,next=reduce(before,a);trainingRef.current=next;setTraining(next);actionJournal.action('practice',a,before,next,next===before?'unchanged':Object.keys(next).some(k=>k!=='message'&&next[k as keyof GameState]!==before[k as keyof GameState])?'applied':'feedback-only',actionFeedback(a,before,next),actionObservation(a,before,next));};
  const [practice,setPractice]=useState(false);
  const s=practice?training:campaign,dispatch=practice?trainingDispatch:campaignDispatch;
  const logMode=debugMode?'debug':practice?'practice':'normal';

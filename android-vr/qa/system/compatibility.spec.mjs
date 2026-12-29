@@ -23,6 +23,10 @@ test('expert compatibility: physical connector/fitment and functional output, do
  await click('Согласовать требования клиента');
  await id('part-V-91').click();await click('Заполнить паспорт совместимости');
  await click('Испытать: Номинальный режим');await expect(id('message')).toContainText('не разрешено');
+ const specialistLog=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')).events.filter(e=>e.mode==='debug'&&e.kind==='action'&&e.name==='compatCareer').at(-1));
+ expect(specialistLog.detail.action.action.type).toBe('test');
+ expect(specialistLog.feedback).toBe(await id('message').innerText());
+ expect(specialistLog.detail.observed).toBeUndefined();
  await id('part-L-31').click();await click('Обратимая адаптация');
  await click('Заполнить паспорт совместимости');await expect(id('message')).toContainText('несоответствие');
  // A mixed pair is not a valid measurement.
