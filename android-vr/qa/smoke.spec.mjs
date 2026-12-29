@@ -14,11 +14,12 @@ test('desktop: built workshop, evidence gate, first measurement and reload', asy
   const canvas = page.locator('canvas[data-ready="true"]');
   await expect(canvas).toHaveCount(1);
   await canvas.focus();
+  await expect(canvas).toHaveAttribute('data-position', /\d/);
   const before = await canvas.getAttribute('data-position');
   expect(before).toBeTruthy();
   await page.keyboard.down('w');
-  await expect(canvas).not.toHaveAttribute('data-position', before);
-  await page.keyboard.up('w');
+  try { await expect(canvas).not.toHaveAttribute('data-position', before); }
+  finally { await page.keyboard.up('w'); }
   await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   await page.getByRole('button', {name: 'Включить фары', exact: true}).click();
