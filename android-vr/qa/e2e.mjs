@@ -642,7 +642,12 @@ try{
  await click('Ноль на моторе доказывает обесточивание');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('Нужны'));
  await click('Разность 0 В, но потенциалы различны');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('48-reverse');
  report('M02 reversed polarity: all four terminal states, zero differential does not prove isolation');
- await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());assert.ok(await button('✓ ШИМ · среднее/RMS').count());assert.ok(await button('✓ Реверс · реле').count());
+ await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');
+ // Rare CourseLabs mounts on demand after a reload. Wait for the actual persisted
+ // badge buttons rather than sampling an unmounted Suspense subtree.
+ for(const name of ['✓ Делитель NTC','✓ Pull-Up ЭБУ','✓ ШИМ · среднее/RMS','✓ Реверс · реле']){
+  const badge=button(name);await badge.waitFor({state:'visible'});assert.equal(await badge.count(),1);
+ }
  report('Canonical '+expectedCourse.length+'-module course map, divider and Pull-Up laboratory models and save persistence');
  await click('Чтение схем · М10–13');await click('F2 · соседняя');assert.ok((await page.getByTestId('schema-message').textContent()).includes('не очередной'));
  for(const x of ['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'])await click(x);
