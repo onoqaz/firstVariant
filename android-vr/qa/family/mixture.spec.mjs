@@ -70,7 +70,10 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
    await expect(canvas).toHaveAttribute('data-smoke-plume','true');
    await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
    await testInfo.attach('world-smoke-plume',{body:await page.screenshot(),contentType:'image/png'});
-   await page.getByTestId('hud-smoke-record').click();
+   const worldRecord=page.getByTestId('hud-smoke-record');
+   await expect(worldRecord).toBeEnabled();
+   expect(await worldRecord.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el||el.contains(hit);})).toBe(true);
+   await worldRecord.click({timeout:15000});
    await openPanel(page);
    // Identical shared session and real record survive presentation switch.
    await expect(page.getByTestId('tracer-station')).toContainText('Записано 1/3');

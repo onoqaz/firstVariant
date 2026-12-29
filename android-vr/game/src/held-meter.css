@@ -6,3 +6,8 @@
 .hud-meter .hud-mode-select{pointer-events:auto;min-height:34px;max-width:124px;width:100%;margin:0;padding:3px 5px;background:#283c3d;color:#ecf0dc;border:1px solid #80998e;border-radius:4px;font:600 12px system-ui,sans-serif;cursor:pointer}
 .hud-meter .hud-mode-select:focus-visible{outline:2px solid #e5cb83;outline-offset:2px}
 @media(pointer:coarse){.hud-meter .hud-mode-select{min-height:44px;max-width:112px;font-size:12px}.hud-meter .hud-mode-control kbd{display:none}}
+
+/* Only the deliberate record control catches pointer input; the rest of the HUD stays transparent to raycasting. */
+.hud-meter .hud-smoke-record{pointer-events:auto;min-height:34px;cursor:pointer}
+.hud-meter .hud-smoke-record:focus-visible{outline:2px solid #e5cb83;outline-offset:2px}
+@media(pointer:coarse){.hud-meter .hud-smoke-record{min-height:44px}}
