@@ -447,3 +447,10 @@ GLB, размеры/triangle/texture/pivot и удобство редактир�
 игровую карту; пока не выделены независимые P2.2 проекты, это намеренный
 full miss. `action/` остаётся отдельной сборкой и CI. Shared registry,
 root .dockerignore и все неизвестные файлы включаются. 
+
+**Измерение W42 (только документный эксперимент):** full Docker
+52470673321, 91 browser scenario, errors=[], passed=true, 33m22 browser,
+35m01 job, course52470673382 green. Full input index 18124867972;
+semantic input hash `a2318d79388431ca935da4df2f0ed01c8012340a1c4d43af266b3b09d0945bf8`
+совпадает с реальным draft. Этот документный SHA используется только
+для одного независимого smoke/preflight эксперимента, не релиз.
