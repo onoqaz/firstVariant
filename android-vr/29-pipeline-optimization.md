@@ -1015,3 +1015,68 @@ W60 draft `8306b300` [52627013243](https://github.com/onoqaz/firstVariant/action
 12–30 секунд (оценка; новых реальных замеров ещё нет). Старый
 монолит и release fallback не изменены; Pages subpath, системный
 инструментальный/мировой путь и остальные лаборатории ещё уникальны.
+
+
+### Next parity: Pages project-prefix and controlled release tiers (design, not active policy)
+
+W60 exact trusted52628531794 actual full92/errors=[]/passed=true, browser52:21/job54:14; draft52627013243 wall7:17. Pages52637772021 exact23:34:42.254Z, valid original pin capture OFF. Inter-marker intervals from actual full, **not isolated test timings**: 1–20 9:37, 21–54 24:09 (mainly direct25 case evidence repeated within normal progression), 55–65 5:10, 66–78 5:20, 79–92 7:39; first→last marker51:55. Largest remaining unique gaps #11 shop→cafe149.16s, #42 current X2 mid-repair84.07s, #18 current wire reload62.20s, #90 project-prefix62.30s, #62 PWM57.87s. Existing historical practice, recovery, owner, buyer/compat, mobile and portable checks have specific actual parity, not complete normal progression.
+
+**Independent Pages subpath candidate.** `qa/system/pages-subpath.spec.mjs` serves the exact normal Compose web build through the existing secure-localhost proxy with a strict `/firstVariant/` prefix; root-negative 404, actual JS/CSS resources only under project path, WebGL ready, normal first order, both real saved slots identical on reload, no browser/resource errors, visual+resource report. No extra image/build, fake save, protected fixture, or actual request to deployed public site. Existing marker90 retained, actual parity pending integrated CI; 62.30s is old inter-marker interval, not a promised saving. Shared proxy defaults remain unchanged; independent secure ownership/save checks reselect if this helper changes. This does not replace actual deployment's own exact SHA/HTTPS receipt.
+
+**Remaining release-proof milestones.**
+
+1. Finish and actually qualify normal shared-risk partitions: physical economy/lamp/cafe/NPC identity (#5–6,11–13,80), current mid-repair writes+reload wire/X2 (#18,42), remaining narrow real bench/lab/tuning/diagram workflows (#57–65,73), normal practice/recovery/ownership and new Pages prefix. Keep all original 92 until an explicit coverage audit confirms each unique assertion or intentional periodic-only scope. Existing direct25 family tests cover diagnostic proofs, not XP/history across 25 successive normal jobs; do not call them equivalent. Preserve actual representative normal order+reward/archive, 6-order story and career-threshold cases; retain the longitudinal 25-job full as scheduled and on actual shared lifecycle/save/reward/evidence changes at minimum.
+2. Before any new release tier: explicit immutable system receipt contract (same repo, expected workflow/jobs/attempt/SHA/artifact digest and actual Playwright JSON selected project+test count, original trusted source pin/current model where historical, no assumed skipped proof). Existing family proof stays unchanged. New build exact SHA + fresh normal smoke; system receipts selected and verified using actual inputs and conservative common-scope invalidation, no manual dependency map. Changed or missing/expired/untrusted proof falls back to actual applicable test/full; no synthetic proof and no direct deployment from draft. Pages independently verifies exact selected playable artifact and current main.
+3. First narrow candidate tier after actual coverage, not yet enabled: CSS-only/strict known nonsemantic presentation/decoration changes can use fresh actual build + full independent family matrix + all applicable system/normal checks, only if domain/schema/evidence/physics/fixtures/runner/unknown inputs unchanged. Do not allow arbitrary TSX or scene interaction changes by extension alone. Course-main-text-only candidates may later use exact course integrity and real course reader, fresh normal gameplay smoke, and previous genuine game-behavior proof **only** after a verified invariant that generated game registry IDs/status/mapping and all game executable/safety inputs are unchanged except source revision metadata; changes to question/evidence/game-linked structure invalidate conservatively. No silent bypass of current shared-course full rule.
+4. After actual baseline+negative provenance tests, deliberate release tier for broader independent coverage can be reviewed against remaining full assertions. Shared reducer/save/import/proof/reward/unknown changes still trigger full until specific parity demonstrates otherwise. Keep periodic current full and one normal campaign longitudinal path; if any parity gap is found, restore applicable full automatically. Measure actual wall/runner timings after implementation, not inferred savings. New paths/logic default conservative. No policy change in this detached packet, no additional standalone full solely for docs.
+
+### W61: закрытый drawer, нормальная экономика и физические NPC
+
+W61 exact draft `0426f1f6` [52634247259](https://github.com/onoqaz/firstVariant/actions/runs/52634247259)
+job162880074891: actual career-practice1/1 за 26,6 с; trusted
+52638157962 ещё идёт, отдельный release не утверждаем.
+
+Длительность уникальных прежних проверок по UTC-маркерам W60:
+
+| Маркеры | Фактический интервал |
+|---|---:|
+| 11: магазин→кафе и физическая Лена | 149,161 с |
+| 12: reload и купленная контролька | 7,787 с |
+| 13: отдельная нагрузка контрольки | 7,917 с |
+| 80: двор, Дима, клиент и UID | 41,635 с |
+| 61: самостоятельная задача Лены | 29,165 с |
+
+Всего 235,665 с разделённых участков старого монолита (из них
+206,500 с физический путь/контролька). Новый `world-economy`
+кандидат один свежий normal browser, без исторической fixture:
+career04 уже имеет контрольку, поэтому eё импорт не доказывает
+покупку. Реальный путь от остановки до мастера без shortcut,
+реальный Дима/Валентина и активный order.0001, затем обычный
+первый заказ даёт 100 XP/1500 ₽. Закрытый drawer, native
+pointer/keyboard и уже проверенный observed-pose spatial helper
+ведут по двору/улице в магазин к Сергею; покупка ровно 450 ₽,
+повторный контроль disabled, cash1050, inventory/отчёт сохранены.
+Реальный непрерывный проход в кафе, Лена и clearance ≥0,64 м,
+предложение её задачи сохраняется через reload.
+
+Далее настоящий order.0002, независимая лампа в двух условиях
+с подтверждённым флагом основной нагрузки; без voltage proof
+диагноз отвергается, журнал не подменяется. Уже обнаруженная
+задача Лены доступна из КПК: ручные щупы в 5 В модели, неверное
+обоснование/неполный контроль отвергаются, реальные до/после
+наблюдения, ровно +80 XP/+500 ₽ один раз, reopen/reload без
+нового XP. Остаются одна исходная main history и активный
+order.0002, купленный прибор и закрытая side задача. Это
+перенос marker11–13,61,80 и необходимого normal budget path,
+не замена независимому world arrival/home/map или всех25.
+
+Независимый browser ориентир 2–4 минуты (оценка, не измеренный
+speedup), bounded 360 с. Проверить в обычном integrated CI;
+старые marks и full release policy не тронуты. После этой
+parity очередные уникальные блоки: реальное 3D подключение лампы
+и ремонтная точка/keyboard Q (5–6), newly-written mid-repair
+reload wire/X2 (18/42), отдельные приборы/стенды/тюнинг и
+PWM/reverse/школы схем (57–65,73), Pages project subpath (90).
+Полная новая normal 25-order progression и системная проверка
+customer wording остаются отдельным обязательством, не DEBUG
+или исторической подстановкой.

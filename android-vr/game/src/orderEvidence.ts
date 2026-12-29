@@ -92,7 +92,7 @@ function mixturePlan(s:GameState,after:boolean):EvidencePlan{
  return {rows,alternative:false,comparison:'Сравни коррекции холостого хода и нагрузки, все три участка герметичности и индекс подачи; одного кода недостаточно.'};
 }
 function signalPlan(s:GameState,after:boolean):EvidencePlan{
- const definitions=[['scope','Двухканальная запись','двигатель работает; A/B — разные стороны соединения, опора — масса; A+B, 2–5 мс/дел'],['motor','Сравнительный вклад цилиндров','двигатель работает; мотортестер'],['mechanical','Независимый механический контроль','двигатель работает; запиши отдельный контроль']] as const;
+ const definitions=[['scope','Двухканальная запись','двигатель работает; A/B — разные стороны соединения, опора — масса; A+B, 2–5 мс/дел'],['motor','Сравнительный вклад цилиндров','двигатель работает; мотортестер'],['mechanical','Независимый механический контроль',s.mechanicalProtocol?'двигатель остановлен, приборы сняты, питание отключено; сравни четыре пика отдельного архива':'двигатель работает; запиши отдельный контроль']] as const;
  return {alternative:false,comparison:'Сопоставь разницу двух сигналов, вклад цилиндров и независимый механический контроль. Один показатель не доказывает механическую причину.',rows:definitions.map(([kind,label,conditions])=>{
   const r=[...(s.signal||[])].reverse().find(x=>x.afterRepair===after&&x.kind===kind);
   return {id:kind,label,conditions,recorded:!!r,observed:r?(kind==='scope'?(r.value?'пропуски импульсов':'формы совпадают'):r.value+'/100'):undefined};

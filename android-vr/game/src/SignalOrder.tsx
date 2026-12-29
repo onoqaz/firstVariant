@@ -2,10 +2,11 @@ import {SCOPE_SCREEN,scopeSamplesPath} from './scopeDisplay';
 import {sampleBits,type SignalCaptureRecord} from './signalCapture';
 import {OrderEvidence} from './OrderEvidence';
 import ScopeInstrument from './ScopeInstrument';
+import MechanicalStation from './MechanicalStation';
 import MotorTester from './MotorTester';
 import {signalTrace,signalMotor,type SignalRecord,type ScopeChannel} from './advancedModel';
 import {isSignalCase,scopeReady,type GameState,type Action} from './model';
-export const signalRecordText=(r:SignalRecord)=>r.kind==='scope'?'Двухканальная запись · '+(r.capture?'источник '+r.capture.sourcePulses+' имп. · пропущено '+r.capture.missingPulses:r.value?'в полученном сигнале отсутствует импульс':'формы сигналов совпадают'):r.kind==='motor'?'Мотортестер · минимальный относительный вклад '+r.value:'Независимый механический контроль · индекс '+r.value+'/100';
+export const signalRecordText=(r:SignalRecord)=>r.kind==='scope'?'Двухканальная запись · '+(r.capture?'источник '+r.capture.sourcePulses+' имп. · пропущено '+r.capture.missingPulses:r.value?'в полученном сигнале отсутствует импульс':'формы сигналов совпадают'):r.kind==='motor'?'Мотортестер · минимальный относительный вклад '+r.value:'Независимый механический контроль · '+(r.mechanical?'цилиндры '+r.mechanical.rows.map(row=>row.value).join(' / ')+'; минимум ':'индекс ')+r.value+'/100';
 function FrozenScope({capture:c,after}:{capture:SignalCaptureRecord;after:boolean}){
  const g=SCOPE_SCREEN,settings=c.settings,point=(p:string)=>p==='scopeSource'?'До соединения':'После соединения';
  return <details className="scope-frozen" data-testid="scope-captured-frame" data-stage={after?'after':'before'}>
@@ -34,7 +35,7 @@ export default function SignalOrder({state:s,run}:{state:GameState;run:(a:Action
  onRecord={settings=>run({type:'recordSignal',kind:'scope',settings})}/>
  <OrderEvidence state={s} testId="signal-checklist"/>
  {working&&<><MotorTester key={s.seed+'-'+s.repaired} active={active} values={contribution} onRecord={()=>run({type:'recordSignal',kind:'motor'})}/>
- <section className="scope-secondary"><h4>Независимый механический контроль</h4><p>Отдельный модельный тест состояния цилиндра, не вывод по осциллограмме. Сопоставь результат с относительным вкладом и сигналом.</p><div className="scope-mechanical-value" data-testid="mechanical-control-value">{mechanical?'Записанный индекс: '+mechanical.value+'/100':'Пока нет записи независимой проверки'}</div><button onClick={()=>run({type:'recordSignal',kind:'mechanical'})}>Получить независимый контроль</button></section></>}
+ {s.mechanicalProtocol?<MechanicalStation key={s.seed+'-'+s.repaired} state={s} fault={fault} record={mechanical} run={run}/>:<section className="scope-secondary"><h4>Независимый механический контроль</h4><p>Отдельный модельный тест состояния цилиндра, не вывод по осциллограмме. Сопоставь результат с относительным вкладом и сигналом.</p><div className="scope-mechanical-value" data-testid="mechanical-control-value">{mechanical?'Записанный индекс: '+mechanical.value+'/100':'Пока нет записи независимой проверки'}</div><button onClick={()=>run({type:'recordSignal',kind:'mechanical'})}>Получить независимый контроль</button></section>}</>}
  {(s.signal||[]).length>0&&<div className="journal"><h3>Сравнительные записи</h3><ol>{s.signal?.map((r,i)=><li key={i}><span>{signalRecordText(r)}</span><small>{r.afterRepair?'после':'до'} устранения причины</small>{r.capture&&<FrozenScope capture={r.capture} after={r.afterRepair}/>}</li>)}</ol></div>}
  </div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'signalDropout'})}>Непостоянный контакт сигнальной цепи</button><button onClick={()=>run({type:'diagnose',fault:'cylinderWeak'})}>Подтверждено отклонение цилиндра, нужна механическая часть</button></div></div>}

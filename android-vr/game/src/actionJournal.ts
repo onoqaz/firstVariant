@@ -11,7 +11,7 @@ interface Data {[key:string]:Primitive|Data}
 type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
-const fields=new Set(['type','mode','kind','point','wire','lead','node','seed','bank','block','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
+const fields=new Set(['type','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
 const unitFields=new Set(['unit','value']);
 const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
 const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;
@@ -38,7 +38,7 @@ function selected(v:unknown,depth=0):Data{
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){
@@ -124,6 +124,15 @@ export function createActionJournal(){
    if(a.type==='recordSignal'&&a.kind==='scope'&&outcome==='applied'&&after.signal!==before.signal){
     const previous=new Set(before.signal||[]),record=(after.signal||[]).find(r=>r.kind==='scope'&&r.capture&&!previous.has(r));
     if(record?.capture)detail.captured={sourcePulses:record.capture.sourcePulses,missingPulses:record.capture.missingPulses};
+   }
+   if(a.type==='recordSignal'&&a.kind==='mechanical'&&a.mechanical){
+    const selected:Data={profile:a.mechanical.profile};
+    a.mechanical.cursors.forEach((cursor,i)=>{if(i<4)selected['cursor'+(i+1)]=cursor;});
+    detail.mechanical=selected;
+    if(outcome==='applied'&&after.signal!==before.signal){
+     const previous=new Set(before.signal||[]),record=(after.signal||[]).find(row=>row.kind==='mechanical'&&row.mechanical&&!previous.has(row));
+     if(record?.mechanical){const captured:Data={};record.mechanical.rows.forEach(row=>{captured['cylinder'+row.cylinder]=row.value;});detail.captured=captured;}
+    }
    }
    append(mode,'action',a.type,after,detail,feedback);
   }catch{storageError=true;}
