@@ -26,7 +26,7 @@ const measure=async(red,black,expected)=>{
  const value=await page.getByTestId('meter-reading').textContent();assert.ok(value.includes(expected),`expected ${expected}, got ${value}`);
  await page.getByTestId('measure').click();
 };
-let harnessMobileSave=null,connectorMobileSave=null,ntcMobileSave=null;
+let harnessMobileSave=null,connectorMobileSave=null,ntcMobileSave=null,scopeMobileSave=null;
 const harnessPlay=async(fault,repairLabel)=>{
  const box=page.getByTestId('harness-repair'),stage=page.getByTestId('harness-stage');
  const hclick=id=>page.getByTestId('harness-'+id).click();
@@ -301,7 +301,20 @@ try{
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику и принять результат','1300']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
-  await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('Подключи два канала'));for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();
+  await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('Подключи два канала'));
+  assert.ok((await page.getByTestId('scope-capture-status').textContent()).includes('опору к массе'));assert.equal(await page.getByTestId('scope-trace-A').count(),0);
+  if(xp==='1200'){scopeMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await page.getByTestId('scope-instrument').scrollIntoViewIfNeeded();await snap('78-scope-disconnected');}
+  for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();
+  assert.ok((await page.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));
+  assert.equal(await page.getByTestId('scope-trace-A').count(),1);assert.equal(await page.getByTestId('scope-trace-B').count(),1);
+  if(xp==='1200'){
+   const original=await page.getByTestId('scope-trace-A').getAttribute('d');
+   await page.getByTestId('scope-voltage').selectOption('2');assert.notEqual(await page.getByTestId('scope-trace-A').getAttribute('d'),original);
+   await page.getByTestId('scope-trigger').click();assert.ok((await page.getByTestId('scope-trigger-state').textContent()).includes('Синхронизировано'));
+   await page.getByTestId('scope-time').selectOption('0.5');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('2–5 мс'));
+   await page.getByTestId('scope-time').selectOption('2');await page.getByTestId('scope-voltage').selectOption('1');
+   await page.getByTestId('scope-instrument').scrollIntoViewIfNeeded();await snap('79-scope-connected');report('Oscilloscope instrument: visible connection status, correct traces, actual voltage scale and trigger, invalid sweep rejected');
+  }
   await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('signal-checklist').textContent()).includes('2/3'));assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));
   await click('Получить независимый контроль');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
   await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
@@ -694,6 +707,29 @@ try{
   await mp.screenshot({path:path.join(artifacts,'14-mobile-touch.png')});
   report('Mobile viewport: real touch click, sustained movement and touch drag look');
  }finally{await mobile.close();}
+ // Restore an actual incomplete signal order from the campaign, then connect in reverse A/B order like the author's screenshot.
+ assert.ok(scopeMobileSave,'Valid signal campaign checkpoint');
+ const mobileScope=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ try{
+  await mobileScope.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},scopeMobileSave);
+  const sp=await mobileScope.newPage();sp.on('pageerror',x=>errors.push('mobile-scope: '+x.message));await sp.goto(base,{waitUntil:'networkidle'});await sp.getByTestId('scope-instrument').waitFor();
+  await sp.locator('.scope-wiring-graphic').scrollIntoViewIfNeeded();
+  await sp.getByTestId('scope-lead-B').tap();await sp.getByTestId('scope-node-scopeSource').tap();assert.equal(await sp.getByTestId('scope-node-scopeSource').getAttribute('data-attached'),'B');
+  const sCDP=await mobileScope.newCDPSession(sp);
+  const dragScope=async(lead,node)=>{
+   const from=await sp.getByTestId('scope-lead-'+lead).boundingBox(),to=await sp.getByTestId('scope-node-'+node).boundingBox();
+   const x=from.x+from.width/2,y=from.y+from.height/2,dx=to.x+to.width/2,dy=to.y+to.height/2;
+   await sCDP.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   await sCDP.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:(x+dx)/2,y:(y+dy)/2}]});
+   await sCDP.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:dx,y:dy}]});await sCDP.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  await dragScope('A','scopeReceived');assert.equal(await sp.getByTestId('scope-node-scopeReceived').getAttribute('data-attached'),'A');
+  await dragScope('ref','scopeGround');assert.equal(await sp.getByTestId('scope-node-scopeGround').getAttribute('data-attached'),'ref');
+  assert.ok((await sp.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));assert.equal(await sp.getByTestId('scope-trace-A').count(),1);assert.equal(await sp.getByTestId('scope-trace-B').count(),1);
+  await sp.getByTestId('scope-instrument').scrollIntoViewIfNeeded();assert.ok(await sp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await sp.getByTestId('scope-instrument').screenshot({path:path.join(artifacts,'80-mobile-scope-connected.png')});
+  await sp.getByRole('button',{name:'Записать два канала осциллографа',exact:true}).tap();assert.ok((await sp.getByTestId('signal-checklist').textContent()).includes('1/3'));
+  report('Mobile 390×844 scope: real touch selection B to source then cable drag A to receiver and reference to ground, visible traces, record, no horizontal overflow');
+ }finally{await mobileScope.close();}
  // Replay the actual saved in-progress harness order on a mobile-sized touch browser.
  assert.ok(harnessMobileSave,'Valid campaign checkpoint collected from wire minigame');
  const mobileHarness=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});

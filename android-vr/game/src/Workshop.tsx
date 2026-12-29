@@ -329,7 +329,7 @@ export default function Workshop({state,onInteract}:Props){
   box(-.59,1.12,.20,.22,.17,.35,'#718087');
   // Functional terminal labels attached to the actual selectable points, not invented OEM plug cavity numbers.
   const terminalMarkers:[Point,string][]=[['batteryPlus','30'],['batteryMinus','31'],['lampMinus','31'],['starterPlus','30'],['starterMinus','31'],['relayIn','K1/30'],['relayOut','K1/87'],['relayCoil','K1/86'],['relayReturn','K1/85']];
-  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const mesh=txt(label,.34,.135,pos.x,pos.y+.16,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
+  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const dy=point==='relayIn'||point==='relayOut'?-.16:.16;const mesh=txt(label,.34,.135,pos.x,pos.y+dy,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
   marker(-1.25,1.13,-.05,'switch','Выключатель нагрузки');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
   // All additional measuring points are physical, labeled teaching terminals; positions are not OEM pinouts.
   const extraPositions:Record<ExtraPoint,[number,number,number]>={
