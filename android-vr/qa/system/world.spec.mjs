@@ -14,6 +14,19 @@ const ready=async page=>{
  await expect(canvas).toHaveAttribute('data-workbench-props',String(projection.entities.length));
  return canvas;
 };
+const verifyMap=async page=>{
+ const panel=page.getByTestId('orientation-panel');
+ await expect(panel).toBeVisible();
+ await expect(panel.getByRole('heading',{name:text['text.world.orientation.open']})).toBeVisible();
+ await expect(panel).toContainText(text['text.world.object.busStop.line.read']);
+ await expect(panel).toContainText('боковой калитке СТО');
+ const nodes=panel.getByTestId('orientation-route').locator('[data-node-uid]');
+ expect(await nodes.evaluateAll(rows=>rows.map(row=>row.getAttribute('data-node-uid')))).toEqual(['world.object.busStop','place.shop','place.cafe','place.box']);
+ const layout=await panel.evaluate(el=>({overflow:el.scrollWidth>el.clientWidth+1,fonts:[...el.querySelectorAll('.orientation-node')].map(n=>parseFloat(getComputedStyle(n).fontSize)),insideConsole:!!el.closest('.console'),insideCanvas:!!el.closest('.scene-frame')}));
+ expect(layout.overflow).toBe(false);expect(layout.fonts.every(n=>n>=14)).toBe(true);expect(layout.insideConsole).toBe(true);expect(layout.insideCanvas).toBe(false);
+ await expect(page.locator('.world-dialog')).toHaveCount(0);
+ return panel;
+};
 const frame=async(page,testInfo,name)=>{const p=testInfo.outputPath(name+'.png');await page.screenshot({path:p});await testInfo.attach(name,{path:p,contentType:'image/png'});};
 test('Arrival: actual bus map, continuous street/home route and first conversation at workshop',async({page},testInfo)=>{
  test.setTimeout(360000);
@@ -30,8 +43,12 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await profileIdle(page,testInfo,'bus-stop',{drag:true});
  await aimAt(page,21.86,1.78,11.01);await page.waitForTimeout(350);await frame(page,testInfo,'arrival-bus-stop-map');
  await aimAndUse(page,21.86,1.78,11.01,text['text.world.object.busStop.scene']);
- await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.busStop.line.read']);
- await expect(page.locator('.world-dialog')).toContainText('боковой калитке СТО');
+ const map=await verifyMap(page);
+ await expect(map.getByRole('heading',{name:text['text.world.orientation.open']})).toBeFocused();
+ await page.keyboard.press('Escape');
+ await expect(map).toHaveCount(0);
+ await expect(canvas).toBeFocused();
+ await expect(page.getByTestId('phase')).toContainText('Знакомство');
  // Optional lodging; this is an actual continuous walk, not a teleport or fake save.
  await walkTo(page,21.85,7.5);await walkTo(page,18.35,7.5);
  for(const key of ['street','entry','room']){const [x,,z]=home.anchors[key].position;await walkTo(page,x,z);}
@@ -62,7 +79,15 @@ test.describe('mobile visual baseline',()=>{
  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
  test('actual local workbench assets load in mobile renderer',async({page},testInfo)=>{
   const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');await ready(page);
-  await mobileArrivalFlow(page,{onArrival:()=>frame(page,testInfo,'mobile-arrival'),onWorkshop:async()=>{await ready(page);await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');}});
+  await mobileArrivalFlow(page,{onArrival:async()=>{
+   await frame(page,testInfo,'mobile-arrival');
+   await page.getByTestId('touch-use').tap();const map=await verifyMap(page);
+   await expect(map.getByRole('heading',{name:text['text.world.orientation.open']})).toBeInViewport({ratio:.9});
+   await frame(page,testInfo,'mobile-orientation-panel');
+   await map.getByTestId('orientation-close').tap();await expect(map).toHaveCount(0);
+   await expect(page.getByTestId('phase')).toContainText('Знакомство');
+   await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveClass('secondary');
+  },onWorkshop:async()=>{await ready(page);await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');}});
   await frame(page,testInfo,'mobile-touch-movement');expect(errors).toEqual([]);
  });
 });
