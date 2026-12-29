@@ -11,7 +11,7 @@ export function sameSnapshot(a:SaveSnapshot|undefined,b:SaveSnapshot|undefined){
 export function readCampaign(storage:SaveStorage):LoadResult{
  try{
   const raw=storage.getItem(PRIMARY_SAVE),backup=storage.getItem(BACKUP_SAVE),snapshot={primary:raw,backup};
-  const p0=loadSave(raw),b0=loadSave(backup);
+  const p0=loadSave(raw),b0=raw===backup?p0:loadSave(backup);
   // Practice/debug checkpoints are not campaign saves, even if copied into a storage slot.
   const p=p0&&!p0.practice?p0:null,b=b0&&!b0.practice?b0:null;
   if(p||b){
