@@ -73,6 +73,16 @@ for(const [uid,n]of Object.entries(npcs))if(n.visual!==undefined){
  assert.match(v.color,/^#[0-9a-f]{6}$/i);assert.match(v.capColor,/^#[0-9a-f]{6}$/i);
 }
 for(const [uid,t]of Object.entries(tools))assert.ok(['x','y','z'].every(axis=>Number.isFinite(t.marker?.[axis])),'tool marker '+uid);
+// The story must be reachable by a varied subset of the existing career;
+// no fictional rewards, required all-catalog grind or dangling final skills.
+for(const [uid,story] of Object.entries(tables.stories)){
+ const {firstOrders,trustOrders,trustSystems,readyOrders,readySystems}=story;
+ assert.ok([firstOrders,trustOrders,trustSystems,readyOrders,readySystems].every(n=>Number.isSafeInteger(n)&&n>0),'story thresholds '+uid);
+ assert.ok(firstOrders<=trustOrders&&trustOrders<=readyOrders&&readyOrders<keys(orders).length&&trustSystems<=readySystems&&trustSystems<=trustOrders&&readySystems<=readyOrders&&readySystems<=keys(skills).length,'unreachable/redundant story milestone '+uid);
+ assert.ok(story.finalSkillUids.length&&Object.values(orders).some(order=>story.finalSkillUids.includes(order.skillUid)),'no playable final report '+uid);
+ assert.equal(tables.npcs[story.mentorNpcUid].placeUid,story.mentorPlaceUid,'story mentor place '+uid);
+ assert.ok(Object.values(tables.storyEndings).filter(e=>e.storyUid===uid).length>=2,'meaningful story choices '+uid);
+}
 unique(Object.values(legacyV1).map(a=>a.caseId),'case aliases');
 unique(Object.values(legacyV1).map(a=>a.seed),'seed aliases');
 assert.deepEqual(Object.values(legacyV1).map(a=>a.seed).sort((a,b)=>a-b),keys(orders).map((_,i)=>i),'current v1 facade expects dense stable seeds');

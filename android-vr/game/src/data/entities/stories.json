@@ -1,0 +1,30 @@
+{
+  "story.contact": {
+    "mentorNpcUid": "npc.master",
+    "mentorPlaceUid": "place.box",
+    "firstOrders": 1,
+    "trustOrders": 4,
+    "trustSystems": 3,
+    "readyOrders": 6,
+    "readySystems": 4,
+    "finalSkillUids": [
+      "skill.mixture",
+      "skill.signal",
+      "skill.sleep",
+      "skill.charge",
+      "skill.body",
+      "skill.sensor",
+      "skill.ntc",
+      "skill.timing"
+    ],
+    "titleTextUid": "text.story.title",
+    "arrivalTextUid": "text.story.arrival",
+    "firstTextUid": "text.story.first",
+    "trustTextUid": "text.story.trust",
+    "readyTextUid": "text.story.ready",
+    "finalTextUid": "text.story.final",
+    "offerTextUid": "text.story.offer",
+    "homeTextUid": "text.story.home",
+    "completeTextUid": "text.story.complete"
+  }
+}
