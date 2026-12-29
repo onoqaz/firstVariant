@@ -26,14 +26,14 @@ const actualField=async value=>{
  await page.waitForFunction(p=>document.body.innerText.replace(/\s+/g,' ').includes(p),prefix);
 };
 try{
- const groups=[['27','42',20],['14','15',20],['16','25',16],['40','41',18,15]];
+ const groups=[['27','42',20],['14','15',20],['16','25',16],['40','41',18,15],['38','39',12]];
  const ids=groups.flatMap(g=>g.slice(0,2));
  const [index,cases,...modules]=await Promise.all([
   data('/data/course-index.json'),data('/data/blind-cases.json'),
   ...ids.map(async id=>[id,await data('/data/modules/'+id+'.json'),await data('/data/quizzes/'+id+'.json')])
  ]);
  const byId=Object.fromEntries(modules.map(([id,m])=>[id,m]));
- const {27:m27,42:m42,14:m14,15:m15,16:m16,25:m25,40:m40,41:m41}=byId;
+ const {27:m27,42:m42,14:m14,15:m15,16:m16,25:m25,40:m40,41:m41,38:m38,39:m39}=byId;
  const quizCounts=Object.fromEntries(groups.flatMap(([a,b,_checks,n=20])=>[[a,n],[b,n]]));
  assert.equal(index.length,52);assert.equal(new Set(index.map(m=>m.id)).size,52);
  for(const [id,m,q] of modules){
@@ -49,7 +49,9 @@ try{
   '16':['03','04','40','23','05','27','38','25','27','36'],
   '25':['49'],
   '40':['01','03','08','10','21','27','38','41','41'],
-  '41':['40','01','02','03','27','38','40']
+  '41':['40','01','02','03','27','38','40'],
+  '38':['25','27','04','39'],
+  '39':['25','27','38','43','44','05']
  };
  for(const [id,links] of Object.entries(preservedLinks)){
   const actual=[...byId[id].content.matchAll(/\]\(\/course\/(\d+[a-z]?)\)/g)].map(m=>m[1]);
@@ -57,7 +59,7 @@ try{
  }
  assert.deepEqual(cases.map(c=>c.id),Array.from({length:15},(_,i)=>'case-'+(i+1)));
  for(const c of cases){for(const key of ['complaint','dtc','liveData','diagnosis','logic','rootCause'])assert.ok(c[key]?.trim(),c.id+' '+key);assert.ok(c.measurements.length>0);}
- mark('Actual course map 52 IDs, M27/M42, M14/M15, M16/M25, M40/M41 150 preserved quiz IDs/Q-A, 74 subchapter checks and 27 C03/C04 cross-module links, 15 complete blind cases');
+ mark('Actual course map 52 IDs, M27/M42, M14/M15, M16/M25, M40/M41, M38/M39 190 preserved quiz IDs/Q-A, 86 subchapter checks and 37 C03–C05 cross-module links, 15 complete blind cases');
  // Test-only unlocked-reader precondition from actual generated IDs; no earned
  // grades/XP/diagnostic evidence claimed, and no PUT reaches a real progress DB.
  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules:index.map(m=>m.id),
@@ -124,6 +126,10 @@ try{
  await checkReference(m40,'Открыть бланк: карточка найденной детали','tbody tr',9,'не доказано / отклонено');
  await checkReference(m41,'Открыть практику: пять полных сценариев адаптации','h3',5,'Неподтверждённый переходник');
  mark('M40/M41 three actual native collapsed references: 9 detail families, 9 passport fields, 5 adaptation scenarios and safety boundary');
+ await checkReference(m38,'Открыть первичные документы: три разных TSB по P0420/P0430','tbody tr',3,'Не универсальная прошивка либо замена катализатора по коду');
+ await checkReference(m39,'Открыть образец отчёта: исходные записи стартера и расчёты для практики','tbody tr',7,'Само по себе не тест ёмкости');
+ await checkReference(m39,'Открыть ориентиры: проекты других уровней','ul li',3,'Требуется проверка условий квалифицированным специалистом');
+ mark('M38/M39 three actual native collapsed references: 3 applicable TSB sources, 7 project measurements and 3 level references with limits');
  await goto('/quiz/27');await page.getByRole('heading',{name:'6 шагов Шерлока',exact:true}).waitFor();await snap('m27-quiz');
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
  assert.deepEqual(errors,[]);
