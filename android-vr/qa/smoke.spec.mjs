@@ -15,7 +15,9 @@ const scrollGeometry=page=>page.evaluate(()=>{
   const root=document.scrollingElement,panel=document.querySelector('.console'),world=document.querySelector('.world'),footer=panel.querySelector('footer'),note=document.querySelector('.bottom-note'),header=document.querySelector('.top');
   const box=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height};};
   const metrics=e=>({clientHeight:e.clientHeight,scrollHeight:e.scrollHeight,scrollTop:e.scrollTop,overflowY:getComputedStyle(e).overflowY,...box(e)});
-  return {viewport:{width:innerWidth,height:innerHeight},root:metrics(root),panel:metrics(panel),world:box(world),header:box(header),footer:box(footer),note:box(note)};
+  const file=footer.querySelector('input[type=file]'),layout=document.querySelector('.game-layout'),app=document.querySelector('.app');
+  const positionedBelow=[...document.querySelectorAll('*')].filter(e=>{const p=getComputedStyle(e).position;return (p==='absolute'||p==='fixed')&&e.getBoundingClientRect().bottom>innerHeight+1;}).map(e=>({tag:e.tagName,className:e.getAttribute('class'),offsetParent:e.offsetParent?.tagName+':'+(e.offsetParent?.getAttribute('class')||''),...box(e)}));
+  return {viewport:{width:innerWidth,height:innerHeight},root:metrics(root),panel:metrics(panel),world:box(world),header:box(header),footer:box(footer),note:box(note),layout:metrics(layout),app:metrics(app),fileInput:file?{...box(file),offsetParent:file.offsetParent?.tagName+':'+(file.offsetParent?.getAttribute('class')||'')}:null,positionedBelow};
 });
 
 test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page,context},testInfo) => {
@@ -44,6 +46,9 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
   const desktop=await scrollGeometry(page);
+  await testInfo.attach('desktop-scroll-before',{body:JSON.stringify(desktop,null,2),contentType:'application/json'});
+  console.log('Desktop scroll before: '+JSON.stringify(desktop));
+  expect(desktop.fileInput?.offsetParent).toBe('LABEL:text-button');
   expect(desktop.root.scrollHeight).toBeLessThanOrEqual(desktop.root.clientHeight+1);
   expect(desktop.note.bottom).toBeLessThanOrEqual(desktop.viewport.height+1);
   expect(desktop.panel.overflowY).toBe('auto');
