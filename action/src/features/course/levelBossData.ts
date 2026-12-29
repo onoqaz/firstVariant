@@ -131,13 +131,13 @@ export const LEVEL_BOSS_CASES: Record<1 | 2 | 3 | 4, LevelBossCase> = {
         moduleTag: 'М17 · Android-ГУ',
         title: 'Шаг 2: Сброс памяти и разряд АКБ',
         dataLines: [
-          { label: 'Жёлтый (B+) при IGN OFF', value: '0.0 В', tone: 'neutral' },
-          { label: 'Красный (ACC) при IGN OFF', value: '12.4 В', tone: 'neutral' },
+          { label: 'B+ по схеме при IGN OFF', value: '0.0 В', tone: 'neutral' },
+          { label: 'ACC по схеме при IGN OFF', value: '12.4 В', tone: 'neutral' },
         ],
-        prompt: 'Как правильно перепиновать разъём ISO?',
+        prompt: 'Как подтвердить несовместимость адаптера?',
         options: [
-          { id: 'a', label: 'Поменять B+ и ACC местами: жёлтый на шину 30 (постоянные +12 В), красный на ACC', isCorrect: true, feedback: 'Идеально! Память сохраняется, а при выключении ключа ГУ засыпает.' },
-          { id: 'b', label: 'Скрутить жёлтый и красный вместе на шину 30', isCorrect: false, feedback: 'Тогда магнитола не уснёт и будет высаживать АКБ (300–600 мА).' },
+          { id: 'a', label: 'Сверить схемы обеих сторон и разрешённый адаптер, повторить контроль сна', isCorrect: true, feedback: 'Верно: подтвердить функции и повторный контроль, не определять их по цвету.' },
+          { id: 'b', label: 'Скрутить жёлтый и красный вместе на шину 30', isCorrect: false, feedback: 'Нельзя объединять неизвестные функции.' },
           { id: 'c', label: 'Подключить жёлтый на провод габаритов ILL', isCorrect: false, feedback: 'При выключенных габаритах память снова сбросится.' },
         ],
       },

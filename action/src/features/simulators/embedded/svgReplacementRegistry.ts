@@ -325,8 +325,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 17: Мультимедиа и Android ГУ ===
   '/course-images/module_17/fig_02_headunit_power_pinout.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Распиновка питания магнитолы (B+ / ACC / GND)',
-    task: 'Кликни по каждой точке и запомни, почему нельзя скручивать ACC с B+.',
+    title: 'Интерактив: Функции питания ГУ (B+ / ACC / GND)',
+    task: 'Сопоставь функции по условной схеме; цвета и пины в реальности определяет документация.',
     config: { preset: 'headunit-pinout' },
   },
 

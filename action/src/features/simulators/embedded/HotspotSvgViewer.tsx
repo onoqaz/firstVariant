@@ -52,10 +52,10 @@ export const HOTSPOT_PRESETS: Record<string, HotspotPin[]> = {
     { id: 'eth', x: 68, y: 45, label: 'DoIP (Ethernet 100 Мбит/с)', norm: 'Пины 3, 11, 12, 13 OBD', probeMode: 'RJ45/ENET', faultHint: 'Используется для прошивки современных блоков.' },
   ],
   'headunit-pinout': [
-    { id: 'bplus', x: 25, y: 45, label: 'B+ (жёлтый) — Постоянные 12 В', norm: '12.4 В всегда', probeMode: 'VDC', faultHint: 'При перепутывании с ACC сбрасываются настройки.' },
-    { id: 'acc', x: 45, y: 45, label: 'ACC (красный) — Зажигание', norm: '12 В в ACC/IGN', probeMode: 'VDC', faultHint: 'Нельзя скручивать с B+ — высадит АКБ!' },
-    { id: 'gnd', x: 62, y: 45, label: 'GND (чёрный) — Масса', norm: 'ΔU < 0.1 В', probeMode: 'mV ΔU', faultHint: 'Плохая масса даёт фон/писк в динамиках.' },
-    { id: 'can', x: 79, y: 45, label: 'CAN-Box (UART/TX/RX)', norm: 'Пакеты кнопок руля', probeMode: 'Scanner/MCU', faultHint: 'Проверь профиль модели авто в настройках ГУ.' },
+    { id: 'bplus', x: 25, y: 45, label: 'B+ — питание по схеме', norm: 'По модели', probeMode: 'VDC', faultHint: 'При перепутывании с ACC сбрасываются настройки.' },
+    { id: 'acc', x: 45, y: 45, label: 'ACC — функция режима', norm: 'По модели', probeMode: 'VDC', faultHint: 'Не объединять неизвестные функции.' },
+    { id: 'gnd', x: 62, y: 45, label: 'GND — возврат по схеме', norm: 'По модели', probeMode: 'mV ΔU', faultHint: 'Плохая масса даёт фон/писк в динамиках.' },
+    { id: 'can', x: 79, y: 45, label: 'Совместимый интерфейс', norm: 'По паспорту', probeMode: 'Scanner/MCU', faultHint: 'Сверить совместимость; не менять неизвестные профили.' },
   ],
   'bmw-ista-connector': [
     { id: 'lock', x: 28, y: 42, label: 'Фиксатор и уплотнитель', norm: 'Цел, без влаги', probeMode: 'Осмотр', faultHint: 'Зелень в пинах — следствие треснутой резинки.' },
