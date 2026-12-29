@@ -509,8 +509,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
   '/course-images/module_28/fig_04_pressure_smoke_test.svg': {
     engine: 'vacuum',
-    title: 'Интерактив: Опрессовка дымогенератором',
-    task: 'Включи дымогенератор при подсосе и при утечке на N75.',
+    title: 'Интерактив: Виртуальный отчёт герметичности',
+    task: 'Сравни виртуальные отчёты утечки и команды. Реальное испытание по документации.',
     fullscreenUrl: '/simulators?tab=vacuum',
     config: { engineType: 'turbo', throttlePct: 10, fault: 'intake-leak', smokeTestOn: true },
   },

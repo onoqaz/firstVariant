@@ -22,20 +22,20 @@
   <line x1="143" y1="175" x2="215" y2="175" stroke="#1e293b" stroke-width="2.5"/>
   <circle cx="215" cy="175" r="4" fill="#ea580c"/>
   <text x="180" y="210" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#c2410c">Тяга / шарнир</text>
-  <text x="180" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#9a3412">(часто слетает!)</text>
+  <text x="180" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#9a3412">по конструкции</text>
 
   <!-- Servo + Position sensor -->
   <rect x="218" y="112" width="136" height="86" rx="6" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
-  <text x="286" y="131" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Сервопривод V157</text>
+  <text x="286" y="131" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Сервопривод</text>
   <text x="286" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Мотор (ШИМ / H-мост)</text>
-  <text x="286" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a">Датчик G336:</text>
-  <text x="286" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#15803d">0.5–4.5 В (0°...90°)</text>
+  <text x="286" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#16a34a">Датчик позиции:</text>
+  <text x="286" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#15803d">по паспорту</text>
 
   <!-- Notes Swirl -->
-  <text x="34" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• На низах прикрыты → воздух закручивается в вихрь.</text>
-  <text x="34" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Нагар EGR+масло клинят оси заслонок в коллекторе.</text>
-  <text x="34" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">• P2015: износ упора → сигнал уходит за допуск 0.5 В.</text>
-  <text x="34" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb">• Проверка: тест в сканере + сравнение Target vs Actual.</text>
+  <text x="34" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Положение и движение заряда зависят от режима.</text>
+  <text x="34" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Загрязнение и износ — возможные причины.</text>
+  <text x="34" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">• P2015: сверить критерий и независимую позицию.</text>
+  <text x="34" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb">• Не активировать механизм без процедуры.</text>
 
   <!-- Right: VIS / IMRC -->
   <rect x="390" y="62" width="350" height="255" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
@@ -44,10 +44,10 @@
 
   <!-- Long vs Short runner diagram -->
   <path d="M 420 120 Q 490 95 565 120 Q 625 140 565 170 L 460 170" fill="none" stroke="#0284c7" stroke-width="4"/>
-  <text x="505" y="104" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0369a1">Длинный тракт (низы / крутящий момент)</text>
+  <text x="505" y="104" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0369a1">Длинный тракт (пример)</text>
 
   <line x1="420" y1="155" x2="545" y2="155" stroke="#ea580c" stroke-width="4" stroke-dasharray="6,3"/>
-  <text x="485" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">Короткий тракт (&gt; 3500–4000 об/мин)</text>
+  <text x="485" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">Короткий тракт (пример)</text>
 
   <!-- Переключающий барабан/заслонка -->
   <circle cx="420" cy="155" r="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
@@ -64,13 +64,13 @@
   <line x1="434" y1="155" x2="612" y2="155" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="3,2"/>
 
   <!-- Notes IMRC -->
-  <text x="404" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Зависла в «длинном» положении → тупит после 4000 об/мин.</text>
-  <text x="404" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Зависла в «коротком» → провал тяги с низов (до 3000).</text>
-  <text x="404" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">• P2004 / P2006 / P2008: клин заслонки или обрыв соленоида.</text>
-  <text x="404" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#15803d">• Тест: резкая прогазовка на месте до 4500 об/мин — шток ходит!</text>
+  <text x="404" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Положение может менять наполнение.</text>
+  <text x="404" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">• Режим зависит от двигателя и команды.</text>
+  <text x="404" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">• Код не доказывает отказ привода или тяги.</text>
+  <text x="404" y="302" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#15803d">• Не провоцировать высокие обороты для проверки.</text>
 
   <!-- Bottom pinout / multimeter check -->
   <rect x="20" y="330" width="720" height="54" rx="7" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="380" y="350" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Быстрая проверка 5-пинового привода заслонок мультиметром:</text>
-  <text x="380" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">2 толстых пина — мотор (2–6 Ом)  |  3 тонких пина — датчик: <tspan font-weight="700" fill="#dc2626">+5 В опорное</tspan>, <tspan font-weight="700" fill="#1e293b">масса (0 В)</tspan>, <tspan font-weight="700" fill="#16a34a">сигнал 0.5 ↔ 4.5 В при движении рукой</tspan></text>
+  <text x="380" y="350" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Разделить команду, питание, позицию и движение:</text>
+  <text x="380" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Функции и значения по документации; не подавать питание и не двигать механизм рукой.</text>
 </svg>

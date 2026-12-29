@@ -110,7 +110,7 @@ export const TurboAndPxInfographic: React.FC<TurboAndPxInfographicProps> = ({ mo
             <rect x="394" y="22" width="82" height="114" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
             <text x="435" y="70" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="900">ДВС</text>
             <text x="435" y="90" textAnchor="middle" fill="#38bdf8" fontSize="12" fontWeight="bold">
-              {turboScene === 'idle' ? '0.3 бар' : turboScene === 'wot' ? '2.1 бар!' : turboScene === 'leak' ? '1.2 бар (мало)' : 'Сброс'}
+              {turboScene === 'idle' ? '0.3 бар abs (модель)' : turboScene === 'wot' ? '2.1 бар abs' : turboScene === 'leak' ? '1.2 бар abs' : 'Сброс'}
             </text>
 
             {/* Exhaust + Hot Turbine + Wastegate */}
@@ -133,10 +133,10 @@ export const TurboAndPxInfographic: React.FC<TurboAndPxInfographicProps> = ({ mo
           </svg>
 
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-200">
-            {turboScene === 'idle' && 'Холостой ход: выхлопных газов мало, крыльчатка крутится лениво — во впуске лёгкое разрежение (~0.3 бар абс.).'}
-            {turboScene === 'wot' && 'Газ в пол: чтобы давление не улетело за 2.5 бар (передув P0234), клапан N75 приоткрывает Вестгейт на горячей части.'}
+            {turboScene === 'idle' && 'Холостой ход: выхлопных газов мало, крыльчатка крутится лениво — во впуске лёгкое разрежение (~0.3 бар abs (модель) абс.).'}
+            {turboScene === 'wot' && 'В модели запрос растёт. Реальный предел, стратегия и положение wastegate по изготовителю.'}
             {turboScene === 'liftoff' && 'Резко бросили педаль: дроссель захлопнулся! Байпас (DV) сбрасывает воздух по кругу обратно до турбины, спасая вал от помпажа.'}
-            {turboScene === 'leak' && 'Трещина после турбины: воздух шипит наружу, ЭБУ видит недодув (P0299). Найдётся за 3 минуты опрессовкой дымогенератором на 1–1.5 бар.'}
+            {turboScene === 'leak' && 'В модели отдельный отчёт подтверждает трещину после турбины; P0299 сам не доказывает её. Давление испытания по изготовителю.'}
           </div>
         </>
       ) : (

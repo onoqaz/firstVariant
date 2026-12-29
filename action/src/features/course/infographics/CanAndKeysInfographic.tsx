@@ -66,7 +66,7 @@ export const CanAndKeysInfographic: React.FC = () => {
                   termOpen ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
                 }`}
               >
-                {termOpen ? 'Терминатор: ОБРЫВ (120 Ом)' : 'Терминаторы: 60 Ом (Норма)'}
+                {termOpen ? 'Терминатор: ОБРЫВ (120 Ом)' : 'Терминаторы: 60 Ом (модель)'}
               </button>
             </div>
           </div>
@@ -132,7 +132,7 @@ export const CanAndKeysInfographic: React.FC = () => {
             <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
               <div className="text-slate-400 font-sans">Сопротивление (АКБ снята)</div>
               <div className={`text-base font-black ${termOpen ? 'text-rose-400' : 'text-emerald-400'}`}>
-                {termOpen ? '120 Ом (Обрыв!)' : '60.2 Ом (OK)'}
+                {termOpen ? '120 Ом (модель: 1 путь)' : '60.2 Ом (модель)'}
               </div>
             </div>
           </div>
