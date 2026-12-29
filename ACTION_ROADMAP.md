@@ -2,7 +2,7 @@
 
 > Обновлено: 2026-12-28 · Единый документ (объединяет бывшие `REFACTORING_PLAN.md` и `SVG_TO_SIMULATORS_PLAN.md`).
 > Стек: React 19 + Vite 6 + Tailwind 4 + TS 5.8 (strict) · API: Node 22 `node:sqlite` · Деплой: Docker (nginx + api).
-> **Фактический масштаб:** **42 модуля** (`01`–`42`), **206 SVG** в `курс по автоэлектрике/images/`, **125 интерактивных замен** (60,7 %) в `svgReplacementRegistry.ts`, **3** автономных 3D-разреза в `public/models-3d/` (`automotive-starter.html`, `automotive-alternator.html`, `automotive-wiper-park.html`).
+> **Фактический масштаб:** **44 модуля** (`01`–`44`), **214 SVG** в `курс по автоэлектрике/images/`, **111 интерактивных замен** (51,9 %) в `svgReplacementRegistry.ts`, **3** автономных 3D-разреза в `public/models-3d/` (`automotive-starter.html`, `automotive-alternator.html`, `automotive-wiper-park.html`).
 > **Локальные проверки:** `action/node_modules` установлен, `npm run lint`, `npm run typecheck`, `npm test` запускаются напрямую.
 
 ---
@@ -31,7 +31,7 @@
 - [x] `tsconfig.json`: включены `noUnusedLocals` и `noUnusedParameters`.
 - [x] Объём `quizzes.json` сокращён (1,4 МБ → 0,89 МБ), далее данные полностью вынесены из JS-бандла в `public/data/`.
 - [x] Вынесены общие игровые утилиты `features/games/gameUtils.ts`.
-- [x] Убрана `17b`, диапазонная нумерация модулей (сейчас `01`–`42`, `public/data/modules/`).
+- [x] Убрана `17b`, диапазонная нумерация модулей (сейчас `01`–`44`, `public/data/modules/`).
 
 ### Этап 1. Страховочная сетка — *выполнено*
 - [x] ESLint (flat config, `typescript-eslint`, `eslint-plugin-react-hooks`) + Prettier (`lint`, `format`, `typecheck`).
@@ -146,7 +146,7 @@
 | **Итого** | **125** | Остальные 81 SVG — в основном чек-листы, регламенты ТО, бизнес-воронки и памятки ТБ |
 
 ### Что осталось улучшить по SVG → симуляторам
-- [ ] Проверить оставшиеся 81 SVG (включая новые модули `40`–`42`): заменять только там, где есть живая причинно-следственная связь («покрутил параметр → изменились приборы»); чек-листы/ТБ/воронки оставить статичными SVG.
+- [ ] Проверить оставшиеся 103 SVG (включая М40–44, статические схемы могут остаться намеренно): заменять только там, где есть живая причинно-следственная связь («покрутил параметр → изменились приборы»); чек-листы/ТБ/воронки оставить статичными SVG.
 - [ ] Вынести переиспользуемую генерацию сигналов из `OscilloscopePage.tsx` в общий `model/` и объединить с `MiniScopeViewer.tsx` (стыкуется с Этапом 6).
 - [ ] Убрать дублирующие ветки в `SubchapterInlineWidget.tsx` там, где SVG уже покрыт реестром.
 - [ ] После Этапа 8 перевести ключи `svgReplacementRegistry.ts` с числовых путей `module_XX/` на стабильные `slug` модулей.

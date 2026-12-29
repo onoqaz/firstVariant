@@ -1,4 +1,4 @@
-// Source traceability for the 39 original Markdown modules plus M40–42. This records partial evidence, not certification.
+// Source traceability for the 39 original Markdown modules plus M40–44. This records partial evidence, not certification.
 export interface CourseModule{id:number;name:string;level:number;concepts:string;cases:string[];labs:string[];specializations?:string[];editorialReviewed?:boolean;next:string;file:string;sourceSha:string;question:string;questionSha:string}
 export const COURSE_MODULES:CourseModule[]=[
   {
@@ -367,7 +367,7 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Две похожие учебные жалобы: команда катушки vs питающая цепь; без HV",
     "file": "Module_22_Система_зажигания.md",
-    "sourceSha": "1764cbad28f889b141a3d323b5668314c652485f",
+    "sourceSha": "296b05dd4c592af8ad65d78d7ed9e05b28ea9e8e",
     "question": "Module_22_Система_зажигания_questions.md",
     "questionSha": "000c67d263eb4962cfbb69aa0fff64e69ace9cf3",
     "editorialReviewed": true
@@ -387,7 +387,7 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Условный привод подачи или ошибочная температура; независимые проверки",
     "file": "Module_23_Система_питания.md",
-    "sourceSha": "95bbbbb1d75549f4a3de20f7bba751f1a47b270e",
+    "sourceSha": "b00b52f0b592871bd69081bccd6f9c79d4be344c",
     "question": "Module_23_Система_питания_questions.md",
     "questionSha": "3a90fa2a2c4c1b64f24fb39566b31fd48404d58a",
     "editorialReviewed": true
@@ -471,7 +471,7 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Плавающий дефект в разных условиях, общая зависимость нескольких блоков и итоговый отчёт.",
     "file": "Module_27_Алгоритмы_диагностики_неисправностей.md",
-    "sourceSha": "99508e76cc8abfb3ce06fe0ffccef8cab0a94267",
+    "sourceSha": "69a3b609b178b43f54ea42577e64c9997aff9e37",
     "question": "Module_27_Алгоритмы_диагностики_неисправностей_questions.md",
     "questionSha": "63d884f401fdb0fac2f94a635b2196096376fcf7",
     "editorialReviewed": true
@@ -725,6 +725,34 @@ export const COURSE_MODULES:CourseModule[]=[
       "P-02",
       "P-03"
     ]
+  },
+  {
+    "id": 43,
+    "name": "Угол опережения зажигания",
+    "level": 4,
+    "concepts": "ВМТ, BTDC/ATDC, цель и событие, опора CKP/CMP, dwell, детонация и ограничения",
+    "cases": [],
+    "labs": [],
+    "next": "Два будущих заказа: причина ограничения и рассогласование искры с независимой ВМТ.",
+    "file": "Module_43_Угол_опережения_зажигания.md",
+    "sourceSha": "b4c4373b8d5602a8c62dded7a56e6d2e9ee5aed5",
+    "question": "Module_43_Угол_опережения_зажигания_questions.md",
+    "questionSha": "a0b8a8dee32d55659c726c1396220adf860042db",
+    "editorialReviewed": true
+  },
+  {
+    "id": 44,
+    "name": "Топливные коррекции",
+    "level": 4,
+    "concepts": "STFT/LTFT, контур, банк, множители, MAF/MAP, A/F, ложная бедность, независимая проверка",
+    "cases": [],
+    "labs": [],
+    "next": "Два будущих заказа: поток после MAF и расхождение подачи с запросом; контроль A/B.",
+    "file": "Module_44_Топливные_коррекции.md",
+    "sourceSha": "9ce5e2aae974ef299a861906af061dca475434e8",
+    "question": "Module_44_Топливные_коррекции_questions.md",
+    "questionSha": "52752f0fb2c8dca04e343f71b9cd2df93a05ee5a",
+    "editorialReviewed": true
   }
 ];
 export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';

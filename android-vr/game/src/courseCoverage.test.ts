@@ -4,8 +4,9 @@ import {PURCHASE_IDS} from './purchaseCareer';
 import {COMPAT_IDS} from './compatCareer';
 import {CASES} from './model';
 describe('source course traceability and original exercises',()=>{
- it('all 42 module IDs and question files are mapped, existing cases valid',()=>{
-  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:42},(_,i)=>i+1));
+ it('all 44 module IDs and question files are mapped, existing cases valid',()=>{
+  expect(COURSE_MODULES.map(m=>m.id)).toEqual(Array.from({length:44},(_,i)=>i+1));
+  for(const id of [43,44]){const m=COURSE_MODULES.find(x=>x.id===id);expect(m?.editorialReviewed).toBe(true);expect(m?.cases).toEqual([]);}
   for(const m of COURSE_MODULES){
    expect(m.sourceSha).toHaveLength(40);expect(m.questionSha).toHaveLength(40);
    for(const id of m.cases)expect(Object.values(CASES).some(c=>c.id===id)).toBe(true);

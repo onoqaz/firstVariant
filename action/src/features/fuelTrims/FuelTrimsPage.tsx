@@ -20,7 +20,8 @@ type ScenarioId =
   | 'fuel_pump'
   | 'leaking_injector'
   | 'evap_stuck'
-  | 'dirty_maf';
+  | 'dirty_maf'
+  | 'exhaust_air';
 
 interface TrimScenario {
   id: ScenarioId;
@@ -122,6 +123,20 @@ const SCENARIOS: TrimScenario[] = [
     stftPoints: [7, 14, 18],
     ltftPoints: [8, 15, 17],
     o2BiasPoints: [-0.15, -0.35, -0.45],
+  },
+  {
+    id: 'exhaust_air',
+    title: 'Воздух в выпуске до управляющего датчика',
+    shortTitle: 'Воздух выпуска',
+    badge: 'Lean indication',
+    summary: 'В выбранном случае воздух в выпуске изменяет наблюдение датчика; это не доказательство бедной смеси в цилиндре.',
+    diagnosticRule: 'Положительная поправка характерна для данной ложной обратной связи; независимый архив локализует выпускную ветвь.',
+    evidence: 'Отчёт подачи соответствует запросу, отдельно локализован воздух в выпуске до B1S1; независимый архив подтверждает искажённое наблюдение.',
+    mafPoints: [2.6, 11.8, 32],
+    mapPoints: [31, 36, 76],
+    stftPoints: [16, 12, 8],
+    ltftPoints: [6, 6, 5],
+    o2BiasPoints: [-0.6, -0.5, -0.3],
   },
 ];
 
@@ -277,23 +292,14 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
 
   const renderTrimBar = (label: string, value: number) => {
     const pct = Math.min(100, Math.abs(value) * 4); // ±25% -> 100% half bar
-    const isHigh = Math.abs(value) >= 12;
-    const isWarn = Math.abs(value) >= 6 && Math.abs(value) < 12;
-
-    const barColor = isHigh ? 'bg-rose-500' : isWarn ? 'bg-amber-500' : 'bg-emerald-500';
+    const barColor = value < 0 ? 'bg-violet-500' : 'bg-sky-500';
 
     return (
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs font-bold">
           <span>{label}</span>
           <span
-            className={`font-mono text-sm ${
-              isHigh
-                ? 'text-rose-500'
-                : isWarn
-                ? 'text-amber-500'
-                : 'text-emerald-500'
-            }`}
+            className="font-mono text-sm text-sky-500"
           >
             {value > 0 ? `+${value}%` : `${value}%`}
           </span>
@@ -317,9 +323,9 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
           </div>
         </div>
         <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-          <span>-25% (Богато: убавить)</span>
+          <span>−25% (уменьшить)</span>
           <span>0%</span>
-          <span>+25% (Бедно: добавить)</span>
+          <span>+25% (увеличить)</span>
         </div>
       </div>
     );
@@ -341,7 +347,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               Интерактивный тренажёр Live Data (STFT / LTFT)
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Синтетические записи заданных режимов: сравните коррекции и независимый отчёт. Ползунок не описывает универсальную связь педали, оборотов и нагрузки. Узкополосный O2 — выбранная модель, не все датчики.
+              Синтетические записи заданных режимов: сравните коррекции и независимый отчёт. Ползунок не описывает универсальную связь педали, оборотов и нагрузки. Узкополосный O2 — выбранная модель, не все датчики. Только банк B1; B2 не моделируется. Цвета обозначают направление поправки, не универсальный диагноз.
             </p>
           </div>
 
@@ -358,7 +364,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
               }`}
             >
-              Изучение (6 сценариев)
+              Изучение ({SCENARIOS.length} сценариев)
             </button>
             <button
               type="button"
@@ -439,13 +445,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
               <div className="text-[12px] font-bold uppercase text-slate-500">STFT (Краткая)</div>
               <div
-                className={`text-2xl font-mono font-black mt-1 ${
-                  Math.abs(telemetry.stft) >= 12
-                    ? 'text-rose-500'
-                    : Math.abs(telemetry.stft) >= 6
-                    ? 'text-amber-500'
-                    : 'text-emerald-500'
-                }`}
+                className="text-2xl font-mono font-black mt-1 text-sky-500"
               >
                 {isWotOpenLoop ? 'не активно' : telemetry.stft > 0 ? `+${telemetry.stft}%` : `${telemetry.stft}%`}
               </div>
@@ -455,24 +455,19 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
               <div className="text-[12px] font-bold uppercase text-slate-500">LTFT (Долгая)</div>
               <div
-                className={`text-2xl font-mono font-black mt-1 ${
-                  Math.abs(telemetry.ltft) >= 12
-                    ? 'text-rose-500'
-                    : Math.abs(telemetry.ltft) >= 6
-                    ? 'text-amber-500'
-                    : 'text-emerald-500'
-                }`}
+                className="text-2xl font-mono font-black mt-1 text-sky-500"
               >
-                {telemetry.ltft > 0 ? `+${telemetry.ltft}%` : `${telemetry.ltft}%`}
+                {isWotOpenLoop ? 'не сравнивать' : telemetry.ltft > 0 ? `+${telemetry.ltft}%` : `${telemetry.ltft}%`}
               </div>
-              <div className="text-[12px] text-slate-400">Накопленная память</div>
+              <div className="text-[12px] text-slate-400">Накопленная память · ячейка модели</div>
             </div>
           </div>
 
           {/* Fuel Trim Bars */}
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
             {isWotOpenLoop ? <p className="text-sm">STFT не активно в этом режиме модели.</p> : renderTrimBar('STFT (Short Term Fuel Trim)', telemetry.stft)}
-            {renderTrimBar('LTFT (Long Term Fuel Trim)', telemetry.ltft)}
+            {isWotOpenLoop ? <p className="text-sm">LTFT: сохранённая адаптация может использоваться, но её текущая применимость в этой точке не подтверждена.</p> : renderTrimBar('LTFT (Long Term Fuel Trim)', telemetry.ltft)}
+            {!isWotOpenLoop&&<p className="text-xs text-slate-500 dark:text-slate-300">Условное произведение поправок: {(((1+telemetry.stft/100)*(1+telemetry.ltft/100)-1)*100).toFixed(2)}% к базовому расчёту. Не норматив и не измеренный расход.</p>}
           </div>
 
           {/* O2 Live Sine Graph */}
@@ -480,7 +475,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
             <div className="flex items-center justify-between text-xs mb-2">
               <span className="font-bold flex items-center gap-1.5 text-sky-400">
                 <Activity className="w-4 h-4" />
-                Осциллограмма датчика кислорода O2 B1S1 (0.0 – 1.0 В)
+                Учебная имитация O2 B1S1 (0.0 – 1.0 В)
               </span>
               <span className="font-mono text-amber-400">{telemetry.o2.toFixed(2)} В</span>
             </div>
@@ -492,11 +487,11 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
               </text>
               <line x1="0" y1="18" x2="320" y2="18" stroke="#1e293b" strokeWidth="1" />
               <text x="4" y="14" className="fill-slate-500 text-[10px] font-mono">
-                0.9 В (Богатая)
+                0.9 В (сигнал rich модели)
               </text>
               <line x1="0" y1="90" x2="320" y2="90" stroke="#1e293b" strokeWidth="1" />
               <text x="4" y="102" className="fill-slate-500 text-[10px] font-mono">
-                0.1 В (Бедная)
+                0.1 В (сигнал lean модели)
               </text>
               <polyline
                 fill="none"
@@ -522,6 +517,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
 
             <input
               type="range"
+              aria-label="Режим модели"
               min={0}
               max={100}
               step={1}
@@ -705,7 +701,7 @@ export const FuelTrimsPage: React.FC<{ initialMode?: Mode }> = ({ initialMode })
 
           {/* Quick reference footer */}
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[12px] text-slate-500 dark:text-slate-400">
-            <strong>Шпаргалка:</strong> положительная поправка добавляет топливо, отрицательная уменьшает. Это реакция регулятора, не прямое измерение состава или диагноз. Цвета и шкалы относятся к модели.
+            <strong>Шпаргалка:</strong> положительная поправка добавляет топливо, отрицательная уменьшает. Это реакция регулятора, не прямое измерение состава или диагноз. Цвета обозначают направление, шкалы относятся к модели. Open loop и недоступные поля не равны нулю.
           </div>
         </div>
       </div>
