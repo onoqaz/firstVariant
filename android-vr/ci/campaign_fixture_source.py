@@ -163,7 +163,7 @@ PROBE_COMMON_PATHS = ("android-vr/ci/campaign-fixture-source.json",
                       "android-vr/qa/system/historicalCampaign.mjs",
                       "android-vr/ci/family_proof.py",
                       ".github/workflows/contact-ci.yml")
-PROBE_PROJECTS = ("save-compat","mobile-restore")
+PROBE_PROJECTS = ("save-compat","mobile-restore","career-purchase")
 
 
 def probe_requested(sha,event,branch,project=None):

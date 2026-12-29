@@ -4,6 +4,7 @@ import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePane
 import {scenarioRef} from './projectRegistry.mjs';
 
 const sceneLayout=JSON.parse(readFileSync(new URL('../../game/src/data/harnessScene.json',import.meta.url),'utf8'));
+const positionBetween=(a,b,t)=>sceneLayout.nodes[a].map((value,i)=>value+(sceneLayout.nodes[b][i]-value)*t);
 const SCENARIOS=[
  {...scenarioRef('wire','L1-002'),opened:false,answer:'Питающий контакт',repair:'Восстановить согласованный контакт',a:'X3',b:'X4',section:'s3'},
  {...scenarioRef('wire','L1-003'),opened:true,answer:'Обрыв после F1',repair:'Восстановить провод',a:'X2',b:'X3',section:'s2'}
@@ -104,16 +105,44 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  await expect(page.getByTestId('harness-reading-'+section)).toContainText(scenario.opened?'OL':'Повышенное сопротивление');
  await hclick('segment-s0');await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Удали');
- await hclick('tool-cutters');await hclick('segment-s0');await expect(stage).toContainText('Удали');
- await hclick('segment-'+section);await hclick('wire-B');await expect(page.getByTestId('message')).toContainText('не соответствует');
- await hclick('wire-A');await hclick('tool-stripper');await hclick('joint-left');
+ if(!scenario.opened){
+  const canvas=page.getByTestId('workshop-canvas'),tool=page.getByTestId('hud-harness-tool'),wire=page.getByTestId('hud-harness-wire');
+  await closePanel(page);await expect(tool).toBeVisible();await tool.selectOption('cutters');
+  // The raycast selects a physical section, including the genuine wrong
+  // one; only the reducer may authorize its removal.
+  await world(positionBetween('F1','X1',.5),'Участок жгута · F1 — X1');
+  await expect(hud).toContainText('Не режь');await expect(canvas).toHaveAttribute('data-harness-gap','false');
+  await world(positionBetween(a,b,.5),'Участок жгута · '+a+' — '+b);
+  await expect(hud).toContainText('участок удалён');
+  await expect(canvas).toHaveAttribute('data-harness-gap','true');await expect(canvas).toHaveAttribute('data-harness-insert','false');
+  await testInfo.attach('world-cut-gap',{body:await page.screenshot(),contentType:'image/png'});
+  await wire.selectOption('B');await expect(hud).toContainText('не соответствует');await expect(canvas).toHaveAttribute('data-harness-insert','false');
+  await wire.selectOption('A');await expect(hud).toContainText('соответствует паспорту');
+  await expect(canvas).toHaveAttribute('data-harness-insert','true');await expect(canvas).toHaveAttribute('data-harness-gap','false');
+  await openPanel(page);
+ }else{
+  await hclick('tool-cutters');await hclick('segment-s0');await expect(stage).toContainText('Удали');
+  await hclick('segment-'+section);await hclick('wire-B');await expect(page.getByTestId('message')).toContainText('не соответствует');
+  await hclick('wire-A');
+ }
+ await hclick('tool-stripper');await hclick('joint-left');
  await expect(page.getByTestId('harness-joint-left')).toContainText('✓');
  await hclick('joint-right');await expect(stage).toContainText('термоусадку');
  await hclick('tool-crimper');await hclick('joint-left');await expect(stage).toContainText('термоусадку');
  await hclick('tool-sleeve');await hclick('joint-left');await hclick('joint-right');
  await hclick('tool-pliers');await hclick('joint-left');await expect(page.getByTestId('message')).toContainText('Пассатижи');
  await hclick('tool-crimper');await hclick('joint-left');await hclick('joint-right');
- await hclick('tool-heater');await hclick('joint-left');await hclick('joint-right');
+ if(!scenario.opened){
+  const canvas=page.getByTestId('workshop-canvas'),tool=page.getByTestId('hud-harness-tool');
+  await closePanel(page);await tool.selectOption('heater');
+  await expect(canvas).toHaveAttribute('data-harness-shrunk','');
+  await world(positionBetween(a,b,.22),'Левый стык жгута');await expect(hud).toContainText('Один стык готов');
+  await expect(canvas).toHaveAttribute('data-harness-shrunk','left');
+  await world(positionBetween(a,b,.78),'Правый стык жгута');await expect(hud).toContainText('Обе манжеты закрывают');
+  await expect(canvas).toHaveAttribute('data-harness-shrunk','left,right');
+  await testInfo.attach('world-shrunk-joints',{body:await page.screenshot(),contentType:'image/png'});
+  await openPanel(page);await expect(stage).toContainText('Проверь качество');
+ }else{await hclick('tool-heater');await hclick('joint-left');await hclick('joint-right');}
  await hclick('tool-inspect');await hclick('joint-left');await hclick('joint-right');await expect(stage).toContainText('разъёма');
  await click('Подключить питание цепи');await expect(page.getByTestId('message')).toContainText('Жгут разъединён');
  await hclick('end-F1');await hclick('end-L1');await expect(stage).toContainText('подтвердить');

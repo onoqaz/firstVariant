@@ -74,6 +74,8 @@ try{
  await openChapter(m27,'Открыть 15 слепых кейсов в тренажёре заказов');
  const link=page.getByRole('link',{name:'Открыть 15 слепых кейсов в тренажёре заказов',exact:true});
  await link.waitFor({state:'visible'});assert.equal(await link.getAttribute('href'),'/garage-sim');
+ const mandatoryBank=page.locator('article [data-reference-key="27:blind-case-bank"]');
+ await mandatoryBank.waitFor({state:'visible'});assert.ok((await mandatoryBank.innerText()).includes('Обязательный практический материал'));
  await snap('m27-reference-link');await link.click();
  await page.getByRole('heading',{name:'Симулятор автосервиса «Почини с минимальным бюджетом»'}).waitFor();
  for(const c of cases)await page.getByRole('button',{name:'#'+c.number+' Новый',exact:true}).waitFor({state:'visible'});
@@ -127,9 +129,22 @@ try{
  await checkReference(m41,'Открыть практику: пять полных сценариев адаптации','h3',5,'Неподтверждённый переходник');
  mark('M40/M41 three actual native collapsed references: 9 detail families, 9 passport fields, 5 adaptation scenarios and safety boundary');
  await checkReference(m38,'Открыть первичные документы: три разных TSB по P0420/P0430','tbody tr',3,'Не универсальная прошивка либо замена катализатора по коду');
- await checkReference(m39,'Открыть образец отчёта: исходные записи стартера и расчёты для практики','tbody tr',7,'Само по себе не тест ёмкости');
- await checkReference(m39,'Открыть ориентиры: проекты других уровней','ul li',3,'Требуется проверка условий квалифицированным специалистом');
- mark('M38/M39 three actual native collapsed references: 3 applicable TSB sources, 7 project measurements and 3 level references with limits');
+ await openChapter(m39,'39:starter-example');
+ const required=page.locator('article details[data-reference-key="39:starter-example"]');
+ const requiredSummary=required.locator('summary'),rows=required.locator('tbody tr');
+ await requiredSummary.waitFor({state:'visible'});
+ assert.ok((await requiredSummary.innerText()).includes('Обязательный практический материал'));
+ assert.equal(await required.evaluate(el=>el.open),true);assert.equal(await rows.count(),7);
+ await rows.first().waitFor({state:'visible'});
+ assert.ok((await required.innerText()).includes('Само по себе не тест ёмкости'));
+ await required.locator('img[alt="Пример синтетической трассы для отчёта"]').waitFor({state:'visible'});
+ // Native details are accessible by keyboard; optional references still start collapsed.
+ await requiredSummary.focus();await page.keyboard.press('Enter');
+ assert.equal(await required.evaluate(el=>el.open),false);assert.equal(await rows.first().isVisible(),false);
+ await page.keyboard.press('Enter');await rows.first().waitFor({state:'visible'});
+ await snap('m39-required-evidence');
+ await checkReference(m39,'Дополнительный справочник: Ориентиры: проекты других уровней','ul li',3,'Требуется проверка условий квалифицированным специалистом');
+ mark('M38/M39 TSB reference and optional project guides collapsed; required keyed M39 evidence opens visibly with 7 rows and SVG, keyboard toggle; M27 practice link explicitly required');
  await goto('/quiz/27');await page.getByRole('heading',{name:'6 шагов Шерлока',exact:true}).waitFor();await snap('m27-quiz');
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
  assert.deepEqual(errors,[]);
