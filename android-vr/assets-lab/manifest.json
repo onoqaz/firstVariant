@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "units": "m",
+  "up": "Y",
+  "sourceCoordinates": "Z-up mm; [x,z,-y]/1000",
+  "assets": [
+    {
+      "uid": "asset.relay-housing-v1",
+      "title": "Fictional relay housing",
+      "file": "relay.pipe",
+      "size": [
+        0.03,
+        0.033,
+        0.03
+      ],
+      "maxTriangles": 1600,
+      "parts": [
+        "base",
+        "cover",
+        "terminal_a",
+        "terminal_b",
+        "terminal_c",
+        "terminal_d"
+      ],
+      "anchors": {
+        "grasp": [
+          0,
+          0.024,
+          0
+        ],
+        "terminal_a": [
+          -0.008,
+          0,
+          0.008
+        ],
+        "terminal_b": [
+          0.008,
+          0,
+          0.008
+        ],
+        "terminal_c": [
+          -0.008,
+          0,
+          -0.008
+        ],
+        "terminal_d": [
+          0.008,
+          0,
+          -0.008
+        ]
+      }
+    },
+    {
+      "uid": "asset.connector-housing-v1",
+      "title": "Fictional two-cavity connector",
+      "file": "connector.pipe",
+      "size": [
+        0.024,
+        0.022,
+        0.016
+      ],
+      "maxTriangles": 1200,
+      "parts": [
+        "housing",
+        "latch"
+      ],
+      "anchors": {
+        "grasp": [
+          0,
+          0.007,
+          0
+        ],
+        "cavity_a": [
+          -0.006,
+          0.02,
+          0
+        ],
+        "cavity_b": [
+          0.006,
+          0.02,
+          0
+        ],
+        "latch": [
+          0,
+          0.022,
+          0
+        ]
+      }
+    },
+    {
+      "uid": "asset.workshop-toolbox-v1",
+      "title": "Workshop toolbox",
+      "file": "toolbox.pipe",
+      "size": [
+        0.32,
+        0.15,
+        0.16
+      ],
+      "maxTriangles": 2200,
+      "parts": [
+        "body",
+        "lid",
+        "handle_l",
+        "handle_r",
+        "handle_grip",
+        "catch_l",
+        "catch_r"
+      ],
+      "anchors": {
+        "grasp": [
+          0,
+          0.15,
+          0
+        ],
+        "lid_hinge": [
+          0,
+          0.105,
+          -0.08
+        ],
+        "body": [
+          0,
+          0.05,
+          0
+        ]
+      }
+    }
+  ]
+}
