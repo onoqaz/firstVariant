@@ -156,3 +156,34 @@
  .immersive .panel-tabs button>span:first-child{font-size:14px;line-height:1}
  .immersive .panel-tabs .panel-close{min-height:44px;margin-bottom:0;font-size:23px}
 }
+
+/* Separate schematic sheet: one focusable modal and a single content scroll.
+   Same OrderDiagram and canonical probes; no second mounted instrument or world input. */
+.immersive.scheme-open .game-layout{grid-template-columns:minmax(0,1fr)}
+.immersive.scheme-open .panel-shell{
+ position:fixed;inset:3vh max(18px,8vw);z-index:30;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+ box-shadow:0 0 0 100vmax rgba(9,18,20,.74),0 18px 40px #0008;
+}
+.immersive.scheme-open .panel-tabs.tabs{
+ display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 10px;
+ border-right:0;border-bottom:1px solid var(--line);overflow:visible;
+}
+.immersive.scheme-open .panel-tabs button:not(.panel-close){display:none}
+.immersive.scheme-open .panel-tabs .panel-close{
+ flex:0 0 44px;width:44px;min-height:44px;margin:0;padding:0;font-size:27px;
+}
+.scheme-caption{font-size:15px;color:#e6d4a5;min-width:0;overflow-wrap:anywhere}
+.immersive.scheme-open .console{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding:10px 16px}
+.immersive.scheme-open .order-schematic{width:100%;max-width:820px;align-self:center}
+.immersive.scheme-open .order-schematic svg.scope-plot,.immersive.scheme-open .order-schematic svg.ntc-schematic{
+ display:block;width:100%;max-width:720px;height:auto;margin:10px auto;
+}
+.immersive.scheme-open .order-schematic .scope-plot text{font-size:11px}
+@media(max-width:820px){
+ .immersive.scheme-open .panel-shell{inset:0}
+ .immersive.scheme-open .panel-tabs.tabs{padding:4px 7px;gap:8px}
+ .immersive.scheme-open .console{padding:7px}
+ .immersive.scheme-open .order-schematic{padding:9px}
+ .immersive.scheme-open .order-schematic .scope-plot text{font-size:10px}
+}

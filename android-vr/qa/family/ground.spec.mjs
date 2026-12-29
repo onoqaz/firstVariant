@@ -37,10 +37,26 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  expect(entries[1].feedback).toContain('Замер сохранён в журнале');
  expect(entries[2].context.load).toBe(true);expect(entries[2].detail.observed).toEqual({value:0,unit:'В'});
  await click('Снять щупы');
+ const consoleWidth=(await page.locator('.console').boundingBox()).width;
+ const canvas=page.getByTestId('workshop-canvas'),position=await canvas.getAttribute('data-position');
  await click('Схема текущего заказа');
+ const sheet=page.getByRole('dialog',{name:'Схема текущего заказа'});
+ await expect(sheet).toBeVisible();await expect(page.getByTestId('scheme-caption')).toBeFocused();
+ await expect(page.locator('.world')).toHaveAttribute('inert','');
+ expect((await sheet.boundingBox()).width).toBeGreaterThan(consoleWidth);
+ expect((await sheet.locator('.wiring-diagram').boundingBox()).width).toBeGreaterThan(consoleWidth);
+ await page.keyboard.down('w');try{await page.waitForTimeout(350);}finally{await page.keyboard.up('w');}
+ await expect(canvas).toHaveAttribute('data-position',position);
  await click('Схема: Питание правой фары');await click('Схема: Масса правой фары (31)');
  await expect(page.getByTestId('schematic-meter')).toContainText('9.20');
- await click('Записать показание со схемы');await click('Вернуться к заказу');
+ await click('Записать показание со схемы');
+ await testInfo.attach('separate-schematic-desktop',{body:await page.screenshot(),contentType:'image/png'});
+ await page.keyboard.press('Escape');await expect(sheet).toHaveCount(0);
+ await expect(page.getByTestId('order-scheme-open')).toBeFocused();
+ await expect(page.locator('.world')).not.toHaveAttribute('inert','');
+ await expect(page.getByTestId('meter-reading')).toContainText('9.20');
+ await expect(page.getByRole('button',{name:'Журнал 3',exact:true})).toBeVisible();
+ await expect(canvas).toHaveAttribute('data-position',position);
  await measure('lampPlus','lampMinus','9.20');
  await click('Плохая масса');await phase('Диагностика');
  await measure('lampMinus','batteryMinus','3.20');
