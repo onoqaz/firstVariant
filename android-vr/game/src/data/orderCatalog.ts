@@ -1,3 +1,4 @@
+import type {PresentationPort} from './presentationPort';
 /// <reference types="vite/client" />
 // Authoring uses small UID-keyed records and explicit legacy alias tables.
 // Public compatibility API retains W41's Fault/seed/caseId and save shape.
@@ -61,10 +62,17 @@ const legacyOrdered=[...ORDER_CATALOG].sort((a,b)=>a.legacySeed-b.legacySeed);
 export const FAULTS:Fault[]=legacyOrdered.map(o=>o.fault);
 export const CASES=Object.fromEntries(legacyOrdered.map(o=>{const spec=faultSpecs[o.faultUid];return [o.fault,{id:o.legacyCaseId,get name(){return text(spec.titleTextUid);},...(spec.voltageDrop===undefined?{}:{voltageDrop:spec.voltageDrop})}];})) as Record<Fault,{id:string;name:string;voltageDrop?:number}>;
 export const CAMPAIGN_ORDER=campaignOrder.map(uid=>byUid.get(uid as OrderUid)!.legacySeed);
-export const complaint=(fault:Fault)=>byFault.get(fault)!.complaint;
-export function customerFor(seed:number):readonly [string,string,string,string]{
+export const complaint=(fault:Fault,presentation?:PresentationPort)=>text(byFault.get(fault)!.complaintTextUid,presentation);
+export function customerFor(seed:number,presentation?:PresentationPort):readonly [string,string,string,string]{
  const o=requireOrder(seed),customer=customers[o.customerUid],vehicle=vehicles[o.vehicleUid];
- return [text(customer.nameTextUid),text(vehicle.nameTextUid),vehicle.color,o.quote];
+ return [text(customer.nameTextUid,presentation),text(vehicle.nameTextUid,presentation),presentation?presentation.vehicleColor(o.vehicleUid,vehicle.color):vehicle.color,text(o.quoteTextUid,presentation)];
+}
+/** Derived presentation lists for a narrow read-only editor/test port; no duplicate authored table. */
+export function orderPresentationTextUids():readonly TextUid[]{
+ return [...new Set(ORDER_CATALOG.flatMap(o=>[o.complaintTextUid,o.quoteTextUid,customers[o.customerUid].nameTextUid,vehicles[o.vehicleUid].nameTextUid]))];
+}
+export function vehiclePresentationRecords():readonly {uid:string;color:string}[]{
+ return [...new Set(ORDER_CATALOG.map(o=>o.vehicleUid))].map(uid=>({uid,color:vehicles[uid].color}));
 }
 export const SKILLS=Object.keys(skills).map(key=>{
  const id=key as SkillUid,skill=skills[id];

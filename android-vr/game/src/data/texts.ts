@@ -1,3 +1,4 @@
+import type {PresentationPort} from './presentationPort';
 // Authored text values live only in these namespaced dictionaries. Runtime projection
 // is read-only; old save message migration may reference the same canonical text UID.
 import orders from './text/ru.orders.json';
@@ -9,7 +10,7 @@ import world from './text/ru.world.json';
 export const TEXTS=Object.freeze({...orders,...customers,...vehicles,...faults,...skills,...world});
 export type TextUid=keyof typeof TEXTS;
 export const isTextUid=(uid:unknown):uid is TextUid=>typeof uid==='string'&&Object.hasOwn(TEXTS,uid);
-export function text(uid:TextUid):string{
+export function text(uid:TextUid,presentation?:PresentationPort):string{
  if(!isTextUid(uid))throw new RangeError('Unknown text UID: '+uid);
- return TEXTS[uid];
+ const canonical=TEXTS[uid];return presentation?presentation.text(uid,canonical):canonical;
 }

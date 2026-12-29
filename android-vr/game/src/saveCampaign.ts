@@ -11,7 +11,9 @@ export function sameSnapshot(a:SaveSnapshot|undefined,b:SaveSnapshot|undefined){
 export function readCampaign(storage:SaveStorage):LoadResult{
  try{
   const raw=storage.getItem(PRIMARY_SAVE),backup=storage.getItem(BACKUP_SAVE),snapshot={primary:raw,backup};
-  const p=loadSave(raw),b=loadSave(backup);
+  const p0=loadSave(raw),b0=loadSave(backup);
+  // Practice/debug checkpoints are not campaign saves, even if copied into a storage slot.
+  const p=p0&&!p0.practice?p0:null,b=b0&&!b0.practice?b0:null;
   if(p||b){
    const useBackup=!!b&&(!p||(b.saveRevision??0)>(p.saveRevision??0));
    return {state:(useBackup?b:p)!,status:useBackup?'recovered':'loaded',blocked:false,snapshot};
@@ -23,6 +25,7 @@ export function browserCampaign():LoadResult{
  try{return readCampaign(window.localStorage);}catch{return {state:initialState(),status:'unavailable',blocked:false};}
 }
 export function writeCampaign(storage:SaveStorage,state:GameState):SaveResult{
+ if(state.practice)return 'failed';
  const raw=JSON.stringify(state);
  if(!loadSave(raw))return 'failed';
  let count=0;

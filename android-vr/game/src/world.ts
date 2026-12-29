@@ -1,5 +1,6 @@
-import {npcLabel,clientLabel,buyerLabel,placeLabel,worldObjectLabel,rotatingNpcClearance,type PlaceUid} from './data/worldCatalog';
-import {text} from './data/texts';
+import {createWorldProjection,placeLabel,rotatingNpcClearance,type PlaceUid} from './data/worldCatalog';
+import {text as canonicalText,type TextUid} from './data/texts';
+import type {PresentationPort} from './data/presentationPort';
 import {customerFor} from './orders';
 import {PURCHASE_JOBS,purchaseInitial,PURCHASE_LABELS,type PurchaseSource} from './purchaseCareer';
 import {purchaseUnlocked} from './model';
@@ -60,11 +61,12 @@ export function canWalk(x:number,z:number):boolean {
  if(rotatingNpcClearance().some(([nx,nz])=>Math.hypot(x-nx,z-nz)<.65))return false; // camera clearance around rotating NPCs
  return !obstacles.some(([x1,x2,z1,z2])=>x>=x1&&x<=x2&&z>=z1&&z<=z2);
 }
-export function worldLine(id:WorldInteract,s:GameState):{name:string;line:string}{
+export function worldLine(id:WorldInteract,s:GameState,presentation?:PresentationPort):{name:string;line:string}{
+ const text=(uid:TextUid)=>canonicalText(uid,presentation),{npcLabel,clientLabel,buyerLabel,worldObjectLabel}=createWorldProjection(text);
  switch(id){
-  case 'reception':return {name:npcLabel('reception','dialogue'),line:s.phase==='intro'?text('text.npc.reception.line.intro'):s.phase==='done'?text('text.npc.reception.line.donePrefix')+s.cash+text('text.npc.reception.line.doneSuffix'):s.phase==='repair'?text('text.npc.reception.line.repair'):text('text.npc.reception.line.complaintPrefix')+complaint(s.variant)+text('text.npc.reception.line.complaintSuffix')};
+  case 'reception':return {name:npcLabel('reception','dialogue'),line:s.phase==='intro'?text('text.npc.reception.line.intro'):s.phase==='done'?text('text.npc.reception.line.donePrefix')+s.cash+text('text.npc.reception.line.doneSuffix'):s.phase==='repair'?text('text.npc.reception.line.repair'):text('text.npc.reception.line.complaintPrefix')+complaint(s.variant,presentation)+text('text.npc.reception.line.complaintSuffix')};
   case 'mechanic':return {name:npcLabel('mechanic','dialogue'),line:s.phase==='done'?text('text.npc.mechanic.line.done'):s.phase==='intro'?text('text.npc.mechanic.line.intro'):isStarterCase(s.variant)?text('text.npc.mechanic.line.starter'):text('text.npc.mechanic.line.default')};
-  case 'client':return {name:clientLabel(customerFor(s.seed)[0]),line:s.phase==='done'?text('text.npc.client.line.done'):customerFor(s.seed)[3]};
+  case 'client':return {name:clientLabel(customerFor(s.seed,presentation)[0]),line:s.phase==='done'?text('text.npc.client.line.done'):customerFor(s.seed,presentation)[3]};
   case 'buyer':{
    const j=PURCHASE_JOBS[(s.purchaseCareer||purchaseInitial()).index];return {name:buyerLabel(j.customer),line:purchaseUnlocked(s)?j.description:text('text.npc.buyer.line.locked')};
   }
