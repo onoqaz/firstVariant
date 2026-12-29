@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Разбор Ford: Головной свет и габариты через BCM (S105 и масса G101)</text>
-  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">В современных Ford вместо отдельных реле фар стоят электронные ключи FET внутри BCM с защитой от КЗ</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Вымышленная схема света в стиле Ford</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Пример электронного выхода с защитой; не универсальная распиновка Ford</text>
 
   <!-- Headlight Switch -->
   <rect x="35" y="100" width="135" height="90" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
@@ -21,11 +21,11 @@
   <!-- Internal FET Drivers -->
   <rect x="245" y="136" width="165" height="38" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
   <text x="327" y="153" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#9a3412">FET-драйвер Ближний Л/П</text>
-  <text x="327" y="167" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#7c2d12">Откл. при КЗ (DTC B1D00/U1000)</text>
+  <text x="327" y="167" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#7c2d12">Защита по условиям модели</text>
 
   <rect x="245" y="190" width="165" height="38" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
   <text x="327" y="207" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">FET-драйвер Габариты</text>
-  <text x="327" y="221" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#1e3a8a">Выход C2280F, пин 11</text>
+  <text x="327" y="221" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#1e3a8a">Выход ветви модели</text>
 
   <text x="327" y="265" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Масса BCM → G200 (стойка)</text>
 
@@ -46,9 +46,9 @@
   <!-- Left Headlight Assembly C1021 -->
   <rect x="555" y="118" width="165" height="115" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
   <text x="637" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Левая фара (C1021)</text>
-  <text x="637" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Пин 1: Ближний (+12 В)</text>
-  <text x="637" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#c2410c">Пин 3: Габарит (+12 В от S105)</text>
-  <text x="637" y="212" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Пин 5: Масса BLK/YEL</text>
+  <text x="637" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">L: Ближний</text>
+  <text x="637" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#c2410c">P: Габарит через S105</text>
+  <text x="637" y="212" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">R: Возврат</text>
 
   <!-- Right Parking Light note -->
   <rect x="555" y="245" width="165" height="36" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
@@ -58,7 +58,7 @@
   <line x1="637" y1="233" x2="637" y2="310" stroke="#1e293b" stroke-width="3"/>
   <line x1="637" y1="281" x2="637" y2="310" stroke="#1e293b" stroke-width="3"/>
   <circle cx="637" cy="310" r="5" fill="#1e293b"/>
-  <text x="637" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">G101 (лонжерон/крыло)</text>
+  <text x="637" y="328" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">G101 (условный)</text>
 
   <!-- Probe points -->
   <circle cx="525" cy="155" r="7" fill="#2563eb"/>
@@ -67,6 +67,6 @@
   <text x="637" y="296" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff">2</text>
 
   <rect x="35" y="344" width="685" height="40" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="377" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Важно для Ford: если было КЗ в фаре (1) и ключ BCM ушёл в защиту — после ремонта лампы питание НЕ вернётся,</text>
-  <text x="377" y="377" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f1d1d">пока не сбросите ошибку КЗ сканером (или не сделаете цикл сна/сброс клеммы); также проверьте массу G101 (2)!</text>
+  <text x="377" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Отказ выхода: запрос, разрешение, силовая цепь и возврат — разные архивные данные.</text>
+  <text x="377" y="377" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f1d1d">Не обходить защиту; устранить доказанную причину, штатный контроль по OEM.</text>
 </svg>

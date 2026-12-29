@@ -36,11 +36,11 @@ const SCHOOLS: Record<
   },
   us: {
     name: 'Американская (Ford / GM / Chrysler)',
-    batBus: 'Hot at all times (RED)',
-    ignBus: 'Hot in Run and Start (PNK/YEL)',
-    gndBus: 'G100 / G101 (BLK)',
+    batBus: 'Hot at all times (функция)',
+    ignBus: 'Hot in Run and Start (функция)',
+    gndBus: 'G100 / G101 (пример ID)',
     colors: 'Номера цепей (Circuit 120) и калибр AWG вместо мм²',
-    note: 'Удобная фишка: на странице Power Distribution сразу видно, когда пред под напряжением.',
+    note: 'Power Distribution показывает предусмотренный режим; фактический по архиву.',
   },
 };
 

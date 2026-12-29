@@ -325,20 +325,20 @@ export const RESTORATION_GAMES: RestorationGameConfig[] = [
     genre: 'restoration',
     clientQuote: '«В пробке кондиционер отключается, температура ползёт к 108 °C, а вентилятор воет на максимуме!»',
     briefing:
-      'Между радиатором кондиционера и охлаждения ДВС образуется плотный «войлок» из пуха, насекомых и соли. Промой соты безопасным давлением воздуха/воды, защити клеммы и проверь SOH АКБ.',
+      'В условном архиве отдельно подтверждено ограничение потока. Виртуально восстанови теплообмен модели и сопоставь отчёты. Реальный климат, очистка и АКБ по OEM.',
     artworkId: 'radiator-sandwich',
     dirtColor: '#d6d3d1',
     dirtSecondaryColor: '#78716c',
-    dirtLabel: 'Выдуй и вымой плотный «войлок» пуха с радиаторов',
+    dirtLabel: 'Виртуально восстанови поверхность в заданной модели',
     meters: [
       { id: 'temp', label: 'Температура ОЖ в пробке', unit: '°C', startValue: 108, targetValue: 90, decimals: 0, goodDirection: 'down', thresholdNote: 'Цель этой модели: 90 °C' },
       { id: 'hp', label: 'Давление HP A/C', unit: 'бар', startValue: 22.5, targetValue: 13.5, decimals: 1, goodDirection: 'down', thresholdNote: 'Опора этой модели: 13.5 бар' },
     ],
     tools: [
-      { id: 'spray', label: 'Пенный очиститель сот', shortDesc: 'Размягчить грязь без щёлочи', iconKey: 'spray', sound: 'spray' },
-      { id: 'air', label: 'Продувка / мягкий напор', shortDesc: 'Выдуть пух, не загибая алюминиевые соты', iconKey: 'air', sound: 'scrub' },
-      { id: 'ohm', label: 'Тестер АКБ (SOH)', shortDesc: 'Проверить остаточную ёмкость к зиме', iconKey: 'ohm', sound: 'probe' },
-      { id: 'grease', label: 'Консервант клемм', shortDesc: 'Защита от зимнего рассола', iconKey: 'grease', sound: 'click' },
+      { id: 'spray', label: 'Условный очиститель', shortDesc: 'Размягчить грязь без щёлочи', iconKey: 'spray', sound: 'spray' },
+      { id: 'air', label: 'Условный инструмент', shortDesc: 'Выдуть пух, не загибая алюминиевые соты', iconKey: 'air', sound: 'scrub' },
+      { id: 'ohm', label: 'Тестер АКБ (SOH)', shortDesc: 'Сверить SOC/SOH и тип теста', iconKey: 'ohm', sound: 'probe' },
+      { id: 'grease', label: 'Условная защита клемм', shortDesc: 'Защита от зимнего рассола', iconKey: 'grease', sound: 'click' },
       {
         id: 'trap-karcher',
         label: 'Кёрхер вплотную под углом',
@@ -349,10 +349,10 @@ export const RESTORATION_GAMES: RestorationGameConfig[] = [
       },
     ],
     steps: [
-      { id: 's1', title: 'Нанести химию для сот', instruction: 'Размягчи масляный налёт и спрессованный пух на радиаторе безопасным составом.', kind: 'action', toolId: 'spray', doneFeedback: 'Пена растворила масляную грязь и размягчила тополиный пух.' },
-      { id: 's2', title: 'Вычистить «войлок»', instruction: 'Удали размягчённый «войлок» из ламелей, не загибая алюминиевые соты.', kind: 'scrub', toolId: 'air', scrubRadius: 40, scrubTargetPct: 86, doneFeedback: 'Соты идеально ровные и полностью продуваются насквозь!' },
+      { id: 's1', title: 'Подготовка по модели', instruction: 'Подтверди виртуальную подготовку поверхности по заданной методике.', kind: 'action', toolId: 'spray', doneFeedback: 'В модели подготовка выполнена.' },
+      { id: 's2', title: 'Вычистить «войлок»', instruction: 'Удали размягчённый «войлок» из ламелей, не загибая алюминиевые соты.', kind: 'scrub', toolId: 'air', scrubRadius: 40, scrubTargetPct: 86, doneFeedback: 'Модель подтверждает восстановление поверхности; поток — отдельный отчёт.' },
       { id: 's3', title: 'Оценить здоровье АКБ', instruction: 'Проверь остаточный ресурс и пусковую отдачу батареи перед зимой.', kind: 'action', toolId: 'ohm', doneFeedback: 'SOH 92% по модели; не гарантия пуска на морозе.' },
-      { id: 's4', title: 'Законсервировать клеммы', instruction: 'Защити чистые клеммы от зимних реагентов и влаги.', kind: 'action', toolId: 'grease', doneFeedback: 'Клеммы и шпильки защищены на весь сезон!' },
+      { id: 's4', title: 'Законсервировать клеммы', instruction: 'Защити чистые клеммы от зимних реагентов и влаги.', kind: 'action', toolId: 'grease', doneFeedback: 'Условная защита применена; долговечность не гарантирована.' },
     ],
     bonusQuiz: {
       prompt: 'Почему недостаточно НРЦ 12.6 В и одного показания HP A/C?',
@@ -363,11 +363,11 @@ export const RESTORATION_GAMES: RestorationGameConfig[] = [
       ],
     },
     finalButtonLabel: 'Открыть повторную запись модели',
-    finalSuccessText: 'Стабильные 90 °C, давление HP 13.5 бар, вентилятор работает тихо!',
+    finalSuccessText: 'Контрольный архив модели: 90 °C и 13,5 бар в заданных условиях; не универсальная норма.',
     takeaways: [
       'Никогда не бей струёй высокого давления вплотную или под углом в соты радиатора.',
       'Проверять загрязнение и обслуживать теплообменники по условиям и OEM; не разгерметизировать контур.',
-      'Перед зимой проверяй не только вольты (12.6 В), но и реальный пусковой ток / SOH.',
+      'Перед зимой оцени SOC, SOH и условия теста по паспорту; один показатель не гарантирует пуск.',
     ],
   },
   {

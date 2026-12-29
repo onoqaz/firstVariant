@@ -33,7 +33,7 @@
   <rect x="415" y="210" width="100" height="32" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
   <text x="465" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">C102 (пин 4)</text>
   <text x="580" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Ford/Chrysler: C102</text>
-  <text x="580" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">GM: X105 (100=моторн.)</text>
+  <text x="580" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">GM: X105 (пример)</text>
 
   <!-- Load Component -->
   <line x1="465" y1="242" x2="465" y2="268" stroke="#2563eb" stroke-width="2.5"/>
@@ -46,15 +46,15 @@
   <text x="540" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">150 BLK (или BLK/WHT)</text>
   <line x1="445" y1="345" x2="485" y2="345" stroke="#1e293b" stroke-width="3"/>
   <line x1="453" y1="352" x2="477" y2="352" stroke="#1e293b" stroke-width="2.5"/>
-  <text x="465" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">G100 — Точка массы (двигатель / крыло)</text>
+  <text x="465" y="370" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e293b">G100 — возврат модели</text>
 
   <!-- Legend Card on Left -->
   <rect x="40" y="175" width="335" height="205" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="207" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Правило нумерации зон (100–400)</text>
-  <text x="55" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• C100–C199 / G100–G199 / S100–S199 — под капотом</text>
-  <text x="55" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• 200–299 — под торпедо и рулевой колонкой</text>
-  <text x="55" y="262" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• 300–399 — салон, двери, пороги, сиденья</text>
-  <text x="55" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• 400–499 — задняя часть кузова, багажник, бак</text>
+  <text x="207" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Обозначения по легенде</text>
+  <text x="55" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• C/X — пример ID разъёма</text>
+  <text x="55" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• G — пример ID точки возврата</text>
+  <text x="55" y="262" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• S — пример ID соединения</text>
+  <text x="55" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Местоположение по документу VIN</text>
   <line x1="55" y1="296" x2="360" y2="296" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="55" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Английские цвета и AWG:</text>
   <text x="55" y="335" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">BLK=чёрн, RED=красн, WHT=бел, GRN=зел, BLU=син,</text>
