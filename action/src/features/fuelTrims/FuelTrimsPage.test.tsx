@@ -25,4 +25,13 @@ describe('fuel model evidence gate',()=>{
     expect(completeMission).toHaveBeenCalledTimes(1);
     expect(completeMission).toHaveBeenCalledWith('fuel-trim-exam',50);
   });
+  it('labels open-loop trim as unavailable for comparison and includes false-lean exhaust archive',()=>{
+    render(<FuelTrimsPage initialMode="study"/>);
+    fireEvent.click(screen.getByRole('button',{name:/Воздух в выпуске до управляющего датчика/}));
+    expect(screen.getByText(/это не доказательство бедной смеси в цилиндре/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Режим модели'),{target:{value:'100'}});
+    expect(screen.getByText(/STFT не активно в этом режиме/)).toBeTruthy();
+    expect(screen.getByText(/текущая применимость в этой точке не подтверждена/)).toBeTruthy();
+    expect(screen.queryByText(/Условное произведение поправок:/)).toBeNull();
+  });
 });

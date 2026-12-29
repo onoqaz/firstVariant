@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useState } from 'react';
 import { Box, CheckCircle2, ExternalLink, Microscope, Sliders, Wrench } from 'lucide-react';
+import { TimingArchiveWidget, TrimArchiveWidget } from './EngineEvidenceWidgets';
 import type { InfographicTab } from './OhmKirchhoffInfographic';
 
 const OhmKirchhoffInfographic = lazy(() =>
@@ -180,6 +181,8 @@ export const SubchapterInlineWidget: React.FC<SubchapterInlineWidgetProps> = ({
   const sample = `${chapterTitle} ${chapterContent.slice(0, 600)}`.toLowerCase();
 
   const renderContent = (): React.ReactNode => {
+    if (moduleId === '43') return chapterIndex===1 || /угол, задержка|фазов.*опор|практик/.test(title) ? <TimingArchiveWidget/> : null;
+    if (moduleId === '44') return chapterIndex===1 || /проценты|практик/.test(title) ? <TrimArchiveWidget/> : null;
     // Module 01: pick exact Ohm/Kirchhoff/Relay/PWM/NTC tab for each subchapter
     if (moduleId === '01') {
       let tab: InfographicTab | null = null;

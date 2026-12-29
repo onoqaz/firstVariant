@@ -33,6 +33,14 @@ export function getSubchapterPractice(
     });
   };
 
+  if(moduleId==='44') {
+    push({id:'m44-trims',title:'Тренажёр STFT/LTFT: две записи',reason:'Сравни валидные данные, независимый отчёт и границы выводов.',badge:'STFT/LTFT',to:'/fuel-trims'});
+    return items;
+  }
+  if(moduleId==='43') {
+    push({id:'m43-scope',title:'Веб-осциллограф: чтение сигналов',reason:'Сопоставь тип сигнала, опору и временную разметку; не принимай индекс зубьев за ВМТ.',badge:'Осциллограф',to:'/scope'});
+    return items;
+  }
   // Specific module-level high-precision matches first
   if (moduleId === '02' && /стартер|втягивающ|пуск/i.test(titleLow)) {
     push({

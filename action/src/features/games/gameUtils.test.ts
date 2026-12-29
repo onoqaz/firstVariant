@@ -91,3 +91,18 @@ describe('R10 diagnostic method', () => {
     expect((180-115)/180*100).toBeCloseTo(36.111,2);
   });
 });
+
+
+describe('M43/44 evidence-based cases',()=>{
+  for(const id of ['43','44']){
+    it('has complete distinct archive rounds with one correct option for M'+id,()=>{
+      const game=PUZZLE_GAMES.find(g=>g.moduleId===id);expect(game).toBeTruthy();
+      const ids:string[]=[];
+      for(const round of game?.rounds||[]){
+        if(round.kind!=='forensic')throw new Error('expected independent archive');
+        for(const q of round.questions){ids.push(q.id);expect(q.options.filter(x=>x.isCorrect)).toHaveLength(1);expect(q.options).toHaveLength(3);}
+      }
+      expect(ids).toHaveLength(6);expect(new Set(ids).size).toBe(6);
+    });
+  }
+});
