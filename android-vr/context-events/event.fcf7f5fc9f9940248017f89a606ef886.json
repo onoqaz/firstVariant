@@ -1,0 +1,14 @@
+{
+  "entity": "work.world.scene-lab",
+  "op": 1,
+  "state": "released",
+  "summary": "Независимые scene-lab данные, validator и Docker профиль вошли в репозиторий",
+  "reason": "Сцены из данных без влияния на игровой runtime; это лаборатория, не готовый поселок",
+  "ref": "dad50e79e6129764df46811fddb15f4a593cea79",
+  "next": "",
+  "related": [
+    "work.arch.horizontal"
+  ],
+  "uid": "event.fcf7f5fc9f9940248017f89a606ef886",
+  "at": "2026-12-29T08:47:59.462Z"
+}

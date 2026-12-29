@@ -1,0 +1,16 @@
+{
+  "entity": "work.ci.family-projects",
+  "op": 1,
+  "state": "active",
+  "summary": "W45 пять самостоятельных UI сценариев light/ntc/timing и parallel matrix",
+  "reason": "Не воспроизводить все 25 заказов на каждую итерацию; доказательство по actual capability/UID/inputs",
+  "ref": "e13350ed736f46e3c3c1a8431efac6926245d346",
+  "next": "Реальный draft matrix, точные timings/receipts, затем миграция остальных семейств",
+  "related": [
+    "work.qa.debug-scenario",
+    "work.ci.p2.content",
+    "work.arch.horizontal"
+  ],
+  "uid": "event.9bf2ac94888c4e0abfaec229ca3aa864",
+  "at": "2026-12-29T08:47:59.462Z"
+}

@@ -1,0 +1,14 @@
+{
+  "entity": "work.arch.entity-text",
+  "op": 2,
+  "state": "released",
+  "summary": "W43 UID/FK каталог, текстовые ключи и узкие DI-порты опубликованы",
+  "reason": "Одна запись сущности и текста, ограниченный контракт инструмента",
+  "ref": "1dcb4554efd3347bc5fd88713a95c7739e0c04a9",
+  "next": "",
+  "related": [
+    "work.arch.horizontal"
+  ],
+  "uid": "event.6ef5340ffb4142c4b8df88a58efe84b0",
+  "at": "2026-12-29T08:47:59.462Z"
+}

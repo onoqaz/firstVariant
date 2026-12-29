@@ -498,3 +498,60 @@ static files. Lookup ≈4,5 с, 2 Playwright smoke 19,7 с, весь job 120 с,
 release path с новым exact артефактом, если исходный full ещё действителен.
 Не запускать дополнительные synthetic benchmark full; при любом miss
 безопасный полный fallback. Пер-семейная выборка ещё не реализована.
+
+## P2.2 / W45: самостоятельные браузерные семейства вместо повторной кампании
+
+Фактический P2 release (не synthetic): `dad50e79`, Docker
+[52483120907](https://github.com/onoqaz/firstVariant/actions/runs/52483120907)
+2m58, content-reused, новый exact artifact18129066433, 3 реальных smoke
+1,4m; оригинальный полный W43/W44 52476375447 (43m20, 91 browser).
+Новый static output byte-identical и исходный trusted proof проверен.
+Main 52483783164/52483783193 green; Pages52483829065: 08:42:29 UTC
+HTTPS exact SHA, receipt mode content-reused и original full run
+52476375447 подтверждены. Реальное ускорение release job ≈14,6×;
+не путать с proof при изменившемся runtime.
+
+Четыре уровня: (1) build/typecheck и структура UID/FK/contract, не
+обязательные game unit; (2) изолированные браузерные семейства с
+реальными щупами/проверками/ремонтом; (3) короткий обычный E2E с
+XP, save/reload и stale ownership; (4) полная система для общей модели,
+неизвестного влияния, рискованного сохранения и периодического
+контрольного прохода. Пока миграция не завершена, не удалять 91
+проверку молча. W45 — первый actual slice, не обещание готовой выборочной
+публикации всех 25 заказов.
+
+- `qa/family/projects.json` — **один** фактический Playwright project
+  config и UID fixtures, читается самим runner и CI (не ручная карта
+  зависимостей). light L1-004, ntc L2-NTC-A/B, timing L3-UOZ-A/B:
+  пять независимых реальных сценариев. Debug fixture только задаёт UID
+  и пустое ephemeral состояние; все доказательства получены UI,
+  XP/cash остаются 0, реальные save slots не изменяются. Обычная
+  smoke отдельно проверяет настоящее сохранение/награду.
+- `family-plan` + параллельная GitHub Actions matrix в том же Docker
+  Compose: один project на runner, отдельные standard JSON/trace
+  и артефакты. Workflow общий: failure любого project блокирует
+  qualification. Exact prior immutable SHA с настоящим проверенным
+  artifact не повторяет matrix на main/alignment.
+- `ci/family_proof.py`: ключ группы из фактического semantic browser
+  identity, всех общих tracked source/asset/lock/CI/fixture inputs и
+  своего scenario entrypoint. Только отдельные sibling specs можно
+  исключить по **тому же project config**; если QA module ссылается
+  на sibling spec, он опять общий. Не исключаем произвольный runtime
+  или созданную вручную карту. Неизвестный/common change инвалидирует.
+  Результат содержит actual Playwright JSON с точными order-uid
+  annotations, не skipped/flaky/failure, exact repo/SHA/run/attempt,
+  immutable artifact digest. Reuse ищет только подлинный успешный
+  browser job, не цепочки повторных reuse. Trusted release не берёт
+  draft/PR evidence; draft может reuse same-repo trusted/draft proof,
+  но не выдаёт playable release. При miss — фактический affected project.
+- W45 initial trusted full baseline квалифицирует изменившийся CI/QA
+  и впервые seed-ит independent receipts. Дальше разнести остальные
+  семейства из stateful монолита, используя injected narrow circuit/tool
+  contracts и UID fixtures; common lifecycle/save/unknown/high risk
+  остаются full. Пока group key включает весь runtime, кроме
+  sibling spec-only: это намеренно безопасный первый срез, не заявляем
+  selective runtime game release до покрытия нужных семей.
+  Следующая ступень — classifying scoped isolated entity/circuit data
+  из фактического contract/UID refs, не из отдельной ручной карты.
+  Измерить project durations, реальные cache hits и короткий normal
+  save E2E; переносить только решения с фактическими результатами.

@@ -88,17 +88,17 @@ def valid_job(job, run, name, steps=()):
     )
 
 
-def valid_artifact(artifact, run, repo_id, job, now):
+def valid_artifact(artifact, run, repo_id, job, now, expected_name="contact-playable", upload_step="Upload verified player build"):
     source = artifact.get("workflow_run") or {}
     try:
         # Reject an artifact left from a different attempt, including retained artifacts
         # after a rerun where the export step did not execute.
-        upload = next(s for s in job["steps"] if s["name"] == "Upload verified player build")
+        upload = next(s for s in job["steps"] if s["name"] == upload_step)
         created = timestamp(artifact.get("created_at"))
         start = timestamp(upload.get("started_at"))
         end = timestamp(upload.get("completed_at"))
         return (
-            artifact.get("name") == "contact-playable"
+            artifact.get("name") == expected_name
             and isinstance(artifact.get("id"), int) and artifact["id"] > 0
             and artifact.get("expired") is False
             and isinstance(artifact.get("size_in_bytes"), int) and artifact["size_in_bytes"] > 0

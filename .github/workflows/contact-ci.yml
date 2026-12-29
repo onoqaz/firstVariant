@@ -201,3 +201,99 @@ jobs:
       - name: Stop isolated stack
         if: always() && steps.reuse.outputs.verified != 'true'
         run: docker compose down
+
+  family-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      projects: ${{ steps.plan.outputs.projects }}
+      run: ${{ steps.plan.outputs.run }}
+      profile: ${{ steps.plan.outputs.profile }}
+    defaults:
+      run:
+        working-directory: android-vr
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plan actual independent browser projects
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 ci/family_proof.py plan
+
+  family-qa:
+    name: family-qa (${{ matrix.project }})
+    needs: family-plan
+    if: needs.family-plan.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.family-plan.outputs.projects) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      FAMILY: ${{ matrix.project }}
+      FAMILY_PROFILE: ${{ needs.family-plan.outputs.profile }}
+    defaults:
+      run:
+        working-directory: android-vr
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare family Docker stack
+        run: |
+          docker compose config --quiet
+          mkdir -p "artifacts/family/$FAMILY"
+      - name: Build family web
+        run: docker compose up -d --build --wait web
+      - name: Build family QA
+        run: docker compose build qa
+      - name: Fingerprint family environment
+        id: fingerprint
+        continue-on-error: true
+        run: python3 ci/input_proof.py fingerprint --report artifacts/family-environment.json
+      - name: Compute independent family key
+        id: key
+        if: steps.fingerprint.outcome == 'success'
+        continue-on-error: true
+        run: python3 ci/family_proof.py key --project "$FAMILY" --environment artifacts/family-environment.json --output artifacts/family-key.json
+      - name: Find original independent family proof
+        id: family-reuse
+        if: steps.key.outcome == 'success' && github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/family_proof.py find --key artifacts/family-key.json --profile "$FAMILY_PROFILE"
+      - name: Run independent family browser
+        if: steps.family-reuse.outputs.matched != 'true'
+        run: |
+          docker compose run --rm qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config family.config.mjs --project "$1"' sh "$FAMILY"
+      - name: Write independent family proof
+        if: steps.key.outcome == 'success' && steps.family-reuse.outputs.matched != 'true' && github.event_name != 'pull_request'
+        run: python3 ci/family_proof.py write --key artifacts/family-key.json --result "artifacts/family/$FAMILY/result.json" --output "artifacts/family/$FAMILY/family-proof.json"
+      - name: Upload independent family proof
+        if: steps.key.outcome == 'success' && steps.family-reuse.outputs.matched != 'true' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-family-${{ matrix.project }}-${{ steps.key.outputs.input_hash }}
+          path: |
+            android-vr/artifacts/family/${{ matrix.project }}/result.json
+            android-vr/artifacts/family/${{ matrix.project }}/family-proof.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Capture family diagnostics
+        if: failure()
+        run: docker compose logs --no-color > artifacts/family-compose.log
+      - name: Upload failed family diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-family-failed-${{ matrix.project }}
+          path: |
+            android-vr/artifacts/family/${{ matrix.project }}/
+            android-vr/artifacts/family-compose.log
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Stop family stack
+        if: always()
+        run: docker compose down --remove-orphans
