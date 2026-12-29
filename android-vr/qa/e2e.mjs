@@ -418,7 +418,7 @@ try{
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Схема текущего заказа');assert.ok(await page.getByRole('group',{name:'Схема датчика температуры ECT: точки измерения'}).isVisible());await click('Вернуться к заказу');
   await page.getByTestId('ntc-scan').click();assert.ok((await page.getByTestId('message').textContent()).includes('сканера'));
-  await click('Включить цепь ECT');await chooseMode('ohm');await page.getByTestId('ntc-node-ntcPin1').click();await page.getByTestId('ntc-node-ntcPin2').click();assert.ok(await page.getByTestId('measure').isDisabled());await click('Снять щупы');
+  await click('Включить цепь ECT');assert.ok((await page.getByTestId('ntc-world-status').textContent()).includes('ВКЛЮЧЕНА'));assert.equal(await page.getByLabel('Состояние фар').count(),0);await chooseMode('ohm');await page.getByTestId('ntc-node-ntcPin1').click();await page.getByTestId('ntc-node-ntcPin2').click();assert.ok(await page.getByTestId('measure').isDisabled());await click('Снять щупы');
   await page.getByTestId('ntc-unplug').click();assert.ok((await page.getByTestId('message').textContent()).includes('отключи питание'));
   await ntcPowered(before);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('10/12'));await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Сопротивление'));
   await click('Выключить цепь ECT');await click('Отключить питание цепи');await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Соедини')||(await page.getByTestId('message').textContent()).includes('соедини'));
