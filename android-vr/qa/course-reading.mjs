@@ -26,28 +26,42 @@ const actualField=async value=>{
  await page.waitForFunction(p=>document.body.innerText.replace(/\s+/g,' ').includes(p),prefix);
 };
 try{
- const [index,m27,m42,q27,q42,cases,m14,m15,q14,q15]=await Promise.all([
-  data('/data/course-index.json'),data('/data/modules/27.json'),data('/data/modules/42.json'),
-  data('/data/quizzes/27.json'),data('/data/quizzes/42.json'),data('/data/blind-cases.json'),
-  data('/data/modules/14.json'),data('/data/modules/15.json'),data('/data/quizzes/14.json'),data('/data/quizzes/15.json')
+ const groups=[['27','42',20],['14','15',20],['16','25',16],['40','41',18,15]];
+ const ids=groups.flatMap(g=>g.slice(0,2));
+ const [index,cases,...modules]=await Promise.all([
+  data('/data/course-index.json'),data('/data/blind-cases.json'),
+  ...ids.map(async id=>[id,await data('/data/modules/'+id+'.json'),await data('/data/quizzes/'+id+'.json')])
  ]);
+ const byId=Object.fromEntries(modules.map(([id,m])=>[id,m]));
+ const {27:m27,42:m42,14:m14,15:m15,16:m16,25:m25,40:m40,41:m41}=byId;
+ const quizCounts=Object.fromEntries(groups.flatMap(([a,b,_checks,n=20])=>[[a,n],[b,n]]));
  assert.equal(index.length,52);assert.equal(new Set(index.map(m=>m.id)).size,52);
- for(const [id,m,q] of [['27',m27,q27],['42',m42,q42],['14',m14,q14],['15',m15,q15]]){
-  assert.equal(m.id,id);assert.equal(q.moduleId,id);assert.equal(q.items.length,20);
-  assert.deepEqual(q.items.map(x=>x.id),Array.from({length:20},(_,i)=>id+'-q'+(i+1)));
+ for(const [id,m,q] of modules){
+  assert.equal(m.id,id);assert.equal(q.moduleId,id);assert.equal(q.items.length,quizCounts[id]);
+  assert.deepEqual(q.items.map(x=>x.id),Array.from({length:quizCounts[id]},(_,i)=>id+'-q'+(i+1)));
   assert.ok(q.items.every(x=>x.question&&x.answer));
   const entry=index.find(x=>x.id===id);assert.equal(entry.subchapterCount,m.subchapters.length);
   assert.ok(m.subchapters.every(c=>c.id&&c.questions.length));
  }
- assert.equal(m27.subchapters.reduce((n,c)=>n+c.questions.length,0)+m42.subchapters.reduce((n,c)=>n+c.questions.length,0),20);
- assert.equal(m14.subchapters.reduce((n,c)=>n+c.questions.length,0)+m15.subchapters.reduce((n,c)=>n+c.questions.length,0),20);
+ for(const [a,b,total] of groups)
+  assert.equal([byId[a],byId[b]].flatMap(m=>m.subchapters).reduce((n,c)=>n+c.questions.length,0),total);
+ const preservedLinks={
+  '16':['03','04','40','23','05','27','38','25','27','36'],
+  '25':['49'],
+  '40':['01','03','08','10','21','27','38','41','41'],
+  '41':['40','01','02','03','27','38','40']
+ };
+ for(const [id,links] of Object.entries(preservedLinks)){
+  const actual=[...byId[id].content.matchAll(/\]\(\/course\/(\d+[a-z]?)\)/g)].map(m=>m[1]);
+  assert.deepEqual(actual.sort(),links.slice().sort(),'preserved cross-module links '+id);
+ }
  assert.deepEqual(cases.map(c=>c.id),Array.from({length:15},(_,i)=>'case-'+(i+1)));
  for(const c of cases){for(const key of ['complaint','dtc','liveData','diagnosis','logic','rootCause'])assert.ok(c[key]?.trim(),c.id+' '+key);assert.ok(c.measurements.length>0);}
- mark('Actual course map 52 IDs, M27/M42 and M14/M15 80 preserved quiz IDs/Q-A, 40 subchapter checks, 15 complete blind cases');
+ mark('Actual course map 52 IDs, M27/M42, M14/M15, M16/M25, M40/M41 150 preserved quiz IDs/Q-A, 74 subchapter checks and 27 C03/C04 cross-module links, 15 complete blind cases');
  // Test-only unlocked-reader precondition from actual generated IDs; no earned
  // grades/XP/diagnostic evidence claimed, and no PUT reaches a real progress DB.
  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules:index.map(m=>m.id),
-  completedChapters:Object.fromEntries([m27,m42,m14,m15].map(m=>[m.id,m.subchapters.map(c=>c.id)])),
+  completedChapters:Object.fromEntries(Object.values(byId).map(m=>[m.id,m.subchapters.map(c=>c.id)])),
   questionStats:{},gameResults:{},solvedCases:{},completedLabs:[],completedMissions:[],checklists:{}};
  await context.route('**/api/progress',route=>route.fulfill({json:route.request().method()==='GET'?{exists:true,state:fixture}:{ok:true}}));
  const openChapter=async(m,needle)=>{
@@ -96,6 +110,20 @@ try{
  await checkReference(m14,'Справочник: все 18 фактов об эксплуатации ДВС','ol li',18,'не прогревать двигатель в закрытом гараже');
  await checkReference(m15,'Таблица электронных функций после механического обслуживания','tbody tr',6,'только специалист с разрешением');
  mark('M14/M15 actual native collapsed reference tables 6+6 rows and full 18-item list; safety conditions visible, all close again');
+ await checkReference(m16,'Справочник выбора семи классов инструмента','tbody tr',7,'Амперметр не вольтметр: опасно параллельно источнику');
+ await checkReference(m16,'Шесть частых жалоб: причина и первый разделяющий вопрос','tbody tr',6,'не обходить защиту');
+ await checkReference(m16,'Пять коротких ответов: AGM, P0300, MAF, Limp Mode, 0 В','ol li',5,'Не отключать защиту');
+ await checkReference(m25,'Классические сервисы SAE J1979 и условия применимости','p',1,'не ремонт');
+ await checkReference(m25,'Классы сканеров, примеры и границы возможностей','tbody tr',3,'не считать программу разрешением на изменение конфигурации');
+ for(const [m,id] of [[m16,'40'],[m25,'49']]){
+  await openChapter(m,'(/course/'+id+')');
+  await page.locator('article a[href="/course/'+id+'"]').first().waitFor({state:'visible'});
+ }
+ mark('M16/M25 five actual native collapsed references with 7+6+3 table rows, 5 answers, J1979 scope and safety; representative preserved cross-module links visible');
+ await checkReference(m40,'Открыть справочник: девять семейств деталей','tbody tr',9,'обязательные световые приборы — отдельная категория');
+ await checkReference(m40,'Открыть бланк: карточка найденной детали','tbody tr',9,'не доказано / отклонено');
+ await checkReference(m41,'Открыть практику: пять полных сценариев адаптации','h3',5,'Неподтверждённый переходник');
+ mark('M40/M41 three actual native collapsed references: 9 detail families, 9 passport fields, 5 adaptation scenarios and safety boundary');
  await goto('/quiz/27');await page.getByRole('heading',{name:'6 шагов Шерлока',exact:true}).waitFor();await snap('m27-quiz');
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
  assert.deepEqual(errors,[]);
