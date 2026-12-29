@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "source": "Bob v1.3.3",
+  "workflowRun": 52455955589,
+  "artifact": 18116069853,
+  "artifactSHA256": "e070aaba854a06de20e9d52f2ec09e077ab37493698fd5ea7d4f26723ca6ef37",
+  "assets": {
+    "asset.relay-housing-v1": {
+      "file": "relay.glb",
+      "sourceSHA256": "b4c6a000179d81921c2de9703ea70b7bb9250af41f892157cbe24476ee13df32",
+      "triangles": 152,
+      "sha256": "be707ddd1308f019a3433835a67b3362d7718a66a58c5f9b8f52846ed288f7c6",
+      "bytes": 8652
+    },
+    "asset.connector-housing-v1": {
+      "file": "connector.glb",
+      "sourceSHA256": "64204bba6e6f308ea0587609c92a2f521054866ca77702df35b984f2fd3def19",
+      "triangles": 88,
+      "sha256": "d797293dc2ed922c2cbc0fbcde63e26fac9f3f27fcf093e01fd5442884d5cd27",
+      "bytes": 5336
+    },
+    "asset.workshop-toolbox-v1": {
+      "file": "toolbox.glb",
+      "sourceSHA256": "0aeb3cb96969b727fd3997169a6ce61cd87c4561d98c5e7d66e29a767256fe8c",
+      "triangles": 212,
+      "sha256": "666f234efe2f33011d54aee1c37fc7a2c9899364bf5a807b7f98384f7d6879cd",
+      "bytes": 11644
+    }
+  }
+}
