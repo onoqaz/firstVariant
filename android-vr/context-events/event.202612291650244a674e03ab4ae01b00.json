@@ -1,0 +1,15 @@
+{
+  "uid": "event.202612291650244a674e03ab4ae01b00",
+  "entity": "work.post-sprint.immersive",
+  "op": 1,
+  "at": "2026-12-29T16:50:24.545Z",
+  "state": "released",
+  "summary": "Immersive Web + mobile map + C01 reading compression released exact 4a674, Docker52561374033 full92/green, course52561374313, HTTPS Pages52567748196. Genuine historical fixture artifact18163602296 (11 raw SHA verified, not release receipt).",
+  "reason": "Последующая итерация после завершённого Web-спринта; C01 и иммерсивная панель квалифицированы реальными браузерами, capture export исправлен и доказан. C01 52.63% main reading reduction retains references.",
+  "ref": "4a674e03ab4ae01b3b23af77108c5f483f819f44",
+  "next": "Проверить отдельный historical save-compat на текущем loadSave и реальном UI, сохранить full до фактической parity; дальнейшая компрессия курса независимо.",
+  "related": [
+    "work.sprint.product1",
+    "work.ci.scoped-release"
+  ]
+}

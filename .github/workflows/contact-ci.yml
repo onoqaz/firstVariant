@@ -41,6 +41,8 @@ jobs:
           fetch-depth: 0
       - name: Verify release routing policy
         id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 -m unittest discover -s ci -p 'test_*.py'
@@ -50,11 +52,17 @@ jobs:
               main|contact/web-first-mvp|contact/course-editorial|contact/ci-optimization) profile=release ;;
             esac
           fi
+          force_full=false
+          if [[ "$profile" == release ]] && ! python3 ci/campaign_fixture_source.py --pin ci/campaign-fixture-source.json --gate-if-requested; then
+            force_full=true
+            echo "Historical partition not qualified; force actual current full rather than partial/reused proof."
+          fi
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
+          echo "force-full=$force_full" >> "$GITHUB_OUTPUT"
           echo "QA profile: $profile"
       - name: Locate prior exact full trusted proof
         id: lookup
-        if: github.event_name == 'push' && steps.route.outputs.profile == 'release'
+        if: github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.route.outputs.force-full != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -132,7 +140,7 @@ jobs:
           docker compose cp web:/usr/share/nginx/html/. artifacts/fresh-build/
       - name: Find identical original full proof
         id: content
-        if: steps.fingerprint.outcome == 'success' && github.event_name == 'push'
+        if: steps.fingerprint.outcome == 'success' && github.event_name == 'push' && steps.route.outputs.force-full != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,7 +152,7 @@ jobs:
         run: python3 ci/scope_proof.py snapshot --environment artifacts/input-report.json --report artifacts/scope-report.json
       - name: Find proven scoped family inputs
         id: scope
-        if: steps.scope-snapshot.outputs.ready == 'true' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true'
+        if: steps.scope-snapshot.outputs.ready == 'true' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true' && steps.route.outputs.force-full != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -159,8 +167,19 @@ jobs:
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched == 'true'
         run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
       - name: Typecheck and browser tests in Docker
+        id: full-qa
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true'
-        run: docker compose run --rm -e CONTACT_CAPTURE_FIXTURES=1 -e GITHUB_REPOSITORY -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT -e GITHUB_JOB qa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          capture=0
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! python3 ci/campaign_fixture_source.py --pin ci/campaign-fixture-source.json --check-only; then
+            capture=1
+          fi
+          echo "capture=$capture" >> "$GITHUB_OUTPUT"
+          echo "Genuine fixture capture on this already-required full run: $capture"
+          docker compose run --rm -e CONTACT_CAPTURE_FIXTURES="$capture" -e GITHUB_REPOSITORY -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT -e GITHUB_JOB qa
       - name: Actual course reading and reference browser
         if: steps.reuse.outputs.verified != 'true'
         env:
@@ -262,7 +281,7 @@ jobs:
             !android-vr/artifacts/campaign-fixtures/**
           retention-days: 7
       - name: Upload genuine campaign checkpoints (optional QA evidence)
-        if: success() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true'
+        if: success() && steps.full-qa.outputs.capture == '1'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -445,6 +464,11 @@ jobs:
         run: |
           docker compose config --quiet
           mkdir -p "artifacts/system/$SYSTEM"
+      - name: Stage verified historical campaign source
+        if: matrix.project == 'save-compat'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/campaign_fixture_source.py --pin ci/campaign-fixture-source.json --dest artifacts/verified-campaign-fixtures
       - name: Build system web
         run: docker compose up -d --build --wait web
       - name: Build system QA
@@ -453,6 +477,9 @@ jobs:
         run: |
           args=()
           if [[ "$SYSTEM" == story ]]; then args+=(-e CONTACT_SAVE_BENCH=1); fi
+          if [[ "$SYSTEM" == save-compat ]]; then
+            args+=(-e CONTACT_CAMPAIGN_FIXTURE_DIR=/artifacts/verified-campaign-fixtures -v "$PWD/ci/campaign-fixture-source.json:/workspace/android-vr/qa/campaign-fixture-source.json:ro")
+          fi
           if [[ "$SYSTEM" == world && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
           docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
       - name: Capture system diagnostics

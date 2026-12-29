@@ -314,6 +314,10 @@ def main():
         names, profile = plan(repo, sha, int(rid), os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_REF_NAME"])
         system_dir=PROJECTS.parent.parent/"system"
         systems=sorted(p.name.removesuffix(".spec.mjs") for p in system_dir.glob("*.spec.mjs") if re.fullmatch(r"[a-z-]+\.spec\.mjs",p.name)) if names else []
+        if "save-compat" in systems:
+            from campaign_fixture_source import plan_probe
+            if not plan_probe(repo,sha,os.environ["GITHUB_EVENT_NAME"],os.environ["GITHUB_REF_NAME"],gh_api(repo)):
+                systems.remove("save-compat")
         write_outputs(projects=json.dumps(names,separators=(",",":")), systems=json.dumps(systems,separators=(",",":")), run="true" if names else "false", profile=profile)
     elif args.command == "key":
         report = compute_key(args.project, json.loads(args.environment.read_text(encoding="utf-8")))

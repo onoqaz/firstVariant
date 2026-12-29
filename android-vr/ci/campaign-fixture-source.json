@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "onoqaz/firstVariant",
+    "sha": "4a674e03ab4ae01b3b23af77108c5f483f819f44",
+    "runId": "52561374033",
+    "attempt": "1",
+    "job": "docker-qa"
+  },
+  "artifactId": 18163602296,
+  "zipSha256": "23b0ad31a23619f9bf1b7d1740b01de4a7b4512f0b79fbf0ba01aa77407c20b7"
+}
