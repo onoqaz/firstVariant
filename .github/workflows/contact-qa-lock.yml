@@ -1,0 +1,30 @@
+name: Contact QA lock generation (Docker)
+on:
+  push:
+    branches: [contact/infra/qa-lock]
+    paths:
+      - 'android-vr/qa/package.json'
+      - 'android-vr/qa-lock.compose.yml'
+      - '.github/workflows/contact-qa-lock.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generate-qa-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: android-vr
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate actual npm lock in pinned Docker Compose image
+        run: |
+          mkdir -p artifacts/qa-lock
+          docker compose -f qa-lock.compose.yml run --rm lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contact-qa-lock
+          path: android-vr/artifacts/qa-lock/
+          if-no-files-found: error
+          retention-days: 7
