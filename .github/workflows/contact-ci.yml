@@ -96,6 +96,30 @@ jobs:
       - name: Build QA container
         if: steps.reuse.outputs.verified != 'true'
         run: docker compose build qa
+      - name: Verify Docker fixture export permissions (draft scratch)
+        if: steps.route.outputs.profile == 'smoke'
+        run: |
+          set -euo pipefail
+          base="$(git merge-base "$GITHUB_SHA" refs/remotes/origin/main || true)"
+          if [[ -n "$base" ]] && git diff --quiet --no-renames "$base" "$GITHUB_SHA" -- qa/family/campaignFixtures.mjs ../.github/workflows/contact-ci.yml; then
+            echo "Unchanged fixture export inputs; skip scratch mode probe."
+            exit 0
+          fi
+          trap 'docker compose run --rm --no-deps qa rm -rf /artifacts/fixture-mode-probe' EXIT
+          docker compose run --rm --no-deps qa node --input-type=module -e '
+            import {mkdir,mkdtemp,writeFile,rename} from "node:fs/promises";
+            import {makeFixtureExportReadable} from "./family/campaignFixtures.mjs";
+            const root="/artifacts/fixture-mode-probe";
+            await mkdir(root,{recursive:true});
+            const stage=await mkdtemp(root+"/.stage-");
+            await writeFile(stage+"/probe.txt","qa permission probe");
+            await makeFixtureExportReadable(root,stage,["probe.txt"]);
+            await rename(stage,root+"/completed");
+          '
+          test "$(cat artifacts/fixture-mode-probe/completed/probe.txt)" = "qa permission probe"
+          test "$(stat -c '%a' artifacts/fixture-mode-probe/completed)" = "755"
+          test "$(stat -c '%a' artifacts/fixture-mode-probe/completed/probe.txt)" = "644"
+          echo "Actual Docker-to-host scratch export traversable and readable: directory 0755, file 0644. No save captured."
       - name: Fingerprint browser execution inputs
         id: fingerprint
         if: steps.reuse.outputs.verified != 'true' && github.event_name != 'pull_request'
@@ -234,6 +258,8 @@ jobs:
             !android-vr/artifacts/web-dist/**
             !android-vr/artifacts/prior-proof/**
             !android-vr/artifacts/fresh-build/**
+            !android-vr/artifacts/campaign-fixtures
+            !android-vr/artifacts/campaign-fixtures/**
           retention-days: 7
       - name: Upload genuine campaign checkpoints (optional QA evidence)
         if: success() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true'

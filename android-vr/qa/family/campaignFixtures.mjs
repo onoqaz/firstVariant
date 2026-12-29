@@ -1,7 +1,7 @@
 // QA-only collector. Capture actual normal browser bytes, validate with the
 // real model and publish only after the already required full browser pass.
 import {createHash} from 'node:crypto';
-import {mkdir,mkdtemp,readFile,rename,rm,writeFile} from 'node:fs/promises';
+import {chmod,mkdir,mkdtemp,readFile,rename,rm,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const game=fileURLToPath(new URL('../../game/',import.meta.url));
@@ -26,6 +26,13 @@ const slotView=page=>page.evaluate(()=>({
  primary:localStorage.getItem('contact-save-v1'),backup:localStorage.getItem('contact-save-backup-v1'),
  debug:typeof window.contactDebug!=='undefined'
 }));
+// Keep mkdtemp private until all files are complete; the isolated host runner
+// must then be able to traverse the atomic export made by Docker root.
+export async function makeFixtureExportReadable(root,stage,names){
+ await chmod(root,0o755);
+ for(const name of names)await chmod(path.join(stage,name),0o644);
+ await chmod(stage,0o755);
+}
 export function campaignFixtureCollector(artifacts,env=process.env){
  const enabled=env.CONTACT_CAPTURE_FIXTURES==='1',entries=new Map(),errors=[];
  const source={repository:env.GITHUB_REPOSITORY,sha:env.GITHUB_SHA,runId:env.GITHUB_RUN_ID,attempt:env.GITHUB_RUN_ATTEMPT,job:env.GITHUB_JOB};
@@ -68,9 +75,13 @@ export function campaignFixtureCollector(artifacts,env=process.env){
    }
    // Atomic new run-specific directory; no overwrite or partial receipt.
    const destRoot=path.join(artifacts,'campaign-fixtures');
-   await mkdir(destRoot,{recursive:true});stage=await mkdtemp(path.join(destRoot,'.stage-'));
-   for(const row of rows)await writeFile(path.join(stage,row.file),entries.get(row.handle).raw,{flag:'wx'});
-   await writeFile(path.join(stage,'manifest.json'),JSON.stringify({schema:1,kind:'normal-campaign-qa-checkpoints',source,proof:{fullBrowserPassed:true,markers:result.tests.length,validation:'production loadSave at source SHA',notReleaseReceipt:true},fixtures:rows},null,2)+'\n',{flag:'wx'});
+   await mkdir(destRoot,{recursive:true,mode:0o755});stage=await mkdtemp(path.join(destRoot,'.stage-'));
+   const exportFile=async(name,raw)=>{const file=path.join(stage,name);await writeFile(file,raw,{flag:'wx',mode:0o644});};
+   for(const row of rows)await exportFile(row.file,entries.get(row.handle).raw);
+   await exportFile('manifest.json',JSON.stringify({schema:1,kind:'normal-campaign-qa-checkpoints',source,proof:{fullBrowserPassed:true,markers:result.tests.length,validation:'production loadSave at source SHA',notReleaseReceipt:true},fixtures:rows},null,2)+'\n');
+   // mkdtemp is 0700 under Docker root. Make only the completed QA export
+   // traversable by the Actions uploader, after validation and all writes.
+   await makeFixtureExportReadable(destRoot,stage,[...rows.map(row=>row.file),'manifest.json']);
    const dest=path.join(destRoot,source.runId+'-'+source.attempt+'-'+source.sha.slice(0,12));
    await rename(stage,dest);stage=undefined;
    console.log('[QA fixtures] '+rows.length+' validated genuine handles; exact source '+source.sha);
