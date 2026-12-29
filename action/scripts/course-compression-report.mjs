@@ -13,8 +13,9 @@ const links = s => [...s.matchAll(/\]\(([^)]+)\)/g)].map(m=>m[1]);
 const rows = readCourseRegistry().map(r=>{
   const source = path.join(COURSE_DIR,r.file), question = path.join(COURSE_DIR,r.question);
   const before=gitText(source), after=fs.readFileSync(source,'utf8'), {core,references}=splitCourseReading(after);
+  const beforeSplit=splitCourseReading(before);
   const newLinks=new Set(links(after));
-  return {id:r.id, baseline:unicodeChars(before), source:unicodeChars(after), main:unicodeChars(core), reference:references.reduce((n,x)=>n+unicodeChars(x.body),0), references:references.map(x=>({kind:x.kind,label:x.label||null, chars:unicodeChars(x.body)})), missingLinks:[...new Set(links(before).filter(x=>!newLinks.has(x)))], quizUnchanged:gitText(question)===fs.readFileSync(question,'utf8')};
+  return {id:r.id, baseline:unicodeChars(before), baselineMain:unicodeChars(beforeSplit.core), baselineReference:beforeSplit.references.reduce((n,x)=>n+unicodeChars(x.body),0), source:unicodeChars(after), main:unicodeChars(core), reference:references.reduce((n,x)=>n+unicodeChars(x.body),0), references:references.map(x=>({kind:x.kind,label:x.label||null, chars:unicodeChars(x.body)})), missingLinks:[...new Set(links(before).filter(x=>!newLinks.has(x)))], quizUnchanged:gitText(question)===fs.readFileSync(question,'utf8')};
 });
 const sum = keys => Object.fromEntries(keys.map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
-console.log(JSON.stringify({baseline,totals:sum(['baseline','source','main','reference']), modules:rows.filter(r=>!ids.size||ids.has(r.id))},null,2));
+console.log(JSON.stringify({baseline,totals:sum(['baseline','baselineMain','baselineReference','source','main','reference']), modules:rows.filter(r=>!ids.size||ids.has(r.id))},null,2));
