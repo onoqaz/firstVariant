@@ -63,16 +63,16 @@ export const HOTSPOT_PRESETS: Record<string, HotspotPin[]> = {
     { id: 'latch', x: 76, y: 58, label: 'Защёлка контакта (вторичный замок)', norm: 'Выдвигается до щелчка', probeMode: 'Экстрактор', faultHint: 'Не выдирай пин без снятия стопора.' },
   ],
   'connector-mirror': [
-    { id: 'wire', x: 28, y: 48, label: 'Вид со стороны проводов', norm: 'Back-probe безопасно', probeMode: 'Игла', faultHint: 'Используй тонкий щуп со стороны резинки.' },
-    { id: 'pin', x: 72, y: 48, label: 'Вид со стороны пинов (лицом)', norm: 'Зеркало к виду сзади', probeMode: 'Схема', faultHint: '90 % ошибок прозвонки — перепутано зеркало!' },
+    { id: 'wire', x: 28, y: 48, label: 'Вид со стороны проводов', norm: 'Штатный адаптер', probeMode: 'Виртуальная точка', faultHint: 'Не повреждать уплотнение; способ по OEM.' },
+    { id: 'pin', x: 72, y: 48, label: 'Вид со стороны пинов (лицом)', norm: 'Зеркало к виду сзади', probeMode: 'Схема', faultHint: 'Сопоставить сторону вида и ориентацию ключа.' },
   ],
   'pushed-out-pin': [
     { id: 'back', x: 38, y: 48, label: 'Утопленный контакт («мама»)', norm: 'Заподлицо с остальными', probeMode: 'Осмотр / Pull-test', faultHint: 'Тестер упирается и звонит, а ответный «папа» не достаёт!' },
     { id: 'drag', x: 66, y: 48, label: 'Тест на разжим («Drag Test»)', norm: 'Упругое усилие удержания', probeMode: 'Тестовый пин', faultHint: 'Ослабленную ламель менять, а не мазать смазкой.' },
   ],
   'wire-colors-de-en': [
-    { id: 'de', x: 30, y: 48, label: 'DIN/VAG (SW, BR, WS, GE, BL)', norm: 'BR = масса!', probeMode: 'Таблица', faultHint: 'В VAG коричневый — всегда масса, чёрный — +15.' },
-    { id: 'jp', x: 52, y: 48, label: 'Asia (W-B, L, R, B)', norm: 'W-B = масса Toyota!', probeMode: 'Таблица', faultHint: 'Буква L означает синий (Blue), а не светлый.' },
+    { id: 'de', x: 30, y: 48, label: 'DIN/VAG (SW, BR, WS, GE, BL)', norm: 'BR — коричневый', probeMode: 'Таблица', faultHint: 'Цвет не функция; назначение по схеме.' },
+    { id: 'jp', x: 52, y: 48, label: 'Asia (W-B, L, R, B)', norm: 'W-B — белый/чёрный', probeMode: 'Таблица', faultHint: 'Буква L означает синий (Blue), а не светлый.' },
     { id: 'us', x: 75, y: 48, label: 'USA (BLK, RED, DK BLU)', norm: 'BLK = масса', probeMode: 'Таблица', faultHint: 'DK = тёмный, LT = светлый оттенок.' },
   ],
   'drain-flood-risk': [

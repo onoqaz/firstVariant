@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Шпаргалка по немецкой школе: буквы узлов и цвета DIN</text>
-  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Сравнение обозначений VAG, BMW и Mercedes + главная ловушка цветов SW vs WS</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Примеры обозначений немецкой школы</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Условные легенды VAG, BMW, Mercedes; конкретные функции по OEM</text>
 
   <!-- Left column: Component prefixes -->
   <rect x="30" y="68" width="380" height="310" rx="8" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
@@ -31,16 +31,16 @@
 
   <!-- Color swatches -->
   <rect x="445" y="108" width="28" height="18" rx="3" fill="#1e293b" stroke="#0f172a"/>
-  <text x="483" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">SW — Чёрный (Schwarz) → часто кл. 15!</text>
+  <text x="483" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">SW — Чёрный (Schwarz)</text>
 
   <rect x="445" y="134" width="28" height="18" rx="3" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
   <text x="483" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">WS — Белый (Weiß) → НЕ путать с SW!</text>
 
   <rect x="445" y="160" width="28" height="18" rx="3" fill="#78350f"/>
-  <text x="483" y="174" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">BR — Коричневый (Braun) → Масса 31!</text>
+  <text x="483" y="174" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">BR — Коричневый (Braun)</text>
 
   <rect x="445" y="186" width="28" height="18" rx="3" fill="#dc2626"/>
-  <text x="483" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">RT / RO — Красный (Rot) → Питание 30</text>
+  <text x="483" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">RT / RO — Красный (Rot)</text>
 
   <rect x="445" y="212" width="28" height="18" rx="3" fill="#eab308"/>
   <text x="483" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">GE — Жёлтый (Gelb)</text>
@@ -55,6 +55,6 @@
   <text x="483" y="304" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0f172a">GR — Серый (Grau), VI/LI — Фиолет.</text>
 
   <rect x="442" y="320" width="272" height="46" rx="5" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
-  <text x="578" y="339" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Запомни: у «немцев» масса — BR (коричневая),</text>
-  <text x="578" y="355" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">а чисто чёрный SW — это обычно +12 В (15)!</text>
+  <text x="578" y="339" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">Цвет не определяет функцию;</text>
+  <text x="578" y="355" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#991b1b">сверить полость и схему OEM.</text>
 </svg>

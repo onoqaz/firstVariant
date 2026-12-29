@@ -1,0 +1,15 @@
+{
+  "uid": "event.c651801706374178b83497907d55326b",
+  "entity": "work.course.r18",
+  "op": 2,
+  "at": "2026-12-29T10:52:36.661770Z",
+  "state": "qualified",
+  "summary": "R18 M08/10: 40/52 reviewed; course 52503613991 SUCCESS, Docker 52503613996 SUCCESS (draft smoke plus automatic family matrix)",
+  "reason": "Точная квалификация кандидата; не релиз и не подтверждение натурных проверок.",
+  "ref": "7363e7136d51e62ae4d309e91f7136537c8a6652",
+  "next": "Включить в обычный пакет продукта",
+  "related": [
+    "course.08",
+    "course.10"
+  ]
+}

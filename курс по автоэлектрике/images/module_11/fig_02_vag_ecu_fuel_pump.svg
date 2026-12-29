@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Разбор VAG: Главное реле ЭБУ (J271) и реле насоса (J17)</text>
-  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Типовая цепь питания Motronic / Simos и контрольные точки щупов при «стартер крутит, не заводится»</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Вымышленная схема в стиле VAG: две ветви реле</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Нотация условная, не распиновка реального ЭБУ или насоса</text>
 
   <!-- Bus 30 & Bus 15 -->
   <line x1="55" y1="75" x2="710" y2="75" stroke="#dc2626" stroke-width="3"/>
@@ -12,19 +12,19 @@
   <!-- ECU J623 on left -->
   <rect x="45" y="135" width="175" height="190" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
   <text x="132" y="158" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">J623 — ЭБУ ДВС</text>
-  <text x="132" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Разъём T94 (моторный)</text>
+  <text x="132" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Условный разъём X</text>
   <!-- Pin T94/87 Ignition in -->
   <line x1="132" y1="100" x2="132" y2="135" stroke="#d97706" stroke-width="2.5"/>
-  <text x="132" y="196" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b45309">T94/87: +12 В (клемма 15)</text>
+  <text x="132" y="196" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b45309">W: запрос питания</text>
   <!-- Pin T94/69 Main relay cmd -->
-  <text x="132" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">T94/69: упр. J271 (−)</text>
+  <text x="132" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">C: команда главного реле</text>
   <!-- Pin T94/3,5 Main power in -->
-  <text x="132" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">T94/3,5: силовое +12 В</text>
+  <text x="132" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">P: силовая ветвь</text>
   <!-- Pin T94/27 Fuel pump cmd -->
-  <text x="132" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">T94/27: упр. J17 (−)</text>
+  <text x="132" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#16a34a">D: downstream запрос</text>
   <!-- Pin T94/1,2 Ground -->
   <line x1="132" y1="325" x2="132" y2="355" stroke="#1e293b" stroke-width="3"/>
-  <text x="132" y="314" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">T94/1,2: масса 31</text>
+  <text x="132" y="314" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">R: возврат</text>
 
   <!-- J271 Main Relay -->
   <rect x="275" y="128" width="165" height="122" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
@@ -49,7 +49,7 @@
   <text x="265" y="268" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#991b1b">SB10</text>
   <!-- Branch to J17 and coils/injectors -->
   <line x1="315" y1="265" x2="480" y2="265" stroke="#dc2626" stroke-width="2.5"/>
-  <text x="415" y="258" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Питание катушек/форс.</text>
+  <text x="415" y="258" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626">Отдельная ветвь</text>
 
   <!-- J17 Fuel Pump Relay -->
   <rect x="495" y="128" width="165" height="122" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
@@ -74,7 +74,7 @@
 
   <rect x="615" y="295" width="110" height="44" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
   <text x="670" y="314" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#854d0e">G6 — Насос</text>
-  <text x="670" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#713f12">1.5 bl/rt → 31</text>
+  <text x="670" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#713f12">Возврат модели</text>
   <line x1="535" y1="305" x2="615" y2="305" stroke="#dc2626" stroke-width="2.5"/>
   <line x1="670" y1="339" x2="670" y2="355" stroke="#1e293b" stroke-width="2.5"/>
 
@@ -91,5 +91,5 @@
   <text x="620" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#ffffff">3</text>
 
   <rect x="45" y="366" width="680" height="24" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
-  <text x="385" y="382" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e3a8a">Точки щупов: (1) SB10 — вкл. ли J271; (2) SC27 — идёт ли +12 В к насосу на прокрутке; (3) упр. J17(85) — даёт ли ЭБУ минус</text>
+  <text x="385" y="382" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e3a8a">Архив: источник 12,4 В, выход 8,4 В; падение 30–87 = 4,0 В. Не перемыкать реле, не включать насос.</text>
 </svg>
