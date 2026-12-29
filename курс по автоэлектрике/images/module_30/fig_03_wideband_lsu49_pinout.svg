@@ -51,7 +51,7 @@
   <!-- Current Ip chart summary -->
   <rect x="36" y="276" width="360" height="70" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
   <text x="48" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Интерпретация λ:</text>
-  <text x="48" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dc2626">• λ < 1: богаче стехиометрии данного топлива</text>
+  <text x="48" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#dc2626">• λ &lt; 1: богаче стехиометрии данного топлива</text>
   <text x="48" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#16a34a">• λ = 1: стехиометрия данного топлива</text>
   <text x="48" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#0284c7">• λ > 1: беднее стехиометрии</text>
 

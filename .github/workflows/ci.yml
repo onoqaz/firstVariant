@@ -32,8 +32,14 @@ jobs:
           ids = [row['id'] for row in registry if row['reviewStatus'] in ('reviewed', 'imported')]
           files = sorted(file for id in ids for file in (root / ('module_' + id)).glob('*.svg'))
           assert files, 'reviewed images missing'
+          invalid = []
           for file in files:
-              ET.parse(file)
+              try:
+                  ET.parse(file)
+              except ET.ParseError as exc:
+                  invalid.append(f'{file}: {exc}')
+          if invalid:
+              raise SystemExit('\n'.join(invalid))
           print(f'Validated {len(files)} selected SVG documents (XML only)')
           PY
       - run: npm run lint
