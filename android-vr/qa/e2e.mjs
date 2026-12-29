@@ -350,6 +350,12 @@ try{
  report('Smoke tracer scene: unsafe start, wrong connector and absent setup refused; fit virtual hose/plug, inspect actual plume vs no leak, record and repeat after repair');
  await snap('22-mixture-orders');
 
+ const motorFixture=async()=>{
+  const record=page.getByTestId('motor-record');assert.ok(await record.isDisabled());
+  await page.getByTestId('motor-capture').click();await page.getByTestId('motor-port-marker').click();await page.getByTestId('motor-port-contribution').click();
+  await page.getByTestId('motor-mode-pressure').click();await page.getByTestId('motor-capture').click();assert.ok(await record.isDisabled());
+  await page.getByTestId('motor-mode-relative').click();await page.getByTestId('motor-capture').click();assert.ok(!(await record.isDisabled()));await record.click();
+ };
  for(const [answer,wrong,repair,xp] of [['Непостоянный контакт сигнальной цепи','Подтверждено отклонение цилиндра, нужна механическая часть','Восстановить сигнальный контакт','1200'],['Подтверждено отклонение цилиндра, нужна механическая часть','Непостоянный контакт сигнальной цепи','Передать механику и принять результат','1300']]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
@@ -367,10 +373,10 @@ try{
    await page.getByTestId('scope-time').selectOption('2');await page.getByTestId('scope-voltage').selectOption('1');
    await page.getByTestId('scope-instrument').scrollIntoViewIfNeeded();await snap('79-scope-connected');report('Oscilloscope instrument: visible connection status, correct traces, actual voltage scale and trigger, invalid sweep rejected');
   }
-  await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('signal-checklist').textContent()).includes('2/3'));assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));
+  await click('Записать два канала осциллографа');await motorFixture();await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('signal-checklist').textContent()).includes('2/3'));assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));
   await click('Получить независимый контроль');await click(wrong);await phase('Диагностика');await click(answer);await phase('Согласованный ремонт');
   await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Запустить двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));await click('Получить независимый контроль');
+  await click('Подключить питание цепи');await click('Запустить двигатель');for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();await click('Записать два канала осциллографа');await motorFixture();await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Независимый механический контроль'));await click('Получить независимый контроль');
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(answer+': scope, motor tester and independent confirmation before/after');
  }

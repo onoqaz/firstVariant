@@ -38,6 +38,13 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await expect(page.getByTestId('scope-capture-status')).toContainText('можно записывать');
    await expect(page.getByTestId('scope-trace-A')).toHaveCount(1);await expect(page.getByTestId('scope-trace-B')).toHaveCount(1);
   };
+  const motor=async()=>{
+   const record=page.getByTestId('motor-record');await expect(record).toBeDisabled();
+   await page.getByTestId('motor-capture').click();await expect(page.getByTestId('motor-message')).toContainText('Сопоставь');
+   await page.getByTestId('motor-port-marker').click();await page.getByTestId('motor-port-contribution').click();
+   await page.getByTestId('motor-mode-pressure').click();await page.getByTestId('motor-capture').click();await expect(record).toBeDisabled();
+   await page.getByTestId('motor-mode-relative').click();await page.getByTestId('motor-capture').click();await expect(record).toBeEnabled();await record.click();
+  };
   await click('Запустить двигатель');
   await click('A + B');await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('два канала');
   await click('Только A');await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('Подключи два канала');
@@ -50,13 +57,13 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await page.getByTestId('scope-time').selectOption('0.5');await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('2–5 мс');
    await page.getByTestId('scope-time').selectOption('2');await page.getByTestId('scope-voltage').selectOption('1');
   }
-  await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');
+  await click('Записать два канала осциллографа');await motor();
   await click(scenario.answer);await phase('Диагностика');
   await expect(page.getByTestId('signal-checklist')).toContainText('2/3');await expect(page.getByTestId('order-feedback')).toContainText('Независимый механический контроль');
   await click('Получить независимый контроль');await click(scenario.wrong);await phase('Диагностика');await click(scenario.answer);await phase('Согласованный ремонт');
   await click('Остановить двигатель');await click('Снять щупы осциллографа');await click('Отключить питание цепи');await click(scenario.repair);await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Запустить двигатель');await connect();
-  await click('Записать два канала осциллографа');await click('Записать сравнительный вклад');
+  await click('Записать два канала осциллографа');await motor();
   await click('Выдать автомобиль');await phase('Контроль результата');await expect(page.getByTestId('order-feedback')).toContainText('Независимый механический контроль');
   await click('Получить независимый контроль');await click('Выдать автомобиль');
   await debugDone(page,order.uid,normal);expect(errors).toEqual([]);

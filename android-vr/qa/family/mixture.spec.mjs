@@ -7,7 +7,7 @@ const SCENARIOS=[
  {...scenarioRef('mixture','L2-018'),answer:'Подтверждена потеря подачи под нагрузкой',wrong:'Неучтённый воздух во впуске',repair:'Восстановить доказанную питающую ветвь',supplyFault:true,baseline:{idle:['+4 %','+3 %','1.00','40 у. е.'],load:['+17 %','+9 %','1.02','100 у. е.']}}
 ];
 const pids=['stft','ltft','upstream','request'];
-const leakPoints=['впускной стык','вакуумная ветвь','корпус фильтра'];
+const leakPoints=['joint','vacuum','filter'];
 for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — selected PIDs, closed loop, independent supply and intake tests',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase,chooseMode,measure}=controls(page);
  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
@@ -49,15 +49,23 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await expect(page.getByTestId('order-feedback')).toContainText('двигатель остановлен, питание отключено');
  await click('Записать независимый отчёт подачи');
  await expect(page.getByTestId('mixture-checklist')).toContainText('6/9');
- await click('Остановить двигатель');await click('Отключить питание цепи');
- for(const point of leakPoints)await click('Проверить: '+point);
+ const tracer=async after=>{
+  const record=page.getByTestId('tracer-record');
+  await expect(record).toBeDisabled();await page.getByTestId('tracer-power').click();await expect(page.getByTestId('tracer-message')).toContainText('Нужны');
+  await page.getByTestId('tracer-tool-hose').click();await page.getByTestId('tracer-target-wrong').click();await expect(page.getByTestId('tracer-message')).toContainText('только');
+  await page.getByTestId('tracer-target-port').click();await page.getByTestId('tracer-target-cap').click();await page.getByTestId('tracer-power').click();
+  for(const point of leakPoints){await page.getByTestId('tracer-target-'+point).click();await expect(record).toBeEnabled();await expect(page.getByTestId('tracer-plume')).toHaveCount(!after&&!scenario.supplyFault&&point==='joint'?1:0);if(!after&&!scenario.supplyFault&&point==='joint')await testInfo.attach('tracer-station',{body:await page.getByTestId('tracer-station').screenshot(),contentType:'image/png'});await record.click();}
+  await page.getByTestId('tracer-power').click();await expect(record).toBeDisabled();
+ };
+ await page.getByTestId('tracer-power').click();await expect(page.getByTestId('tracer-message')).toContainText('Останови двигатель');
+ await click('Остановить двигатель');await click('Отключить питание цепи');await tracer(false);
  await click(scenario.wrong);await phase('Диагностика');
  await expect(page.getByTestId('order-feedback')).toContainText('выбранная гипотеза не подтверждается');
  await expect(page.getByTestId('mixture-checklist')).toContainText('9/9');
  await click(scenario.answer);await phase('Согласованный ремонт');
  await click(scenario.repair);await phase('Контроль результата');
  await expect(page.getByTestId('mixture-checklist')).toContainText('0/9');
- for(const point of leakPoints)await click('Проверить: '+point);
+ await tracer(true);
  await click('Выдать автомобиль');await phase('Контроль результата');
  await expect(page.getByTestId('order-feedback')).toContainText('STFT/LTFT');
  await click('Подключить питание цепи');await click('Запустить двигатель');
