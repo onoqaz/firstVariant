@@ -164,15 +164,52 @@ export default function App(){
  const arriving=spawn==='arrival'&&storyEnabled&&s.phase==='intro'&&story.stage==='arrival';
  const available=availableOrders(campaign),chosen=nextChoice!==null&&available.includes(nextChoice)?nextChoice:available[0];
  const [tab,setTab]=useState<PanelTab>('order');
- const mapReturnTab=useRef<Exclude<PanelTab,'orientation'>>('order');
- const openMap=()=>{if(tab!=='orientation')mapReturnTab.current=tab;setDialog('');if(document.pointerLockElement)document.exitPointerLock?.();setTab('orientation');};
- const closeMap=()=>{setTab(mapReturnTab.current);requestAnimationFrame(()=>{const canvas=document.querySelector<HTMLCanvasElement>('[data-testid="workshop-canvas"]');if(!canvas)return;if(window.matchMedia('(max-width:820px)').matches)canvas.scrollIntoView({block:'nearest'});canvas.focus({preventScroll:true});});};
+ const [panelOpen,setPanelOpen]=useState(false);
+ const [narrow,setNarrow]=useState(()=>window.matchMedia('(max-width:820px)').matches);
+ const mobileDrawer=panelOpen&&narrow;
+ const headerRef=useRef<HTMLElement>(null),worldRef=useRef<HTMLDivElement>(null),drawerRef=useRef<HTMLElement>(null),returnFocus=useRef<HTMLElement|null>(null);
+ const mapReturnTab=useRef<Exclude<PanelTab,'orientation'>>('order'),mapReturnOpen=useRef(false);
+ const openPanel=(next?:PanelTab)=>{
+  if(next)setTab(next);
+  if(!panelOpen){returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;if(document.pointerLockElement)document.exitPointerLock?.();setPanelOpen(true);}
+ };
+ const closePanel=()=>{
+  setPanelOpen(false);
+  requestAnimationFrame(()=>{
+   const target=returnFocus.current;
+   if(target?.isConnected&&target!==document.body&&!drawerRef.current?.contains(target))target.focus({preventScroll:true});
+   else document.querySelector<HTMLCanvasElement>('[data-testid="workshop-canvas"]')?.focus({preventScroll:true});
+  });
+ };
+ const openMap=()=>{if(tab!=='orientation'){mapReturnTab.current=tab;mapReturnOpen.current=panelOpen;}setDialog('');openPanel('orientation');};
+ const closeMap=()=>{setTab(mapReturnTab.current);if(!mapReturnOpen.current)closePanel();else requestAnimationFrame(()=>drawerRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({preventScroll:true}));};
+ useEffect(()=>{
+  const query=window.matchMedia('(max-width:820px)'),change=()=>setNarrow(query.matches);
+  query.addEventListener('change',change);return()=>query.removeEventListener('change',change);
+ },[]);
+ useEffect(()=>{
+  for(const el of [headerRef.current,worldRef.current])el?.toggleAttribute('inert',mobileDrawer);
+  return()=>{headerRef.current?.removeAttribute('inert');worldRef.current?.removeAttribute('inert');};
+ },[mobileDrawer]);
+ useEffect(()=>{
+  if(panelOpen&&tab!=='orientation'&&!drawerRef.current?.contains(document.activeElement))drawerRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus({preventScroll:true});
+ },[panelOpen]);
+ useEffect(()=>{
+  const listener=(e:KeyboardEvent)=>{
+   if(e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+   const focused=e.target instanceof HTMLElement?e.target:null;
+   if(focused?.matches('input,textarea,select,[contenteditable="true"]'))return;
+   if(e.code==='KeyI'){e.preventDefault();if(panelOpen){if(tab==='orientation')closeMap();else closePanel();}else openPanel();}
+   if(e.key==='Escape'&&panelOpen&&!document.pointerLockElement){e.preventDefault();if(tab==='orientation')closeMap();else closePanel();}
+  };
+  window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener);
+ },[panelOpen,tab]);
  const [donor,setDonor]=useState<DonorId>('donorNew');
  const [dialog,setDialog]=useState('');
  const priorEnding=useRef(campaign.storyEnding?.choiceUid);
  useEffect(()=>{
   const ending=campaign.storyEnding?.choiceUid;
-  if(storyEnabled&&ending&&ending!==priorEnding.current){setTab('progress');setDialog(text(STORY_ENDINGS[ending].mentorReplyTextUid as TextUid));}
+  if(storyEnabled&&ending&&ending!==priorEnding.current){openPanel('progress');setDialog(text(STORY_ENDINGS[ending].mentorReplyTextUid as TextUid));}
   priorEnding.current=ending;
  },[campaign.storyEnding?.choiceUid,storyEnabled]);
  const [benchMode,setBenchMode]=useState<'voltage'|'protection'|'advanced'|'career'|'courseLabs'|'compat'>('voltage');
@@ -192,25 +229,25 @@ export default function App(){
   if(id==='busStop'){openMap();return;}
   if(id==='recordMeter'){run({type:'measure'});return;}
   if(id==='clearMeter'){run({type:'clearProbes'});return;}
-  if(id==='repairTarget'){setTab('order');if(s.contactWork&&s.contactWork.stage!=='ready'){setDialog('Осмотри контакт массы и согласуй метод по видимому состоянию.');requestAnimationFrame(()=>document.querySelector('[data-testid="contact-inspection"]')?.scrollIntoView({block:'start'}));return;}if(s.shortWork&&!shortReady(s.shortWork)){setDialog('F1 сработал. В панели ремонта проверь ответвления, найди и устрани причину.');requestAnimationFrame(()=>document.querySelector('[data-testid="short-work"]')?.scrollIntoView({block:'start'}));return;}if(s.doorWork&&s.guess==='doorHarness'){setDialog('Осмотри X2: проверка контактов и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="connector-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess&&isHarnessFault(s.guess)){setDialog('Осмотри жгут: трассировка и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="harness-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess)run({type:'repair',fault:s.guess});return;}
-  if(id==='master'){if(s.phase==='intro'){setTab('order');run({type:'start',seed:s.seed});if(storyEnabled&&story.stage==='arrival')setDialog(text('text.npc.master.scene',presentation)+': '+text('text.story.scene.master.arrival',presentation));}else if(storyEnabled&&s.phase==='done'){setTab('progress');const line=storyScene('master',story.stage);setDialog(story.ending?text(STORY_ENDINGS[story.ending.choiceUid].mentorReplyTextUid as TextUid,presentation):text('text.npc.master.scene',presentation)+': '+text(line??story.narrativeTextUid,presentation));}else run({type:'hint'});return;}
-  if(String(id)==='homeJournal'&&storyEnabled){setTab('progress');setDialog(text('text.story.notebook.title',presentation)+': '+text(storyNotebook(story.stage,story.ending),presentation));return;}
+  if(id==='repairTarget'){if(s.contactWork&&s.contactWork.stage!=='ready'){openPanel('order');setDialog('Осмотри контакт массы и согласуй метод по видимому состоянию.');requestAnimationFrame(()=>document.querySelector('[data-testid="contact-inspection"]')?.scrollIntoView({block:'start'}));return;}if(s.shortWork&&!shortReady(s.shortWork)){openPanel('order');setDialog('F1 сработал. В панели ремонта проверь ответвления, найди и устрани причину.');requestAnimationFrame(()=>document.querySelector('[data-testid="short-work"]')?.scrollIntoView({block:'start'}));return;}if(s.doorWork&&s.guess==='doorHarness'){openPanel('order');setDialog('Осмотри X2: проверка контактов и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="connector-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess&&isHarnessFault(s.guess)){openPanel('order');setDialog('Осмотри жгут: трассировка и приспособления в панели ремонта.');requestAnimationFrame(()=>document.querySelector('[data-testid="harness-repair"]')?.scrollIntoView({block:'start'}));return;}if(s.guess)run({type:'repair',fault:s.guess});return;}
+  if(id==='master'){if(s.phase==='intro'){setTab('order');run({type:'start',seed:s.seed});if(storyEnabled&&story.stage==='arrival')setDialog(text('text.npc.master.scene',presentation)+': '+text('text.story.scene.master.arrival',presentation));}else if(storyEnabled&&s.phase==='done'){openPanel('progress');const line=storyScene('master',story.stage);setDialog(story.ending?text(STORY_ENDINGS[story.ending.choiceUid].mentorReplyTextUid as TextUid,presentation):text('text.npc.master.scene',presentation)+': '+text(line??story.narrativeTextUid,presentation));}else run({type:'hint'});return;}
+  if(String(id)==='homeJournal'&&storyEnabled){openPanel('progress');setDialog(text('text.story.notebook.title',presentation)+': '+text(storyNotebook(story.stage,story.ending),presentation));return;}
   if(id==='tool'){run({type:s.tool?'returnTool':'takeTool'});return;}
   if(id==='switch'){if(isChargeCase(s.variant))run({type:'chargeMode',mode:s.lights?'off':'idle'});else if(isBodyCase(s.variant))run({type:'bodyCommand'});else if(isSleepCase(s.variant))run({type:'sleepWake'});else run({type:'toggleLights'});return;}
-  if(id==='lena'){dispatch({type:'cafeQuest',action:'discover'});setTab('side');const d=worldLine('lena',s,presentation);setDialog(d.name+': '+d.line);return;}
-  if(id==='arkady'){setTab('bench');setBenchMode('career');const d=worldLine('arkady',s,presentation);setDialog(d.name+': '+d.line);return;}
-  if(id==='advancedLab'){setTab('bench');setBenchMode('advanced');setDialog('Лаборатория: практические упражнения, специальные приборы и калибровка.');return;}
-  if(id==='bench'){setTab('bench');setBenchMode('voltage');setDialog('Стенд независим от автомобиля. Измени сопротивление и нагрузку.');return;}
+  if(id==='lena'){dispatch({type:'cafeQuest',action:'discover'});openPanel('side');const d=worldLine('lena',s,presentation);setDialog(d.name+': '+d.line);return;}
+  if(id==='arkady'){openPanel('bench');setBenchMode('career');const d=worldLine('arkady',s,presentation);setDialog(d.name+': '+d.line);return;}
+  if(id==='advancedLab'){openPanel('bench');setBenchMode('advanced');setDialog('Лаборатория: практические упражнения, специальные приборы и калибровка.');return;}
+  if(id==='bench'){openPanel('bench');setBenchMode('voltage');setDialog('Стенд независим от автомобиля. Измени сопротивление и нагрузку.');return;}
   if(id==='notice'){setTab('order');setDialog('Текущий заказ: '+complaint(s.variant,presentation)+'. Никаких лишних замен.');return;}
   if(['buyer','seller','purchaseHistory','purchaseScan','purchaseCondition','purchaseCost'].includes(id)){
-   setTab('purchase');
+   openPanel('purchase');
    const sources:Partial<Record<InteractId,PurchaseSource>>={seller:'offer',purchaseHistory:'history',purchaseScan:'scan',purchaseCondition:'condition',purchaseCost:'cost'};
    const source=sources[id];
    if(source&&purchaseUnlocked(s)&&s.purchaseCareer?.stage==='work')dispatch({type:'purchaseCareer',action:{type:'observe',source}});
    const d=worldLine(id as WorldInteract,s,presentation);setDialog(d.name+': '+d.line);return;
   }
-  if(id==='pavel'||DONOR_IDS.includes(id as DonorId)){if(id!=='pavel')setDonor(id as DonorId);setTab('donors');const d=worldLine(id as WorldInteract,s,presentation);setDialog(d.name+': '+d.line);return;}
-  if(id==='shopkeeper'){dispatch({type:'visitShop'});setTab('inventory');const d=worldLine('shopkeeper',s,presentation);setDialog(d.name+': '+d.line);return;}
+  if(id==='pavel'||DONOR_IDS.includes(id as DonorId)){if(id!=='pavel')setDonor(id as DonorId);openPanel('donors');const d=worldLine(id as WorldInteract,s,presentation);setDialog(d.name+': '+d.line);return;}
+  if(id==='shopkeeper'){dispatch({type:'visitShop'});openPanel('inventory');const d=worldLine('shopkeeper',s,presentation);setDialog(d.name+': '+d.line);return;}
   if(isTiming(s.variant)&&['timingTdc','timingSpark','timingGround'].includes(String(id))){run({type:'scopeProbe',node:id==='timingTdc'?'scopeSource':id==='timingSpark'?'scopeReceived':'scopeGround'});return;}
   if(isSignalCase(s.variant)&&String(id).startsWith('scope')){run({type:'scopeProbe',node:id as import('./model').ScopeNode});return;}
   if(id in POINTS){run({type:'probe',point:id as Point});return;}
@@ -220,17 +257,31 @@ export default function App(){
  const timing=isTiming(s.variant),starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant),signal=isSignalCase(s.variant),sleep=isSleepCase(s.variant),charge=isChargeCase(s.variant),body=isBodyCase(s.variant),sensor=isSensorCase(s.variant),ntc=isNtc(s.variant);
  const currentStep=s.phase==='intro'?0:s.phase==='diagnose'?1:s.phase==='repair'?2:s.phase==='retest'?3:4;
  const phaseSteps=['Заказ','Измерения','Ремонт','Контроль','Выдача'];
- return <main className="app">
-  <header className="top"><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · {storyEnabled&&story.ending?'Эпилог':storyEnabled&&story.ready?'Самостоятельная диагностика':'Глава 1 / Ученичество'}</p></div></div><div className="status"><span className="badge"><i/> {debugMode?'DEBUG':practice?'ТРЕНИРОВКА':'КАРЬЕРА'}</span><span>{career.rank} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span><button type="button" className="career-hud" data-testid="campaign-progress" onClick={()=>{setTab('progress');setDialog('');}} title="Открыть карьерные цели в КПК"><span><b>{career.count}/{career.total} заказов · {career.percent}%</b><small>{career.started}/{career.systems.length} систем попробовано</small></span><span className="career-hud-track" aria-hidden="true"><i style={{width:career.percent+'%'}}/></span><small className="career-hud-goal">{career.next?career.next.title+' · '+career.next.remaining:'Базовый этап завершён'}</small></button><span data-testid="save-writer" data-mode={debugMode?'debug':writerMode} className={'save-health '+(writerMode==='waiting'||/Не сохранено|недоступно|не читается|одной копии|другой вкладки|изменились/.test(saveStatus)?'save-warning':'')} title={saveStatus}>{debugMode?'DEBUG · память':writerMode==='waiting'?'⚠ Только чтение':/Не сохранено|недоступно|не читается|одной копии|другой вкладки|изменились/.test(saveStatus)?'⚠ Сохранение':/Новая карьера/.test(saveStatus)?'Новая карьера':'✓ Сохранение'}</span></div></header>
+ return <main className={'app immersive'+(panelOpen?' panel-open':' panel-closed')}>
+  <header className="top" ref={headerRef}><div className="brand"><span className="logo">К<span>+</span></span><div><h1>КОНТАКТ</h1><p>Автоэлектрик · {storyEnabled&&story.ending?'Эпилог':storyEnabled&&story.ready?'Самостоятельная диагностика':'Глава 1 / Ученичество'}</p></div></div><div className="status"><span className="badge"><i/> {debugMode?'DEBUG':practice?'ТРЕНИРОВКА':'КАРЬЕРА'}</span><span>{career.rank} <strong>{campaign.xp} XP</strong></span><span className="cash">{campaign.cash.toLocaleString('ru-RU')} ₽</span><button type="button" className="career-hud" data-testid="campaign-progress" onClick={()=>{openPanel('progress');setDialog('');}} title="Открыть карьерные цели в КПК"><span><b>{career.count}/{career.total} заказов · {career.percent}%</b><small>{career.started}/{career.systems.length} систем попробовано</small></span><span className="career-hud-track" aria-hidden="true"><i style={{width:career.percent+'%'}}/></span><small className="career-hud-goal">{career.next?career.next.title+' · '+career.next.remaining:'Базовый этап завершён'}</small></button><span data-testid="save-writer" data-mode={debugMode?'debug':writerMode} className={'save-health '+(writerMode==='waiting'||/Не сохранено|недоступно|не читается|одной копии|другой вкладки|изменились/.test(saveStatus)?'save-warning':'')} title={saveStatus}>{debugMode?'DEBUG · память':writerMode==='waiting'?'⚠ Только чтение':/Не сохранено|недоступно|не читается|одной копии|другой вкладки|изменились/.test(saveStatus)?'⚠ Сохранение':/Новая карьера/.test(saveStatus)?'Новая карьера':'✓ Сохранение'}</span><button type="button" className="panel-toggle" data-testid="panel-toggle" aria-controls="diagnostic-panel" aria-expanded={panelOpen} onClick={()=>{if(panelOpen){if(tab==='orientation')setTab(mapReturnTab.current);closePanel();}else openPanel();}}><b>{panelOpen?'Закрыть панель':'Панель'}</b><kbd>I</kbd></button></div></header>
   {debugMode&&<div className="debug-session" data-testid="debug-session"><b>DEBUG · изолированная временная сессия</b><span>Консоль: <code>contactDebug.listOrders()</code>, <code>contactDebug.loadOrder(uid, 'diagnose')</code>. Обновление страницы сбрасывает тест. Боевые сохранения и XP защищены.</span></div>}
   <div className="game-layout">
-   <div className="world"><Workshop key={debugMode?'debug-'+debugRevision:'career-'+spawn} state={s} onInteract={interact} presentation={presentation} spawn={debugMode?'workshop':spawn}/>
+   <div className="world" ref={worldRef}><Workshop key={debugMode?'debug-'+debugRevision:'career-'+spawn} state={s} onInteract={interact} presentation={presentation} spawn={debugMode?'workshop':spawn} inputBlocked={mobileDrawer}/>
+    {arriving&&!panelOpen&&<button type="button" className="world-map-toggle" data-testid="world-map-toggle" onClick={openMap}>{text('text.world.orientation.open')}</button>}
     {dialog&&<div className="world-dialog" role="status"><span>{dialog}</span><button aria-label="Закрыть реплику" onClick={()=>setDialog('')}>×</button></div>}
     <div className="world-bottom"><span>Мастерская · Берёзовка</span>{tab==='purchase'?<div className="lights"><span>НЕЗАВИСИМЫЙ ОСМОТР · ТОЛЬКО ЧТЕНИЕ</span></div>:ntc?<div className="lights" data-testid="ntc-world-status"><span>ECT · {s.isolated?'ОБЕСТОЧЕНА':s.lights?'ВКЛЮЧЕНА':'СТОП'}</span></div>:sensor?<div className="lights"><span>ДАТЧИКИ · {s.isolated?'ОБЕСТОЧЕНЫ':s.lights?'ИЗМЕРЕНИЕ':'СТОП'}</span></div>:body?<div className="lights"><span>ДВЕРЬ {s.doorPosition||'A'} · {s.lights?'КОМАНДА':'СТОП'}</span></div>:charge?<div className="lights"><span>ЗАРЯДКА · {s.isolated?'ОБЕСТОЧЕНА':s.lights?'РАБОЧИЙ РЕЖИМ':'ПОКОЙ'}</span></div>:sleep?<div className="lights"><span>СЕТЬ · {s.isolated?'ОБЕСТОЧЕНА':(s.sleepMinutes||0)+' мин'}</span></div>:timing?<div className="lights" data-testid="timing-world-status"><span>УГЛОВОЙ АРХИВ · {s.isolated?'ОБЕСТОЧЕН':s.lights?'АКТИВЕН':'СТОП'}</span></div>:mixture||signal?<div className="lights" aria-label="Двигатель"><span>МОТОР <i className={s.lights?'on':''}/></span><span>{s.lights?(s.repaired?'РОВНО':'НЕРОВНО'):'ОСТАНОВЛЕН'}</span></div>:starting?<div className="lights" aria-label="Состояние пуска"><span>ПУСК <i className={s.lights?(starterVoltage(s)<10.8?'dim':'on'):''}/></span><span>{s.lights?(starterVoltage(s)<10.8?'ВЯЛЫЙ':'НОРМА'):'ОСТАНОВЛЕН'}</span></div>:<div className="lights" aria-label="Состояние фар"><span>ЛЕВАЯ <i className={s.lights&&(!relay||s.repaired)?'on':''}/></span><span>ПРАВАЯ <i className={s.lights?(lampVoltage(s)<.1?'':lampVoltage(s)<11?'dim':'on'):''}/></span></div>}<span>Бортовая сеть 12 В</span></div>
    </div>
-   <aside className="console" aria-label="Панель диагностики">
+   <section id="diagnostic-panel" data-testid="diagnostic-panel" className="panel-shell" aria-label="Панель диагностики" role={mobileDrawer?'dialog':undefined} aria-modal={mobileDrawer||undefined} hidden={!panelOpen} ref={drawerRef} onKeyDown={e=>{
+    if(!mobileDrawer||e.key!=='Tab')return;
+    const targets=Array.from(e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')).filter(el=>el.getClientRects().length>0);
+    if(!targets.length)return;const first=targets[0],last=targets[targets.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+   }}>
+    <nav className="tabs panel-tabs" aria-label="Разделы панели">
+     <button type="button" className="panel-close" data-testid="panel-close" aria-label="Закрыть панель" onClick={()=>{if(tab==='orientation')setTab(mapReturnTab.current);closePanel();}}>×</button>
+     <button aria-current={tab==='order'||tab==='scheme'?'page':undefined} className={tab==='order'||tab==='scheme'?'selected':''} onClick={()=>setTab('order')}><span aria-hidden="true">▤</span><span>Заказ</span></button>
+     <button aria-current={tab==='journal'?'page':undefined} className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}><span aria-hidden="true">▣</span><span>Журнал <b>{s.readings.length+(s.mixture?.length||0)+(s.signal?.length||0)+(s.sleep?.length||0)+(s.charge?.length||0)+(s.body?.length||0)+(s.sensor?.length||0)+(s.ntc?.length||0)+(s.timingRecords?.length||0)+(s.trim?.records.length||0)+(s.shortWork?.records.length||0)}</b></span></button>
+     <button aria-current={tab==='bench'?'page':undefined} className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}><span aria-hidden="true">⌁</span><span>Стенд</span></button>
+     <button aria-current={tab==='inventory'||tab==='donors'?'page':undefined} className={tab==='inventory'||tab==='donors'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}><span aria-hidden="true">▧</span><span>Сумка</span></button>
+     <button aria-current={['progress','terminals','course','side','purchase','orientation'].includes(tab)?'page':undefined} className={['progress','terminals','course','side','purchase','orientation'].includes(tab)?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}><span aria-hidden="true">▥</span><span>КПК</span></button>
+    </nav>
+    <aside className="console" aria-label="Содержание панели">
     <div className="phase" data-testid="phase">{tab==='purchase'?<><span className="kicker">ДОПОЛНИТЕЛЬНЫЙ ЗАКАЗ · ОСМОТР</span><strong>{!purchaseUnlocked(s)?'Закрыто':(s.purchaseCareer||purchaseInitial()).stage==='done'?'Отчёт выдан':(s.purchaseCareer||purchaseInitial()).stage==='work'?'Сбор и выводы':'Согласование'}</strong></>:<><span className="kicker">{debugMode?'DEBUG':practice?'ТРЕНИРОВКА':'ТЕКУЩИЙ ЗАКАЗ'} · КАРТОЧКА {String(s.seed+1).padStart(3,'0')}</span><strong>{phaseText[s.phase]}</strong><div className="steps">{phaseSteps.map((p,i)=><span key={p} className={i===currentStep?'active':i<currentStep?'past':''} title={p}>{i+1}<small>{p}</small></span>)}</div></>}</div>
-    {writerMode==='waiting'&&<div className="task" data-testid="writer-notice"><b>Эта вкладка только для чтения</b><span>Закрой активную игру в другой вкладке, затем активируй эту. Старый прогресс не перезаписывается.</span><button className="secondary" onClick={acquireWriter}>Активировать вкладку</button></div>}<div className="tabs"><button className={tab==='order'?'selected':''} onClick={()=>setTab('order')}>Заказ</button><button className={tab==='journal'?'selected':''} onClick={()=>setTab('journal')}>Журнал <b>{s.readings.length+(s.mixture?.length||0)+(s.signal?.length||0)+(s.sleep?.length||0)+(s.charge?.length||0)+(s.body?.length||0)+(s.sensor?.length||0)+(s.ntc?.length||0)+(s.timingRecords?.length||0)+(s.trim?.records.length||0)+(s.shortWork?.records.length||0)}</b></button><button className={tab==='bench'?'selected':''} onClick={()=>setTab('bench')}>Стенд</button><button className={tab==='inventory'?'selected':''} onClick={()=>{setTab('inventory');setDialog('');}}>Сумка</button><button className={tab==='progress'||tab==='terminals'?'selected':''} onClick={()=>{setTab('progress');setDialog('');}}>КПК</button></div>
+    {writerMode==='waiting'&&<div className="task" data-testid="writer-notice"><b>Эта вкладка только для чтения</b><span>Закрой активную игру в другой вкладке, затем активируй эту. Старый прогресс не перезаписывается.</span><button className="secondary" onClick={acquireWriter}>Активировать вкладку</button></div>}
     {tab==='orientation'?<OrientationPanel onClose={closeMap} presentation={presentation}/>:tab==='purchase'?<DeferredPanel><PurchasePanel state={s} onAction={action=>run({type:'purchaseCareer',action})} onBack={()=>setTab('order')}/></DeferredPanel>:tab==='donors'?<DeferredPanel><DonorYard state={s} selected={donor} onSelect={setDonor} onCatalog={()=>{setTab('bench');setBenchMode('compat');}} onCarry={id=>{if(donorEligible(s.compatCareer,donor,compatUnlocked(s))&&id===donorRecord(donor).candidate){run({type:'compatCareer',action:{type:'select',id}});setTab('bench');setBenchMode('compat');}}}/></DeferredPanel>:tab==='scheme'?<OrderDiagram state={s} run={run} onBack={()=>setTab('order')} onReference={()=>setTab('terminals')}/>:tab==='course'?<DeferredPanel><CoursePanel state={campaign} onLab={()=>{setTab('bench');setBenchMode('courseLabs');}}/></DeferredPanel>:tab==='side'?<CafeQuest state={s} onAction={action=>run({type:'cafeQuest',action})}/>:tab==='terminals'?<TerminalReference onBack={()=>setTab('progress')}/>:tab==='progress'?<Progress presentation={presentation} state={campaign} onPractice={startPractice} onReference={()=>setTab('terminals')} onCafe={()=>{if(!practice)setTab('side');}} onCourse={()=>setTab('course')} onCompat={()=>{setTab('bench');setBenchMode('compat');}} onPurchase={()=>{setTab('purchase');setDialog('');}} storyEnabled={storyEnabled} onStoryEnding={choice=>run({type:'storyChoose',choice})} onStoryOrder={seed=>{if(storyEnabled&&s.phase==='done'){setTab('order');run({type:'nextOrder',seed});setNextChoice(null);}}}/>:tab==='inventory'?<div className="card inventory">
       <span className="kicker">ЛИЧНЫЙ НАБОР · ИГРОВЫЕ РУБЛИ</span><h2>Инструменты и каталог</h2>
       <div className="inventory-row"><span className="item-icon">V⎓</span><div><b>Мультиметр СТО</b><small>Общий инструмент, доступен бесплатно</small></div></div>
@@ -277,7 +328,8 @@ export default function App(){
     </>}
     <div role="status" className="message" data-testid="message">{tab==='order'&&s.phase!=='intro'&&s.phase!=='done'?<OrderFeedback state={s} dialog={dialog}/>:((tab==='bench'&&benchMode!=='career'&&benchMode!=='compat')||tab==='course'?(dialog||s.message):careerMessage(dialog||s.message))}</div>
     <footer><span data-testid="save-status" role="status">{practice?'Прогресс карьеры защищён · ':''}{saveStatus}</span>{!debugMode&&<><button className="text-button" onClick={exportSave}>Скачать сохранение</button>{conflictCopy&&<button className="text-button" onClick={()=>download(JSON.stringify(conflictCopy,null,2),'contact-conflict-copy.json')}>Скачать копию до конфликта</button>}<label className="text-button">Загрузить сохранение<input aria-label="Загрузить сохранение" type="file" disabled={writerMode==='waiting'} accept="application/json,.json" onChange={e=>{const file=e.target.files?.[0];if(file)void importSave(file);e.target.value='';}}/></label>{blocked.current&&<button className="text-button" onClick={exportOld}>Скачать нечитаемую копию</button>}{!practice&&campaign.xp===0&&!completedSeeds(campaign).length&&!campaign.recoveredIntro&&<button data-testid="recover-intro" className="text-button" disabled={writerMode==='waiting'} onClick={()=>{if(window.confirm('Восстановить четыре ранее пройденных заказа фар? 400 XP и 6000 игровых ₽ до учёта покупок. Измерений в архиве не будет.')){run({type:'recoverIntro'});setTab('order');}}}>Восстановить 4 вводных заказа</button>}{practice?<button className="text-button" onClick={exitPractice}>Выйти из тренировки</button>:<button className="text-button" disabled={writerMode==='waiting'} onClick={()=>{if(window.confirm('Начать заново? Текущий локальный прогресс будет сброшен.')){setTab('order');setNextChoice(null);run({type:'reset',seed:0});}}}>Новая игра</button>}</>}</footer>
-   </aside>
+    </aside>
+   </section>
   </div>
   <div className="bottom-note">СИМУЛЯТОР · Автомобили, показания, цены и действия вымышлены; время ускорено. Не руководство для ремонта реальных автомобилей.</div>
  </main>

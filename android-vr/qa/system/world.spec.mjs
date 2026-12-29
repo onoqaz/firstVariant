@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {aimAt,aimAndUse,walkTo} from '../family/spatial.mjs';
-import {watchErrors} from '../family/support.mjs';
+import {watchErrors,openPanel,closePanel} from '../family/support.mjs';
 import {mobileArrivalFlow} from '../family/mobileArrivalFlow.mjs';
 import {installIdleProfile,profileIdle,profileMovement} from './idle-profile.mjs';
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
@@ -33,7 +33,8 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');const canvas=await ready(page);
  await expect(canvas).toHaveAttribute('data-spawn','arrival');
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.street.name']);
- await expect(page.getByTestId('arrival-orientation')).toBeVisible();
+ await expect(page.getByTestId('world-map-toggle')).toBeVisible();
+ await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
  await expect(page.getByTestId('client-card')).toHaveCount(0);
  const [ax,,az]=home.anchors.arrival.position;
  await expect(canvas).toHaveAttribute('data-position',/\d/);
@@ -47,6 +48,7 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await expect(map.getByRole('heading',{name:text['text.world.orientation.open']})).toBeFocused();
  await page.keyboard.press('Escape');
  await expect(map).toHaveCount(0);
+ await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
  await expect(canvas).toBeFocused();
  await expect(page.getByTestId('phase')).toContainText('Знакомство');
  // Optional lodging; this is an actual continuous walk, not a teleport or fake save.
@@ -56,7 +58,7 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await walkTo(page,18.5,1.5);
  const [jx,jy,jz]=home.anchors.journal.position;await aimAt(page,jx,jy,jz);await page.waitForTimeout(350);await frame(page,testInfo,'room-journal');
  await profileIdle(page,testInfo,'home-stationary');
- await aimAndUse(page,jx,jy,jz,text['text.world.object.homeJournal.scene']);await expect(page.getByTestId('story-panel')).toBeVisible();
+ await aimAndUse(page,jx,jy,jz,text['text.world.object.homeJournal.scene']);await expect(page.getByTestId('story-panel')).toBeVisible();await closePanel(page);
  for(const key of ['room','entry','street']){const [x,,z]=home.anchors[key].position;await walkTo(page,x,z);}
  await walkTo(page,18.35,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
  await aimAndUse(page,10,1.4,9.56,text['text.world.object.streetNotice.scene']);
@@ -86,7 +88,8 @@ test.describe('mobile visual baseline',()=>{
    await frame(page,testInfo,'mobile-orientation-panel');
    await map.getByTestId('orientation-close').tap();await expect(map).toHaveCount(0);
    await expect(page.getByTestId('phase')).toContainText('Знакомство');
-   await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveClass('secondary');
+   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+    await openPanel(page);await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveClass('secondary');await closePanel(page);
   },onWorkshop:async()=>{await ready(page);await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');}});
   await frame(page,testInfo,'mobile-touch-movement');expect(errors).toEqual([]);
  });

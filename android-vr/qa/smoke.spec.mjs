@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
-import {controls,playerSlots,watchErrors} from './family/support.mjs';
+import {controls,openPanel,closePanel,playerSlots,watchErrors} from './family/support.mjs';
 
 const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
 const browserLoad=page=>page.evaluate(()=>{
@@ -28,6 +28,9 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
   const canvas = page.locator('canvas[data-ready="true"]');
   await expect(canvas).toHaveCount(1);
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+  await expect(page.getByTestId('panel-toggle')).toHaveAttribute('aria-expanded','false');
+  const closedWidth=(await canvas.boundingBox()).width;
   const cold=await browserLoad(page);
   expect(cold.js.length).toBeGreaterThan(0);
   expect(cold.js.filter(r=>rareChunk.test(r.path))).toEqual([]);
@@ -41,6 +44,16 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await page.keyboard.down('w');
   try { await expect(canvas).not.toHaveAttribute('data-position', before); }
   finally { await page.keyboard.up('w'); }
+  await canvas.focus();
+  await page.keyboard.press('KeyI');
+  await expect(page.getByTestId('diagnostic-panel')).toBeVisible();
+  expect((await canvas.boundingBox()).width).toBeLessThan(closedWidth);
+  await expect(page.locator('.panel-tabs button[aria-current="page"]')).toHaveText(/Заказ/);
+  await click('Журнал 0');await expect(page.locator('.panel-tabs button[aria-current="page"]')).toHaveText(/Журнал/);
+  await click('Заказ');await page.keyboard.press('Escape');
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await expect(canvas).toBeFocused();
+  await testInfo.attach('desktop-immersive-closed',{body:await page.screenshot(),contentType:'image/png'});
+  await openPanel(page);
   await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
   await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
@@ -71,15 +84,22 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await page.getByTestId('point-lampPlus').click();
   await page.getByTestId('point-lampMinus').click();
   await expect(page.getByTestId('meter-reading')).toContainText('9.20');
-  await page.getByTestId('measure').click();
+  await closePanel(page);await expect(page.getByTestId('hud-meter')).toContainText('9.20');
+  await canvas.focus();await page.keyboard.press('r');
+  await expect(page.getByTestId('hud-meter-records')).toContainText('1');
+  await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
+  await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
   await page.reload();
   await expect(canvas).toHaveCount(1);
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await openPanel(page);
   await phase('Диагностика');
   // A stale parallel tab opens before the real normal player completes the job.
   const stale=await context.newPage();
   try {
-    await stale.goto('/');
+    await stale.bringToFront();await stale.goto('/');
     await expect(stale.getByTestId('phase')).toContainText('Диагностика');
+    // Keep the initialized stale save, but do not render its hidden drawer
+    // until its actual conflict action. Only interact with the foreground tab.
     await page.bringToFront();
     await measure('lampMinus','batteryMinus','3.20');
     await click('Плохая масса');await phase('Согласованный ремонт');
@@ -94,18 +114,21 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
     await expect(page.locator('.status')).toContainText('100 XP');
     const genuine=await playerSlots(page);
     expect(genuine[0]).toBeTruthy();
+    await stale.bringToFront();await openPanel(stale);
     await stale.getByRole('button',{name:'Спросить у мастера',exact:true}).click();
     await expect(stale.getByTestId('save-status')).toContainText(/Старое действие не выполнено|Действие не выполнено/);
-    expect(await playerSlots(page)).toEqual(genuine);
-    const fresh=await context.newPage();
-    try {
-      await fresh.goto('/');
-      await expect(fresh.locator('.status')).toContainText('100 XP');
-      await fresh.getByRole('button',{name:'КПК',exact:true}).click();
-      await expect(fresh.locator('.archive-order')).toHaveCount(1);
-    } finally {await fresh.close();}
+    await page.bringToFront();expect(await playerSlots(page)).toEqual(genuine);
   } finally {await stale.close();await page.bringToFront();}
-  await page.reload();await phase('Заказ выдан');
+  // The fresh observe-only tab must not overlap the already verified stale
+  // one: three software-WebGL scenes needlessly throttle foreground QA.
+  const fresh=await context.newPage();
+  try {
+    await fresh.bringToFront();await fresh.goto('/');await openPanel(fresh);
+    await expect(fresh.locator('.status')).toContainText('100 XP');
+    await fresh.getByRole('button',{name:'КПК',exact:true}).click();
+    await expect(fresh.locator('.archive-order')).toHaveCount(1);
+  } finally {await fresh.close();await page.bringToFront();}
+  await page.reload();await openPanel(page);await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   await expect(page.getByLabel('Выбор следующего заказа')).toHaveValue('4');
   await page.getByRole('button',{name:'КПК',exact:true}).click();
@@ -146,22 +169,28 @@ test.describe('mobile', () => {
     const errors = watchErrors(page);
     await page.goto('/');
     await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
+    await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+    await testInfo.attach('mobile-immersive-closed',{body:await page.screenshot(),contentType:'image/png'});
+    await page.getByTestId('panel-toggle').tap();
+    await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
+    await expect(page.locator('.world')).toHaveAttribute('inert','');
+    const stationary=await page.getByTestId('workshop-canvas').getAttribute('data-position');
+    await page.keyboard.down('w');await page.waitForTimeout(350);await page.keyboard.up('w');
+    await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-position',stationary);
     await page.getByRole('button', {name:'КПК',exact:true}).tap();
     await page.getByTestId('terminal-reference-open').tap();
     await page.getByTestId('terminal-query').fill('31');
     await expect(page.getByTestId('terminal-31')).toContainText('Масса');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
     const mobile=await scrollGeometry(page);
-    expect(mobile.panel.overflowY).toBe('visible');
-    expect(mobile.panel.scrollHeight).toBeLessThanOrEqual(mobile.panel.clientHeight+1);
-    expect(mobile.root.scrollHeight).toBeGreaterThan(mobile.root.clientHeight);
-    await page.evaluate(()=>window.scrollTo(0,document.scrollingElement.scrollHeight));
+    expect(mobile.panel.overflowY).toBe('auto');
+    expect(mobile.root.scrollHeight).toBeLessThanOrEqual(mobile.root.clientHeight+1);
+    await page.locator('.console').evaluate(e=>{e.scrollTop=e.scrollHeight;});
     const mobileBottom=await scrollGeometry(page);
-    expect(mobileBottom.root.scrollTop).toBeGreaterThan(0);
-    expect(mobileBottom.panel.scrollTop).toBe(0);
-    expect(mobileBottom.note.bottom).toBeLessThanOrEqual(mobileBottom.viewport.height+1);
+    expect(mobileBottom.root.scrollTop).toBe(0);
+    expect(mobileBottom.footer.bottom).toBeLessThanOrEqual(mobileBottom.panel.bottom+1);
     await testInfo.attach('mobile-scroll-geometry',{body:JSON.stringify({before:mobile,after:mobileBottom},null,2),contentType:'application/json'});
-    await testInfo.attach('mobile-document-scroll',{body:await page.screenshot(),contentType:'image/png'});
+    await testInfo.attach('mobile-drawer-scroll',{body:await page.screenshot(),contentType:'image/png'});
     // Report current accessibility debt from the specialist engine, rather than
     // inventing more bespoke DOM assertions or claiming legacy views are WCAG compliant.
     const result = await new AxeBuilder({page})
@@ -172,6 +201,18 @@ test.describe('mobile', () => {
     await page.getByRole('button',{name:'Назад в КПК', exact:true}).tap();
     await page.getByRole('button',{name:'Заказ', exact:true}).tap();
     await expect(page.getByTestId('phase')).toContainText('Знакомство');
+    await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();
+    await page.getByRole('button',{name:'Включить фары',exact:true}).tap();
+    await page.getByRole('button',{name:'Взять мультиметр',exact:true}).tap();
+    await page.getByTestId('point-lampPlus').tap();await page.getByTestId('point-lampMinus').tap();
+    await page.getByTestId('panel-close').tap();
+    await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+    await expect(page.locator('.world')).not.toHaveAttribute('inert','');
+    await expect(page.getByTestId('hud-meter')).toContainText('9.20');
+    await page.getByTestId('touch-record').tap();await expect(page.getByTestId('hud-meter-records')).toContainText('1');
+    await page.getByTestId('touch-clear').tap();
+    await page.getByTestId('panel-toggle').tap();await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
+    await page.getByTestId('panel-close').tap();await expect(page.getByTestId('panel-toggle')).toBeFocused();
     expect(errors).toEqual([]);
   });
 });

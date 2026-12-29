@@ -864,3 +864,10 @@ source => не использовать, full fallback. Повторное ис�
 пока **не подключено**, метрики сокращения wall-time не заявлены.
 Первый actual комплект ожидается только в следующем уже необходимом
 полном прогоне. Не запускать отдельный full для получения fixture.
+
+
+### После спринта: C01 и закрытая панель — реальные проверки и задержки
+
+C01 exact draft 9f4b [52548826072](https://github.com/onoqaz/firstVariant/actions/runs/52548826072) green, wall 7:41; course52548826028 green. Separate course Compose browser reuses built pinned Contact QA image (no second QA package install); actual course reading step47s including app build, real browser marks3.45s, artifact18156227392. M27 exact reader link to garage's 15-case archive, actual complaint/DTC/live/measurements/diagnosis/logic/root cause without reward, M42 native collapse/open 48 rows, actual quiz route and stable 40 quiz IDs. The first red check selected an earlier generic link, corrected to actual new exact label. Course-browser route skips unchanged course/action/shared/test inputs and no trusted exact-reuse repeat; unknown diff runs the actual check. No broad new course click-through.
+
+Immersive 0dd draft52548554407: actual story missing a visible panel toggle waited **720s** (903 unsuccessful locator attempts). Fixed legitimate openPanel + bounded15s, not reducing the story checks. Follow-up a8f actual screenshot proved epilogue visible but expected old story-panel ID; epilogue uses story-complete. Normal desktop trace reached all assertions at123.392s (two inactive overlapping tab attribute waits 32.139s +15.841s). Final 26ba isolated draft52554891829 passed all jobs, normal2 browser1.1m in same 120s budget, story 2.3m. Fewer overlapping WebGL tabs with foreground ownership at real conflict, exact assertions unchanged. Browser action timeout separate from long legitimate scenario timeout is future QA housekeeping; do not introduce blanket sleeps or retries. Actual screenshot of held meter with closed panel is added to existing smoke sequence in the next ordinary union.
