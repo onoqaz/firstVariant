@@ -691,3 +691,43 @@ optional story genuine save archive benchmark, and world idle RAF/
 WebGL clear count/response proxy. Profiling is not a production
 scheduler or save-format change. No standalone full solely for
 these measurements.
+
+
+### Итоговая интеграция Web, 29.12.2026
+
+Финальный точный `bc52abb8`:
+[Docker52537207422](https://github.com/onoqaz/firstVariant/actions/runs/52537207422)
+**92 actual browser markers, errors=[], passed=true**, 28:05 browser
+step (14:06:22–14:34:27 UTC), 29:44 overall; 13 independent
+families/25 cases, 6 system projects (world/story/hints/tuning/
+compatibility/course-labs), course52537207237 green. Playable exact
+18152224008 SHA256 7eba7402ab8f275ac2e7ed9adb383d0853a94869677d54b95bcfb6102bbc7a97.
+[Pages52543424867](https://github.com/onoqaz/firstVariant/actions/runs/52543424867)
+verified actual HTTPS exact SHA at 14:39:51 UTC. No obsolete product3/
+product4 full after successor draft; main only after exact green.
+
+Observed release bottleneck: three stale legacy assertions after
+intentional UX changes caused full retries (mentor graduated levels
+1–3, lazy CourseLabs readiness, fresh mobile arrival moved from old
+workshop coordinates to bus). All corrected **without dropping the
+assertion**: actual independent starter, 27s real focused CourseLabs
+delayed reload/persisted badge, shared mobile arrival flow exercised
+first in existing world system and then same full #82; final #64
+verified all four lab badges, #83–92 actual remaining touch, subpath,
+alias/import/ownership coverage. Source-only draft routing now skips
+unrelated matrix only for classified draft changes (not a trusted
+release proof); do not claim measured course-only release until
+actual run. The useful next improvement is to share precise real
+test contracts and focused continuation paths before replaying one
+long campaign, not more mandatory product unit tests.
+
+Other actual measurements: entry bundle 1509.42kB gzip417.43 versus
+1572.82/435.53 (-4.0%/-4.2%), exact lazy mounting verified; no claim
+of controlled end-user performance. Real save benchmark 17
+equivalence, reads2→1/writes6→4, median .522→.390ms, p95
+.606→.664ms; adopted only tested identical-buffer dedup. RAF idle
+profile mobile/desktop captured; no scheduler change (uncertain
+benefit). Desktop scroll defect root1542→900 for viewport900,
+diagnostic panel scroll1509/client775, hidden upload correctly
+contained, mobile root scrolling preserved. See [sprint acceptance](39-sprint-web-release.md)
+for product result and limits; no extra CI solely for this record.

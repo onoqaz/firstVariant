@@ -1,0 +1,15 @@
+{
+  "uid": "event.20261229143951bc52abb8d37b1a3be0",
+  "entity": "work.sprint.product1",
+  "op": 2,
+  "at": "2026-12-29T14:39:51.757Z",
+  "state": "released",
+  "summary": "Web sprint technical acceptance released: 25 main orders, 14 representative mechanics, finished story, compact world; 52/52 primary course revision. Docker52537207422 92 actual browser marks, errors=[], passed=true; course52537207237; exact HTTPS Pages52543424867.",
+  "reason": "Первый замороженный пакет не публиковался отдельно: его содержимое вошло в более новые квалифицированные потомки. Финальный согласованный 24ч репрезентативный Web-срез доставлен за ~4ч47м, точный Pages подтверждён; не утверждать физический VR или окончательную личную оценку автора.",
+  "ref": "bc52abb8d37b1a3be0c85e753d76e73acf8f3ce3",
+  "next": "Полировка по обратной связи и сквозная компрессия курса в отдельных пакетах. Android VR после физической проверки устройства.",
+  "related": [
+    "work.ci.scoped-release",
+    "work.course.r18"
+  ]
+}
