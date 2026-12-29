@@ -74,4 +74,8 @@ for(const name of ['automotive-starter','automotive-alternator']){
  assert.ok(config.evidence.sources.some(src=>src.id==='course-module05'&&src.sha256===m05sha256),'3D M05 evidence hash '+name);
  assert.ok(!html.includes('При отсоединении разъёма LIN на работающем моторе большинство'),'obsolete LIN advice '+name);
 }
+const m07Path=registry.find(m=>m.id==='07').file;
+const wiperHtml=fs.readFileSync(path.join(root,'action','public','models-3d','automotive-wiper-park.html'),'utf8');
+const wiperConfig=JSON.parse(wiperHtml.match(/const STUDIO_CONFIG = (.+);/)[1]);
+assert.ok(wiperConfig.evidence.sources.some(src=>src.id==='course-module07'&&src.sha256===createHash('sha256').update(fs.readFileSync(path.join(course,m07Path))).digest('hex')),'3D M07 evidence source hash');
 console.log('Course integrity:',stats.modules,'modules;',stats.reviewed,'primary reviewed;',stats.imported,'imported;',checkedQuestions,'paired questions;',authoredQuestions,'questions with authored alternatives;',reviewedMcq,'generated MCQ with authored alternatives; canonical source hashes match.');

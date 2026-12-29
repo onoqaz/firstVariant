@@ -148,49 +148,15 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
 
   // === Модуль 06: Освещение ===
-  '/course-images/module_06/fig_02_headlight_relay_ground_drop.svg': {
-    engine: 'circuit',
-    title: 'Интерактив: Тусклые фары и падение ΔU на массе',
-    task: 'Сымитируй тонкий провод фары 0.75 мм² и сравни потерю напряжения на лампе.',
-    fullscreenUrl: '/simulators?tab=circuit',
-    config: { loadResistanceOhm: 2.6, wireLengthM: 4, wireAreaMm2: 0.75 },
-  },
-  '/course-images/module_06/fig_04_turn_signal_relay_vs_bcm.svg': {
-    engine: 'relay',
-    title: 'Интерактив: Реле поворотников / нагрузка ламп',
-    task: 'Проверь разделение цепи управления и силовой цепи 30–87.',
-    fullscreenUrl: '/simulators?tab=relay',
-  },
 
   // === Модуль 07: Кузовная электрика ===
   '/course-images/module_07/fig_01_wiper_park_switch.svg': {
     engine: 'model-3d',
     title: '3D-разрез: Редуктор стеклоочистителя и концевик парковки',
-    task: 'Запусти 3D-разрез и сравни доводку по медной дорожке 53a → 53e, торможение на массу 31 и остановку посреди стекла при обрыве парковки.',
+    task: 'В условной 3D-модели сравни выбранную скорость, OFF, доводку по 53a → 53e, остановку при обрыве пути и powered stall; распиновка не универсальна.',
     activationMode: 'click',
     fullscreenUrl: '/models-3d/automotive-wiper-park.html',
     config: { iframeSrc: '/models-3d/automotive-wiper-park.html' },
-  },
-  '/course-images/module_07/fig_03_window_reverse_door_boot.svg': {
-    engine: 'pwm',
-    title: 'Интерактив: Реверс стеклоподъёмника (H-мост)',
-    task: 'Переключай подъём/опускание и проверь срабатывание защиты при клине стекла.',
-    fullscreenUrl: '/simulators?tab=pwm',
-    config: { dutyPct: 100, command: 'forward', fault: 'mechanical-jam' },
-  },
-  '/course-images/module_07/fig_04_central_lock_switches.svg': {
-    engine: 'pwm',
-    title: 'Интерактив: Полярность приводов центрального замка',
-    task: 'Переключи «Вперёд → Реверс» и проследи открытые ключи Q1–Q4.',
-    fullscreenUrl: '/simulators?tab=pwm',
-    config: { dutyPct: 100, command: 'reverse' },
-  },
-  '/course-images/module_07/fig_05_bcm_door_can_lin.svg': {
-    engine: 'can-lin',
-    title: 'Интерактив: Дверные модули по шине LIN',
-    task: 'Проверь обрыв ветки LIN и КЗ на массу.',
-    fullscreenUrl: '/simulators?tab=can-lin',
-    config: { busMode: 'lin', terminators: 0, fault: 'none' },
   },
 
   // === Модуль 08: Электродвигатели ===
