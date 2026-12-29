@@ -1,5 +1,5 @@
-import type {PresentationPort} from './presentationPort';
 /// <reference types="vite/client" />
+import type {PresentationPort} from './presentationPort';
 // Authoring uses small UID-keyed records and explicit legacy alias tables.
 // Public compatibility API retains W41's Fault/seed/caseId and save shape.
 import legacyV1 from './entities/legacy/orderAliasesV1.json';
