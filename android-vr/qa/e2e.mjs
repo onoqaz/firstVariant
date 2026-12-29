@@ -1,6 +1,7 @@
 import {compatFitmentFlow} from './family/fitmentFlow.mjs';
 import {shortFlow} from './family/shortFlow.mjs';
 import {mobileArrivalFlow} from './family/mobileArrivalFlow.mjs';
+import {campaignFixtureCollector} from './family/campaignFixtures.mjs';
 import {chromium} from 'playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 import {existsSync,readFileSync} from 'node:fs';
@@ -20,6 +21,7 @@ const expectedUnmapped=expectedCourse.filter(row=>{
 });
 const base=process.env.BASE_URL||'http://localhost:8082/';
 const artifacts=process.env.ARTIFACTS||'../artifacts';
+const fixtureCollector=campaignFixtureCollector(artifacts);
 const portableDir=await mkdtemp(path.join(tmpdir(),'contact-save-qa-'));const portablePath=path.join(portableDir,'actual-export.json');
 await mkdir(artifacts,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -68,6 +70,7 @@ const harnessPlay=async(fault,repairLabel)=>{
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');assert.ok((await stage.textContent()).includes('Удали'));
  await snap(fault==='wire'?'62-tracer-open':'63-tracer-resistive');
  if(fault==='wire')harnessMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));
+ if(fault==='wire')await fixtureCollector.capture('mobile-wire',page,{priorRaw:harnessMobileSave});
  await hclick('tool-cutters');await hclick('segment-s0');assert.ok((await stage.textContent()).includes('Удали'));
  await hclick('segment-'+section);await hclick('wire-B');assert.ok((await page.getByTestId('message').textContent()).includes('не соответствует'));
  await hclick('wire-A');await hclick('tool-stripper');await hclick('joint-left');
@@ -248,6 +251,7 @@ try{
  }
  // Close the actual tab (not just reload), then open a fresh one in the same browser profile.
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
+ await fixtureCollector.capture('career-04',page);
  await page.close();page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto(base,{waitUntil:'networkidle'});await phase('Заказ выдан');
  assert.ok((await page.locator('.status').textContent()).includes('400 XP'));
@@ -350,7 +354,7 @@ try{
   await trimObserve(false,supplyFault);
   await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));const missing=await page.getByTestId('order-feedback').textContent();assert.ok(missing.includes('Трассер: впускной стык')&&missing.includes('двигатель остановлен, питание отключено'));
   await click('Записать независимый отчёт подачи');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));
-  if(!supplyFault){trimMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('81-trim-before');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));}
+  if(!supplyFault){trimMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await fixtureCollector.capture('mobile-trim',page,{priorRaw:trimMobileSave});await snap('81-trim-before');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));}
   await page.getByTestId('tracer-power').click();assert.ok((await page.getByTestId('tracer-message').textContent()).includes('Останови двигатель'));assert.ok(await page.getByTestId('tracer-record').isDisabled());await click('Остановить двигатель');await click('Отключить питание цепи');await traceIntake(!supplyFault,!supplyFault);
   await click(wrong);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('выбранная гипотеза не подтверждается'));assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('9/9'));
   await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('0/9'));
@@ -375,7 +379,7 @@ try{
   await click('A + B');await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('два канала'));await click('Только A');
   await click('Записать два канала осциллографа');assert.ok((await page.getByTestId('message').textContent()).includes('Подключи два канала'));
   assert.ok((await page.getByTestId('scope-capture-status').textContent()).includes('опору к массе'));assert.equal(await page.getByTestId('scope-trace-A').count(),0);
-  if(xp==='1200'){scopeMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await page.getByTestId('scope-instrument').scrollIntoViewIfNeeded();await snap('78-scope-disconnected');}
+  if(xp==='1200'){scopeMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await fixtureCollector.capture('mobile-scope',page,{priorRaw:scopeMobileSave});await page.getByTestId('scope-instrument').scrollIntoViewIfNeeded();await snap('78-scope-disconnected');}
   for(const node of ['scopeSource','scopeReceived','scopeGround'])await page.getByTestId('scope-node-'+node).click();
   assert.ok((await page.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));
   assert.equal(await page.getByTestId('scope-trace-A').count(),1);assert.equal(await page.getByTestId('scope-trace-B').count(),1);
@@ -467,7 +471,7 @@ try{
    await testContacts();assert.equal(await page.getByTestId('connector-read-0-1-B').textContent(),'OL');assert.equal(await page.getByTestId('connector-read-0-2-B').textContent(),'Замкнута');
    await c('confirm-2');assert.ok((await stage.textContent()).includes('выбери контакт'));await c('confirm-1');await c('lock');await c('tool-pick');await c('1-front');assert.ok((await stage.textContent()).includes('экстрактор'));await c('tool-extractor');await c('2-front');await c('1-front');
    await c('part-B');assert.ok((await page.getByTestId('message').textContent()).includes('не соответствует'));await c('part-A');
-   connectorMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await page.getByTestId('connector-repair').scrollIntoViewIfNeeded();await snap('69-connector-extracted');
+   connectorMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await fixtureCollector.capture('mobile-x2',page,{priorRaw:connectorMobileSave});await page.getByTestId('connector-repair').scrollIntoViewIfNeeded();await snap('69-connector-extracted');
    await page.reload({waitUntil:'networkidle'});await page.getByTestId('connector-repair').waitFor();assert.equal(await page.getByTestId('connector-part-A').getAttribute('aria-pressed'),'true');
    await c('tool-stripper');await c('wire');await c('tool-pliers');await c('wire');assert.ok((await page.getByTestId('message').textContent()).includes('Пассатижи'));await c('tool-crimper');await c('wire');await c('tool-inspect');await c('wire');await c('1-front');await c('pull');
    await c('lock');assert.ok((await page.getByTestId('message').textContent()).includes('четыре'));await c('tool-tester');await testContacts();assert.equal(await page.getByTestId('connector-read-1-1-B').textContent(),'Замкнута');
@@ -484,6 +488,7 @@ try{
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report('Window '+xp+': exact missing guide notification, distinct observations, rejected contrary diagnosis and safe final control');
   report(answer+': two door positions, voltage/current/motion and independent mechanical proof');
+  if(xp==='1900')await fixtureCollector.capture('career-19',page);
  }
  await snap('32-body-orders');
  const sensorNodes=['sensorRefSource','sensorRefA','sensorRefB','sensorGndA','sensorGndB','sensorASignal','sensorAInput','sensorBSignal','sensorBInput'];
@@ -500,6 +505,7 @@ try{
   await click('Подключить питание цепи');await click('Включить датчики');await sensorObserve('A');await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('sensor-checklist').textContent()).includes('5/10'));const partial=await page.getByTestId('order-feedback').textContent();assert.ok(partial.includes('после ремонта')&&partial.includes('Положение B')&&partial.includes('Опора A'));if(xp==='2000')await snap('60-sensor-retest-missing');
   await sensorObserve('B');await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(answer+': scanner and both branch values in two modes, defer, safe repair and independent retest');
+  if(xp==='2000')await fixtureCollector.capture('career-20',page);
  }
  report('Analog sensor checklist shows both positions independently, exact missing groups and probes after repair');
  await snap('38-sensor-orders');
@@ -517,7 +523,7 @@ try{
   await ntcPowered(before);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('10/12'));await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Сопротивление'));
   await click('Выключить цепь ECT');await click('Отключить питание цепи');await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Соедини')||(await page.getByTestId('message').textContent()).includes('соедини'));
   await ntcResistance(ohms);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));await click(wrong);await phase('Диагностика');
-  if(xp==='2200'){ntcMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('72-ntc-proof');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));}
+  if(xp==='2200'){ntcMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await fixtureCollector.capture('mobile-ntc',page,{priorRaw:ntcMobileSave});await snap('72-ntc-proof');await page.reload({waitUntil:'networkidle'});await phase('Диагностика');assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));}
   await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
   await ntcResistance([[20,'2490.00'],[80,'330.00']]);await click('Выдать автомобиль');await phase('Контроль результата');
   await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');await ntcPowered([[20,'2.50','0.00'],[80,'0.59','0.00']]);await snap(xp==='2200'?'73-ntc-bias-retest':'74-ntc-return-retest');
@@ -535,7 +541,7 @@ try{
    await timingCursor('spark',spark);await timingCursor('tdc',10);
    assert.ok((await page.getByTestId('scope-capture-status').textContent()).includes('можно записывать'));
    await click('Записать измеренный угол');assert.ok((await page.getByTestId('message').textContent()).includes('Записано'));
-   if(!after&&mode==='load'&&!referenceFault){timingMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await snap('82-timing-cursors');}
+   if(!after&&mode==='load'&&!referenceFault){timingMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await fixtureCollector.capture('mobile-timing',page,{priorRaw:timingMobileSave});await snap('82-timing-cursors');}
    await click('Остановить просмотр архива');await click('Снять щупы осциллографа');await click('Отключить питание модели');await click('Принять независимый отчёт входа');
   }
  };
@@ -556,6 +562,7 @@ try{
  assert.ok((await page.locator('.archive-order').first().textContent()).includes('12.40 В'));
  await page.locator('.archive-order button').nth(20).click();assert.ok((await page.locator('.archive-order').nth(20).textContent()).includes('Опора: источник / A / B'));await page.locator('.archive-order button').nth(22).click();assert.ok((await page.locator('.archive-order').nth(22).textContent()).includes('Сопротивление снятого с цепи NTC'));await page.locator('.archive-order button').last().click();assert.ok((await page.locator('.archive-order').last().textContent()).includes('CKP/CMP'));await snap('15-progress-book');await page.reload({waitUntil:'networkidle'});await click('КПК');assert.equal(await page.locator('.archive-order').count(),25);
  report('RPG skills, actual completed measurement archives and persistence');
+ await fixtureCollector.capture('career-25',page);
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await contactPlay();await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
@@ -734,6 +741,7 @@ try{
  report('Three pre-purchase reports grant rewards once, survive reload, map actual evidence to M37 and M42');
  const actualDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Скачать сохранение',exact:true}).click();
  const exported=await actualDownload;assert.equal(exported.suggestedFilename(),'contact-progress.json');await exported.saveAs(portablePath);
+ await fixtureCollector.capture('portable-25-purchase-3',page,{downloadPath:portablePath});
 
 
  // New browser save: interact with the actual master mesh through the camera.
@@ -980,6 +988,7 @@ try{
   report('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 25 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
  }finally{await secure.close();await secureBrowser.close();relay.closeAllConnections();await new Promise(resolve=>relay.close(resolve));}
  assert.deepEqual(errors,[]);result.passed=true;
+ await fixtureCollector.finish(result);
  console.log(JSON.stringify(result,null,2));
 }catch(e){
  result.passed=false;result.failure=String(e);await snap('failure').catch(()=>{});console.error(e);process.exitCode=1;
