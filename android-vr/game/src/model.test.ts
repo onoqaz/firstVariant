@@ -188,10 +188,10 @@ describe('practice state',()=>{
   expect(s.phase).toBe('done');expect(s.xp).toBe(0);expect(s.cash).toBe(0);expect(reduce(s,{type:'nextOrder'})).toEqual(s);
  });
 });
-describe('multi-tool mixture orders',()=>{
+describe('legacy saved multi-tool mixture orders',()=>{
  for(const [seed,fault,wrong] of [[9,'intakeLeak','fuelSupply'],[10,'fuelSupply','intakeLeak']] as const){
   it('mixture evidence and repeat tests '+fault,()=>{
-   let s=apply(initialState(seed),{type:'start',seed});
+   let s=apply(initialState(seed),{type:'start',seed});delete s.trim; // save predating W40, old evidence path preserved
    expect(reduce(s,{type:'scanMixture',regime:'idle'}).mixture).toHaveLength(0);
    s=apply(s,{type:'toggleLights'},{type:'scanMixture',regime:'idle'},{type:'scanMixture',regime:'load'},{type:'fuelMixture'});
    expect(hasProof(s,fault)).toBe(false);

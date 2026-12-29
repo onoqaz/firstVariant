@@ -1,3 +1,4 @@
+import {isTiming} from './engineEvidenceModel';
 import {isNtc} from './ntcModel';
 import {EXTRA_POINTS,WIRES,meterPoints,clampWires,type ClampWire,type ExtraPoint} from './instrument';
 import {meterReading,meterText} from './model';
@@ -342,7 +343,7 @@ export default function Workshop({state,onInteract}:Props){
    sensorRefSource:[1.64,1.56,-1.33],sensorRefA:[1.64,1.56,-.77],sensorRefB:[1.64,1.56,-.21],
    sensorGndA:[1.64,.72,-1.33],sensorGndB:[1.64,.72,-.77],
    sensorASignal:[1.64,1.13,-1.33],sensorAInput:[1.64,1.13,-.77],
-   sensorBSignal:[1.64,1.13,-.21],sensorBInput:[1.64,1.13,.35],scopeSource:[1.64,1.40,-1.18],scopeReceived:[1.64,1.40,-.60],scopeGround:[1.64,.86,-.60]
+   sensorBSignal:[1.64,1.13,-.21],sensorBInput:[1.64,1.13,.35],scopeSource:[1.64,1.40,-1.18],scopeReceived:[1.64,1.40,-.60],scopeGround:[1.64,.86,-.60],trimSource:[1.64,1.40,-1.18],trimFeed:[1.64,1.40,-.60],trimGround:[1.64,.86,-.60],timingTdc:[1.64,1.40,-1.18],timingSpark:[1.64,1.40,-.60],timingGround:[1.64,.86,-.60]
   };
   // The training breakout strip is adjacent to the car, not a hidden real ECU connector.
   const breakoutBox=box(1.76,1.15,-.53,.13,1.12,2.02,'#4a5c5b');box(1.78,.36,-.53,.12,.73,.89,'#53635e');
@@ -406,7 +407,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
    const starter=isStarterCase(stateRef.current.variant),relay=isRelayCase(stateRef.current.variant);
    const state=stateRef.current,points=meterPoints(state.variant),wires=clampWires(state.variant);
-   const selectable=targetList.filter(t=>(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||(isSignalCase(state.variant)&&state.phase!=='repair'&&String(t.id).startsWith('scope'))||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
+   const selectable=targetList.filter(t=>(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
@@ -452,7 +453,7 @@ export default function Workshop({state,onInteract}:Props){
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    const allowed=meterPoints(s.variant),allowedWires=clampWires(s.variant),probeOn=s.tool&&s.mode!=='off'&&s.mode!=='clamp'&&s.phase!=='repair';
@@ -462,7 +463,7 @@ export default function Workshop({state,onInteract}:Props){
    for(const [i,tag] of relayTags.entries()){tag.visible=probeOn&&allowed.includes((['relayIn','relayOut','relayCoil','relayReturn'] as const)[i]);tag.quaternion.copy(camera.quaternion);}
    for(const t of terminalLabels){t.mesh.visible=probeOn&&allowed.includes(t.point);t.mesh.quaternion.copy(camera.quaternion);}
    renderer.domElement.dataset.terminalMarkings=terminalLabels.filter(t=>t.mesh.visible).map(t=>t.label).join(',');
-   for(const {point,mesh} of extraTags){mesh.visible=(probeOn&&allowed.includes(point))||(isSignalCase(s.variant)&&s.phase!=='repair'&&point.startsWith('scope'));mesh.quaternion.copy(camera.quaternion);}
+   for(const {point,mesh} of extraTags){mesh.visible=(probeOn&&allowed.includes(point))||((isSignalCase(s.variant)&&point.startsWith('scope')||isTiming(s.variant)&&point.startsWith('timing'))&&s.phase!=='repair');mesh.quaternion.copy(camera.quaternion);}
    for(const {wire,mesh,cable} of wireTags){mesh.visible=s.tool&&s.mode==='clamp'&&s.phase!=='repair'&&allowedWires.includes(wire);cable.visible=allowedWires.includes(wire);mesh.quaternion.copy(camera.quaternion);}
    breakoutBox.visible=true;breakoutLabel.visible=true;gen.visible=isChargeCase(s.variant);
    if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else doorWindow.visible=false;
