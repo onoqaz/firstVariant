@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-import {aimAt,aimAndUse,walkTo} from '../family/spatial.mjs';
+import {aimAtFast as aimAt,aimAndUseFast as aimAndUse,walkToFast as walkTo} from '../family/spatial.mjs';
 import {watchErrors,openPanel,closePanel} from '../family/support.mjs';
 import {mobileArrivalFlow} from '../family/mobileArrivalFlow.mjs';
 import {installIdleProfile,profileIdle,profileMovement} from './idle-profile.mjs';

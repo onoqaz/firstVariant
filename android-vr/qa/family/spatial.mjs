@@ -43,3 +43,54 @@ export async function walkTo(page,x,z){
  }
  throw Error('Cannot reach physical waypoint '+[x,z]+' from '+await canvas.getAttribute('data-position'));
 }
+
+// Fast QA path established by the W54 cable-tracer scenario. We retain the
+// native pointer/keyboard events and observed canvas pose, not engine writes.
+// Only world.spec uses it initially: avoid changing unrelated proof scenarios
+// during this retry; unify the wire helper after real cross-scenario parity.
+export async function aimAtFast(page,x,y,z){
+ const canvas=page.getByTestId('workshop-canvas');
+ await expect(canvas).toHaveAttribute('data-ready','true');
+ await expect(canvas).toHaveAttribute('data-yaw',/^-?\d/);
+ await expect(canvas).toHaveAttribute('data-position',/\d/);
+ const pose=await canvas.evaluate(el=>({position:el.dataset.position.split(',').map(Number),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch)}));
+ const [px,py,pz]=pose.position,desired=Math.atan2(-(x-px),-(z-pz));
+ const delta=Math.atan2(Math.sin(desired-pose.yaw),Math.cos(desired-pose.yaw));
+ const targetPitch=Math.max(-1.35,Math.min(1.35,Math.atan2(y-py,Math.hypot(x-px,z-pz))));
+ const pitchDelta=targetPitch-pose.pitch,bounds=await canvas.boundingBox();
+ if(!bounds)throw Error('World canvas is not visible');
+ const cx=bounds.x+bounds.width/2,cy=bounds.y+bounds.height/2,moveX=-delta/.0032,moveY=-pitchDelta/.0032;
+ if(Math.abs(moveX)+Math.abs(moveY)>=3){
+  const parts=Math.max(1,Math.ceil(Math.max(Math.abs(moveX)/Math.max(1,bounds.width/2-18),Math.abs(moveY)/Math.max(1,bounds.height/2-18))));
+  for(let n=0;n<parts;n++){
+   await page.mouse.move(cx,cy);await page.mouse.down();
+   await page.mouse.move(cx+moveX/parts,cy+moveY/parts);await page.mouse.up();
+  }
+  await page.waitForFunction(({yaw,pitch})=>{
+   const el=document.querySelector('[data-testid="workshop-canvas"]');
+   const actualYaw=Number(el?.dataset.yaw),actualPitch=Number(el?.dataset.pitch);
+   const angle=Math.atan2(Math.sin(actualYaw-yaw),Math.cos(actualYaw-yaw));
+   return Number.isFinite(angle)&&Number.isFinite(actualPitch)&&Math.abs(angle)<.016&&Math.abs(actualPitch-pitch)<.016;
+  },{yaw:pose.yaw+delta,pitch:targetPitch},{timeout:12000});
+ }
+ return canvas;
+}
+export async function aimAndUseFast(page,x,y,z,label){
+ const canvas=await aimAtFast(page,x,y,z);
+ await expect(page.locator('.scene-help')).toContainText(label);
+ await canvas.click();
+}
+export async function walkToFast(page,x,z){
+ const canvas=page.getByTestId('workshop-canvas'),deadline=Date.now()+60000;
+ while(Date.now()<deadline){
+  await expect(canvas).toHaveAttribute('data-position',/\d/);
+  const [px,,pz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+  if(Math.hypot(x-px,z-pz)<.45)return;
+  await aimAtFast(page,x,1.65,z);
+  await canvas.focus();await page.keyboard.down('w');
+  try{await page.waitForFunction(([tx,tz])=>{const [x,,z]=document.querySelector('canvas')?.dataset.position?.split(',').map(Number)||[];return Math.hypot(tx-x,tz-z)<.45;},[x,z],{timeout:7000});return;}
+  catch(error){if(error.name!=='TimeoutError')throw error;}
+  finally{await page.keyboard.up('w');}
+ }
+ throw Error('Cannot reach physical waypoint '+[x,z]+' from '+await canvas.getAttribute('data-position'));
+}
