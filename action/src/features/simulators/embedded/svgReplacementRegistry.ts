@@ -672,13 +672,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     config: { preset: 'flood-car-zones' },
   },
 
-  // === Модуль 39: Итоговый проект ===
-  '/course-images/module_39/fig_05_starter_trace_example.svg': {
-    engine: 'probe-trace',
-    title: 'Интерактив: Трасса запуска стартера (50 / 30 / G102)',
-    task: 'Проверь падение напряжения под нагрузкой на косичке массы блока ДВС.',
-    config: { preset: 'starter-trace', fault: 'bad-ground' },
-  },
+  // M39: оригинальная условная таблица до/после; не заменять показания другой моделью.
 
   // === Дополнительная партия (22 SVG): расширение интерактивного покрытия до 125/206 ===
   '/course-images/module_03/fig_04_alternator_diode_brush_check.svg': {

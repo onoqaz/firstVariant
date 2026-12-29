@@ -648,9 +648,10 @@ export const COURSE_MODULES:CourseModule[]=[
     ],
     "next": "Личный архив, игровой TSB с совпадающей комплектацией, контроль повторного визита",
     "file": "Module_38_Методология_TSB_и_бизнес_диагноста.md",
-    "sourceSha": "01860e894e5df8c33b97bfc0b3b854233716b2a4",
+    "sourceSha": "f4cee8d1eaad9631bedda5006183e5180ee8fce8",
     "question": "Module_38_Методология_TSB_и_бизнес_диагноста_questions.md",
-    "questionSha": "83f497523a5b9aba4661b1d42bb96876a9f30a05"
+    "questionSha": "bb1a1f5f9df88af9b3b64130087e60d5bb0bb999",
+    "editorialReviewed": true
   },
   {
     "id": 39,
@@ -664,11 +665,12 @@ export const COURSE_MODULES:CourseModule[]=[
       "L2-030"
     ],
     "labs": [],
-    "next": "Отдельная аттестация с несколькими жалобами, отчётом и защитой вывода",
+    "next": "Учебная защита с несколькими жалобами, отчётом и границами вывода",
     "file": "Module_39_Итоговый_проект.md",
-    "sourceSha": "775144f6aeec609e7d6bf4cd9a1b64ebe1b38f6a",
+    "sourceSha": "e10404c6178850b20cf140000bd331033400b211",
     "question": "Module_39_Итоговый_проект_questions.md",
-    "questionSha": "134bd4a77a502638b384e847cd5a7356761cbc74"
+    "questionSha": "4da1a31840ea8498eb939b3928e0dce89bc65a12",
+    "editorialReviewed": true
   },
   {
     "id": 40,

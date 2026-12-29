@@ -10,7 +10,7 @@ const course=path.join(root,'курс по автоэлектрике');
 const data=path.join(root,'action','public','data');
 const sourceFiles=fs.readdirSync(course).filter(f=>/^Module_\d+[a-z]?_.+\.md$/i.test(f)&&!f.endsWith('_questions.md'));
 const moduleId=f=>f.match(/^Module_(\d+[a-z]?)_/i)[1];
-const reviewed=new Set(['01','02','03','04','05','09','16','18','19','20','22','23','24','25','26','27','31','32','33','34','35','36','37','42','43','44']);
+const reviewed=new Set(['01','02','03','04','05','09','16','18','19','20','22','23','24','25','26','27','31','32','33','34','35','36','37','38','39','42','43','44']);
 const blind=JSON.parse(fs.readFileSync(path.join(data,'blind-cases.json'),'utf8'));
 assert.equal(blind.length,15,'M27 archive case count');
 assert.deepEqual(blind.map(x=>x.id),Array.from({length:15},(_,i)=>'case-'+(i+1)),'M27 stable case IDs');
