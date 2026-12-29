@@ -69,9 +69,9 @@ export default function Workshop({state,onInteract,presentation}:Props){
     const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
     const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
   };
-  const marker=(x:number,y:number,z:number,id:InteractId,label:string,color='#e9bb68')=>{
+  const marker=(x:number,y:number,z:number,id:InteractId,label:string,color='#e9bb68',visualScale=1)=>{
     const a=new T.Mesh(new T.SphereGeometry(.095,12,10),new T.MeshBasicMaterial({color}));a.position.set(x,y,z);scene.add(a);
-    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide}));a.add(ring);
+    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide}));a.add(ring);a.scale.setScalar(visualScale);
     const hit=new T.Mesh(new T.SphereGeometry(.23,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(a.position);scene.add(hit);
     targetList.push({mesh:hit,id,label});if(id in POINTS)pointPositions.set(id as Point,a.position.clone());return a;
   };
@@ -165,14 +165,14 @@ export default function Workshop({state,onInteract,presentation}:Props){
   box(21.87,1.36,11.95,.9,2.7,.10,'#647b7d');box(21.87,2.74,11.38,1.25,.12,1.4,'#758c8c');
   for(const x of [21.43,22.31])box(x,1.35,10.88,.09,2.7,.09,'#4d6366');
   box(21.87,.45,11.70,.85,.12,.4,'#957c5e');
-  txt('МЕХАНИЧЕСКАЯ',1.15,.24,21.87,2.45,11.88,0,'#e8e2c5','#395659');marker(21.86,1.78,11.01,'busStop',worldObjectLabel('busStop','scene'));
-  box(10.0,1.38,9.8,.76,1.05,.12,'#746b54');txt('ОБЪЯВЛЕНИЯ',.7,.19,10.0,1.75,9.69,0);marker(10.0,1.4,9.56,'streetNotice',worldObjectLabel('streetNotice','scene'));
+  txt('МЕХАНИЧЕСКАЯ',1.15,.24,21.87,2.45,11.88,Math.PI,'#e8e2c5','#395659');marker(21.86,1.78,11.01,'busStop',worldObjectLabel('busStop','scene'),'#e9bb68',.48);
+  box(10.0,1.38,9.8,.76,1.05,.12,'#746b54');txt('ОБЪЯВЛЕНИЯ',.7,.19,10.0,1.75,9.69,Math.PI);marker(10.0,1.4,9.56,'streetNotice',worldObjectLabel('streetNotice','scene'),'#e9bb68',.50);
   for(let x=10.5;x<22.5;x+=2.0)box(x,.16,15.1,1.9,.35,.25,'#83918a');
   // W03: continuous route from street to the protagonist's modest room.
   addHomeScene({scene,box,surface,txt,readText:uid=>text(uid,presentation),occluders});
   addRouteScenery({scene,txt,readText:uid=>text(uid,presentation)});
   const homeJournal=homeAnchors.journal.position;
-  marker(homeJournal[0],homeJournal[1],homeJournal[2],'homeJournal',worldObjectLabel('homeJournal','scene'));
+  marker(homeJournal[0],homeJournal[1],homeJournal[2],'homeJournal',worldObjectLabel('homeJournal','scene'),'#e9bb68',.48);
   // W26: continuous eastern approach and dismantler's yard, behind the bus stop.
   surface(box(23.3,-.10,10.35,1.6,.15,9.7,'#a8aaa0'),'asphalt',2,7);
   surface(box(29.65,-.09,10.25,10.7,.16,9.1,'#9d9684'),'concrete',8,7);
