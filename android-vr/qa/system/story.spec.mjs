@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-import {controls,playerSlots,watchErrors} from '../family/support.mjs';
+import {openPanel,controls,playerSlots,watchErrors} from '../family/support.mjs';
 
 const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8'));
 test('Normal career: six real orders, four systems, trusted final report, both endings and v1 reload',async({page},testInfo)=>{
@@ -77,7 +77,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
   await expect(page.locator('.world-dialog')).toContainText('Добро пожаловать');
   await expect.poll(async()=>(await primary())?.storyEnding).toEqual({choiceUid:choice,caseUid:'order.0014'});
   const after=await primary();expect(after.xp).toBe(before.xp);expect(after.cash).toBe(before.cash);expect(after.history).toEqual(before.history);
-  await page.reload();await saveReady();await page.getByTestId('story-open').click();await expect(page.getByTestId('story-complete')).toContainText(title);
+  await page.reload();await saveReady();await openPanel(page);await page.getByTestId('story-open').click();await expect(page.getByTestId('story-complete')).toContainText(title);
   expect((await primary()).storyEnding).toEqual({choiceUid:choice,caseUid:'order.0014'});
  };
  await verify('story.ending.workshop','Своё место · диагност');

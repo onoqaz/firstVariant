@@ -11,16 +11,27 @@ export function watchErrors(page) {
   page.on('response',response=>{if(response.status()>=400)errors.push(response.status()+' '+response.url());});
   return errors;
 }
+export async function openPanel(page) {
+  const toggle=page.getByTestId('panel-toggle');
+  if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+  await expect(page.getByTestId('diagnostic-panel')).toBeVisible();
+}
+export async function closePanel(page) {
+  if(await page.getByTestId('panel-toggle').getAttribute('aria-expanded')==='true')await page.getByTestId('panel-close').click();
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+}
 export function controls(page) {
   const button=name=>page.getByRole('button',{name,exact:true});
-  const click=async name=>button(name).click();
+  const click=async name=>{await openPanel(page);await button(name).click();};
   const phase=async name=>expect(page.getByTestId('phase')).toContainText(name);
   const chooseMode=async mode=> {
+    await openPanel(page);
     const take=button('Взять мультиметр');
     if(await take.count())await take.click();
     await page.getByTestId('meter-mode-'+mode).click();
   };
   const measure=async(red,black,expected,{prefix='point-',clear=true}={})=>{
+    await openPanel(page);
     if(clear)await click('Снять щупы');
     await page.getByTestId(prefix+red).click();
     await page.getByTestId(prefix+black).click();
@@ -44,6 +55,7 @@ export async function openDebug(page,testInfo,{uid,caseId}) {
     api.loadOrder(uid,'diagnose');
     return entry;
   },{uid,caseId});
+  await openPanel(page);
   const card=page.getByTestId('client-card');
   await expect(card).toHaveAttribute('data-order-uid',uid);
   // Independent source projection check: the actual scoped presentation leaves

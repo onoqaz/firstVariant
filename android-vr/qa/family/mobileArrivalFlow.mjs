@@ -7,12 +7,16 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  await canvas.waitFor({state:'visible'});
  await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.ready==='true');
  assert.equal(await canvas.getAttribute('data-spawn'),'arrival');
- await page.getByTestId('arrival-orientation').waitFor({state:'visible'});
+ await page.getByTestId('world-map-toggle').waitFor({state:'visible'});
+ assert.equal(await page.getByTestId('diagnostic-panel').isVisible(),false);
  assert.equal(await page.getByTestId('client-card').count(),0);
  await page.waitForFunction(()=>['owner','guarded'].includes(document.querySelector('[data-testid="save-writer"]')?.dataset.mode));
  await onArrival();
+ await page.getByTestId('panel-toggle').tap();
  await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();
  await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.spawn==='workshop'&&document.querySelector('[data-testid="phase"]')?.textContent?.includes('Диагностика'));
+ await page.getByTestId('panel-close').tap();
+ await page.getByTestId('diagnostic-panel').waitFor({state:'hidden'});
  await onWorkshop();
 
  // New arrival shortcut has moved the player to the original workshop spawn.

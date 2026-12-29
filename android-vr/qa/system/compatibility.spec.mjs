@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {fitRaw,fitAssembly} from '../family/fitmentFlow.mjs';
-import {controls,playerSlots,watchErrors} from '../family/support.mjs';
+import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 
 test('expert compatibility: physical connector/fitment and functional output, documented reversible adapter, safety refusal',async({page},testInfo)=>{
  test.setTimeout(240000);
@@ -19,7 +19,7 @@ test('expert compatibility: physical connector/fitment and functional output, do
   if(!rejected)throw Error('Unknown debug specialist UID accepted');
   api.loadCompatibility('K-02');
  });
- await expect(id('debug-note')).toBeVisible();
+ await openPanel(page);await expect(id('debug-note')).toBeVisible();
  await click('Согласовать требования клиента');
  await id('part-V-91').click();await click('Заполнить паспорт совместимости');
  await click('Испытать: Номинальный режим');await expect(id('message')).toContainText('не разрешено');
@@ -60,7 +60,7 @@ test('expert compatibility: physical connector/fitment and functional output, do
  expect(await page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'compatibility',job:'K-05',xp:0,cash:0,ephemeral:true});
  await expect(page.getByLabel('Загрузить сохранение')).toHaveCount(0);
  expect(await playerSlots(page)).toEqual(normal);
- await page.goto('/');await phase('Диагностика');
+ await page.goto('/');await openPanel(page);await phase('Диагностика');
  await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
  expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
  // Explicit migration/security regression: even an otherwise legitimate
