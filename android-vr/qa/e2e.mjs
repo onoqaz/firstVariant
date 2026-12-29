@@ -588,7 +588,7 @@ try{
  await click('Записать штатный эталон');const high=page.getByRole('slider',{name:'Высокая нагрузка',exact:true});await high.focus();await high.press('End');
  for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Тест: '+label);
  await click('Сохранить учебную калибровку');assert.ok((await page.getByTestId('tuning-message').textContent()).includes('запрещено'));
- await click('Вернуть штатную карту');const low=page.getByRole('slider',{name:'Низкая нагрузка',exact:true});await low.focus();for(let n=0;n<4;n++)await low.press('ArrowRight');for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Тест: '+label);
+ await click('Вернуть штатную карту');const graphPoint=page.getByTestId('tune-graph-point-0');await graphPoint.focus();await graphPoint.press('ArrowUp');assert.equal(await graphPoint.getAttribute('aria-valuenow'),'101');assert.ok((await page.getByTestId('tune-plot-result-0').textContent()).includes('Не испытано'));await click('Вернуть штатную карту');assert.equal(await graphPoint.getAttribute('aria-valuenow'),'100');const low=page.getByRole('slider',{name:'Низкая нагрузка',exact:true});await low.focus();for(let n=0;n<4;n++)await low.press('ArrowRight');for(const label of ['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'])await click('Тест: '+label);
  await click('Сохранить учебную калибровку');assert.ok((await page.getByTestId('tuning-message').textContent()).includes('✓'));await snap('21-tuning');
  await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('Специализация · 5/5'));
  await page.reload({waitUntil:'networkidle'});await click('КПК');assert.ok((await page.locator('.progress-book').textContent()).includes('Специализация · 5/5'));
@@ -692,7 +692,7 @@ try{
  for(let i=0;i<cases.length;i++){
   const job=cases[i];
   if(i){await click('Следующий клиент осмотра');await click('Согласовать независимый осмотр');}
-  for(const source of ['offer','history','scan','condition','cost'])await page.getByTestId('purchase-source-'+source).click();
+  await page.getByTestId('purchase-map-history').click();assert.ok((await page.getByTestId('purchase-source-history').textContent()).includes('✓'));for(const source of ['offer','scan','condition','cost'])await page.getByTestId('purchase-source-'+source).click();
   if(i===1){
    await page.reload({waitUntil:'networkidle'});await click('КПК');await click('Площадка осмотра · М37/42');
    assert.ok((await page.locator('.purchase-panel').textContent()).includes('Источники · 5/5'));

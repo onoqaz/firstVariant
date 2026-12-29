@@ -1,4 +1,5 @@
 import {careerMessage} from './careerCopy';
+import TuningPlot from './TuningPlot';
 import {careerInitial,careerTarget,type CareerAction,type CareerState} from './tuningCareer';
 import {TUNE_MODES,type TuneRegime} from './advancedModel';
 import type {GameState} from './model';
@@ -15,7 +16,7 @@ export default function TuningCareer({state,onAction}:{state:GameState;onAction:
  {s.stage==='baseline'&&<><h3>Штатный эталон</h3><div className="lab-options">{TUNE_MODES.map((label,i)=><button key={label} onClick={()=>onAction({type:'reference',mode:i as TuneRegime})}>{s.reference[i as TuneRegime]?'✓ ':''}Эталон: {label}</button>)}</div></>}
  {s.stage==='candidate'&&<>
   <h3>Карта-кандидат</h3><div className="tune-sliders">{TUNE_MODES.map((label,i)=><label key={label}>{label}<b>{s.map[i]}</b><input type="range" min="85" max="115" value={s.map[i]} aria-label={'Кандидат: '+label} onChange={e=>onAction({type:'edit',mode:i as TuneRegime,value:Number(e.target.value)})}/></label>)}</div>
-  <button className="secondary" onClick={()=>onAction({type:'restore'})}>Восстановить штатную карту</button>
+  <TuningPlot map={s.map} baseline={s.reference} results={s.candidate} goal onEdit={(mode,value)=>onAction({type:'edit',mode,value})} onRestore={()=>onAction({type:'restore'})} restoreLabel="Восстановить штатную карту"/>
   <p className="tiny">Соответствие цели: {careerTarget(s.map)?'да':'нет'}. Безопасность проверяется отдельно.</p>
   {TUNE_MODES.map((label,i)=>{const r=s.candidate[i as TuneRegime],ref=s.reference[i as TuneRegime];return <div className="tune-line" key={label}><button onClick={()=>onAction({type:'test',mode:i as TuneRegime})}>Испытать кандидат: {label}</button>{r&&<small>{r.safe?'✓ Допустимо':'⚠ Риск'} · отклик {ref?.response} → {r.response} · резерв {ref?.thermalReserve} → {r.thermalReserve} · устойчивость {r.stability} · экономичность {r.economy}</small>}</div>})}
   <button className="primary" onClick={()=>onAction({type:'submit'})}>Сдать согласованный заказ</button>
