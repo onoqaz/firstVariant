@@ -26,14 +26,15 @@ import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId;
-interface Props {state:GameState;onInteract:(id:InteractId)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;spawn?:SceneSpawnId;inputBlocked?:boolean}
+interface Props {state:GameState;onInteract:(id:InteractId)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
-export default function Workshop({state,onInteract,onMeterMode,allowMeterSelector,presentation,spawn='workshop',inputBlocked=false}:Props){
+export default function Workshop({state,onInteract,onMeterMode,allowMeterSelector,presentation,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
  const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel,multimeterLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
  const zone=(z:number,x:number)=>placeLabel(zoneUid(z,x));
  const host=useRef<HTMLDivElement>(null),meterModeRef=useRef<HTMLSelectElement>(null);
  const stateRef=useRef(state), actionRef=useRef(onInteract); stateRef.current=state;actionRef.current=onInteract;
+ const zoneChangeRef=useRef(onZoneChange);zoneChangeRef.current=onZoneChange;
  const inputBlockedRef=useRef(inputBlocked);inputBlockedRef.current=inputBlocked;
  const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false),[location,setLocation]=useState(()=>zone(sceneSpawn(spawn).z,sceneSpawn(spawn).x));
  const [touchControls,setTouchControls]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(pointer: coarse)').matches);
@@ -494,7 +495,7 @@ export default function Workshop({state,onInteract,onMeterMode,allowMeterSelecto
    const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
    const moved=advanceXZ({x:camera.position.x,z:camera.position.z},dx,dz,canWalk);camera.position.x=moved.x;camera.position.z=moved.z;
    camera.rotation.set(pitch,yaw,0);
-   const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);}
+   const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);zoneChangeRef.current?.(zoneUid(camera.position.z,camera.position.x));}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
    const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed,presentation)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;renderer.domElement.dataset.orderUid=requireOrder(s.seed).uid;for(const t of targetList)if(t.id==='client')t.label=clientLabel(customerFor(s.seed,presentation)[0]);}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;

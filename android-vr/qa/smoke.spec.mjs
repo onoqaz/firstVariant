@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
@@ -160,6 +161,33 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   expect(await worldHandle.evaluate(el=>el.isConnected)).toBeTruthy();
+  // Export the actual retained local journal after the real refusal,
+  // measurement, repair and multiple reloads. No synthetic records or save edits.
+  const savedBeforeLog=await playerSlots(page);
+  await page.getByRole('button',{name:/^Журнал \d+$/}).click();
+  await expect(page.getByTestId('journal-action-log')).toBeVisible();
+  const [logDownload]=await Promise.all([page.waitForEvent('download'),page.getByTestId('journal-action-log').click()]);
+  expect(logDownload.suggestedFilename()).toBe('contact-actions.json');
+  const log=JSON.parse(await readFile(await logDownload.path(),'utf8'));
+  expect(log.schema).toBe('contact.action-log');expect(log.version).toBe(1);
+  expect(log.build.asset).toMatch(/^index-[A-Za-z0-9_-]+\.js$/);
+  expect(log.build.sha).toBeNull();expect(log.build.provenance).toBe('entry-asset-only');
+  expect(log.events.length).toBeGreaterThan(8);expect(log.events.length).toBeLessThanOrEqual(log.retention.maxEvents);
+  expect(log.events.filter(e=>e.kind==='session'&&e.name==='page-load'&&e.mode==='normal').length).toBeGreaterThanOrEqual(2);
+  const ids=log.events.map(e=>e.session+':'+e.seq);expect(new Set(ids).size).toBe(ids.length);
+  const seq=new Map(),invalidOrder=[];for(const event of log.events){if(!(event.seq>(seq.get(event.session)||0))||!Number.isFinite(Date.parse(event.at)))invalidOrder.push(event.session+':'+event.seq);seq.set(event.session,event.seq);}expect(invalidOrder).toEqual([]);
+  const rejected=log.events.find(e=>e.kind==='action'&&e.name==='diagnose'&&e.detail?.outcome==='feedback-only'&&e.feedback?.includes('Нет достаточного доказательства'));
+  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');
+  const measured=log.events.find(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.observed?.value===9.2&&e.context.red==='lampPlus'&&e.context.black==='lampMinus');
+  expect(measured).toBeTruthy();expect(measured.context.meterMode).toBe('V');expect(measured.detail.observed.unit).toBe('В');expect(measured.feedback).toContain('Записано');
+  expect(log.events.some(e=>e.kind==='ui'&&e.name==='panel-open')).toBe(true);
+  expect(log.events.some(e=>e.kind==='save')).toBe(true);
+  const forbidden=new Set(['variant','guess','fault','history','saveRevision','customerUid','vehicleUid','raw','password','email','cash','xp']);
+  const leaked=[];const checkKeys=v=>{if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){if(forbidden.has(key))leaked.push(key);checkKeys(value);}};
+  checkKeys(log);expect(leaked).toEqual([]);
+  expect(await playerSlots(page)).toEqual(savedBeforeLog);
+  await expect(page.locator('.status')).toContainText('100 XP');
+  await testInfo.attach('actual-local-action-log',{body:JSON.stringify(log,null,2),contentType:'application/json'});
   expect(errors).toEqual([]);
 });
 

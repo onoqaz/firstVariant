@@ -1,0 +1,130 @@
+import type {Action,GameState} from './model';
+import {orderBySeed} from './data/orderCatalog';
+
+export const ACTION_LOG_KEY='contact-action-log-v1';
+const VERSION=1,MAX_EVENTS=1200,MAX_BYTES=512*1024;
+type Mode='normal'|'practice'|'debug';
+type Kind='session'|'action'|'ui'|'world'|'scene'|'save'|'import'|'export';
+type Primitive=string|number|boolean|null;
+interface Data {[key:string]:Primitive|Data}
+type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
+type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
+const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
+const fields=new Set(['type','mode','kind','point','wire','lead','node','seed','bank','pid','regime','zone','temp','position','branch','timeDiv','channels','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
+const unitFields=new Set(['unit','value']);
+const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
+const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;
+const numeric=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e8?v:undefined;
+const publicText=(v:unknown)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/https?:\/\/\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[email]').slice(0,500):undefined;
+function primitive(v:unknown):Primitive|undefined{
+ if(v===null||typeof v==='boolean')return v;
+ if(typeof v==='number')return numeric(v);
+ return token(v)??undefined;
+}
+/** Only selected game action fields are retained. Never serialize an Action or GameState wholesale. */
+function selected(v:unknown,depth=0):Data{
+ const out:Data={};if(!v||typeof v!=='object'||Array.isArray(v)||depth>2)return out;
+ for(const [k,value] of Object.entries(v)){
+  if(k==='fault'){const hypothesis=token(value);if(hypothesis)out.selectedHypothesis=hypothesis;continue;}
+  if(k==='action'||k==='cursors'){
+   if(typeof value==='object'&&value!==null)out[k]=selected(value,depth+1);
+   else {const safe=primitive(value);if(safe!==undefined)out[k]=safe;}continue;
+  }
+  if(!fields.has(k))continue;const safe=primitive(value);if(safe!==undefined)out[k]=safe;
+ }
+ return out;
+}
+function stateContext(s:GameState):Context{
+ return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
+}
+const safeDetailKeys=new Set([...fields,'action','cursors','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus']);
+function safeDetail(value:unknown,depth=0):Data|undefined{
+ if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
+ const result:Data={};for(const [key,v]of Object.entries(value)){
+  if(!safeDetailKeys.has(key)&&!unitFields.has(key))continue;
+  if(v&&typeof v==='object'){const nested=safeDetail(v,depth+1);if(nested)result[key]=nested;continue;}
+  const safe=key==='unit'&&typeof v==='string'&&units.has(v)?v:primitive(v);if(safe!==undefined)result[key]=safe;
+ }
+ return result;
+}
+function readContext(value:unknown):Context|null{
+ if(!value||typeof value!=='object'||Array.isArray(value))return null;
+ const x=value as Partial<Context>,phase=token(x.phase),mode=token(x.meterMode);
+ if(!phase||!mode)return null;
+ return {orderUid:token(x.orderUid),phase,tool:x.tool===true,meterMode:mode,red:token(x.red),black:token(x.black),wire:token(x.wire),load:x.load===true,isolated:x.isolated===true};
+}
+const KINDS:readonly Kind[]=['session','action','ui','world','scene','save','import','export'];
+const MODES:readonly Mode[]=['normal','practice','debug'];
+function parseEvents(raw:string|null):Event[]{
+ if(!raw||raw.length>MAX_BYTES)return [];
+ try{
+  const x=JSON.parse(raw);if(x.version!==VERSION||!Array.isArray(x.events))return [];
+  const result:Event[]=[];
+  for(const v of x.events.slice(-MAX_EVENTS)){
+   if(!v||typeof v!=='object'||!KINDS.includes(v.kind)||!MODES.includes(v.mode)||!Number.isSafeInteger(v.seq)||v.seq<1||typeof v.at!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v.at)||!token(v.session)||!token(v.name))continue;
+   const ctx=readContext(v.context);if(!ctx)continue;
+   result.push({session:v.session,seq:v.seq,at:v.at,mode:v.mode,kind:v.kind,name:v.name,buildAsset:token(v.buildAsset),context:ctx,detail:safeDetail(v.detail),feedback:publicText(v.feedback)});
+  }
+  return result;
+ }catch{return [];}
+}
+const storageRead=()=>{try{return parseEvents(window.localStorage.getItem(ACTION_LOG_KEY));}catch{return [];}};
+function merge(a:Event[],b:Event[]):Event[]{
+ const m=new Map<string,Event>();for(const e of [...a,...b])m.set(e.session+':'+e.seq,e);
+ // Group each session by its monotonic sequence, then merge their timestamped
+ // heads. Even if a device clock moves backwards, a session cannot reorder.
+ const sessions=new Map<string,Event[]>();for(const e of m.values()){const group=sessions.get(e.session)||[];group.push(e);sessions.set(e.session,group);}
+ const groups=[...sessions.values()].map(rows=>rows.sort((a,b)=>a.seq-b.seq));
+ const indexes=groups.map(()=>0),ordered:Event[]=[];
+ while(ordered.length<m.size){
+  let best=-1;for(let i=0;i<groups.length;i++){const candidate=groups[i][indexes[i]];if(candidate&&(best<0||candidate.at<groups[best][indexes[best]].at))best=i;}
+  if(best<0)break;ordered.push(groups[best][indexes[best]++]);
+ }
+ return ordered.slice(-MAX_EVENTS);
+}
+function bounded(events:Event[]):{events:Event[];raw:string}{
+ let rows=events.slice(-MAX_EVENTS),raw=JSON.stringify({version:VERSION,events:rows});
+ // Enforce a UTF-8 byte budget as well as a count. Drop oldest batches, not newest records.
+ const encoder=new TextEncoder();
+ while(rows.length&&encoder.encode(raw).byteLength>MAX_BYTES){rows=rows.slice(Math.max(1,Math.ceil(rows.length/12)));raw=JSON.stringify({version:VERSION,events:rows});}
+ return {events:rows,raw};
+}
+function entryAsset():string|null{
+ try{const script=document.querySelector<HTMLScriptElement>('script[type="module"][src]');return token(script?new URL(script.src,document.baseURI).pathname.split('/').at(-1):null);}catch{return null;}
+}
+export function createActionJournal(){
+ const session=(()=>{try{return crypto.randomUUID();}catch{return 'session-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}})();
+ let sequence=0,started=false,events:Event[]=[],storageError=false;
+ const asset=entryAsset();
+ const append=(mode:Mode,kind:Kind,name:string,s:GameState,detail?:Data,feedback?:string)=>{
+  // Logging must never throw into a gameplay or save path.
+  try{
+   const n=token(name);if(!n)return;
+   const event:Event={session,seq:++sequence,at:new Date().toISOString(),mode,kind,name:n,buildAsset:asset,context:stateContext(s),detail:safeDetail(detail),feedback:publicText(feedback)};
+   const ring=bounded(merge(merge(events,storageRead()),[event]));events=ring.events;
+   try{window.localStorage.setItem(ACTION_LOG_KEY,ring.raw);}catch{storageError=true;}
+  }catch{storageError=true;}
+ };
+ const start=(mode:Mode,s:GameState,loadStatus:string,spawn:string)=>{
+  if(started)return;started=true;append(mode,'session','page-load',s,{loadStatus,spawn});
+ };
+ const action=(mode:Mode,a:Action,before:GameState,after:GameState,outcome:'applied'|'feedback-only'|'unchanged'|'not-applied',feedback?:string,observed?:{value:number;unit:string}|null)=>{
+  try{
+   const detail:Data={action:selected(a),phaseBefore:before.phase,orderBefore:token(before.orderUid)||token(orderBySeed(before.seed)?.uid),outcome};
+   if(observed&&Number.isFinite(observed.value))detail.observed={value:observed.value,unit:observed.unit};
+   append(mode,'action',a.type,after,detail,feedback);
+  }catch{storageError=true;}
+ };
+ async function exportJson(){
+  let sha:string|null=null,provenance='entry-asset-only';
+  // GitHub Pages already publishes this same-origin metadata. No request is
+  // sent from local/Docker builds and no journal contents are ever transmitted.
+  if(location.hostname==='onoqaz.github.io'){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2000);
+   try{const url=new URL('contact-build.json',document.baseURI);if(url.origin===location.origin){const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(response.ok){const meta=await response.json();if(typeof meta.sha==='string'&&/^[a-f0-9]{40}$/.test(meta.sha)){sha=meta.sha;provenance='pages-manifest-at-export';}}}}catch{/* asset identity remains */}finally{clearTimeout(timer);}
+  }
+  const ring=bounded(merge(events,storageRead()));events=ring.events;
+  return JSON.stringify({schema:'contact.action-log',version:VERSION,exportedAt:new Date().toISOString(),build:{sha,asset,provenance},retention:{maxEvents:MAX_EVENTS,maxBytes:MAX_BYTES,storageError},events:ring.events});
+ }
+ return {append,start,action,exportJson};
+}
