@@ -1,3 +1,4 @@
+import {requireOrder} from './data/orderCatalog';
 import TimingOrder from './TimingOrder';
 import TrimOrder from './TrimOrder';
 import {isTiming,timingRecordText,trimRecordText} from './engineEvidenceModel';
@@ -196,7 +197,7 @@ export default function App(){
     </div>:<>
      <div className="card order"><span className="kicker">ИГОРЬ САНЫЧ · МАСТЕР</span>
       {practice&&<div className="task"><b>Тренировка без начисления XP</b><span>Основной заказ и архив защищены. <button className="secondary" onClick={exitPractice}>Выйти из практики</button></span></div>}
-      <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2><div className="task" data-testid="client-card"><b>{customerFor(s.seed)[0]} · {customerFor(s.seed)[1]}</b><span>«{customerFor(s.seed)[3]}»</span></div>
+      <h2>{s.phase==='intro'?'Добро пожаловать':complaint(s.variant)}</h2><div className="task" data-testid="client-card" data-order-uid={requireOrder(s.seed).uid} data-customer-uid={requireOrder(s.seed).customerUid}><b>{customerFor(s.seed)[0]} · {customerFor(s.seed)[1]}</b><span>«{customerFor(s.seed)[3]}»</span></div>
       <p>{s.phase==='intro'?(completedSeeds(campaign).length?'«Следующая машина в боксе. Сначала поговори с клиентом и выбери приборы».':'«Ну, программист, попробуем отладку с щупами. Клиент ждёт машину. Не гадай — докажи».'):timing?'Клиент: «'+complaint(s.variant)+'. Проверьте по данным, не меняйте калибровку наугад».':ntc?'Клиент: «Сканер показывает, будто двигатель не прогревается. Проверь, прежде чем заказывать детали».':sensor?'Клиент: «Сканер ругается на вход A. Неужели блок управления? Хочу знать до замены».':body?'Клиент: «Стекло работает ненадёжно, не хочу покупать мотор вслепую».':charge?'Клиент: «После поездки аккумулятор слабый, причину не знаем».':sleep?'Клиент: «После стоянки аккумулятор опять сел, хотя недавно проверяли».':signal?'Клиент: «Двигатель работает неровно, причину не знаем».':mixture?'Клиент: «Мотор работает неровно, появилось сообщение о бедной смеси».':relay?'Клиент: «Обе фары не работают, выключатель нажимаю».':starting?'Клиент: «Стартер крутит вяло. Причина пока неизвестна».':isOpenCase(s.variant)?'Клиент: «Правая фара совсем не горит, лампу уже проверили».':'Клиент: «Лампочку уже менял, всё равно горит тусклее левой».'}</p>
       {s.phase==='intro'&&<button className="primary" onClick={()=>run({type:'start',seed:s.seed})}>{completedSeeds(campaign).length?'Принять заказ':'Принять первый заказ'}</button>}
       {s.phase!=='intro'&&s.phase!=='done'&&<button className="secondary" onClick={()=>setTab('scheme')}>Схема текущего заказа</button>}

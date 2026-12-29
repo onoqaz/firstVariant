@@ -1,3 +1,4 @@
+import {inFamily} from './data/orderCatalog';
 import {isTiming,trimFixture} from './engineEvidenceModel';
 // All instruments operate on fictional, labeled teaching terminals, not real pinouts.
 // DC and AC voltage use two probes; current uses an isolated virtual clamp on a conductor.
@@ -14,15 +15,15 @@ export type ClampWire=keyof typeof WIRES;
 export type InstrumentMode='off'|'V'|'AC'|'mV'|'clamp'|'ohm';
 export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
 export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean};
-export const isCharge=(f:Fault)=>f==='chargeControl'||f==='chargeRipple';
-export const isBody=(f:Fault)=>f==='doorHarness'||f==='windowJam';
-export const isSleep=(f:Fault)=>f==='sleepLeak'||f==='awakeModule';
-export const isSensor=(f:Fault)=>f==='sensorSignal'||f==='sharedReference';
-export const isStarter=(f:Fault)=>f==='battery'||f==='starterSupply'||f==='starterGround';
-export const isRelay=(f:Fault)=>f==='relay'||f==='relayControl';
-export const isTrimCase=(f:Fault):f is 'intakeLeak'|'fuelSupply'=>f==='intakeLeak'||f==='fuelSupply';
+export const isCharge=(f:Fault)=>inFamily(f,'charge');
+export const isBody=(f:Fault)=>inFamily(f,'body');
+export const isSleep=(f:Fault)=>inFamily(f,'sleep');
+export const isSensor=(f:Fault)=>inFamily(f,'sensor');
+export const isStarter=(f:Fault)=>inFamily(f,'starter');
+export const isRelay=(f:Fault)=>inFamily(f,'relay');
+export const isTrimCase=(f:Fault):f is 'intakeLeak'|'fuelSupply'=>inFamily(f,'mixture');
 export const isSpecialMeter=(f:Fault)=>isTrimCase(f)||isCharge(f)||isBody(f)||isSleep(f)||isSensor(f)||isNtc(f);
-export const noMeter=(f:Fault)=>['signalDropout','cylinderWeak'].includes(f)||isTiming(f);
+export const noMeter=(f:Fault)=>inFamily(f,'signal')||inFamily(f,'timing');
 export const SLEEP_POINTS:Record<SleepBranch,[ExtraPoint,ExtraPoint]>={body:['sleepBodyIn','sleepBodyOut'],audio:['sleepAudioIn','sleepAudioOut'],comfort:['sleepComfortIn','sleepComfortOut']};
 export const SENSOR_POINTS:Record<Exclude<SensorKind,'scan'>,ExtraPoint[]>={reference:['sensorRefSource','sensorRefA','sensorRefB'],ground:['sensorGndA','sensorGndB'],signalA:['sensorASignal','sensorAInput'],signalB:['sensorBSignal','sensorBInput']};
 export function meterPoints(f:Fault):Point[]{

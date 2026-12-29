@@ -1,3 +1,4 @@
+import {inFamily} from './data/orderCatalog';
 import {isTiming,TIMING_MODES,timingKinds,timingRecordText,TRIM_MODES,TRIM_PIDS,trimNames,trimNodeLabel,trimRecordText} from './engineEvidenceModel';
 import {isNtc,TEMPS,NTC_KINDS,NTC_LABELS,ntcUnit} from './ntcModel';
 import {traceReady,traceInstruction} from './doorWork';
@@ -14,8 +15,8 @@ import {sleepMissingText} from './sleepModel';
 export type EvidenceRow={id:string;label:string;conditions:string;recorded:boolean;observed?:string;missingPoints?:string[]};
 export type EvidencePlan={rows:EvidenceRow[];alternative:boolean;comparison:string};
 export const SENSOR_LABELS:Record<SensorKind,string>={scan:'Сканер: входы A/B',reference:'Опора: источник / A / B',ground:'Масса: A / B',signalA:'Канал A: датчик / вход',signalB:'Канал B: датчик / вход'};
-const mixture=(f:Fault)=>f==='intakeLeak'||f==='fuelSupply';
-const signal=(f:Fault)=>f==='signalDropout'||f==='cylinderWeak';
+const mixture=(f:Fault)=>inFamily(f,'mixture');
+const signal=(f:Fault)=>inFamily(f,'signal');
 const fmt=(n:number)=>n.toFixed(2).replace('.',',');
 const voltageRow=(s:GameState,after:boolean,id:string,label:string,red:Point,black:Point,loaded:boolean,condition:string):EvidenceRow=>{
  const entry=[...s.readings].reverse().find((r:Measurement)=>r.afterRepair===after&&r.lights===loaded&&pairPoints(r.red,r.black,red,black));

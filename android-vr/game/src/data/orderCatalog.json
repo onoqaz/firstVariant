@@ -1,0 +1,804 @@
+{
+  "schemaVersion": 1,
+  "families": {
+    "voltage-drop": {
+      "uid": "family.voltage-drop",
+      "presentationId": "lamp"
+    },
+    "open": {
+      "uid": "family.open",
+      "presentationId": "lamp"
+    },
+    "starter": {
+      "uid": "family.starter",
+      "presentationId": "starter"
+    },
+    "relay": {
+      "uid": "family.relay",
+      "presentationId": "relay"
+    },
+    "mixture": {
+      "uid": "family.mixture",
+      "presentationId": "mixture"
+    },
+    "signal": {
+      "uid": "family.signal",
+      "presentationId": "signal"
+    },
+    "sleep": {
+      "uid": "family.sleep",
+      "presentationId": "sleep"
+    },
+    "charge": {
+      "uid": "family.charge",
+      "presentationId": "charge"
+    },
+    "body": {
+      "uid": "family.body",
+      "presentationId": "body"
+    },
+    "sensor": {
+      "uid": "family.sensor",
+      "presentationId": "sensor"
+    },
+    "ntc": {
+      "uid": "family.ntc",
+      "presentationId": "ntc"
+    },
+    "timing": {
+      "uid": "family.timing",
+      "presentationId": "timing"
+    }
+  },
+  "skills": {
+    "skill.voltage-drop": {
+      "name": "Напряжение и падение",
+      "description": "Сравнение питающей и обратной ветви под нагрузкой."
+    },
+    "skill.open": {
+      "name": "Обрыв и предохранитель",
+      "description": "Локализация открытого участка без угадывания."
+    },
+    "skill.starter": {
+      "name": "Система пуска",
+      "description": "Напряжение источника и силовые соединения."
+    },
+    "skill.relay": {
+      "name": "Управление реле",
+      "description": "Разделение команды и силового контакта."
+    },
+    "skill.mixture": {
+      "name": "Система питания и герметичность",
+      "description": "STFT/LTFT, условия замкнутого контура, трассер, подача и падения напряжения."
+    },
+    "skill.signal": {
+      "name": "Анализ формы сигнала и вклада цилиндров",
+      "description": "Осциллограф, мотортестер и независимый контроль."
+    },
+    "skill.sleep": {
+      "name": "Ток покоя и состояние сети",
+      "description": "Клещи, ожидание сна и локализация ветвей по mV."
+    },
+    "skill.charge": {
+      "name": "Система зарядки",
+      "description": "DC и сравнительная переменная составляющая."
+    },
+    "skill.body": {
+      "name": "Кузовные приводы",
+      "description": "Напряжение, ток, команда, движение и независимый контроль."
+    },
+    "skill.sensor": {
+      "name": "Датчики и общая опорная цепь",
+      "description": "Сканер, общая опора и две независимые сигнальные ветви."
+    },
+    "skill.ntc": {
+      "name": "Датчики температуры",
+      "description": "Термометр, сканер, делитель NTC, обратная цепь и изолированное сопротивление."
+    },
+    "skill.timing": {
+      "name": "Момент искры и угловая опора",
+      "description": "Цель ЭБУ, независимая ВМТ, курсоры осциллографа и контроль причины."
+    }
+  },
+  "customers": {
+    "customer.0001": {
+      "name": "Валентина"
+    },
+    "customer.0002": {
+      "name": "Коля"
+    },
+    "customer.0003": {
+      "name": "Пётр"
+    },
+    "customer.0004": {
+      "name": "Саша"
+    },
+    "customer.0005": {
+      "name": "Марина"
+    },
+    "customer.0006": {
+      "name": "Денис"
+    },
+    "customer.0007": {
+      "name": "Виктор"
+    },
+    "customer.0008": {
+      "name": "Галина"
+    },
+    "customer.0009": {
+      "name": "Олег"
+    },
+    "customer.0010": {
+      "name": "Никита"
+    },
+    "customer.0011": {
+      "name": "Анна"
+    },
+    "customer.0012": {
+      "name": "Егор"
+    },
+    "customer.0013": {
+      "name": "Надежда"
+    },
+    "customer.0014": {
+      "name": "Михаил"
+    },
+    "customer.0015": {
+      "name": "Ирина"
+    },
+    "customer.0016": {
+      "name": "Тимур"
+    },
+    "customer.0017": {
+      "name": "Руслан"
+    },
+    "customer.0018": {
+      "name": "Люба"
+    },
+    "customer.0019": {
+      "name": "Андрей"
+    },
+    "customer.0020": {
+      "name": "Роман"
+    },
+    "customer.0021": {
+      "name": "Светлана"
+    },
+    "customer.0022": {
+      "name": "Лариса"
+    },
+    "customer.0023": {
+      "name": "Степан"
+    },
+    "customer.0024": {
+      "name": "Вадим"
+    },
+    "customer.0025": {
+      "name": "Зоя"
+    }
+  },
+  "vehicles": {
+    "vehicle.0001": {
+      "name": "Синий седан",
+      "color": "#54768b"
+    },
+    "vehicle.0002": {
+      "name": "Бордовый седан",
+      "color": "#81474b"
+    },
+    "vehicle.0003": {
+      "name": "Серебристый седан",
+      "color": "#8a9b9f"
+    },
+    "vehicle.0004": {
+      "name": "Зелёный седан",
+      "color": "#5c775b"
+    },
+    "vehicle.0005": {
+      "name": "Бежевый седан",
+      "color": "#a58b6e"
+    },
+    "vehicle.0006": {
+      "name": "Серый седан",
+      "color": "#59656d"
+    },
+    "vehicle.0007": {
+      "name": "Красный седан",
+      "color": "#aa5751"
+    },
+    "vehicle.0008": {
+      "name": "Бирюзовый седан",
+      "color": "#407f80"
+    },
+    "vehicle.0009": {
+      "name": "Сливовый седан",
+      "color": "#6e567d"
+    },
+    "vehicle.0010": {
+      "name": "Белый седан",
+      "color": "#c6c7bd"
+    },
+    "vehicle.0011": {
+      "name": "Тёмно-зелёный седан",
+      "color": "#46665a"
+    },
+    "vehicle.0012": {
+      "name": "Песочный седан",
+      "color": "#9f8a65"
+    },
+    "vehicle.0013": {
+      "name": "Синий седан",
+      "color": "#526b9b"
+    },
+    "vehicle.0014": {
+      "name": "Графитовый седан",
+      "color": "#4d535a"
+    },
+    "vehicle.0015": {
+      "name": "Лазурный седан",
+      "color": "#5a98a5"
+    },
+    "vehicle.0016": {
+      "name": "Бронзовый седан",
+      "color": "#9f7650"
+    },
+    "vehicle.0017": {
+      "name": "Светло-серый седан",
+      "color": "#b3b7b5"
+    },
+    "vehicle.0018": {
+      "name": "Вишнёвый седан",
+      "color": "#803e55"
+    },
+    "vehicle.0019": {
+      "name": "Оливковый седан",
+      "color": "#7e8558"
+    },
+    "vehicle.0020": {
+      "name": "Тёмно-синий седан",
+      "color": "#465d82"
+    },
+    "vehicle.0021": {
+      "name": "Кремовый седан",
+      "color": "#c2ae89"
+    },
+    "vehicle.0022": {
+      "name": "Каштановый универсал",
+      "color": "#785e4c"
+    },
+    "vehicle.0023": {
+      "name": "Серебристый хэтчбек",
+      "color": "#8398a0"
+    },
+    "vehicle.0024": {
+      "name": "Графитовый лифтбек",
+      "color": "#59656a"
+    },
+    "vehicle.0025": {
+      "name": "Бежевый хэтчбек",
+      "color": "#a18d70"
+    }
+  },
+  "faults": {
+    "ground": {
+      "uid": "fault.0001",
+      "family": "voltage-drop",
+      "title": "Контакт массы",
+      "voltageDrop": 3.2
+    },
+    "supply": {
+      "uid": "fault.0002",
+      "family": "voltage-drop",
+      "title": "Питающий контакт",
+      "voltageDrop": 3.2
+    },
+    "fuse": {
+      "uid": "fault.0003",
+      "family": "open",
+      "title": "Цепь предохранителя F1 разомкнута",
+      "voltageDrop": 12.4
+    },
+    "wire": {
+      "uid": "fault.0004",
+      "family": "open",
+      "title": "Обрыв после F1",
+      "voltageDrop": 12.4
+    },
+    "battery": {
+      "uid": "fault.0005",
+      "family": "starter",
+      "title": "Недозаряд АКБ"
+    },
+    "starterSupply": {
+      "uid": "fault.0006",
+      "family": "starter",
+      "title": "Потери по плюсу стартера"
+    },
+    "starterGround": {
+      "uid": "fault.0007",
+      "family": "starter",
+      "title": "Потери по массе двигателя"
+    },
+    "relay": {
+      "uid": "fault.0008",
+      "family": "relay",
+      "title": "Разрыв силового контакта K1"
+    },
+    "relayControl": {
+      "uid": "fault.0009",
+      "family": "relay",
+      "title": "Нет напряжения на выводе обмотки реле K1"
+    },
+    "intakeLeak": {
+      "uid": "fault.0010",
+      "family": "mixture",
+      "title": "Неучтённый воздух во впуске"
+    },
+    "fuelSupply": {
+      "uid": "fault.0011",
+      "family": "mixture",
+      "title": "Недостаточная подача топлива"
+    },
+    "signalDropout": {
+      "uid": "fault.0012",
+      "family": "signal",
+      "title": "Непостоянный контакт сигнальной цепи"
+    },
+    "cylinderWeak": {
+      "uid": "fault.0013",
+      "family": "signal",
+      "title": "Отклонение вклада цилиндра"
+    },
+    "sleepLeak": {
+      "uid": "fault.0014",
+      "family": "sleep",
+      "title": "Паразитная нагрузка при спящей сети"
+    },
+    "awakeModule": {
+      "uid": "fault.0015",
+      "family": "sleep",
+      "title": "Аудиомодуль не засыпает"
+    },
+    "chargeControl": {
+      "uid": "fault.0016",
+      "family": "charge",
+      "title": "Недостаточное постоянное напряжение зарядки"
+    },
+    "chargeRipple": {
+      "uid": "fault.0017",
+      "family": "charge",
+      "title": "Избыточные пульсации выпрямителя"
+    },
+    "doorHarness": {
+      "uid": "fault.0018",
+      "family": "body",
+      "title": "Непостоянный контакт жгута двери"
+    },
+    "windowJam": {
+      "uid": "fault.0019",
+      "family": "body",
+      "title": "Механическое препятствие направляющей"
+    },
+    "sensorSignal": {
+      "uid": "fault.0020",
+      "family": "sensor",
+      "title": "Локальная потеря сигнала A"
+    },
+    "sharedReference": {
+      "uid": "fault.0021",
+      "family": "sensor",
+      "title": "Потеря общей опоры"
+    },
+    "ntcBias": {
+      "uid": "fault.0022",
+      "family": "ntc",
+      "title": "Смещение характеристики NTC"
+    },
+    "ntcReturn": {
+      "uid": "fault.0023",
+      "family": "ntc",
+      "title": "Сопротивление обратной цепи ECT"
+    },
+    "timingThermal": {
+      "uid": "fault.0024",
+      "family": "timing",
+      "title": "Искажение температурного ограничения"
+    },
+    "timingReference": {
+      "uid": "fault.0025",
+      "family": "timing",
+      "title": "Рассогласование искры с независимой угловой опорой"
+    }
+  },
+  "orders": {
+    "order.0001": {
+      "customerUid": "customer.0001",
+      "vehicleUid": "vehicle.0001",
+      "skillUid": "skill.voltage-drop",
+      "complaint": "Правая фара светит тускло",
+      "quote": "Завтра поеду в районную больницу, а ночью видно плохо.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0001"
+    },
+    "order.0002": {
+      "customerUid": "customer.0002",
+      "vehicleUid": "vehicle.0002",
+      "skillUid": "skill.voltage-drop",
+      "complaint": "Правая фара светит тускло",
+      "quote": "Фару уже менял. Не хочется снова платить за лампу.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0002"
+    },
+    "order.0003": {
+      "customerUid": "customer.0003",
+      "vehicleUid": "vehicle.0003",
+      "skillUid": "skill.open",
+      "complaint": "Правая фара не горит",
+      "quote": "Работаю на ранней смене. Без света никак.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0003"
+    },
+    "order.0004": {
+      "customerUid": "customer.0004",
+      "vehicleUid": "vehicle.0004",
+      "skillUid": "skill.open",
+      "complaint": "Правая фара не горит",
+      "quote": "После ремонта крыла свет перестал включаться.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0004"
+    },
+    "order.0005": {
+      "customerUid": "customer.0005",
+      "vehicleUid": "vehicle.0005",
+      "skillUid": "skill.starter",
+      "complaint": "Стартер крутит вяло",
+      "quote": "Утром собираюсь на работу, а стартер еле крутится.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0005"
+    },
+    "order.0006": {
+      "customerUid": "customer.0006",
+      "vehicleUid": "vehicle.0006",
+      "skillUid": "skill.starter",
+      "complaint": "Стартер крутит вяло",
+      "quote": "На холодную проблема сильнее.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0006"
+    },
+    "order.0007": {
+      "customerUid": "customer.0007",
+      "vehicleUid": "vehicle.0007",
+      "skillUid": "skill.starter",
+      "complaint": "Стартер крутит вяло",
+      "quote": "Не хочу менять стартер, пока не понятно, где потери.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0007"
+    },
+    "order.0008": {
+      "customerUid": "customer.0008",
+      "vehicleUid": "vehicle.0008",
+      "skillUid": "skill.relay",
+      "complaint": "Обе фары не горят",
+      "quote": "Сразу обе фары погасли.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0008"
+    },
+    "order.0009": {
+      "customerUid": "customer.0009",
+      "vehicleUid": "vehicle.0009",
+      "skillUid": "skill.relay",
+      "complaint": "Обе фары не горят",
+      "quote": "Свет не включается по команде.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0009"
+    },
+    "order.0010": {
+      "customerUid": "customer.0010",
+      "vehicleUid": "vehicle.0010",
+      "skillUid": "skill.mixture",
+      "complaint": "Неровная работа двигателя, сообщение о бедной смеси",
+      "quote": "После покупки мотор ведёт себя странно.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0010"
+    },
+    "order.0011": {
+      "customerUid": "customer.0011",
+      "vehicleUid": "vehicle.0011",
+      "skillUid": "skill.mixture",
+      "complaint": "Неровная работа двигателя, сообщение о бедной смеси",
+      "quote": "Расход вырос, нужна проверка, а не догадки.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0011"
+    },
+    "order.0012": {
+      "customerUid": "customer.0012",
+      "vehicleUid": "vehicle.0012",
+      "skillUid": "skill.signal",
+      "complaint": "Двигатель работает неравномерно",
+      "quote": "С перебоями добрался до СТО.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0012"
+    },
+    "order.0013": {
+      "customerUid": "customer.0013",
+      "vehicleUid": "vehicle.0013",
+      "skillUid": "skill.signal",
+      "complaint": "Двигатель работает неравномерно",
+      "quote": "На холостом ходу двигатель трясёт.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0013"
+    },
+    "order.0014": {
+      "customerUid": "customer.0014",
+      "vehicleUid": "vehicle.0014",
+      "skillUid": "skill.sleep",
+      "complaint": "После стоянки разряжается АКБ",
+      "quote": "После ночной стоянки снова разрядилась батарея.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0014"
+    },
+    "order.0015": {
+      "customerUid": "customer.0015",
+      "vehicleUid": "vehicle.0015",
+      "skillUid": "skill.sleep",
+      "complaint": "После стоянки разряжается АКБ",
+      "quote": "Поставили музыку, теперь боюсь оставлять машину на ночь.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0015"
+    },
+    "order.0016": {
+      "customerUid": "customer.0016",
+      "vehicleUid": "vehicle.0016",
+      "skillUid": "skill.charge",
+      "complaint": "АКБ не восстанавливает заряд после поездки",
+      "quote": "Ехал долго, а батарея осталась слабой.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0016"
+    },
+    "order.0017": {
+      "customerUid": "customer.0017",
+      "vehicleUid": "vehicle.0017",
+      "skillUid": "skill.charge",
+      "complaint": "АКБ не восстанавливает заряд после поездки",
+      "quote": "Новая батарея не решила проблему.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0017"
+    },
+    "order.0018": {
+      "customerUid": "customer.0018",
+      "vehicleUid": "vehicle.0018",
+      "skillUid": "skill.body",
+      "complaint": "Стеклоподъёмник работает ненадёжно",
+      "quote": "Стекло работает, только когда дверь в определённом положении.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0018"
+    },
+    "order.0019": {
+      "customerUid": "customer.0019",
+      "vehicleUid": "vehicle.0019",
+      "skillUid": "skill.body",
+      "complaint": "Стеклоподъёмник работает ненадёжно",
+      "quote": "Стекло заедает, в дождь приходится мучиться.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0019"
+    },
+    "order.0020": {
+      "customerUid": "customer.0020",
+      "vehicleUid": "vehicle.0020",
+      "skillUid": "skill.sensor",
+      "complaint": "Сканер сообщает о низком входе A",
+      "quote": "Сканер показывает низкий сигнал.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0020"
+    },
+    "order.0021": {
+      "customerUid": "customer.0021",
+      "vehicleUid": "vehicle.0021",
+      "skillUid": "skill.sensor",
+      "complaint": "Сканер сообщает о низком входе A",
+      "quote": "Не спешите менять датчики, пожалуйста.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0021"
+    },
+    "order.0022": {
+      "customerUid": "customer.0022",
+      "vehicleUid": "vehicle.0022",
+      "skillUid": "skill.ntc",
+      "complaint": "Температура двигателя по сканеру занижена",
+      "quote": "После прогрева сканер всё ещё показывает холодный мотор; расход вырос.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0022"
+    },
+    "order.0023": {
+      "customerUid": "customer.0023",
+      "vehicleUid": "vehicle.0023",
+      "skillUid": "skill.ntc",
+      "complaint": "Температура двигателя по сканеру занижена",
+      "quote": "После ремонта жгута мотор долго числится холодным, хотя прогрев есть.",
+      "requiresCompleted": [],
+      "faultUid": "fault.0023"
+    },
+    "order.0024": {
+      "customerUid": "customer.0024",
+      "vehicleUid": "vehicle.0024",
+      "skillUid": "skill.timing",
+      "complaint": "Сниженная тяга после прогрева",
+      "quote": "После прогрева машина тянет хуже, хочется узнать причину.",
+      "requiresCompleted": [
+        "order.0010",
+        "order.0011",
+        "order.0012",
+        "order.0013"
+      ],
+      "faultUid": "fault.0024"
+    },
+    "order.0025": {
+      "customerUid": "customer.0025",
+      "vehicleUid": "vehicle.0025",
+      "skillUid": "skill.timing",
+      "complaint": "Нестабильная работа после ремонта",
+      "quote": "После ремонта мотор работает нестабильно, не хочу менять детали наугад.",
+      "requiresCompleted": [
+        "order.0010",
+        "order.0011",
+        "order.0012",
+        "order.0013"
+      ],
+      "faultUid": "fault.0025"
+    }
+  },
+  "campaignOrder": [
+    "order.0001",
+    "order.0005",
+    "order.0018",
+    "order.0014",
+    "order.0003",
+    "order.0016",
+    "order.0008",
+    "order.0002",
+    "order.0006",
+    "order.0019",
+    "order.0015",
+    "order.0004",
+    "order.0017",
+    "order.0009",
+    "order.0007",
+    "order.0010",
+    "order.0012",
+    "order.0011",
+    "order.0013",
+    "order.0020",
+    "order.0021",
+    "order.0022",
+    "order.0023",
+    "order.0024",
+    "order.0025"
+  ],
+  "legacyV1": {
+    "order.0001": {
+      "seed": 0,
+      "caseId": "L1-001",
+      "fault": "ground"
+    },
+    "order.0002": {
+      "seed": 1,
+      "caseId": "L1-002",
+      "fault": "supply"
+    },
+    "order.0003": {
+      "seed": 2,
+      "caseId": "L1-004",
+      "fault": "fuse"
+    },
+    "order.0004": {
+      "seed": 3,
+      "caseId": "L1-003",
+      "fault": "wire"
+    },
+    "order.0005": {
+      "seed": 4,
+      "caseId": "L1-010",
+      "fault": "battery"
+    },
+    "order.0006": {
+      "seed": 5,
+      "caseId": "L1-012",
+      "fault": "starterSupply"
+    },
+    "order.0007": {
+      "seed": 6,
+      "caseId": "L1-013",
+      "fault": "starterGround"
+    },
+    "order.0008": {
+      "seed": 7,
+      "caseId": "L1-018A",
+      "fault": "relay"
+    },
+    "order.0009": {
+      "seed": 8,
+      "caseId": "L1-018B",
+      "fault": "relayControl"
+    },
+    "order.0010": {
+      "seed": 9,
+      "caseId": "L2-017",
+      "fault": "intakeLeak"
+    },
+    "order.0011": {
+      "seed": 10,
+      "caseId": "L2-018",
+      "fault": "fuelSupply"
+    },
+    "order.0012": {
+      "seed": 11,
+      "caseId": "L2-026",
+      "fault": "signalDropout"
+    },
+    "order.0013": {
+      "seed": 12,
+      "caseId": "L2-030",
+      "fault": "cylinderWeak"
+    },
+    "order.0014": {
+      "seed": 13,
+      "caseId": "L1-015A",
+      "fault": "sleepLeak"
+    },
+    "order.0015": {
+      "seed": 14,
+      "caseId": "L1-015B",
+      "fault": "awakeModule"
+    },
+    "order.0016": {
+      "seed": 15,
+      "caseId": "L1-014A",
+      "fault": "chargeControl"
+    },
+    "order.0017": {
+      "seed": 16,
+      "caseId": "L1-014B",
+      "fault": "chargeRipple"
+    },
+    "order.0018": {
+      "seed": 17,
+      "caseId": "L1-023",
+      "fault": "doorHarness"
+    },
+    "order.0019": {
+      "seed": 18,
+      "caseId": "L1-022B",
+      "fault": "windowJam"
+    },
+    "order.0020": {
+      "seed": 19,
+      "caseId": "L2-004",
+      "fault": "sensorSignal"
+    },
+    "order.0021": {
+      "seed": 20,
+      "caseId": "L2-005",
+      "fault": "sharedReference"
+    },
+    "order.0022": {
+      "seed": 21,
+      "caseId": "L2-NTC-A",
+      "fault": "ntcBias"
+    },
+    "order.0023": {
+      "seed": 22,
+      "caseId": "L2-NTC-B",
+      "fault": "ntcReturn"
+    },
+    "order.0024": {
+      "seed": 23,
+      "caseId": "L3-UOZ-A",
+      "fault": "timingThermal"
+    },
+    "order.0025": {
+      "seed": 24,
+      "caseId": "L3-UOZ-B",
+      "fault": "timingReference"
+    }
+  }
+}
