@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Эталонная осциллограмма синхронизации ДПКВ (60-2) + ДПРВ (Холл)</text>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Схема корреляции CKP/CMP (имитация 60-2, не масштаб)</text>
 
   <!-- Oscilloscope Screen -->
   <rect x="48" y="48" width="688" height="252" rx="6" fill="#0f172a" stroke="#475569" stroke-width="2"/>
@@ -23,11 +23,11 @@
   <text x="42" y="270" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#2563eb">−10 В</text>
 
   <!-- Channel 1: CMP (Hall 0..5V) Green -->
-  <text x="64" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#4ade80">Канал 1: ДПРВ (Датчик Холла, 0–5 В, прямоуг.)</text>
+  <text x="64" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#4ade80">Канал 1: ДПРВ (условные 0–5 В)</text>
   <polyline points="55,148 135,148 135,92 225,92 225,148 395,148 395,92 485,92 485,148 625,148 625,92 715,92 715,148" fill="none" stroke="#22c55e" stroke-width="3"/>
 
   <!-- Channel 2: CKP (Inductive 60-2 AC sine) Blue -->
-  <text x="64" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#60a5fa">Канал 2: ДПКВ (Индуктивный диск 60-2, синусоида ±В)</text>
+  <text x="64" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#60a5fa">Канал 2: ДПКВ (условный индуктивный сигнал)</text>
 
   <!-- Inductive sine pulses with 2-tooth gap around x=200..240 and x=570..610 -->
   <path d="M 55 240 Q 61 205 67 240 Q 73 275 79 240 Q 85 205 91 240 Q 97 275 103 240 Q 109 205 115 240 Q 121 275 127 240 Q 133 205 139 240 Q 145 275 151 240 Q 157 205 163 240 Q 169 275 175 240 Q 181 205 187 240 Q 193 275 199 240
@@ -43,14 +43,14 @@
   <text x="227" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#fde047">Пропуск 2 зубьев</text>
 
   <line x1="625" y1="86" x2="625" y2="292" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,3"/>
-  <text x="642" y="75" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#fca5a5">1-й оборот vs 2-й оборот</text>
+  <text x="642" y="75" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#fca5a5">Два оборота (схема)</text>
 
   <!-- Time Axis -->
-  <text x="660" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#94a3b8">Время (10–20 мс/дел)</text>
+  <text x="660" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#94a3b8">Время →</text>
 
   <!-- Bottom Diagnostic Summary -->
   <rect x="48" y="312" width="688" height="72" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-  <text x="66" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Зачем снимать 2 канала одновременно? (Ошибки P0016–P0019, P0340)</text>
-  <text x="66" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• На 1 цикл ДПРВ (720°) приходится ровно 2 пропуска зубьев ДПКВ. Положение фронта ДПРВ относительно пропуска — эталон фаз ГРМ.</text>
-  <text x="66" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#dc2626" font-weight="600">• Сдвиг фронта ДПРВ на 1–3 зуба от эталона = растянутая цепь ГРМ или перескок ремня (датчики исправны!).</text>
+  <text x="66" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Зачем сравнивать два канала?</text>
+  <text x="66" y="353" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• В модели 60-2 два оборота коленвала на оборот распредвала. Пропуск сам по себе не означает ВМТ.</text>
+  <text x="66" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#dc2626" font-weight="600">• Смещение относительно исправного эталона требует проверки VVT, привязки и независимой механики.</text>
 </svg>

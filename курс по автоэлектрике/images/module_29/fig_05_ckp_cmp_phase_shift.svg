@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Синхронизация ДПКВ (60-2) + ДПРВ: эталон против сдвига на 2 зуба</text>
-  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Каждый зуб диска 60-2 равен 6° коленвала: сдвиг фронта ДПРВ на 2 зуба = 12° (растянутая цепь / проскок ремня)</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Условная корреляция CKP/CMP: сдвиг двух шагов</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">В модели 60 позиций: 6° на шаг; два шага = 12° коленвала. Причина не установлена.</text>
 
   <!-- Chart Frame -->
   <rect x="30" y="64" width="700" height="245" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
 
   <!-- Channel 1: CKP 60-2 -->
-  <text x="45" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Канал 1: ДПКВ (60-2) — пропуск 2 зубьев + отсчёт зубьев (1 зуб = 6°)</text>
+  <text x="45" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e3a8a">Канал 1: CKP (схематично, не полный диск)</text>
 
   <!-- CKP Square/Inductive teeth -->
   <!-- Missing tooth gap from x=120 to x=180 -->
@@ -21,7 +21,7 @@
   <text x="426" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#15803d">10</text>
   <text x="451" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#475569">11</text>
   <text x="476" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#dc2626">12</text>
-  <text x="676" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#0f172a">20 (ВМТ)</text>
+  <text x="676" y="144" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700" fill="#0f172a">20 (пример)</text>
 
   <!-- Vertical alignment line at tooth 10 (Green - Reference) -->
   <line x1="426" y1="100" x2="426" y2="295" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="4,3"/>
@@ -29,11 +29,11 @@
   <line x1="476" y1="100" x2="476" y2="295" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4,3"/>
 
   <!-- Channel 2: CMP Reference (Green) -->
-  <text x="45" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">Канал 2А: ДПРВ ЭТАЛОН — передний фронт ровно на 10-м зубе ДПКВ</text>
+  <text x="45" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">Канал 2A: эталон условной модели — фронт на 10-м шаге</text>
   <polyline points="45,212 426,212 426,182 610,182 610,212 715,212" fill="none" stroke="#16a34a" stroke-width="2.5"/>
 
   <!-- Channel 2 Faulty: CMP Shifted (Red) -->
-  <text x="45" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">Канал 2Б: ДПРВ СДВИГ — цепь растянута, фронт ушёл на 12-й зуб (+2 зуба / +12°)</text>
+  <text x="45" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991b1b">Канал 2Б: сравнение — фронт на 12-м шаге (разность +12°)</text>
   <polyline points="45,282 476,282 476,252 660,252 660,282 715,282" fill="none" stroke="#dc2626" stroke-width="2.5"/>
 
   <!-- Shift arrow -->
@@ -42,7 +42,7 @@
 
   <!-- Bottom note -->
   <rect x="30" y="322" width="700" height="62" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="380" y="343" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Как читать фазы без разборки ГРМ:</text>
-  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">1. Сравните свою осциллограмму ДПКВ+ДПРВ с эталоном для этого кода двигателя (базы Rotkee, MotorData, форумы).</text>
-  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">2. На моторах с VVT замер делайте на ХХ (когда фазовращатели на упоре), иначе ЭБУ сам сдвигает вал на 20–40°!</text>
+  <text x="380" y="343" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Что означает сравнение:</text>
+  <text x="380" y="362" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">1. Эталон должен соответствовать конфигурации, режиму и угловой привязке.</text>
+  <text x="380" y="378" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">2. Сверить состояние VVT, сигналы и независимую механическую проверку. Сдвиг не доказывает цепь.</text>
 </svg>

@@ -14,40 +14,52 @@ const ready=async page=>{
  return canvas;
 };
 const frame=async(page,testInfo,name)=>{const p=testInfo.outputPath(name+'.png');await page.screenshot({path:p});await testInfo.attach(name,{path:p,contentType:'image/png'});};
-test('Compact world: actual GLB bench, continuous route, room journal, bus map and return to street',async({page},testInfo)=>{
+test('Arrival: actual bus map, continuous street/home route and first conversation at workshop',async({page},testInfo)=>{
  test.setTimeout(360000);
- const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');await ready(page);
- await profileIdle(page,testInfo,'workshop-initial',{drag:true});
- await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,-1.9,3.5);await walkTo(page,-1.9,-1.8);});
- await aimAt(page,-3.23,1.1,-2.45);await page.waitForTimeout(350);await frame(page,testInfo,'workbench-glb');
- await walkTo(page,-1.9,3.5);await walkTo(page,-2.8,7.5);await walkTo(page,9.9,7.5);
+ const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');const canvas=await ready(page);
+ await expect(canvas).toHaveAttribute('data-spawn','arrival');
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.street.name']);
- await walkTo(page,18.35,7.5);
+ await expect(page.getByTestId('arrival-orientation')).toBeVisible();
+ await expect(page.getByTestId('client-card')).toHaveCount(0);
+ const [ax,,az]=home.anchors.arrival.position;
+ await expect(canvas).toHaveAttribute('data-position',/\d/);
+ const [px,,pz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+ expect(Math.hypot(px-ax,pz-az)).toBeLessThan(.1);
+ await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
+ await profileIdle(page,testInfo,'bus-stop',{drag:true});
+ await aimAt(page,21.86,1.78,11.01);await page.waitForTimeout(350);await frame(page,testInfo,'arrival-bus-stop-map');
+ await aimAndUse(page,21.86,1.78,11.01,text['text.world.object.busStop.scene']);
+ await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.busStop.line.read']);
+ await expect(page.locator('.world-dialog')).toContainText('боковой калитке СТО');
+ // Optional lodging; this is an actual continuous walk, not a teleport or fake save.
+ await walkTo(page,21.85,7.5);await walkTo(page,18.35,7.5);
  for(const key of ['street','entry','room']){const [x,,z]=home.anchors[key].position;await walkTo(page,x,z);}
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.home.name']);
  await walkTo(page,18.5,1.5);
  const [jx,jy,jz]=home.anchors.journal.position;await aimAt(page,jx,jy,jz);await page.waitForTimeout(350);await frame(page,testInfo,'room-journal');
  await profileIdle(page,testInfo,'home-stationary');
- await aimAndUse(page,jx,jy,jz,text['text.world.object.homeJournal.scene']);
- await expect(page.getByTestId('story-panel')).toBeVisible();
+ await aimAndUse(page,jx,jy,jz,text['text.world.object.homeJournal.scene']);await expect(page.getByTestId('story-panel')).toBeVisible();
  for(const key of ['room','entry','street']){const [x,,z]=home.anchors[key].position;await walkTo(page,x,z);}
- await walkTo(page,18.35,7.5);await walkTo(page,21.85,7.5);await walkTo(page,21.85,10.05);
- await aimAt(page,21.86,1.78,11.01);await page.waitForTimeout(350);await frame(page,testInfo,'bus-stop-map');
- await profileIdle(page,testInfo,'bus-stop');
- await aimAndUse(page,21.86,1.78,11.01,text['text.world.object.busStop.scene']);
- await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.busStop.line.read']);
- await walkTo(page,21.85,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
+ await walkTo(page,18.35,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
  await aimAndUse(page,10,1.4,9.56,text['text.world.object.streetNotice.scene']);
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.streetNotice.line.read']);
- // The workshop-to-street route was physically traversed at the start.
- // No duplicate long unchanged corridor after proving the home exit.
- await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.street.name']);
- await frame(page,testInfo,'returned-street');expect(errors).toEqual([]);
+ await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,10,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-1.9,3.5);});
+ await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.box.name']);
+ await expect(page.getByTestId('phase')).toContainText('Знакомство');
+ await aimAndUse(page,-2.95,1.98,1.9,text['text.npc.master.scene']);
+ await expect(page.getByTestId('phase')).toContainText('Диагностика');
+ await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0001');
+ await expect(page.locator('.world-dialog')).toContainText('Снимай куртку');
+ await expect(canvas).toHaveAttribute('data-spawn','arrival'); // still the same camera/continuous route.
+ await expect(page.locator('.status')).toContainText('0 XP');
+ await frame(page,testInfo,'first-master-conversation');
+ await profileIdle(page,testInfo,'workshop-initial');
+ await walkTo(page,-1.9,-1.8);await aimAt(page,-3.23,1.1,-2.45);await page.waitForTimeout(350);await frame(page,testInfo,'workbench-glb');
+ expect(errors).toEqual([]);
 });
 test.describe('mobile visual baseline',()=>{
  test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
  test('actual local workbench assets load in mobile renderer',async({page},testInfo)=>{
-  const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');await ready(page);await frame(page,testInfo,'mobile-workbench');
-  await profileIdle(page,testInfo,'mobile-initial');expect(errors).toEqual([]);
+  const errors=watchErrors(page);await installIdleProfile(page);await page.goto('/');const canvas=await ready(page);await expect(canvas).toHaveAttribute('data-spawn','arrival');await frame(page,testInfo,'mobile-arrival');await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();await ready(page);await expect(canvas).toHaveAttribute('data-spawn','workshop');await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');expect(errors).toEqual([]);
  });
 });

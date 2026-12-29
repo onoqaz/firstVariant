@@ -325,8 +325,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 17: Мультимедиа и Android ГУ ===
   '/course-images/module_17/fig_02_headunit_power_pinout.svg': {
     engine: 'hotspot-svg',
-    title: 'Интерактив: Распиновка питания магнитолы (B+ / ACC / GND)',
-    task: 'Кликни по каждой точке и запомни, почему нельзя скручивать ACC с B+.',
+    title: 'Интерактив: Функции питания ГУ (B+ / ACC / GND)',
+    task: 'Сопоставь функции по условной схеме; цвета и пины в реальности определяет документация.',
     config: { preset: 'headunit-pinout' },
   },
 
@@ -509,8 +509,8 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
   '/course-images/module_28/fig_04_pressure_smoke_test.svg': {
     engine: 'vacuum',
-    title: 'Интерактив: Опрессовка дымогенератором',
-    task: 'Включи дымогенератор при подсосе и при утечке на N75.',
+    title: 'Интерактив: Виртуальный отчёт герметичности',
+    task: 'Сравни виртуальные отчёты утечки и команды. Реальное испытание по документации.',
     fullscreenUrl: '/simulators?tab=vacuum',
     config: { engineType: 'turbo', throttlePct: 10, fault: 'intake-leak', smokeTestOn: true },
   },
@@ -556,7 +556,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   // === Модуль 30: Катализатор и лямбда ===
   '/course-images/module_30/fig_01_cat_o2_oscillograms.svg': {
     engine: 'scope',
-    title: 'Интерактив: ДК1 vs ДК2 (проверка P0420)',
+    title: 'Интерактив: Условные архивы ДК1 и ДК2',
     task: 'Доведи износ катализатора до 80 % — увидишь, как ДК2 повторяет ДК1.',
     fullscreenUrl: '/scope',
     config: { preset: 'cat-p0420', faultLevel: 65 },
@@ -740,7 +740,7 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
   },
   '/course-images/module_30/fig_02_false_p0420_causes.svg': {
     engine: 'scope',
-    title: 'Интерактив: Сравнение ДК1 и ДК2 при подозрении на P0420',
+    title: 'Интерактив: Сравнение условных архивов ДК1 и ДК2',
     task: 'Сравни амплитуду ДК2 при живом катализаторе и при потере ёмкости / подсосе в выпуске.',
     fullscreenUrl: '/scope',
     config: { preset: 'cat-p0420', faultLevel: 65, coupling: 'DC' },

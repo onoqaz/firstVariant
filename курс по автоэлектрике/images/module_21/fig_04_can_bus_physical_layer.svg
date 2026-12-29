@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Физический уровень CAN-шины (ISO 11898-2): терминаторы и уровни</text>
+  <text x="380" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Пример физического уровня CAN HS: терминаторы и сигналы</text>
 
   <!-- Top: Bus Topology with 2x120 Ohm Terminators -->
   <rect x="25" y="48" width="710" height="145" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-  <text x="40" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Топология шины (витая пара 500 кбит/с) и замер сопротивления (питание ВЫКЛ):</text>
+  <text x="40" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Линейная изолированная модель, два терминатора по 120 Ом:</text>
 
   <!-- Left Terminator ECU -->
   <rect x="42" y="82" width="128" height="96" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
@@ -16,8 +16,8 @@
   <!-- CAN-H and CAN-L lines -->
   <line x1="120" y1="118" x2="640" y2="118" stroke="#f59e0b" stroke-width="3"/>
   <line x1="120" y1="156" x2="640" y2="156" stroke="#0284c7" stroke-width="3"/>
-  <text x="205" y="110" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#d97706">CAN-H (Pin 6 OBD)</text>
-  <text x="205" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0284c7">CAN-L (Pin 14 OBD)</text>
+  <text x="205" y="110" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#d97706">CAN-H</text>
+  <text x="205" y="172" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0284c7">CAN-L</text>
 
   <!-- Middle Nodes (ABS, TCU) -->
   <rect x="320" y="76" width="84" height="32" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
@@ -43,7 +43,7 @@
 
   <!-- Bottom Left: Differential Oscilloscope Waveform -->
   <rect x="25" y="206" width="420" height="176" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
-  <text x="42" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Осциллограмма (1 В/дел, 10–50 мкс/дел)</text>
+  <text x="42" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Условная осциллограмма</text>
 
   <!-- Reference voltage lines -->
   <line x1="72" y1="252" x2="425" y2="252" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
@@ -61,19 +61,19 @@
 
   <text x="150" y="244" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#fde047">Доминант «0»</text>
   <text x="282" y="286" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#cbd5e1">Рецессив «1»</text>
-  <text x="250" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#86efac" font-weight="700">Зеркальный сигнал, сумма CAN-H + CAN-L ≈ 5.0 В</text>
+  <text x="250" y="366" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#86efac" font-weight="700">Дифференциальный сигнал; уровни зависят от трансивера</text>
 
   <!-- Bottom Right: Diagnostics Table -->
   <rect x="460" y="206" width="275" height="176" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
-  <text x="597" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Расшифровка замеров шины</text>
+  <text x="597" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">В изолированной модели</text>
   <text x="474" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#166534">• 60 Ом:</text>
-  <text x="530" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">норма, оба терминатора целы</text>
+  <text x="530" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">два пути 120 Ом</text>
   <text x="474" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#d97706">• 120 Ом:</text>
-  <text x="536" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">обрыв шины или откл. блок</text>
+  <text x="536" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">возможен один путь</text>
   <text x="474" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">• &lt;40 / 0 Ом:</text>
-  <text x="554" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">КЗ CAN-H ↔ CAN-L</text>
+  <text x="554" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">возможна лишняя связь</text>
   <text x="474" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">• OL (∞):</text>
-  <text x="530" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">полный обрыв обоих проводов</text>
-  <text x="474" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Мультиметр при зажигании:</text>
-  <text x="474" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">CAN-H ≈ 2.6–2.8 В, CAN-L ≈ 2.2–2.4 В</text>
+  <text x="530" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">нет пути измерения</text>
+  <text x="474" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e40af">Мультиметр усредняет обмен:</text>
+  <text x="474" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">не доказывает исправность кадров</text>
 </svg>

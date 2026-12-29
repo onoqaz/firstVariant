@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
   <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Анатомия Junction Block (J/B) и Junction Connector (J/C)</text>
-  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Главное отличие Toyota/Honda/Hyundai от Европы: внутренние шины-перемычки и разъёмы-разветвители</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Пример распределения и соединений; топология по документации</text>
 
   <!-- Left: Junction Block (J/B) -->
   <rect x="35" y="72" width="335" height="255" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
   <text x="202" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Junction Block (J/B) — распредблок</text>
-  <text x="202" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">(обозначается серой пунктирной рамкой)</text>
+  <text x="202" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">(рамка в этой схеме)</text>
 
   <!-- Internal busbar inside J/B -->
   <rect x="55" y="130" width="295" height="178" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4"/>
-  <text x="202" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Внутри J/B: медные шины без проводов!</text>
+  <text x="202" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#334155">Внутренние связи по схеме</text>
 
   <!-- Connector 1A entering J/B -->
   <rect x="68" y="168" width="55" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
@@ -32,16 +32,16 @@
   <text x="303" y="239" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">1D (пин 7)</text>
 
   <text x="202" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">1A, 1B, 1D — разные разъёмы сзади одного J/B!</text>
-  <text x="202" y="296" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b91c1c">Ошибка: в 1A вошло, а из 1B не вышло → зелень в J/B</text>
+  <text x="202" y="296" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b91c1c">Вход/выход спорят: проверить путь, не приговор блоку</text>
 
   <!-- Right: Junction Connector (J/C) -->
   <rect x="395" y="72" width="330" height="255" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
   <text x="560" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Junction Connector (J/C) — гребёнка</text>
-  <text x="560" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Заменяет заводскую скрутку/спайку в жгуте!</text>
+  <text x="560" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Группы соединений по схеме</text>
 
   <!-- J/C schematic block -->
   <rect x="445" y="135" width="230" height="115" rx="6" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
-  <text x="560" y="156" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">J24 (или JD01 Hyundai)</text>
+  <text x="560" y="156" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#15803d">J24 (условный ID)</text>
   <!-- Common internal jumper bar -->
   <line x1="475" y1="185" x2="645" y2="185" stroke="#1e293b" stroke-width="4"/>
   <!-- Pins connected to bar -->
@@ -65,9 +65,9 @@
   <text x="585" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">АКПП</text>
   <text x="630" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1e293b">Болт E1</text>
 
-  <text x="560" y="314" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#15803d">Очень удобно: вытащил заглушку J/C — отсек ветки CAN/массы!</text>
+  <text x="560" y="314" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#15803d">Не все полости обязательно объединены.</text>
 
   <!-- Footer -->
   <rect x="35" y="340" width="690" height="42" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="380" y="365" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">Лайфхак: если на схеме нарисован J/C на шине CAN — сняв его гребёнку-перемычку, можно проверить сопротивление каждого блока отдельно!</text>
+  <text x="380" y="365" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">В курсе только изолированный отчёт топологии; не снимать соединения реального CAN или систем безопасности.</text>
 </svg>

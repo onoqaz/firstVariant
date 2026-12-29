@@ -382,7 +382,7 @@ jobs:
         run: |
           args=()
           if [[ "$SYSTEM" == story ]]; then args+=(-e CONTACT_SAVE_BENCH=1); fi
-          if [[ "$SYSTEM" == world ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
+          if [[ "$SYSTEM" == world && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
           docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
       - name: Capture system diagnostics
         if: failure()

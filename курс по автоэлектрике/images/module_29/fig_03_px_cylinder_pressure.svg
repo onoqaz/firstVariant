@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Диаграмма датчика давления в цилиндре Px (720° рабочего цикла)</text>
-  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Сравнение исправного мотора, сбитого выпускного распредвала и забитого катализатора на перегазовке</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Условный Px: давление в цилиндре (720°)</text>
+  <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Три синтетические кривые; времена и давления не нормы конкретного двигателя</text>
 
   <!-- Plot box -->
   <rect x="65" y="64" width="665" height="225" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
@@ -25,10 +25,10 @@
 
   <!-- X axis degree labels -->
   <text x="85" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">0° (ВМТ)</text>
-  <text x="160" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Раб. ход</text>
+  <text x="160" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">Расширение</text>
   <text x="235" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">180° (НМТ)</text>
   <text x="310" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#ea580c">Выпуск</text>
-  <text x="385" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">360° (Перекр.)</text>
+  <text x="385" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">360° (ВМТ)</text>
   <text x="460" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#0284c7">Впуск</text>
   <text x="535" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">540° (НМТ)</text>
   <text x="610" y="304" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#16a34a">Сжатие</text>
@@ -39,29 +39,29 @@
 
   <!-- 2. Clogged Catalyst during revving (Red hump on Exhaust 180-360°) -->
   <path d="M 225 225 C 255 205, 285 182, 315 180 C 345 180, 368 205, 385 224" fill="none" stroke="#dc2626" stroke-width="3"/>
-  <text x="315" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">Забит катализатор!</text>
-  <text x="315" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#991b1b">(на 3500 об/мин &gt; 0.5–1.0 бар)</text>
+  <text x="315" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">Давление выпуска выше</text>
+  <text x="315" y="182" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#991b1b">(в модели)</text>
 
   <!-- 3. Shifted Exhaust Cam (Orange dashed: opens early/late) -->
   <path d="M 165 266 C 180 264, 185 225, 205 225" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5,3"/>
   <circle cx="203" cy="242" r="4" fill="#ea580c"/>
-  <text x="165" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#c2410c">Ранний выпуск</text>
-  <text x="165" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#9a3412">(~125° вместо 145°)</text>
+  <text x="165" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#c2410c">Фаза отличается</text>
+  <text x="165" y="230" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#9a3412">(в модели)</text>
 
   <!-- Peak labels -->
-  <text x="115" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Пик ВМТ (~5–6 бар)</text>
-  <text x="485" y="278" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0284c7">Вакуум впуска (-0.65...-0.75 бар)</text>
+  <text x="115" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Пик давления</text>
+  <text x="485" y="278" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#0284c7">Давление впуска</text>
 
   <!-- Legend / bottom notes -->
   <rect x="20" y="318" width="720" height="68" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
   <line x1="35" y1="338" x2="65" y2="338" stroke="#16a34a" stroke-width="3"/>
-  <text x="72" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Норма Px</text>
+  <text x="72" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">Эталон модели</text>
 
   <line x1="155" y1="338" x2="185" y2="338" stroke="#dc2626" stroke-width="3"/>
-  <text x="192" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Забит выхлоп / кат (рост P на 180–360°)</text>
+  <text x="192" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Выше давление выпуска (гипотеза)</text>
 
   <line x1="470" y1="338" x2="500" y2="338" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="5,3"/>
-  <text x="507" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">Сбит выпускной вал (сдвиг фаз ГРМ)</text>
+  <text x="507" y="342" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">Сдвиг профиля (гипотеза фазы)</text>
 
-  <text x="35" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Совет: забитый катализатор на ХХ может почти не поднимать давление (0.1 бар) — обязательно плавно крутите мотор до 3500–4000 об/мин!</text>
+  <text x="35" y="368" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Нужны корректные режим/привязка и независимый отчёт выпуска/фазы. Не провоцировать высокие обороты.</text>
 </svg>

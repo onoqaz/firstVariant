@@ -5,13 +5,13 @@
     </marker>
   </defs>
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Управление наддувом: Вестгейт (бензин) vs Геометрия VNT/VTG (дизель)</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#0f172a">Управление наддувом: Wastegate и VNT/VTG</text>
   <text x="380" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Принципиальное отличие регулирования потока выхлопных газов на турбинном колесе</text>
 
   <!-- Left panel: Wastegate -->
   <rect x="20" y="60" width="350" height="295" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
   <rect x="20" y="60" width="350" height="30" rx="8" fill="#fff7ed"/>
-  <text x="195" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">1. Вестгейт (Wastegate) — классика бензина</text>
+  <text x="195" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#c2410c">1. Wastegate — перепуск выпуска</text>
 
   <!-- Exhaust pipe & bypass -->
   <path d="M 45 190 L 140 190 L 140 140 L 250 140 L 250 190 L 345 190" fill="none" stroke="#ea580c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.22"/>
@@ -44,16 +44,16 @@
   <line x1="275" y1="120" x2="205" y2="122" stroke="#1e293b" stroke-width="2"/>
 
   <!-- Notes Wastegate -->
-  <text x="34" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• При малом наддуве калитка <tspan font-weight="700" fill="#16a34a">закрыта</tspan> — весь выхлоп</text>
-  <text x="42" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">крутит крыльчатку.</text>
-  <text x="34" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• При достижении цели калитка <tspan font-weight="700" fill="#dc2626">приоткрывается</tspan>,</text>
-  <text x="42" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">сбрасывая лишние газы мимо турбины.</text>
-  <text x="34" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">Болячка: износ втулки калитки (звон) → P0299.</text>
+  <text x="34" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Часть потока проходит через турбину,</text>
+  <text x="42" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">часть — через обходной клапан.</text>
+  <text x="34" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Положение определяется командой,</text>
+  <text x="42" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">конструкцией и условиями.</text>
+  <text x="34" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#c2410c">Износ и утечки — гипотезы, не диагноз по P0299.</text>
 
   <!-- Right panel: VNT/VTG -->
   <rect x="390" y="60" width="350" height="295" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
   <rect x="390" y="60" width="350" height="30" rx="8" fill="#eff6ff"/>
-  <text x="565" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">2. Геометрия VNT / VTG — стандарт дизеля</text>
+  <text x="565" y="80" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">2. VNT / VTG — изменяемая геометрия</text>
 
   <!-- VNT Ring & Vanes -->
   <circle cx="565" cy="175" r="62" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
@@ -83,19 +83,19 @@
   <text x="450" y="128" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#1e293b">привода</text>
   <line x1="473" y1="122" x2="508" y2="146" stroke="#1e293b" stroke-width="1.5"/>
 
-  <text x="688" y="185" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">Низ: узко</text>
-  <text x="688" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">(быстрый спул)</text>
-  <text x="450" y="215" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">Верх: широко</text>
-  <text x="450" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">(сброс напора)</text>
+  <text x="688" y="185" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">Пример: узко</text>
+  <text x="688" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">(модель потока)</text>
+  <text x="450" y="215" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">Пример: широко</text>
+  <text x="450" y="228" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" fill="#475569">(модель потока)</text>
 
   <!-- Notes VNT -->
-  <text x="404" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Перепуска мимо колеса нет — весь выхлоп всегда</text>
-  <text x="412" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">идёт через <tspan font-weight="700" fill="#1d4ed8">поворотные лопатки</tspan> сопла.</text>
-  <text x="404" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• На малом ходу лопатки сужают щель — газы</text>
-  <text x="412" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">ускоряются и дают тягу уже с 1400 об/мин.</text>
-  <text x="404" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Болячка: сажа клинит лопатки → P0234 или P0299!</text>
+  <text x="404" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Лопатки изменяют сечение и направление</text>
+  <text x="412" y="280" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">потока перед турбинным колесом.</text>
+  <text x="404" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Связь с режимом зависит от конструкции</text>
+  <text x="412" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">и команды конкретной системы.</text>
+  <text x="404" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Заедание и привод — отдельные гипотезы.</text>
 
   <!-- Bottom note -->
   <rect x="20" y="362" width="720" height="26" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="380" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Общее правило: и вестгейт, и VNT имеют шток — его свободный ход без заеданий проверяют рукой и вакуум-пистолетом</text>
+  <text x="380" y="379" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Сравнить команду и физическое положение по независимому отчёту; не двигать вручную и не менять упоры.</text>
 </svg>

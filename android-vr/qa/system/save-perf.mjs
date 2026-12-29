@@ -30,18 +30,23 @@ export async function measureSaveDedup(file,reportPath){
  assert.equal(genuine.version,1);assert.equal(genuine.history.length,6);assert.equal(genuine.completed.length,6);
  const next={...genuine,saveRevision:(genuine.saveRevision??0)+1};
  const expected=snapshot(raw,raw);
- let changed=0,base,opt;
+ let baselineChecked=0,optimizedChecked=0,base,opt;
  try{
   const options={root:game,configFile:false,server:{middlewareMode:true,hmr:false,watch:null},appType:'custom',logLevel:'error'};
-  base=await createServer(options);
-  opt=await createServer({...options,plugins:[{name:'qa-only-save-dedup',enforce:'pre',transform(code,id){
-   if(!id.replaceAll('\\','/').endsWith('/src/saveCampaign.ts'))return;
-   assert.equal(code.split(before).length,2,'exact original substitution must occur once');
-   changed++;
-   return {code:code.replace(before,after),map:null};
-  }}]});
+  function compareVersion(wanted){
+   return {name:'qa-only-save-dedup-'+wanted,enforce:'pre',transform(code,id){
+    if(!id.replaceAll('\\','/').endsWith('/src/saveCampaign.ts'))return;
+    const original=code.split(before).length-1,optimized=code.split(after).length-1;
+    assert.equal(original+optimized,1,'exact original or optimized substitution must occur once');
+    if(wanted==='baseline')baselineChecked++;else optimizedChecked++;
+    const match=original?before:after,target=wanted==='baseline'?before:after;
+    return {code:code.replace(match,target),map:null};
+   }};
+  }
+  base=await createServer({...options,plugins:[compareVersion('baseline')]});
+  opt=await createServer({...options,plugins:[compareVersion('optimized')]});
   const [old,newer]=await Promise.all([base.ssrLoadModule('/src/saveCampaign.ts'),opt.ssrLoadModule('/src/saveCampaign.ts')]);
-  assert.equal(changed,1);assert.equal(old.readCampaign(storage(raw,raw)).state.history.length,6);
+  assert.equal(baselineChecked,1);assert.equal(optimizedChecked,1);assert.equal(old.readCampaign(storage(raw,raw)).state.history.length,6);
   const later=JSON.stringify(next),bad='{invalid';
   const scenarios=[
    ['equal valid',()=>storage(raw,raw)],

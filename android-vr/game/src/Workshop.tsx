@@ -16,19 +16,20 @@ import {addWorkbenchProps} from './WorkbenchProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
 import {homeAnchors} from './homeAccess';
+import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire;
-interface Props {state:GameState;onInteract:(id:InteractId)=>void;presentation?:PresentationPort}
+interface Props {state:GameState;onInteract:(id:InteractId)=>void;presentation?:PresentationPort;spawn?:SceneSpawnId}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
-export default function Workshop({state,onInteract,presentation}:Props){
+export default function Workshop({state,onInteract,presentation,spawn='workshop'}:Props){
  const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel,multimeterLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
  const zone=(z:number,x:number)=>placeLabel(zoneUid(z,x));
  const host=useRef<HTMLDivElement>(null);
  const stateRef=useRef(state), actionRef=useRef(onInteract); stateRef.current=state;actionRef.current=onInteract;
- const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false),[location,setLocation]=useState(()=>placeLabel('place.box'));
+ const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false),[location,setLocation]=useState(()=>zone(sceneSpawn(spawn).z,sceneSpawn(spawn).x));
  const [touchControls,setTouchControls]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(pointer: coarse)').matches);
  const touchKeys=useRef(new Set<string>());const touchUse=useRef<()=>void>(()=>{});
  const lockFn=useRef<()=>void>(()=>{});
@@ -41,8 +42,10 @@ export default function Workshop({state,onInteract,presentation}:Props){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.shadowMap.enabled=false;renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','3D-бокс СТО, вид от первого лица');renderer.domElement.dataset.testid='workshop-canvas';
   el.appendChild(renderer.domElement);
-  const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(-2.8,1.65,4.4);scene.add(camera);
-  let yaw=-0.24,pitch=0;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
+  const start=sceneSpawn(spawn);
+  const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(start.x,1.65,start.z);scene.add(camera);
+  renderer.domElement.dataset.spawn=spawn;
+  let yaw=start.yaw,pitch=0;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
   const targetList:Target[]=[];const pointPositions=new Map<Point,T.Vector3>();const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };

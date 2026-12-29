@@ -25,13 +25,16 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   console.log(`Cold browser sample: ${cold.encodedJsBytes} encoded JS bytes, ${cold.decodedJsBytes} decoded bytes, ready canvas observed at ${cold.observedAtMs} ms`);
   await canvas.focus();
   await expect(canvas).toHaveAttribute('data-position', /\d/);
+  await expect(canvas).toHaveAttribute('data-spawn','arrival');
   const before = await canvas.getAttribute('data-position');
   expect(before).toBeTruthy();
   await page.keyboard.down('w');
   try { await expect(canvas).not.toHaveAttribute('data-position', before); }
   finally { await page.keyboard.up('w'); }
+  await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
   await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
+  await expect(canvas).toHaveAttribute('data-spawn','workshop');
   await page.getByRole('button', {name: 'Включить фары', exact: true}).click();
   await page.getByRole('button', {name: 'Взять мультиметр', exact: true}).click();
   await page.getByRole('button', {name: 'Плохая масса', exact: true}).click();
