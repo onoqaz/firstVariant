@@ -1,4 +1,4 @@
-import {OrderEvidence,OrderFeedback} from './OrderEvidence';
+import {OrderEvidence} from './OrderEvidence';
 import {type MixtureRecord} from './advancedModel';
 import SmokeTracer from './SmokeTracer';
 import {isMixtureCase,type GameState,type Action} from './model';
@@ -15,5 +15,5 @@ export default function MixtureOrder({state:s,run}:{state:GameState;run:(a:Actio
  {s.phase==='diagnose'&&<div className="card decision"><h3>Гипотеза</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'intakeLeak'})}>Неучтённый воздух</button><button onClick={()=>run({type:'diagnose',fault:'fuelSupply'})}>Недостаточная подача топлива</button></div></div>}
  {s.phase==='repair'&&<div className="card decision"><h3>Ремонт</h3><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='intakeLeak'?'Устранить негерметичность':'Восстановить подачу топлива'}</button></div>}
  {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
- <OrderFeedback state={s}/><button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ <button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

@@ -36,6 +36,15 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');
  if(scenario.caseId==='L1-013'){for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();await expect(page.getByTestId('contact-inspection')).toContainText('Питтинг');await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('не устраняются очисткой');await page.getByTestId('contact-method-replace').click();await page.getByTestId('contact-part-B').click();await page.getByTestId('contact-area-face').click();await expect(page.getByTestId('message')).toContainText('совместимую деталь');await page.getByTestId('contact-part-A').click();for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();}
  await click(scenario.repair);await phase('Контроль результата');
+ // Real premature handover: the missing loaded retest is one status, not
+ // a second copy above the mentor control. Preserve its exact actionable evidence.
+ await click('Выдать автомобиль');await phase('Контроль результата');
+ const missingRetest=page.getByTestId('order-feedback');
+ await expect(missingRetest).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
+ const feedback=await missingRetest.innerText();
+ await expect(page.getByText(feedback,{exact:true})).toHaveCount(1);
+ await expect(page.locator('[data-testid="message"][role="status"] [data-testid="order-feedback"]')).toHaveCount(1);
+ await testInfo.attach('starter-single-retest-feedback',{body:await page.locator('.console').screenshot(),contentType:'image/png'});
  for(const level of ['1','2','3']){await click('Спросить у мастера');await expect(page.getByTestId('mentor-hint-state')).toHaveAttribute('data-hint-level',level);}
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
  await click('Подключить питание цепи');await click('Включить пусковую нагрузку');

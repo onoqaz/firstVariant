@@ -2,7 +2,7 @@ import type {KeyboardEvent,PointerEvent} from 'react';
 import {isNtc,ntcFixture,ntcRecordText,type NtcTemp} from './ntcModel';
 import {POINTS,type GameState,type Action,type Point} from './model';
 import MeterPanel from './MeterPanel';
-import {OrderEvidence,OrderFeedback} from './OrderEvidence';
+import {OrderEvidence} from './OrderEvidence';
 
 export function NtcDiagram({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const nodes:[Point,number,number,string][]=[['ntcSupply',110,35,'5 В'],['ntcInput',110,104,'Вход ECT'],['ntcReturn',110,192,'Возврат ECT'],['ntcGround',110,244,'Масса ЭБУ'],['ntcPin1',242,104,'1'],['ntcPin2',242,192,'2']];
@@ -39,5 +39,5 @@ export default function NtcOrder({state:s,run}:{state:GameState;run:(a:Action)=>
  <div className="journal"><h3>Записи</h3><ol>{(s.ntc||[]).map((r,i)=><li key={i}><span>{ntcRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'ntcBias'})}>Смещена характеристика NTC</button><button onClick={()=>run({type:'diagnose',fault:'ntcReturn'})}>Потери в обратной цепи ECT</button></div></div>}
  {s.phase==='repair'&&<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='ntcBias'?'Заменить NTC на деталь по паспорту':'Восстановить обратную цепь ECT'}</button>}
- {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

@@ -11,9 +11,17 @@ const browserLoad=page=>page.evaluate(()=>{
   return {observedAtMs:Math.round(performance.now()),domContentLoadedMs:Math.round(nav?.domContentLoadedEventEnd||0),js,encodedJsBytes:js.reduce((n,r)=>n+r.encodedBytes,0),decodedJsBytes:js.reduce((n,r)=>n+r.decodedBytes,0),transferJsBytes:js.reduce((n,r)=>n+r.transferBytes,0)};
 });
 
+const scrollGeometry=page=>page.evaluate(()=>{
+  const root=document.scrollingElement,panel=document.querySelector('.console'),world=document.querySelector('.world'),footer=panel.querySelector('footer'),note=document.querySelector('.bottom-note'),header=document.querySelector('.top');
+  const box=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height};};
+  const metrics=e=>({clientHeight:e.clientHeight,scrollHeight:e.scrollHeight,scrollTop:e.scrollTop,overflowY:getComputedStyle(e).overflowY,...box(e)});
+  return {viewport:{width:innerWidth,height:innerHeight},root:metrics(root),panel:metrics(panel),world:box(world),header:box(header),footer:box(footer),note:box(note)};
+});
+
 test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page,context},testInfo) => {
   test.setTimeout(120000);
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
+  await page.setViewportSize({width:1280,height:900});
   await page.goto('/');
   expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
   const canvas = page.locator('canvas[data-ready="true"]');
@@ -35,6 +43,21 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
+  const desktop=await scrollGeometry(page);
+  expect(desktop.root.scrollHeight).toBeLessThanOrEqual(desktop.root.clientHeight+1);
+  expect(desktop.note.bottom).toBeLessThanOrEqual(desktop.viewport.height+1);
+  expect(desktop.panel.overflowY).toBe('auto');
+  expect(desktop.panel.scrollHeight).toBeGreaterThan(desktop.panel.clientHeight);
+  await page.locator('.console').evaluate(e=>{e.scrollTop=e.scrollHeight;});
+  const desktopBottom=await scrollGeometry(page);
+  expect(desktopBottom.panel.scrollTop).toBeGreaterThan(0);
+  expect(desktopBottom.footer.bottom).toBeLessThanOrEqual(desktopBottom.panel.bottom+1);
+  expect(desktopBottom.root.scrollTop).toBe(0);
+  expect(desktopBottom.world.top).toBe(desktop.world.top);
+  expect(desktopBottom.header.top).toBe(desktop.header.top);
+  await testInfo.attach('desktop-scroll-geometry',{body:JSON.stringify({before:desktop,after:desktopBottom},null,2),contentType:'application/json'});
+  await testInfo.attach('desktop-single-scrollbar',{body:await page.screenshot(),contentType:'image/png'});
+  await page.locator('.console').evaluate(e=>{e.scrollTop=0;});
   await page.getByRole('button', {name: 'Включить фары', exact: true}).click();
   await page.getByRole('button', {name: 'Взять мультиметр', exact: true}).click();
   await page.getByRole('button', {name: 'Плохая масса', exact: true}).click();
@@ -123,6 +146,17 @@ test.describe('mobile', () => {
     await page.getByTestId('terminal-query').fill('31');
     await expect(page.getByTestId('terminal-31')).toContainText('Масса');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
+    const mobile=await scrollGeometry(page);
+    expect(mobile.panel.overflowY).toBe('visible');
+    expect(mobile.panel.scrollHeight).toBeLessThanOrEqual(mobile.panel.clientHeight+1);
+    expect(mobile.root.scrollHeight).toBeGreaterThan(mobile.root.clientHeight);
+    await page.evaluate(()=>window.scrollTo(0,document.scrollingElement.scrollHeight));
+    const mobileBottom=await scrollGeometry(page);
+    expect(mobileBottom.root.scrollTop).toBeGreaterThan(0);
+    expect(mobileBottom.panel.scrollTop).toBe(0);
+    expect(mobileBottom.note.bottom).toBeLessThanOrEqual(mobileBottom.viewport.height+1);
+    await testInfo.attach('mobile-scroll-geometry',{body:JSON.stringify({before:mobile,after:mobileBottom},null,2),contentType:'application/json'});
+    await testInfo.attach('mobile-document-scroll',{body:await page.screenshot(),contentType:'image/png'});
     // Report current accessibility debt from the specialist engine, rather than
     // inventing more bespoke DOM assertions or claiming legacy views are WCAG compliant.
     const result = await new AxeBuilder({page})

@@ -1,4 +1,4 @@
-import {OrderEvidence,OrderFeedback} from './OrderEvidence';
+import {OrderEvidence} from './OrderEvidence';
 import ScopeInstrument from './ScopeInstrument';
 import MotorTester from './MotorTester';
 import {signalTrace,signalMotor,type SignalRecord,type ScopeChannel} from './advancedModel';
@@ -23,5 +23,5 @@ export default function SignalOrder({state:s,run}:{state:GameState;run:(a:Action
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'signalDropout'})}>Непостоянный контакт сигнальной цепи</button><button onClick={()=>run({type:'diagnose',fault:'cylinderWeak'})}>Подтверждено отклонение цилиндра, нужна механическая часть</button></div></div>}
  {s.phase==='repair'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='signalDropout'?'Восстановить сигнальный контакт':'Передать механику и принять результат'}</button></div>}
  {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
- <OrderFeedback state={s}/><button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ <button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }

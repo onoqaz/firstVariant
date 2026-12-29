@@ -21,7 +21,7 @@ export function OrderEvidence({state:s,testId='order-checklist'}:{state:GameStat
   {after&&retestCondition(s)&&<span className="tiny">{retestCondition(s)}</span>}
  </div>;
 }
-export function OrderFeedback({state:s}:{state:GameState}){
+export function OrderFeedback({state:s,dialog}:{state:GameState;dialog?:string}){
  if(s.phase==='intro'||s.phase==='done')return null;
- return <p className="order-feedback tiny" data-testid="order-feedback" aria-live="polite">{careerMessage(s.message)}</p>;
+ return <span data-testid="order-feedback">{careerMessage(dialog||s.message)}</span>;
 }

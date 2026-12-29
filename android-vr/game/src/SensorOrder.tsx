@@ -1,4 +1,4 @@
-import {OrderEvidence,OrderFeedback} from './OrderEvidence';
+import {OrderEvidence} from './OrderEvidence';
 import {SENSOR_LABELS as sensorLabels} from './orderEvidence';
 import MeterPanel from './MeterPanel';
 import {SENSOR_MODES,type SensorRecord} from './sensorModel';
@@ -23,5 +23,5 @@ export default function SensorOrder({state:s,run}:{state:GameState;run:(a:Action
  <div className="journal"><h3>Доказательства</h3><ol>{records.map((r,i)=><li key={i}><span>{sensorRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'sensorSignal'})}>Локальная потеря сигнала A в соединении</button><button onClick={()=>run({type:'diagnose',fault:'sharedReference'})}>Потеря общей опоры после источника</button><button onClick={()=>run({type:'sensorDefer'})}>Причина пока не доказана</button></div></div>}
  {s.phase==='repair'&&<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='sensorSignal'?'Восстановить сигнальный контакт':'Восстановить общую опору'}</button>}
- {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<OrderFeedback state={s}/><button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ {s.phase==='retest'&&<button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}<button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
 }
