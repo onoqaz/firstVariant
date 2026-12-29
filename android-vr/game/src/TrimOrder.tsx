@@ -2,6 +2,7 @@ import {useState} from 'react';
 import MeterPanel from './MeterPanel';
 import {OrderEvidence} from './OrderEvidence';
 import SmokeTracer from './SmokeTracer';
+import type {SmokeSession} from './smokeWorld';
 import {trimFixture,trimRecordText,trimNames,TRIM_PIDS,trimMultiplier,type TrimPid,type TrimMode} from './engineEvidenceModel';
 import {isMixtureCase,type GameState,type Action} from './model';
 import {recordText} from './MixtureOrder';
@@ -14,7 +15,7 @@ export function TrimSupplyDiagram({state:s,run}:{state:GameState;run:(a:Action)=
  {points.map(([point,label,x,y])=><g key={point} data-testid={'trim-node-'+point} aria-label={label} role="button" tabIndex={0} onClick={()=>run({type:'probe',point})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run({type:'probe',point});}}}><rect x={x-45} y={y-20} width="90" height="40" rx="5" fill="transparent" stroke={s.red===point?'#f08f83':s.black===point?'#99afc1':'transparent'}/><circle cx={x} cy={y} r="9" fill={s.red===point?'#d16e60':s.black===point?'#87aabb':'#d6c186'}/><text pointerEvents="none" x={x} y={y===47?y-14:y+19} textAnchor="middle" fontSize="11" fill="#d8e6db">{label}</text></g>)}
  <text x="300" y="143" textAnchor="end" fontSize="9" fill="#9eb3ae">Эквивалент нагрузки, не распиновка насоса</text></svg>;
 }
-export default function TrimOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+export default function TrimOrder({state:s,run,smoke}:{state:GameState;run:(a:Action)=>void;smoke:SmokeSession}){
  const [pid,setPid]=useState<TrimPid>('stft');
  if(!isMixtureCase(s.variant)||!s.trim)return null;
  const {mode,bank,adaptedModes,records}=s.trim,active=s.lights&&!s.isolated,working=s.phase!=='repair',adapted=adaptedModes.includes(mode as 'idle'|'load'),f=trimFixture(s.variant,s.repaired,mode,adapted),valid=active&&f.closed&&bank==='B1';
@@ -33,7 +34,7 @@ export default function TrimOrder({state:s,run}:{state:GameState;run:(a:Action)=
  </div>
  <section className="scope-secondary"><h4>Независимый тест подачи</h4><p>Нормализованный отчёт другого измерительного поста: запрос и фактическая подача. Это не реальное давление и не подключение к топливу.</p><div className="engine-cell" data-testid="trim-flow"><b>{active&&f.closed?'Запрос '+f.request+' / факт '+f.actual:'Нужно активировать сравнимый режим A или B'}</b><button onClick={()=>run({type:'trimFlow'})}>Записать независимый отчёт подачи</button></div>
  <h4>Питающая ветвь нагрузки</h4><p>В условной цепи 12 В проверь источник, вход нагрузки и падение на питающем участке под выбранным режимом. Не подключайся к топливной системе реальной машины.</p><TrimSupplyDiagram state={s} run={run}/><MeterPanel state={s} run={run}/></section>
- <SmokeTracer key={s.seed+'-'+s.repaired} fault={s.variant} repaired={s.repaired} safe={!s.lights&&!!s.isolated&&!s.red&&!s.black&&!s.clampWire} rows={s.mixture||[]} onRecord={zone=>run({type:'smokeMixture',zone})}/></>}
+ <SmokeTracer key={s.seed+'-'+s.repaired} fault={s.variant} repaired={s.repaired} session={smoke} rows={s.mixture||[]}/></>}
  {!working&&<div className="control-grid"><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button><button onClick={()=>run({type:'returnTool'})}>Вернуть мультиметр</button></div>}
  <OrderEvidence state={s} testId="mixture-checklist"/>
  <div className="journal"><h3>Записи</h3><ol>{records.map((r,i)=><li key={'trim'+i}><span>{trimRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}{(s.mixture||[]).map((r,i)=><li key={'old'+i}><span>{recordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></section>
