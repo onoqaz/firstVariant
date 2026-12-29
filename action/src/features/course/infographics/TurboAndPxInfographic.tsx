@@ -148,7 +148,7 @@ export const TurboAndPxInfographic: React.FC<TurboAndPxInfographicProps> = ({ mo
                 Инфографика · Мотор-тестер (Px и ДПКВ+ДПРВ)
               </div>
               <div className="text-sm sm:text-base font-extrabold mt-0.5">
-                Как увидеть забитый катализатор и растянутую цепь без разборки ДВС
+                Как сравнивать условные давления и фазовые записи
               </div>
             </div>
             <div className="flex gap-1.5">
@@ -180,8 +180,8 @@ export const TurboAndPxInfographic: React.FC<TurboAndPxInfographicProps> = ({ mo
                   {(
                     [
                       { id: 'ok', label: 'Норма' },
-                      { id: 'clogged-cat', label: 'Забит катализатор' },
-                      { id: 'bad-timing', label: 'Сбит выпускной вал' },
+                      { id: 'clogged-cat', label: 'Ограничение выпуска (модель)' },
+                      { id: 'bad-timing', label: 'Фазовый сдвиг (модель)' },
                     ] as const
                   ).map((f) => (
                     <button
@@ -246,10 +246,10 @@ export const TurboAndPxInfographic: React.FC<TurboAndPxInfographicProps> = ({ mo
                     />
                     <text x="195" y="99" textAnchor="middle" fill="#94a3b8" fontSize="11">
                       {pxFault === 'clogged-cat'
-                        ? 'На такте выпуска (180–360°) вырос горб противодавления — катализатор забит!'
+                        ? 'Давление на выпуске выше эталона. Нужен независимый отчёт, конкретная причина не доказана.'
                         : pxFault === 'bad-timing'
                           ? 'Открытие выпуска сдвинулось вправо по градусам — ошибка установки ГРМ!'
-                          : 'Выпуск ровный без подпора, впуск уходит в -0.7 бар.'}
+                          : 'Условный эталон профиля; не универсальные пределы.'}
                     </text>
                   </svg>
                 </div>
@@ -262,7 +262,7 @@ export const TurboAndPxInfographic: React.FC<TurboAndPxInfographicProps> = ({ mo
               <div className="flex justify-between items-center text-xs">
                 <span>Синхронизация ДПКВ (коленвал) и ДПРВ (распредвал):</span>
                 <span className={`px-2.5 py-0.5 rounded-lg font-mono font-bold ${stretchDeg >= 6 ? 'bg-rose-500 text-white' : 'bg-emerald-500/20 text-emerald-300'}`}>
-                  Сдвиг: +{stretchDeg}° {stretchDeg >= 6 ? '· P0016!' : '· Норма'}
+                  Сдвиг: +{stretchDeg}° {stretchDeg >= 6 ? '· сдвиг модели' : '· пример'}
                 </span>
               </div>
               <input
