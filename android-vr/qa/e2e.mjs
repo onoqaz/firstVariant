@@ -1,4 +1,6 @@
 import {chromium} from 'playwright';
+import {readCourseRegistry} from '../../shared/course-registry.mjs';
+import {existsSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile,mkdtemp,rm} from 'node:fs/promises';
 import path from 'node:path';
@@ -6,6 +8,13 @@ import {tmpdir} from 'node:os';
 import {createServer,request as httpRequest} from 'node:http';
 import {request as httpsRequest} from 'node:https';
 
+const expectedCourse=readCourseRegistry();
+const expectedUnmapped=expectedCourse.filter(row=>{
+ const p=new URL('../game/src/data/courseLinks/'+row.id+'.json',import.meta.url);
+ if(!existsSync(p))return true;
+ const link=JSON.parse(readFileSync(p,'utf8'));
+ return ['cases','advancedLabs','courseLabs','specializations'].every(k=>!(link[k]?.length));
+});
 const base=process.env.BASE_URL||'http://localhost:8082/';
 const artifacts=process.env.ARTIFACTS||'../artifacts';
 const portableDir=await mkdtemp(path.join(tmpdir(),'contact-save-qa-'));const portablePath=path.join(portableDir,'actual-export.json');
@@ -16,6 +25,16 @@ await context.tracing.start({screenshots:true,snapshots:true,sources:true});
 let page=await context.newPage();const errors=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 const button=label=>page.getByRole('button',{name:label,exact:true});
+const openCourseMap=async()=>{
+ await page.getByTestId('course-map-open').click();
+ const cards=page.locator('.course-panel [data-module-id]');await cards.first().waitFor();
+ const actual=await cards.evaluateAll(xs=>xs.map(x=>({id:x.dataset.moduleId,sourceSha:x.dataset.sourceSha,questionSha:x.dataset.questionSha,reviewStatus:x.dataset.reviewStatus})));
+ const expected=expectedCourse.map(({id,sourceSha,questionSha,reviewStatus})=>({id,sourceSha,questionSha,reviewStatus}));
+ assert.deepEqual(actual,expected,'UI source IDs and provenance match independently read source registry');
+ assert.ok((await page.getByTestId('course-editorial-summary').textContent()).includes(expectedCourse.filter(m=>m.editorialReviewed).length+'/'+expectedCourse.length),'visible editorial summary matches source registry');
+ // Check actual no-evidence UI for authored or automatically pending modules.
+ for(const row of expectedUnmapped)assert.ok((await page.locator('.course-panel [data-module-id="'+row.id+'"]').textContent()).includes('Пока нет подтверждённой практики'),'unmapped practice '+row.id);
+};
 const click=async label=>{if(label==='Принять первый заказ'&&!(await button(label).count()))return button('Принять заказ').click();return button(label).click();};
 const nextLegacy=async()=>{const select=page.getByLabel('Выбор следующего заказа');const seeds=await select.locator('option').evaluateAll(xs=>xs.map(x=>Number(x.value)));await select.selectOption(String(Math.min(...seeds)));await click('Следующий заказ');};
 const careerLanguage=async()=>{const selected=page.locator('.tabs button.selected');if(!(await selected.count())||(await selected.innerText())!=='Заказ')return;const content=await page.locator('.console').innerText();const hud=await page.locator('.world-bottom').innerText();const labels=await page.locator('.console [aria-label],.world-bottom [aria-label]').evaluateAll(nodes=>nodes.map(x=>x.getAttribute('aria-label')).join(' '));assert.ok(!/учебн/iu.test(content+' '+hud+' '+labels),'Career copy should not label customer jobs as training: '+(content+' '+hud+' '+labels).match(/.{0,30}учебн.{0,40}/iu)?.[0]);};
@@ -565,7 +584,7 @@ try{
  await click('Положение кабеля A');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');assert.ok((await page.getByTestId('cafe-message').textContent()).includes('Нужны'));
  await click('Положение кабеля B');await labProbe('V','load','gnd','5.00');await click('Закрыть задачу Лены');await page.getByTestId('cafe-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('2900 XP'));await snap('26-cafe-side-quest');
  report('Optional cafe job, before-after evidence and independent reward');
- await click('КПК');await click('Карта исходного курса · 52 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),52);assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));assert.ok((await page.locator('.course-panel').textContent()).includes('М42 · Хитрости перекупов'));assert.ok((await page.locator('.course-panel').textContent()).includes('М43 · Угол опережения зажигания'));assert.ok((await page.locator('.course-panel').textContent()).includes('М44 · Топливные коррекции'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М52 ·'}).textContent()).includes('Пока нет подтверждённой практики'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М43 ·'}).textContent()).includes('Доказательств: 2'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М44 ·'}).textContent()).includes('Доказательств: 2'));await snap('27-course-map');
+ await click('КПК');await openCourseMap();assert.ok((await page.locator('.course-panel').textContent()).includes('М02 · Домашний стенд'));assert.ok((await page.locator('.course-panel').textContent()).includes('М42 · Хитрости перекупов'));assert.ok((await page.locator('.course-panel').textContent()).includes('М43 · Угол опережения зажигания'));assert.ok((await page.locator('.course-panel').textContent()).includes('М44 · Топливные коррекции'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М43 ·'}).textContent()).includes('Доказательств: 2'));assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М44 ·'}).textContent()).includes('Доказательств: 2'));await snap('27-course-map');
  await click('Лабораторные из курса');await click('0 Ом');assert.ok(await page.getByTestId('lab-record').isDisabled());
  await labProbe('V','source','gnd','12.00');await click('Завершить лабораторную');assert.ok((await page.getByTestId('course-lab-message').textContent()).includes('Сначала запиши'));
  for(const [x,v] of [[0,'0.00'],[1000,'6.00'],[5000,'10.00'],[10000,'10.91']]){await click(x+' Ом');await labProbe('V','mid','gnd',v);}
@@ -590,7 +609,7 @@ try{
  await click('Разность 0 В, но потенциалы различны');await click('Завершить сравнение');assert.ok((await page.getByTestId('wave-lab-message').textContent()).includes('✓'));await snap('48-reverse');
  report('M02 reversed polarity: all four terminal states, zero differential does not prove isolation');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Лабораторные курса');assert.ok(await button('✓ Делитель NTC').count());assert.ok(await button('✓ Pull-Up ЭБУ').count());assert.ok(await button('✓ ШИМ · среднее/RMS').count());assert.ok(await button('✓ Реверс · реле').count());
- report('Expanded 52-module course map, divider and Pull-Up laboratory models and save persistence');
+ report('Canonical '+expectedCourse.length+'-module course map, divider and Pull-Up laboratory models and save persistence');
  await click('Чтение схем · М10–13');await click('F2 · соседняя');assert.ok((await page.getByTestId('schema-message').textContent()).includes('не очередной'));
  for(const x of ['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'])await click(x);
  assert.ok((await page.getByTestId('schema-message').textContent()).includes('✓'));await snap('34-german-diagram');
@@ -625,7 +644,7 @@ try{
  await click('Следующий заказ совместимости');await click('Согласовать требования клиента');await click('Обосновать отказ и направить в сервис');assert.ok((await page.getByTestId('compat-message').textContent()).includes('обосновать'));await click('Проверить допустимость работ');await click('Обосновать отказ и направить в сервис');await page.getByTestId('compat-career-complete').waitFor();assert.ok((await page.locator('.status').textContent()).includes('3860 XP'));await snap('43-donor-refusal');
  report('Documented refusal for safety-critical request, no installation');
  await page.reload({waitUntil:'networkidle'});await click('Стенд');await click('Колхозим по уму');await page.getByTestId('compat-career-complete').waitFor();assert.equal(await page.locator('.compat .archive-order').count(),5);
- await click('КПК');await click('Карта исходного курса · 52 модуля');assert.equal(await page.locator('.course-panel .archive-order').count(),52);assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М41 ·'}).textContent()).includes('Доказательств: 4'));await snap('44-donor-course');
+ await click('КПК');await openCourseMap();assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:'М41 ·'}).textContent()).includes('Доказательств: 4'));await snap('44-donor-course');
  report('Five expert reports persist and new M40/41 evidence maps to course');
  await click('Заказ');await phase('Заказ выдан');
  report('Standalone bench: load switch, voltage drop, current, no effect on order');
@@ -670,7 +689,7 @@ try{
  assert.ok((await page.getByTestId('purchase-memo-P-03-current').textContent()).includes('Михаил:'));
  const prior=page.locator('.purchase-report').filter({hasText:'P-01'});await prior.locator('summary').first().click();const memo=page.getByTestId('purchase-memo-P-01-archive');await memo.getByText('На чём основан вывод',{exact:false}).click();assert.ok((await memo.textContent()).includes('1,609344'));await snap('56-purchase-debrief');
  report('Buyer reaction and saved reasoning debrief are readable after reopening, with source and budget limitations');
- await click('КПК');await click('Карта исходного курса · 52 модуля');
+ await click('КПК');await openCourseMap();
  for(const id of ['М37 ·','М42 ·'])assert.ok((await page.locator('.course-panel .archive-order').filter({hasText:id}).textContent()).includes('Доказательств: 3'));
  report('Three pre-purchase reports grant rewards once, survive reload, map actual evidence to M37 and M42');
  const actualDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Скачать сохранение',exact:true}).click();
@@ -932,7 +951,7 @@ try{
   assert.ok((await bb.locator('.status').textContent()).includes('4520 XP'));
   await bb.getByRole('button',{name:'КПК',exact:true}).click();assert.equal(await bb.locator('.archive-order').count(),25);
   await bb.screenshot({path:path.join(artifacts,'55-restored-localhost.png')});await bb.close();await cc.close();
-  report('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 23 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
+  report('Trusted localhost writer lock, real downloaded JSON imported in fresh profile, 25 archive and three purchase reports, stale B cannot undo reset or import, ownership transfers');
  }finally{await secure.close();await secureBrowser.close();relay.closeAllConnections();await new Promise(resolve=>relay.close(resolve));}
  assert.deepEqual(errors,[]);result.passed=true;
  console.log(JSON.stringify(result,null,2));

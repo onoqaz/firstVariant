@@ -11,3 +11,10 @@ action/src/data/*.json
 *.log
 .DS_Store
 Thumbs.db
+
+# Root context is also used by Contact game and QA; no local output or captures.
+android-vr/game/dist
+android-vr/game/src/data/generatedCourse.json
+android-vr/artifacts
+android-vr/qa/test-results
+android-vr/qa/playwright-report

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { EDITORIAL_DISTRACTORS } from './editorialDistractors.mjs';
-import { PRIMARY_REVIEWED_MODULE_IDS } from './courseEditorialStatus.mjs';
+import { readCourseRegistry, curriculumOrder } from '../../shared/course-registry.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -24,93 +24,7 @@ const PUBLIC_IMAGES_DIR = path.join(ACTION_DIR, 'public', 'course-images');
 
 fs.mkdirSync(PUBLIC_IMAGES_DIR, { recursive: true });
 
-function sortModuleId(a, b) {
-  const parse = (id) => {
-    const m = id.match(/^(\d+)([a-z]?)$/i);
-    if (!m) return [999, id];
-    return [Number(m[1]), m[2] || ''];
-  };
-  const [na, sa] = parse(a);
-  const [nb, sb] = parse(b);
-  if (na !== nb) return na - nb;
-  return sa.localeCompare(sb);
-}
-
-const CURRICULUM_PLAN = [
-  // Уровень 1 — Водитель (9 модулей)
-  { id: '01', level: 1, track: 'База и безопасность' },
-  { id: '02', level: 1, track: 'База и безопасность' },
-  { id: '04', level: 1, track: 'База и безопасность' },
-  { id: '05', level: 1, track: 'Эксплуатация авто' },
-  { id: '06', level: 1, track: 'Эксплуатация авто' },
-  { id: '07', level: 1, track: 'Эксплуатация авто' },
-  { id: '14', level: 1, track: 'Покупка и профилактика' },
-  { id: '15', level: 1, track: 'Покупка и профилактика' },
-  { id: '37', level: 1, track: 'Покупка и профилактика' },
-
-  // Уровень 2 — Диагност (11 модулей)
-  { id: '25', level: 2, track: 'Инструменты и методика' },
-  { id: '16', level: 2, track: 'Инструменты и методика' },
-  { id: '21', level: 2, track: 'Электроника ДВС' },
-  { id: '22', level: 2, track: 'Электроника ДВС' },
-  { id: '23', level: 2, track: 'Электроника ДВС' },
-  { id: '24', level: 2, track: 'Электроника ДВС' },
-  { id: '26', level: 2, track: 'Диагностика и адаптации' },
-  { id: '27', level: 2, track: 'Диагностика и адаптации' },
-  { id: '28', level: 2, track: 'Глубокая диагностика ДВС' },
-  { id: '29', level: 2, track: 'Глубокая диагностика ДВС' },
-  { id: '30', level: 2, track: 'Глубокая диагностика ДВС' },
-
-  // Уровень 3 — Автоэлектрик (11 модулей)
-  { id: '03', level: 3, track: 'Ремонт и схемы' },
-  { id: '10', level: 3, track: 'Ремонт и схемы' },
-  { id: '11', level: 3, track: 'Школы схем' },
-  { id: '12', level: 3, track: 'Школы схем' },
-  { id: '13', level: 3, track: 'Школы схем' },
-  { id: '08', level: 3, track: 'Агрегаты и климат' },
-  { id: '09', level: 3, track: 'Агрегаты и климат' },
-  { id: '17', level: 3, track: 'Дооснащение и охрана' },
-  { id: '18', level: 3, track: 'Дооснащение и охрана' },
-  { id: '19', level: 3, track: 'Дооснащение и охрана' },
-  { id: '20', level: 3, track: 'Дооснащение и охрана' },
-
-  // Уровень 4 — Мастер-эксперт (21 модуль; расширения М43–52 в конце сохраняют старый порядок)
-  { id: '31', level: 4, track: 'Сложные системы' },
-  { id: '32', level: 4, track: 'Сложные системы' },
-  { id: '33', level: 4, track: 'Специализации' },
-  { id: '34', level: 4, track: 'Специализации' },
-  { id: '35', level: 4, track: 'Высшая лига' },
-  { id: '36', level: 4, track: 'Высшая лига' },
-  { id: '38', level: 4, track: 'Экспертиза и финал' },
-  { id: '39', level: 4, track: 'Экспертиза и финал' },
-  { id: '40', level: 4, track: 'Инженерная взаимозаменяемость' },
-  { id: '41', level: 4, track: 'Инженерная взаимозаменяемость' },
-  { id: '42', level: 4, track: 'Экспертиза подержанных авто' },
-  { id: '43', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '44', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '45', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '46', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '47', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '48', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '49', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '50', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '51', level: 4, track: 'Углублённая диагностика ДВС' },
-  { id: '52', level: 4, track: 'Углублённая диагностика ДВС' },
-];
-
-const CURRICULUM_META_BY_ID = new Map(
-  CURRICULUM_PLAN.map((entry, idx) => [entry.id, { ...entry, order: idx + 1 }])
-);
-
-function getModuleMeta(id) {
-  return (
-    CURRICULUM_META_BY_ID.get(id) || {
-      order: 999,
-      level: 4,
-      track: 'Экспертиза и финал',
-    }
-  );
-}
+const courseRegistry = readCourseRegistry();
 
 function copyDirRecursive(src, dest) {
   if (!fs.existsSync(src)) return 0;
@@ -135,27 +49,10 @@ fs.mkdirSync(PUBLIC_IMAGES_DIR, { recursive: true });
 const svgCount = copyDirRecursive(path.join(COURSE_DIR, 'images'), PUBLIC_IMAGES_DIR);
 
 // 2. Parse modules
-const allFiles = fs.readdirSync(COURSE_DIR);
-const moduleFiles = allFiles
-  .filter((f) => /^Module_\d+[a-z]?_.+\.md$/i.test(f) && !f.endsWith('_questions.md'));
-
 const modules = [];
-const idToSlug = new Map();
-
-for (const file of moduleFiles) {
-  const matchId = file.match(/^Module_(\d+[a-z]?)_/i);
-  if (!matchId) continue;
-  const id = matchId[1];
-  idToSlug.set(file, id);
-}
-
-for (const file of moduleFiles) {
-  const id = idToSlug.get(file);
+for (const source of curriculumOrder(courseRegistry)) {
+  const {id,file,fullTitle,shortTitle,order,level,track,sourceSha,questionSha,reviewStatus,editorialReviewed}=source;
   const raw = fs.readFileSync(path.join(COURSE_DIR, file), 'utf8').replace(/\r\n/g, '\n');
-
-  const titleMatch = raw.match(/^#\s+(.+)$/m);
-  const fullTitle = titleMatch ? titleMatch[1].trim() : file;
-  const shortTitle = fullTitle.replace(/^Модуль\s+\d+[a-z]?\.\s*/i, '').trim();
 
   // Extract intro paragraph (first non-empty paragraph after # title)
   const afterH1 = raw.replace(/^#\s+.+\n+/, '');
@@ -175,12 +72,15 @@ for (const file of moduleFiles) {
 
   const words = (raw.match(/\S+/g) || []).length;
   const readingMinutes = Math.max(3, Math.round(words / 180));
-  const { order, level, track } = getModuleMeta(id);
 
   modules.push({
     id,
     order,
     file,
+    sourceSha,
+    questionSha,
+    reviewStatus,
+    editorialReviewed,
     fullTitle,
     shortTitle,
     summary,
@@ -192,7 +92,6 @@ for (const file of moduleFiles) {
   });
 }
 
-modules.sort((a, b) => a.order - b.order || sortModuleId(a.id, b.id));
 
 function detectFormatTag(question, isPractical, hasContrast) {
   const q = question.toLowerCase();
@@ -209,16 +108,13 @@ function detectFormatTag(question, isPractical, hasContrast) {
 }
 
 // 3. Parse quizzes
-const questionFiles = allFiles.filter((f) => /^Module_\d+[a-z]?_.+_questions\.md$/i.test(f));
 const quizzes = [];
 let totalQuestions = 0;
 let totalAnswers = 0;
 let richAnchorQuestions = 0;
 
-for (const file of questionFiles) {
-  const matchId = file.match(/^Module_(\d+[a-z]?)_/i);
-  if (!matchId) continue;
-  const id = matchId[1];
+for (const source of courseRegistry) {
+  const {id,question:file}=source;
   const raw = fs.readFileSync(path.join(COURSE_DIR, file), 'utf8').replace(/\r\n/g, '\n');
 
   const detailsSplit = raw.split(/<details>/i);
@@ -307,7 +203,7 @@ for (const file of questionFiles) {
   });
 }
 
-quizzes.sort((a, b) => sortModuleId(a.moduleId, b.moduleId));
+// Registry already returns canonical module-ID order.
 
 // 4. Parse 15 blind cases from Module 27 (Алгоритмы диагностики неисправностей)
 const m27 = modules.find((m) => m.id === '27');
@@ -840,8 +736,12 @@ const formatStats = { mcq: 0, numeric: 0, visual: 0, order: 0 };
 
 for (const mod of modules) {
   mod.workOrder = WORK_ORDERS_BY_MODULE[mod.id];
-  const reviewedQuestions = quizByModuleId.get(mod.id) || [];
-  mod.editorialReviewed = PRIMARY_REVIEWED_MODULE_IDS.has(mod.id) && reviewedQuestions.length > 0 && reviewedQuestions.every(q => Array.isArray(EDITORIAL_DISTRACTORS[q.id]) && EDITORIAL_DISTRACTORS[q.id].length === 2);
+  if (mod.editorialReviewed) {
+    const reviewedQuestions = quizByModuleId.get(mod.id) || [];
+    if (!reviewedQuestions.length || !reviewedQuestions.every(q => Array.isArray(EDITORIAL_DISTRACTORS[q.id]) && EDITORIAL_DISTRACTORS[q.id].length === 2)) {
+      throw new Error('Reviewed source has incomplete authored alternatives: ' + mod.id);
+    }
+  }
   mod.connections = CONNECTIONS_BY_MODULE[mod.id];
   const subs = splitModuleIntoSubchapters(mod, quizByModuleId.get(mod.id) || []);
   mod.subchapters = subs;
@@ -889,6 +789,9 @@ const courseIndex = clientModules.map((m) => ({
   imageCount: m.images.length,
   subchapterCount: m.subchapters.length,
   editorialReviewed: m.editorialReviewed,
+  reviewStatus: m.reviewStatus,
+  sourceSha: m.sourceSha,
+  questionSha: m.questionSha,
   subchapterTitles: m.subchapters.map((s) => s.title),
   ...(m.workOrder
     ? {

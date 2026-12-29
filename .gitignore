@@ -35,3 +35,6 @@ Desktop.ini
 
 # SQLite persistent progress database
 /data/
+
+# Generated from canonical course source registry and independent game links
+android-vr/game/src/data/generatedCourse.json

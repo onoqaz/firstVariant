@@ -8,6 +8,7 @@ RUN npm install --no-audit --no-fund
 
 # Copy course Markdown/SVG sources read by scripts/sync-course.mjs
 COPY ["курс по автоэлектрике", "/workspace/курс по автоэлектрике"]
+COPY shared/ /workspace/shared/
 
 # Copy web app source and build production bundle
 COPY action/ ./

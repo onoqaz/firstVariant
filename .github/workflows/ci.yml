@@ -26,8 +26,11 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
+          import json
           root = Path('../курс по автоэлектрике/images')
-          files = sorted([*root.glob('module_0[1-5]/*.svg'), *root.glob('module_09/*.svg'), *root.glob('module_16/*.svg'), *root.glob('module_18/*.svg'), *root.glob('module_19/*.svg'), *root.glob('module_20/*.svg'), *root.glob('module_22/*.svg'), *root.glob('module_23/*.svg'), *root.glob('module_24/*.svg'), *root.glob('module_25/*.svg'), *root.glob('module_26/*.svg'), *root.glob('module_27/*.svg'), *root.glob('module_31/*.svg'), *root.glob('module_32/*.svg'), *root.glob('module_33/*.svg'), *root.glob('module_34/*.svg'), *root.glob('module_35/*.svg'), *root.glob('module_36/*.svg'), *root.glob('module_37/*.svg'), *root.glob('module_38/*.svg'), *root.glob('module_39/*.svg'), *root.glob('module_42/*.svg'), *root.glob('module_43/*.svg'), *root.glob('module_44/*.svg'), *root.glob('module_45/*.svg'), *root.glob('module_46/*.svg'), *root.glob('module_47/*.svg'), *root.glob('module_48/*.svg'), *root.glob('module_49/*.svg'), *root.glob('module_50/*.svg'), *root.glob('module_51/*.svg'), *root.glob('module_52/*.svg')])
+          registry = json.loads(Path('public/data/course-index.json').read_text())
+          ids = [row['id'] for row in registry if row['reviewStatus'] in ('reviewed', 'imported')]
+          files = sorted(file for id in ids for file in (root / ('module_' + id)).glob('*.svg'))
           assert files, 'reviewed images missing'
           for file in files:
               ET.parse(file)

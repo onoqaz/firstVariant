@@ -46,11 +46,8 @@ while(pending.size){
  assert.ok(ready.length,'cyclic order prerequisites');
  for(const id of ready){pending.delete(id);completed.add(id);}
 }
-// Temporary reader for existing course table, removed once source metadata/mapping move to JSON.
-const mapSource=read('../src/courseCoverage.ts');
-const mapMatch=mapSource.match(/export const COURSE_MODULES:CourseModule\[\]=([\s\S]*?\n\]);/);
-assert.ok(mapMatch,'course map source expected before TD-03 migration');
-const modules=JSON.parse(mapMatch[1]);
+// Generated once from canonical source + authored gameplay data by prebuild.
+const modules=JSON.parse(read('../src/data/generatedCourse.json'));
 const ids=new Set(Object.values(legacyV1).map(a=>a.caseId));
 const linked=new Set(modules.flatMap(m=>m.cases));
 assert.ok([...linked].every(id=>ids.has(id)),'course map contains orphan order');
