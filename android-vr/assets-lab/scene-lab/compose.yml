@@ -1,0 +1,16 @@
+name: contact-scene-lab
+services:
+  validate:
+    image: node:22-bookworm-slim
+    user: "1000:1000"
+    working_dir: /lab/scene-lab
+    command: ["node", "check.mjs"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./:/lab/scene-lab:ro
+      - ../manifest.json:/lab/manifest.json:ro
+      - ../../10-world-level-design.md:/10-world-level-design.md:ro
+      - ../../12-workshop.md:/12-workshop.md:ro

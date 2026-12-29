@@ -474,3 +474,27 @@ scenario в стандартный Playwright project/fixture и переисп�
 99 с весь job, реальный software renderer probe schema2 (584 inputs,
 key a2318d7938…), course52470266500; точный доверенный full52470673321
 в процессе на момент подготовки этой записи.
+
+### Реальный P2 cross-SHA hit (29.12, отдельный draft)
+
+W42 exact full [52470673321](https://github.com/onoqaz/firstVariant/actions/runs/52470673321)
+91 browser, errors=[], passed=true, browser 33m22, job 35m01, course52470673382;
+index18124867972, playable18125701121. Main exact reuse
+[52476155068](https://github.com/onoqaz/firstVariant/actions/runs/52476155068)
+11 с, полная браузерная проверка не повторена; Pages52476195250 success.
+
+Изолированный **только MD** SHA `2da89e0738e567365404bffed9478759f5735e8d`,
+[Docker 52478568128](https://github.com/onoqaz/firstVariant/actions/runs/52478568128),
+course52478567918 зелёные. Реальный runtime fingerprint
+`a2318d79388431ca935da4df2f0ed01c8012340a1c4d43af266b3b09d0945bf8`
+(584 inputs) совпал с W42. В 08:08:23 UTC вычислен key, в 08:08:27
+actual lookup сообщил **Identical complete input and fresh static output;
+original full run 52470673321 SHA 7481533a…**. Проверены genuine GitHub
+artifact ZIP digest, исходный receipt/provenance и byte-identical fresh
+static files. Lookup ≈4,5 с, 2 Playwright smoke 19,7 с, весь job 120 с,
+только smoke artifact18127036029. Это реальный hit между разными SHA,
+но **не** content-reused release receipt/Pages: draft не публикуется.
+Следующий обычный пакет nonruntime (scene-lab/docs/context) может пройти
+release path с новым exact артефактом, если исходный full ещё действителен.
+Не запускать дополнительные synthetic benchmark full; при любом miss
+безопасный полный fallback. Пер-семейная выборка ещё не реализована.

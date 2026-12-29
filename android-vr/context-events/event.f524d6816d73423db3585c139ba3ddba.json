@@ -1,0 +1,15 @@
+{
+  "uid": "event.f524d6816d73423db3585c139ba3ddba",
+  "at": "2026-12-29T08:18:26.613514Z",
+  "entity": "work.ci.p2.content",
+  "op": 2,
+  "state": "active",
+  "summary": "Реальный cross-SHA draft hit, полный key/output совпал с W42; 120 с job",
+  "reason": "Не повторять 35-минутный регресс неизменного runtime: оригинальный ZIP/receipt проверены, fresh smoke пройден",
+  "ref": "2da89e0738e567365404bffed9478759f5735e8d",
+  "next": "Обычный nonruntime release: exact new receipt и Pages; не делать новый синтетический full",
+  "related": [
+    "work.game.w42.registry",
+    "work.qa.debug-scenario"
+  ]
+}
