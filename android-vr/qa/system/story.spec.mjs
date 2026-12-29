@@ -14,7 +14,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
   await click('Принять заказ');await phase('Диагностика');
  };
  const note=async value=>{if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();await expect(page.getByTestId('story-notebook-line')).toContainText(value);};
- const story=async()=>{await openPanel(page);const opener=page.getByTestId('story-open');await expect(opener).toBeVisible({timeout:15000});await opener.click({timeout:15000});await expect(page.getByTestId('story-panel')).toBeVisible();};
+ const story=async(ending=false)=>{await openPanel(page);const opener=page.getByTestId('story-open');await expect(opener).toBeVisible({timeout:15000});await opener.click({timeout:15000});await expect(page.getByTestId(ending?'story-complete':'story-panel')).toBeVisible();};
  const done=async xp=>{await click('Выдать автомобиль');await phase('Заказ выдан');await expect.poll(async()=>(await primary())?.xp).toBe(xp);};
  const ground=async()=>{
   await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');
@@ -77,7 +77,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
   await expect(page.locator('.world-dialog')).toContainText('Добро пожаловать');
   await expect.poll(async()=>(await primary())?.storyEnding).toEqual({choiceUid:choice,caseUid:'order.0014'});
   const after=await primary();expect(after.xp).toBe(before.xp);expect(after.cash).toBe(before.cash);expect(after.history).toEqual(before.history);
-  await page.reload();await saveReady();await story();await expect(page.getByTestId('story-complete')).toContainText(title);
+  await page.reload();await saveReady();await story(true);await expect(page.getByTestId('story-complete')).toContainText(title);
   expect((await primary()).storyEnding).toEqual({choiceUid:choice,caseUid:'order.0014'});
  };
  await verify('story.ending.workshop','Своё место · диагност');

@@ -95,8 +95,10 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   // A stale parallel tab opens before the real normal player completes the job.
   const stale=await context.newPage();
   try {
-    await stale.goto('/');await openPanel(stale);
+    await stale.bringToFront();await stale.goto('/');
     await expect(stale.getByTestId('phase')).toContainText('Диагностика');
+    // Keep the initialized stale save, but do not render its hidden drawer
+    // until its actual conflict action. Only interact with the foreground tab.
     await page.bringToFront();
     await measure('lampMinus','batteryMinus','3.20');
     await click('Плохая масса');await phase('Согласованный ремонт');
@@ -111,17 +113,20 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
     await expect(page.locator('.status')).toContainText('100 XP');
     const genuine=await playerSlots(page);
     expect(genuine[0]).toBeTruthy();
+    await stale.bringToFront();await openPanel(stale);
     await stale.getByRole('button',{name:'Спросить у мастера',exact:true}).click();
     await expect(stale.getByTestId('save-status')).toContainText(/Старое действие не выполнено|Действие не выполнено/);
-    expect(await playerSlots(page)).toEqual(genuine);
-    const fresh=await context.newPage();
-    try {
-      await fresh.goto('/');await openPanel(fresh);
-      await expect(fresh.locator('.status')).toContainText('100 XP');
-      await fresh.getByRole('button',{name:'КПК',exact:true}).click();
-      await expect(fresh.locator('.archive-order')).toHaveCount(1);
-    } finally {await fresh.close();}
+    await page.bringToFront();expect(await playerSlots(page)).toEqual(genuine);
   } finally {await stale.close();await page.bringToFront();}
+  // The fresh observe-only tab must not overlap the already verified stale
+  // one: three software-WebGL scenes needlessly throttle foreground QA.
+  const fresh=await context.newPage();
+  try {
+    await fresh.bringToFront();await fresh.goto('/');await openPanel(fresh);
+    await expect(fresh.locator('.status')).toContainText('100 XP');
+    await fresh.getByRole('button',{name:'КПК',exact:true}).click();
+    await expect(fresh.locator('.archive-order')).toHaveCount(1);
+  } finally {await fresh.close();await page.bringToFront();}
   await page.reload();await openPanel(page);await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   await expect(page.getByLabel('Выбор следующего заказа')).toHaveValue('4');
