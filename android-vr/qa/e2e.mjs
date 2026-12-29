@@ -350,7 +350,7 @@ try{
   ['Подтверждена потеря подачи под нагрузкой','Неучтённый воздух во впуске','Восстановить доказанную питающую ветвь','1100',true]]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('активный'));
-  await click('Запустить двигатель');await page.getByTestId('trim-bank-B2').click();assert.ok((await page.getByTestId('trim-loop').textContent()).includes('не поддерживается'));await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('банк'));
+  await page.getByTestId('scanner-dlc').click();await click('Запустить двигатель');await page.getByTestId('scanner-block-engine').click();await page.getByTestId('trim-bank-B2').click();assert.ok((await page.getByTestId('trim-loop').textContent()).includes('не поддерживается'));await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('банк'));
   await page.getByTestId('trim-bank-B1').click();await page.getByTestId('trim-mode-warmup').click();assert.ok((await page.getByTestId('trim-loop').textContent()).includes('OPEN LOOP'));await page.getByTestId('trim-capture').click();assert.ok((await page.getByTestId('message').textContent()).includes('замкнутого контура'));
   await trimObserve(false,supplyFault);
   await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('6/9'));const missing=await page.getByTestId('order-feedback').textContent();assert.ok(missing.includes('Трассер: впускной стык')&&missing.includes('двигатель остановлен, питание отключено'));
@@ -361,7 +361,7 @@ try{
   await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');assert.ok((await page.getByTestId('mixture-checklist').textContent()).includes('0/9'));
   await traceIntake(false);
   await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('STFT/LTFT'));if(!supplyFault)await snap('59-mixture-retest-missing');
-  await click('Подключить питание цепи');await click('Запустить двигатель');await trimObserve(true,supplyFault);
+  await click('Подключить питание цепи');await click('Запустить двигатель');await page.getByTestId('scanner-block-engine').click();await trimObserve(true,supplyFault);
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(answer+': supported B1/closed-loop PIDs, real probe pairs, independent flow and leak evidence, retained adaptation and full before/after');
  }

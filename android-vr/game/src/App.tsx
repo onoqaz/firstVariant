@@ -299,6 +299,7 @@ export default function App(){
  });
  const interact=(id:InteractId)=>{
   actionJournal.append(logMode,'world','interact',logState(),{target:id});
+  if(id==='scannerCabin'){openPanel('order');setDialog('Разъём диагностики в салоне · крупный план.');requestAnimationFrame(()=>document.querySelector('[data-testid="scanner-cabin"]')?.scrollIntoView({block:'start'}));return;}
   if(isSmokeWorldId(id)){smoke.send(smokeWorldAction(id));return;}
   if(isHarnessWorldId(id)){const action=harnessWorldAction(s,id);if(action){if(action.type==='node')playHarnessObservation(s,harnessWorldState(s),action.node);run({type:'harness',action});}return;}
   if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
