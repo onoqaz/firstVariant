@@ -10,7 +10,7 @@ const course=path.join(root,'курс по автоэлектрике');
 const data=path.join(root,'action','public','data');
 const sourceFiles=fs.readdirSync(course).filter(f=>/^Module_\d+[a-z]?_.+\.md$/i.test(f)&&!f.endsWith('_questions.md'));
 const moduleId=f=>f.match(/^Module_(\d+[a-z]?)_/i)[1];
-const reviewed=new Set(['01','02','03','04','05','09','16','18','19','20','22','23','24','25','26','27','31','32','33','34','35','36','37','42','43','44']);
+const reviewed=new Set(['01','02','03','04','05','09','16','18','19','20','22','23','24','25','26','27','31','32','33','34','35','36','37','42','43','44','45','46','47','48','49','50','51','52']);
 const blind=JSON.parse(fs.readFileSync(path.join(data,'blind-cases.json'),'utf8'));
 assert.equal(blind.length,15,'M27 archive case count');
 assert.deepEqual(blind.map(x=>x.id),Array.from({length:15},(_,i)=>'case-'+(i+1)),'M27 stable case IDs');
@@ -20,7 +20,7 @@ for(const c of blind){
 const index=JSON.parse(fs.readFileSync(path.join(data,'course-index.json'),'utf8'));
 assert.equal(index.length,sourceFiles.length,'all source modules must appear in course index');
 assert.equal(new Set(index.map(x=>x.id)).size,index.length,'unique course module IDs');
-assert.deepEqual(index.slice(-2).map(m=>m.id),['43','44'],'new specialist modules must follow all existing course modules');
+assert.deepEqual(index.slice(-10).map(m=>m.id),['43','44','45','46','47','48','49','50','51','52'],'new specialist modules must follow all existing course modules');
 const hashSource=fs.readFileSync(path.join(root,'android-vr','game','src','courseCoverage.ts'),'utf8');
 const coverageMatch=hashSource.match(/export const COURSE_MODULES:CourseModule\[\]=([\s\S]*?\n\]);/);
 assert.ok(coverageMatch,'game source coverage table cannot be read');
