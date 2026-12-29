@@ -26,7 +26,7 @@ export default function StoryPanel({state:s,onEnding,onOrder}:Props){
    <span className="milestone-mark">{goal.done?'✓':next?.id===goal.id?'◎':'○'}</span><div><b>{goal.title}</b><small>{goal.detail}</small></div>
   </div>)}</div>
   <p className="tiny">Для финала не нужно закрывать все карточки: достаточно разных систем и одного сложного доказательного отчёта. Старый подтверждённый прогресс засчитывается.</p>
-  {view.ready&&!view.report&&<div className="task" data-testid="story-final-challenge"><b>Самостоятельный заказ</b><span>{t(STORY.finalTextUid)}</span>
+  {view.trust&&!view.report&&<div className="task" data-testid="story-final-challenge"><b>Самостоятельный заказ</b><span>{t(STORY.finalTextUid)}</span>
    {s.phase==='done'&&view.candidates.slice(0,3).map(order=><button key={order.uid} className="secondary" data-testid={'story-final-order-'+order.uid} onClick={()=>onOrder(order.legacySeed)}>{order.legacyCaseId} · {order.complaint}</button>)}
    {s.phase!=='done'&&<span>Заверши или прими текущую карточку; следующую можно выбрать после выдачи.</span>}
   </div>}

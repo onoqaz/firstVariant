@@ -42,7 +42,7 @@ export function storyOverview(input:StoryInput){
  const reports=[...input.history].reverse().flatMap(row=>{const report=finalReport(row,done);return report?[report]:[];});
  const accepted=input.ending?reports.find(row=>row.caseUid===input.ending?.caseUid):undefined;
  const report=accepted||reports[0];
- const stage:StoryStage=input.ending?'complete':!first?'arrival':!trust?'first':!ready?'trust':!report?'final':'offer';
+ const stage:StoryStage=input.ending?'complete':!first?'arrival':!trust?'first':!report?'final':!ready?'trust':'offer';
  const canFinish=!input.ending&&ready&&!!report&&(input.phase==='done'||input.phase==='intro');
  const candidates=input.available.flatMap(seed=>{const order=orderBySeed(seed);return order&&finalSkill(order.skillUid)?[order]:[];});
  const narrativeTextUid=(stage==='arrival'?STORY.arrivalTextUid:stage==='first'?STORY.firstTextUid:stage==='trust'?STORY.trustTextUid:stage==='final'?STORY.readyTextUid:stage==='offer'?STORY.offerTextUid:STORY.completeTextUid) as TextUid;

@@ -107,7 +107,8 @@
         "finalTextUid",
         "offerTextUid",
         "homeTextUid",
-        "completeTextUid"
+        "completeTextUid",
+        "homeAfterTextUid"
       ]
     },
     "storyEndings": {
@@ -117,7 +118,8 @@
         "storyUid",
         "buttonTextUid",
         "titleTextUid",
-        "endingTextUid"
+        "endingTextUid",
+        "mentorReplyTextUid"
       ]
     }
   },
@@ -334,6 +336,16 @@
     {
       "from": "storyEndings",
       "field": "endingTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "stories",
+      "field": "homeAfterTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "storyEndings",
+      "field": "mentorReplyTextUid",
       "to": "texts"
     }
   ],

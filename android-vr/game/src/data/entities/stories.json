@@ -25,6 +25,7 @@
     "finalTextUid": "text.story.final",
     "offerTextUid": "text.story.offer",
     "homeTextUid": "text.story.home",
-    "completeTextUid": "text.story.complete"
+    "completeTextUid": "text.story.complete",
+    "homeAfterTextUid": "text.story.homeAfter"
   }
 }
