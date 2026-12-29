@@ -225,27 +225,29 @@ export function VeLogArchiveWidget(){
  const [scenario,setScenario]=useState<'maf'|'exhaust'>('maf');
  const [sampling,setSampling]=useState<'fast'|'slow'>('fast');
  const [meta,setMeta]=useState<'present'|'missing'>('present');
+ const [context,setContext]=useState<'verified'|'unknown'>('unknown');
  const [logged,setLogged]=useState(false);
  const [archive,setArchive]=useState(false);
  const [feedback,setFeedback]=useState('');
- const ve=volumetricEfficiency(33,2.0,3000,101.3,20,sampling==='fast'&&meta==='present');
- const change=(s:'maf'|'exhaust')=>{setScenario(s);setSampling('fast');setMeta('present');setLogged(false);setArchive(false);setFeedback('');};
+ const ve=volumetricEfficiency(33,2.0,3000,101.3,20,sampling==='fast'&&meta==='present'&&context==='verified');
+ const change=(s:'maf'|'exhaust')=>{setScenario(s);setSampling('fast');setMeta('present');setContext('unknown');setLogged(false);setArchive(false);setFeedback('');};
  const record=()=>{
-  if(ve===null){setFeedback('Недостаточно данных: нужен быстрый лог (4–5 PID) с TPS и BARO.');return;}
+  if(ve===null){setFeedback('Нужны достаточный шаг для данного режима, записанные параметры и согласованная опорная плотность/closed loop B1.');return;}
   setLogged(true);setFeedback('Короткий лог VE зафиксирован.');
  };
- const answer=(guess:'maf'|'exhaust')=>setFeedback(!logged||!archive?'Сначала зафиксируй валидный короткий лог и открой независимый отчёт.':guess===scenario?'Верно: вывод подтверждён в учебной модели. Повторить тот же короткий лог после ремонта.':'Сверь коррекции STFT/LTFT и независимый отчёт выпуска.');
+ const answer=(guess:'maf'|'exhaust')=>setFeedback(!logged||!archive?'Сначала зафиксируй валидный короткий лог и открой независимый отчёт.':guess===scenario?'Верно: в архиве локализована ветвь, не конкретная деталь. Повторить сопоставимый режим и независимый отчёт.':'Сверь коррекции STFT/LTFT и независимый отчёт выпуска.');
  return <section className={shell} aria-label="Архив объёмной эффективности VE">
   <h3 className="font-extrabold">Интерактив · расчёт VE и частота опроса лога</h3>
-  <p className="text-xs text-slate-300">Вымышленный 2,0 л ДВС: 3000 об/мин, BARO 101,3 кПа, IAT 20 °C, MAF = 33 г/с.</p>
+  <p className="text-xs text-slate-300">Вымышленный 2,0 л ДВС: 3000 об/мин, опорные BARO 101,3 кПа и IAT 20 °C, MAF = 33 г/с. Это устойчивое окно 1 с; событие 150 мс шаг 200 мс не гарантирует.</p>
   <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='maf'?selected:'')} onClick={()=>change('maf')}>Архив 1</button><button className={button+(scenario==='exhaust'?selected:'')} onClick={()=>change('exhaust')}>Архив 2</button></div>
-  <label className="block text-xs">Список PID<select aria-label="Список PID" className="block w-full rounded bg-slate-800 p-2" value={sampling} onChange={e=>setSampling(e.target.value==='fast'?'fast':'slow')}><option value="fast">4–5 ключевых PID (шаг 200 мс)</option><option value="slow">25 PID (шаг 1200 мс, aliasing)</option></select></label>
+  <label className="block text-xs">Список PID<select aria-label="Список PID" className="block w-full rounded bg-slate-800 p-2" value={sampling} onChange={e=>setSampling(e.target.value==='fast'?'fast':'slow')}><option value="fast">Сопоставимый устойчивый лог (факт шаг 200 мс)</option><option value="slow">Редкие несопоставимые точки (факт 1200 мс)</option></select></label>
   <label className="block text-xs">TPS и BARO в логе<select aria-label="TPS и BARO" className="block w-full rounded bg-slate-800 p-2" value={meta} onChange={e=>setMeta(e.target.value==='present'?'present':'missing')}><option value="present">Записаны</option><option value="missing">Отсутствуют</option></select></label>
+  <label className="block text-xs">Контекст архива<select aria-label="Контекст архива VE" className="block w-full rounded bg-slate-800 p-2" value={context} onChange={e=>setContext(e.target.value==='verified'?'verified':'unknown')}><option value="unknown">Опора/контур/единицы не подтверждены</option><option value="verified">BARO и IAT одной опорной области, MAF г/с; closed loop B1</option></select></label>
   <p className="font-mono" aria-live="polite">{ve===null?'Лог невалиден для оценки VE':`Расчётная VE ≈ ${ve.toLocaleString('ru-RU')}% · STFT под нагрузкой: ${scenario==='maf'?'+18% / LTFT +9%':'≈ 0% / LTFT +1%'}`}</p>
   <button className={button} onClick={record}>Зафиксировать короткий лог</button>
   <button className={button} onClick={()=>setArchive(true)}>Открыть независимый отчёт</button>
-  {archive&&<p className="text-sm">{scenario==='maf'?'Противодавление выпуска в пределах нормы модели; требуется проверка MAF и герметичности впуска.':'Независимый тест Px / противодавления показал повышенное сопротивление на выпуске.'}</p>}
-  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('maf')}>Занижающий MAF / ошибка учёта воздуха</button><button className={button} onClick={()=>answer('exhaust')}>Ограничение выпуска</button></div>
+  {archive&&<p className="text-sm">{scenario==='maf'?'Независимый отчёт: выпуск в пределах модели. Подача/герметичность и MAF ещё не разделены.':'Независимый профильный отчёт локализовал ограничение выпуска; конкретная деталь требует отдельного подтверждения.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('maf')}>Учёт воздуха/смесь/подача — гипотеза</button><button className={button} onClick={()=>answer('exhaust')}>Ограничение выпуска</button></div>
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }
@@ -254,30 +256,33 @@ export function CurrentRampArchiveWidget(){
  const [scenario,setScenario]=useState<'pump'|'coil'>('pump');
  const [wires,setWires]=useState<'one'|'two'>('one');
  const [zeroed,setZeroed]=useState<'yes'|'no'>('yes');
+ const [scopeCheck,setScopeCheck]=useState<'verified'|'unknown'>('unknown');
  const [recorded,setRecorded]=useState(false);
  const [archive,setArchive]=useState(false);
  const [feedback,setFeedback]=useState('');
- const valid=wires==='one'&&zeroed==='yes';
- const pumpRpm=fuelPumpRpmFromPeriodMs(10,wires==='one');
+ const valid=wires==='one'&&zeroed==='yes'&&scopeCheck==='verified';
+ const pumpRpm=fuelPumpRpmFromPeriodMs(10,valid);
  const coilSlope=coilRampSlopeApMs(12,scenario==='coil'?2:4);
- const change=(s:'pump'|'coil')=>{setScenario(s);setWires('one');setZeroed('yes');setRecorded(false);setArchive(false);setFeedback('');};
+ const change=(s:'pump'|'coil')=>{setScenario(s);setWires('one');setZeroed('yes');setScopeCheck('unknown');setRecorded(false);setArchive(false);setFeedback('');};
  const record=()=>{
-  if(wires==='two'){setFeedback('Захвачены два встречных провода (+ и −): клещи показывают 0,0 А.');return;}
+  if(wires==='two'){setFeedback('Суммарный охват двух встречных токов даёт около нуля, отдельный ток неизвестен.');return;}
   if(zeroed!=='yes'){setFeedback('Сначала выполни обнуление (Zero) DC-клещей.');return;}
+  if(scopeCheck!=='verified'){setFeedback('Сначала подтверди масштаб, разрешение и опору полного оборота или сопоставимое напряжение и начальный фронт.');return;}
   setRecorded(true);setFeedback('Токограмма зафиксирована на одном проводе с обнулением.');
  };
- const answer=(guess:'pump'|'coil')=>setFeedback(!recorded||!archive?'Сначала зафиксируй валидный замер клещами и открой независимый отчёт.':guess===scenario?'Верно: вывод подтверждён в учебной модели. Повторить токограмму после ремонта.':'Сверь период/форму пульсаций и наклон dI/dt с отчётом.');
+ const answer=(guess:'pump'|'coil')=>setFeedback(!recorded||!archive?'Сначала зафиксируй валидный замер клещами и открой независимый отчёт.':guess===scenario?'Верно: ветвь сужена, конкретный дефект не доказан. Нужен независимый контроль после согласованного решения.':'Сверь период/форму пульсаций и наклон dI/dt с отчётом.');
  return <section className={shell} aria-label="Архив токового рампирования">
   <h3 className="font-extrabold">Интерактив · токовые клещи DC и форма тока</h3>
-  <p className="text-xs text-slate-300">Вымышленная низковольтная цепь (не GDI/пьезо). Диапазон клещей: 20–60 А.</p>
+  <p className="text-xs text-slate-300">Готовый синтетический архив, не реальное подключение к топливу/зажиганию. Диапазон/полоса по паспорту; 20/60 А лишь пример.</p>
   <div className="flex gap-2 flex-wrap"><button className={button+(scenario==='pump'?selected:'')} onClick={()=>change('pump')}>Архив 1</button><button className={button+(scenario==='coil'?selected:'')} onClick={()=>change('coil')}>Архив 2</button></div>
-  <label className="block text-xs">Охват проводников<select aria-label="Охват проводников" className="block w-full rounded bg-slate-800 p-2" value={wires} onChange={e=>setWires(e.target.value==='one'?'one':'two')}><option value="one">Строго 1 проводник</option><option value="two">Оба провода (+ и −)</option></select></label>
+  <label className="block text-xs">Охват проводников<select aria-label="Охват проводников" className="block w-full rounded bg-slate-800 p-2" value={wires} onChange={e=>setWires(e.target.value==='one'?'one':'two')}><option value="one">Один выбранный проводник</option><option value="two">Оба провода (+ и −)</option></select></label>
   <label className="block text-xs">Обнуление клещей<select aria-label="Обнуление клещей" className="block w-full rounded bg-slate-800 p-2" value={zeroed} onChange={e=>setZeroed(e.target.value==='yes'?'yes':'no')}><option value="yes">Выполнено (Zero)</option><option value="no">Не выполнено</option></select></label>
-  <p className="font-mono" aria-live="polite">{!valid?(wires==='two'?'Показание: 0,0 А (магнитная компенсация)':'Требуется обнуление DC-клещей'):scenario==='pump'?`8 ламелей, T_об = 10 мс → ${pumpRpm} об/мин · провал 2 горбов раз за оборот`:`Катушка цил. 2: dI/dt = ${coilSlope?.toLocaleString('ru-RU')} А/мс (соседние: 3,0 А/мс)`}</p>
+  <label className="block text-xs">Проверка записи<select aria-label="Проверка записи тока" className="block w-full rounded bg-slate-800 p-2" value={scopeCheck} onChange={e=>setScopeCheck(e.target.value==='verified'?'verified':'unknown')}><option value="unknown">Шкала, полоса или опора неизвестны</option><option value="verified">{scenario==='pump'?'Шкала и полный оборот подтверждены':'Шкала и одинаковые U / начальный участок подтверждены'}</option></select></label>
+  <p className="font-mono" aria-live="polite">{!valid?(wires==='two'?'Суммарный ток около нуля; ток ветви неизвестен':'Требуются обнуление и проверка записи'):scenario==='pump'?`В модели подтверждён полный T_об = 10 мс → ${pumpRpm} об/мин · провал 2 горбов раз за оборот`:`Катушка цил. 2: dI/dt = ${coilSlope?.toLocaleString('ru-RU')} А/мс (соседние: 3,0 А/мс)`}</p>
   <button className={button} onClick={record}>Зафиксировать токограмму</button>
   <button className={button} onClick={()=>setArchive(true)}>Открыть независимый отчёт</button>
-  {archive&&<p className="text-sm">{scenario==='pump'?'Первичные фронты катушек ровные (3,0 А/мс); на коллекторном насосе повторяющийся провал 2 соседних ламелей.':'Насос даёт ровные 8 горбов; на катушке цил. 2 наклон dI/dt удвоен (снижение индуктивности L).'}</p>}
-  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('pump')}>Износ ламелей коллектора насоса</button><button className={button} onClick={()=>answer('coil')}>Межвитковое КЗ катушки цил. 2</button></div>
+  {archive&&<p className="text-sm">{scenario==='pump'?'Внешний отчёт: вход/возврат насоса устойчивы, независимая опора оборота известна; повторяющийся провал усиливает гипотезу внутреннего пути. Подача пока отдельно не подтверждена.':'Отчёт: одинаковые U, режим, масштаб, соседние начальные фронты 3 А/мс; 6 А/мс у цилиндра 2 усиливают гипотезу эффективной L, внутренний дефект не локализован.'}</p>}
+  <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>answer('pump')}>Гипотеза внутреннего пути насоса</button><button className={button} onClick={()=>answer('coil')}>Аномальный наклон первичной цепи</button></div>
   {feedback&&<p role="status" className="text-sm text-amber-300">{feedback}</p>}
  </section>;
 }
