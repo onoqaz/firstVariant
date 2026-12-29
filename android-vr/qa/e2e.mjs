@@ -244,7 +244,7 @@ try{
   assert.ok((await page.getByTestId('order-checklist').textContent()).includes('не все обязательны'));
   await click(name);await phase('Согласованный ремонт');
   await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
-  await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: плюс ↔ масса двигателя'));
+  await click('Спросить у мастера');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)'));
   await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');await phase('Заказ выдан');
   assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));
   report(name+': distinct starter proof, safe repair and retest');
