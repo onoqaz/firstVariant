@@ -163,7 +163,7 @@ PROBE_COMMON_PATHS = ("android-vr/ci/campaign-fixture-source.json",
                       "android-vr/qa/system/historicalCampaign.mjs",
                       "android-vr/ci/family_proof.py",
                       ".github/workflows/contact-ci.yml")
-PROBE_PROJECTS = ("save-compat","mobile-restore","career-purchase","career-compatibility","save-ownership")
+PROBE_PROJECTS = ("save-compat","mobile-restore","career-purchase","career-compatibility","save-ownership","save-recovery")
 # The secure local origin helper is shared only by these two partitions.
 PROBE_PROJECT_PATHS = {name: ("android-vr/qa/system/qaLocalOrigin.mjs",) for name in ("save-compat","save-ownership")}
 

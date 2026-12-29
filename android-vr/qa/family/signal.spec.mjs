@@ -55,9 +55,31 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await page.getByTestId('scope-voltage').selectOption('2');await expect(page.getByTestId('scope-trace-A')).not.toHaveAttribute('d',original);
    await page.getByTestId('scope-trigger').click();await expect(page.getByTestId('scope-trigger-state')).toContainText('Синхронизировано');
    await page.getByTestId('scope-time').selectOption('0.5');await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('2–5 мс');
-   await page.getByTestId('scope-time').selectOption('2');await page.getByTestId('scope-voltage').selectOption('1');
-  }
-  await click('Записать два канала осциллографа');await motor();
+   await page.getByTestId('scope-time').selectOption('2');
+   await page.getByTestId('scope-voltage').selectOption('0.5');
+   await expect(page.getByTestId('scope-capture-status')).toContainText('обрезан');
+   await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('обрезан');
+   await expect(page.getByTestId('scope-captured-frame')).toHaveCount(0);
+   await page.getByTestId('scope-voltage').selectOption('10');
+   await expect(page.getByTestId('scope-capture-status')).toContainText('слишком мал');
+   await click('Записать два канала осциллографа');await expect(page.getByTestId('message')).toContainText('слишком мал');
+   await expect(page.getByTestId('scope-captured-frame')).toHaveCount(0);
+   await page.getByTestId('scope-voltage').selectOption('2');
+   await expect(page.getByTestId('scope-capture-status')).toContainText('можно записывать');
+   const visibleA=await page.getByTestId('scope-trace-A').getAttribute('d'),visibleB=await page.getByTestId('scope-trace-B').getAttribute('d');
+   await click('Записать два канала осциллографа');
+   const saved=page.getByTestId('scope-captured-frame');
+   await expect(saved.locator('summary')).toContainText('2 мс/дел · 2 В/дел · фронт A');
+   await saved.locator('summary').click();
+   await expect(saved.getByTestId('scope-captured-A')).toHaveAttribute('d',visibleA);
+   await expect(saved.getByTestId('scope-captured-B')).toHaveAttribute('d',visibleB);
+   await expect(saved).toContainText('2 полных импульсов источника, 1 без ответа');
+   await page.getByTestId('scope-voltage').selectOption('1');
+   await expect(page.getByTestId('scope-trace-A')).not.toHaveAttribute('d',visibleA);
+   await expect(saved.getByTestId('scope-captured-A')).toHaveAttribute('d',visibleA);
+   await testInfo.attach('scope-frozen-frame',{body:await saved.screenshot(),contentType:'image/png'});
+  }else await click('Записать два канала осциллографа');
+  await motor();
   await click(scenario.answer);await phase('Диагностика');
   await expect(page.getByTestId('signal-checklist')).toContainText('2/3');await expect(page.getByTestId('order-feedback')).toContainText('Независимый механический контроль');
   await click('Получить независимый контроль');await click(scenario.wrong);await phase('Диагностика');await click(scenario.answer);await phase('Согласованный ремонт');
@@ -66,6 +88,21 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await click('Записать два канала осциллографа');await motor();
   await click('Выдать автомобиль');await phase('Контроль результата');await expect(page.getByTestId('order-feedback')).toContainText('Независимый механический контроль');
   await click('Получить независимый контроль');await click('Выдать автомобиль');
-  await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+  await debugDone(page,order.uid,normal);
+  const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+  const actions=events.filter(e=>e.kind==='action'&&e.name==='recordSignal'&&e.detail.action.kind==='scope');
+  const accepted=actions.filter(e=>e.detail.captured);
+  expect(accepted).toHaveLength(2);
+  expect(accepted[0].detail.captured.missingPulses).toBe(scenario.mobile?0:1);
+  expect(accepted[1].detail.captured.missingPulses).toBe(0);
+  expect(accepted.every(e=>e.detail.captured.sourcePulses>=2&&e.detail.action.settings.channels)).toBe(true);
+  if(!scenario.mobile){
+   expect(accepted[0].detail.action.settings).toEqual({timeDiv:2,voltDiv:2,channels:true,trigger:true});
+   for(const [voltDiv,reason] of [[.5,'обрезан'],[10,'слишком мал']]){
+    expect(actions.some(e=>e.detail.action.settings?.voltDiv===voltDiv&&!e.detail.captured&&e.feedback?.includes(reason))).toBe(true);
+   }
+  }
+  expect(actions.every(e=>!('variant' in e.context)&&!('aSamples' in (e.detail.captured||{}))&&!('bSamples' in (e.detail.captured||{})))).toBe(true);
+  expect(errors).toEqual([]);
  });
 });

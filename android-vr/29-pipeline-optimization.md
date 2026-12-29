@@ -943,3 +943,47 @@ ownership проверка с собственным setup предположи�
 
 
 **W57 actual released.** Final exact `d6b4fc6d` [draft52603185201](https://github.com/onoqaz/firstVariant/actions/runs/52603185201) wall6:23 and all25/13 +10 systems/normal/course green. The earlier W56 trusted52592976086 was canceled by the 50-minute job cap after88 marks, no qualifying artifact; not separately promoted/retried. W57 descendant raised only the Docker job cap to65m (no test or proof thresholds changed) and fixed actual smoke record button pointer interception. [Trusted Docker52604458465](https://github.com/onoqaz/firstVariant/actions/runs/52604458465)/course52604458664 SUCCESS, full92/errors=[]/passed=true, browser28:27/job31:06, capture OFF valid pin. Genuine historical career-purchase18179357798 and career-compatibility18180458356 (actual normal19→20 and K01–05), mobile18180786487/save-compat18180136453, real downloadable action log + 3D smoke evidence actual green (mixture18180081822). [Pages52611806829](https://github.com/onoqaz/firstVariant/actions/runs/52611806829) deploy162803909590 exact verified20:55:28.598Z. This establishes additional parity for specific historic workflows, not whole-suite replacement. Independent save-ownership is next; source valid pin and localhost helper change explicitly reselect affected partitions, all original checks and trusted fallback remain.
+
+### W59: остаток save parity — backup и восстановление старого прогресса
+
+W58 isolated save-ownership actual зелёный 6 с, artifact18184635445:
+три настоящие вкладки, reset/reimport, stale write и передача
+реального Web Lock; marker92 уже имеет независимую проверку.
+W59 exact live `cbc0be56`, [trusted Docker52620476894](https://github.com/onoqaz/firstVariant/actions/runs/52620476894)
+job162833418568: full92 зелёный, Typecheck+browser 1708 с / 28m28.
+По исходному логу marker20 (4 заказа, закрытие/повторное открытие,
+повреждённая primary, восстановление backup) 6,285 с; marker81
+(явное восстановление 400 XP, portable export/import/reopen без
+выдуманного архива) 16,865 с. Всего 23,150 с внутри монолита.
+
+Следующий независимый `save-recovery` — два настоящих browser теста,
+same verified historical pin/stage/current loadSave:
+
+- Реальный `career-04` через normal file import, закрыть и снова
+  открыть вкладку: 400 XP, четыре исходных отчёта и точные dual slots.
+  В изолированном QA (не данные игрока) испортить **только primary**,
+  reload должен показать восстановление из backup, её сырые байты
+  не меняются. Действие игрока «Следующий заказ» штатно восстанавливает
+  обе валидные копии с теми же четырьмя отчётами, XP/cash, новым
+  canonical order.0005; ещё reload проверяет результат.
+- Новая пустая normal карьера, штатная кнопка и подтверждение
+  восстановления 4 вводных: 400 XP / 6000 ₽, completed четырёх
+  карточек, `history:[]`, правильный следующий клиент/автомобиль.
+  Кнопка одноразовая. Настоящий downloaded JSON от кнопки экспорта
+  сверяется со слотами и импортируется тем же файлом после закрытия/
+  повторного открытия; история остаётся пустой, ревизия действительно
+  увеличивается, второй награды нет. В отличие от старого сценария,
+  файл берётся из реального download, а не из переименованной строки
+  localStorage.
+
+Две исходные проверки marker20/81 не удаляются. Профиль с подлинным
+backup не смешивается с отдельной предусмотренной пользователем
+компенсацией потерянного прогресса. Новые tests не утверждают
+сохранение чужих данных или существование измерений до компенсации.
+Ориентир 15–35 с отдельного browser-проекта — оценка, не измеренный
+speedup; фактические доказательства ждут следующего обычного
+интегрированного CI. При отсутствии проверенного source project
+не квалифицируется, прежний full fallback сохраняется.
+
+
+**W58/W59 actual releases.** W58 exact `8d79194f` draft52612427005 wall5:31, real secure save-ownership1/1 in6.0s, artifact18183797295; trusted [Docker52613616713](https://github.com/onoqaz/firstVariant/actions/runs/52613616713)/course52613616705 green, full92/errors=[]/passed=true, browser28:11/job30:46; owner artifact18184635445; Humanizer actual reader preserves C02 structure/safety. Pages52620075480 exact21:44:02.098Z. W59 exact `cbc0be56` draft52614940777 wall5:53; signed DC clamp ZERO/refusal/direction and real desktop/mobile schematic verified, old historic save decoder/ownership actual green. Trusted [Docker52620476894](https://github.com/onoqaz/firstVariant/actions/runs/52620476894)/course52620476912 green, full92/errors=[]/passed=true, browser28:28/job30:07; Pages52625860829 exact22:18:58.865Z. Both capture OFF existing valid pin. Owner partition now actual parity for the specific Web Locks reset/reimport/transfer path, still not a whole-suite substitute. Next `save-recovery` is explicitly selected by the same canonical PROBE_PROJECTS when its QA/provenance inputs change.

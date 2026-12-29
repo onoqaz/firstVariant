@@ -1,3 +1,5 @@
+import {acquireScope} from './scopeDisplay';
+import {compareSignalFrame} from './signalCapture';
 // Deterministic fictional bench fixtures. No real ECU files, control channels, or calibration values.
 export type LabId='scope'|'motor'|'smoke'|'scanner'|'tuning';
 export const LAB_IDS:LabId[]=['scope','motor','smoke','scanner','tuning'];
@@ -71,7 +73,7 @@ export function mixtureRetest(records:MixtureRecord[]):boolean{
 // Diagnostic order fixtures: source A / received B, relative engine contribution, independent comparison.
 // These are fictional training signals and normalised indices, not an automotive specification.
 export type SignalFault='signalDropout'|'cylinderWeak';
-export type SignalRecord={kind:'scope'|'motor'|'mechanical';value:number;afterRepair:boolean};
+export type SignalRecord={kind:'scope'|'motor'|'mechanical';value:number;afterRepair:boolean;capture?:import('./signalCapture').SignalCaptureRecord};
 export function signalTrace(fault:SignalFault,repaired:boolean,t:number,ch:ScopeChannel):number{
  if(ch==='A')return scopeLevel(0,t,'A');
  return !repaired&&fault==='signalDropout'?scopeLevel(1,t,'A'):scopeLevel(0,t,'A');
@@ -79,7 +81,16 @@ export function signalTrace(fault:SignalFault,repaired:boolean,t:number,ch:Scope
 export function signalMotor(fault:SignalFault,repaired:boolean):number[]{return !repaired&&fault==='cylinderWeak'?[99,98,61,100]:[100,98,101,99];}
 export function signalMechanical(fault:SignalFault,repaired:boolean):number{return !repaired&&fault==='cylinderWeak'?64:100;}
 export function signalSummary(fault:SignalFault,repaired:boolean,kind:SignalRecord['kind']):number{
- return kind==='scope'?(!repaired&&fault==='signalDropout'?1:0):kind==='motor'?Math.min(...signalMotor(fault,repaired)):signalMechanical(fault,repaired);
+ if(kind==='scope'){
+  // Expected diagnostic evidence comes from the same simulated waveform
+  // and comparison, not an independent fault-name shortcut.
+  const wiring={A:'scopeSource',B:'scopeReceived',ref:'scopeGround',selected:'A'} as const;
+  const frame=acquireScope(wiring,{timeDiv:2,voltDiv:1,channels:true,trigger:false},true,'scopeGround',(node,t)=>node==='scopeGround'?0:signalTrace(fault,repaired,t,node==='scopeSource'?'A':'B'));
+  const measured=compareSignalFrame(frame,wiring,true);
+  if(measured.value===null)throw Error('Invalid reference capture for signal fixture');
+  return measured.value;
+ }
+ return kind==='motor'?Math.min(...signalMotor(fault,repaired)):signalMechanical(fault,repaired);
 }
 export function signalProof(records:SignalRecord[],fault:SignalFault):boolean{return (['scope','motor','mechanical'] as const).every(kind=>records.some(r=>!r.afterRepair&&r.kind===kind&&r.value===signalSummary(fault,false,kind)));}
 export function signalRetest(records:SignalRecord[]):boolean{return (['scope','motor','mechanical'] as const).every(kind=>records.some(r=>r.afterRepair&&r.kind===kind&&r.value===signalSummary('signalDropout',true,kind)));}
