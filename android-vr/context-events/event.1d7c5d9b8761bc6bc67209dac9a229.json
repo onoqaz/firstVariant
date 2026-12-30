@@ -1,0 +1,16 @@
+{
+  "uid": "event.1d7c5d9b8761bc6bc67209dac9a229",
+  "entity": "work.game.physical-starter",
+  "op": 2,
+  "state": "active",
+  "summary": "W103: .0005 physical battery charging, common starter service workflow.",
+  "reason": "Preserve undercharge fault, selectable protected virtual charger leads and actual loaded starter result; no mandatory evidence.",
+  "ref": "1d7c5d9b8761bc6bc67209dac9a229a1ef060735",
+  "next": "Exact qualification and public deployment; ordinary charging cases next.",
+  "related": [
+    "order.0005",
+    "order.0006",
+    "order.0007"
+  ],
+  "at": "2026-12-30T19:04:56.527Z"
+}
