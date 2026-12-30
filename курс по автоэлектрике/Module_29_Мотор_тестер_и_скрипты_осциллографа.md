@@ -20,7 +20,7 @@ USB Autoscope описывает совместную запись напряж�
 
 ### Физика метода
 
-При сгорании и сжатии угловая скорость коленвала меняется; CSS USB Autoscope анализирует сигнал положения коленвала и рассчитывает относительный вклад/динамику цилиндров. Для привязки цилиндров нужен подходящий синхросигнал и правильный порядок работы, а для воспроизводимости — корректная разметка зубьев, качество сигнала, режимы и алгоритм прибора. Математически угловая скорость по известному шагу θ и времени Δt равна θ/Δt. В условном диске 60 позиций на оборот один шаг 6°; при 1000 об/мин оборот 60 мс, шаг 1 мс. Пропущенный зуб, изменяемый угол и шум могут менять оценку; не считать форму коленвальной осциллограммы прямой динамометрией.
+При сгорании и сжатии угловая скорость коленвала меняется; CSS USB Autoscope анализирует сигнал положения коленвала и рассчитывает относительный вклад/динамику цилиндров. Для привязки цилиндров нужен подходящий синхросигнал и правильный порядок работы, а для воспроизводимости — корректная разметка зубьев, качество сигнала, режимы и алгоритм прибора. Математически угловая скорость по известному шагу θ и времени Δt равна θ/Δt. В условном диске 60 позиций на оборот один шаг 6°; при 1000 об/мин оборот 60 мс, шаг 1 мс. Штатный пропуск зубьев и неравномерный шаг нужно учитывать при разметке; повреждённые зубья и помехи могут исказить расчёт. Не считать форму коленвальной осциллограммы прямой динамометрией.
 
 ### Как оценить запись CSS
 
@@ -77,7 +77,7 @@ ElPower — напряжение/ток, CSS — рассчитанная отн
 
 ### Источники и границы
 
-- [USB Autoscope Scripts](https://usbautoscope.eu/scripts/) и [Passenger Car Diagnostics](https://usbautoscope.eu/library/passenger-car-diagnostics/) — собственные алгоритмы и понятия отчётов ElPower/CSS/Px, не интерфейс любого прибора.
+- [USB Autoscope Scripts](https://usbautoscope.eu/scripts/) и [Passenger Car Diagnostics](https://usbautoscope.eu/library/passenger-car-diagnostics/), [CSS Script Manual](https://usbautoscope.eu/library/css-script-manual/), [CSS Script: Engine Dentistry](https://usbautoscope.eu/library/css-script-engine-dentistry/) — собственные алгоритмы и понятия отчётов ElPower/CSS/Px, не интерфейс любого прибора.
 - [Pico AGT-004 Relative compression](https://www.picoauto.com/library/automotive-guided-tests/charging-starting/starting/AGT-004-relative-compression-gasoline/) и [Compression testing](https://www.picoauto.com/library/picoscope-automotive-training/training/compression-testing-by-pico-technology) — относительное сравнение и подтверждение.
 - [Pico AGT-151 CKP/CMP](https://www.picoauto.com/library/automotive-guided-tests/system-tests/camshaft-position-vs-crankshaft-position/AGT-151-crankshaft-position-vs-camshaft-position/) — сравнение с эталоном.
 - [Pico WPS500X typical tests](https://www.picoauto.com/products/pressure-sensors/wps500x/typical-tests) — разные виды давления и контексты измерений.
