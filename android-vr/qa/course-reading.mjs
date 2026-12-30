@@ -209,7 +209,10 @@ try{
  await canvas.screenshot({path:path.join(out,'m52-lpg-canvas.png')});await snap('m52-lpg-layers-actual-leak');
  await model.locator('[data-variant="petrol_test"]').click();await publicValue('Архив: бензин');await publicValue('-20%');await publicValue('0.00 бар');
  await ensureTune();const temp=model.getByRole('slider',{name:'Т редуктора',exact:true});await temp.press('Home');await publicValue('Условия не совпадают');
- await model.locator('[data-variant="petrol_test"]').click();await publicValue('Архив: бензин');await publicValue('-20%');
+ // The same active preset does not discard an explicitly adjusted control.
+ // Restore the comparable archived condition through its real range input.
+ await temp.press('End');await temp.press('ArrowLeft');assert.equal(await temp.inputValue(),'85');
+ await publicValue('Архив: бензин');await publicValue('-20%');await publicValue('0.00 бар');
  await snap('m52-lpg-archive-retained-ltft');assert.deepEqual(outside,[]);
  page.off('request',track);
  await figure.getByRole('button',{name:'SVG',exact:true}).click();await figure.locator('img').waitFor({state:'visible'});
