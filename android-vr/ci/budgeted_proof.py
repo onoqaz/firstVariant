@@ -66,8 +66,8 @@ def configured_plan(path=ROOT/"browser-budget.json"):
         # Full Playwright title includes suite names. Exact token boundary
         # distinguishes A/B and a stable case alias from any substring.
         grep=r"(?:^|\s)(?:"+"|".join(re.escape(row["caseId"]) for row in cases)+r")(?=[:\s]|$)"
-        # W83 explicitly replays L1-002 after a completed wrong physical attempt.
-        retry_episodes=sum(1 for row in cases if name=="wire" and row["uid"]=="order.0002")
+        # W83 replays L1-002 and W85 replays L1-018A after an actual wrong repair.
+        retry_episodes=sum(1 for row in cases if (name,row["uid"]) in {("wire","order.0002"),("relay","order.0008")})
         families.append({"name":name,"orders":cases,"grep":grep,"weight":len(cases)+retry_episodes})
     raw_systems=raw["systems"]
     if isinstance(raw_systems,list):

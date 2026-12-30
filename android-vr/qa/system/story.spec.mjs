@@ -1,8 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-import {openPanel,controls,playerSlots,watchErrors} from '../family/support.mjs';
-import {groundRepairTarget,closeGroundInspection} from '../family/spatial.mjs';
+import {openPanel,closePanel,controls,playerSlots,watchErrors} from '../family/support.mjs';
+import {groundRepairTarget,closeGroundInspection,aimAndUseFast} from '../family/spatial.mjs';
 
+const relayService=JSON.parse(readFileSync(new URL('../../game/src/data/relayService.json',import.meta.url),'utf8')).targets;
 const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8'));
 test('Normal career: six real orders, four systems, trusted final report, both endings and v1 reload',async({page},testInfo)=>{
  test.setTimeout(720000);
@@ -35,11 +36,19 @@ test('Normal career: six real orders, four systems, trusted final report, both e
   await click(answer);await phase('Согласованный ремонт');await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
   await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await done(xp);
  };
- const relay=async(uid,answer,repair,coil,xp)=>{
-  await next(uid);await click('Включить фары');await click('Взять мультиметр');
-  await measure('relayIn','relayOut','12.40');await measure('relayIn','batteryMinus','12.40');await measure('relayCoil','relayReturn',coil);
-  await click(answer);await phase('Согласованный ремонт');await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await done(xp);
+ const relay=async(uid,target,xp)=>{
+  await next(uid);await closePanel(page);
+  await aimAndUseFast(page,...relayService[target].position,relayService[target].label);
+  const popup=page.getByRole('dialog',{name:relayService[target].dialog});
+  await expect(popup).toBeVisible();
+  for(const id of ['power','detach','inspect','fit-compatible','connect'])await popup.getByTestId('relay-'+id).click();
+  await phase('Контроль результата');
+  for(const id of ['power','load'])await popup.getByTestId('relay-'+id).click();
+  await expect(page.getByTestId('right-headlamp-status')).toHaveClass('on');
+  await popup.getByTestId('relay-finish').click();await phase('Заказ выдан');
+  await expect.poll(async()=>(await primary())?.xp).toBe(xp);
+  await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();
+  await openPanel(page);
  };
  const clamp=async value=>{await chooseMode('clamp');await page.getByTestId('wire-batteryCable').click();await expect(page.getByTestId('meter-reading')).toContainText(value);await page.getByTestId('measure').click();await click('Снять щупы');};
  const sleepRecords=async(total,drops)=>{
@@ -56,9 +65,9 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await story();await expect(page.getByTestId('story-goal-first')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','first');await note('Первая запись о машине');
  await starter('order.0005','Недозаряд АКБ','Восстановить заряд АКБ','12.00','7.74',null,200);
  await starter('order.0006','Потери по плюсу стартера','Восстановить силовой плюс','12.60','11.42',['batteryPlus','starterPlus'],300);
- await relay('order.0008','Не замыкается контакт K1','Восстановить контакт реле','12.40',400);
+ await relay('order.0008','K1',400);
  await story();await expect(page.getByTestId('story-goal-trust')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-final-challenge')).toBeVisible();await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);
- await relay('order.0009','Нет напряжения на выводе обмотки реле K1','Восстановить командную цепь','0.00',500);
+ await relay('order.0009','S1',500);
  // Final complicated order selected through the actual narrative invitation.
  await story();await page.getByTestId('story-final-order-order.0014').click();await phase('Знакомство');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0014');await click('Принять заказ');await phase('Диагностика');

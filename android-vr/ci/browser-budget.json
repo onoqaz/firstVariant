@@ -1,15 +1,13 @@
 {
   "schema": 1,
-  "profile": "W84-physical-mentor-actual-course-reading",
-  "families": {},
-  "systems": {
-    "world": [
-      "all"
-    ],
-    "hints": [
-      "all"
+  "profile": "W85-physical-relay",
+  "families": {
+    "relay": [
+      "order.0008",
+      "order.0009"
     ]
   },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }
