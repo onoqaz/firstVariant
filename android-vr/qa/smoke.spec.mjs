@@ -22,8 +22,9 @@ const scrollGeometry=page=>page.evaluate(()=>{
   return {viewport:{width:innerWidth,height:innerHeight},root:metrics(root),panel:metrics(panel),world:box(world),header:box(header),footer:box(footer),note:box(note),layout:metrics(layout),app:metrics(app),fileInput:file?{...box(file),offsetParent:file.offsetParent?.tagName+':'+(file.offsetParent?.getAttribute('class')||'')}:null,positionedBelow};
 });
 
-test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page,context},testInfo) => {
+test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page},testInfo) => {
   test.setTimeout(120000);
+  const started=Date.now(),timing=label=>console.log('Desktop smoke '+label+': '+(Date.now()-started)+' ms');
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/');
@@ -78,6 +79,7 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await testInfo.attach('desktop-scroll-geometry',{body:JSON.stringify({before:desktop,after:desktopBottom},null,2),contentType:'application/json'});
   await testInfo.attach('desktop-single-scrollbar',{body:await page.screenshot(),contentType:'image/png'});
   await page.locator('.console').evaluate(e=>{e.scrollTop=0;});
+  timing('geometry');
   await page.getByRole('button', {name: 'Включить фары', exact: true}).click();
   await page.getByRole('button', {name: 'Взять мультиметр', exact: true}).click();
   await page.getByRole('button', {name: 'Плохая масса', exact: true}).click();
@@ -95,47 +97,31 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await expect(canvas).toHaveCount(1);
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await openPanel(page);
   await phase('Диагностика');
-  // A stale parallel tab opens before the real normal player completes the job.
-  const stale=await context.newPage();
-  try {
-    await stale.bringToFront();await stale.goto('/');
-    await expect(stale.getByTestId('phase')).toContainText('Диагностика');
-    // Keep the initialized stale save, but do not render its hidden drawer
-    // until its actual conflict action. Only interact with the foreground tab.
-    await page.bringToFront();
-    await measure('lampMinus','batteryMinus','3.20');
-    await click('Плохая масса');await phase('Согласованный ремонт');
-    await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
-    await groundRepairTarget(page);
-    for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
-    await page.getByTestId('contact-method-clean').click();
-    for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
-    await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
-    await click('Выдать автомобиль');await phase('Контроль результата');
-    await click('Подключить питание цепи');await click('Включить фары');
-    await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
-    await expect(page.locator('.status')).toContainText('100 XP');
-    const genuine=await playerSlots(page);
-    expect(genuine[0]).toBeTruthy();
-    await stale.bringToFront();await openPanel(stale);
-    await stale.getByRole('button',{name:'Спросить у мастера',exact:true}).click();
-    await expect(stale.getByTestId('save-status')).toContainText(/Старое действие не выполнено|Действие не выполнено/);
-    await page.bringToFront();expect(await playerSlots(page)).toEqual(genuine);
-  } finally {await stale.close();await page.bringToFront();}
-  // The fresh observe-only tab must not overlap the already verified stale
-  // one: three software-WebGL scenes needlessly throttle foreground QA.
-  const fresh=await context.newPage();
-  try {
-    await fresh.bringToFront();await fresh.goto('/');await openPanel(fresh);
-    await expect(fresh.locator('.status')).toContainText('100 XP');
-    await fresh.getByRole('button',{name:'КПК',exact:true}).click();
-    await expect(fresh.locator('.archive-order')).toHaveCount(1);
-  } finally {await fresh.close();await page.bringToFront();}
+  timing('initial measurement and reload');
+  // Cross-tab ownership/transfer is checked by the independent save-ownership
+  // scenario in this budget; do not duplicate parallel WebGL tabs here.
+  await measure('lampMinus','batteryMinus','3.20');
+  await click('Плохая масса');await phase('Согласованный ремонт');
+  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
+  await groundRepairTarget(page);
+  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+  await page.getByTestId('contact-method-clean').click();
+  for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
+  await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
+  await click('Выдать автомобиль');await phase('Контроль результата');
+  await click('Подключить питание цепи');await click('Включить фары');
+  await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+  await expect(page.locator('.status')).toContainText('100 XP');
+  const genuine=await playerSlots(page);
+  expect(genuine[0]).toBeTruthy();expect(genuine[1]).toEqual(genuine[0]);
+  timing('normal repair, retest and handover');
   await page.reload();await openPanel(page);await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   await expect(page.getByLabel('Выбор следующего заказа')).toHaveValue('4');
   await page.getByRole('button',{name:'КПК',exact:true}).click();
   await expect(page.locator('.archive-order')).toHaveCount(1);
+  expect(await playerSlots(page)).toEqual(genuine);
+  timing('same-tab reload and archive');
   const beforeCourse=await browserLoad(page);
   expect(beforeCourse.js.filter(r=>rareChunk.test(r.path))).toEqual([]);
   const worldHandle=await canvas.elementHandle();
@@ -159,6 +145,7 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   const afterCourse=await browserLoad(page);
   expect(afterCourse.js.some(r=>/\/CoursePanel-[^/]+\.js$/.test(r.path))).toBeTruthy();
   await testInfo.attach('demand-loaded-course',{body:JSON.stringify({before:beforeCourse,after:afterCourse},null,2),contentType:'application/json'});
+  timing('lazy course');
   await page.getByRole('button',{name:'Заказ',exact:true}).click();
   await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
@@ -191,6 +178,7 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await expect(page.locator('.status')).toContainText('100 XP');
   await testInfo.attach('actual-local-action-log',{body:JSON.stringify(log,null,2),contentType:'application/json'});
   expect(errors).toEqual([]);
+  timing('journal export and errors');
 });
 
 test.describe('mobile', () => {
