@@ -9,7 +9,7 @@ export default function JumperHud({state:s,run,interactive}:{state:GameState;run
  <span data-testid="jumper-output" role="status">{s.isolated?'Без питания':headlampPowered(s)?'Обе фары горят':'Обе фары не горят'}</span>
  <small data-testid="jumper-message">{s.message}</small>
  {interactive&&<HudSettings name="jumper" icon="⌁"><span>1: {j.first?POINTS[j.first]:'—'}<br/>2: {j.second?POINTS[j.second]:'—'}</span><button data-testid="jumper-power" disabled={s.lights||!!(s.isolated&&j.first&&!connected)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подать питание модели':'Отключить питание модели'}</button>
- <button data-testid="jumper-clear" disabled={jumperAttached(s)&&!s.isolated} onClick={()=>run({type:'clearProbes'})}>Снять зажимы (Q)</button>
+ <button data-testid="jumper-clear" disabled={jumperAttached(s)&&!s.isolated} onClick={()=>run({type:'clearJumper'})}>Снять зажимы</button>
  <small>Имитация защищённой цепи 12 В. Не ремонт.</small></HudSettings>}
  </div>;
 }

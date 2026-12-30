@@ -1,19 +1,16 @@
 {
   "schema": 1,
-  "profile": "W105-compact-instrument-hud",
+  "profile": "W106-simultaneous-jumper-meter",
   "families": {
     "relay": [
+      "order.0008",
       "order.0009"
     ],
-    "mixture": [
-      "order.0010"
+    "ntc": [
+      "order.0022"
     ]
   },
-  "systems": {
-    "world-economy": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

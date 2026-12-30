@@ -67,16 +67,36 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(canvas).toHaveAttribute('data-jumper','connected');await light(false);
  await use(j('power'));await light(true);await expect(j('output')).toHaveText('Обе фары горят');
  await frame('jumper-live-both-headlights');await expect(j('clear')).toBeDisabled();
- await use(j('power'));await light(false);
- if(scenario.touch){if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else{await canvas.focus();await page.keyboard.press('q');}
- await expect(canvas).toHaveAttribute('data-jumper','empty');
- await use(j('power'));await light(false);await bagTool(page,'jumper',{touch:scenario.touch,held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');
+ if(scenario.touch){
+  // Attached protected jumper remains a physical circuit link while the meter is in hand.
+  await bagTool(page,'meter',{touch:true,restore:false});await expect(canvas).toHaveAttribute('data-jumper','connected');await expect(canvas).toHaveAttribute('data-handheld','true');
+  await expect(page.getByTestId('hud-jumper')).toBeVisible();await expect(page.getByTestId('hud-meter')).toBeVisible();await light(true);
+  const rail=page.getByTestId('hud-rail-toggle'),meterSettings=page.getByTestId('hud-settings-meter'),mode=page.getByTestId('hud-meter-mode'),hud=page.getByTestId('hud-meter');
+  await use(rail);await expect(hud).toBeHidden();await expect(canvas).toHaveAttribute('data-jumper','connected');await light(true);await use(rail);await expect(hud).toBeVisible();
+  await expect(mode).toBeHidden();await use(meterSettings);await expect(mode).toHaveValue('V');
+  if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));
+  const clearMeter=()=>use(page.getByTestId('touch-clear'));
+  const measurePair=async(a,b,expected)=>{await aim(service.probes[a]?.position||service.jumper.extraPoint.position,service.probes[a]?.label||service.jumper.extraPoint.label);await aim(service.probes[b]?.position||service.jumper.extraPoint.position,service.probes[b]?.label||service.jumper.extraPoint.label);await expect(hud).toContainText(expected);};
+  await measurePair('relayIn','relayOut','0.00');await clearMeter();await expect(canvas).toHaveAttribute('data-jumper','connected');
+  await measurePair('lampPlus','relayReturn','12.40');await use(page.getByTestId('touch-record'));await clearMeter();await frame('simultaneous-jumper-voltage');
+  await mode.selectOption('ohm');await expect(mode).toHaveValue('V');await expect(j('message')).toContainText('отключённом');
+  // Explicit protected power transition, no resistance reading on energized path.
+  if(!await j('power').isVisible())await use(page.getByTestId('hud-settings-jumper'));
+  await use(j('power'));await light(false);await mode.selectOption('ohm');await expect(mode).toHaveValue('ohm');
+  await measurePair('relayIn','relayOut','0.00');await expect(hud).toContainText('Ω');await use(page.getByTestId('touch-record'));
+  await expect(canvas).toHaveAttribute('data-jumper','connected');await frame('simultaneous-isolated-continuity');
+  await bagTool(page,'jumper',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');await expect(canvas).toHaveAttribute('data-handheld','true');
+  await expect(hud).toContainText('OL');await clearMeter();await mode.selectOption('V');
+  await aim(service.targets[scenario.target].position,service.targets[scenario.target].label);
+  const panel=page.getByRole('dialog',{name:service.targets[scenario.target].dialog});await expect(panel).toBeVisible();await use(panel.getByTestId('relay-power'));await use(panel.getByRole('button',{name:'Вернуться к машине',exact:true}));await light(false);
+ }else{
+  await use(j('power'));await light(false);await canvas.focus();await page.keyboard.press('q');
+  await expect(canvas).toHaveAttribute('data-jumper','empty');await use(j('power'));await light(false);await bagTool(page,'jumper',{held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');
+  await walk(-1.9,3.5);await walk(-1.9,-1.8);
+  await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await bagTool(page,'meter',{restore:false});await expect(page.getByTestId('hud-meter')).toBeVisible();
+  await walk(-1.9,3.5);await walk(-2.8,4.4);
+ }
  await phase('Диагностика');
- // Use the existing clear aisle between the car and cabinet, around the master. 
- await walk(-1.9,3.5);await walk(-1.9,-1.8); 
- await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await bagTool(page,'meter',{touch:scenario.touch,restore:false});await expect(page.getByTestId('hud-meter')).toBeVisible();
- // Return along the same clear aisle to the original under-hood viewing angle. 
- await walk(-1.9,3.5);await walk(-2.8,4.4); 
  await aim(service.switch.position,service.switch.label);await light(false);
  const pair=async(p,q,value)=>{
   await aim(service.probes[p].position,service.probes[p].label);await aim(service.probes[q].position,service.probes[q].label);
