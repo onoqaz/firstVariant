@@ -1,79 +1,71 @@
+import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,closePanel,openPanel} from './support.mjs';
-import {aimAndUseFast} from './spatial.mjs';
+import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
-
+const read=path=>JSON.parse(readFileSync(new URL('../../game/src/data/'+path,import.meta.url),'utf8'));
+const service=read('relayService.json'),meter=read('entities/tools.json')['tool.multimeter'].marker,text=read('text/ru.world.json');
 const SCENARIOS=[
- {...scenarioRef('relay','L1-018A'),answer:'Не замыкается контакт K1',wrong:'Нет напряжения на выводе обмотки реле K1',coil:'12.40',repair:'Восстановить контакт реле',schematic:true},
- {...scenarioRef('relay','L1-018B'),answer:'Нет напряжения на выводе обмотки реле K1',wrong:'Не замыкается контакт K1',coil:'0.00',repair:'Восстановить командную цепь'}
+ {...scenarioRef('relay','L1-018A'),target:'K1',coil:'12.40',touch:false},
+ {...scenarioRef('relay','L1-018B'),target:'S1',coil:'0.00',touch:true}
 ];
-for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — distinct contact/command evidence and DIN labels',async({page},testInfo)=>{
- const errors=watchErrors(page),{click,phase,measure}=controls(page);
- const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
+for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
+ if(scenario.touch)test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+ test('K1/30–87 and 86–85, physical component work, functional result',async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
- await expect(page.locator('.order h2')).toContainText('Обе фары');
- await click('Включить фары');await click('Взять мультиметр');
- await expect(page.locator('.lights span').nth(0).locator('i')).toHaveAttribute('class','');
- if(scenario.schematic){
-  await closePanel(page);
-  await aimAndUseFast(page,-1.07,1.30,.62,'K1/30 · вход');
-  await aimAndUseFast(page,-.49,1.30,.62,'K1/87 · выход');
-  const path=testInfo.outputPath('relay-world-30-87-focused.png');
-  await page.screenshot({path});await testInfo.attach('relay-world-30-87-focused',{path,contentType:'image/png'});
-  await openPanel(page);await expect(page.getByTestId('meter-reading')).toContainText('12.40');
-  await click('Записать показание');
- }else await measure('relayIn','relayOut','12.40');
- await click(scenario.answer);await phase('Диагностика');
- await expect(page.getByTestId('order-feedback')).toContainText('Обмотка реле K1: 86 ↔ 85');
- await expect(page.getByTestId('order-checklist')).toContainText('1/3');
- await measure('relayIn','batteryMinus','12.40');
- if(scenario.schematic){
-  await click('Схема текущего заказа');
-  await expect(page.getByTestId('relay-command-source')).toContainText('Выключатель S1');
-  await expect(page.locator('.order-schematic')).toContainText('85 — масса обмотки реле');
-  await expect(page.locator('.console')).not.toContainText(/катушк/i);
-  await click('Снять щупы со схемы');
-  // Scheme close returns to the order tab; only then close the drawer.
-  await click('Вернуться к заказу');
-  await closePanel(page);
-  await aimAndUseFast(page,-1.07,1.61,.62,'K1/86 · от S1');
-  await aimAndUseFast(page,-.49,1.61,.62,'K1/85 · масса обмотки');
-  const path=testInfo.outputPath('relay-world-86-85-focused.png');
-  await page.screenshot({path});await testInfo.attach('relay-world-86-85-focused',{path,contentType:'image/png'});
-  await openPanel(page);
-  await click('Схема текущего заказа');
-  await expect(page.getByTestId('schematic-meter')).toBeVisible();
-  await expect(page.getByTestId('schematic-meter')).toContainText(scenario.coil);
-  await click('Записать показание со схемы');
-  for(const point of ['relayIn','relayOut','relayCoil','relayReturn'])await expect(page.getByTestId('schematic-point-'+point)).toBeVisible();
-  const diagram=page.locator('.wiring-diagram');
-  for(const code of ['K1/30','K1/87','K1/86','K1/85'])await expect(diagram).toContainText(code);
-  await expect(diagram.locator('[data-electrical-branch="command"]')).toBeVisible();
-  await expect(diagram.locator('[data-mechanical-link="K1"]')).toBeVisible();
-  await expect(diagram.getByTestId('schematic-point-relayCoil')).toHaveAttribute('data-lead','red');
-  await expect(diagram.getByTestId('schematic-point-relayReturn')).toHaveAttribute('data-lead','black');
-  await testInfo.attach('relay-power-and-command',{body:await diagram.screenshot(),contentType:'image/png'});
-  await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
-  await click('Справочник клемм · КПК');
-  await page.getByTestId('terminal-query').fill('15');await expect(page.getByTestId('terminal-15')).toContainText('зажигания');
-  await page.getByTestId('terminal-query').fill('87а');await expect(page.getByTestId('terminal-87a')).toContainText('замкнутый');
-  await page.getByTestId('terminal-query').fill('');await click('Реле');
-  await expect(page.locator('.terminal-row')).toHaveCount(5);
-  await page.locator('.terminal-quick summary').click();await click('5 выводов · переключение');
-  await expect(page.getByTestId('relay-reference-state')).toContainText('30–87a замкнуты');
-  await page.getByTestId('relay-reference-toggle').click();
-  await expect(page.getByTestId('relay-reference-state')).toContainText('30–87 замкнуты');
-  await click('Назад в КПК');await click('Заказ');
-  await expect(page.getByTestId('order-checklist')).toContainText('3/3');
- }else await measure('relayCoil','relayReturn',scenario.coil);
+ const use=async l=>{if(scenario.touch)await l.tap();else await l.click();};
+ const aim=(position,label)=>(scenario.touch?aimAndUseTouch:aimAndUseFast)(page,...position,label);
+ const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
+ const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const light=on=>expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class',on?'on':'');
+ await expect(page.getByTestId('relay-world-info')).toBeVisible();
+ await expect(page.getByTestId('order-checklist')).toHaveCount(0);
+ await expect(button('Взять мультиметр')).toHaveCount(0);
+ await expect(button('Не замыкается контакт K1')).toHaveCount(0);
+ await use(page.getByTestId('order-scheme-open'));
+ for(const point of Object.keys(service.probes)){const n=page.getByTestId('schematic-point-'+point);await expect(n).toBeVisible();await expect(n).not.toHaveAttribute('role','button');}
+ await expect(page.getByTestId('relay-command-source')).toContainText('Выключатель S1');
+ const diagram=page.locator('.wiring-diagram');
+ for(const code of ['K1/30','K1/87','K1/86','K1/85'])await expect(diagram).toContainText(code);
+ await expect(diagram.locator('[data-electrical-branch="command"]')).toBeVisible();
+ await expect(diagram.locator('[data-mechanical-link="K1"]')).toBeVisible();
+ await expect(page.getByTestId('schematic-meter')).toHaveCount(0);
+ await expect(button('Взять прибор')).toHaveCount(0);
+ await expect(button('Записать показание со схемы')).toHaveCount(0);
  await expect(page.locator('.console')).not.toContainText(/катушк/i);
- await click(scenario.wrong);await phase('Диагностика');
- await click(scenario.answer);await phase('Согласованный ремонт');
- await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
- await click(scenario.repair);await phase('Контроль результата');
- await click('Подключить питание цепи');await click('Включить фары');
- await measure('lampPlus','lampMinus','12.40');
- for(const i of [0,1])await expect(page.locator('.lights span').nth(i).locator('i')).toHaveAttribute('class','on');
- await click('Выдать автомобиль');await debugDone(page,order.uid,normal);
- expect(errors).toEqual([]);
+ if(!scenario.touch){
+  await frame('relay-power-and-command',diagram);
+  await use(button('Справочник клемм · КПК'));await page.getByTestId('terminal-query').fill('15');await expect(page.getByTestId('terminal-15')).toContainText('зажигания');
+  await page.getByTestId('terminal-query').fill('87а');await expect(page.getByTestId('terminal-87a')).toContainText('замкнутый');
+  await page.getByTestId('terminal-query').fill('');await use(button('Реле'));await expect(page.locator('.terminal-row')).toHaveCount(5);
+  await page.locator('.terminal-quick summary').click();await use(button('5 выводов · переключение'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87a замкнуты');await use(page.getByTestId('relay-reference-toggle'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87 замкнуты');await use(button('Назад в КПК'));await use(button('Заказ'));
+ }else await use(button('Вернуться к заказу'));
+ await closePanel(page);
+ await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await expect(page.getByTestId('hud-meter')).toBeVisible();
+ await aim(service.switch.position,service.switch.label);await light(false);
+ const pair=async(p,q,value)=>{
+  await aim(service.probes[p].position,service.probes[p].label);await aim(service.probes[q].position,service.probes[q].label);
+  await expect(page.getByTestId('hud-meter')).toContainText(value);
+ };
+ await pair('relayIn','relayOut','12.40');await frame('relay-world-30-87');
+ if(scenario.touch){await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else await page.keyboard.press('q');
+ await pair('relayCoil','relayReturn',scenario.coil);await frame('relay-world-86-85');
+ await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
+ const open=async target=>{await aim(service.targets[target].position,service.targets[target].label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();};
+ const close=async()=>{await use(button('Вернуться к машине'));await expect(page.getByTestId('diagnostic-panel')).toBeHidden();};
+ const repair=async()=>{
+   if(await r('clear').count())await use(r('clear'));
+   if(await r('load').innerText()==='Выключить фары')await use(r('load'));
+   await use(r('power'));await use(r('detach'));await phase('Ремонт');
+   await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
+   await use(r('inspect'));await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');
+   await use(r('fit-compatible'));await use(r('connect'));await phase('Контроль результата');
+   await use(r('finish'));await expect(page.getByTestId('message')).toContainText('включи фары');
+   await use(r('power'));await use(r('load'));
+ };
+ if(!scenario.touch){await open('S1');await repair();await light(false);await use(r('finish'));await expect(page.getByTestId('message')).toContainText('не горят');await phase('Контроль результата');await use(r('retry'));await phase('Диагностика');await close();}
+ await open(scenario.target);await repair();await light(true);
+ await use(r('finish'));await phase('Заказ выдан');await close();await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ });
 });

@@ -14,7 +14,8 @@ import {isTiming,timingFixture,timingProof,timingCursorsValid,timingAngle,timing
 import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type NtcRecord,type NtcTemp} from './ntcModel';
 import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,connectorReady,connectorReduce,connectorInstruction,validDoorWork,type DoorWork,type ConnectorAction} from './doorWork';
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,harnessResolved,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
-import {physicalHarnessWorkflow} from './orderWorkflow';
+import {physicalHarnessWorkflow,physicalRelayWorkflow,freePhysicalWorkflow} from './orderWorkflow';
+import {relayOpen,relayResolved,relayReduce,validRelayWork,type RelayWork,type RelayAction} from './relayWork';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,clampSetupFor,freshClamp,validClampSetup,type ClampSetup,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
 import {PURCHASE_JOBS,purchaseInitial,purchaseReduce,validPurchase,type PurchaseCareer,type PurchaseAction} from './purchaseCareer';
@@ -50,7 +51,7 @@ export interface GameState {
   readings:Measurement[]; guess:Fault|null; hints:number; mentorHint?:MentorHintCursor; contactWork?:ContactWork;
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
   knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; readCourseModules?:string[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; mechanicalProtocol?:true; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
-  harness?:HarnessState; doorWork?:DoorWork; shortWork?:ShortWork; ntc?:NtcRecord[];ntcTemp?:NtcTemp;ntcUnplugged?:boolean;timingMode?:TimingMode;timingRecords?:TimingRecord[];trim?:TrimState;scanner?:ScannerState;
+  harness?:HarnessState; relayWork?:RelayWork; doorWork?:DoorWork; shortWork?:ShortWork; ntc?:NtcRecord[];ntcTemp?:NtcTemp;ntcUnplugged?:boolean;timingMode?:TimingMode;timingRecords?:TimingRecord[];trim?:TrimState;scanner?:ScannerState;
   shopKnown?:boolean; ownedLamp?:boolean; lampMode?:ControlLampMode; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
@@ -75,7 +76,7 @@ export type Action =
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point} | {type:'clamp';wire:ClampWire} | {type:'clampZero'} | {type:'clampReverse'}
  | {type:'timingMode';mode:TimingMode} | {type:'timingRecord';kind:TimingKind;timeDiv?:number;channels?:boolean;cursors?:TimingCursor} | {type:'scannerPlug'} | {type:'scannerIgnition'} | {type:'scannerSelect';block:ScannerBlock} | {type:'trimMode';mode:TrimMode} | {type:'trimBank';bank:TrimBank} | {type:'trimCapture';pid:TrimPid} | {type:'trimFlow'} | {type:'trimAdapt'} | {type:'ntcTemp';temp:NtcTemp} | {type:'ntcUnplug'} | {type:'ntcRecord';kind:'thermometer'|'scan'} | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'scopeSelect';lead:ScopeLead} | {type:'scopeProbe';node:ScopeNode} | {type:'scopeClear'} | {type:'recordSignal';kind:SignalRecord['kind'];settings?:ScopeSettings;mechanical?:MechanicalRequest} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'readCourseModule';id:string} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean;readCourseModules?:string[]} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'} | {type:'takeLamp'} | {type:'returnLamp'} | {type:'lampMode';mode:ControlLampMode}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
- | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'retryOrder'} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
+ | {type:'relayWork';action:RelayAction} | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'retryOrder'} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
 
 const note = (s:GameState,message:string):GameState => ({...s,message});
 export function initialState(seed=0):GameState {
@@ -215,6 +216,7 @@ export function hasProof(s:GameState,fault:Fault):boolean {
   return profile?lampProof(profile,lampEvidencePort(s.readings)):false;
 }
 export function hasRetest(s:GameState):boolean {
+  if(physicalRelayWorkflow(s))return !!s.repaired&&(!s.relayWork||relayResolved(s.relayWork,s.variant))&&s.lights&&!s.isolated;
   if(physicalHarnessWorkflow(s))return !!s.repaired&&(!s.harness||isHarnessFault(s.variant)&&!!harnessResolved(s.harness,s.variant))&&s.lights&&!s.isolated;
   if(isTiming(s.variant))return timingProof(s.timingRecords||[],s.variant,true);
   if(isNtc(s.variant))return ntcProof(s.ntc||[],s.variant,true);
@@ -287,7 +289,7 @@ export function reduce(s:GameState,a:Action):GameState {
     return {...s,cash:s.cash-LAMP_PRICE,ownedLamp:true,message:'Контрольная лампа добавлена в набор; покупка только за игровые рубли.'};
   }
   if(a.type==='retryOrder'){
-    if(!physicalHarnessWorkflow(s)||s.phase==='intro'||s.phase==='done')return s;
+    if(!freePhysicalWorkflow(s)||s.phase==='intro'||s.phase==='done')return s;
     return {...initialState(s.seed),...careerCarry(s),practice:s.practice,phase:'diagnose',message:'Начали эту заявку заново. Ранее заработанные деньги, опыт и другие заказы сохранены.'};
   }
   if(a.type==='nextOrder'){
@@ -479,6 +481,7 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'toggleLights': if(isNtc(s.variant)&&s.ntcUnplugged)return note(s,'Сначала соедини разъём ECT.');if(isBodyCase(s.variant))return note(s,'Для кузовного заказа используй кнопку привода.');if(isChargeCase(s.variant))return note(s,'Используй три режима в панели системы зарядки.');if(isSleepCase(s.variant))return note(s,'В этом заказе двигатель выключен; используй пробуждение и ожидание сети.');return s.isolated?note(s,'Питание цепи отключено. Сначала восстанови питание.'):{...s,lights:!s.lights,...(s.scanner&&!s.lights?{scanner:{...s.scanner,ignition:true}}:{}),message:isTiming(s.variant)?(!s.lights?'Просмотр архива включён.':'Архив остановлен.'):isNtc(s.variant)?(!s.lights?'Цепь ECT включена.':'Цепь ECT выключена; для омметра отключи питание и разъём.'):isSensorCase(s.variant)?(!s.lights?'Датчики включены.':'Датчики остановлены.'):(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?(!s.lights?'Двигатель запущен.':'Двигатель остановлен.'):isStarterCase(s.variant)?(!s.lights?'Пусковая нагрузка включена. Сравни напряжение.':'Пусковая нагрузка остановлена; питание ещё присутствует.'):(!s.lights?'Фары включены. Сравни яркость.':'Фары выключены, но питание F1 ещё присутствует.')};
     case 'isolate':
+      if(s.isolated&&relayOpen(s.relayWork))return note(s,'Узел разъединён. Собери его перед восстановлением питания.');
       if(s.isolated&&s.shortWork&&shortOpen(s.shortWork))return note(s,'Ветви или F1 разъединены. Заверши работу, сними щупы и восстанови соединения перед подключением питания.');
       if(s.isolated&&isNtc(s.variant)&&s.ntcUnplugged)return note(s,'Сначала соедини разъём ECT.');
       if(s.isolated&&s.doorWork&&connectorOpen(s.doorWork.connector))return note(s,'X2 разъединён. Закончи работу и соедини корпуса перед подключением питания.');
@@ -524,11 +527,11 @@ export function reduce(s:GameState,a:Action):GameState {
       // The numerical observation is valid in the journal, but the lamp/relay
       // checklist measures a loaded circuit, not an unloaded voltage coincidence.
       const unloadedLamp=!s.lights&&(!!lampFaultFor(s.variant)||isRelayCase(s.variant));
-      const context=unloadedLamp&&!physicalHarnessWorkflow(s)?' Замер сохранён в журнале, но для контрольной отметки '+(s.isolated?'подключи питание цепи, ':'')+'включи фары и повтори измерение.':'';
+      const context=unloadedLamp&&!freePhysicalWorkflow(s)?' Замер сохранён в журнале, но для контрольной отметки '+(s.isolated?'подключи питание цепи, ':'')+'включи фары и повтори измерение.':'';
       return {...s,readings:[...s.readings.filter(r=>!(r.red===entry.red&&r.black===entry.black&&r.value===entry.value&&r.lights===entry.lights&&r.afterRepair===entry.afterRepair)),entry].slice(-80),message:'Записано: '+r.value.toFixed(2)+' В.'+context};
     }
     case 'diagnose':
-      if(physicalHarnessWorkflow(s))return note(s,'Выбери нужный участок жгута и выполни работу. Отдельный диагноз не нужен.');
+      if(freePhysicalWorkflow(s))return note(s,'Выбери узел у машины и выполни работу. Отдельный диагноз не нужен.');
       if(s.phase!=='diagnose') return note(s,'Диагноз уже принят либо заказ не готов.');
       if(isBodyCase(a.fault)&&s.doorWork&&bodyProof(s.body||[],a.fault)&&!traceReady(s.doorWork,false))return note(s,traceInstruction(s.doorWork,false));
       if(!hasProof(s,a.fault)) return note(s,isBodyCase(s.variant)&&isBodyCase(a.fault)?bodyDiagnosisFeedback(s.body||[],a.fault):isChargeCase(s.variant)&&isChargeCase(a.fault)?chargeDiagnosisFeedback(s.charge||[],a.fault):isSleepCase(s.variant)&&isSleepCase(a.fault)?sleepFeedback(s.sleep||[],a.fault):failedEvidence(s,a.fault));
@@ -560,7 +563,15 @@ export function reduce(s:GameState,a:Action):GameState {
       const cut=result.state.phase==='removed';
       return {...s,harness:result.state,...(cut?{phase:'repair' as const}:{}),message:result.message};
     }
+    case 'relayWork':{
+      if(!physicalRelayWorkflow(s)||!isRelayCase(s.variant)||!['diagnose','repair'].includes(s.phase))return note(s,'Работа с этим узлом недоступна на данном этапе.');
+      if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,'Выключи фары, сними приборы и отключи питание цепи.');
+      const result=relayReduce(s.relayWork,a.action);
+      if(result.state?.stage==='ready')return {...s,relayWork:result.state,repaired:!!relayResolved(result.state,s.variant),phase:'retest',message:result.message};
+      return {...s,relayWork:result.state,...(result.state?{phase:'repair' as const,guess:null}:{}),message:result.message};
+    }
     case 'repair':
+      if(physicalRelayWorkflow(s))return note(s,'Работа выполняется у реле K1 или разъёма S1.');
       if(physicalHarnessWorkflow(s)){if(isHarnessFault(s.variant)&&s.phase==='repair'&&harnessReady(s.harness)&&s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire)return {...s,phase:'retest',repaired:!!harnessResolved(s.harness,s.variant),message:'Жгут собран. Восстанови питание и проверь свет.'};return note(s,'Работа выполняется на жгуте. После сборки включи свет.');}
       if(s.phase!=='repair'||s.guess!==a.fault) return note(s,'Сначала докажи причину и согласуй ремонт.');
       if(s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref) return note(s,isBodyCase(s.variant)?'Останови привод и сними щупы/клещи перед ремонтом.':isChargeCase(s.variant)?'Останови двигатель и сними щупы/клещи перед ремонтом.':isSleepCase(s.variant)?'Сними щупы и клещи перед ремонтом.':(isSensorCase(s.variant)||isNtc(s.variant))?'Останови датчики перед ремонтом.':(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?'Останови двигатель и сними сигнальные щупы перед ремонтом.':isStarterCase(s.variant)?'Останови пусковую нагрузку и сними щупы.':'Выключи фары и сними оба щупа перед ремонтом.');
@@ -572,15 +583,22 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,repaired:true,phase:'retest',message:isTiming(s.variant)?'Повтори угловые записи и независимые отчёты в обоих режимах.':isNtc(s.variant)?'Повтори независимую температуру, сканер, напряжения и сопротивление NTC в двух точках.':isSensorCase(s.variant)?'Повтори все группы наблюдений в обеих позициях.':isBodyCase(s.variant)?'Повтори независимую проверку и электрические наблюдения в обеих позициях.':isChargeCase(s.variant)?'Причина устранена. Повтори покой, холостой ход, нагрузку, выход и пульсации.':isSleepCase(s.variant)?'Причина устранена. Подключи источник, дождись нового засыпания, повтори ток и падения.':isSignalCase(s.variant)?'Причина устранена. Повтори три сравнительные записи.':isMixtureCase(s.variant)?'Причина устранена. Повтори герметичность, данные обоих режимов и независимую подачу.':isStarterCase(s.variant)?'Причина устранена. Подключи питание, включи пусковую нагрузку и измерь напряжение на стартере.':'Цепь восстановлена. Подключи питание цепи, включи свет, измерь напряжение непосредственно на фаре, сравни с исправной.'};
     case 'finish':
       if(s.phase!=='retest')return note(s,'Заказ ещё не находится на этапе контроля после ремонта.');
-      if(physicalHarnessWorkflow(s)){
+      if(freePhysicalWorkflow(s)){
         if(s.isolated||!s.lights)return note(s,'Восстанови питание и включи фары, чтобы проверить работу.');
+        if(physicalRelayWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3||s.relayWork&&!relayResolved(s.relayWork,s.variant)))return note(s,'Обе фары всё ещё не горят. Заявка не закрыта; можно начать её заново.');
         if(!s.repaired||lampVoltage(s)<12.3||isHarnessFault(s.variant)&&s.harness&&!harnessResolved(s.harness,s.variant))return note(s,lampVoltage(s)<.1?'Правая фара всё ещё не горит. Заявка не закрыта; можно начать её заново.':'Правая фара всё ещё тусклее левой. Заявка не закрыта; можно начать её заново.');
       }else if(!hasRetest(s)||retestCondition(s))return note(s,failedRetest(s));
-      return {...s,phase:'done',completed:s.practice?s.completed:[...new Set([...completedSeeds(s),s.seed])],history:[...(s.history||[]),{seed:s.seed,caseId:requireOrder(s.seed).legacyCaseId,fault:s.variant,orderUid:requireOrder(s.seed).uid,hints:s.hints,measurements:s.readings.slice(),...(s.instrumentReadings?.length?{instrumentReadings:s.instrumentReadings.slice()}:{}),...(s.mixture?.length?{mixture:s.mixture.slice()}:{}),...(s.signal?.length?{signal:s.signal.slice()}:{}),...(s.sleep?.length?{sleep:s.sleep.slice()}:{}),...(s.charge?.length?{charge:s.charge.slice()}:{}),...(s.body?.length?{body:s.body.slice()}:{}),...(s.sensor?.length?{sensor:s.sensor.slice()}:{}),...(s.harness&&harnessReady(s.harness)?{harness:s.harness}:{}),...(s.doorWork?{doorWork:s.doorWork}:{}),...(s.shortWork&&shortReady(s.shortWork)?{shortWork:s.shortWork}:{}),...(s.ntc?.length?{ntc:s.ntc.slice()}:{} ),...(s.timingRecords?.length?{timingRecords:s.timingRecords.slice()}:{}),...(s.trim?{trimRecords:s.trim.records.slice()}:{} )}].slice(-128),...(isChargeCase(s.variant)?{chargeMode:'off' as const}:{}),lights:false,tool:false,lampMode:undefined,mode:'off',red:null,black:null,clampWire:null,scopeWiring:undefined,...(s.scanner?{scanner:freshScanner()}:{} ),next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':physicalHarnessWorkflow(s)?'Заказ закрыт: фары работают. +100 XP · 1500 ₽ (игровые).':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
+      return {...s,phase:'done',completed:s.practice?s.completed:[...new Set([...completedSeeds(s),s.seed])],history:[...(s.history||[]),{seed:s.seed,caseId:requireOrder(s.seed).legacyCaseId,fault:s.variant,orderUid:requireOrder(s.seed).uid,hints:s.hints,measurements:s.readings.slice(),...(s.instrumentReadings?.length?{instrumentReadings:s.instrumentReadings.slice()}:{}),...(s.mixture?.length?{mixture:s.mixture.slice()}:{}),...(s.signal?.length?{signal:s.signal.slice()}:{}),...(s.sleep?.length?{sleep:s.sleep.slice()}:{}),...(s.charge?.length?{charge:s.charge.slice()}:{}),...(s.body?.length?{body:s.body.slice()}:{}),...(s.sensor?.length?{sensor:s.sensor.slice()}:{}),...(s.harness&&harnessReady(s.harness)?{harness:s.harness}:{}),...(s.doorWork?{doorWork:s.doorWork}:{}),...(s.shortWork&&shortReady(s.shortWork)?{shortWork:s.shortWork}:{}),...(s.ntc?.length?{ntc:s.ntc.slice()}:{} ),...(s.timingRecords?.length?{timingRecords:s.timingRecords.slice()}:{}),...(s.trim?{trimRecords:s.trim.records.slice()}:{} )}].slice(-128),...(isChargeCase(s.variant)?{chargeMode:'off' as const}:{}),lights:false,tool:false,lampMode:undefined,mode:'off',red:null,black:null,clampWire:null,scopeWiring:undefined,...(s.scanner?{scanner:freshScanner()}:{} ),next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':freePhysicalWorkflow(s)?'Заказ закрыт: фары работают. +100 XP · 1500 ₽ (игровые).':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
     case 'hint': {
       const module=recommendMentorModule(s.seed);
       if(!module)return note(s,'Мастер: Материал пока не загружен. Самостоятельную работу можно продолжить.');
       if(!(s.readCourseModules||[]).includes(module.id))return note(s,mentorRecommendation(module));
+      if(physicalRelayWorkflow(s)){
+        const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
+        const level=s.phase==='repair'?3:cursor?.level??3;
+        const advice=s.phase==='retest'?['Сравни работу обеих фар в том же режиме.','Включи фары и проверь свет после сборки.','Если свет не появился, вернись к узлам K1 и S1 или начни заявку заново.'][level-1]:['Раздели командную и силовую ветви по схеме.','Сравни K1/30 с K1/87, затем измерь 86 относительно 85 при включённой команде.','Перед заменой реле или работой с разъёмом S1 сними щупы и отключи питание.'][level-1];
+        return {...s,mentorHint:cursor,hints:s.hints+1,message:'Мастер: '+advice};
+      }
       if(physicalHarnessWorkflow(s)){
         // The free physical repair has optional observations, not the old
         // mandatory evidence checklist. Consultation still has three levels.
@@ -621,6 +639,7 @@ export function loadSave(raw:string|null):GameState|null {
       !Array.isArray(d.readings)||d.readings.length>80||!d.readings.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean')||
       (d.doorWork!==undefined&&(!isBodyCase(d.variant as Fault)||!validDoorWork(d.doorWork,d.variant as import('./bodyModel').BodyFault)||(connectorOpen(d.doorWork.connector)&&(!d.isolated||d.lights||d.phase!=='repair'))||(d.variant==='doorHarness'&&(d.phase==='retest'||d.phase==='done')&&!connectorReady(d.doorWork.connector))||((d.phase==='intro'||d.phase==='diagnose')&&d.doorWork.connector.stage!=='closed')||((d.phase==='repair'||d.phase==='retest'||d.phase==='done')&&!traceReady(d.doorWork,false))||(d.phase==='done'&&!traceReady(d.doorWork,true))))||
       (d.shortWork!==undefined&&(d.variant!=='fuse'||!validShortWork(d.shortWork)||((d.phase==='intro'||d.phase==='diagnose')&&d.shortWork.fuse!=='blown')||(shortOpen(d.shortWork)&&(!d.isolated||d.lights||d.phase!=='repair'))||((d.phase==='retest'||d.phase==='done')&&!shortReady(d.shortWork))))||
+      (d.relayWork!==undefined&&(!isRelayCase(d.variant!)||!validRelayWork(d.relayWork)||!['repair','retest','done'].includes(d.phase||'')||(relayOpen(d.relayWork)&&(!d.isolated||d.lights||d.phase!=='repair'))||((d.phase==='retest'||d.phase==='done')&&(d.relayWork.stage!=='ready'||d.repaired!==!!relayResolved(d.relayWork,d.variant!)))||(d.phase==='done'&&!d.repaired)))||
       (d.harness!==undefined&&(!isHarnessFault(d.variant as Fault)||!validHarness(d.harness,d.variant as import('./harnessModel').HarnessFault)||d.phase==='intro'||(d.phase==='diagnose'&&d.harness.phase!=='locate')||((d.phase==='retest'||d.phase==='done')&&(!harnessReady(d.harness)||d.repaired!==!!harnessResolved(d.harness,d.variant as import('./harnessModel').HarnessFault)))||(d.phase==='done'&&!d.repaired)||(d.harness.ends.length>0&&(!d.isolated||d.lights))))||
       (isNtc(d.variant)&&(!validNtcRecords(d.ntc,d.variant)||![20,80].includes(d.ntcTemp||0)||typeof d.ntcUnplugged!=='boolean'||(d.ntcUnplugged&&(!d.isolated||d.lights))||(d.phase==='repair'&&!ntcProof(d.ntc!,d.variant))||(d.phase==='retest'||d.phase==='done')&&!ntcProof(d.ntc!,d.variant,false)||d.phase==='done'&&!ntcProof(d.ntc!,d.variant,true)))||
       (d.ntc!==undefined&&!isNtc(d.variant))||

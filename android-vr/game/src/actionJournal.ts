@@ -1,5 +1,5 @@
 import {controlLampVisual,type Action,type GameState} from './model';
-import {physicalHarnessWorkflow} from './orderWorkflow';
+import {freePhysicalWorkflow} from './orderWorkflow';
 import {orderBySeed} from './data/orderCatalog';
 import {smokeLogTarget} from './smokeWorld';
 import {careerEvidence} from './orderEvidence';
@@ -23,7 +23,7 @@ export function actionSource(source?:ActionOrigin|null):Data{
 type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
-const fields=new Set(['type','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
+const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
 const unitFields=new Set(['unit','value']);
 const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
 const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;
@@ -48,7 +48,7 @@ function selected(v:unknown,depth=0):Data{
  return out;
 }
 function publicChecklist(s:GameState):Data|undefined{
- if(physicalHarnessWorkflow(s))return undefined;
+ if(freePhysicalWorkflow(s))return undefined;
  if(s.phase!=='diagnose'&&s.phase!=='retest')return undefined;
  if(isCharge(s.variant)){const rows=chargeChecks(s.charge||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}
  if(isBody(s.variant)){const rows=bodyChecks(s.body||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}
@@ -58,6 +58,7 @@ function publicChecklist(s:GameState):Data|undefined{
 /** Player-visible controls and record counts only; never expected readings/fault. */
 function publicStage(s:GameState):Data|undefined{
  if(s.lampMode){const v=controlLampVisual(s);return {mode:s.lampMode,stage:v.status,relative:v.relative,polarity:v.polarity};}
+ if(s.relayWork)return {stage:s.relayWork.stage,target:s.relayWork.target};
  if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}
  if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isCharge(s.variant)){const stage:Data={mode:s.chargeMode??'off',recordCount:s.charge?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
