@@ -45,9 +45,10 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  // Temporary two-contact connection uses the protected world tool, not a
  // diagnosis, and is removed before the existing physical repair.
  const j=id=>page.getByTestId('jumper-'+id),canvas=page.getByTestId('workshop-canvas');
+ const reticleFree=async()=>expect.poll(()=>canvas.evaluate(el=>{const b=el.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===el;})).toBe(true);
  await bagTool(page,'jumper',{touch:scenario.touch,restore:false});await expect(page.getByTestId('hud-jumper')).toHaveAttribute('data-state','empty');
  await expect(j('power')).toBeHidden();await use(page.getByTestId('hud-settings-jumper'));await expect(j('power')).toBeVisible();
- await use(j('power'));await expect(j('output')).toHaveText('Без питания');await light(false);
+ await use(j('power'));await expect(j('output')).toHaveText('Без питания');await light(false);await reticleFree();
  if(!scenario.touch){
   // An existing equipotential section can be bridged but cannot restore the light.
   await aim(service.probes.relayOut.position,service.probes.relayOut.label);
@@ -75,6 +76,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await expect(mode).toBeHidden();await use(meterSettings);await expect(mode).toHaveValue('V');
   if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));
   const geometry=async()=>{
+   await reticleFree();
    const opts=page.getByTestId('hud-options'),useRow=page.getByTestId('touch-use'),record=page.getByTestId('touch-record'),clear=page.getByTestId('touch-clear');
    await expect(opts).toBeVisible();await expect(useRow).toBeVisible();await expect(record).toBeVisible();await expect(clear).toBeVisible();
    await expect.poll(async()=>{const a=await opts.boundingBox(),b=await useRow.boundingBox();return a&&b?a.y+a.height<=b.y+1:false;}).toBe(true);

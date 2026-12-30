@@ -148,7 +148,7 @@
  .immersive .panel-tabs .panel-close{min-height:44px;font-size:25px}
  .immersive .panel-shell .console{overflow:auto;overscroll-behavior:contain;padding:7px;position:relative}
  .immersive .panel-shell .console>*{flex-shrink:0}
- .immersive .hud-tool-rail{--hud-top:8px;right:7px;max-width:min(190px,49%)}
+ .immersive .hud-tool-rail{--hud-top:8px;right:7px;max-width:min(190px,calc(50% - 16px))}
  .immersive .hud-meter{min-width:96px}
 }
 
