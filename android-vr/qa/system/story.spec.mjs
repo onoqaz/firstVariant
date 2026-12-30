@@ -12,6 +12,8 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  const next=async uid=>{
   await click('Заказ');await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases[uid].seed));
   await click('Следующий заказ');await phase('Знакомство');await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',uid);
+  await expect(page.getByTestId('message')).toContainText('Выбран следующий заказ.');
+  await expect(page.locator('.card.order h2')).not.toHaveText('Добро пожаловать');
   await click('Принять заказ');await phase('Диагностика');
  };
  const note=async value=>{if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();await expect(page.getByTestId('story-notebook-line')).toContainText(value);};
@@ -47,7 +49,10 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await page.goto('/');await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);await saveReady();
  expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
  await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','arrival');await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);await note('Пока нет ни одного собственного диагноза');
- await click('Заказ');await click('Принять первый заказ');await phase('Диагностика');await ground();
+ await click('Заказ');await click('Принять первый заказ');await phase('Диагностика');
+ await expect(page.getByTestId('client-card')).toContainText('Лампу уже меняла.');
+ await expect(page.locator('.card.order')).not.toContainText('Клиент: «');
+ await ground();
  await story();await expect(page.getByTestId('story-goal-first')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','first');await note('Первая запись о машине');
  await starter('order.0005','Недозаряд АКБ','Восстановить заряд АКБ','12.00','7.74',null,200);
  await starter('order.0006','Потери по плюсу стартера','Восстановить силовой плюс','12.60','11.42',['batteryPlus','starterPlus'],300);
