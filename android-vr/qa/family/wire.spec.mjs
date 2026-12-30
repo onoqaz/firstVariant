@@ -98,7 +98,9 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   await world(sceneLayout.transmitter,'Передатчик жгута');
   await world(sceneLayout.tools.tester,'Прибор проверки секции');
   await worldNode(a);await expect(hud).toContainText('Первый вывод');
-  await worldNode('F1');await expect(hud).toContainText('Первый вывод '+a+' сохранён');
+  // The separately isolated N1 conductor is a real reachable invalid pair.
+  // F1 is occluded by X1 from this pose; the mobile branch retains F1 coverage.
+  await worldNode('N1');await expect(hud).toContainText('Первый вывод '+a+' сохранён');
   await expect(page.getByTestId('hud-harness-probe')).toContainText('Первый вывод: '+a);
   await expect(page.getByTestId('hud-harness-records')).toContainText('секции 0');
   await worldNode(b);await expect(hud).toContainText('OL');
