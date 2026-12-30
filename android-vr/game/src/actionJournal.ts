@@ -1,4 +1,5 @@
 import {controlLampVisual,type Action,type GameState} from './model';
+import {physicalHarnessWorkflow} from './orderWorkflow';
 import {orderBySeed} from './data/orderCatalog';
 import {smokeLogTarget} from './smokeWorld';
 import {careerEvidence} from './orderEvidence';
