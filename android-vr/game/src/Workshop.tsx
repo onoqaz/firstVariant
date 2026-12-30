@@ -30,16 +30,17 @@ import {addPegboardProps} from './PegboardProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
 import {addWorkshopVehicleShell} from './VehicleVisual';
+import {DEBUG_VISUAL_PRESETS,type DebugVisualPresetId,type DebugVisualRenderPort,type DebugVisualSnapshot,type DebugGeometryBounds} from './debugVisual';
 import {homeAnchors} from './homeAccess';
 import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'harnessService'|'bodyService';
-interface Props {state:GameState;smoke:SmokeSession;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
+interface Props {state:GameState;smoke:SmokeSession;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
-export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMeterMode,allowMeterSelector,presentation,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
+export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMeterMode,allowMeterSelector,presentation,debugVisualRef,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
  const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel,multimeterLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
  const zone=(z:number,x:number)=>placeLabel(zoneUid(z,x));
  const host=useRef<HTMLDivElement>(null),meterModeRef=useRef<HTMLSelectElement>(null);
@@ -64,6 +65,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(start.x,1.65,start.z);scene.add(camera);
   renderer.domElement.dataset.spawn=spawn;
   let yaw=start.yaw,pitch=start.pitch;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
+  let visualSelection:{id:DebugVisualPresetId;frame:number}|null=null,visualResult:DebugVisualSnapshot|null=null,visualSerial=0;
   const targetList:Target[]=[];const pointPositions=new Map<Point,T.Vector3>();const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };
@@ -315,7 +317,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   register(npc,'master',npcLabel('master','target'));
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
-  const {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile}=addWorkshopVehicleShell(car);
+  const {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin}=addWorkshopVehicleShell(car);
   txt('К 021 КТ',.40,.10,0,.43,1.185,0,'#26302c','#d8d9cd');
   const lm=left.material as T.MeshStandardMaterial,rm=right.material as T.MeshStandardMaterial;
   const beamL=new T.PointLight('#fff1bb',0,4,2);beamL.position.set(-.61,.72,2.18);car.add(beamL);
@@ -435,7 +437,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    relayControl:new T.Vector3(-.78,1.60,.55),intakeLeak:new T.Vector3(-.23,1.32,.50),fuelSupply:new T.Vector3(.12,1.22,.65),signalDropout:new T.Vector3(-.33,1.35,.42),cylinderWeak:new T.Vector3(-2.95,1.92,1.90),sleepLeak:new T.Vector3(.50,1.18,.62),awakeModule:new T.Vector3(-.50,1.20,.64),chargeControl:new T.Vector3(-.40,1.10,.55),chargeRipple:new T.Vector3(-.40,1.10,.55),doorHarness:new T.Vector3(-.83,.80,-.20),windowJam:new T.Vector3(-.82,1.05,-.5),ntcBias:new T.Vector3(-.54,1.42,.78),ntcReturn:new T.Vector3(...ntcPositions.ntcReturn),sensorSignal:new T.Vector3(...SENSOR_REPAIR_ANCHORS.sensorSignal),sharedReference:new T.Vector3(...SENSOR_REPAIR_ANCHORS.sharedReference)
   };
   // Renderer resize and camera controls.
-  const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+  const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(debugVisualRef&&visualResult){visualResult=null;delete renderer.domElement.dataset.visualPreset;delete renderer.domElement.dataset.visualFrame;}};
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
   const ray=new T.Raycaster(), keys=new Set<string>();let down=false,lastX=0,lastY=0,dragged=false,dragDistance=0;
   let current:Target|undefined;let lastAim='';
@@ -497,17 +499,45 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',blur);
   let raf=0,last=performance.now(),acc=0,lastState:GameState|undefined,lastYaw=NaN,lastPitch=NaN;
   let lastZone=zone(camera.position.z,camera.position.x);
+  // Debug-only presentation capability. No refs to this port are supplied by
+  // the ordinary App; the public game camera and input use their usual path.
+  const clearVisual=()=>{visualSelection=null;visualResult=null;delete renderer.domElement.dataset.visualPreset;delete renderer.domElement.dataset.visualFrame;};
+  const rounded=(value:number)=>Number(value.toFixed(4));
+  const measuredBounds=(object:T.Object3D):DebugGeometryBounds=>{
+   const box=new T.Box3().setFromObject(object,true);
+   if(box.isEmpty())throw new Error('Нет геометрии для выбранного ракурса.');
+   return {min:box.min.toArray().map(rounded),max:box.max.toArray().map(rounded),size:box.getSize(new T.Vector3()).toArray().map(rounded)};
+  };
+  const visualPort:DebugVisualRenderPort|undefined=debugVisualRef?{
+   selectPreset:id=>{
+    const preset=DEBUG_VISUAL_PRESETS[id],[x,y,z]=preset.position;
+    if(!canWalk(x,z))throw new RangeError('Ракурс находится вне свободной зоны.');
+    returnView();keys.clear();touchKeys.current.clear();down=false;
+    clearVisual();camera.position.set(x,y,z);yaw=preset.yaw;pitch=preset.pitch;camera.rotation.set(pitch,yaw,0);
+    visualSelection={id,frame:++visualSerial};lastState=undefined;
+   },
+   snapshot:()=>{
+    const v=visualResult,c=renderer.domElement;
+    if(!v||v.viewport.width!==c.clientWidth||v.viewport.height!==c.clientHeight||v.viewport.canvasWidth!==c.width||v.viewport.canvasHeight!==c.height)return null;
+    // Copies of measured geometry metadata only; no scene object, mutable
+    // vector, target registry, diagnostic state or hidden answer leaves here.
+    return structuredClone(v);
+   }
+  }:undefined;
+  if(debugVisualRef&&visualPort)debugVisualRef.current=visualPort;
   function tick(now:number){
    if(inputBlockedRef.current){keys.clear();touchKeys.current.clear();down=false;}
    const held=(key:string)=>keys.has(key)||touchKeys.current.has(key);const forward=(held('w')||held('arrowup')?1:0)-(held('s')||held('arrowdown')?1:0);
    const side=(held('d')||held('arrowright')?1:0)-(held('a')||held('arrowleft')?1:0);
    const changed=stateRef.current!==lastState||yaw!==lastYaw||pitch!==lastPitch;
+   if(visualResult&&(forward||side||changed))clearVisual();
    if(!forward&&!side&&!changed&&now-last<50){raf=requestAnimationFrame(tick);return;}
    const dt=frameDelta(now-last);last=now;lastState=stateRef.current;lastYaw=yaw;lastPitch=pitch;
    const speed=2.0*dt/Math.max(1,Math.hypot(forward,side));
    const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
    const moved=advanceXZ({x:camera.position.x,z:camera.position.z},dx,dz,canWalk);camera.position.x=moved.x;camera.position.z=moved.z;
    camera.rotation.set(pitch,yaw,0);
+   if(visualSelection){const p=DEBUG_VISUAL_PRESETS[visualSelection.id];if(Math.abs(yaw-p.yaw)>1e-5||Math.abs(pitch-p.pitch)>1e-5||Math.hypot(camera.position.x-p.position[0],camera.position.y-p.position[1],camera.position.z-p.position[2])>1e-5)clearVisual();}
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);zoneChangeRef.current?.(zoneUid(camera.position.z,camera.position.x));}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
    const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const profile=vehicleBodyProfileFor(s.seed);setBodyProfile(profile);renderer.domElement.dataset.carBodyProfile=profile;const color=customerFor(s.seed,presentation)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;renderer.domElement.dataset.orderUid=requireOrder(s.seed).uid;for(const t of targetList)if(t.id==='client')t.label=clientLabel(customerFor(s.seed,presentation)[0]);}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
@@ -543,10 +573,18 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    renderer.domElement.dataset.handheld=handheld.visible?'true':'false';
    current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
    acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}
-   renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
+   renderer.render(scene,camera);renderer.domElement.dataset.ready='true';
+   if(debugVisualRef&&visualSelection&&!visualResult){
+    const c=renderer.domElement;
+    visualResult={preset:visualSelection.id,frame:visualSelection.frame,position:camera.position.toArray().map(rounded),yaw:rounded(yaw),pitch:rounded(pitch),
+     bodyProfile:c.dataset.carBodyProfile??'',viewport:{width:c.clientWidth,height:c.clientHeight,canvasWidth:c.width,canvasHeight:c.height},
+     bounds:{overall:measuredBounds(car),roof:measuredBounds(roofPaint),rearCabin:measuredBounds(rearCabin)}};
+    c.dataset.visualPreset=visualSelection.id;c.dataset.visualFrame=String(visualSelection.frame);
+   }
+   raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return()=>{sensorScene.dispose();ntcScene.dispose();smokeScene.dispose();harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+  return()=>{if(debugVisualRef&&debugVisualRef.current===visualPort)debugVisualRef.current=null;sensorScene.dispose();ntcScene.dispose();smokeScene.dispose();harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
    for(const l of [redLead,blackLead]){l.geometry.dispose();(l.material as T.Material).dispose();}

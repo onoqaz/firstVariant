@@ -31,6 +31,8 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
   const canvas = page.locator('canvas[data-ready="true"]');
   await expect(canvas).toHaveCount(1);
+  await expect(canvas).not.toHaveAttribute('data-visual-preset',/.+/);
+  await expect(canvas).not.toHaveAttribute('data-visual-frame',/.+/);
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
   await expect(page.getByTestId('panel-toggle')).toHaveAttribute('aria-expanded','false');
   const closedWidth=(await canvas.boundingBox()).width;

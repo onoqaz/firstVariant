@@ -1,6 +1,7 @@
 import {compatInitial} from './compatCareer';
 import {initialState,reduce,type GameState} from './model';
 import type {PresentationPort} from './data/presentationPort';
+import {DEBUG_VISUAL_PRESETS,isDebugVisualPreset,type DebugVisualPresetId,type DebugVisualSnapshot} from './debugVisual';
 
 export type DebugPhase='intro'|'diagnose';
 export type DebugOrder=Readonly<{uid:string;seed:number;caseId:string;customerUid:string;vehicleUid:string}>;
@@ -21,6 +22,8 @@ interface DebugRuntimePort{
  replaceFixture(state:GameState):void;
  presentationChanged():void;
  summary():DebugSummary;
+ selectVisualPreset(id:DebugVisualPresetId):void;
+ visualSnapshot():DebugVisualSnapshot|null;
 }
 export interface ContactDebugApi{
  listOrders():DebugOrder[];
@@ -35,6 +38,9 @@ export interface ContactDebugApi{
  setNpcName(uid:string,name:string):void;
  resetOverrides():void;
  status():DebugSummary;
+ listVisualPresets():DebugVisualPresetId[];
+ selectVisualPreset(id:string):void;
+ visualSnapshot():DebugVisualSnapshot|null;
 }
 declare global {interface Window{contactDebug?:Readonly<ContactDebugApi>}}
 export function debugEnabled(search:string):boolean {
@@ -104,7 +110,10 @@ export function createDebugSession(catalog:DebugCatalogPort){
    for(const key of npc.labelTextUids)textOverrides.set(key,value);r.presentationChanged();
   },
   resetOverrides:()=>{const r=port();textOverrides.clear();colors.clear();r.presentationChanged();},
-  status:()=>port().summary()
+  status:()=>port().summary(),
+  listVisualPresets:()=>Object.keys(DEBUG_VISUAL_PRESETS) as DebugVisualPresetId[],
+  selectVisualPreset:(id:string)=>{if(!isDebugVisualPreset(id))throw new RangeError('Неизвестный визуальный ракурс. Используй listVisualPresets().');port().selectVisualPreset(id);},
+  visualSnapshot:()=>port().visualSnapshot()
  });
  return Object.freeze({
   presentation,

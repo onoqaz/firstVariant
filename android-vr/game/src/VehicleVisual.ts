@@ -139,5 +139,5 @@ export function addWorkshopVehicleShell(car:T.Group){
  const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
- return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile};
+ return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin};
 }

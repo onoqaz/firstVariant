@@ -26,6 +26,7 @@ SYSTEMS={
  "world":(["Arrival: actual bus map, continuous street/home route and first conversation at workshop",
            "actual local workbench assets load in mobile renderer"],2),
  "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
+ "visual-profiles":(["Visual profiles: four canonical cars at front, side and rear presets"],12),
 }
 MOBILE_CASES={
  "scope":"genuine scope checkpoint: touch connection and saved scope record after real import/reload",
@@ -151,6 +152,10 @@ def validate_browser(report, group, kind, actual):
             if (test.get("expectedStatus")!="passed" or test.get("status")!="expected" or len(runs)!=1
                     or runs[0].get("status")!="passed" or runs[0].get("retry")!=0):
                 raise ValueError("actual browser test did not pass first attempt")
+        if group["name"]=="visual-profiles":
+            annotations=[(a.get("type"),a.get("description")) for _,_,t in rows for a in t.get("annotations",[]) if a.get("type") in ("visual-profile-views","visual-profile-fixtures")]
+            if sorted(annotations)!=[("visual-profile-fixtures","4"),("visual-profile-views","12")]:
+                raise ValueError("four fixture episodes and twelve actual rendered captures not recorded")
         if group["name"]=="story":
             annotation=[a.get("description") for _,_,t in rows for a in t.get("annotations",[]) if a.get("type")=="normal-order-journeys"]
             if annotation!=["6"]:

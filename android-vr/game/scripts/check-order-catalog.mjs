@@ -66,6 +66,13 @@ for(const [uid,row]of Object.entries(orders)){
  nonempty(alias.caseId,'case alias '+uid);
  assert.ok(!row.requiresCompleted.includes(uid),'self prerequisite '+uid);
 }
+const debugVisualPresets=json('debugVisualPresets.json');
+assert.ok(Object.keys(debugVisualPresets).length,'missing authored visual presets');
+for(const [id,preset] of Object.entries(debugVisualPresets)){
+ assert.match(id,/^[a-z]+(?:-[a-z]+)+$/,'visual preset UID');
+ assert.deepEqual(keys(preset),['pitch','position','yaw'],'visual preset shape '+id);
+ assert.ok(Array.isArray(preset.position)&&preset.position.length===3&&preset.position.every(Number.isFinite)&&Number.isFinite(preset.yaw)&&Math.abs(preset.yaw)<=Math.PI&&Number.isFinite(preset.pitch)&&Math.abs(preset.pitch)<=1.35,'visual pose range '+id);
+}
 const visualProfiles=json('vehicleProfiles.json');
 // Rear cab only: all physical chassis/measurement/collision anchors remain fixed.
 assert.ok(owns(visualProfiles.profiles,visualProfiles.default),'unknown default body profile');
