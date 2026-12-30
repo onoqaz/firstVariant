@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {aimAndUseTouch} from './spatial.mjs';
 
 /** Fresh mobile career uses the real arrival and accessible touch shortcut.
  * Then exercise an actual canvas hit and real held/dragged touch input; no injected save. */
@@ -19,13 +20,11 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  await page.getByTestId('diagnostic-panel').waitFor({state:'hidden'});
  await onWorkshop();
 
- // New arrival shortcut has moved the player to the original workshop spawn.
- // The existing calibrated master hit is now used in the correct scene.
- await canvas.scrollIntoViewIfNeeded();
- await page.getByTestId('move-w').waitFor({state:'visible'});
- const b=await canvas.boundingBox(),f=b.height/(2*Math.tan(35*Math.PI/180));
- await page.touchscreen.tap(b.x+b.width/2-.313*f,b.y+b.height/2+.041*f);
- await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='1');
+ // W75 changed the workshop view: derive the real mentor ray from the
+ // current pose and fixed world marker rather than old calibrated pixels.
+ await page.getByTestId('move-w').waitFor({state:'visible',timeout:15000});
+ await aimAndUseTouch(page,-2.95,1.98,1.9,'Игорь Саныч');
+ await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='1',undefined,{timeout:15000});
  assert.ok((await page.getByTestId('phase').textContent()).includes('Диагностика'));
 
  await canvas.scrollIntoViewIfNeeded();

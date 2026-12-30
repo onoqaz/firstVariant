@@ -106,16 +106,13 @@ export async function closeGroundInspection(page){
  await expect(popup).toBeVisible();await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();await expect(popup).toHaveCount(0);
 }
 
-/** ECT adapter: a physical raycast is the only entry to the local work view. */
-async function openPhysicalInspection(page,{touch=false}={},position,label,dialogName){
- const popup=page.getByRole('dialog',{name:dialogName});
- if(await popup.isVisible())return;
- const panel=page.getByTestId('diagnostic-panel'),canvas=page.getByTestId('workshop-canvas');
- if(await panel.isVisible()){if(touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
- await expect(canvas).toHaveAttribute('data-ready','true');
- if(touch){
-  await canvas.scrollIntoViewIfNeeded();const pose=await canvas.evaluate(el=>({position:el.dataset.position.split(',').map(Number),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch)}));
-  const [px,py,pz]=pose.position,[x,y,z]=position;
+/** Ordinary touch camera drag and actual centered raycast, based on observed
+ * renderer pose rather than spawn-specific screen pixels. */
+export async function aimAndUseTouch(page,x,y,z,label){
+ const canvas=page.getByTestId('workshop-canvas');
+ await expect(canvas).toHaveAttribute('data-ready','true',{timeout:15000});
+  await canvas.scrollIntoViewIfNeeded();await expect(canvas).toHaveAttribute('data-position',/^-?\d/,{timeout:15000});await expect(canvas).toHaveAttribute('data-yaw',/^-?\d/,{timeout:15000});const pose=await canvas.evaluate(el=>({position:el.dataset.position.split(',').map(Number),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch)}));
+  const [px,py,pz]=pose.position;
   const desired=Math.atan2(-(x-px),-(z-pz)),delta=Math.atan2(Math.sin(desired-pose.yaw),Math.cos(desired-pose.yaw)),targetPitch=Math.atan2(y-py,Math.hypot(x-px,z-pz)),pitchDelta=targetPitch-pose.pitch;
   const b=await canvas.boundingBox();if(!b)throw Error('World canvas missing');
   const cx=b.x+b.width/2,cy=b.y+b.height/2,dx=-delta/.004,dy=-pitchDelta/.004;
@@ -126,8 +123,18 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
    finally{await cdp.detach();}
    await page.waitForFunction(({yaw,pitch})=>{const el=document.querySelector('[data-testid="workshop-canvas"]'),a=Number(el?.dataset.yaw),p=Number(el?.dataset.pitch);return Math.abs(Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw)))<.016&&Math.abs(p-pitch)<.016;},{yaw:pose.yaw+delta,pitch:targetPitch},{timeout:12000});
   }
-  await expect(page.locator('.scene-help')).toContainText(label);await page.touchscreen.tap(cx,cy);
- }else await aimAndUseFast(page,...position,label);
+  await expect(page.locator('.scene-help')).toContainText(label,{timeout:15000});await page.touchscreen.tap(cx,cy);
+}
+
+/** ECT adapter: a physical raycast is the only entry to the local work view. */
+async function openPhysicalInspection(page,{touch=false}={},position,label,dialogName){
+ const popup=page.getByRole('dialog',{name:dialogName});
+ if(await popup.isVisible())return;
+ const panel=page.getByTestId('diagnostic-panel'),canvas=page.getByTestId('workshop-canvas');
+ if(await panel.isVisible()){if(touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
+ await expect(canvas).toHaveAttribute('data-ready','true');
+ if(touch)await aimAndUseTouch(page,...position,label);
+ else await aimAndUseFast(page,...position,label);
  await expect(popup).toBeVisible();
 }
 export async function openNtcInspection(page,options={}){await openPhysicalInspection(page,options,[.48,1.62,.83],'Контрольный адаптер ECT','Контроль ECT под капотом');}
