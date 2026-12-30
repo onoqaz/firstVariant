@@ -1,10 +1,11 @@
 import {test,expect} from '@playwright/test';
-import {openPanel,playerSlots,watchErrors} from '../family/support.mjs';
+import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaigns} from './historicalCampaign.mjs';
 
 // Reuse the original actual 390×844 normal-campaign snapshots. The family
 // signal test already proves the independent CDP cable drag; here the unique
-// obligation is that genuine persisted normal state survives import/reload.
+// obligation is that genuine persisted normal state survives import/reload,
+// including newly produced intermediate repair saves in two cases.
 test.describe.configure({timeout:90000});
 test.use({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
 const handles=['mobile-scope','mobile-wire','mobile-x2','mobile-ntc','mobile-trim','mobile-timing'];
@@ -47,6 +48,31 @@ async function unchangedCareer(page,source){
  await expect.poll(async()=>{const s=await readState(page);return s?{xp:s.xp,cash:s.cash,completed:s.completed,history:s.history,purchases:s.purchaseCareer}:null;})
   .toEqual({xp:source.state.xp,cash:source.state.cash,completed:source.state.completed,history:source.state.history,purchases:source.state.purchaseCareer});
 }
+// These two repairs exercise a *new* save made by actual player actions,
+// not just restoration of a historical source. Close the old tab and acquire
+// the actual normal writer in a fresh tab in the same browser profile.
+async function reopenCurrent(page,source,workKey,panel){
+ await expect.poll(async()=>{
+  const state=await readState(page);return !!state&&state.phase==='repair'&&JSON.stringify(state[workKey])!==JSON.stringify(source.state[workKey]);
+ }).toBe(true);
+ const before=await readState(page);
+ await unchangedCareer(page,source);
+ const context=page.context();await page.close();
+ const resumed=await context.newPage(),errors=watchErrors(resumed);
+ await resumed.goto('/');await ready(resumed);
+ await expect.poll(async()=>{const state=await readState(resumed);return state?normalize(state):null;}).toEqual(normalize(before));
+ await expect(resumed.getByTestId('client-card')).toHaveAttribute('data-order-uid',source.row.orderUid);
+ await expect(resumed.getByTestId('phase')).toContainText('Согласованный ремонт');
+ await expect(resumed.getByTestId(panel)).toBeVisible();
+ expect(await resumed.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
+ return {resumed,errors};
+}
+async function completedOnce(page,source,workKey){
+ await expect(page.getByTestId('phase')).toContainText('Заказ выдан');
+ await expect.poll(async()=>{
+  const state=await readState(page);return state?{xp:state.xp,cash:state.cash,completed:state.completed,prior:state.history.slice(0,-1),uid:state.history.at(-1)?.orderUid,work:!!state.history.at(-1)?.[workKey]}:null;
+ }).toEqual({xp:source.state.xp+100,cash:source.state.cash+1500,completed:[...source.state.completed,source.state.seed],prior:source.state.history,uid:source.row.orderUid,work:true});
+}
 test('genuine scope checkpoint: touch connection and saved scope record after real import/reload',async({page},testInfo)=>{
  const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-scope','scope-instrument');
  await page.locator('.scope-wiring-graphic').scrollIntoViewIfNeeded();
@@ -61,7 +87,8 @@ test('genuine scope checkpoint: touch connection and saved scope record after re
  await fit(page);await page.getByRole('button',{name:'Записать два канала осциллографа',exact:true}).tap();
  await expect(page.getByTestId('signal-checklist')).toContainText('1/3');await screenshot(page,testInfo,'scope-restored-touch');await unchangedCareer(page,source);expect(errors).toEqual([]);
 });
-test('genuine wire checkpoint: actual touch cut, preparation and both narrow views',async({page},testInfo)=>{
+test('genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and real completion',async({page},testInfo)=>{
+ test.setTimeout(150000);
  const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-wire','harness-repair');
  const route=page.locator('.harness-route').first();await route.scrollIntoViewIfNeeded();const rb=await route.boundingBox();expect(rb&&rb.x>=0&&rb.x+rb.width<=391).toBeTruthy();
  await screenshot(page,testInfo,'wire-route');
@@ -69,15 +96,58 @@ test('genuine wire checkpoint: actual touch cut, preparation and both narrow vie
  await tap(page,'harness-wire-A');await tap(page,'harness-tool-stripper');await tap(page,'harness-joint-left');
  await expect(page.getByTestId('harness-joint-left')).toContainText('✓');
  const splice=page.locator('.harness-splice');await splice.scrollIntoViewIfNeeded();const sb=await splice.boundingBox();expect(sb&&sb.x>=0&&sb.x+sb.width<=391).toBeTruthy();
- await screenshot(page,testInfo,'wire-splice');await unchangedCareer(page,source);expect(errors).toEqual([]);
+ await screenshot(page,testInfo,'wire-splice');
+ const {resumed:p,errors:after}=await reopenCurrent(page,source,'harness','harness-repair');
+ const h=id=>tap(p,'harness-'+id),{click,phase,chooseMode,measure}=controls(p);
+ await expect(p.getByTestId('harness-joint-left')).toContainText('✓');
+ await h('joint-right');await expect(p.getByTestId('harness-stage')).toContainText('термоусадку');
+ await h('tool-sleeve');await h('joint-left');await h('joint-right');
+ await h('tool-crimper');await h('joint-left');await h('joint-right');
+ await h('tool-heater');await h('joint-left');await h('joint-right');
+ await h('tool-inspect');await h('joint-left');await h('joint-right');
+ await click('Подключить питание цепи');await expect(p.getByTestId('message')).toContainText('Жгут разъединён');
+ await h('end-F1');await h('end-L1');await click('Восстановить провод');await phase('Контроль результата');
+ await click('Выдать автомобиль');await phase('Контроль результата');
+ await click('Подключить питание цепи');await click('Включить фары');await chooseMode('V');
+ await measure('lampPlus','lampMinus','12.40',{clear:false});await click('Выдать автомобиль');
+ await completedOnce(p,source,'harness');await screenshot(p,testInfo,'wire-fresh-tab-done');
+ expect([...errors,...after]).toEqual([]);
+ await p.close();
 });
-test('genuine X2 extracted terminal: touch wire preparation and crimp',async({page},testInfo)=>{
+test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real completion',async({page},testInfo)=>{
+ test.setTimeout(150000);
  const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-x2','connector-repair');
  await expect(page.getByTestId('connector-part-A')).toHaveAttribute('aria-pressed','true');
  await tap(page,'connector-tool-stripper');await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('матрицей X2');
  await tap(page,'connector-tool-crimper');await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('Осмотри обжим');
  await page.getByTestId('connector-stage').scrollIntoViewIfNeeded();expect(await page.getByTestId('connector-repair').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
- await screenshot(page,testInfo,'connector-crimp');await unchangedCareer(page,source);expect(errors).toEqual([]);
+ await screenshot(page,testInfo,'connector-crimp');
+ const {resumed:p,errors:after}=await reopenCurrent(page,source,'doorWork','connector-repair');
+ const c=id=>tap(p,'connector-'+id),{click,phase,chooseMode,measure}=controls(p);
+ await expect(p.getByTestId('connector-part-A')).toHaveAttribute('aria-pressed','true');
+ await expect(p.getByTestId('connector-stage')).toContainText('Осмотри обжим');
+ await c('tool-inspect');await c('wire');await c('1-front');await c('pull');
+ await c('lock');await expect(p.getByTestId('message')).toContainText('четыре');
+ await c('tool-tester');
+ for(const pos of ['A','B']){
+  const slider=p.getByTestId('connector-bend');await slider.press(pos==='A'?'Home':'End');await expect(slider).toHaveValue(pos==='A'?'0':'1');
+  for(const pin of ['1','2']){await c(pin+'-front');await c(pin+'-rear');}
+ }
+ await expect(p.getByTestId('connector-read-1-1-B')).toHaveText('Замкнута');
+ await click('Подключить питание цепи');await expect(p.getByTestId('message')).toContainText('X2 разъединён');
+ await c('lock');await c('unplug');await click('Подтвердить ремонт X2');await phase('Контроль результата');
+ await click('Подключить питание цепи');await click('Подать команду приводу');
+ for(const pos of ['A','B']){
+  await click('Положение двери '+pos);await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await click('Снять щупы');
+  await chooseMode('clamp');await p.getByTestId('wire-motorWire').click();await expect(p.getByTestId('meter-reading')).toContainText('4.00');await p.getByTestId('measure').click();await click('Снять щупы');
+  await click('Записать движение');
+ }
+ await click('Выдать автомобиль');await phase('Контроль результата');await expect(p.getByTestId('message')).toContainText('направляющей');
+ await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
+ await expect(p.getByTestId('body-checklist')).toContainText('7/7');await click('Выдать автомобиль');
+ await completedOnce(p,source,'doorWork');await screenshot(p,testInfo,'connector-fresh-tab-done');
+ expect([...errors,...after]).toEqual([]);
+ await p.close();
 });
 test('genuine NTC checkpoint: two touch probes and reference 31 without altering diagnostic state',async({page},testInfo)=>{
  const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-ntc','ntc-order');
