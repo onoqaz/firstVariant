@@ -1,9 +1,8 @@
 {
   "schema": 1,
-  "profile": "W72-world-door-repeatability",
+  "profile": "W72-world-door-mobile-locator-retry",
   "families": {
     "body": [
-      "order.0018",
       "order.0019"
     ]
   },

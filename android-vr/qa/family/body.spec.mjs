@@ -15,6 +15,8 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const errors=watchErrors(page),{button,phase}=controls(page);
  const activate=locator=>touch?locator.tap():locator.click(),click=name=>activate(button(name));
  const id=name=>page.getByTestId(name);
+ // The mobile world has its own Q button; this action intentionally operates the instrument inside the door close-up.
+ const clear=()=>activate(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));
  const chooseMode=async mode=>{const take=button('Взять мультиметр');if(await take.count())await activate(take);await activate(id('meter-mode-'+mode));if(mode==='clamp'&&(await id('clamp-status').innerText()).includes('ZERO нужен'))await activate(id('clamp-zero'));};
  const measure=async(red,black,value)=>{await activate(id('point-'+red));await activate(id('point-'+black));await expect(id('meter-reading')).toContainText(value);await activate(id('measure'));};
  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
@@ -22,8 +24,8 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(id('body-summary')).toBeVisible();await expect(id('body-work')).toHaveCount(0);await expect(button('Подать команду приводу')).toHaveCount(0);await expect(button(scenario.answer)).toHaveCount(0);
  await openBodyInspection(page,{touch});await expect(id('body-caption')).toBeFocused();await expect(page.locator('.world')).toHaveAttribute('inert','');await expect(page.getByRole('dialog',{name:'Работа у двери'})).toBeVisible();
  if(touch)await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
- const sampleVoltage=async expected=>{await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus',expected,{clear:false});await click('Снять щупы');};
- const sampleClamp=async expected=>{await chooseMode('clamp');await activate(id('wire-motorWire'));await expect(id('meter-reading')).toContainText(expected);await activate(id('measure'));await click('Снять щупы');};
+ const sampleVoltage=async expected=>{await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus',expected,{clear:false});await clear();};
+ const sampleClamp=async expected=>{await chooseMode('clamp');await activate(id('wire-motorWire'));await expect(id('meter-reading')).toContainText(expected);await activate(id('measure'));await clear();};
  const observe=async after=>{for(const pos of ['A','B']){
   await click('Положение двери '+pos);
   const open=!after&&scenario.connector&&pos==='B',jam=!after&&!scenario.connector;
@@ -32,7 +34,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(page.getByTestId('body-checklist')).toContainText('0/7');
  await expect(button('Независимый контроль направляющей')).toBeDisabled();
  await click('Подать команду приводу');
- if(scenario.connector){await chooseMode('clamp');await page.getByTestId('wire-motorPair').click();await expect(page.getByTestId('meter-reading')).toContainText('0.00');await page.getByTestId('measure').click();await expect(page.getByTestId('message')).toContainText('компенсируются');await expect(page.getByTestId('body-checklist')).toContainText('0/7');await click('Снять щупы');}
+ if(scenario.connector){await chooseMode('clamp');await page.getByTestId('wire-motorPair').click();await expect(page.getByTestId('meter-reading')).toContainText('0.00');await page.getByTestId('measure').click();await expect(page.getByTestId('message')).toContainText('компенсируются');await expect(page.getByTestId('body-checklist')).toContainText('0/7');await clear();}
  await observe(false);
  const door=page.getByTestId('door-motion');await door.scrollIntoViewIfNeeded();const db=await door.boundingBox();
  if(touch)await page.touchscreen.tap(db.x+db.width*.25,db.y+db.height*.7);else{await page.mouse.move(db.x+db.width*.8,db.y+db.height*.7);await page.mouse.down();await page.mouse.move(db.x+db.width*.25,db.y+db.height*.7,{steps:5});await page.mouse.up();}
