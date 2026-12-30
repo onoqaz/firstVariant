@@ -807,4 +807,14 @@ export const SVG_REPLACEMENT_REGISTRY: Record<string, SimulatorSpec> = {
     task: 'Проверь постоянный +12 В (B+), ACC, массу и линии CAN-адаптера.',
     config: { preset: 'headunit-pinout' },
   },
+
+  // === Модуль 52: Современные прикладные системы (ГБО-4) ===
+  '/course-images/module_52/fig_02_lpg_diagnostics.svg': {
+    engine: 'model-3d',
+    title: '3D-стенд: Послойное устройство ГБО-4 и коррекции LTFT',
+    task: 'Запусти послойный 3D-разрез и сравни 4 слоя (баллон 80%, редуктор ≥ 40 °C, рампа 4 цил., ЭБУ), прорыв мембраны через вакуум (−STFT / LTFT −20%) и безопасный тест на бензине.',
+    activationMode: 'click',
+    fullscreenUrl: '/models-3d/automotive-lpg-layers.html',
+    config: { iframeSrc: '/models-3d/automotive-lpg-layers.html' },
+  },
 };

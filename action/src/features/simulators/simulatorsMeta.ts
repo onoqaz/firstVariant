@@ -277,4 +277,13 @@ export const STANDALONE_LABS: StandaloneLabMeta[] = [
     level: 2,
     external: true,
   },
+  {
+    id: 'lpg-layers-3d',
+    title: '3D-стенд: Послойное ГБО-4 (LPG)',
+    desc: '4 слоя: баллон 80%, редуктор ОЖ, рампа 4 цил., ЭБУ, увод LTFT и тест на бензине',
+    to: '/models-3d/automotive-lpg-layers.html',
+    badge: '3D-разрез',
+    level: 3,
+    external: true,
+  },
 ];
