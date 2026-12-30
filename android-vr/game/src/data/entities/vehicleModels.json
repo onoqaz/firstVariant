@@ -24,7 +24,8 @@
     "bodyProfile": "sedan",
     "visualStyle": "vaz-21073",
     "compatibleFamilyUids": [
-      "family.starter"
+      "family.starter",
+      "family.ignition"
     ],
     "capabilities": {
       "electrical": "12v",

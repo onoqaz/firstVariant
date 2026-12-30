@@ -25,5 +25,7 @@
   "timingThermal": "fault.0024",
   "timingReference": "fault.0025",
   "ignitionBreaker": "fault.0026",
-  "ignitionCondenser": "fault.0027"
+  "ignitionCondenser": "fault.0027",
+  "ignitionModule": "fault.0028",
+  "ignitionLead": "fault.0029"
 }

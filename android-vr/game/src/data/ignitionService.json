@@ -20,5 +20,49 @@
     "engine": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
     "distributor": "https://ride-classic.com/sites/default/files/books/2020-07/instrukciya-po-ekspl-vaz-2101.pdf#page=22",
     "scope": "Рис. 40 руководства ВАЗ-21011/21013, состав узла; не заводская схема, параметры и действия симулированы."
+  },
+  "electronic": {
+    "position": [
+      -0.52,
+      1.52,
+      0.75
+    ],
+    "label": "Модуль зажигания · парные выводы",
+    "dialog": "Модуль зажигания и провода",
+    "components": {
+      "module": {
+        "label": "Модуль зажигания",
+        "fault": "ignitionModule",
+        "pair": "1–4"
+      },
+      "lead": {
+        "label": "Свечной провод цилиндра 2",
+        "fault": "ignitionLead",
+        "pair": "2–3"
+      }
+    },
+    "pairs": [
+      {
+        "id": "14",
+        "label": "1–4",
+        "cylinders": [
+          1,
+          4
+        ]
+      },
+      {
+        "id": "23",
+        "label": "2–3",
+        "cylinders": [
+          2,
+          3
+        ]
+      }
+    ],
+    "source": {
+      "engine": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=8",
+      "manual": "https://ru.djvu.online/file/EdG7hk7LiJc3T",
+      "scope": "Руководство ВАЗ-21073, 1997, раздел 9, с. 163: две катушки и управляющая электроника, пары 1–4 и 2–3. Условный игровой адаптер, не распиновка."
+    }
   }
 }

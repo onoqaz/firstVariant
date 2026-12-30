@@ -133,5 +133,15 @@
     "seed": 26,
     "caseId": "L2-IGN-B",
     "fault": "ignitionCondenser"
+  },
+  "order.0028": {
+    "seed": 27,
+    "caseId": "L2-IGN-C",
+    "fault": "ignitionModule"
+  },
+  "order.0029": {
+    "seed": 28,
+    "caseId": "L2-IGN-D",
+    "fault": "ignitionLead"
   }
 }
