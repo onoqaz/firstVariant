@@ -2,7 +2,7 @@ import {withMember,uniqueSubset} from './assemblyKit';
 import {ntcFixture,TEMPS,type NtcFault} from './ntcModel';
 // Fictional service adapter: cold/isolated replaceable sensor and return terminal.
 // No coolant-draining procedure, OEM cavity map or universal values.
-export const NTC_PARTS={sensor:{label:'Датчик ECT',replacement:'Датчик по паспорту'},return:{label:'Контакт обратной цепи',replacement:'Исправная клемма возврата'}} as const;
+export const NTC_PARTS={sensor:{label:'Датчик ECT',replacement:'Датчик по паспорту'},return:{label:'Контакт сигнальной массы ECT',replacement:'Исправная клемма сигнальной массы'}} as const;
 export type NtcPart=keyof typeof NTC_PARTS;
 const parts=Object.keys(NTC_PARTS) as NtcPart[];
 const faultPart:Record<NtcFault,NtcPart>={ntcBias:'sensor',ntcReturn:'return'};

@@ -70,14 +70,14 @@ export function NtcWork({state:s,run}:{state:GameState;run:(a:Action)=>void}){
 function NtcPhysicalParts({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const removed=s.ntcWork?.removed,act=(action:NtcWorkAction)=>run({type:'ntcWork',action});
  const node=(part:NtcPart,children:ReactNode)=><g role="button" tabIndex={0} aria-label={'Снять '+NTC_PARTS[part].label} data-testid={'ntc-part-'+part} onClick={()=>act({type:'remove',part})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act({type:'remove',part});}}}>{children}</g>;
- return <div className="card harness-card" data-testid="ntc-service-parts"><h3>Датчик ECT и обратная цепь</h3>
+ return <div className="card harness-card" data-testid="ntc-service-parts"><h3>Датчик ECT и цепь сигнальной массы</h3>
  <p className="tiny">В этой модели узел доступен на холодной точке, после отключения питания и разъединения X3. Выбери деталь на рисунке.</p>
- <svg className="harness-route connector-graphic" viewBox="0 0 320 148" aria-label="Корпус ECT, разъём и контакт возврата">
+ <svg className="harness-route connector-graphic" viewBox="0 0 320 148" aria-label="Корпус ECT, разъём и контакт сигнальной массы">
  <rect x="15" y="102" width="160" height="34" rx="5" fill="#718080" stroke="#c6d0cc" strokeWidth="2"/>
  <path d="M85 38H147L218 93" stroke="#8ca3a4" strokeWidth="5" fill="none" strokeDasharray={s.ntcUnplugged?'6 4':undefined}/>
  {removed==='sensor'?<rect x="64" y="102" width="47" height="12" rx="3" fill="#18272b"/>:node('sensor',<><path d="M76 96L63 86L63 70L76 59H102L116 70V86L102 96Z" fill="#b0a071" stroke="#e2c68d" strokeWidth="2"/><rect x="72" y="40" width="36" height="23" rx="4" fill="#526665" stroke="#a4b8b3"/><text x="90" y="29" textAnchor="middle">ECT</text><rect x="51" y="28" width="78" height="76" fill="transparent"/></>)}
  <rect x="202" y="85" width="93" height="37" rx="5" fill="#37494c" stroke="#9db2af" strokeWidth="2"/>
- {removed==='return'?<rect x="224" y="95" width="49" height="17" rx="4" fill="#18272b"/>:node('return',<><rect x="220" y="93" width="57" height="21" rx="4" fill="#c5a776" stroke="#f2d4a0" strokeWidth="2"/><path d="M229 104H268" stroke="#50615f" strokeWidth="4"/><text x="248" y="76" textAnchor="middle">Возврат</text><rect x="206" y="69" width="85" height="55" fill="transparent"/></>)}
+ {removed==='return'?<rect x="224" y="95" width="49" height="17" rx="4" fill="#18272b"/>:node('return',<><rect x="220" y="93" width="57" height="21" rx="4" fill="#c5a776" stroke="#f2d4a0" strokeWidth="2"/><path d="M229 104H268" stroke="#50615f" strokeWidth="4"/><text x="248" y="76" textAnchor="middle">Масса ECT</text><rect x="206" y="69" width="85" height="55" fill="transparent"/></>)}
  </svg>
  {removed&&<div className="control-grid"><button data-testid="ntc-install-new" onClick={()=>act({type:'replace'})}>{NTC_PARTS[removed].replacement}</button><button data-testid="ntc-install-old" onClick={()=>act({type:'reinstall'})}>Установить прежнюю деталь</button></div>}
  </div>;
