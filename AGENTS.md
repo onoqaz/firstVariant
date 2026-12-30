@@ -23,3 +23,19 @@
 - Не запускать внешние установки/платные услуги без разрешения; сохранять локальные журналы раздельно по прохождениям, не коммитить личные данные или raw saves.
 
 - Рутинная редактура курса: [contact-course-edit](.agents/skills/contact-course-edit/SKILL.md), лёгкая быстрая модель; технические сомнения передавать редактору, факт-замок обязателен.
+
+## Маршрутизация навыков и моделей
+
+Владелец 30.12 10:30: первые три рутинных навыка отдавать лёгкой быстрой модели (gpt-6-luna low, если доступна); остальные — по сложности и риску. Рутинный course edit также лёгкий по отдельному поручению. Корневой агент отвечает за интеграцию и итог, не передаёт релизный контроль слабой модели.
+
+| Навык | Модель |
+|---|---|
+| [Log triage](.agents/skills/contact-log-triage/SKILL.md) | лёгкая |
+| [CI triage](.agents/skills/contact-ci-triage/SKILL.md) | лёгкая |
+| [Context updater](.agents/skills/contact-context-update/SKILL.md) | лёгкая |
+| [Data authoring](.agents/skills/contact-data-authoring/SKILL.md) | по ситуации |
+| [Humanizer UI](.agents/skills/contact-humanizer-ui/SKILL.md) | по ситуации |
+| [Asset preparation](.agents/skills/contact-asset-preparation/SKILL.md) | по ситуации |
+| [Small refactor](.agents/skills/contact-small-refactor/SKILL.md) | по ситуации |
+
+Использовать нужный навык по задаче, не читать все семь подряд и не разворачивать новый агент для тривиального шага. Техническое сомнение, безопасность, общий reducer/save, архитектура, сложный конфликт и финальная квалификация — сильная модель/ответственный агент. Если доступная модель не соответствует риску, не выдумывать результат.
