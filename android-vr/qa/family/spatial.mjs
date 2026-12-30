@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
+const sensorService=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8')).service;
 const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
 
 // Read the actual renderer's visible camera pose, then operate it with ordinary
@@ -183,6 +184,8 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
  else await aimAndUseFast(page,...position,label);
  await expect(popup).toBeVisible();
 }
+export async function openSensorInspection(page,options={}){await openPhysicalInspection(page,options,sensorService.position,sensorService.label,sensorService.dialog);}
+export async function closeSensorInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sensorService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function openNtcInspection(page,options={}){await openPhysicalInspection(page,options,[.48,1.62,.83],'Контрольный адаптер ECT','Контроль ECT под капотом');}
 export async function openHarnessInspection(page,options={}){await openPhysicalInspection(page,options,[1.42,1.48,1.89],'Инструменты и крупный план жгута','Жгут под капотом');}
 export async function closeHarnessInspection(page,{touch=false}={}){

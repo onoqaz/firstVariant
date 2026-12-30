@@ -12,3 +12,5 @@ export const sensorPositions:Record<SensorPoint,[number,number,number]>={
  sensorASignal:xyz(layout.points.sensorASignal),sensorAInput:xyz(layout.points.sensorAInput),sensorBSignal:xyz(layout.points.sensorBSignal),sensorBInput:xyz(layout.points.sensorBInput)
 };
 export const SENSOR_REPAIR_ANCHORS={sensorSignal:[-.46,1.26,.83] as const,sharedReference:[-.18,1.24,.63] as const};
+
+export const SENSOR_SERVICE={...layout.service,position:xyz(layout.service.position)};

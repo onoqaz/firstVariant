@@ -46,13 +46,13 @@ export function addSensorScene(scene:T.Scene){
  // The modeled common source branches once, independent signal paths
  // return separately. Wiring geometry does not carry a second truth.
  const junction:[number,number,number]=[...SENSOR_REPAIR_ANCHORS.sharedReference];
- box(junction,[.15,.095,.13],'#52676a');
- cable([[.30,1.45,.64],[.10,1.31,.55],junction],.022,'#b79b66');
+ const junctionMesh=box(junction,[.15,.095,.13],'#52676a');
+ const referenceFeed=cable([[.30,1.45,.64],[.10,1.31,.55],junction],.022,'#b79b66');
  cable([junction,[-.51,1.22,.58],[-.84,1.27,.76]],.022,'#b79b66');
  cable([junction,[-.02,1.21,.79],[.05,1.25,1.02]],.022,'#b79b66');
  const contact:[number,number,number]=[...SENSOR_REPAIR_ANCHORS.sensorSignal];
- box(contact,[.12,.08,.10],'#5c6f6e');
- cable([[-.46,1.29,.89],contact,[-.13,1.21,.49],[.54,1.41,.62]],.020,'#75a391');
+ const contactMesh=box(contact,[.12,.08,.10],'#5c6f6e');
+ const signalFeed=cable([[-.46,1.29,.89],contact,[-.13,1.21,.49],[.54,1.41,.62]],.020,'#75a391');
  cable([[.43,1.28,.97],[.66,1.21,.96],[.78,1.41,.62]],.020,'#7f9eae');
  cable([[-.65,1.25,.85],[-.43,1.16,.51],[-.08,1.16,.48]],.018,'#616c6b');
  cable([[.24,1.25,.97],[.35,1.16,.91],[.50,1.14,.50]],.018,'#616c6b');
@@ -61,6 +61,7 @@ export function addSensorScene(scene:T.Scene){
   if(previous===s)return projection;previous=s;
   group.visible=isSensor(s.variant)&&s.phase!=='intro'&&s.phase!=='done';
   const mode=s.sensorMode||'A';for(const lever of levers)lever.rotation.y=mode==='B'?-.90:.24;
+  const opened=s.sensorWork?.disconnected;junctionMesh.visible=referenceFeed.visible=opened!=='reference';contactMesh.visible=signalFeed.visible=opened!=='signalA';
   projection={visible:group.visible,mode};return projection;
  }
  function dispose(){group.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();if(o.material instanceof T.Material)o.material.dispose();}if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose();}});}

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W112-physical-ntc-family",
+  "profile": "W113-physical-sensor-family",
   "families": {
-    "ntc": [
-      "order.0022",
-      "order.0023"
+    "sensor": [
+      "order.0020",
+      "order.0021"
     ]
   },
   "systems": {},

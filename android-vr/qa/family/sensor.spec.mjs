@@ -1,64 +1,49 @@
 import {readFileSync} from 'node:fs';
-import {aimAndUseFast} from './spatial.mjs';
+import {aimAndUseTouch,openSensorInspection,closeSensorInspection} from './spatial.mjs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,bagTool} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
-
 const layout=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8'));
-const labels={sensorASignal:'Сигнал A у датчика',sensorAInput:'Вход A'};
-const nodes=['sensorRefSource','sensorRefA','sensorRefB','sensorGndA','sensorGndB','sensorASignal','sensorAInput','sensorBSignal','sensorBInput'];
-const repaired={A:[5,5,5,0,0,2,2,1.5,1.5],B:[5,5,5,0,0,4,4,3,3]};
-const SCENARIOS=[
- {...scenarioRef('sensor','L2-004'),answer:'Локальная потеря сигнала A в соединении',wrong:'Потеря общей опоры после источника',repair:'Восстановить сигнальный контакт',before:{A:[5,5,5,0,0,2,1,1.5,1.5],B:[5,5,5,0,0,4,2,3,3]}},
- {...scenarioRef('sensor','L2-005'),answer:'Потеря общей опоры после источника',wrong:'Локальная потеря сигнала A в соединении',repair:'Восстановить общую опору',before:{A:[5,2.5,2.5,0,0,1,1,.75,.75],B:[5,2.5,2.5,0,0,2,2,1.5,1.5]}}
+const cases=[
+ {...scenarioRef('sensor','L2-004'),part:'signalA',wrong:'reference',ref:'5.00',a:'2.00',input:'1.00',b:'1.50',hotInput:'2.00'},
+ {...scenarioRef('sensor','L2-005'),part:'reference',wrong:'signalA',ref:'2.50',a:'1.00',input:'1.00',b:'0.75',hotInput:'2.00'}
 ];
-for(const scenario of SCENARIOS)test(scenario.caseId+': scan plus separate actual reference/ground/signal probes, two positions and safe retest',async({page},testInfo)=>{
- const errors=watchErrors(page),{click,phase,chooseMode,measure}=controls(page);
- const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
- expect(normal).toEqual([null,null]);
- const physical=scenario.caseId==='L2-004',canvas=page.getByTestId('workshop-canvas');
- const worldSample=async(point,value,after)=>{
-  await click('Снять щупы');await closePanel(page);
-  await expect(canvas).toHaveAttribute('data-sensor-world','true');await expect(canvas).toHaveAttribute('data-sensor-position','A');
-  await aimAndUseFast(page,...layout.points[point],labels[point]);
-  await aimAndUseFast(page,.48,1.33,.18,'АКБ − (31)');
-  const hud=page.getByTestId('hud-meter'),records=page.getByTestId('hud-meter-records');
-  await expect(hud).toContainText(value);const count=Number((await records.innerText()).match(/\d+/)[0]);
-  await canvas.focus();await page.keyboard.press('r');await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(count+1);
-  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
-  if(!after&&point==='sensorASignal')await testInfo.attach('underhood-sensor-signal',{body:await page.screenshot(),contentType:'image/png'});
-  await openPanel(page);await expect(page.getByTestId('meter-reading')).toContainText(value);
- };
- const observe=async(pos,after)=>{
-  await click('Положение датчиков '+pos);await expect(canvas).toHaveAttribute('data-sensor-position',pos);
-  await click('Записать Сканер: входы A/B');await chooseMode('V');
-  const values=(after?repaired:scenario.before)[pos];
-  for(let i=0;i<nodes.length;i++){
-   const point=nodes[i],value=values[i].toFixed(2);
-   if(physical&&pos==='A'&&!after&&point==='sensorRefSource'){
-    await click('Схема текущего заказа');await measure(point,'batteryMinus',value,{prefix:'sensor-node-',clear:false});await click('Вернуться к заказу');await expect(page.getByTestId('meter-reading')).toContainText(value);
-   }else if(physical&&pos==='A'&&(point==='sensorASignal'||point==='sensorAInput'))await worldSample(point,value,after);
-   else await measure(point,'batteryMinus',value,{clear:false});
-  }
-  await click('Снять щупы');
- };
- await click('Записать Сканер: входы A/B');await expect(page.getByTestId('message')).toContainText('Включи');
- await click('Причина пока не доказана');await expect(page.getByTestId('message')).toContainText('штрафа нет');
- await click('Схема текущего заказа');await expect(page.getByRole('group',{name:'Общая опора и две независимые сигнальные ветви'})).toBeVisible();await click('Вернуться к заказу');
- await click('Включить датчики');await click('Записать Сканер: входы A/B');await click(scenario.answer);await phase('Диагностика');
- await observe('A',false);await click(scenario.answer);await phase('Диагностика');
- await expect(page.getByTestId('sensor-checklist')).toContainText('5/10');await expect(page.getByTestId('order-feedback')).toContainText('Положение B');
- await expect(page.getByTestId('evidence-A-reference')).toHaveAttribute('data-recorded','true');
- await expect(page.getByTestId('evidence-B-reference')).toHaveAttribute('data-recorded','false');
- await observe('B',false);await click(scenario.wrong);await phase('Диагностика');
- await click(scenario.answer);await phase('Согласованный ремонт');
- await click(scenario.repair);await phase('Согласованный ремонт');
- await click('Остановить датчики');await click('Отключить питание цепи');await click(scenario.repair);await phase('Контроль результата');
- await click('Подключить питание цепи');await click('Включить датчики');await observe('A',true);
- await click('Выдать автомобиль');await phase('Контроль результата');
- await expect(page.getByTestId('sensor-checklist')).toContainText('5/10');
- const partial=await page.getByTestId('order-feedback').textContent();expect(partial).toContain('после ремонта');expect(partial).toContain('Положение B');expect(partial).toContain('Опора A');
- await observe('B',true);await click('Выдать автомобиль');await debugDone(page,order.uid,normal);
- if(physical){const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events),world=events.filter(e=>e.kind==='world'&&e.name==='interact').map(e=>e.detail.target);expect(world.filter(p=>p==='sensorASignal')).toHaveLength(2);expect(world.filter(p=>p==='sensorAInput')).toHaveLength(2);expect(world.filter(p=>p==='batteryMinus')).toHaveLength(4);}
- expect(errors).toEqual([]);
+for(const scenario of cases)test.describe(scenario.caseId,()=>{
+ test.use({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ test('native analog inputs A/B: independent probes, wrong contact, physical repair',async({page},testInfo)=>{
+  test.setTimeout(240000);
+  const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
+  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
+  expect(normal).toEqual([null,null]);
+  await expect(id('sensor-summary')).toBeVisible();await expect(id('sensor-contacts')).toHaveCount(0);
+  await expect(button('Включить датчики')).toHaveCount(0);
+  await openSensorInspection(page,{touch:true});await expect(id('sensorService-caption')).toBeFocused();
+  await expect(id('sensor-checklist')).toHaveCount(0);
+  const clear=()=>tap(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));
+  const sample=async(point,value)=>{await tap(id('meter-mode-V'));await tap(id('sensor-node-'+point));await tap(id('sensor-node-batteryMinus'));await expect(id('meter-reading')).toContainText(value);await clear();};
+  const isolate=async()=>{await click('Остановить датчики');await click('Отключить питание цепи');};
+  const powered=async()=>{await click('Подключить питание цепи');await click('Включить датчики');};
+  const repair=async part=>{await tap(id('sensor-contact-'+part));await phase('Ремонт');await expect(id('sensor-contact-state')).toContainText('разъединён');await tap(id('sensor-install-contact'));await tap(id('sensor-contact-'+part));await phase('Контроль результата');};
+  await click('Включить датчики');await bagTool(page,'meter',{touch:true});
+  await sample('sensorRefSource','5.00');await sample('sensorRefA',scenario.ref);await sample('sensorRefB',scenario.ref);
+  await sample('sensorGndA','0.00');await sample('sensorGndB','0.00');
+  if(scenario.part==='signalA'){
+   await closeSensorInspection(page,{touch:true});await aimAndUseTouch(page,...layout.points.sensorASignal,'Сигнал A у датчика');await aimAndUseTouch(page,.48,1.33,.18,'АКБ − (31)');await expect(id('hud-meter')).toContainText(scenario.a);
+   await openSensorInspection(page,{touch:true});await clear();
+  }else await sample('sensorASignal',scenario.a);
+  await sample('sensorAInput',scenario.input);await sample('sensorBInput',scenario.b);
+  await click('Положение датчиков B');await sample('sensorAInput',scenario.hotInput);
+  await tap(id('sensor-contact-'+scenario.part));await expect(id('message')).toContainText('Останови датчики');await phase('Диагностика');
+  await isolate();await repair(scenario.wrong);await powered();await sample('sensorAInput',scenario.hotInput);
+  await click('Выдать автомобиль');await phase('Контроль результата');await expect(id('message')).toContainText('можно начать заявку заново');
+  await click('Начать заявку заново');await phase('Диагностика');await click('Отключить питание цепи');await repair(scenario.part);
+  await powered();await bagTool(page,'meter',{touch:true});await sample('sensorRefA','5.00');await sample('sensorRefB','5.00');await sample('sensorASignal','2.00');await sample('sensorAInput','2.00');await expect(id('sensor-status')).toContainText('A 2.00 В · B 1.50 В');
+  await click('Положение датчиков B');await sample('sensorASignal','4.00');await sample('sensorAInput','4.00');await sample('sensorBInput','3.00');await expect(id('sensor-status')).toContainText('A 4.00 В · B 3.00 В');
+  await expect(page.locator('details.journal summary')).toContainText('Записи · 0');await expect(id('sensor-issue-readiness')).toContainText('Можно выдать автомобиль');
+  const screenshot=testInfo.outputPath('sensor-repaired.png');await page.screenshot({path:screenshot});await testInfo.attach('sensor-repaired',{path:screenshot,contentType:'image/png'});
+  await click('Выдать автомобиль');await phase('Заказ выдан');await closeSensorInspection(page,{touch:true});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+  const log=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+  expect(log.some(e=>e.name==='popup-open'&&e.detail?.popup==='sensorService'&&e.detail?.anchor==='sensorService')).toBeTruthy();
+  expect(log.some(e=>e.name==='sensorWork'&&e.detail?.origin==='popup')).toBeTruthy();
+ });
 });
