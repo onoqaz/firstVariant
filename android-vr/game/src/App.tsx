@@ -33,7 +33,7 @@ import type {ConnectorTool} from './doorWork';
 import {contactProfile,isContactFault} from './contactInspection';
 import {GroundService} from './GroundService';
 import {FuseService} from './FuseService';
-import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,physicalGroundWorkflow,physicalIgnitionWorkflow,physicalInjectorWorkflow,physicalRelayUpgradeWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalChargeWorkflow,physicalBodyWorkflow,physicalDoorHarnessWorkflow,physicalStarterWorkflow,freePhysicalWorkflow} from './orderWorkflow';
+import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,physicalGroundWorkflow,physicalIgnitionWorkflow,physicalInjectorWorkflow,physicalRelayUpgradeWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalChargeWorkflow,physicalNtcWorkflow,physicalBodyWorkflow,physicalDoorHarnessWorkflow,physicalStarterWorkflow,freePhysicalWorkflow} from './orderWorkflow';
 import {RELAY_SERVICE,relayServiceAvailable,type RelayTarget} from './relayWork';
 import {RelayService} from './RelayService';
 import {HARNESS_TOOLS,HARNESS_TOOL_LABELS,isHarnessFault,harnessReady,sectionLabel,sectionResultLabel,toneLabel} from './harnessModel';
