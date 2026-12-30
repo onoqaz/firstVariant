@@ -273,9 +273,9 @@
 ## 10. Навигация по подробным документам
 
 - [Концепция](01-concept.md), [сюжет](02-world-story.md), [RPG](03-gameplay-rpg.md), [карта знаний](04-course-map.md), [модель диагностики](05-diagnostics.md).
-- [Технические варианты](06-technical-plan.md), [первоначальный roadmap (история)](07-roadmap.md), [идеи](08-ideas.md).
+- [Технические варианты](06-technical-plan.md), [первоначальный roadmap (история)](README.md#история-решений-и-доказательств), [идеи](08-ideas.md).
 - [Лор](09-lore.md), [12 плановых зон](10-world-level-design.md), [24 NPC](11-npc-bible.md), [СТО](12-workshop.md), [128 ситуаций](13-fault-catalog.md), [фишки](14-game-features.md), [AI-разработка](15-ai-development.md), [92 вопроса](16-open-questions.md).
-- [Web-first → Android VR](17-web-first.md), [Docker Compose](18-docker-compose.md), [история W/R](19-implementation-status.md), [как играть](20-playtest-guide.md).
+- [Web-first → Android VR](17-web-first.md), [Docker Compose](18-docker-compose.md), [история W/R](README.md#история-решений-и-доказательств), [как играть](20-playtest-guide.md).
 - [Спецприборы](21-specialist-tools.md), [матрица курса](22-course-coverage.md), [рабочий бэклог](23-development-backlog.md), [взаимозаменяемость](24-smart-interchange.md), [редакторский журнал](../курс%20по%20автоэлектрике/EDITORIAL_AUDIT.md).
 
 ---
