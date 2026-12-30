@@ -53,7 +53,11 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
    expect(frame.bounds.roof.max[2]).toBeCloseTo(-.94,2);
    if(id==='vehicle-side'){roofMin[profile]=frame.bounds.roof.min[2];rearMin[profile]=frame.bounds.rearCabin.min[2];}
    const label='visual-'+profile+'-'+id;
-   await testInfo.attach(label,{body:await page.screenshot(),contentType:'image/png'});
+   // Preserve the named PNG in the existing system evidence artifact without
+   // embedding its base64 body in the bounded release-gate JSON receipt.
+   const png=testInfo.outputPath(label+'.png');
+   await page.screenshot({path:png});
+   await testInfo.attach(label,{path:png,contentType:'image/png'});
    await testInfo.attach(label+'-geometry',{body:JSON.stringify(frame,null,2),contentType:'application/json'});
    captured++;
   }
