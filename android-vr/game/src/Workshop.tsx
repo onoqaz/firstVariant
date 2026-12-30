@@ -14,7 +14,7 @@ import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
 import {createWorldProjection,multimeter} from './data/worldCatalog';
-import {requireOrder} from './data/orderCatalog';
+import {requireOrder,vehicleBodyProfileFor} from './data/orderCatalog';
 import {isTiming} from './engineEvidenceModel';
 import {isNtc} from './ntcModel';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,clampSetupFor,INSTRUMENT_MODE_LABELS,type InstrumentMode,type ClampWire,type ExtraPoint} from './instrument';
@@ -63,7 +63,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   const start=sceneSpawn(spawn);
   const camera=new T.PerspectiveCamera(70,1,.05,60);camera.position.set(start.x,1.65,start.z);scene.add(camera);
   renderer.domElement.dataset.spawn=spawn;
-  let yaw=start.yaw,pitch=0;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
+  let yaw=start.yaw,pitch=start.pitch;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
   const targetList:Target[]=[];const pointPositions=new Map<Point,T.Vector3>();const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };
@@ -315,7 +315,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   register(npc,'master',npcLabel('master','target'));
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
-  const {bodyPaint,roofPaint,hood,left,right,doorWindow}=addWorkshopVehicleShell(car);
+  const {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile}=addWorkshopVehicleShell(car);
   txt('К 021 КТ',.40,.10,0,.43,1.185,0,'#26302c','#d8d9cd');
   const lm=left.material as T.MeshStandardMaterial,rm=right.material as T.MeshStandardMaterial;
   const beamL=new T.PointLight('#fff1bb',0,4,2);beamL.position.set(-.61,.72,2.18);car.add(beamL);
@@ -510,7 +510,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    camera.rotation.set(pitch,yaw,0);
    const newZone=zone(camera.position.z,camera.position.x);if(newZone!==lastZone){lastZone=newZone;setLocation(newZone);zoneChangeRef.current?.(zoneUid(camera.position.z,camera.position.x));}
    for(let n=0;n<heads.length;n++){const person=heads[n];person.head.rotation.y=Math.sin(now/1600+n)*.06;const dx=camera.position.x-person.body.position.x,dz=camera.position.z-person.body.position.z;if(Math.hypot(dx,dz)<6){const to=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(to-person.body.rotation.y),Math.cos(to-person.body.rotation.y));person.body.rotation.y+=T.MathUtils.clamp(delta,-dt*3,dt*3);}}
-   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const color=customerFor(s.seed,presentation)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;renderer.domElement.dataset.orderUid=requireOrder(s.seed).uid;for(const t of targetList)if(t.id==='client')t.label=clientLabel(customerFor(s.seed,presentation)[0]);}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
+   const s=stateRef.current;const inspectionIndex=s.purchaseCareer?.index??0;if(inspectedIndex!==inspectionIndex){inspectedIndex=inspectionIndex;const paint=['#849395','#63816a','#884957'][inspectionIndex]||'#849395';(inspectionPaint.material as T.MeshStandardMaterial).color.set(paint);(inspectionRoof.material as T.MeshStandardMaterial).color.set(paint).multiplyScalar(.85);renderer.domElement.dataset.inspectionCar=PURCHASE_JOBS[inspectionIndex].vehicle;}if(paintSeed!==s.seed){paintSeed=s.seed;const profile=vehicleBodyProfileFor(s.seed);setBodyProfile(profile);renderer.domElement.dataset.carBodyProfile=profile;const color=customerFor(s.seed,presentation)[2];(bodyPaint.material as T.MeshStandardMaterial).color.set(color);(hood.material as T.MeshStandardMaterial).color.set(color);(roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);renderer.domElement.dataset.carColor=color;renderer.domElement.dataset.orderUid=requireOrder(s.seed).uid;for(const t of targetList)if(t.id==='client')t.label=clientLabel(customerFor(s.seed,presentation)[0]);}const starting=isStarterCase(s.variant),relay=isRelayCase(s.variant),mixture=isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant);const p=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)&&(!relay||s.repaired)?1:0, brightness=s.lights&&!starting&&!mixture&&!isSleepCase(s.variant)&&!isChargeCase(s.variant)&&!isBodyCase(s.variant)&&!isSensorCase(s.variant)&&!isNtc(s.variant)?Math.pow(lampVoltage(s)/12.4,2):0;
    lm.emissive.set('#ffe4a0');lm.emissiveIntensity=p*1.8;rm.emissive.set('#ffe4a0');rm.emissiveIntensity=brightness*1.8;
    beamL.intensity=p*3.5;beamR.intensity=brightness*3.5;
    const allowed=meterPoints(s.variant),allowedWires=clampWires(s.variant),probeOn=s.tool&&s.mode!=='off'&&s.mode!=='clamp'&&s.phase!=='repair';

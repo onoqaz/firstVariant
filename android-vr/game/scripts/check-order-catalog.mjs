@@ -66,7 +66,22 @@ for(const [uid,row]of Object.entries(orders)){
  nonempty(alias.caseId,'case alias '+uid);
  assert.ok(!row.requiresCompleted.includes(uid),'self prerequisite '+uid);
 }
-for(const [uid,v]of Object.entries(vehicles))assert.match(v.color,/^#[0-9a-f]{6}$/i,'vehicle color '+uid);
+const visualProfiles=json('vehicleProfiles.json');
+// Rear cab only: all physical chassis/measurement/collision anchors remain fixed.
+assert.ok(owns(visualProfiles.profiles,visualProfiles.default),'unknown default body profile');
+for(const [id,row] of Object.entries(visualProfiles.profiles)){
+ assert.match(id,/^[a-z]+$/,'body profile key');
+ assert.ok([row.roofRearZ,row.rearWindowLowerZ,row.rearWindowUpperZ].every(x=>Number.isFinite(x)&&x>=-1.95&&x<=-.95)
+  &&row.rearWindowLowerZ<row.rearWindowUpperZ&&row.roofRearZ<=row.rearWindowUpperZ,'rear cab within shared body envelope '+id);
+ for(const [part,rows] of [['pillar',row.rearPillars],['window',row.rearSideWindows]]){
+  assert.ok(Array.isArray(rows)&&rows.length,'missing rear '+part+' '+id);
+  for(const q of rows)assert.ok(Array.isArray(q)&&q.length===4&&q.every(x=>Number.isFinite(x)&&x>=-1.95&&x<=-.49)&&q[0]>q[1]&&q[3]>q[2],'invalid rear '+part+' '+id);
+ }
+}
+for(const [uid,v]of Object.entries(vehicles)){
+ assert.match(v.color,/^#[0-9a-f]{6}$/i,'vehicle color '+uid);
+ assert.ok(owns(visualProfiles.profiles,v.bodyProfile??visualProfiles.default),'unknown body profile '+uid);
+}
 for(const [uid,f]of Object.entries(faults))if(f.voltageDrop!==undefined)assert.ok(Number.isFinite(f.voltageDrop)&&f.voltageDrop>=0,'invalid modeled voltage drop '+uid);
 // Circuit-local contract: one referenced branch defines the modeled effect,
 // diagnostic pair and stable checklist ID. Invalid parameters cannot create

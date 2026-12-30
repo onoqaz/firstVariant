@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,captureWorkshopSpawn} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
 const SCENARIOS=[
@@ -9,6 +9,7 @@ const SCENARIOS=[
 for(const scenario of SCENARIOS)test(scenario.caseId+': actual scope cursors, known TDC and independent source verification',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase}=controls(page);
  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
+ await captureWorkshopSpawn(page,testInfo,'vehicle-'+scenario.caseId+'-workshop-spawn');
  expect(normal).toEqual([null,null]);
  const cursor=async(kind,ms)=>{
   await page.getByTestId('timing-cursor-'+kind).click();

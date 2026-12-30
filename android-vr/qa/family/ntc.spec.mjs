@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {aimAndUseFast,openNtcInspection,closeNtcInspection} from './spatial.mjs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel,captureWorkshopSpawn} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
 const ntcLayout=JSON.parse(readFileSync(new URL('../../game/src/data/ntcScene.json',import.meta.url),'utf8'));
@@ -29,6 +29,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  const normal=scenario.presentation?await playerSlots(page):[null,null];
  if(scenario.presentation)expect(normal[0]).toBeTruthy();
  const order=await openDebug(page,testInfo,scenario);
+ await captureWorkshopSpawn(page,testInfo,'vehicle-'+scenario.caseId+'-workshop-spawn');
  if(scenario.presentation){
   await page.evaluate(order=>{
    const api=window.contactDebug;

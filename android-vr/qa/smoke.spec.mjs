@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
-import {controls,openPanel,closePanel,watchErrors} from './family/support.mjs';
+import {controls,openPanel,closePanel,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
 import {groundRepairTarget,closeGroundInspection} from './family/spatial.mjs';
 
 const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
@@ -68,6 +68,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
+  await captureWorkshopSpawn(page,testInfo,'desktop-sedan-workshop-spawn');
   const desktop=await scrollGeometry(page);
   await testInfo.attach('desktop-scroll-before',{body:JSON.stringify(desktop,null,2),contentType:'application/json'});
   console.log('Desktop scroll before: '+JSON.stringify(desktop));
@@ -266,6 +267,7 @@ test.describe('mobile', () => {
     await page.getByRole('button',{name:'Заказ', exact:true}).tap();
     await expect(page.getByTestId('phase')).toContainText('Знакомство');
     await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();
+    await captureWorkshopSpawn(page,testInfo,'mobile-sedan-workshop-spawn',{touch:true});
     await page.getByRole('button',{name:'Включить фары',exact:true}).tap();
     await page.getByRole('button',{name:'Взять мультиметр',exact:true}).tap();
     const originalWidth=(await page.locator('.console').boundingBox()).width;

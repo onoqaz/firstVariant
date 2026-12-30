@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
 
 /**
- * Visual shell of the fictional compact workshop sedan. Metres; front +Z,
+ * Visual shell of fictional compact workshop cars. Metres; front +Z,
  * right +X, ground Y=0. This module owns rendering only: no order, probe,
  * raycast targets, collision, diagnosis state or OEM pinout.
  */
@@ -57,15 +58,12 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.96,-.93,1.03,.15,.38,cabinTrim);
  box(0,1.02,.27,1.22,.09,.20,cabinTrim);
  face(car,glass,[-.665,.92,.34],[.665,.92,.34],[.585,1.36,-.05],[-.585,1.36,-.05]);
- face(car,glass,[.655,.92,-1.38],[-.655,.92,-1.38],[-.585,1.36,-1.12],[.585,1.36,-1.12]);
  const sidePoint=(sign:number,z:number,y:number):V3=>[sign*(.738-.125*(y-.89)/.49),y,z];
- const sideQuad=(sign:number,mat:T.Material,za:number,zb:number,ztb:number,zta:number,lo=.91,hi=1.35)=>
-  face(car,mat,sidePoint(sign,za,lo),sidePoint(sign,zb,lo),sidePoint(sign,ztb,hi),sidePoint(sign,zta,hi));
+ const sideQuad=(sign:number,mat:T.Material,za:number,zb:number,ztb:number,zta:number,lo=.91,hi=1.35,parent:T.Object3D=car)=>
+  face(parent,mat,sidePoint(sign,za,lo),sidePoint(sign,zb,lo),sidePoint(sign,ztb,hi),sidePoint(sign,zta,hi));
  for(const sign of [-1,1]){
   sideQuad(sign,frame,.37,.28,-.12,-.04);
   sideQuad(sign,frame,-.49,-.60,-.63,-.53);
-  sideQuad(sign,frame,-1.31,-1.43,-1.16,-1.08);
-  sideQuad(sign,glass,-.61,-1.30,-1.08,-.64);
   if(sign>0)sideQuad(sign,glass,.27,-.49,-.53,-.12);
   // Physical door divisions/handles; no marker IDs or selectable hit areas are moved.
   for(const z of [.39,-.55])box(sign*.89,.61,z,.014,.38,.015,trim);
@@ -75,6 +73,33 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(sign*.90,1.00,.17,.20,.115,.155,trim);
   box(sign*.93,1.00,.084,.13,.080,.020,steel);
  }
+ // Change only the rear cabin/roof by stable profile. The front door and
+ // its moving glass, engine bay, all wheels, bumper and lamps never move.
+ // Rebuild the small rear group once per actual change; dispose old geometry
+ // (materials are shared with the permanent structure, never disposed here).
+ const rearCabin=new T.Group();car.add(rearCabin);
+ let activeProfile:BodyProfile|undefined;
+ function setBodyProfile(id:BodyProfile){
+  if(activeProfile===id)return;
+  activeProfile=id;
+  for(const part of rearCabin.children.slice()){
+   rearCabin.remove(part);if(part instanceof T.Mesh)part.geometry.dispose();
+  }
+  const profile=BODY_PROFILES[id],frontRoofZ=-.04;
+  rearCabin.name='vehicle-cabin-rear.'+id;
+  roofPaint.position.z=(frontRoofZ+profile.roofRearZ)/2;
+  roofPaint.scale.z=(frontRoofZ-profile.roofRearZ)/1.10;
+  const lo=profile.rearWindowLowerZ,hi=profile.rearWindowUpperZ;
+  face(rearCabin,glass,[.655,.92,lo],[-.655,.92,lo],[-.585,1.36,hi],[.585,1.36,hi]);
+  for(const sign of [-1,1]){
+   for(const q of profile.rearPillars)sideQuad(sign,frame,q[0],q[1],q[2],q[3],.91,1.35,rearCabin);
+   for(const q of profile.rearSideWindows)sideQuad(sign,glass,q[0],q[1],q[2],q[3],.91,1.35,rearCabin);
+  }
+  // Floor of the extended cargo/liftback cabin: inside the existing shell.
+  const cargoEnd=lo+.08,cargoStart=-1.32;
+  if(cargoEnd<cargoStart-.02)box(0,.89,(cargoEnd+cargoStart)/2,1.25,.06,cargoStart-cargoEnd,cabinTrim,rearCabin);
+ }
+ setBodyProfile(DEFAULT_BODY_PROFILE);
  // The left front glass is the actual animated window. Preserve its existing rest Y.
  const glassRestY=1.14,glassRestZ=-.34;
  const glassLocal=(z:number,y:number):V3=>{const a=sidePoint(-1,z,y);return [a[0],a[1]-glassRestY,a[2]-glassRestZ];};
@@ -114,5 +139,5 @@ export function addWorkshopVehicleShell(car:T.Group){
  const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
- return {bodyPaint,roofPaint,hood,left,right,doorWindow};
+ return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile};
 }

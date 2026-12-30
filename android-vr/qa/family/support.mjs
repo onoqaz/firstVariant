@@ -69,6 +69,7 @@ export async function openDebug(page,testInfo,{uid,caseId}) {
   for(const uid of [customer.nameTextUid,vehicle.nameTextUid,row.quoteTextUid])await expect(card).toContainText(value(uid));
   await expect(page.locator('.card.order h2')).toContainText(value(row.complaintTextUid));
   await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-color',vehicle.color);
+ await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-body-profile',vehicle.bodyProfile??read('vehicleProfiles.json').default);
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   expect(await page.evaluate(()=>window.contactDebug.status())).toEqual({uid,phase:'diagnose',xp:0,cash:0,ephemeral:true});
   return order;
@@ -80,4 +81,23 @@ export async function debugDone(page,uid,normalSlots) {
   await expect(page.getByRole('button',{name:'Скачать сохранение'})).toHaveCount(0);
   await expect(page.getByLabel('Загрузить сохранение')).toHaveCount(0);
   expect(await playerSlots(page)).toEqual(normalSlots);
+}
+
+// A comparable visual frame from the real, unmoved workshop spawn. Not a new
+// scenario: call inside the actual affected order/browser route; the real
+// probe/retest remains the proof. No injected camera or player-state writes.
+export async function captureWorkshopSpawn(page,testInfo,label,{touch=false}={}){
+ const canvas=page.getByTestId('workshop-canvas'),toggle=page.getByTestId('panel-toggle');
+ await expect(canvas).toHaveAttribute('data-ready','true');
+ await expect(canvas).toHaveAttribute('data-spawn','workshop');
+ await expect(canvas).toHaveAttribute('data-position','-2.80,1.65,4.40');
+ await expect(canvas).toHaveAttribute('data-yaw','-0.5400');
+ await expect(canvas).toHaveAttribute('data-pitch','-0.1400');
+ const wasOpen=await toggle.getAttribute('aria-expanded')==='true';
+ if(wasOpen){const close=page.getByTestId('panel-close');if(touch)await close.tap();else await close.click();}
+ await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+ const pose=await canvas.evaluate(c=>({position:c.dataset.position,yaw:c.dataset.yaw,pitch:c.dataset.pitch,bodyProfile:c.dataset.carBodyProfile,viewport:{width:innerWidth,height:innerHeight},canvas:{width:c.width,height:c.height}}));
+ await testInfo.attach(label,{body:await page.screenshot(),contentType:'image/png'});
+ await testInfo.attach(label+'-pose',{body:JSON.stringify(pose),contentType:'application/json'});
+ if(wasOpen){if(touch)await toggle.tap();else await toggle.click();await expect(page.getByTestId('diagnostic-panel')).toBeVisible();}
 }

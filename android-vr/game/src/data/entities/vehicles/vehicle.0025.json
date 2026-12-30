@@ -1,4 +1,5 @@
 {
   "nameTextUid": "text.vehicle.0025.name",
-  "color": "#a18d70"
+  "color": "#a18d70",
+  "bodyProfile": "hatchback"
 }

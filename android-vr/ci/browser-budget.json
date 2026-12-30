@@ -1,12 +1,14 @@
 {
   "schema": 1,
-  "profile": "W74-power-circuit-visual",
+  "profile": "W75-body-profiles-workshop-framing",
   "families": {
-    "relay": [
-      "order.0008"
+    "ntc": [
+      "order.0022",
+      "order.0023"
     ],
-    "starter": [
-      "order.0006"
+    "timing": [
+      "order.0024",
+      "order.0025"
     ]
   },
   "systems": {},

@@ -10,6 +10,7 @@ import skillRows from './entities/skills.json';
 import campaignOrder from './entities/campaign.json';
 import {entityRecords} from './entityTables';
 import {text,type TextUid} from './texts';
+import {DEFAULT_BODY_PROFILE,type BodyProfile} from './vehicleProfiles';
 export type Fault=keyof typeof faultAliases;
 export type OrderUid=keyof typeof legacyV1;
 type FamilyUid=keyof typeof familyRows;
@@ -21,7 +22,7 @@ export type SkillUid=keyof typeof skillRows;
 type FaultSpec={familyUid:FamilyUid;titleTextUid:TextUid;voltageDrop?:number;lampSegmentUid?:LampSegmentUid};
 type OrderSpec={faultUid:string;customerUid:CustomerUid;vehicleUid:VehicleUid;skillUid:SkillUid;complaintTextUid:TextUid;quoteTextUid:TextUid;requiresCompleted:OrderUid[]};
 type CustomerSpec={nameTextUid:TextUid};
-type VehicleSpec={nameTextUid:TextUid;color:string};
+type VehicleSpec={nameTextUid:TextUid;color:string;bodyProfile?:BodyProfile};
 type SkillSpec={nameTextUid:TextUid;descriptionTextUid:TextUid};
 type LegacyAlias={seed:number;caseId:string;fault:Fault};
 export type OrderDefinition=OrderSpec&{uid:OrderUid;legacySeed:number;legacyCaseId:string;fault:Fault;complaint:string;quote:string};
@@ -72,6 +73,8 @@ export function customerFor(seed:number,presentation?:PresentationPort):readonly
  const o=requireOrder(seed),customer=customers[o.customerUid],vehicle=vehicles[o.vehicleUid];
  return [text(customer.nameTextUid,presentation),text(vehicle.nameTextUid,presentation),presentation?presentation.vehicleColor(o.vehicleUid,vehicle.color):vehicle.color,text(o.quoteTextUid,presentation)];
 }
+/** Visual body type is canonical vehicle metadata, independent of display text and saves. */
+export const vehicleBodyProfileFor=(seed:number):BodyProfile=>vehicles[requireOrder(seed).vehicleUid].bodyProfile??DEFAULT_BODY_PROFILE;
 /** Derived presentation lists for a narrow read-only editor/test port; no duplicate authored table. */
 export function orderPresentationTextUids():readonly TextUid[]{
  return [...new Set(ORDER_CATALOG.flatMap(o=>[o.complaintTextUid,o.quoteTextUid,customers[o.customerUid].nameTextUid,vehicles[o.vehicleUid].nameTextUid]))];
