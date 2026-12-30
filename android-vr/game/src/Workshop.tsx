@@ -537,9 +537,10 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   }
   const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target)actionRef.current(target.id,input,control);else missRef.current?.(input,control);};
   let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
-  const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
+  let pendingTouch:{x:number;y:number}|null=null;
+  const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();pendingTouch=null;touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
   const touchMove=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-touchX,dy=e.clientY-touchY;touchDistance+=Math.abs(dx)+Math.abs(dy);if(touchDistance>2)touchDragged=true;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);touchX=e.clientX;touchY=e.clientY;};
-  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();if(!inputBlockedRef.current&&!touchDragged&&e.type==='pointerup'){usePicked(pick(e.clientX,e.clientY),'touch','canvas-tap');}touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
+  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();pendingTouch=!inputBlockedRef.current&&!touchDragged&&e.type==='pointerup'?{x:e.clientX,y:e.clientY}:null;touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
   touchUse.current=()=>{if(inputBlockedRef.current)return;usePicked(pick(),'unknown','touch-use');};
   const mouseMove=(e:MouseEvent)=>{
    if(inputBlockedRef.current){down=false;return;}
@@ -549,7 +550,13 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   };
   const md=(e:MouseEvent)=>{if(inputBlockedRef.current||performance.now()-lastTouchAt<500)return;renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
   const mu=()=>{down=false;};
-  const click=(e:MouseEvent)=>{if(inputBlockedRef.current||dragged||performance.now()-lastTouchAt<500)return;usePicked(document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY),'mouse','canvas-click');};
+  // A touch tap is committed by the native click on the canvas, not pointerup:
+  // opening a contextual drawer before the compatibility click can activate a
+  // newly mounted control under the same finger. Drag/cancel produces no tap.
+  const click=(e:MouseEvent)=>{
+   if(performance.now()-lastTouchAt<500){const tap=pendingTouch;pendingTouch=null;if(tap&&!inputBlockedRef.current){e.preventDefault();usePicked(pick(tap.x,tap.y),'touch','canvas-tap');}return;}
+   pendingTouch=null;if(inputBlockedRef.current||dragged)return;usePicked(document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY),'mouse','canvas-click');
+  };
   let focusMeterAfterUnlock=false;
   const keydown=(e:KeyboardEvent)=>{
    const focused=e.target instanceof HTMLElement?e.target:null;

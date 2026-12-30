@@ -65,9 +65,10 @@ test.describe(regulator.caseId,()=>{
  const sample=async(mode,red,black,expected)=>{await tap(meter.getByTestId('meter-mode-'+mode));await tap(meter.getByTestId('point-'+red));await tap(meter.getByTestId('point-'+black));await expect(meter.getByTestId('meter-reading')).toContainText(expected);await clear();};
  expect(normal).toEqual([null,null]);await expect(id('charge-summary')).toContainText('Записи по желанию');await expect(id('charge-checklist')).toHaveCount(0);await expect(id('charge-work')).toHaveCount(0);await expect(id('instrument-panel')).toHaveCount(0);
  await use('order-scheme-open');await expect(id('charge-schematic')).toBeVisible();await expect(id('point-generatorPlus')).toHaveCount(0);await click('Вернуться к заказу');
- await openChargeInspection(page,{touch:true});await expect(id('charge-caption')).toBeFocused();await expect(id('charge-checklist')).toHaveCount(0);
+ await openChargeInspection(page,{touch:true});await expect(id('charge-caption')).toBeFocused();await expect(id('charge-checklist')).toHaveCount(0);await phase('Диагностика');
+ await expect(page.getByRole('button',{name:'Отключить питание цепи',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Низкое DC при нормальных пульсациях',exact:true})).toHaveCount(0);
- await bagTool(page,'meter',{touch:true});await click('Работа под нагрузкой');await status('weak');
+ await bagTool(page,'meter',{touch:true});await expect(page.getByRole('button',{name:'Отключить питание цепи',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Работа под нагрузкой',exact:true})).toBeEnabled();await click('Работа под нагрузкой');await status('weak');
  // First electrode on the actual underhood world marker, second on the same local schematic.
  await closeChargeInspection(page,{touch:true});await aimAndUseTouch(page,-.26,1.35,.67,'Генератор B+');await openChargeInspection(page,{touch:true});
  await expect(meter.locator('.meter-probes .red')).toContainText('Генератор B+');await tap(meter.getByTestId('point-generatorCase'));await expect(meter.getByTestId('meter-reading')).toContainText('12.40');await clear();
