@@ -124,6 +124,7 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
  await screenshot(page,testInfo,'connector-crimp');
  const {resumed:p,errors:after}=await reopenCurrent(page,source,'doorWork','connector-repair');
  const c=id=>tap(p,'connector-'+id),{click,phase,chooseMode,measure}=controls(p);
+ const clear=()=>p.getByTestId('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}).tap();
  // Part options exist only in extracted stage. The crimped stage retains
  // the selected part in the real save and exposes the wire/inspection cue.
  await expect.poll(async()=>{const c=(await readState(p))?.doorWork?.connector;return c?{stage:c.stage,part:c.part,chosen:c.chosen,tool:c.tool}:null;}).toEqual({stage:'crimped',part:'A',chosen:'1',tool:'crimper'});
@@ -143,12 +144,12 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
  await c('lock');await c('unplug');await click('Подтвердить ремонт X2');await phase('Контроль результата');
  await click('Подключить питание цепи');await click('Подать команду приводу');
  for(const pos of ['A','B']){
-  await click('Положение двери '+pos);await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await click('Снять щупы');
-  await chooseMode('clamp');await p.getByTestId('wire-motorWire').click();await expect(p.getByTestId('meter-reading')).toContainText('4.00');await p.getByTestId('measure').click();await click('Снять щупы');
+  await click('Положение двери '+pos);await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await clear();
+  await chooseMode('clamp');await p.getByTestId('wire-motorWire').click();await expect(p.getByTestId('meter-reading')).toContainText('4.00');await p.getByTestId('measure').click();await clear();
   await click('Записать движение');
  }
  // Existing normal/family contract also requires repeatability A→B→A.
- await click('Положение двери A');await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await click('Снять щупы');
+ await click('Положение двери A');await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await clear();
  await expect(p.getByTestId('door-trace')).toContainText('3/3');
  await click('Выдать автомобиль');await phase('Контроль результата');await expect(p.getByTestId('message')).toContainText('направляющей');
  await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
