@@ -11,6 +11,11 @@ const SCENARIOS=[
  {...scenarioRef('ntc','L2-NTC-B'),answer:'Потери в обратной цепи ECT',wrong:'Смещена характеристика NTC',repair:'Восстановить обратную цепь ECT',before:[[20,'2.92','0.84'],[80,'1.74','1.31']],ohms:[[20,'2490.00'],[80,'330.00']],presentation:false}
 ];
 for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — independent temperature, voltages and safe resistance/retest',async({page},testInfo)=>{
+ // The expanded physical/popup scenarios previously completed close to 180s;
+ // runner variation is not a failed action. Keep individual locator waits
+ // unchanged, but bound each actual NTC scenario at four minutes.
+ test.setTimeout(240000);
+ const started=Date.now(),timing=label=>console.log('NTC '+scenario.caseId+' '+label+': '+(Date.now()-started)+' ms');
  const errors=watchErrors(page),{click,phase,chooseMode,measure}=controls(page);
  const canvas=page.locator('canvas[data-ready="true"]');
  // One representative sandbox is deliberately run beside an actual real save.
@@ -70,7 +75,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await expect(page.getByTestId('ntc-caption')).toBeFocused();await expect(page.locator('.world')).toHaveAttribute('inert','');
  await page.getByTestId('ntc-scan').click();await expect(page.getByTestId('message')).toContainText('включи цепь ECT');
  await click('Включить цепь ECT');await powered(scenario.before,false,physical?'all':'input');
- await expect(page.getByTestId('ntc-checklist')).toContainText(physical?'10/12':'6/12');
+ await expect(page.getByTestId('ntc-checklist')).toContainText(physical?'10/12':'6/12');timing('powered observations');
  if(!physical){
   // Regression: differential reading is preserved as
   // supplementary data, but cannot satisfy separate reference-ground rows.
@@ -82,7 +87,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await click('Выключить цепь ECT');await click('Отключить питание цепи');if(physical)await worldConnector(false,false);else await page.getByTestId('ntc-unplug').click();
  await page.getByTestId('ntc-scan').click();await expect(page.getByTestId('message')).toContainText('соедини разъём X3');await expect(page.getByTestId('message')).toContainText('подключи питание');
  await resistance(scenario.ohms);
- await expect(page.getByTestId('ntc-checklist')).toContainText(physical?'12/12':'8/12');
+ await expect(page.getByTestId('ntc-checklist')).toContainText(physical?'12/12':'8/12');timing('isolated resistance');
  if(!physical){
   for(const t of [20,80])for(const kind of ['source','return'])await expect(page.getByTestId('ntc-cell-'+t+'-'+kind)).toHaveAttribute('data-recorded','false');
   // Compare each actual cell (not innerText table formatting vs textContent).
@@ -94,17 +99,17 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await page.getByTestId('ntc-temp-80').click();await expect(page.getByTestId('ntc-state')).toContainText('80 °C');
   await testInfo.attach('ntc-eight-observations-retained',{body:await page.screenshot(),contentType:'image/png'});
   await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');
-  await powered(scenario.before,false,'missing');await expect(page.getByTestId('ntc-checklist')).toContainText('12/12');
+  await powered(scenario.before,false,'missing');await expect(page.getByTestId('ntc-checklist')).toContainText('12/12');timing('four missing observations completed');
   await click('Выключить цепь ECT');await click('Отключить питание цепи');await page.getByTestId('ntc-unplug').click();
  }
  await info();await click(scenario.wrong);await phase('Диагностика');
  await click(scenario.answer);await phase('Согласованный ремонт');
- await click(scenario.repair);await phase('Контроль результата');await openNtcInspection(page);
+ await click(scenario.repair);await phase('Контроль результата');timing('agreed repair');await openNtcInspection(page);
  await resistance([[20,'2490.00'],[80,'330.00']],true);
  await info();await click('Выдать автомобиль');await phase('Контроль результата');await openNtcInspection(page);
  if(physical)await worldConnector(true,true);else await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');
  await powered([[20,'2.50','0.00'],[80,'0.59','0.00']],true);await info();await click('Выдать автомобиль');
- await debugDone(page,order.uid,normal);
+ await debugDone(page,order.uid,normal);timing('independent retest and issue complete');
  if(physical){const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);const probes=events.filter(e=>e.kind==='world'&&e.name==='interact').map(e=>e.detail.target);expect(probes.filter(p=>p==='ntcInput')).toHaveLength(2);expect(probes.filter(p=>p==='ntcGround')).toHaveLength(2);expect(probes).toContain('ntcPin1');expect(probes).toContain('ntcPin2');expect(probes.filter(p=>p==='ntcConnector')).toHaveLength(3);}
  if(scenario.presentation){
   await page.reload();await phase('Знакомство');
