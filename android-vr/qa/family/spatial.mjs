@@ -110,7 +110,7 @@ export async function closeGroundInspection(page){
 
 /** Ordinary touch camera drag and actual centered raycast, based on observed
  * renderer pose rather than spawn-specific screen pixels. */
-export async function aimAndUseTouch(page,x,y,z,label){
+export async function aimAtTouch(page,x,y,z){
  const canvas=page.getByTestId('workshop-canvas');
  await expect(canvas).toHaveAttribute('data-ready','true',{timeout:15000});
   await canvas.scrollIntoViewIfNeeded();await expect(canvas).toHaveAttribute('data-position',/^-?\d/,{timeout:15000});await expect(canvas).toHaveAttribute('data-yaw',/^-?\d/,{timeout:15000});const pose=await canvas.evaluate(el=>({position:el.dataset.position.split(',').map(Number),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch)}));
@@ -125,7 +125,33 @@ export async function aimAndUseTouch(page,x,y,z,label){
    finally{await cdp.detach();}
    await page.waitForFunction(({yaw,pitch})=>{const el=document.querySelector('[data-testid="workshop-canvas"]'),a=Number(el?.dataset.yaw),p=Number(el?.dataset.pitch);return Math.abs(Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw)))<.016&&Math.abs(p-pitch)<.016;},{yaw:pose.yaw+delta,pitch:targetPitch},{timeout:12000});
   }
-  await expect(page.locator('.scene-help')).toContainText(label,{timeout:15000});await page.touchscreen.tap(cx,cy);
+  return canvas;
+}
+export async function aimAndUseTouch(page,x,y,z,label){
+ const canvas=await aimAtTouch(page,x,y,z),bounds=await canvas.boundingBox();
+ if(!bounds)throw Error('World canvas is not visible');
+ await expect(page.locator('.scene-help')).toContainText(label,{timeout:15000});await page.touchscreen.tap(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+}
+
+/** Real held touch movement, using the same visible camera pose and forward
+ * control as the desktop spatial helper. No camera/state writes. */
+export async function walkToTouch(page,x,z){
+ const canvas=page.getByTestId('workshop-canvas'),move=page.getByTestId('move-w'),deadline=Date.now()+60000;
+ if(!await move.isVisible())await page.getByRole('button',{name:'Мобильное управление',exact:true}).tap();
+ await expect(move).toBeVisible();
+ const cdp=await page.context().newCDPSession(page);
+ try{while(Date.now()<deadline){
+  await expect(canvas).toHaveAttribute('data-position',/\d/);
+  const [px,,pz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+  if(Math.hypot(x-px,z-pz)<.45)return;
+  await aimAtTouch(page,x,1.65,z);
+  const b=await move.boundingBox();if(!b)throw Error('Touch forward control missing');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+  try{await page.waitForFunction(([tx,tz])=>{const [x,,z]=document.querySelector('canvas')?.dataset.position?.split(',').map(Number)||[];return Math.hypot(tx-x,tz-z)<.45;},[x,z],{timeout:7000});return;}
+  catch(error){if(error.name!=='TimeoutError')throw error;}
+  finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+ }}finally{await cdp.detach();}
+ throw Error('Cannot reach physical touch waypoint '+[x,z]+' from '+await canvas.getAttribute('data-position'));
 }
 
 /** ECT adapter: a physical raycast is the only entry to the local work view. */

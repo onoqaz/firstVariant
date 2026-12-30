@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,closePanel,openPanel} from './support.mjs';
-import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
+import {aimAndUseFast,aimAndUseTouch,walkToFast,walkToTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../../game/src/data/'+path,import.meta.url),'utf8'));
 const service=read('relayService.json'),meter=read('entities/tools.json')['tool.multimeter'].marker,text=read('text/ru.world.json');
@@ -16,6 +16,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  expect(normal).toEqual([null,null]);
  const use=async l=>{if(scenario.touch)await l.tap();else await l.click();};
  const aim=(position,label)=>(scenario.touch?aimAndUseTouch:aimAndUseFast)(page,...position,label);
+ const walk=(x,z)=>(scenario.touch?walkToTouch:walkToFast)(page,x,z);
  const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const light=on=>expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class',on?'on':'');
@@ -42,14 +43,18 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await page.locator('.terminal-quick summary').click();await use(button('5 выводов · переключение'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87a замкнуты');await use(page.getByTestId('relay-reference-toggle'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87 замкнуты');await use(button('Назад в КПК'));await use(button('Заказ'));
  }else await use(button('Вернуться к заказу'));
  await closePanel(page);
+ // Use the existing clear aisle between the car and cabinet, around the master. 
+ await walk(-1.9,3.5);await walk(-1.9,-1.8); 
  await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await expect(page.getByTestId('hud-meter')).toBeVisible();
+ // Return along the same clear aisle to the original under-hood viewing angle. 
+ await walk(-1.9,3.5);await walk(-2.8,4.4); 
  await aim(service.switch.position,service.switch.label);await light(false);
  const pair=async(p,q,value)=>{
   await aim(service.probes[p].position,service.probes[p].label);await aim(service.probes[q].position,service.probes[q].label);
   await expect(page.getByTestId('hud-meter')).toContainText(value);
  };
  await pair('relayIn','relayOut','12.40');await frame('relay-world-30-87');
- if(scenario.touch){await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else await page.keyboard.press('q');
+ if(scenario.touch){if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else await page.keyboard.press('q');
  await pair('relayCoil','relayReturn',scenario.coil);await frame('relay-world-86-85');
  await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
  const open=async target=>{await aim(service.targets[target].position,service.targets[target].label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();};
