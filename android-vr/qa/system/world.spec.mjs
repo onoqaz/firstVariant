@@ -68,7 +68,7 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await expect(canvas).toHaveAttribute('data-village-lamp','off');
  await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
  const fixture=page.getByTestId('portable-lamp'),dialogue=page.getByRole('dialog',{name:text['text.village.lamp.dialog']});
- await expect(dialogue).toBeVisible();await expect(fixture).toHaveAttribute('data-lit','false');
+ await expect(dialogue).toBeVisible();await expect(page.getByTestId('portableLamp-caption')).toBeFocused();await expect(fixture).toHaveAttribute('data-lit','false');
  const button=id=>fixture.getByTestId('portable-'+id),point=id=>button('point-'+id);
  const measure=async(red,black,expected)=>{
   await button('clear').click();await point(red).click();await point(black).click();
@@ -85,7 +85,7 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await button('power').click();await expect(fixture).toHaveAttribute('data-lit','true');
  await measure('load','return','6,00');await measure('feed','load','0,00');
  await expect(fixture).toHaveAttribute('data-complete','true');
- await button('close').click();await expect(dialogue).toHaveCount(0);await expect(canvas).toHaveAttribute('data-village-lamp','on');
+ await button('close').click();await expect(dialogue).toHaveCount(0);await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await expect(canvas).toBeFocused();await expect(canvas).toHaveAttribute('data-village-lamp','on');
  await frame(page,testInfo,'village-lamp-on');
  await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
  await expect(fixture).toHaveAttribute('data-complete','true');

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import {aimAndUseTouch} from './spatial.mjs';
+import {readFileSync} from 'node:fs';
+const data=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
+const mentor=data('entities/npcs.json')['npc.master'],mentorText=data('text/ru.world.json')[mentor.sceneTextUid];
 
 /** Fresh mobile career uses the real arrival and accessible touch shortcut.
  * Then exercise an actual canvas hit and real held/dragged touch input; no injected save. */
@@ -23,7 +26,8 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  // W75 changed the workshop view: derive the real mentor ray from the
  // current pose and fixed world marker rather than old calibrated pixels.
  await page.getByTestId('move-w').waitFor({state:'visible',timeout:15000});
- await aimAndUseTouch(page,-2.95,1.98,1.9,'Игорь Саныч');
+ const {x,markerY,z}=mentor.fixedAnchor;
+ await aimAndUseTouch(page,x,markerY,z,mentorText);
  await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='1',undefined,{timeout:15000});
  assert.ok((await page.getByTestId('phase').textContent()).includes('Диагностика'));
 
