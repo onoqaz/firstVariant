@@ -1,0 +1,49 @@
+{
+  "points": {
+    "sensorRefSource": [
+      0.3,
+      1.49,
+      0.68
+    ],
+    "sensorAInput": [
+      0.54,
+      1.49,
+      0.68
+    ],
+    "sensorBInput": [
+      0.78,
+      1.49,
+      0.68
+    ],
+    "sensorRefA": [
+      -0.84,
+      1.32,
+      0.89
+    ],
+    "sensorGndA": [
+      -0.65,
+      1.32,
+      0.89
+    ],
+    "sensorASignal": [
+      -0.46,
+      1.32,
+      0.89
+    ],
+    "sensorRefB": [
+      0.05,
+      1.32,
+      1.02
+    ],
+    "sensorGndB": [
+      0.24,
+      1.32,
+      1.02
+    ],
+    "sensorBSignal": [
+      0.43,
+      1.32,
+      1.02
+    ]
+  }
+}

@@ -507,7 +507,7 @@ try{
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
   await click('Записать Сканер: входы A/B');assert.ok((await page.getByTestId('message').textContent()).includes('Включи'));
   await click('Причина пока не доказана');assert.ok((await page.getByTestId('message').textContent()).includes('штрафа нет'));
-  await click('Схема текущего заказа');assert.ok(await page.getByRole('img',{name:'Общая опора и две независимые сигнальные ветви'}).isVisible());await click('Вернуться к заказу');
+  await click('Схема текущего заказа');assert.ok(await page.getByRole('group',{name:'Общая опора и две независимые сигнальные ветви'}).isVisible());await click('Вернуться к заказу');
   await click('Включить датчики');await click('Записать Сканер: входы A/B');await click(answer);await phase('Диагностика');
   await sensorObserve('A');await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('sensor-checklist').textContent()).includes('5/10'));assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Положение B'));assert.equal(await page.getByTestId('evidence-A-reference').getAttribute('data-recorded'),'true');assert.equal(await page.getByTestId('evidence-B-reference').getAttribute('data-recorded'),'false');
   await sensorObserve('B');await click(wrong);await phase('Диагностика');await snap(xp==='2000'?'36-sensor-local':'37-sensor-reference');
