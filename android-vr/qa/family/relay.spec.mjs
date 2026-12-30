@@ -47,6 +47,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  // diagnosis, and is removed before the existing physical repair.
  const j=id=>page.getByTestId('jumper-'+id),canvas=page.getByTestId('workshop-canvas');
  await bagTool(page,'jumper',{touch:scenario.touch,restore:false});await expect(page.getByTestId('hud-jumper')).toHaveAttribute('data-state','empty');
+ await expect(j('power')).toBeHidden();await use(page.getByTestId('hud-settings-jumper'));await expect(j('power')).toBeVisible();
  await use(j('power'));await expect(j('output')).toHaveText('Без питания');await light(false);
  if(!scenario.touch){
   // An existing equipotential section can be bridged but cannot restore the light.

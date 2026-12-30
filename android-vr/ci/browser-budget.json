@@ -1,21 +1,12 @@
 {
   "schema": 1,
-  "profile": "W104-portable-tool-bag",
+  "profile": "W105-compact-instrument-hud",
   "families": {
     "relay": [
       "order.0009"
     ],
-    "starter": [
-      "order.0005"
-    ],
-    "wire": [
-      "order.0004"
-    ],
-    "injector": [
-      "order.0032"
-    ],
-    "body": [
-      "order.0018"
+    "mixture": [
+      "order.0010"
     ]
   },
   "systems": {

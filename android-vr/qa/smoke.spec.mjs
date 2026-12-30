@@ -111,6 +111,12 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   // Optional actual hand-held observation; no panel/diagram measurement or proof gate.
   await walkToFast(page,-1.9,3.5);await walkToFast(page,-1.9,-1.8);
   await aimAndUseFast(page,meter.x,meter.y,meter.z,'Мультиметр');await bagTool(page,'meter',{restore:false});
+  const meterMode=page.getByTestId('hud-meter-mode'),meterSettings=page.getByTestId('hud-settings-meter'),railToggle=page.getByTestId('hud-rail-toggle');
+  await expect(meterMode).toBeHidden();await expect(meterSettings).toHaveAttribute('aria-expanded','false');
+  await meterSettings.click();await expect(meterMode).toBeVisible();await expect(meterMode).toHaveValue('V');await meterSettings.click();await expect(meterMode).toBeHidden();
+  await railToggle.click();await expect(railToggle).toHaveAttribute('aria-expanded','false');await expect(page.getByTestId('hud-meter')).toBeHidden();
+  await canvas.focus();await page.keyboard.press('KeyM');await expect(railToggle).toHaveAttribute('aria-expanded','true');await expect(meterMode).toBeFocused();await expect(meterMode).toHaveValue('V');
+  await meterSettings.click();await expect(meterMode).toBeHidden();
   await walkToFast(page,-1.9,3.5);await walkToFast(page,-2.8,4.4);
   await aimAndUseFast(page,...relaySource.switch.position,relaySource.switch.label);
   await aimAndUseFast(page,...relaySource.jumper.extraPoint.position,relaySource.jumper.extraPoint.label);
