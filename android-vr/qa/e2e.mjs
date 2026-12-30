@@ -1,3 +1,4 @@
+import {openNtcInspection,closeNtcInspection} from './family/spatial.mjs';
 import {compatFitmentFlow} from './family/fitmentFlow.mjs';
 import {shortFlow} from './family/shortFlow.mjs';
 import {mobileArrivalFlow} from './family/mobileArrivalFlow.mjs';
@@ -528,17 +529,17 @@ try{
   ['Смещена характеристика NTC','Потери в обратной цепи ECT','Заменить NTC на деталь по паспорту','2200',[[20,'3.33','0.00'],[80,'1.05','0.00']],[[20,'4980.00'],[80,'660.00']]],
   ['Потери в обратной цепи ECT','Смещена характеристика NTC','Восстановить обратную цепь ECT','2300',[[20,'2.92','0.84'],[80,'1.74','1.31']],[[20,'2490.00'],[80,'330.00']]]]){
   await nextLegacy();await click('Принять первый заказ');await phase('Диагностика');
-  await click('Схема текущего заказа');assert.ok(await page.getByRole('group',{name:'Схема датчика температуры ECT: точки измерения'}).isVisible());await click('Вернуться к заказу');
+  await click('Схема текущего заказа');assert.ok(await page.getByRole('img',{name:'Схема датчика температуры ECT: точки измерения'}).isVisible());await click('Вернуться к заказу');await openNtcInspection(page);
   await page.getByTestId('ntc-scan').click();assert.ok((await page.getByTestId('message').textContent()).includes('сканера'));
   await click('Включить цепь ECT');assert.ok((await page.getByTestId('ntc-world-status').textContent()).includes('ВКЛЮЧЕНА'));assert.equal(await page.getByLabel('Состояние фар').count(),0);await chooseMode('ohm');await page.getByTestId('ntc-node-ntcPin1').click();await page.getByTestId('ntc-node-ntcPin2').click();assert.ok(await page.getByTestId('measure').isDisabled());await click('Снять щупы');
-  await page.getByTestId('ntc-unplug').click();assert.ok((await page.getByTestId('message').textContent()).includes('отключи питание'));
-  await ntcPowered(before);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('10/12'));await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Сопротивление'));
+  await page.getByTestId('ntc-unplug').click();assert.ok((await page.getByTestId('message').textContent()).toLowerCase().includes('отключи питание'));
+  await ntcPowered(before);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('10/12'));await closeNtcInspection(page);await openPanel(page);await click(answer);await phase('Диагностика');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Сопротивление'));await openNtcInspection(page);
   await click('Выключить цепь ECT');await click('Отключить питание цепи');await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Соедини')||(await page.getByTestId('message').textContent()).includes('соедини'));
-  await ntcResistance(ohms);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));await click(wrong);await phase('Диагностика');
+  await ntcResistance(ohms);assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));await closeNtcInspection(page);await openPanel(page);await click(wrong);await phase('Диагностика');
   if(xp==='2200'){ntcMobileSave=await page.evaluate(()=>localStorage.getItem('contact-save-v1'));await fixtureCollector.capture('mobile-ntc',page,{priorRaw:ntcMobileSave});await snap('72-ntc-proof');await page.reload({waitUntil:'networkidle'});await openPanel(page);await phase('Диагностика');assert.ok((await page.getByTestId('ntc-checklist').textContent()).includes('12/12'));}
-  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');
-  await ntcResistance([[20,'2490.00'],[80,'330.00']]);await click('Выдать автомобиль');await phase('Контроль результата');
-  await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');await ntcPowered([[20,'2.50','0.00'],[80,'0.59','0.00']]);await snap(xp==='2200'?'73-ntc-bias-retest':'74-ntc-return-retest');
+  await click(answer);await phase('Согласованный ремонт');await click(repair);await phase('Контроль результата');await openNtcInspection(page);
+  await ntcResistance([[20,'2490.00'],[80,'330.00']]);await closeNtcInspection(page);await openPanel(page);await click('Выдать автомобиль');await phase('Контроль результата');await openNtcInspection(page);
+  await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');await ntcPowered([[20,'2.50','0.00'],[80,'0.59','0.00']]);await snap(xp==='2200'?'73-ntc-bias-retest':'74-ntc-return-retest');await closeNtcInspection(page);await openPanel(page);
   await click('Выдать автомобиль');await phase('Заказ выдан');assert.ok((await page.locator('.status').textContent()).includes(xp+' XP'));report(answer+': two actual temperature states, independent thermometer/scan, direct voltage and isolated resistance, distinct proof and retest');
  }
 
@@ -876,9 +877,9 @@ try{
  const mobileNtc=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  try{
   await mobileNtc.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},ntcMobileSave);
-  const np=await mobileNtc.newPage();np.on('pageerror',x=>errors.push('mobile-ntc: '+x.message));await np.goto(base,{waitUntil:'networkidle'});await openPanel(np);await np.getByTestId('ntc-order').waitFor();
+  const np=await mobileNtc.newPage();np.on('pageerror',x=>errors.push('mobile-ntc: '+x.message));await np.goto(base,{waitUntil:'networkidle'});await openPanel(np);await np.getByTestId('ntc-order').waitFor();await openNtcInspection(np,{touch:true});
   await np.getByTestId('ntc-node-ntcPin1').tap();await np.getByTestId('ntc-node-ntcPin2').tap();assert.ok((await np.getByTestId('meter-reading').textContent()).includes('660.00'));await np.getByTestId('measure').tap();
-  assert.ok(await np.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await np.getByTestId('ntc-order').locator('svg.ntc-schematic').scrollIntoViewIfNeeded();await np.screenshot({path:path.join(artifacts,'75-mobile-ntc-probes.png')});
+  assert.ok(await np.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await np.getByTestId('ntc-work').locator('svg.ntc-schematic').scrollIntoViewIfNeeded();await np.screenshot({path:path.join(artifacts,'75-mobile-ntc-probes.png')});await closeNtcInspection(np,{touch:true});await openPanel(np);
   report('Mobile 390×844 NTC: direct actual touchscreen probes, reading and record, no horizontal overflow');
   await np.getByRole('button',{name:'КПК',exact:true}).tap();await np.getByTestId('terminal-reference-open').tap();await np.getByTestId('terminal-query').tap();await np.getByTestId('terminal-query').fill('31');await np.getByTestId('terminal-31').waitFor();assert.ok((await np.getByTestId('terminal-31').textContent()).includes('Масса'));assert.ok(await np.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await np.getByTestId('terminal-31').scrollIntoViewIfNeeded();await np.screenshot({path:path.join(artifacts,'77-mobile-terminal-reference.png')});
   await np.getByRole('button',{name:'Назад в КПК',exact:true}).tap();await np.getByRole('button',{name:'Заказ',exact:true}).tap();await np.getByTestId('ntc-order').waitFor();

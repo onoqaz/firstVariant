@@ -26,3 +26,33 @@ export function validNtcRecords(records:unknown,fault:NtcFault):records is NtcRe
  return Array.isArray(records)&&records.length<=24&&records.every(r=>r&&TEMPS.includes(r.temp)&&NTC_KINDS.includes(r.kind)&&typeof r.afterRepair==='boolean'&&r.value===ntcFixture(fault,r.afterRepair,r.temp)[r.kind as NtcKind])&&new Set(records.map(r=>r.kind+':'+r.temp+':'+r.afterRepair)).size===records.length;
 }
 export const ntcRecordText=(r:NtcRecord)=>NTC_LABELS[r.kind]+': '+r.value.toFixed(r.kind==='signal'||r.kind==='return'||r.kind==='source'?2:0)+' '+ntcUnit(r.kind)+' · '+(r.temp===20?'холодная':'прогретая')+' точка';
+
+type NtcConditionState={lights:boolean;isolated?:boolean;ntcUnplugged?:boolean;red:unknown;black:unknown;clampWire?:unknown;phase:string};
+const activeStage=(s:NtcConditionState)=>s.phase==='diagnose'||s.phase==='retest';
+export function ntcConnectorProblem(s:NtcConditionState):string|null{
+ if(!activeStage(s))return 'Разъём ECT доступен при диагностике и контроле результата.';
+ const missing:string[]=[];
+ if(s.lights)missing.push('Останови систему (выключи цепь ECT)');
+ if(s.red||s.black||s.clampWire)missing.push('Сними щупы');
+ if(!s.isolated)missing.push('Отключи питание цепи');
+ return missing.length?missing.join('. ')+'.':null;
+}
+function ntcPoweredProblem(s:NtcConditionState,label:string):string|null{
+ if(!activeStage(s))return 'Наблюдение доступно при диагностике и контроле результата.';
+ const missing:string[]=[];
+ if(s.ntcUnplugged)missing.push('соедини разъём X3');
+ if(s.isolated)missing.push('подключи питание цепи');
+ if(!s.lights)missing.push('включи цепь ECT');
+ return missing.length?'Для '+label+': '+missing.join('; ')+'.':null;
+}
+export const ntcScanProblem=(s:NtcConditionState)=>ntcPoweredProblem(s,'сканера');
+export const ntcVoltageProblem=(s:NtcConditionState)=>ntcPoweredProblem(s,'замера напряжения');
+export function ntcResistanceProblem(s:NtcConditionState):string|null{
+ if(!activeStage(s))return 'Сопротивление доступно при диагностике и контроле.';
+ const missing:string[]=[];
+ if(s.lights)missing.push('выключи цепь ECT');
+ if(!s.isolated)missing.push('отключи питание');
+ if(!s.ntcUnplugged)missing.push('разъедини X3');
+ if(!((s.red==='ntcPin1'&&s.black==='ntcPin2')||(s.red==='ntcPin2'&&s.black==='ntcPin1')))missing.push('выбери два вывода самого NTC (1 и 2)');
+ return missing.length?'Ω: '+missing.join('; ')+'.':null;
+}

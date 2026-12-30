@@ -1,3 +1,4 @@
+import {ntcConnectorProblem,ntcScanProblem,ntcResistanceProblem,ntcVoltageProblem} from './ntcModel';
 import {mechanicalReady,observeMechanical,validMechanicalRecord,type MechanicalRequest} from './mechanicalEvidence';
 import {newShortWork,reduceShort,shortOpen,shortReady,shortInstruction,validShortWork,type ShortWork,type ShortAction} from './shortModel';
 import {headlampVoltages,lampEvidencePort,lampProof,lampRetest} from './headlampModel';
@@ -119,7 +120,7 @@ function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReadi
  if(isMixtureCase(s.variant)&&s.trim&&s.mode==='V'&&s.lights&&!s.isolated&&TRIM_MODES.includes(s.trim.mode as 'idle'|'load')&&isTrimPoint(entry.red)&&isTrimPoint(entry.black)&&entry.red!==entry.black){const r:TrimRecord={kind:'feed',mode:s.trim.mode as 'idle'|'load',red:TRIM_POINT_MAP[entry.red],black:TRIM_POINT_MAP[entry.black],value:entry.value,afterRepair:s.repaired};return {...recorded,trim:{...s.trim,records:trimLatest(s.trim.records,r)},message:'Записано: '+trimRecordText(r)};}
  if(isNtc(s.variant)){
   const {red,black}=entry;const kind=s.mode==='ohm'?'resistance':s.mode==='V'&&s.lights&&!s.isolated&&!s.ntcUnplugged?(pairPoints(red,black,'ntcSupply','ntcGround')?'source':pairPoints(red,black,'ntcInput','ntcGround')?'signal':pairPoints(red,black,'ntcReturn','ntcGround')?'return':null):null;
-  if(!kind)return {...recorded,message:recorded.message+' Для доказательства нужны указанные пары в рабочем режиме или отдельно отключённый NTC.'};
+  if(!kind){const condition=ntcVoltageProblem(s);return {...recorded,message:recorded.message+' Дополнительное измерение сохранено. '+(condition?condition:'Для контрольной отметки сравни источник 5 В, вход ECT и возврат ECT по отдельности с опорной массой ЭБУ. Вход ↔ возврат не заменяет эти три пары.')};}
   const row:NtcRecord={kind,temp:s.ntcTemp||20,value:Math.abs(r.value),afterRepair:s.repaired};
   return {...recorded,ntc:ntcLatest(s.ntc||[],row),message:'Записано: '+ntcRecordText(row)+'.'};
  }
@@ -319,15 +320,17 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,trim:{...t,records:trimLatest(t.records,r)},message:'Записано: '+trimRecordText(r)+'.'};
     }
     case 'ntcTemp':{
-      if(!isNtc(s.variant)||s.phase==='repair'||![20,80].includes(a.temp))return s;
+      if(!isNtc(s.variant)||s.phase==='repair'||![20,80].includes(a.temp)||a.temp===(s.ntcTemp||20))return s;
       return {...s,ntcTemp:a.temp,message:'Температурная точка изменена. Дождались стабилизации модели; запиши независимый термометр.'};
     }
     case 'ntcUnplug':{
-      if(!isNtc(s.variant)||s.phase==='repair'||!s.isolated||s.lights||s.red||s.black)return note(s,'Останови систему, сними щупы и отключи питание перед разъединением NTC.');
+      if(!isNtc(s.variant))return note(s,'Разъём ECT не относится к текущей цепи.');
+      const issue=ntcConnectorProblem(s);if(issue)return note(s,issue);
       return {...s,ntcUnplugged:!s.ntcUnplugged,message:s.ntcUnplugged?'Разъём ECT соединён.':'Датчик электрически отделён от проводки. Омметр подключай только к двум выводам NTC.'};
     }
     case 'ntcRecord':{
-      if(!isNtc(s.variant)||s.phase==='repair'||(a.kind==='scan'&&(!s.lights||s.isolated||s.ntcUnplugged)))return note(s,'Для сканера нужна подключённая и включённая цепь; термометр независим.');
+      if(!isNtc(s.variant)||s.phase==='repair')return note(s,'Наблюдения ECT доступны при диагностике и контроле.');
+      if(a.kind==='scan'){const issue=ntcScanProblem(s);if(issue)return note(s,issue);}
       const temp=s.ntcTemp||20,r:NtcRecord={kind:a.kind,temp,value:ntcFixture(s.variant,s.repaired,temp)[a.kind],afterRepair:s.repaired};
       return {...s,ntc:ntcLatest(s.ntc||[],r),message:'Записано: '+ntcRecordText(r)+'.'};
     }
@@ -458,6 +461,7 @@ export function reduce(s:GameState,a:Action):GameState {
     case 'clearProbes':return {...s,red:null,black:null,clampWire:null,next:'red',message:'Щупы и клещи сняты.'};
     case 'measure':{
       const r=meterReading(s);
+      if(!r&&isNtc(s.variant)&&s.mode==='ohm'){const issue=ntcResistanceProblem(s);if(issue)return note(s,issue);}
       if(!r||s.phase==='repair')return note(s,s.mode==='clamp'&&!clampSetupFor(s).zeroed?'Сними клещи с проводника и выполни ZERO перед записью.':'Выбери режим и две точки напряжения либо один проводник для клещей.');
       if(isSpecialMeter(s.variant)||s.mode==='clamp')return recordInstrument(s,r);
       if(s.mode!=='V'||!s.red||!s.black)return note(s,'Нужен режим V⎓ и две точки.');

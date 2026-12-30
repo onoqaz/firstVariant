@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {openNtcInspection,closeNtcInspection} from '../family/spatial.mjs';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaigns} from './historicalCampaign.mjs';
 
@@ -159,9 +160,9 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
  await p.close();
 });
 test('genuine NTC checkpoint: two touch probes and reference 31 without altering diagnostic state',async({page},testInfo)=>{
- const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-ntc','ntc-order');
+ const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-ntc','ntc-order');await openNtcInspection(page,{touch:true});
  await tap(page,'ntc-node-ntcPin1');await tap(page,'ntc-node-ntcPin2');await expect(page.getByTestId('meter-reading')).toContainText('660.00');await tap(page,'measure');
- await fit(page);await page.getByTestId('ntc-order').locator('svg.ntc-schematic').scrollIntoViewIfNeeded();await screenshot(page,testInfo,'ntc-touch');
+ await fit(page);await page.getByTestId('ntc-work').locator('svg.ntc-schematic').scrollIntoViewIfNeeded();await screenshot(page,testInfo,'ntc-touch');await closeNtcInspection(page,{touch:true});await openPanel(page);
  const beforeReference=await playerSlots(page);
  await page.getByRole('button',{name:'КПК',exact:true}).tap();await tap(page,'terminal-reference-open');await tap(page,'terminal-query');await page.getByTestId('terminal-query').fill('31');
  await expect(page.getByTestId('terminal-31')).toContainText('Масса');await fit(page);await page.getByTestId('terminal-31').scrollIntoViewIfNeeded();await screenshot(page,testInfo,'terminal31');

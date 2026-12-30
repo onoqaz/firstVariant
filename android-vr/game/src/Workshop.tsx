@@ -33,7 +33,7 @@ import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector';
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService';
 interface Props {state:GameState;smoke:SmokeSession;onInteract:(id:InteractId)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
@@ -433,6 +433,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
   const ntcScene=addNtcScene(scene);let lastNtcVisual:ReturnType<typeof ntcScene.update>|undefined;
   const ntcConnectorMark=marker(...ntcConnectorPosition(false),'ntcConnector','Разъём ECT X3','#86c7c0',.75,.09);ntcConnectorMark.visible=false;
   const ntcConnectorHit=targetList.find(t=>t.id==='ntcConnector')!.mesh;
+  const ntcServiceMark=marker(.48,1.62,.83,'ntcService','Контрольный адаптер ECT','#86c7c0',.85,.12);ntcServiceMark.visible=false;
   const smokeScene=addSmokeScene(scene,camera,register);let lastSmokeVisual:ReturnType<typeof smokeScene.update>|undefined;
   const harnessScene=addHarnessScene(scene,camera,register);let lastHarnessVisual:ReturnType<typeof harnessScene.update>|undefined,lastJointLabelBoxes:ReturnType<typeof harnessScene.layoutJointLabels>|undefined;
   const repairLocations:Record<string,T.Vector3>={
@@ -453,7 +454,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);
    const starter=isStarterCase(stateRef.current.variant),relay=isRelayCase(stateRef.current.variant);
    const state=stateRef.current,points=meterPoints(state.variant),wires=clampWires(state.variant);
-   const selectable=targetList.filter(t=>(t.id!=='ntcConnector'||ntcWorldActive(state))&&(!isNtcPoint(t.id)||ntcPointExposed(state,t.id))&&(t.id!=='scannerCabin'||!!state.scanner&&(state.phase==='diagnose'||state.phase==='retest'))&&(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
+   const selectable=targetList.filter(t=>((t.id!=='ntcConnector'&&t.id!=='ntcService')||ntcWorldActive(state))&&(!isNtcPoint(t.id)||ntcPointExposed(state,t.id))&&(t.id!=='scannerCabin'||!!state.scanner&&(state.phase==='diagnose'||state.phase==='retest'))&&(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='repairTarget'||state.phase==='repair')&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp'&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
@@ -531,7 +532,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    breakoutBox.visible=!isNtc(s.variant)&&!isSensorCase(s.variant);breakoutStand.visible=breakoutBox.visible;breakoutLabel.visible=breakoutBox.visible;gen.visible=isChargeCase(s.variant);
    const sensorVisual=sensorScene.update(s);if(lastSensorVisual!==sensorVisual){lastSensorVisual=sensorVisual;renderer.domElement.dataset.sensorWorld=String(sensorVisual.visible);renderer.domElement.dataset.sensorPosition=sensorVisual.visible?sensorVisual.mode:'';}
    const ntcVisual=ntcScene.update(s);if(lastNtcVisual!==ntcVisual){lastNtcVisual=ntcVisual;renderer.domElement.dataset.ntcWorld=String(ntcVisual.visible);renderer.domElement.dataset.ntcConnected=String(ntcVisual.connected);renderer.domElement.dataset.ntcPins=String(ntcVisual.pins);ntcConnectorMark.position.set(...ntcConnectorPosition(!!s.ntcUnplugged));ntcConnectorHit.position.copy(ntcConnectorMark.position);}
-   ntcConnectorMark.visible=ntcWorldActive(s);ntcConnectorMark.quaternion.copy(camera.quaternion);
+   ntcConnectorMark.visible=ntcWorldActive(s);ntcConnectorMark.quaternion.copy(camera.quaternion);ntcServiceMark.visible=ntcWorldActive(s);ntcServiceMark.quaternion.copy(camera.quaternion);
    scannerCabinMark.visible=!!s.scanner&&(s.phase==='diagnose'||s.phase==='retest');scannerCabinMark.quaternion.copy(camera.quaternion);
    if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else doorWindow.visible=false;
    if(mixture&&s.lights){car.position.y=Math.sin(now/(s.repaired?70:140))*(s.repaired?.003:.014);}else if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;

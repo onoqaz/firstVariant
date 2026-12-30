@@ -105,3 +105,32 @@ export async function closeGroundInspection(page){
  const popup=page.getByRole('dialog',{name:'Осмотр контакта массы'});
  await expect(popup).toBeVisible();await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();await expect(popup).toHaveCount(0);
 }
+
+/** ECT adapter: a physical raycast is the only entry to the local work view. */
+export async function openNtcInspection(page,{touch=false}={}){
+ const popup=page.getByRole('dialog',{name:'Контроль ECT под капотом'});
+ if(await popup.isVisible())return;
+ const panel=page.getByTestId('diagnostic-panel'),canvas=page.getByTestId('workshop-canvas');
+ if(await panel.isVisible()){if(touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
+ await expect(canvas).toHaveAttribute('data-ready','true');
+ if(touch){
+  await canvas.scrollIntoViewIfNeeded();const pose=await canvas.evaluate(el=>({position:el.dataset.position.split(',').map(Number),yaw:Number(el.dataset.yaw),pitch:Number(el.dataset.pitch)}));
+  const [px,py,pz]=pose.position,x=.48,y=1.62,z=.83;
+  const desired=Math.atan2(-(x-px),-(z-pz)),delta=Math.atan2(Math.sin(desired-pose.yaw),Math.cos(desired-pose.yaw)),targetPitch=Math.atan2(y-py,Math.hypot(x-px,z-pz)),pitchDelta=targetPitch-pose.pitch;
+  const b=await canvas.boundingBox();if(!b)throw Error('NTC world canvas missing');
+  const cx=b.x+b.width/2,cy=b.y+b.height/2,dx=-delta/.004,dy=-pitchDelta/.004;
+  const parts=Math.max(1,Math.ceil(Math.max(Math.abs(dx)/Math.max(1,b.width/2-18),Math.abs(dy)/Math.max(1,b.height/2-18))));
+  if(Math.abs(dx)+Math.abs(dy)>=3){
+   const cdp=await page.context().newCDPSession(page);
+   try{for(let n=0;n<parts;n++){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+dx/parts,y:cy+dy/parts}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}}
+   finally{await cdp.detach();}
+   await page.waitForFunction(({yaw,pitch})=>{const el=document.querySelector('[data-testid="workshop-canvas"]'),a=Number(el?.dataset.yaw),p=Number(el?.dataset.pitch);return Math.abs(Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw)))<.016&&Math.abs(p-pitch)<.016;},{yaw:pose.yaw+delta,pitch:targetPitch},{timeout:12000});
+  }
+  await expect(page.locator('.scene-help')).toContainText('Контрольный адаптер ECT');await page.touchscreen.tap(cx,cy);
+ }else await aimAndUseFast(page,.48,1.62,.83,'Контрольный адаптер ECT');
+ await expect(popup).toBeVisible();
+}
+export async function closeNtcInspection(page,{touch=false}={}){
+ const popup=page.getByRole('dialog',{name:'Контроль ECT под капотом'}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
+ await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
+}
