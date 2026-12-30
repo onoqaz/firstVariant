@@ -1,0 +1,15 @@
+{
+  "uid": "event.d5dd19f956694f82c0a57e833c98a7",
+  "entity": "work.game.ux",
+  "op": 2,
+  "state": "active",
+  "summary": "W102: single responsive world tool rail fixes lamp and jumper overlap on phone.",
+  "reason": "User screenshot; remove separate absolute placement, keep both tools and actual touch interactions.",
+  "ref": "d5dd19f956694f82c0a57e833c98a70dc6a93914",
+  "next": "Qualify actual mobile and desktop geometry; then resume physical starter and charging migration.",
+  "related": [
+    "order.0008",
+    "order.0009"
+  ],
+  "at": "2026-12-30T18:48:40.379Z"
+}
