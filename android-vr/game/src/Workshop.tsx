@@ -537,10 +537,15 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   }
   const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target)actionRef.current(target.id,input,control);else missRef.current?.(input,control);};
   let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
-  let pendingTouch:{x:number;y:number}|null=null;
-  const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();pendingTouch=null;touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
+  let completedTouch:{x:number;y:number;at:number}|null=null;
+  // One tap commits on pointerup (including browsers that omit compatibility click).
+  // Consume only its matching compatibility click, even if a new drawer was mounted.
+  // A subsequent physical pointerdown invalidates the guard before its own controls run.
+  const clearCompletedTouch=()=>{completedTouch=null;};
+  const consumeCompletedTouch=(e:MouseEvent)=>{const tap=completedTouch;completedTouch=null;if(!tap||performance.now()-tap.at>=500||e.detail===0||Math.abs(e.clientX-tap.x)>6||Math.abs(e.clientY-tap.y)>6)return;const source=(e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities;if(source?.firesTouchEvents===false&&e instanceof PointerEvent&&e.pointerType==='mouse')return;e.preventDefault();e.stopImmediatePropagation();};
+  const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
   const touchMove=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-touchX,dy=e.clientY-touchY;touchDistance+=Math.abs(dx)+Math.abs(dy);if(touchDistance>2)touchDragged=true;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);touchX=e.clientX;touchY=e.clientY;};
-  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();pendingTouch=!inputBlockedRef.current&&!touchDragged&&e.type==='pointerup'?{x:e.clientX,y:e.clientY}:null;touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
+  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();if(!inputBlockedRef.current&&!touchDragged&&e.type==='pointerup'){completedTouch={x:e.clientX,y:e.clientY,at:performance.now()};usePicked(pick(e.clientX,e.clientY),'touch','canvas-tap');}touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
   touchUse.current=()=>{if(inputBlockedRef.current)return;usePicked(pick(),'unknown','touch-use');};
   const mouseMove=(e:MouseEvent)=>{
    if(inputBlockedRef.current){down=false;return;}
@@ -550,13 +555,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   };
   const md=(e:MouseEvent)=>{if(inputBlockedRef.current||performance.now()-lastTouchAt<500)return;renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
   const mu=()=>{down=false;};
-  // A touch tap is committed by the native click on the canvas, not pointerup:
-  // opening a contextual drawer before the compatibility click can activate a
-  // newly mounted control under the same finger. Drag/cancel produces no tap.
-  const click=(e:MouseEvent)=>{
-   if(performance.now()-lastTouchAt<500){const tap=pendingTouch;pendingTouch=null;if(tap&&!inputBlockedRef.current){e.preventDefault();usePicked(pick(tap.x,tap.y),'touch','canvas-tap');}return;}
-   pendingTouch=null;if(inputBlockedRef.current||dragged)return;usePicked(document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY),'mouse','canvas-click');
-  };
+  const click=(e:MouseEvent)=>{if(inputBlockedRef.current||dragged||performance.now()-lastTouchAt<500)return;usePicked(document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY),'mouse','canvas-click');};
   let focusMeterAfterUnlock=false;
   const keydown=(e:KeyboardEvent)=>{
    const focused=e.target instanceof HTMLElement?e.target:null;
@@ -584,6 +583,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const change=()=>{const locked=document.pointerLockElement===renderer.domElement;keys.clear();if(!locked&&focusMeterAfterUnlock){focusMeterAfterUnlock=false;requestAnimationFrame(()=>meterModeRef.current?.focus({preventScroll:true}));}};
   lockFn.current=()=>{if(inputBlockedRef.current)return;renderer.domElement.focus();try {void Promise.resolve(renderer.domElement.requestPointerLock?.()).catch(()=>{});}catch{/* drag fallback */}};
   const returnView=()=>{if(document.pointerLockElement===renderer.domElement)document.exitPointerLock?.();};
+  document.addEventListener('pointerdown',clearCompletedTouch,true);document.addEventListener('click',consumeCompletedTouch,true);
   renderer.domElement.addEventListener('pointerdown',touchDown);renderer.domElement.addEventListener('pointermove',touchMove);renderer.domElement.addEventListener('pointerup',touchUp);renderer.domElement.addEventListener('pointercancel',touchUp);
   renderer.domElement.addEventListener('mousedown',md);window.addEventListener('mouseup',mu);renderer.domElement.addEventListener('click',click);
   document.addEventListener('mousemove',mouseMove);document.addEventListener('pointerlockchange',change);
@@ -687,7 +687,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return()=>{if(debugVisualRef&&debugVisualRef.current===visualPort)debugVisualRef.current=null;sensorScene.dispose();ntcScene.dispose();smokeScene.dispose();harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+  return()=>{if(debugVisualRef&&debugVisualRef.current===visualPort)debugVisualRef.current=null;sensorScene.dispose();ntcScene.dispose();smokeScene.dispose();harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();document.removeEventListener('pointerdown',clearCompletedTouch,true);document.removeEventListener('click',consumeCompletedTouch,true);renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
    for(const l of [redLead,blackLead,jumperLead]){l.geometry.dispose();(l.material as T.Material).dispose();}
