@@ -1,3 +1,4 @@
+import {MentorGuidance} from './OrderEvidence';
 import {failedRetest} from './orderEvidence';
 import {hintLevel,hintProgressText} from './hintLadder';
 import ChargeSchematic from './ChargeSchematic';
@@ -28,5 +29,5 @@ export default function ChargeOrder({state:s,run}:{state:GameState;run:(a:Action
  <details className="journal"><summary>Записи · {chargeLatest(s.charge||[]).length} уникальных</summary><ol>{chargeLatest(s.charge||[]).map((r,i)=><li key={i}><span>{chargeRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></details></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'chargeControl'})}>Низкое DC при нормальных пульсациях</button><button onClick={()=>run({type:'diagnose',fault:'chargeRipple'})}>Избыточная переменная составляющая</button></div></div>}
  {s.phase==='repair'&&<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='chargeControl'?'Восстановить работу регулятора':'Восстановить выпрямитель'}</button>}
- {s.phase==='retest'&&<div className="card decision"><p className="tiny" id="charge-issue-readiness" data-testid="charge-issue-readiness" aria-live="polite">{issueReady?'✓ Контроль завершён. Можно выдать автомобиль.':failedRetest(s)}</p><button className="primary" disabled={!issueReady} aria-describedby="charge-issue-readiness" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}<button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ {s.phase==='retest'&&<div className="card decision"><p className="tiny" id="charge-issue-readiness" data-testid="charge-issue-readiness" aria-live="polite">{issueReady?'✓ Контроль завершён. Можно выдать автомобиль.':failedRetest(s)}</p><button className="primary" disabled={!issueReady} aria-describedby="charge-issue-readiness" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}<MentorGuidance/></>;
 }

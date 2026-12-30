@@ -1,17 +1,12 @@
 {
   "schema": 1,
-  "profile": "W83-free-harness-and-precision-markers",
-  "families": {
-    "wire": [
-      "order.0002",
-      "order.0004"
-    ],
-    "relay": [
-      "order.0008"
-    ]
-  },
+  "profile": "W84-physical-mentor-actual-course-reading",
+  "families": {},
   "systems": {
-    "world-economy": [
+    "world": [
+      "all"
+    ],
+    "hints": [
       "all"
     ]
   },

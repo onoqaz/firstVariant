@@ -204,3 +204,6 @@
 
 /* Door close-up: a recorded slot and the next repeatability sample use different states. */
 .door-trace .next{border-color:#d9b675;background:#3b3529}.door-trace .next strong{color:#ffe1a2}.body-checklist .control-grid>div{min-width:0;display:grid;gap:3px}.body-checklist [data-recorded='false']{color:#ebcf9a}.body-checklist [data-recorded='true']{color:#b8dbcb}
+
+/* Lazy source reader: text-only Markdown, wrapped rather than horizontally scrolling. */
+.course-material{display:grid;gap:8px;min-width:0;max-width:100%}.course-material h3{margin:6px 0}.course-source-text{font:400 14px/1.65 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;margin:0;padding:12px;background:#16282d;color:#e3ece7;border:1px solid #4c6569;border-radius:6px;min-width:0}.course-material a{overflow-wrap:anywhere}

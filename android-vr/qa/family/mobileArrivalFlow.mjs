@@ -28,8 +28,33 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  await page.getByTestId('move-w').waitFor({state:'visible',timeout:15000});
  const {x,markerY,z}=mentor.fixedAnchor;
  await aimAndUseTouch(page,x,markerY,z,mentorText);
+ await page.getByTestId('mentor-course-focus').waitFor({state:'visible',timeout:20000});
+ await page.getByTestId('course-source-text').waitFor({state:'visible',timeout:20000});
+ assert.equal(await page.getByTestId('course-material').getAttribute('data-module-id'),'01');
+ const lesson=await page.getByTestId('course-source-text').textContent();
+ assert.ok(lesson.includes('# Модуль 1. Основы электричества')&&lesson.includes('Закон Ома'));
+ const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
+ assert.equal((await saved()).hints,0);assert.equal((await saved()).mentorHint,undefined);
+ await page.getByTestId('course-mark-read').tap();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null')?.readCourseModules?.includes('01'));
+ // Acknowledging actual material is not a hint. Returning to the same NPC is a real touch.
+ assert.equal((await saved()).hints,0);
+ await page.getByTestId('mentor-course-return-bottom').tap();
+ await page.getByTestId('diagnostic-panel').waitFor({state:'hidden'});
+ await aimAndUseTouch(page,x,markerY,z,mentorText);
  await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='1',undefined,{timeout:15000});
+ assert.ok((await page.locator('.world-dialog').textContent()).includes('где энергия теряется'));
  assert.ok((await page.getByTestId('phase').textContent()).includes('Диагностика'));
+
+ // Real reload retains the explicit reading and allows the second physical
+ // consultation without asking the player to read the same module again.
+ await page.reload();await canvas.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.ready==='true');
+ await page.waitForFunction(()=>['owner','guarded'].includes(document.querySelector('[data-testid="save-writer"]')?.dataset.mode));
+ assert.deepEqual((await saved()).readCourseModules,['01']);
+ await aimAndUseTouch(page,x,markerY,z,mentorText);
+ await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='2',undefined,{timeout:15000});
+ assert.equal(await page.getByTestId('diagnostic-panel').isVisible(),false);
+ assert.ok((await page.locator('.world-dialog').textContent()).includes('При включённых фарах'));
 
  await canvas.scrollIntoViewIfNeeded();
  const cdp=await page.context().newCDPSession(page),mb=await page.getByTestId('move-w').boundingBox();

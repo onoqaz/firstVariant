@@ -25,3 +25,6 @@ export function OrderFeedback({state:s,dialog}:{state:GameState;dialog?:string})
  if(s.phase==='intro'||s.phase==='done')return null;
  return <span data-testid="order-feedback">{careerMessage(dialog||s.message)}</span>;
 }
+
+/** The panel informs; a mentor consultation is an interaction with the NPC. */
+export function MentorGuidance(){return <p className="tiny" data-testid="mentor-guidance">Нужен совет? Подойди к мастеру в боксе. Он назовёт материал КПК, а после прочтения поможет выбрать проверку.</p>;}

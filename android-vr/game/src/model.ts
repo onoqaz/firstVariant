@@ -23,7 +23,8 @@ import {sensorFixture,sensorProof,validSensorRecord,type SensorRecord,type Senso
 import {bodyFixture,bodyProof,bodyRetest,bodyLatest,bodyDiagnosisFeedback,type BodyRecord,type DoorPosition} from './bodyModel';
 import {chargeProof,chargeRetest,chargeLatest,chargeDiagnosisFeedback,type ChargeMode,type ChargeRecord} from './chargeModel';
 import {SLEEP_BRANCHES,sleepValue,sleepProof,sleepRetest,sleepFeedback,type SleepRecord,type SleepBranch} from './sleepModel';
-import {COURSE_LAB_IDS,type CourseLabId} from './courseCoverage';
+import {COURSE_LAB_IDS,COURSE_MODULES,type CourseLabId} from './courseCoverage';
+import {recommendMentorModule,mentorRecommendation} from './mentorStudy';
 import {cafeInitial,cafeReduce,validCafe,CAFE_REWARD,type CafeAction,type CafeState} from './cafeQuest';
 import {careerInitial,careerReduce,careerReward,validCareer,type CareerAction,type CareerState} from './tuningCareer';
 import {freshScanner,validScanner,scannerLinked,scannerStatus,type ScannerState,type ScannerBlock} from './scannerModel';
@@ -48,7 +49,7 @@ export interface GameState {
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black'; clampWire?:ClampWire|null; clampSetup?:ClampSetup; instrumentReadings?:InstrumentReading[];
   readings:Measurement[]; guess:Fault|null; hints:number; mentorHint?:MentorHintCursor; contactWork?:ContactWork;
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
-  knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; mechanicalProtocol?:true; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; readCourseModules?:string[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; mechanicalProtocol?:true; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
   harness?:HarnessState; doorWork?:DoorWork; shortWork?:ShortWork; ntc?:NtcRecord[];ntcTemp?:NtcTemp;ntcUnplugged?:boolean;timingMode?:TimingMode;timingRecords?:TimingRecord[];trim?:TrimState;scanner?:ScannerState;
   shopKnown?:boolean; ownedLamp?:boolean; lampMode?:ControlLampMode; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
@@ -72,7 +73,7 @@ export const isSensorCase=(fault:Fault):fault is 'sensorSignal'|'sharedReference
 export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point} | {type:'clamp';wire:ClampWire} | {type:'clampZero'} | {type:'clampReverse'}
- | {type:'timingMode';mode:TimingMode} | {type:'timingRecord';kind:TimingKind;timeDiv?:number;channels?:boolean;cursors?:TimingCursor} | {type:'scannerPlug'} | {type:'scannerIgnition'} | {type:'scannerSelect';block:ScannerBlock} | {type:'trimMode';mode:TrimMode} | {type:'trimBank';bank:TrimBank} | {type:'trimCapture';pid:TrimPid} | {type:'trimFlow'} | {type:'trimAdapt'} | {type:'ntcTemp';temp:NtcTemp} | {type:'ntcUnplug'} | {type:'ntcRecord';kind:'thermometer'|'scan'} | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'scopeSelect';lead:ScopeLead} | {type:'scopeProbe';node:ScopeNode} | {type:'scopeClear'} | {type:'recordSignal';kind:SignalRecord['kind'];settings?:ScopeSettings;mechanical?:MechanicalRequest} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'} | {type:'takeLamp'} | {type:'returnLamp'} | {type:'lampMode';mode:ControlLampMode}
+ | {type:'timingMode';mode:TimingMode} | {type:'timingRecord';kind:TimingKind;timeDiv?:number;channels?:boolean;cursors?:TimingCursor} | {type:'scannerPlug'} | {type:'scannerIgnition'} | {type:'scannerSelect';block:ScannerBlock} | {type:'trimMode';mode:TrimMode} | {type:'trimBank';bank:TrimBank} | {type:'trimCapture';pid:TrimPid} | {type:'trimFlow'} | {type:'trimAdapt'} | {type:'ntcTemp';temp:NtcTemp} | {type:'ntcUnplug'} | {type:'ntcRecord';kind:'thermometer'|'scan'} | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'scopeSelect';lead:ScopeLead} | {type:'scopeProbe';node:ScopeNode} | {type:'scopeClear'} | {type:'recordSignal';kind:SignalRecord['kind'];settings?:ScopeSettings;mechanical?:MechanicalRequest} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'readCourseModule';id:string} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean;readCourseModules?:string[]} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'} | {type:'takeLamp'} | {type:'returnLamp'} | {type:'lampMode';mode:ControlLampMode}
  | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'retryOrder'} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
 
@@ -81,7 +82,7 @@ export function initialState(seed=0):GameState {
   const order=requireOrder(seed);
   return {version:1,seed,variant:order.fault,orderUid:order.uid,phase:'intro',
     lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',clampWire:null,clampSetup:freshClamp(),instrumentReadings:[],
-    readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],courseBadges:[],mixture:[],signal:[],...(isSignalCase(order.fault)?{mechanicalProtocol:true as const}:{}),sleep:[],sleepMinutes:0,charge:[],chargeMode:'off',body:[],doorPosition:'A',...(order.fault==='fuse'?{shortWork:newShortWork()}:{}),...(isBodyCase(order.fault)?{doorWork:newDoorWork()}:{}),sensor:[],sensorMode:'A',...(isNtc(order.fault)?{ntc:[],ntcTemp:20 as const,ntcUnplugged:false}:{}),...(isTiming(order.fault)?{timingMode:'idle' as const,timingRecords:[]}:{}),...(isMixtureCase(order.fault)?{trim:initialTrim(),scanner:freshScanner()}:{}),message:'Первый день на СТО. Познакомься с мастером.'};
+    readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],courseBadges:[],readCourseModules:[],mixture:[],signal:[],...(isSignalCase(order.fault)?{mechanicalProtocol:true as const}:{}),sleep:[],sleepMinutes:0,charge:[],chargeMode:'off',body:[],doorPosition:'A',...(order.fault==='fuse'?{shortWork:newShortWork()}:{}),...(isBodyCase(order.fault)?{doorWork:newDoorWork()}:{}),sensor:[],sensorMode:'A',...(isNtc(order.fault)?{ntc:[],ntcTemp:20 as const,ntcUnplugged:false}:{}),...(isTiming(order.fault)?{timingMode:'idle' as const,timingRecords:[]}:{}),...(isMixtureCase(order.fault)?{trim:initialTrim(),scanner:freshScanner()}:{}),message:'Первый день на СТО. Познакомься с мастером.'};
 }
 export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):Record<ClassicPoint,number> {
   // Classic fixture dispatch; headlamp parameters/evidence share the authored circuit profile.
@@ -232,7 +233,7 @@ function storyInput(s:GameState):StoryInput{
  return {completed:completedSeeds(s),history:s.history||[],available:availableOrders(s),phase:s.phase,ending:s.storyEnding};
 }
 export const storyProgress=(s:GameState)=>storyOverview(storyInput(s));
-const careerCarry=(s:GameState)=>({xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,...(s.storyEnding?{storyEnding:s.storyEnding}:{}),shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[]});
+const careerCarry=(s:GameState)=>({xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,...(s.storyEnding?{storyEnding:s.storyEnding}:{}),shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[],readCourseModules:s.readCourseModules||[]});
 export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='storyChoose'){
     if(s.practice||s.storyEnding)return s;
@@ -242,9 +243,14 @@ export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='reset') return orderBySeed(a.seed)?{...initialState(a.seed),completed:[],recoveredIntro:false}:s;
   if(a.type==='recoverIntro'){
     if(s.practice||s.xp!==0||completedSeeds(s).length||s.recoveredIntro)return s;
-    return {...initialState(4),completed:[0,1,2,3],recoveredIntro:true,xp:400,cash:6000,message:'Восстановлены четыре вводных заказа по подтверждению игрока. Старые измерения не восстановлены.'};
+    return {...initialState(4),completed:[0,1,2,3],recoveredIntro:true,xp:400,cash:6000,readCourseModules:s.readCourseModules||[],message:'Восстановлены четыре вводных заказа по подтверждению игрока. Старые измерения не восстановлены.'};
   }
-  if(a.type==='practiceSetup')return orderBySeed(a.seed)?{...initialState(a.seed),practice:true,ownedLamp:a.ownedLamp,shopKnown:a.shopKnown,message:'Тренировка: прогресс основной смены не изменится.'}:s;
+  if(a.type==='practiceSetup')return orderBySeed(a.seed)?{...initialState(a.seed),practice:true,ownedLamp:a.ownedLamp,shopKnown:a.shopKnown,readCourseModules:a.readCourseModules||[],message:'Тренировка: прогресс основной смены не изменится.'}:s;
+  if(a.type==='readCourseModule'){
+    const module=COURSE_MODULES.find(m=>m.id===a.id);if(!module)return s;
+    if((s.readCourseModules||[]).includes(module.id))return s;
+    return {...s,readCourseModules:[...(s.readCourseModules||[]),module.id],message:'М'+module.id+' отмечен как прочитанный. Это не проверка знаний. Возвращайся к мастеру.'};
+  }
   if(a.type==='completeCourseLab')return {...s,courseBadges:[...new Set([...(s.courseBadges||[]),a.lab])],message:'Лабораторная исходного курса выполнена.'};
   if(a.type==='cafeQuest'){
     if(s.practice)return note(s,'Дополнительные сюжетные задачи сохраняются только в основной смене.');
@@ -572,9 +578,19 @@ export function reduce(s:GameState,a:Action):GameState {
       }else if(!hasRetest(s)||retestCondition(s))return note(s,failedRetest(s));
       return {...s,phase:'done',completed:s.practice?s.completed:[...new Set([...completedSeeds(s),s.seed])],history:[...(s.history||[]),{seed:s.seed,caseId:requireOrder(s.seed).legacyCaseId,fault:s.variant,orderUid:requireOrder(s.seed).uid,hints:s.hints,measurements:s.readings.slice(),...(s.instrumentReadings?.length?{instrumentReadings:s.instrumentReadings.slice()}:{}),...(s.mixture?.length?{mixture:s.mixture.slice()}:{}),...(s.signal?.length?{signal:s.signal.slice()}:{}),...(s.sleep?.length?{sleep:s.sleep.slice()}:{}),...(s.charge?.length?{charge:s.charge.slice()}:{}),...(s.body?.length?{body:s.body.slice()}:{}),...(s.sensor?.length?{sensor:s.sensor.slice()}:{}),...(s.harness&&harnessReady(s.harness)?{harness:s.harness}:{}),...(s.doorWork?{doorWork:s.doorWork}:{}),...(s.shortWork&&shortReady(s.shortWork)?{shortWork:s.shortWork}:{}),...(s.ntc?.length?{ntc:s.ntc.slice()}:{} ),...(s.timingRecords?.length?{timingRecords:s.timingRecords.slice()}:{}),...(s.trim?{trimRecords:s.trim.records.slice()}:{} )}].slice(-128),...(isChargeCase(s.variant)?{chargeMode:'off' as const}:{}),lights:false,tool:false,lampMode:undefined,mode:'off',red:null,black:null,clampWire:null,scopeWiring:undefined,...(s.scanner?{scanner:freshScanner()}:{} ),next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':physicalHarnessWorkflow(s)?'Заказ закрыт: фары работают. +100 XP · 1500 ₽ (игровые).':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
     case 'hint': {
+      if(s.phase==='intro'||s.phase==='done')return s;
+      const module=recommendMentorModule(s.seed);
+      if(!module)return note(s,'Мастер: Материал пока не загружен. Самостоятельную работу можно продолжить.');
+      if(!(s.readCourseModules||[]).includes(module.id))return note(s,mentorRecommendation(module));
       if(physicalHarnessWorkflow(s)){
-        const advice=s.phase==='retest'?'Подключи питание, включи фары и сравни их. Если причина осталась, можно начать заявку заново.':'Жгут под капотом доступен сразу. Проверь цепь мультиметром или трассировщиком, затем выключи питание, разъедини концы, сними приборы и работай на выбранном участке.';
-        return {...s,hints:s.hints+1,message:'Мастер: '+advice};
+        // The free physical repair has optional observations, not the old
+        // mandatory evidence checklist. Consultation still has three levels.
+        const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
+        const level=s.phase==='repair'?3:cursor?.level??3;
+        const advice=s.phase==='retest'?
+          (['Сравни работу обеих фар в том же режиме.','Подключи питание, включи фары и оцени их свет.','Если причина осталась, не выдавай машину: вернись к жгуту, можно начать заявку заново.'][level-1]):
+          (['Не меняй детали наугад. Осмотри жгут и сравни питание и массу.','Проверь цепь мультиметром или трассировщиком, найди подозрительный участок.','Отключи питание, разъедини фишки (разъёмы), сними приборы и работай на выбранном участке.'][level-1]);
+        return {...s,mentorHint:cursor,hints:s.hints+1,message:'Мастер: '+advice};
       }
       if(usesHintLadder(s.variant)&&(s.phase==='diagnose'||s.phase==='retest')){
         const after=s.phase==='retest',cursor=nextHintCursor(s.mentorHint,s.phase);
@@ -622,6 +638,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.signal!==undefined&&(!Array.isArray(d.signal)||d.signal.length>80||!d.signal.every(x=>x&&['scope','motor','mechanical'].includes(x.kind)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean'&&(x.capture===undefined||x.kind==='scope'&&validSignalCapture(x.capture,x.value))&&(x.mechanical===undefined||x.kind==='mechanical'&&validMechanicalRecord(x.mechanical,x.value)))))||
       (d.mixture!==undefined&&(!Array.isArray(d.mixture)||d.mixture.length>80||!d.mixture.every(x=>x&&['scan','smoke','fuel'].includes(x.kind)&&typeof x.target==='string'&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.advancedBadges!==undefined&&(!Array.isArray(d.advancedBadges)||d.advancedBadges.length>LAB_IDS.length||!d.advancedBadges.every(k=>LAB_IDS.includes(k))))||
+      (d.readCourseModules!==undefined&&(!Array.isArray(d.readCourseModules)||d.readCourseModules.length>COURSE_MODULES.length||new Set(d.readCourseModules).size!==d.readCourseModules.length||!d.readCourseModules.every(id=>COURSE_MODULES.some(m=>m.id===id))))||
       (d.courseBadges!==undefined&&(!Array.isArray(d.courseBadges)||d.courseBadges.length>COURSE_LAB_IDS.length||!d.courseBadges.every(k=>COURSE_LAB_IDS.includes(k))))||
       (d.cafeQuest!==undefined&&!validCafe(d.cafeQuest))||
       (d.compatCareer!==undefined&&!validCompat(d.compatCareer))||

@@ -90,7 +90,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await expect(page.getByText(feedback,{exact:true})).toHaveCount(1);
  await expect(page.locator('[data-testid="message"][role="status"] [data-testid="order-feedback"]')).toHaveCount(1);
  await testInfo.attach('starter-single-retest-feedback',{body:await page.locator('.console').screenshot(),contentType:'image/png'});
- for(const level of ['1','2','3']){await click('Спросить у мастера');await expect(page.getByTestId('mentor-hint-state')).toHaveAttribute('data-hint-level',level);}
+ // Progressive mentor access has its own real world + reading scenario; not repeated here.
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
  await click('Подключить питание цепи');await click('Включить пусковую нагрузку');
  await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');

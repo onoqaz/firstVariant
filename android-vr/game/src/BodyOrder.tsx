@@ -1,3 +1,4 @@
+import {MentorGuidance} from './OrderEvidence';
 import {DoorMotion,DoorTrace,ConnectorPanel} from './DoorWork';
 import {hintLevel,hintProgressText} from './hintLadder';
 import {failedRetest} from './orderEvidence';
@@ -38,5 +39,5 @@ export default function BodyOrder({state:s,run}:{state:GameState;run:(a:Action)=
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'doorHarness'})}>Потеря питания в жгуте двери</button><button onClick={()=>run({type:'diagnose',fault:'windowJam'})}>Подтверждённое механическое препятствие</button></div></div>}
  {s.phase==='repair'&&<><ConnectorPanel state={s} run={run}/><div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='doorHarness'?(s.doorWork?.connector.stage==='complete'?'Подтвердить ремонт X2':'Восстановить соединение жгута'):'Устранить механическое препятствие'}</button></div></>}
  {s.phase==='retest'&&<div className="card decision"><p className="tiny" id="body-issue-readiness" data-testid="body-issue-readiness" aria-live="polite">{issueReady?'✓ Контроль завершён. Можно выдать автомобиль.':failedRetest(s)}</p><button className="primary" disabled={!issueReady} aria-describedby="body-issue-readiness" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
- <button className="hint" aria-describedby={observing?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ <MentorGuidance/></>;
 }

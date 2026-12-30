@@ -6,12 +6,12 @@ import {text,type TextUid} from './data/texts';
 type HintProfile='headlamp'|Exclude<FamilyId,'voltage-drop'|'open'>;
 export type MentorHintPhase='diagnose'|'retest';
 export type MentorHintCursor=Readonly<{phase:MentorHintPhase;level:1|2|3}>;
-const profileFor=(fault:Fault):HintProfile=>{const family=familyFor(fault);return family==='voltage-drop'||family==='open'?'headlamp':family;};
-export const usesHintLadder=(fault:Fault)=>profileFor(fault)!==undefined;
+export const hintProfileFor=(fault:Fault):HintProfile=>{const family=familyFor(fault);return family==='voltage-drop'||family==='open'?'headlamp':family;};
+export const usesHintLadder=(fault:Fault)=>hintProfileFor(fault)!==undefined;
 type HintField='goal'|'retestGoal'|'broad'|'method'|'retestBroad'|'retestMethod';
 const key=(profile:HintProfile,field:HintField):TextUid=>`text.hint.${profile}.${field}`;
 export function hintGoal(fault:Fault,after:boolean):string{
- return text(key(profileFor(fault),after?'retestGoal':'goal'));
+ return text(key(hintProfileFor(fault),after?'retestGoal':'goal'));
 }
 export function hintLevel(cursor:MentorHintCursor|undefined,phase:string):0|1|2|3{
  return cursor&&cursor.phase===phase?cursor.level:0;
@@ -20,7 +20,7 @@ export function nextHintCursor(cursor:MentorHintCursor|undefined,phase:MentorHin
  return {phase,level:Math.min(3,hintLevel(cursor,phase)+1) as 1|2|3};
 }
 export function hintMethod(fault:Fault,cursor:MentorHintCursor):string|undefined{
- const profile=profileFor(fault);if(!profile||cursor.level===3)return;
+ const profile=hintProfileFor(fault);if(!profile||cursor.level===3)return;
  const after=cursor.phase==='retest';
  return text(key(profile,cursor.level===1?(after?'retestBroad':'broad'):(after?'retestMethod':'method')));
 }

@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import ScopeInstrument from './ScopeInstrument';
-import {OrderEvidence} from './OrderEvidence';
+import {OrderEvidence,MentorGuidance} from './OrderEvidence';
 import {blankCursor,isTiming,timingFixture,timingTrace,timingAngle,timingCursorsValid,timingRecordText,type TimingMode,type TimingCursor} from './engineEvidenceModel';
 import {scopeReady,type Action,type GameState} from './model';
 export default function TimingOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
@@ -29,5 +29,5 @@ export default function TimingOrder({state:s,run}:{state:GameState;run:(a:Action
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'timingThermal'})}>Команда реализуется, но искажён вход ограничения</button><button onClick={()=>run({type:'diagnose',fault:'timingReference'})}>Искра не совпадает с целью: нарушение угловой опоры</button></div></div>}
  {s.phase==='repair'&&<div className="card decision"><p>Никакого изменения угла или калибровки. Согласованный профильный пост подтверждает восстановление только доказанного входа/синхронизации.</p><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='timingThermal'?'Принять восстановление доказанного входа':'Принять документированное восстановление опоры'}</button></div>}
  {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
- <button className="hint" aria-describedby={s.phase==='diagnose'||s.phase==='retest'?'mentor-hint-state':undefined} onClick={()=>run({type:'hint'})}>Спросить у мастера</button></>;
+ <MentorGuidance/></>;
 }
