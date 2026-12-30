@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
+import {addVaz2101Visual} from './Vaz2101Visual';
+import type {VehicleVisualStyle} from './data/vehicleCatalog';
 
 /**
  * Visual shell of fictional compact workshop cars. Metres; front +Z,
@@ -125,19 +127,22 @@ export function addWorkshopVehicleShell(car:T.Group){
   cylinder(outer+sign*.032,.35,z,.070,.020,steel);
  }
  // Bumpers, grille and separate lens materials (the caller still controls emissive lights).
- box(0,.49,1.975,1.78,.18,.12,trim);
- box(0,.67,1.966,.66,.22,.06,trim);
- for(let i=0;i<6;i++)box(-.275+i*.11,.67,2.00,.035,.17,.018,steel);
- for(const x of [-.61,.61])box(x,.72,1.975,.50,.26,.058,trim);
- const left=box(-.61,.72,1.997,.46,.23,.04,material('#b8b8a3',.38));
- const right=box(.61,.72,1.997,.46,.23,.04,material('#b8b8a3',.38));
- box(0,.43,2.055,.42,.12,.025,reverseLamp);
- box(0,.49,-1.98,1.78,.17,.10,trim);
+ const genericTrim=new T.Group();car.add(genericTrim);
+ box(0,.49,1.975,1.78,.18,.12,trim,genericTrim);
+ box(0,.67,1.966,.66,.22,.06,trim,genericTrim);
+ for(let i=0;i<6;i++)box(-.275+i*.11,.67,2.00,.035,.17,.018,steel,genericTrim);
+ for(const x of [-.61,.61])box(x,.72,1.975,.50,.26,.058,trim,genericTrim);
+ const left=box(-.61,.72,1.997,.46,.23,.04,material('#b8b8a3',.38),genericTrim);
+ const right=box(.61,.72,1.997,.46,.23,.04,material('#b8b8a3',.38),genericTrim);
+ box(0,.43,2.055,.42,.12,.025,reverseLamp,genericTrim);
+ box(0,.49,-1.98,1.78,.17,.10,trim,genericTrim);
  for(const x of [-.59,.59]){
-  box(x,.69,-1.98,.45,.18,.055,rearLamp);
-  box(x-Math.sign(x)*.14,.69,-2.012,.115,.105,.018,reverseLamp);
+  box(x,.69,-1.98,.45,.18,.055,rearLamp,genericTrim);
+  box(x-Math.sign(x)*.14,.69,-2.012,.115,.105,.018,reverseLamp,genericTrim);
  }
- box(0,.69,-1.992,.42,.12,.026,reverseLamp);
+ box(0,.69,-1.992,.42,.12,.026,reverseLamp,genericTrim);
+ const classicTrim=addVaz2101Visual(car,left.material,right.material);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{genericTrim.visible=style==='generic';classicTrim.visible=style==='vaz-2101';};
  // Open hood, hinged near the cowl. Tapered plan, separate underside reinforcements.
  const hoodPlan=new T.Shape();
  hoodPlan.moveTo(-.83,-.74);hoodPlan.lineTo(.83,-.74);hoodPlan.lineTo(.77,.70);
@@ -147,5 +152,5 @@ export function addWorkshopVehicleShell(car:T.Group){
  const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
- return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin};
+ return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin,setVisualStyle};
 }

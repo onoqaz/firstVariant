@@ -1,0 +1,18 @@
+{
+  "vehicle.model.vaz-2101": {
+    "nameTextUid": "text.vehicle.model.vaz-2101.name",
+    "engineUid": "engine.vaz-2101",
+    "bodyProfile": "sedan",
+    "visualStyle": "vaz-2101",
+    "compatibleFamilyUids": [
+      "family.voltage-drop"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": false,
+      "engineControlUnit": false
+    },
+    "noteTextUid": "text.vehicle.model.vaz-2101.note",
+    "historySource": "https://www.lada-image.ru/about/for_press/news/lada_50_let_istorii_/"
+  }
+}

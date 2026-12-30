@@ -1,11 +1,7 @@
 {
   "schema": 1,
-  "profile": "W89-physical-fuse-branch-work",
-  "families": {
-    "light": [
-      "order.0003"
-    ]
-  },
+  "profile": "W90-first-real-vaz-2101",
+  "families": {},
   "systems": {},
   "smoke": true,
   "course": "none"

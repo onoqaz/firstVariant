@@ -22,5 +22,15 @@
   "text.vehicle.0022.name": "Каштановый универсал",
   "text.vehicle.0023.name": "Серебристый хэтчбек",
   "text.vehicle.0024.name": "Графитовый лифтбек",
-  "text.vehicle.0025.name": "Бежевый хэтчбек"
+  "text.vehicle.0025.name": "Бежевый хэтчбек",
+  "text.vehicle.model.vaz-2101.name": "ВАЗ-2101 · 1,2 л",
+  "text.vehicle.model.vaz-2101.note": "Модель и характеристики двигателя — заводские справочные данные; кузов и электрическая цепь заказа упрощены для игровой диагностики. Это не заводская схема проводки и не инструкция по ремонту конкретного автомобиля.",
+  "text.engine.vaz-2101.name": "2101",
+  "text.fuel.carburetor.name": "Карбюратор",
+  "text.fuel.central-injection.name": "Центральный впрыск (моновпрыск)",
+  "text.fuel.port-injection.name": "Распределённый впрыск",
+  "text.ignition.contact-distributor.name": "Контактное зажигание с распределителем",
+  "text.ignition.electronic-distributor.name": "Электронное зажигание с распределителем",
+  "text.ignition.distributorless.name": "Зажигание без механического распределителя",
+  "text.ignition.coil-on-plug.name": "Индивидуальные катушки зажигания"
 }

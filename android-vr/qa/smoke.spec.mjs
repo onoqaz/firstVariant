@@ -74,7 +74,15 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
-  await captureWorkshopSpawn(page,testInfo,'desktop-sedan-workshop-spawn');
+  await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
+  await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
+  const passport=page.getByTestId('vehicle-passport');await expect(passport).toHaveAttribute('data-model-uid','vehicle.model.vaz-2101');
+  await passport.locator('summary').click();
+  await expect(passport).toContainText('Карбюратор');await expect(passport).toContainText('Контактное зажигание с распределителем');
+  await expect(passport).toContainText('43,2 кВт');await expect(passport).toContainText('Нет в штатной комплектации');
+  await expect(passport).toContainText('не заводская схема проводки');
+  await passport.locator('summary').click();
+  await captureWorkshopSpawn(page,testInfo,'desktop-vaz-2101-workshop-spawn');
   const desktop=await scrollGeometry(page);
   await testInfo.attach('desktop-scroll-before',{body:JSON.stringify(desktop,null,2),contentType:'application/json'});
   console.log('Desktop scroll before: '+JSON.stringify(desktop));
@@ -290,7 +298,9 @@ test.describe('mobile', () => {
     await page.getByRole('button',{name:'Заказ', exact:true}).tap();
     await expect(page.getByTestId('phase')).toContainText('Знакомство');
     await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();
-    await captureWorkshopSpawn(page,testInfo,'mobile-sedan-workshop-spawn',{touch:true});
+    await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
+    await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
+    await captureWorkshopSpawn(page,testInfo,'mobile-vaz-2101-workshop-spawn',{touch:true});
     await page.getByRole('button',{name:'Включить фары',exact:true}).tap();
     await page.getByRole('button',{name:'Взять мультиметр',exact:true}).tap();
     const originalWidth=(await page.locator('.console').boundingBox()).width;

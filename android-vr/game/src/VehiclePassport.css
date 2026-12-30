@@ -1,0 +1,4 @@
+.vehicle-passport{width:100%;margin-top:4px;border-top:1px solid #506260;padding-top:7px;color:#dce8e3;font-size:12px}
+.vehicle-passport summary{cursor:pointer;padding:7px 0;color:#e9c77f;font-weight:650}
+.vehicle-passport dl{display:grid;grid-template-columns:minmax(75px,.85fr) minmax(0,1.3fr);gap:6px 10px;margin:8px 0}
+.vehicle-passport dt{color:#a8bfba}.vehicle-passport dd{margin:0;overflow-wrap:anywhere}.vehicle-passport a{color:#a8d6ce;overflow-wrap:anywhere}.vehicle-passport p{line-height:1.6;margin:8px 0 0}.vehicle-passport small{display:block;line-height:1.35;color:#c3d0c8}
