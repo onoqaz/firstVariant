@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "profile": "E01-shared-assembly-components",
+  "profile": "W99-generator-adaptation",
   "families": {
-    "relayupgrade": [
-      "order.0033"
+    "charge": [
+      "order.0016"
     ],
-    "ignitionupgrade": [
-      "order.0034"
+    "generatorupgrade": [
+      "order.0035"
     ]
   },
   "systems": {},

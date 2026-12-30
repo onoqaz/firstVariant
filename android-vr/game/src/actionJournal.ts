@@ -1,3 +1,4 @@
+import {generatorUpgradeCost,generatorUpgradeResult} from './generatorUpgrade';
 import {ignitionUpgradeCost,ignitionUpgradeResult} from './ignitionUpgrade';
 import {relayUpgradeCost,relayUpgradeVoltage} from './relayUpgrade';
 import {injectorResult,injectorPulse} from './injectorWork';
@@ -69,6 +70,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isCharge(s.variant)){const stage:Data={mode:s.chargeMode??'off',recordCount:s.charge?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isBody(s.variant)){const stage:Data={position:s.doorPosition??'A',recordCount:s.body?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;if(s.doorWork){stage.traceCount=s.doorWork[s.repaired?'after':'before'].length;stage.stage=s.doorWork.connector.stage;}return stage;}
+ if(s.generatorUpgradeWork){const r=generatorUpgradeResult(s);return {open:s.generatorUpgradeWork.open,installed:s.generatorUpgradeWork.installed.length,connected:s.generatorUpgradeWork.connected.length,cost:generatorUpgradeCost(s.generatorUpgradeWork),mode:s.chargeMode,output:r.output,net:r.net,lamp:r.lamp};}
  if(s.ignitionUpgradeWork)return {open:s.ignitionUpgradeWork.open,removed:s.ignitionUpgradeWork.removed.length,installed:s.ignitionUpgradeWork.installed.length,connected:s.ignitionUpgradeWork.connected.length,cost:ignitionUpgradeCost(s.ignitionUpgradeWork),status:ignitionUpgradeResult(s)};
  if(s.relayUpgradeWork)return {open:s.relayUpgradeWork.open,groundOpen:s.relayUpgradeWork.groundOpen,installed:s.relayUpgradeWork.installed,partCount:Object.keys(s.relayUpgradeWork.parts).length,connections:s.relayUpgradeWork.links.length,cost:relayUpgradeCost(s.relayUpgradeWork),lampVoltage:relayUpgradeVoltage(s).lamp};
  if(s.injectorWork)return {target:s.injectorWork.target,connected:s.injectorWork.connected,testerHeld:s.injectorWork.held,response:injectorPulse(s.injectorWork),status:injectorResult(s),replacedCount:s.injectorWork.serviced.length};

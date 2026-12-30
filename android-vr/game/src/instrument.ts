@@ -2,6 +2,7 @@ import {inFamily} from './data/orderCatalog';
 import {isTiming,trimFixture} from './engineEvidenceModel';
 // All instruments operate on fictional, labeled teaching terminals, not real pinouts.
 // DC and AC voltage use two probes; current uses an isolated virtual clamp on a conductor.
+import {generatorUpgradeResult} from './generatorUpgrade';
 import {chargeFixture} from './chargeModel';
 import {bodyFixture} from './bodyModel';
 import {SLEEP_BRANCHES,sleepFixture,sleepValue,type SleepBranch} from './sleepModel';
@@ -10,7 +11,7 @@ import {sensorFixture,type SensorKind} from './sensorModel';
 import type {GameState,Fault,Point} from './model';
 export const EXTRA_POINTS={generatorPlus:'Генератор B+',generatorCase:'Корпус генератора (31)',doorFeed:'Питание до жгута',doorMotorPlus:'Привод +',doorMotorMinus:'Привод −',sleepBodyIn:'F-B вход',sleepBodyOut:'F-B выход',sleepAudioIn:'F-A вход',sleepAudioOut:'F-A выход',sleepComfortIn:'F-C вход',sleepComfortOut:'F-C выход',sensorRefSource:'Источник опоры',sensorRefA:'Опора A',sensorRefB:'Опора B',sensorGndA:'Масса A',sensorGndB:'Масса B',sensorASignal:'Сигнал A у датчика',sensorAInput:'Вход A',sensorBSignal:'Сигнал B у датчика',sensorBInput:'Вход B',ntcSupply:'Источник опоры ECT',ntcInput:'Вход ECT',ntcReturn:'Возврат ECT',ntcGround:'Опорная масса ЭБУ',ntcPin1:'Вывод 1 NTC',ntcPin2:'Вывод 2 NTC',scopeSource:'Источник сигнала',scopeReceived:'Сигнал после соединения',scopeGround:'Опорная масса',trimSource:'Источник 12 В',trimFeed:'Вход нагрузки подачи',trimGround:'Возврат нагрузки',timingTdc:'Адаптер ВМТ сжатия',timingSpark:'Адаптер события искры',timingGround:'Опорная масса архива'} as const;
 export type ExtraPoint=keyof typeof EXTRA_POINTS;
-export const WIRES={starterCable:'Силовой провод стартера',lampWire:'Провод правой фары',motorWire:'Отдельный провод привода',motorPair:'Оба провода привода',batteryCable:'Один провод АКБ',sleepBodyWire:'Ветвь кузова',sleepAudioWire:'Ветвь аудио',sleepComfortWire:'Ветвь комфорта'} as const;
+export const WIRES={starterCable:'Силовой провод стартера',lampWire:'Провод правой фары',motorWire:'Отдельный провод привода',motorPair:'Оба провода привода',batteryCable:'Один провод АКБ',generatorCable:'Выходной провод генератора',sleepBodyWire:'Ветвь кузова',sleepAudioWire:'Ветвь аудио',sleepComfortWire:'Ветвь комфорта'} as const;
 export type ClampWire=keyof typeof WIRES;
 export type ClampDirection=1|-1;
 export type ClampSetup=Readonly<{zeroed:boolean;direction:ClampDirection}>;
@@ -23,25 +24,26 @@ export const INSTRUMENT_MODE_LABELS:Readonly<Record<InstrumentMode,string>>={V:'
 export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
 // Capability boundary: a measuring tool sees only circuit state, probe selection
 // and two read-only simulation queries; it cannot reach XP, save or NPC state.
-export type InstrumentCircuitState=Readonly<Pick<GameState,'variant'|'repaired'|'lights'|'isolated'|'chargeMode'|'doorPosition'|'sleepMinutes'|'ntcTemp'|'ntcUnplugged'|'sensorMode'>> & {readonly trim?:Readonly<Pick<NonNullable<GameState['trim']>,'mode'>>};
+export type InstrumentCircuitState=Readonly<Pick<GameState,'variant'|'repaired'|'lights'|'isolated'|'chargeMode'|'generatorUpgradeWork'|'doorPosition'|'sleepMinutes'|'ntcTemp'|'ntcUnplugged'|'sensorMode'>> & {readonly trim?:Readonly<Pick<NonNullable<GameState['trim']>,'mode'>>};
 export type MeterReadState=InstrumentCircuitState&Readonly<Pick<GameState,'tool'|'mode'|'red'|'black'|'clampWire'|'clampSetup'>>;
 export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number}
 export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean;clampDirection?:ClampDirection};
 export const isCharge=(f:Fault)=>inFamily(f,'charge');
+const isGeneratorUpgrade=(f:Fault)=>inFamily(f,'generator-upgrade');
 export const isBody=(f:Fault)=>inFamily(f,'body');
 export const isSleep=(f:Fault)=>inFamily(f,'sleep');
 export const isSensor=(f:Fault)=>inFamily(f,'sensor');
 export const isStarter=(f:Fault)=>inFamily(f,'starter');
 export const isRelay=(f:Fault)=>inFamily(f,'relay');
 export const isTrimCase=(f:Fault):f is 'intakeLeak'|'fuelSupply'=>inFamily(f,'mixture');
-export const isSpecialMeter=(f:Fault)=>isTrimCase(f)||isCharge(f)||isBody(f)||isSleep(f)||isSensor(f)||isNtc(f);
+export const isSpecialMeter=(f:Fault)=>isTrimCase(f)||isCharge(f)||isGeneratorUpgrade(f)||isBody(f)||isSleep(f)||isSensor(f)||isNtc(f);
 export const noMeter=(f:Fault)=>inFamily(f,'signal')||inFamily(f,'timing')||inFamily(f,'ignition')||inFamily(f,'injector')||inFamily(f,'ignition-upgrade');
 export const SLEEP_POINTS:Record<SleepBranch,[ExtraPoint,ExtraPoint]>={body:['sleepBodyIn','sleepBodyOut'],audio:['sleepAudioIn','sleepAudioOut'],comfort:['sleepComfortIn','sleepComfortOut']};
 export const SENSOR_POINTS:Record<Exclude<SensorKind,'scan'>,ExtraPoint[]>={reference:['sensorRefSource','sensorRefA','sensorRefB'],ground:['sensorGndA','sensorGndB'],signalA:['sensorASignal','sensorAInput'],signalB:['sensorBSignal','sensorBInput']};
 export function meterPoints(f:Fault):Point[]{
  if(noMeter(f))return [];
  if(isTrimCase(f))return ['trimSource','trimFeed','trimGround'];
- if(isCharge(f))return ['batteryPlus','batteryMinus','generatorPlus','generatorCase'];
+ if(isCharge(f)||isGeneratorUpgrade(f))return ['batteryPlus','batteryMinus','generatorPlus','generatorCase'];
  if(isBody(f))return ['batteryPlus','batteryMinus','doorFeed','doorMotorPlus','doorMotorMinus'];
  if(isSleep(f))return ['batteryPlus','batteryMinus',...SLEEP_BRANCHES.flatMap(b=>SLEEP_POINTS[b])];
  if(isNtc(f))return ['ntcSupply','ntcInput','ntcReturn','ntcGround','ntcPin1','ntcPin2'];
@@ -51,6 +53,7 @@ export function meterPoints(f:Fault):Point[]{
  return ['batteryPlus','batteryMinus','fuseIn','fuseOut','lampPlus','lampMinus'];
 }
 export function clampWires(f:Fault):ClampWire[]{
+ if(isGeneratorUpgrade(f))return ['generatorCable','batteryCable'];
  if(noMeter(f)||isTrimCase(f)||isCharge(f)||isSensor(f)||isNtc(f))return [];
  if(isBody(f))return ['motorWire','motorPair'];
  if(isSleep(f))return ['batteryCable','sleepBodyWire','sleepAudioWire','sleepComfortWire'];
@@ -74,6 +77,8 @@ export function specialVoltage(s:InstrumentCircuitState,red:Point,black:Point,mo
   const f=chargeFixture(s.variant,s.repaired,s.chargeMode||'off');
   if(mode==='AC'){const positive=(p:Point)=>p==='batteryPlus'||p==='generatorPlus';return positive(red)!==positive(black)?f.ripple:0;}
   potentials={batteryPlus:f.battery,batteryMinus:0,generatorPlus:f.generator,generatorCase:0};
+ }else if(isGeneratorUpgrade(s.variant)){
+  const f=generatorUpgradeResult(s);potentials={batteryPlus:f.battery,batteryMinus:0,generatorPlus:f.generator,generatorCase:0};
  }else if(s.variant==='doorHarness'||s.variant==='windowJam'){
   const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);
   potentials={batteryPlus:12.4,batteryMinus:0,doorFeed:s.lights?12.4:0,doorMotorPlus:f.voltage,doorMotorMinus:0};
@@ -100,6 +105,7 @@ export function clampReading(s:InstrumentCircuitState,wire:ClampWire,legacyLampV
   return {value:wire==='batteryCable'?f.total:wire in branches?f.currents[branches[wire as keyof typeof branches]]:0,unit:'мА'};
  }
  if(s.isolated||!s.lights)return {value:0,unit:'А'};
+ if(isGeneratorUpgrade(s.variant)){const f=generatorUpgradeResult(s);return {value:wire==='generatorCable'?f.output:f.net,unit:'А'};}
  if(s.variant==='doorHarness'||s.variant==='windowJam')return {value:wire==='motorPair'?0:bodyFixture(s.variant,s.repaired,s.doorPosition||'A',true).current,unit:'А'};
  if(isStarter(s.variant)){
   const fault=s.repaired?null:s.variant,emf=fault==='battery'?12:12.6,internal=fault==='battery'?.055:.015,rp=fault==='starterSupply'?.045:0,rn=fault==='starterGround'?.045:0;
@@ -123,7 +129,7 @@ export function readMeter(s:MeterReadState,port:Readonly<CircuitReadPort>):{valu
  return value===null?null:{value,unit:s.mode==='AC'?'В AC':s.mode==='mV'?'мВ':'В'};
 }
 export function instrumentContext(s:InstrumentCircuitState):string{
- return isTrimCase(s.variant)?'trim:'+(s.trim?.mode||'idle')+':'+(s.lights?'on':'off'):isNtc(s.variant)?'ntc:'+(s.ntcTemp||20)+':'+(s.lights?'on':'off')+':'+(s.ntcUnplugged?'disconnected':'connected'):isCharge(s.variant)?'charge:'+(s.chargeMode||'off'):isBody(s.variant)?'door:'+(s.doorPosition||'A')+':'+(s.lights?'on':'off'):isSleep(s.variant)?'sleep:'+(s.sleepMinutes||0):isSensor(s.variant)?'sensor:'+(s.sensorMode||'A')+':'+(s.lights?'on':'off'):'circuit:'+(s.lights?'load':'off');
+ return isTrimCase(s.variant)?'trim:'+(s.trim?.mode||'idle')+':'+(s.lights?'on':'off'):isNtc(s.variant)?'ntc:'+(s.ntcTemp||20)+':'+(s.lights?'on':'off')+':'+(s.ntcUnplugged?'disconnected':'connected'):isGeneratorUpgrade(s.variant)?'generator-upgrade:'+(s.chargeMode||'off'):isCharge(s.variant)?'charge:'+(s.chargeMode||'off'):isBody(s.variant)?'door:'+(s.doorPosition||'A')+':'+(s.lights?'on':'off'):isSleep(s.variant)?'sleep:'+(s.sleepMinutes||0):isSensor(s.variant)?'sensor:'+(s.sensorMode||'A')+':'+(s.lights?'on':'off'):'circuit:'+(s.lights?'load':'off');
 }
 export function instrumentLatest(records:InstrumentReading[]):InstrumentReading[]{
  const map=new Map<string,InstrumentReading>();for(const r of records)map.set([r.mode,r.red,r.black,r.wire,r.context,r.afterRepair,r.mode==='clamp'?(r.clampDirection??1):''].join(':'),r);return [...map.values()].slice(-160);

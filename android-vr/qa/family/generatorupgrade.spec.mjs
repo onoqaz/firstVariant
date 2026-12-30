@@ -1,0 +1,26 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {scenarioRef} from './projectRegistry.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
+import {aimAndUseTouch} from './spatial.mjs';
+const anchor=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors.charge;
+const service=JSON.parse(readFileSync(new URL('../../game/src/data/generatorUpgrade.json',import.meta.url),'utf8'));
+const sc=scenarioRef('generatorupgrade','L4-ADAPT-C');
+test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+test(`${sc.caseId}: physical generator adaptation, output and battery balance`,async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('genupgrade-'+name),message=page.getByTestId('message');
+ const use=async name=>id(name).tap({timeout:15000});
+ const status=async(state,lamp)=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(id('lamp')).toHaveAttribute('data-state',lamp);await expect(id('world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-generator-upgrade',state);await expect(canvas).toHaveAttribute('data-generator-upgrade-lamp',lamp);};
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const meter=page.getByTestId('instrument-panel'),tap=async el=>el.tap({timeout:15000}),clear=()=>tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));
+ const readCurrent=async (output,net)=>{await tap(meter.getByRole('button',{name:'Взять мультиметр',exact:true}));await tap(meter.getByTestId('meter-mode-clamp'));await tap(meter.getByTestId('clamp-zero'));await tap(meter.getByTestId('wire-generatorCable'));await expect(meter.getByTestId('meter-reading')).toContainText(output.toFixed(2));await clear();await tap(meter.getByTestId('wire-batteryCable'));await expect(meter.getByTestId('meter-reading')).toContainText(net.toFixed(2));await clear();await tap(meter.getByRole('button',{name:'Вернуть мультиметр',exact:true}));};
+ const readVoltage=async(programmed)=>{await tap(meter.getByRole('button',{name:'Взять мультиметр',exact:true}));await tap(meter.getByTestId('meter-mode-V'));await tap(meter.getByTestId('point-generatorPlus'));await tap(meter.getByTestId('point-generatorCase'));await expect(meter.getByTestId('meter-reading')).toContainText(programmed.toFixed(2));await clear();await tap(meter.getByRole('button',{name:'Вернуть мультиметр',exact:true}));};
+ const startWork=async()=>{await use('begin');await phase('Ремонт');await use('disconnect');await use('belt');await use('remove');};
+ const install=async(group,part)=>{await use('part-'+part);await use('install-'+group);};
+ const kit=async excitation=>{await install('generator','G222');await install('mount','Mkit');await install('pulley','Pkit');await install('regulator','R222');await install('harness','Hkit');await install('excitation',excitation);await use('connect-harness');await use('connect-excitation');await use('belt');await use('assemble');await phase('Контроль результата');};
+ expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
+ await closePanel(page);await aimAndUseTouch(page,...anchor.position,anchor.label);const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();
+ await use('mode-idle');await status('charging','off');await use('mode-load');await status('deficit','off');await readCurrent(service.fixture.stockRated,service.fixture.stockRated-service.fixture.addedLoad);await frame('stock-current-deficit-lamp-off');await use('mode-off');await use('power');await startWork();await use('part-Pwrong');await use('install-pulley');await expect(message).toContainText('не подтверждены');await kit('Ewrong');await use('power');await use('mode-load');await status('deficit','on');await use('finish');await expect(message).toContainText('не готова');await frame('wrong-excitation');
+ await use('retry');await phase('Диагностика');await use('power');await startWork();await kit('Ekit');await use('power');await use('mode-idle');await status('charging','off');await use('mode-load');await status('charging','off');await readCurrent(service.fixture.addedLoad+service.fixture.targetCharge,service.fixture.targetCharge);await readVoltage(service.fixture.chargeVoltageLoad+service.fixture.drop);await frame('new-generator-current');await use('finish');await phase('Заказ выдан');
+ await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap({timeout:15000});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

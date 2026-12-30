@@ -202,5 +202,14 @@
         "uid": "order.0034"
       }
     ]
+  },
+  {
+    "name": "generatorupgrade",
+    "spec": "generatorupgrade.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0035"
+      }
+    ]
   }
 ]

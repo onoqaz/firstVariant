@@ -8,7 +8,8 @@
       "family.voltage-drop",
       "family.ignition",
       "family.relay-upgrade",
-      "family.ignition-upgrade"
+      "family.ignition-upgrade",
+      "family.generator-upgrade"
     ],
     "capabilities": {
       "electrical": "12v",

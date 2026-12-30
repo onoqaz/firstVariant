@@ -168,5 +168,10 @@
     "seed": 33,
     "caseId": "L4-ADAPT-B",
     "fault": "ignitionUpgrade"
+  },
+  "order.0035": {
+    "seed": 34,
+    "caseId": "L4-ADAPT-C",
+    "fault": "generatorUpgrade"
   }
 }

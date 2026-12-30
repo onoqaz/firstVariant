@@ -1,0 +1,168 @@
+{
+  "dialog": "Адаптация генератора",
+  "source": "https://www.pramo.ru/company/Pramo_2024_web.pdf#page=41",
+  "partsSource": "https://www.pramo.ru/company/Pramo_2024_web.pdf#page=63",
+  "budget": 8500,
+  "labor": 900,
+  "testing": 400,
+  "groups": [
+    {
+      "id": "generator",
+      "label": "Генератор",
+      "x": 88,
+      "y": 65
+    },
+    {
+      "id": "mount",
+      "label": "Крепление",
+      "x": 264,
+      "y": 65
+    },
+    {
+      "id": "pulley",
+      "label": "Шкив и привод",
+      "x": 88,
+      "y": 157
+    },
+    {
+      "id": "regulator",
+      "label": "Регулятор",
+      "x": 264,
+      "y": 157
+    },
+    {
+      "id": "harness",
+      "label": "Силовой поджгут",
+      "x": 88,
+      "y": 249
+    },
+    {
+      "id": "excitation",
+      "label": "Возбуждение и лампа",
+      "x": 264,
+      "y": 249
+    }
+  ],
+  "parts": {
+    "generator": [
+      {
+        "id": "G222",
+        "label": "Г222.3701 · 14 В / 52 А, ВАЗ-2104/05/07",
+        "price": 4200,
+        "compatible": true,
+        "mount": true,
+        "rated": 52
+      },
+      {
+        "id": "G221",
+        "label": "Г221А.3701 · 14 В / 45 А, штатное семейство",
+        "price": 3100,
+        "compatible": false,
+        "mount": true,
+        "rated": 45
+      }
+    ],
+    "mount": [
+      {
+        "id": "Mkit",
+        "label": "Согласованное крепление макета",
+        "price": 500,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Munknown",
+        "label": "Похожее крепление · нет подтверждения",
+        "price": 200,
+        "compatible": false,
+        "mount": false
+      }
+    ],
+    "pulley": [
+      {
+        "id": "Pkit",
+        "label": "Согласованный профиль и соосность шкива",
+        "price": 350,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Pwrong",
+        "label": "Другой профиль шкива",
+        "price": 180,
+        "compatible": false,
+        "mount": false
+      }
+    ],
+    "regulator": [
+      {
+        "id": "R222",
+        "label": "Щёточный узел с регулятором Г222-11 (каталожная комплектация)",
+        "price": 500,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "R221",
+        "label": "Штатная внешняя схема регулирования Г221А",
+        "price": 250,
+        "compatible": false,
+        "mount": true
+      }
+    ],
+    "harness": [
+      {
+        "id": "Hkit",
+        "label": "Документированный защищённый поджгут макета",
+        "price": 650,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Hthin",
+        "label": "Поджгут без подтверждения нагрузки и защиты",
+        "price": 250,
+        "compatible": false,
+        "mount": false
+      },
+      {
+        "id": "Hexpress",
+        "label": "Согласованный поджгут со срочной доставкой",
+        "price": 1700,
+        "compatible": true,
+        "mount": true
+      }
+    ],
+    "excitation": [
+      {
+        "id": "Ekit",
+        "label": "Согласованный интерфейс возбуждения и контрольной лампы",
+        "price": 400,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Ewrong",
+        "label": "Внешне подходящий разъём · другая логика индикации",
+        "price": 150,
+        "compatible": false,
+        "mount": true
+      }
+    ]
+  },
+  "fixture": {
+    "stockRated": 45,
+    "upgradeRated": 52,
+    "idleStockCap": 25,
+    "idleUpgradeCap": 30,
+    "idleLoad": 18,
+    "addedLoad": 48,
+    "targetCharge": 3,
+    "batteryRest": 12.4,
+    "chargeVoltageIdle": 14,
+    "chargeVoltageLoad": 13.8,
+    "drop": 0.1,
+    "dischargeSlope": 0.035
+  },
+  "scope": "Каталожные номиналы и применяемость подтверждены; прямой монтаж Г222 на 2101 не подтверждён. Крепление, шкив, жгут, интерфейс, цены и рабочие токи моделируются как согласованный условный комплект, не реальные допуски или распиновка."
+}
