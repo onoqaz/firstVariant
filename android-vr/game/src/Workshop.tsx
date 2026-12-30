@@ -314,7 +314,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   const master=people.make(npcById('master').appearance,'#315e65','#41504a');
   master.body.position.set(-2.95,0,1.9);scene.add(master.body);
   marker(-2.95,1.98,1.9,'master',npcLabel('master','scene'));
-  register(master.hit,'master',npcLabel('master','target'));
+  register(master.hit,'master',npcLabel('master','target'));people.finish();
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
   // Floor sibling: the contact cue neither contributes to the vehicle bounds

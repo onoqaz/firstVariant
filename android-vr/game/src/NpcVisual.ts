@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 type Wardrobe='coveralls'|'cardigan'|'work-jacket'|'coat'|'apron'|'sweater'|'vest';
 type Hair='cap'|'short'|'bob'|'bun'|'beanie';
@@ -24,6 +25,26 @@ export function createNpcVisualFactory(){
  const cube=new T.BoxGeometry(1,1,1),round=new T.SphereGeometry(1,8,6),taper=new T.CylinderGeometry(.5,.39,1,8,1),headShape=new T.SphereGeometry(1,10,7);
  const materials=new Map<string,T.MeshStandardMaterial>();
  const material=(color:string)=>{let m=materials.get(color);if(!m){m=new T.MeshStandardMaterial({color,roughness:.92,flatShading:true});materials.set(color,m);}return m;};
+ const visualMaterial=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.92,flatShading:true});
+ // Bake only direct mesh children, preserving the parent transform and live
+ // head pivot. All four template primitives are indexed position/normal/uv.
+ // A single vertex-coloured material retains the authored linear palette.
+ const batch=(g:T.Group)=>{
+  const parts=g.children.filter((o):o is T.Mesh=>o instanceof T.Mesh);
+  const baked=parts.map(m=>{
+   m.updateMatrix();const geometry=m.geometry.clone().applyMatrix4(m.matrix);
+   const color=(m.material as T.MeshStandardMaterial).color;
+   const rgb=new Float32Array(geometry.getAttribute('position').count*3);
+   for(let i=0;i<rgb.length;i+=3){rgb[i]=color.r;rgb[i+1]=color.g;rgb[i+2]=color.b;}
+   geometry.setAttribute('color',new T.BufferAttribute(rgb,3));return geometry;
+  });
+  const geometry=mergeGeometries(baked,false);
+  for(const tmp of baked)tmp.dispose();
+  if(!geometry)throw new Error('NPC visual template geometries are incompatible');
+  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  for(const m of parts)g.remove(m);
+  g.add(new T.Mesh(geometry,visualMaterial));
+ };
  const hitMaterial=new T.MeshBasicMaterial({visible:false,transparent:true,opacity:0,depthWrite:false,colorWrite:false});
  type V=[number,number,number];
  const part=(g:T.Object3D,geometry:T.BufferGeometry,color:string,at:V,size:V)=>{
@@ -82,6 +103,7 @@ export function createNpcVisualFactory(){
     if(a.hairStyle==='bun')oval(head,a.hair,[0,.19,-.145],[.079,.079,.069]);
    }else oval(head,a.hair,[0,.144,-.083],[.136,.094,.056]);
   }
+  batch(head);batch(visual);
   // Reuse exact legacy main body pick boxes rather than silently widening or
   // shrinking the dialogue target with a new silhouette. Marker hit is separate.
   const isMaster=profile==='master';
@@ -99,5 +121,8 @@ export function createNpcVisualFactory(){
   }
   return {body,head,hit};
  }
- return {make};
+ // Source primitives/materials only served CPU-side construction; the cube
+ // is still shared by hit proxies. Scene disposal owns both baked meshes.
+ const finish=()=>{round.dispose();taper.dispose();headShape.dispose();for(const m of materials.values())m.dispose();materials.clear();};
+ return {make,finish};
 }
