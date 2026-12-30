@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {controls,openDebug,playerSlots,watchErrors} from '../family/support.mjs';
-import {openBodyInspection,closeBodyInspection} from '../family/spatial.mjs';
+import {openBodyInspection,closeBodyInspection,openChargeInspection,closeChargeInspection} from '../family/spatial.mjs';
 
 test('Directed discovery: same broad hints for sibling faults, optional method and accessible details without answer',async({page},testInfo)=>{
  test.setTimeout(360000);
@@ -9,21 +9,23 @@ test('Directed discovery: same broad hints for sibling faults, optional method a
  const hints=async({uid,caseId,answer,broad,method,detailed})=>{
   await openDebug(page,testInfo,{uid,caseId});const normal=await playerSlots(page);expect(normal).toEqual([null,null]);
   const atDoor=caseId==='L1-023'||caseId==='L1-022B';
-  if(atDoor)await openBodyInspection(page);
+  const atCharge=caseId==='L1-014A'||caseId==='L1-014B';
+  if(atDoor)await openBodyInspection(page);else if(atCharge)await openChargeInspection(page);
   await expect(level).toHaveAttribute('data-hint-level','0');
   if(caseId.startsWith('L2-NTC-')){await expect(level).toHaveCount(1);await expect(level).toBeVisible();await expect(page.getByRole('button',{name:'Спросить у мастера',exact:true})).toHaveAttribute('aria-describedby','mentor-hint-state');}
-  if(!atDoor)await expect(detail).not.toHaveAttribute('open','');
+  if(!atDoor&&!atCharge)await expect(detail).not.toHaveAttribute('open','');
   await click('Спросить у мастера');await expect(level).toHaveAttribute('data-hint-level','1');await expect(message).toContainText(broad);
   const one=await message.textContent();await expect(message).not.toContainText(answer);
   await click('Спросить у мастера');await expect(level).toHaveAttribute('data-hint-level','2');await expect(message).toContainText(method);
   const two=await message.textContent();await expect(message).not.toContainText(answer);
   await click('Спросить у мастера');await expect(level).toHaveAttribute('data-hint-level','3');await expect(message).toContainText(detailed);
   if(atDoor)await expect(page.getByTestId('body-cell-A-voltage')).toHaveAttribute('data-recorded','false');
+  else if(atCharge)await expect(page.getByTestId('charge-cell-off-battery')).toHaveAttribute('data-recorded','false');
   else{await detail.locator('summary').click();await expect(detail).toHaveAttribute('open','');await expect(detail.locator('[data-recorded="false"]').first()).toBeVisible();}
   // Even with all hint levels requested and the plan opened, no proof is fabricated.
   await click(answer);await phase('Диагностика');await expect(page.getByTestId('order-feedback')).toContainText(/Не записан[оы]/);
   expect(await playerSlots(page)).toEqual(normal);
-  if(atDoor)await closeBodyInspection(page);
+  if(atDoor)await closeBodyInspection(page);else if(atCharge)await closeChargeInspection(page);
   return [one,two];
  };
  const light={broad:'где энергия теряется',method:'При включённых фарах сравни напряжение',detailed:'Возможные ещё не записанные проверки'};

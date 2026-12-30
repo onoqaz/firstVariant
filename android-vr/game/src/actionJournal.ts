@@ -3,7 +3,8 @@ import {orderBySeed} from './data/orderCatalog';
 import {smokeLogTarget} from './smokeWorld';
 import {careerEvidence} from './orderEvidence';
 import {bodyChecks} from './bodyModel';
-import {isBody} from './instrument';
+import {chargeChecks} from './chargeModel';
+import {isBody,isCharge} from './instrument';
 
 export const ACTION_LOG_KEY='contact-action-log-v1';
 const VERSION=1,MAX_EVENTS=1200,MAX_BYTES=512*1024;
@@ -47,6 +48,7 @@ function selected(v:unknown,depth=0):Data{
 }
 function publicChecklist(s:GameState):Data|undefined{
  if(s.phase!=='diagnose'&&s.phase!=='retest')return undefined;
+ if(isCharge(s.variant)){const rows=chargeChecks(s.charge||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}
  if(isBody(s.variant)){const rows=bodyChecks(s.body||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}
  const plan=careerEvidence(s,s.phase==='retest');
  return {recorded:plan.rows.filter(row=>row.recorded).length,total:plan.rows.length,alternative:plan.alternative};
@@ -55,6 +57,7 @@ function publicChecklist(s:GameState):Data|undefined{
 function publicStage(s:GameState):Data|undefined{
  if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}
  if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
+ if(isCharge(s.variant)){const stage:Data={mode:s.chargeMode??'off',recordCount:s.charge?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isBody(s.variant)){const stage:Data={position:s.doorPosition??'A',recordCount:s.body?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;if(s.doorWork){stage.traceCount=s.doorWork[s.repaired?'after':'before'].length;stage.stage=s.doorWork.connector.stage;}return stage;}
  if(s.contactWork)return {stage:s.contactWork.stage};
  return undefined;

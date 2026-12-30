@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "profile": "W78-npc-wardrobe-world",
-  "families": {},
-  "systems": {
-    "world": [
-      "all"
+  "profile": "W80-world-charge",
+  "families": {
+    "charge": [
+      "order.0016",
+      "order.0017"
     ]
   },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

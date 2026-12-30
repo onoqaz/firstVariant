@@ -154,3 +154,10 @@ export async function closeBodyInspection(page,{touch=false}={}){
  const popup=page.getByRole('dialog',{name:'Работа у двери'}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
  await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
 }
+
+/** Physical alternator opens the charging work area; global scheme remains read-only. */
+export async function openChargeInspection(page,options={}){await openPhysicalInspection(page,options,[-.53,1.58,.60],'Генератор · система зарядки','Работа у генератора');}
+export async function closeChargeInspection(page,{touch=false}={}){
+ const popup=page.getByRole('dialog',{name:'Работа у генератора'}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
+ await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
+}
