@@ -16,6 +16,7 @@ import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,conne
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,harnessResolved,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
 import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,physicalGroundWorkflow,physicalIgnitionWorkflow,physicalInjectorWorkflow,physicalRelayUpgradeWorkflow,physicalIgnitionUpgradeWorkflow,freePhysicalWorkflow} from './orderWorkflow';
 import {isIgnitionCase,isElectronicIgnition,ignitionInitial,ignitionReduce,ignitionResolved,ignitionResult,ignitionResultText,ignitionOpen,validIgnitionWork,type IgnitionWork,type IgnitionAction} from './ignitionWork';
+import {assemblyPhase} from './assemblyKit';
 import {isIgnitionUpgradeCase,ignitionUpgradeInitial,ignitionUpgradeReady,ignitionUpgradeResult,ignitionUpgradeReduce,validIgnitionUpgrade,type IgnitionUpgradeWork,type IgnitionUpgradeAction} from './ignitionUpgrade';
 import {isRelayUpgradeCase,relayUpgradeInitial,relayUpgradeReady,relayUpgradeVoltage,relayUpgradeReduce,validRelayUpgrade,type RelayUpgradeWork,type RelayUpgradeAction} from './relayUpgrade';
 import {isInjectorCase,injectorInitial,injectorOpen,injectorResolved,injectorReduce,injectorResult,injectorResultText,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
@@ -510,8 +511,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!physicalIgnitionUpgradeWorkflow(s)||!s.ignitionUpgradeWork)return note(s,'Доработка недоступна.');
       const result=ignitionUpgradeReduce(s.ignitionUpgradeWork,a.action,!!s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire);
       if(result.state===s.ignitionUpgradeWork)return note(s,result.message);
-      const closed=s.ignitionUpgradeWork.open&&!result.state.open;
-      return {...s,ignitionUpgradeWork:result.state,phase:closed?'retest':result.state.open?'repair':s.phase,repaired:closed?ignitionUpgradeReady(result.state):result.state.open?false:s.repaired,message:result.message};
+      return {...s,ignitionUpgradeWork:result.state,...assemblyPhase(s,s.ignitionUpgradeWork,result.state,()=>ignitionUpgradeReady(result.state)),message:result.message};
     }
     case 'upgradeLight':{
       if(!physicalRelayUpgradeWorkflow(s)||!s.relayUpgradeWork||s.isolated||s.relayUpgradeWork.open)return note(s,'Собери узел и подключи питание.');
@@ -522,8 +522,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!physicalRelayUpgradeWorkflow(s)||!s.relayUpgradeWork)return note(s,'Доработка недоступна.');
       const result=relayUpgradeReduce(s.relayUpgradeWork,a.action,!!s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire);
       if(result.state===s.relayUpgradeWork)return note(s,result.message);
-      const closed=s.relayUpgradeWork.open&&!result.state.open;
-      return {...s,relayUpgradeWork:result.state,phase:closed?'retest':result.state.open?'repair':s.phase,repaired:closed?relayUpgradeReady(result.state):result.state.open?false:s.repaired,message:result.message};
+      return {...s,relayUpgradeWork:result.state,...assemblyPhase(s,s.relayUpgradeWork,result.state,()=>relayUpgradeReady(result.state)),message:result.message};
     }
     case 'injectorCrank':{
       if(!physicalInjectorWorkflow(s)||!s.injectorWork||s.isolated||injectorOpen(s.injectorWork))return note(s,'Сначала восстанови соединения и питание.');

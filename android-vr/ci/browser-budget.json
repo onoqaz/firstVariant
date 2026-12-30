@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W98-contactless-ignition",
+  "profile": "E01-shared-assembly-components",
   "families": {
-    "ignition": [
-      "order.0027"
+    "relayupgrade": [
+      "order.0033"
     ],
     "ignitionupgrade": [
       "order.0034"
