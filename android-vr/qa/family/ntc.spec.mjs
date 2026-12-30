@@ -110,7 +110,12 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  if(physical)await worldConnector(true,true);else await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');
  await powered([[20,'2.50','0.00'],[80,'0.59','0.00']],true);await info();await click('Выдать автомобиль');
  await debugDone(page,order.uid,normal);timing('independent retest and issue complete');
- if(physical){const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);const probes=events.filter(e=>e.kind==='world'&&e.name==='interact').map(e=>e.detail.target);expect(probes.filter(p=>p==='ntcInput')).toHaveLength(2);expect(probes.filter(p=>p==='ntcGround')).toHaveLength(2);expect(probes).toContain('ntcPin1');expect(probes).toContain('ntcPin2');expect(probes.filter(p=>p==='ntcConnector')).toHaveLength(3);}
+ if(physical){const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);const probes=events.filter(e=>e.kind==='world'&&e.name==='interact').map(e=>e.detail.target);expect(probes.filter(p=>p==='ntcInput')).toHaveLength(2);expect(probes.filter(p=>p==='ntcGround')).toHaveLength(2);expect(probes).toContain('ntcPin1');expect(probes).toContain('ntcPin2');expect(probes.filter(p=>p==='ntcConnector')).toHaveLength(3);
+  const connectors=events.filter(e=>e.kind==='action'&&e.name==='ntcUnplug'&&e.detail?.origin==='world');expect(connectors).toHaveLength(3);
+  expect(connectors[0].detail).toMatchObject({target:'ntcConnector',publicBefore:{disconnected:false}});expect(connectors[0].feedback).toContain('Останови систему');expect(connectors[0].detail.publicAfter).toBeUndefined();
+  expect(connectors[1].detail.publicAfter.disconnected).toBe(true);expect(connectors[2].detail.publicAfter.disconnected).toBe(false);
+  expect(events.some(e=>e.name==='popup-open'&&e.detail?.popup==='ntc'&&e.detail?.anchor==='ntcService')).toBeTruthy();
+  expect(events.some(e=>e.name==='ntcRecord'&&e.detail?.origin==='popup'&&e.detail?.publicAfter?.recordCount>e.detail?.publicBefore?.recordCount&&e.detail?.publicAfter?.checklist?.total===12)).toBeTruthy();}
  if(scenario.presentation){
   await page.reload();await phase('Знакомство');
   await expect(page.getByTestId('client-card')).not.toContainText('Тестовый клиент');

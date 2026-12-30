@@ -46,6 +46,13 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await page.keyboard.down('w');
   try { await expect(canvas).not.toHaveAttribute('data-position', before); }
   finally { await page.keyboard.up('w'); }
+  // Deliberate empty-sky interaction: native camera drag, then real E.
+  // No target/coordinates are injected in the logger or reducer.
+  const emptyAim=await canvas.boundingBox();
+  await page.mouse.move(emptyAim.x+emptyAim.width/2,emptyAim.y+emptyAim.height*.85);
+  await page.mouse.down();await page.mouse.move(emptyAim.x+emptyAim.width/2,emptyAim.y+emptyAim.height*.15,{steps:5});await page.mouse.up();
+  await expect(page.locator('.scene-help')).not.toContainText('E / клик •');
+  await canvas.focus();await page.keyboard.press('e');
   await canvas.focus();
   await page.keyboard.press('KeyI');
   await expect(page.getByTestId('diagnostic-panel')).toBeVisible();
@@ -91,6 +98,9 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await expect(page.getByTestId('hud-meter-records')).toContainText('1');
   await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
+  // Simulate one genuine old v1 observation by removing only its new
+  // optional metadata before reload; game slots and event identity stay real.
+  const older=await page.evaluate(()=>{const key='contact-action-log-v1',log=JSON.parse(localStorage.getItem(key));const event=log.events.find(e=>e.kind==='session'&&e.name==='page-load');delete event.detail.viewport;localStorage.setItem(key,JSON.stringify(log));return {id:event.session+':'+event.seq};});
   await page.reload();
   await expect(canvas).toHaveCount(1);
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await openPanel(page);
@@ -179,12 +189,20 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   const ids=log.events.map(e=>e.session+':'+e.seq);expect(new Set(ids).size).toBe(ids.length);
   const seq=new Map(),invalidOrder=[];for(const event of log.events){if(!(event.seq>(seq.get(event.session)||0))||!Number.isFinite(Date.parse(event.at)))invalidOrder.push(event.session+':'+event.seq);seq.set(event.session,event.seq);}expect(invalidOrder).toEqual([]);
   const rejected=log.events.find(e=>e.kind==='action'&&e.name==='diagnose'&&e.detail?.outcome==='feedback-only'&&e.feedback?.includes('Нет достаточного доказательства'));
-  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');
+  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');expect(rejected.detail.origin).toBe('panel');expect(rejected.detail.input).toBe('unknown');
   const measured=log.events.find(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.observed?.value===9.2&&e.context.red==='lampPlus'&&e.context.black==='lampMinus');
   expect(measured).toBeTruthy();expect(measured.context.meterMode).toBe('V');expect(measured.detail.observed.unit).toBe('В');expect(measured.feedback).toContain('Записано');
+  expect(measured.detail).toMatchObject({origin:'world',input:'key',control:'record',target:'recordMeter'});
+  expect(log.events.filter(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.origin==='world'&&e.detail?.input==='key'&&e.detail?.observed?.value===9.2)).toHaveLength(1);
+  const misses=log.events.filter(e=>e.kind==='world'&&e.name==='interaction-miss'&&e.detail?.input==='key');
+  expect(misses).toHaveLength(1);expect(misses[0].detail).toMatchObject({origin:'world',control:'use',reason:'no-target',outcome:'not-applied'});
+  expect(log.events.find(e=>e.session+':'+e.seq===older.id).detail.viewport).toBeUndefined();
+  expect(log.events.some(e=>e.name==='page-load'&&e.detail?.viewport?.widthBucket===1300&&e.detail?.viewport?.heightBucket===900)).toBeTruthy();
+  expect(log.events.some(e=>e.name==='popup-open'&&e.detail?.popup==='contact'&&e.detail?.anchor==='repairTarget')).toBeTruthy();
+  expect(log.events.some(e=>e.name==='popup-close'&&e.detail?.popup==='contact')).toBeTruthy();
   expect(log.events.some(e=>e.kind==='ui'&&e.name==='panel-open')).toBe(true);
   expect(log.events.some(e=>e.kind==='save')).toBe(true);
-  const forbidden=new Set(['variant','guess','fault','history','saveRevision','customerUid','vehicleUid','raw','password','email','cash','xp']);
+  const forbidden=new Set(['variant','guess','fault','history','saveRevision','customerUid','vehicleUid','raw','password','email','cash','xp','clientX','clientY','coordinates','keyCode','key']);
   const leaked=[];const checkKeys=v=>{if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){if(forbidden.has(key))leaked.push(key);checkKeys(value);}};
   checkKeys(log);expect(leaked).toEqual([]);
   expect(await playerSlots(page)).toEqual(savedBeforeLog);

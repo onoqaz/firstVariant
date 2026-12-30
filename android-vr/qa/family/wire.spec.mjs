@@ -145,6 +145,17 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
    await expect(page.locator('[data-testid^="harness-reading-"]')).toHaveCount(1);
   }finally{await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();if(previousViewport)await page.setViewportSize(previousViewport);}
  }
+ // The actual invalid then valid pair must be intelligible without hidden
+ // fault or expected readings, and one action must remain one journal event.
+ const journal=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+ const actions=journal.filter(e=>e.kind==='action'&&e.name==='harness'&&e.detail?.action?.action?.type==='node');
+ const rejected=actions.filter(e=>e.detail.action.action.node===(scenario.opened?'N1':'F1')&&e.feedback?.includes('Первый вывод '+a+' сохранён'));
+ expect(rejected).toHaveLength(1);
+ expect(rejected[0].detail).toMatchObject({origin:scenario.opened?'world':'popup',publicBefore:{stage:'locate',firstProbe:a,sectionCount:0}});
+ expect(rejected[0].detail.publicAfter).toBeUndefined();
+ const observed=actions.filter(e=>e.detail.action.action.node===b&&e.detail?.publicBefore?.firstProbe===a&&e.detail?.publicAfter?.sectionCount===1);
+ expect(observed).toHaveLength(1);expect(observed[0].detail.publicAfter.firstProbe).toBeNull();
+ expect(journal.some(e=>e.name==='popup-open'&&e.detail?.popup==='harness')).toBeTruthy();
  await expect(page.getByTestId('harness-reading-'+section)).toContainText(scenario.opened?'OL':'Повышенное сопротивление');
  if(!scenario.opened){
   // Both measured sections are equally selectable; measurements do not choose an answer.
