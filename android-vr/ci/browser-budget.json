@@ -1,12 +1,7 @@
 {
   "schema": 1,
-  "profile": "W85-physical-relay",
-  "families": {
-    "relay": [
-      "order.0008",
-      "order.0009"
-    ]
-  },
+  "profile": "W86-clean-world-hud",
+  "families": {},
   "systems": {},
   "smoke": true,
   "course": "none"
