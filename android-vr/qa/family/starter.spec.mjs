@@ -63,7 +63,16 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  if(scenario.branch){
   await click(scenario.answer);await phase('Диагностика');
   await expect(page.getByTestId('order-feedback')).toContainText(scenario.missing);
-  await measure(...scenario.branch,'3.54');
+  if(scenario.caseId==='L1-012'){
+   // Use the actual new power diagram instead of repeating the same drop in the panel.
+   await click('Схема текущего заказа');await click('Снять щупы со схемы');
+   const diagram=page.locator('.power-sheet');
+   for(const point of scenario.branch)await diagram.getByTestId('schematic-point-'+point).click();
+   await expect(page.getByTestId('schematic-meter')).toContainText('3.54');
+   await click('Записать показание со схемы');
+   await testInfo.attach('starter-power-diagram',{body:await diagram.screenshot(),contentType:'image/png'});
+   await click('Вернуться к заказу');
+  }else await measure(...scenario.branch,'3.54');
  }
  await expect(page.getByTestId('order-checklist')).toContainText('не все обязательны');
  await click(scenario.answer);await phase('Согласованный ремонт');

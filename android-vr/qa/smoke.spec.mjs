@@ -278,6 +278,14 @@ test.describe('mobile', () => {
     await page.getByTestId('schematic-point-lampPlus').tap();await page.getByTestId('schematic-point-lampMinus').tap();
     await expect(page.getByTestId('schematic-meter')).toContainText('9.20');
     await testInfo.attach('separate-schematic-mobile',{body:await page.screenshot(),contentType:'image/png'});
+    await sheet.getByTestId('schematic-zoom-in').tap();
+    await expect(sheet.getByTestId('schematic-zoom')).toHaveText('125%');
+    const pan=await sheet.getByTestId('schematic-viewport').evaluate(el=>({width:el.clientWidth,content:el.scrollWidth}));
+    expect(pan.content).toBeGreaterThan(pan.width);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    await sheet.getByTestId('schematic-zoom-fit').tap();
+    await expect(sheet.getByTestId('schematic-zoom')).toHaveText('100%');
+    await expect(page.getByTestId('schematic-meter')).toContainText('9.20');
     await page.getByRole('button',{name:'Вернуться к заказу',exact:true}).tap();
     await expect(sheet).toHaveCount(0);await expect(page.getByTestId('meter-reading')).toContainText('9.20');
     await expect(page.getByTestId('phase')).toContainText('Диагностика');await expect(page.getByTestId('export-action-log')).toBeVisible();

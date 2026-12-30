@@ -1,20 +1,15 @@
 {
   "schema": 1,
-  "profile": "W73-vehicle-geometry-village-schematics",
+  "profile": "W74-power-circuit-visual",
   "families": {
-    "body": [
-      "order.0018",
-      "order.0019"
-    ]
-  },
-  "systems": {
-    "course-labs": [
-      "all"
+    "relay": [
+      "order.0008"
     ],
-    "world": [
-      "all"
+    "starter": [
+      "order.0006"
     ]
   },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

@@ -1,0 +1,34 @@
+/* Only the power-circuit sheet. The modal itself remains the sole vertical scroll. */
+.power-schematic{min-width:0}
+.power-schematic-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.power-schematic-toolbar button{min-width:44px;min-height:44px}
+.power-schematic-toolbar output{min-width:52px;text-align:center;font-weight:700;color:#e9dab0}
+.power-schematic .power-pan-help{margin:4px 0 8px;color:#bdd0ca;font-size:12px;line-height:1.4}
+.power-schematic-viewport{width:100%;max-width:720px;margin:8px auto;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;box-sizing:border-box}
+.power-schematic .power-sheet{display:block;box-sizing:border-box;background:#132428;border-color:#4c676c;border-radius:6px;user-select:none}
+.power-schematic .power-wire{stroke:#9cb4af;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.power-schematic .power-symbol-line{fill:none;stroke:#d7dfd3;stroke-width:2;stroke-linecap:round}
+.power-schematic .power-symbol-body{stroke:#d7dfd3;stroke-width:1.8;fill:#182c30}
+.power-schematic .power-contact{fill:#132428;stroke:#d7dfd3;stroke-width:1.8}
+.power-schematic .power-junction{fill:#aac2bd}
+.power-schematic .power-link{stroke:#bdc1a1;stroke-width:1.6;stroke-dasharray:6 4}
+.power-schematic .power-command-card{fill:#2e4749;stroke:#8bacaa;stroke-width:1.2}
+.power-schematic .power-terminal-card{fill:#2a4144;stroke:#8bacaa;stroke-width:1.2}
+.power-schematic .power-terminal-dot{fill:#d2e2d7;stroke:#132428;stroke-width:1.4}
+.power-schematic .power-terminal[data-lead=red] .power-terminal-card{fill:#593f41;stroke:#eaa69d;stroke-width:1.8}
+.power-schematic .power-terminal[data-lead=red] .power-terminal-dot{fill:#eaa69d}
+.power-schematic .power-terminal[data-lead=black] .power-terminal-card{fill:#435158;stroke:#e0e8dd;stroke-width:1.8}
+.power-schematic .power-terminal[data-lead=both] .power-terminal-card{fill:#4d4248;stroke:#efd090;stroke-width:1.8}
+.power-schematic .power-terminal:focus-visible .power-terminal-card{stroke:#fff0b3;stroke-width:3}
+.immersive .order-schematic .power-schematic .power-sheet .terminal-title{font-size:12px;font-weight:650;fill:#eff2e9}
+.immersive .order-schematic .power-schematic .power-sheet .terminal-detail{font-size:10px;fill:#c3d5cd}
+.immersive .order-schematic .power-schematic .power-symbol text{font-size:11px;fill:#e5e7d9}
+.power-schematic .lead-red{fill:#be685c;stroke:#ffe0db;stroke-width:1}
+.power-schematic .lead-black{fill:#141c20;stroke:#e4e8e1;stroke-width:1}
+.immersive .order-schematic .power-schematic .power-sheet .lead-letter{font-size:9px;font-weight:700;fill:#fff}
+.power-schematic-legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#c2d3cc}
+.power-schematic-legend span{display:flex;gap:5px;align-items:center}
+.power-schematic-legend i{display:inline-block;flex-shrink:0}
+.power-schematic-legend .legend-wire{width:20px;height:2px;background:#9cb4af}
+.power-schematic-legend .legend-link{width:22px;border-top:2px dashed #bdc1a1}
+.power-schematic-legend .legend-point{width:9px;height:9px;border-radius:50%;background:#d2e2d7}

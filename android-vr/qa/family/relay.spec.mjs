@@ -28,6 +28,11 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   for(const point of ['relayIn','relayOut','relayCoil','relayReturn'])await expect(page.getByTestId('schematic-point-'+point)).toBeVisible();
   const diagram=page.locator('.wiring-diagram');
   for(const code of ['K1/30','K1/87','K1/86','K1/85'])await expect(diagram).toContainText(code);
+  await expect(diagram.locator('[data-electrical-branch="command"]')).toBeVisible();
+  await expect(diagram.locator('[data-mechanical-link="K1"]')).toBeVisible();
+  await expect(diagram.getByTestId('schematic-point-relayCoil')).toHaveAttribute('data-lead','red');
+  await expect(diagram.getByTestId('schematic-point-relayReturn')).toHaveAttribute('data-lead','black');
+  await testInfo.attach('relay-power-and-command',{body:await diagram.screenshot(),contentType:'image/png'});
   await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
   await click('Справочник клемм · КПК');
   await page.getByTestId('terminal-query').fill('15');await expect(page.getByTestId('terminal-15')).toContainText('зажигания');
