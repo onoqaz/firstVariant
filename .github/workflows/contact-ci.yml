@@ -18,6 +18,11 @@ on:
       - '.github/workflows/contact-ci.yml'
       - '.github/workflows/contact-pages.yml'
   workflow_dispatch:
+# Do not spend runner time on a superseded push to the same working ref.
+# Main release, manual runs and separate branch workflows retain their own scope.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_name != 'main' }}
 permissions:
   contents: read
   actions: read
