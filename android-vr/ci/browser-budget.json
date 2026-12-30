@@ -1,12 +1,10 @@
 {
   "schema": 1,
-  "profile": "W100-starter-ground-budget-feedback",
+  "profile": "W101-physical-starter-feed",
   "families": {
     "starter": [
+      "order.0006",
       "order.0007"
-    ],
-    "generatorupgrade": [
-      "order.0035"
     ]
   },
   "systems": {},

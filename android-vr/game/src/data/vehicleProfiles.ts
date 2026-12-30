@@ -14,3 +14,6 @@ export const FUSE_SERVICE={...specification.serviceAnchors.fuse,position:specifi
 export const GROUND_SERVICE={...specification.serviceAnchors.ground,position:specification.serviceAnchors.ground.position as [number,number,number],probe:{...specification.serviceAnchors.ground.probe,position:specification.serviceAnchors.ground.probe.position as [number,number,number]}};
 
 export const STARTER_GROUND_SERVICE={...specification.serviceAnchors.starterGround,position:specification.serviceAnchors.starterGround.position as [number,number,number]};
+
+export const STARTER_CONTACT_SERVICES={starterGround:{...STARTER_GROUND_SERVICE,id:'starterGroundService' as const},starterSupply:{...specification.serviceAnchors.starterFeed,position:specification.serviceAnchors.starterFeed.position as [number,number,number],id:'starterFeedService' as const}};
+export const starterContactService=(fault:string)=>Object.hasOwn(STARTER_CONTACT_SERVICES,fault)?STARTER_CONTACT_SERVICES[fault as keyof typeof STARTER_CONTACT_SERVICES]:undefined;

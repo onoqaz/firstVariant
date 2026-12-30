@@ -67,7 +67,7 @@ def configured_plan(path=ROOT/"browser-budget.json"):
         # distinguishes A/B and a stable case alias from any substring.
         grep=r"(?:^|\s)(?:"+"|".join(re.escape(row["caseId"]) for row in cases)+r")(?=[:\s]|$)"
         # W83 replays L1-002 and W85 replays L1-018A after an actual wrong repair.
-        retry_episodes=sum(1 for row in cases if (name,row["uid"]) in {("wire","order.0002"),("relay","order.0008"),("light","order.0003"),("ground","order.0001"),("ignition","order.0026"),("ignition","order.0028"),("ignition","order.0030"),("injector","order.0032"),("relayupgrade","order.0033"),("ignitionupgrade","order.0034"),("generatorupgrade","order.0035"),("starter","order.0007")})
+        retry_episodes=sum(1 for row in cases if (name,row["uid"]) in {("wire","order.0002"),("relay","order.0008"),("light","order.0003"),("ground","order.0001"),("ignition","order.0026"),("ignition","order.0028"),("ignition","order.0030"),("injector","order.0032"),("relayupgrade","order.0033"),("ignitionupgrade","order.0034"),("generatorupgrade","order.0035"),("starter","order.0007"),("starter","order.0006")})
         families.append({"name":name,"orders":cases,"grep":grep,"weight":len(cases)+retry_episodes})
     raw_systems=raw["systems"]
     if isinstance(raw_systems,list):

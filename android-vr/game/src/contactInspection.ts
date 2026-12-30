@@ -1,30 +1,31 @@
 /** Model-specific, non-naturnoe inspection after electrical evidence; no real procedure/torque/chemistry. */
-export type ContactFault='ground'|'starterGround';
-export const isContactFault=(f:string):f is ContactFault=>f==='ground'||f==='starterGround';
+import profiles from './data/contactProfiles.json';
+export type ContactFault=keyof typeof profiles;
+export const isContactFault=(f:string):f is ContactFault=>Object.hasOwn(profiles,f);
+export const contactProfile=(f:ContactFault)=>profiles[f];
 export type ContactArea='face'|'seat';
 export type ContactMethod='clean'|'replace'|'refer'|'reseat';
 export type ContactStage='inspect'|'selected'|'serviced'|'ready';
 export type ContactWork={stage:ContactStage;seen:ContactArea[];method:ContactMethod|null;part:'A'|null;worked:ContactArea[];checked:ContactArea[]};
 export type ContactAction={type:'observe';area:ContactArea}|{type:'method';method:ContactMethod}|{type:'part';part:'A'|'B'}|{type:'work';area:ContactArea}|{type:'check';area:ContactArea}|{type:'assemble'};
 export const contactInitial=():ContactWork=>({stage:'inspect',seen:[],method:null,part:null,worked:[],checked:[]});
-export const contactMethod=(f:ContactFault):ContactMethod=>f==='ground'?'clean':'replace';
+export const contactMethod=(f:ContactFault):ContactMethod=>contactProfile(f).method as 'clean'|'replace';
 export const contactReady=(s?:ContactWork)=>s?.stage==='ready';
-export const contactResolved=(s?:ContactWork,f:ContactFault='ground')=>contactReady(s)&&s?.method===contactMethod(f)&&s.worked.length===2&&(f==='ground'||s.part==='A');
+export const contactResolved=(s?:ContactWork,f:ContactFault='ground')=>contactReady(s)&&s?.method===contactMethod(f)&&s.worked.length===2&&(s.method==='clean'||s.part==='A');
 export const contactOpen=(s?:ContactWork)=>!!s&&!contactReady(s);
 export function contactObservation(f:ContactFault,a:ContactArea){
- return f==='ground'?(a==='face'?'Поверхностная плёнка, металл и геометрия сохранены.':'Поверхностное окисление посадочной площадки, без разрушения.')
- :(a==='face'?'Питтинг и потеря металла, виден след перегрева.':'Посадочная зона осматривается отдельно; клемма утратила геометрию.');
+ return contactProfile(f).observation[a];
 }
 const unique=(xs:ContactArea[],a:ContactArea)=>[...new Set([...xs,a])];
 export function contactReduce(w:ContactWork,f:ContactFault,a:ContactAction,free=false):{state:ContactWork;message:string}{
  const reply=(message:string,state=w)=>({message,state});
  if(a.type==='observe'&&w.stage==='inspect')return reply(contactObservation(f,a.area),{...w,seen:unique(w.seen,a.area)});
  if(free&&a.type==='assemble'){
-  if(w.stage==='ready'||w.stage==='selected'&&w.method==='reseat'||w.stage==='serviced'&&w.method===contactMethod(f))return reply(f==='ground'?'Контакт собран. Включи питание и оцени свет.':'Контакт собран. Подключи питание и проверь пуск.',{...w,stage:'ready'});
+  if(w.stage==='ready'||w.stage==='selected'&&w.method==='reseat'||w.stage==='serviced'&&w.method===contactMethod(f))return reply(contactProfile(f).load==='light'?'Контакт собран. Включи питание и оцени свет.':'Контакт собран. Подключи питание и проверь пуск.',{...w,stage:'ready'});
   return reply('Закончи выбранную работу, затем собери контакт.');
  }
  if(a.type==='method'){
-  if(free){if(w.stage!=='inspect'||(a.method!==contactMethod(f)&&a.method!=='reseat'))return reply('Выбери доступную работу с контактом.');return reply(a.method==='clean'?'Обработай обе контактные поверхности.':a.method==='replace'?'Подбери совместимую клемму и установи её.':f==='ground'?'Можно посадить контакт обратно без очистки. Проверь результат после сборки.':'Можно посадить контакт обратно без восстановления. Проверь результат после сборки.',{...w,method:a.method,stage:'selected'});}
+  if(free){if(w.stage!=='inspect'||(a.method!==contactMethod(f)&&a.method!=='reseat'))return reply('Выбери доступную работу с контактом.');return reply(a.method==='clean'?'Обработай обе контактные поверхности.':a.method==='replace'?contactProfile(f).replacePrompt:contactProfile(f).load==='light'?'Можно посадить контакт обратно без очистки. Проверь результат после сборки.':'Можно посадить контакт обратно без восстановления. Проверь результат после сборки.',{...w,method:a.method,stage:'selected'});}
   if(w.stage!=='inspect'||w.seen.length!==2)return reply('Сначала осмотри контактную поверхность и посадочную зону.');
   if(a.method!==contactMethod(f))return reply(a.method==='refer'?'Для данного некритичного модельного поста допустимый вариант есть; сверяй паспорт.':a.method==='clean'?'Питтинг и потеря металла не устраняются очисткой.':'По паспорту модели сохранённая поверхность пригодна к восстановлению; замену не согласовали.');
   return reply(a.method==='clean'?'Мастер согласовал восстановление обеих поверхностей.':'Мастер согласовал замену повреждённой клеммы. Подбери деталь.',{...w,method:a.method,stage:'selected'});
