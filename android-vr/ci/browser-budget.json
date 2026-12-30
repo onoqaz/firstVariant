@@ -1,35 +1,15 @@
 {
   "schema": 1,
-  "profile": "W104-106-bag-compact-simultaneous",
+  "profile": "W107-bounded-exclusive-hud-options",
   "families": {
     "relay": [
-      "order.0008",
       "order.0009"
-    ],
-    "starter": [
-      "order.0005"
-    ],
-    "wire": [
-      "order.0004"
-    ],
-    "injector": [
-      "order.0032"
-    ],
-    "body": [
-      "order.0018"
     ],
     "mixture": [
       "order.0010"
-    ],
-    "ntc": [
-      "order.0022"
     ]
   },
-  "systems": {
-    "world-economy": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

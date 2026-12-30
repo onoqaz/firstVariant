@@ -74,6 +74,19 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await use(rail);await expect(hud).toBeHidden();await expect(canvas).toHaveAttribute('data-jumper','connected');await light(true);await use(rail);await expect(hud).toBeVisible();
   await expect(mode).toBeHidden();await use(meterSettings);await expect(mode).toHaveValue('V');
   if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));
+  const geometry=async()=>{
+   const opts=page.getByTestId('hud-options'),useRow=page.getByTestId('touch-use'),record=page.getByTestId('touch-record'),clear=page.getByTestId('touch-clear');
+   await expect(opts).toBeVisible();await expect(useRow).toBeVisible();await expect(record).toBeVisible();await expect(clear).toBeVisible();
+   await expect.poll(async()=>{const a=await opts.boundingBox(),b=await useRow.boundingBox();return a&&b?a.y+a.height<=b.y+1:false;}).toBe(true);
+   for(const name of ['hud-meter','hud-jumper']){const card=page.getByTestId(name);await expect(card).toBeVisible();const box=await card.boundingBox(),e=await useRow.boundingBox();expect(box.y+box.height).toBeLessThanOrEqual(e.y+1);}
+   for(const control of [useRow,record,clear])expect(await control.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el||el.contains(hit);})).toBe(true);
+  };
+  const jumperSettings=page.getByTestId('hud-settings-jumper');
+  await geometry();await use(jumperSettings);await expect(mode).toBeHidden();await expect(meterSettings).toHaveAttribute('aria-expanded','false');await expect(jumperSettings).toHaveAttribute('aria-expanded','true');
+  await geometry();await j('clear').scrollIntoViewIfNeeded();await expect.poll(async()=>{const a=await j('clear').boundingBox(),b=await page.getByTestId('touch-use').boundingBox();return a&&b?a.y+a.height<=b.y+1:false;}).toBe(true);
+  await frame('instrument-toolbar-390x844');
+  await page.setViewportSize({width:390,height:700});await geometry();await j('clear').scrollIntoViewIfNeeded();await expect.poll(async()=>{const a=await j('clear').boundingBox(),b=await page.getByTestId('touch-use').boundingBox();return a&&b?a.y+a.height<=b.y+1:false;}).toBe(true);await frame('instrument-toolbar-390x700');
+  await page.setViewportSize({width:390,height:844});await use(meterSettings);await expect(j('power')).toBeHidden();await expect(mode).toBeVisible();await geometry();
   const clearMeter=()=>use(page.getByTestId('touch-clear'));
   const measurePair=async(a,b,expected)=>{await aim(service.probes[a]?.position||service.jumper.extraPoint.position,service.probes[a]?.label||service.jumper.extraPoint.label);await aim(service.probes[b]?.position||service.jumper.extraPoint.position,service.probes[b]?.label||service.jumper.extraPoint.label);await expect(hud).toContainText(expected);};
   await measurePair('relayIn','relayOut','0.00');await clearMeter();await expect(canvas).toHaveAttribute('data-jumper','connected');
@@ -81,7 +94,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await mode.selectOption('ohm');await expect(mode).toHaveValue('V');await expect(j('message')).toContainText('отключённом');
   // Explicit protected power transition, no resistance reading on energized path.
   if(!await j('power').isVisible())await use(page.getByTestId('hud-settings-jumper'));
-  await use(j('power'));await light(false);await mode.selectOption('ohm');await expect(mode).toHaveValue('ohm');
+  await use(j('power'));await light(false);await use(meterSettings);await expect(j('power')).toBeHidden();await mode.selectOption('ohm');await expect(mode).toHaveValue('ohm');
   await measurePair('relayIn','relayOut','0.00');await expect(hud).toContainText('Ω');await use(page.getByTestId('touch-record'));
   await expect(canvas).toHaveAttribute('data-jumper','connected');await frame('simultaneous-isolated-continuity');
   await bagTool(page,'jumper',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');await expect(canvas).toHaveAttribute('data-handheld','true');

@@ -114,7 +114,8 @@
 .panel-toggle{display:flex;gap:8px;align-items:center;justify-content:center;min-height:38px;padding:6px 10px;border-color:#b89f66;background:#293c3d;color:#eed6a0;white-space:nowrap}
 .panel-toggle kbd{display:inline-block;padding:2px 5px;border:1px solid #7c8980;border-radius:3px;font-size:11px;color:#d1ded4;background:#17292c}
 .world-map-toggle{flex:none;align-self:center;margin:4px 8px 7px;padding:7px 14px;min-height:38px;border-color:#9aab9c;background:#1b3032;color:#e4d9b4}
-.hud-tool-rail{position:absolute;right:14px;top:73px;z-index:1;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:max-content;max-width:min(320px,46%)}
+.hud-tool-rail{--hud-top:12px;--hud-bottom:12px;position:absolute;right:14px;top:var(--hud-top);z-index:1;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;width:max-content;max-width:min(320px,46%);max-height:calc(100% - var(--hud-top) - var(--hud-bottom));min-height:0}
+.hud-tool-rail.touch-reserved{--hud-bottom:154px}
 .hud-tool-rail:empty{display:none}
 .hud-meter{position:relative;pointer-events:none;display:grid;max-width:100%;gap:2px;min-width:105px;padding:5px 8px;border:1px solid #84968b;border-radius:6px;background:#172628e8;color:#deeadb;text-align:right}
 .hud-meter strong{font:700 18px ui-monospace,monospace;color:#c7e0b3;font-variant-numeric:tabular-nums}
@@ -147,7 +148,7 @@
  .immersive .panel-tabs .panel-close{min-height:44px;font-size:25px}
  .immersive .panel-shell .console{overflow:auto;overscroll-behavior:contain;padding:7px;position:relative}
  .immersive .panel-shell .console>*{flex-shrink:0}
- .immersive .hud-tool-rail{top:65px;right:7px;max-width:min(190px,49%)}
+ .immersive .hud-tool-rail{--hud-top:8px;right:7px;max-width:min(190px,49%)}
  .immersive .hud-meter{min-width:96px}
 }
 
@@ -216,4 +217,14 @@
 
 .world-bag-toggle{position:absolute;top:54px;left:14px;z-index:2;min-height:36px;padding:6px 10px;background:#172628eb;color:#efdfb7}.world-bag-toggle kbd{font:inherit;color:#c2d0c9}.inventory-row>div{min-width:0;flex:1}.inventory-row button{width:100%;min-height:44px;text-align:left}@media(pointer:coarse){.world-bag-toggle{top:51px;left:8px;min-height:44px}.world-bag-toggle kbd{display:none}}
 
-.hud-instruments{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:100%}.hud-instruments[hidden],.hud-details[hidden]{display:none}.hud-rail-toggle,.hud-settings-toggle{pointer-events:auto;min-width:44px;min-height:44px;padding:4px 8px;color:#f1dfb1;background:#243b3dea;border-color:#83978a;font:700 15px system-ui,sans-serif;justify-self:end}.hud-rail-toggle{align-self:flex-end;border-radius:8px;font-size:20px}.hud-settings-toggle{border-radius:6px}.hud-settings-toggle[aria-expanded=true]{background:#47635c}.hud-details{display:grid;gap:5px;text-align:left}.hud-details>span,.hud-details>small{overflow-wrap:anywhere}.hud-tool-rail .hud-meter{max-width:100%}
+.hud-instruments{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:5px;max-width:100%}.hud-instruments[hidden],.hud-details[hidden],.hud-options[hidden]{display:none}.hud-rail-toggle,.hud-settings-toggle{pointer-events:auto;min-width:44px;min-height:44px;padding:4px 8px;color:#f1dfb1;background:#243b3dea;border-color:#83978a;font:700 15px system-ui,sans-serif;justify-self:end}.hud-rail-toggle{align-self:flex-end;border-radius:8px;font-size:20px}.hud-settings-toggle{border-radius:6px}.hud-settings-toggle[aria-expanded=true]{background:#47635c}.hud-details{display:grid;gap:5px;text-align:left}.hud-details>span,.hud-details>small{overflow-wrap:anywhere}.hud-tool-rail .hud-meter{max-width:100%}
+
+/* The cards stay compact; one settings sheet has the remaining height and scrolls above the touch controls. */
+.hud-instruments>.hud-meter:has(>.hud-settings-toggle){grid-template-columns:minmax(0,1fr) 44px;column-gap:5px;align-items:center}
+.hud-instruments>.hud-meter:has(>.hud-settings-toggle)>:not(.hud-settings-toggle){grid-column:1;min-width:0;overflow-wrap:anywhere}
+.hud-instruments>.hud-meter>.hud-settings-toggle{grid-column:2;grid-row:1/span 2;align-self:start}
+.hud-options{pointer-events:auto;min-height:0;max-width:100%;width:100%;flex:0 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:6px;touch-action:pan-y}
+.hud-options>.hud-settings-sheet{max-width:100%;width:100%;pointer-events:auto;overflow-wrap:anywhere}
+.hud-options>.hud-settings-sheet button,.hud-options>.hud-settings-sheet select{max-width:100%;white-space:normal}
+.hud-rail-toggle{flex:none}
+.hud-settings-toggle>span,.hud-rail-toggle>span{font-size:18px;line-height:1;color:inherit}
