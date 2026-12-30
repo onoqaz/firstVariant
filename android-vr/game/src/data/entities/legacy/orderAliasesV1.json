@@ -143,5 +143,15 @@
     "seed": 28,
     "caseId": "L2-IGN-D",
     "fault": "ignitionLead"
+  },
+  "order.0030": {
+    "seed": 29,
+    "caseId": "L2-IGN-E",
+    "fault": "ignitionCoil"
+  },
+  "order.0031": {
+    "seed": 30,
+    "caseId": "L2-IGN-F",
+    "fault": "ignitionRotor"
   }
 }

@@ -4,7 +4,7 @@ import {scenarioRef} from './projectRegistry.mjs';
 import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
 import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
 const service=JSON.parse(readFileSync(new URL('../../game/src/data/ignitionService.json',import.meta.url),'utf8'));
-const scenarios=[{...scenarioRef('ignition','L2-IGN-A'),target:'breaker',touch:false},{...scenarioRef('ignition','L2-IGN-B'),target:'condenser',touch:true}];
+const scenarios=[{...scenarioRef('ignition','L2-IGN-A'),target:'breaker',touch:false},{...scenarioRef('ignition','L2-IGN-B'),target:'condenser',touch:true},{...scenarioRef('ignition','L2-IGN-E'),target:'coil',touch:false},{...scenarioRef('ignition','L2-IGN-F'),target:'rotor',touch:true}];
 for(const sc of scenarios)test.describe(sc.caseId,()=>{
  if(sc.touch)test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
  test('physical contact ignition, isolated component probes and functional start',async({page},testInfo)=>{
@@ -24,8 +24,8 @@ for(const sc of scenarios)test.describe(sc.caseId,()=>{
   await use('power');await use('crank');await result('cranking');await use('finish');await expect(message).toContainText('не работает');await frame('wrong-part-no-start');
   await use('retry');await phase('Диагностика');await use('power');await use('cap');
  }
- await use('remove-'+sc.target);await use('inspect');
- await use('probe-a');await use('probe-b');await expect(id('reading')).toHaveAttribute('data-state',sc.target==='breaker'?'open':'conducting');await frame('isolated-component');
+ await use('remove-'+sc.target);await use('inspect');if(sc.target==='rotor')await expect(message).toContainText('виден разрыв');
+ await use('probe-a');await use('probe-b');await expect(id('reading')).toHaveAttribute('data-state',sc.target==='condenser'?'conducting':'open');await frame('isolated-component');
  if(sc.target==='breaker'){await use('cam-open');await expect(id('reading')).toHaveAttribute('data-state','open');await use('cam-closed');}
  await use('clear');await use('fit-wrong');await expect(message).toContainText('не подходит');await use('fit-new');await use('install');await use('cap');await phase('Контроль результата');
  await use('finish');await expect(message).toContainText('не работает');

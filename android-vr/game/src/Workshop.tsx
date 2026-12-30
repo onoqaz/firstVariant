@@ -465,6 +465,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   cylinder(ix,iy-.32,iz,.125,.22,'#676b62',ignitionVisual);cylinder(ix,iy-.15,iz,.14,.13,'#53433a',ignitionVisual);
   for(const dx of [-.075,.075])for(const dz of [-.075,.075])cylinder(ix+dx,iy-.04,iz+dz,.025,.08,'#433d36',ignitionVisual);
   cylinder(ix+.21,iy-.31,iz,.065,.19,'#a7aaa1',ignitionVisual);
+  cylinder(ix-.29,iy-.30,iz+.06,.092,.23,'#495452',ignitionVisual);cylinder(ix-.29,iy-.17,iz+.06,.082,.045,'#6d6856',ignitionVisual);cylinder(ix-.29,iy-.12,iz+.06,.035,.08,'#293735',ignitionVisual);
   const groundServiceMark=marker(...GROUND_SERVICE.position,'groundService',GROUND_SERVICE.label,'#86c7c0',.82,.085);groundServiceMark.visible=false;
   const fuseServiceMark=marker(...FUSE_SERVICE.position,'fuseService',FUSE_SERVICE.label,'#86c7c0',.82,.085);fuseServiceMark.visible=false;
   const relayServiceMarks=RELAY_TARGETS.map(id=>{const spec=RELAY_SERVICE.targets[id],mark=marker(...relayPosition(spec.position),id==='K1'?'relayServiceK1':'relayServiceS1',spec.label,'#86c7c0',.82,.085);mark.visible=false;return mark;});

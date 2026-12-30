@@ -1,6 +1,6 @@
 import data from './data/ignitionService.json';
 import type {GameState,Fault} from './model';
-export type IgnitionTarget='breaker'|'condenser'|'module'|'lead';
+export type IgnitionTarget='breaker'|'condenser'|'coil'|'rotor'|'module'|'lead';
 export type IgnitionProbe='a'|'b';
 export type IgnitionWork={capOpen:boolean;target:IgnitionTarget|null;stage:'idle'|'removed'|'fitted';part:'original'|'replacement'|null;serviced:IgnitionTarget[];first:IgnitionProbe|null;second:IgnitionProbe|null;cam:'closed'|'open';observed:boolean};
 export type IgnitionAction={type:'cap'|'inspect'|'install'|'clear'}|{type:'remove';target:IgnitionTarget}|{type:'fit';part:'original'|'replacement'|'wrong'}|{type:'probe';point:IgnitionProbe}|{type:'cam';mode:'closed'|'open'};
@@ -23,7 +23,7 @@ export function ignitionContinuity(w:IgnitionWork,fault:Fault):'conducting'|'ope
  if(w.stage!=='removed'||!w.target||!w.first||!w.second||w.first===w.second)return 'unconnected';
  const failed=!w.serviced.includes(w.target)&&IGNITION_COMPONENTS[w.target].fault===fault;
  if(w.target==='module')return failed?'pair-missing':'pair-ok';
- return (w.target==='breaker'?!failed&&w.cam==='closed':w.target==='lead'?!failed:failed)?'conducting':'open';
+ return (w.target==='breaker'?!failed&&w.cam==='closed':w.target==='lead'||w.target==='coil'||w.target==='rotor'?!failed:failed)?'conducting':'open';
 }
 export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault,safe:boolean):{state:IgnitionWork;message:string}{
  const reply=(message:string,state=w)=>({message,state});
@@ -39,7 +39,7 @@ export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault,safe:
   return reply('Деталь снята; доступна безопасная отдельная проверка.',{...w,target:a.target,stage:'removed',observed:false,cam:'closed'});
  }
  if(!w.target)return reply('Сначала выбери и сними деталь.');
- if(a.type==='inspect'&&w.stage==='removed')return reply(w.target==='breaker'?'Контакты и механика видны отдельно. Внешний вид не доказывает проводимость.':w.target==='lead'?'Провод осмотрен. Внутренний обрыв может быть незаметен.':w.target==='module'?'Корпус и разъём осмотрены. Наличие команды не доказывает работу обоих каналов.':'Наружный корпус осмотрен. Внутреннее замыкание по виду не определяется.',{...w,observed:true});
+ if(a.type==='inspect'&&w.stage==='removed')return reply(w.target==='breaker'?'Контакты и механика видны отдельно. Внешний вид не доказывает проводимость.':w.target==='lead'?'Провод осмотрен. Внутренний обрыв может быть незаметен.':w.target==='module'?'Корпус и разъём осмотрены. Наличие команды не доказывает работу обоих каналов.':w.target==='coil'?'Корпус осмотрен. Обрыв первичной обмотки по внешнему виду не определяется.':w.target==='rotor'?(ignitionResolved(w,fault)||fault!=='ignitionRotor'?'Проводящий участок без видимых повреждений.':'Проводящая пластина бегунка прогорела; виден разрыв.'):'Наружный корпус осмотрен. Внутреннее замыкание по виду не определяется.',{...w,observed:true});
  if(a.type==='probe'&&w.stage==='removed'){
   if(a.point!=='a'&&a.point!=='b')return reply('Выбери один из двух выводов снятой детали.');
   if(!w.first||w.second)return reply('Первый щуп подключён. Выбери второй.',{...w,first:a.point,second:null});
@@ -61,7 +61,7 @@ export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault,safe:
 }
 export function validIgnitionWork(w:unknown,fault?:Fault):w is IgnitionWork{
  if(!w||typeof w!=='object')return false;const v=w as IgnitionWork,targets=fault?ignitionTargets(fault):IGNITION_TARGETS;
- if(typeof v.capOpen!=='boolean'||typeof v.observed!=='boolean'||!['idle','removed','fitted'].includes(v.stage)||!['closed','open'].includes(v.cam)||!Array.isArray(v.serviced)||v.serviced.length>2||new Set(v.serviced).size!==v.serviced.length||v.serviced.some(t=>!targets.includes(t)))return false;
+ if(typeof v.capOpen!=='boolean'||typeof v.observed!=='boolean'||!['idle','removed','fitted'].includes(v.stage)||!['closed','open'].includes(v.cam)||!Array.isArray(v.serviced)||v.serviced.length>targets.length||new Set(v.serviced).size!==v.serviced.length||v.serviced.some(t=>!targets.includes(t)))return false;
  if([v.first,v.second].some(t=>t!==null&&t!=='a'&&t!=='b')||v.second!==null&&(!v.first||v.first===v.second))return false;
  if(v.stage==='idle')return v.target===null&&v.part===null&&!v.first&&!v.second&&!v.observed;
  if(!v.capOpen||!v.target||!targets.includes(v.target))return false;

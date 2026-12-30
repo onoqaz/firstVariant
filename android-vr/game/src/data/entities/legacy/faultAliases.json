@@ -27,5 +27,7 @@
   "ignitionBreaker": "fault.0026",
   "ignitionCondenser": "fault.0027",
   "ignitionModule": "fault.0028",
-  "ignitionLead": "fault.0029"
+  "ignitionLead": "fault.0029",
+  "ignitionCoil": "fault.0030",
+  "ignitionRotor": "fault.0031"
 }

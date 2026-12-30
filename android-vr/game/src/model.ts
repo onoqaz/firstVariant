@@ -650,7 +650,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!(s.readCourseModules||[]).includes(module.id))return note(s,mentorRecommendation(module));
       if(physicalIgnitionWorkflow(s)){
         const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
-        const advice=s.phase==='repair'?'На обесточенном узле сними выбранную деталь, используй подходящую отдельную проверку и подбери замену.':cursor?.level===3?(s.phase==='retest'?'Если после сборки мотор не запустился или работает неровно, проверь другой элемент.':isElectronicIgnition(s.variant)?'Сравни каналы снятого модуля и целостность провода, не подменяй измерение угадыванием.':'Сравни отдельно прерыватель и конденсатор; одно отсутствие пуска не доказывает причину.'):cursor?hintMethod(s.variant,cursor):undefined;
+        const advice=s.phase==='repair'?'На обесточенном узле сними выбранную деталь, используй подходящую отдельную проверку и подбери замену.':cursor?.level===3?(s.phase==='retest'?'Если после сборки мотор не запустился или работает неровно, проверь другой элемент.':isElectronicIgnition(s.variant)?'Сравни каналы снятого модуля и целостность провода, не подменяй измерение угадыванием.':'Сравни отдельно первичную цепь, прерыватель, конденсатор и распределение искры; одно отсутствие пуска не доказывает причину.'):cursor?hintMethod(s.variant,cursor):undefined;
         return {...s,mentorHint:cursor,hints:s.hints+1,message:'Мастер: '+(advice||'Проверь штатную работу собранного распределителя.')};
       }
       if(physicalGroundWorkflow(s)){

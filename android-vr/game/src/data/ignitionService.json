@@ -14,6 +14,14 @@
     "condenser": {
       "label": "Конденсатор",
       "fault": "ignitionCondenser"
+    },
+    "coil": {
+      "label": "Катушка зажигания",
+      "fault": "ignitionCoil"
+    },
+    "rotor": {
+      "label": "Бегунок распределителя",
+      "fault": "ignitionRotor"
     }
   },
   "source": {
