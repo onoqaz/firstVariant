@@ -51,7 +51,7 @@ export interface GameState {
   shopKnown?:boolean; ownedLamp?:boolean; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
-  batteryPlus:'АКБ + (30)', batteryMinus:'АКБ − (31)', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары (31)', fuseIn:'Вход предохранителя F1', fuseOut:'Выход предохранителя F1', starterPlus:'Плюс стартера (30)', starterMinus:'Масса двигателя (31)',relayIn:'K1/30 · вход силового контакта',relayOut:'K1/87 · выход силового контакта',relayCoil:'K1/86 · вывод обмотки со стороны S1',relayReturn:'K1/85 · возврат обмотки',...EXTRA_POINTS
+  batteryPlus:'АКБ + (30)', batteryMinus:'АКБ − (31)', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары (31)', fuseIn:'Вход предохранителя F1', fuseOut:'Выход предохранителя F1', starterPlus:'Плюс стартера (30)', starterMinus:'Масса двигателя (31)',relayIn:'K1/30 · вход силового контакта',relayOut:'K1/87 · выход силового контакта',relayCoil:'K1/86 · вывод обмотки со стороны S1',relayReturn:'K1/85 · масса обмотки реле',...EXTRA_POINTS
 };
 export function completedSeeds(s:GameState):number[]{
  const old=s.completed??Array.from({length:Math.min(FAULTS.length,Math.max(0,s.seed+(s.phase==='done'?1:0)))},(_,i)=>i);

@@ -45,7 +45,7 @@ export function classicPlan(s:GameState,after:boolean):EvidencePlan {
  if(isRelay(s.variant)){
  const windingLabel='Обмотка реле K1: 86 ↔ 85 (или АКБ − / 31)';
  const winding=row('relay-command',windingLabel,'relayCoil','relayReturn');
- return {alternative:false,comparison:'S1 — источник команды. Сопоставь питание K1/30, падение между 30 и 87 и напряжение между выводами обмотки 86 и 85. В этой цепи 85 напрямую соединён с 31. Команда не равна замкнутому контакту.',rows:[
+ return {alternative:false,comparison:'S1 — источник команды. Сопоставь питание K1/30, падение между 30 и 87 и напряжение между выводами обмотки 86 и 85. В этой цепи K1/85 — масса обмотки реле, напрямую соединённая с 31. Команда не равна замкнутому контакту.',rows:[
   row('relay-feed','Питание K1: 30 ↔ 31 (АКБ −)','relayIn','batteryMinus'),
   row('relay-contact','Силовой контакт K1: 30 ↔ 87','relayIn','relayOut'),
   winding.recorded?winding:row('relay-command',windingLabel,'relayCoil','batteryMinus')

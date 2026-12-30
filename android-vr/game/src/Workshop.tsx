@@ -351,7 +351,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    marker(-1.07,1.30,.62,'relayIn','K1/30 · вход','#db6757'),
    marker(-.49,1.30,.62,'relayOut','K1/87 · выход','#e4b768'),
    marker(-1.07,1.61,.62,'relayCoil','K1/86 · от S1','#88c3bc'),
-   marker(-.49,1.61,.62,'relayReturn','K1/85 · возврат','#88c3bc')
+   marker(-.49,1.61,.62,'relayReturn','K1/85 · масса обмотки','#88c3bc')
   ];
   box(-.79,1.13,.62,.27,.22,.25,'#303638');
   const starterTags=[

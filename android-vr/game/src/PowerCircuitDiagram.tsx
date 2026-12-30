@@ -6,19 +6,19 @@ type Kind='light'|'starter'|'relay';
 type Terminal={point:ClassicPoint;y:number;title:string;detail:string;side?:'command'};
 type Layout={width:number;height:number;bus:number;cardX:number;cardWidth:number;nodes:Terminal[]};
 const supply=(y:number):Terminal=>({point:'batteryPlus',y,title:'АКБ + · 30',detail:'Питание'});
-const ground=(y:number):Terminal=>({point:'batteryMinus',y,title:'АКБ − · 31',detail:'Возврат'});
+const ground=(y:number):Terminal=>({point:'batteryMinus',y,title:'АКБ − · 31',detail:'Масса'});
 const fuseIn=(y:number):Terminal=>({point:'fuseIn',y,title:'F1 · вход',detail:'Предохранитель'});
 const fuseOut=(y:number):Terminal=>({point:'fuseOut',y,title:'F1 · выход',detail:'После защиты'});
 const lampIn=(y:number):Terminal=>({point:'lampPlus',y,title:'Правая фара +',detail:'Питание нагрузки'});
 const lampOut=(y:number):Terminal=>({point:'lampMinus',y,title:'Масса фары · 31',detail:'Правая фара'});
 const layouts:Record<Kind,Layout>={
  light:{width:320,height:352,bus:58,cardX:80,cardWidth:224,nodes:[supply(30),fuseIn(86),fuseOut(144),lampIn(203),lampOut(271),ground(326)]},
- starter:{width:320,height:292,bus:58,cardX:80,cardWidth:224,nodes:[supply(30),{point:'starterPlus',y:94,title:'Стартер + · 30',detail:'Силовой вывод'},{point:'starterMinus',y:188,title:'Масса двигателя · 31',detail:'Возврат стартера'},ground(258)]},
+ starter:{width:320,height:292,bus:58,cardX:80,cardWidth:224,nodes:[supply(30),{point:'starterPlus',y:94,title:'Стартер + · 30',detail:'Силовой вывод'},{point:'starterMinus',y:188,title:'Масса двигателя · 31',detail:'Минусовая цепь стартера'},ground(258)]},
  relay:{width:480,height:476,bus:60,cardX:82,cardWidth:154,nodes:[
   supply(34),fuseIn(84),fuseOut(138),{point:'relayIn',y:190,title:'K1/30 · вход',detail:'Силовой контакт'},{point:'relayOut',y:264,title:'K1/87 · выход',detail:'К нагрузке'},
   lampIn(316),lampOut(382),ground(438),
   {point:'relayCoil',y:190,title:'K1/86 · обмотка',detail:'От выключателя S1',side:'command'},
-  {point:'relayReturn',y:264,title:'K1/85 · обмотка',detail:'Возврат к 31',side:'command'}
+  {point:'relayReturn',y:264,title:'K1/85 · обмотка',detail:'Масса (31)',side:'command'}
  ]}
 };
 
