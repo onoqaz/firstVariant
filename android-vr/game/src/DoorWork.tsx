@@ -65,3 +65,25 @@ export function ConnectorPanel({state:s,run}:{state:GameState;run:(a:Action)=>vo
  <p className="tiny">Замкнутая цепь на тестере не доказывает способность передавать рабочий ток. Под нагрузкой проверка выполняется после сборки.</p>
  </div>;
 }
+
+/** Door trim close-up: the rail and physical obstruction are visible only after opening. */
+export function GuidePanel({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+ if(s.variant!=='windowJam'||s.phase==='intro'||s.phase==='done')return null;
+ const w=s.doorWork?.guide,open=!!w?.open,act=(action:import('./doorWork').GuideAction)=>run({type:'guideWork',action});
+ const node=(id:string,label:string,action:import('./doorWork').GuideAction,children:ReactNode)=><g role="button" tabIndex={0} aria-label={label} data-testid={'guide-'+id} onClick={()=>act(action)} onKeyDown={accessible(()=>act(action))}>{children}</g>;
+ return <div className="card harness-card" data-testid="guide-work"><h3>Направляющие стекла</h3>
+ <p>{open?'Внутренняя панель снята. Осмотри детали и собери дверь после работы.':'Чтобы осмотреть механизм, останови привод и отключи питание; затем выбери внутреннюю панель.'}</p>
+ <svg className="harness-route connector-graphic" viewBox="0 0 320 200" aria-label="Разрез двери и направляющих стекла">
+ <rect x="12" y="10" width="296" height="179" rx="12" fill="#283b40" stroke="#91aaa9" strokeWidth="2"/>
+ {!open?node('cover','Снять внутреннюю панель двери','open',<><rect x="25" y="24" width="270" height="150" rx="8" fill="#596b72" stroke="#b5cac8" strokeWidth="2"/><path d="M55 68H265M55 125H265" stroke="#7b969b" strokeWidth="6"/><text x="160" y="102" textAnchor="middle">Внутренняя панель</text></>):<>
+ <path d="M65 40H252V102H65Z" fill="#7099a3" stroke="#c4d7d4" strokeWidth="2"/>
+ <path d="M55 38V153M265 38V153" stroke="#b1c0bd" strokeWidth="9"/>
+ <path d="M70 100L160 145L250 100" fill="none" stroke="#788d91" strokeWidth="5"/>
+ {node('reseat','Посадить верхнюю направляющую','reseat',<><rect x="209" y="20" width="73" height="38" rx="5" fill={w?.reseated?'#37594b':'#4a6064'} stroke="#b1c6c2" strokeWidth="2"/><path d="M220 43H270" stroke="#d2dedb" strokeWidth="5"/><text x="245" y="33" textAnchor="middle">Опора</text></>)}
+ {!w?.removed&&node('obstruction','Извлечь посторонний фрагмент','remove',<><path d="M45 111L64 101L75 121L58 134L43 127Z" fill="#ba8654" stroke="#f0c68b" strokeWidth="2"/><rect x="28" y="91" width="69" height="52" fill="transparent"/></>)}
+ {node('close','Установить внутреннюю панель двери','close',<><rect x="104" y="158" width="112" height="25" rx="5" fill="#42565a" stroke="#91adaa"/><text x="160" y="175" textAnchor="middle">Собрать дверь</text></>)}
+ </>}
+ </svg>
+ <p className="tiny" aria-live="polite" data-testid="guide-state">{open?'Панель снята'+(w?.reseated?' · верхняя опора установлена':''):'Дверь собрана'}</p>
+ </div>;
+}

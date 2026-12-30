@@ -9,7 +9,9 @@ export type ConnectorTool='tester'|'extractor'|'pick'|'stripper'|'crimper'|'plie
 export type ConnectorStage='closed'|'unplugged'|'localized'|'unlocked'|'extracted'|'prepared'|'crimped'|'inspected'|'inserted'|'retained'|'locked'|'complete';
 export type ContactReadings=Partial<Record<`${Pin}-${DoorPosition}`,'OL'|'closed'>>;
 export type ConnectorState={stage:ConnectorStage;tool:ConnectorTool;probe:ProbePoint|null;readings:ContactReadings;afterReadings:ContactReadings;chosen:Pin|null;part:'A'|null};
-export type DoorWork={before:DoorTraceSample[];after:DoorTraceSample[];connector:ConnectorState};
+export type GuideWork={open:boolean;removed:boolean;reseated:boolean};
+export type GuideAction='open'|'remove'|'reseat'|'close';
+export type DoorWork={guide?:GuideWork;before:DoorTraceSample[];after:DoorTraceSample[];connector:ConnectorState};
 export type ConnectorAction={type:'unplug'}|{type:'tool';tool:ConnectorTool}|{type:'probe';point:ProbePoint}|{type:'confirm';pin:Pin}|{type:'lock'}|{type:'pin';pin:Pin}|{type:'part';part:'A'|'B'|'C'}|{type:'wire'}|{type:'pull'}|{type:'replug'};
 const positions=['A','B','A'] as const;
 const pins=['1','2'] as const;
@@ -84,9 +86,21 @@ export function connectorReduce(c:ConnectorState,a:ConnectorAction,pos:DoorPosit
  if(a.type==='replug'&&c.stage==='locked')return step('complete','Корпуса состыкованы, замок закрыт.');
  return reply(connectorInstruction(c,free));
 }
+// The window guide is a separate mechanical component, not a voltage diagnosis.
+// Opening/reseating/closing alone does not remove a wedged obstruction.
+export const guideResolved=(w:GuideWork)=>!w.open&&w.removed;
+export function guideReduce(w:GuideWork|undefined,a:GuideAction):{state:GuideWork|undefined;message:string}{
+ if(a==='open'&&!w?.open)return {state:{open:true,removed:w?.removed??false,reseated:w?.reseated??false},message:'Внутренняя панель снята. Осмотри направляющие.'};
+ if(!w?.open)return {state:w,message:'Сначала открой внутреннюю панель двери.'};
+ if(a==='remove')return {state:{...w,removed:true},message:'Посторонний фрагмент извлечён из направляющей.'};
+ if(a==='reseat')return {state:{...w,reseated:true},message:'Верхняя направляющая посажена на место.'};
+ if(a==='close')return {state:{...w,open:false},message:'Панель установлена. Подключи питание и проверь стеклоподъёмник.'};
+ return {state:w,message:'Осмотри открытые направляющие.'};
+}
 export function validDoorWork(x:unknown,fault:BodyFault,free=false):x is DoorWork{
  if(!x||typeof x!=='object')return false;
  const w=x as DoorWork,c=w.connector;
+ if(w.guide!==undefined&&(fault!=='windowJam'||!w.guide||typeof w.guide.open!=='boolean'||typeof w.guide.removed!=='boolean'||typeof w.guide.reseated!=='boolean'))return false;
  if(!c||!stages.includes(c.stage)||!toolIds.includes(c.tool)||!(c.probe===null||['1-front','1-rear','2-front','2-rear'].includes(c.probe))||!c.readings||typeof c.readings!=='object'||Array.isArray(c.readings)||!c.afterReadings||typeof c.afterReadings!=='object'||Array.isArray(c.afterReadings)||!(c.chosen===null||c.chosen==='1'||free&&c.chosen==='2')||!(c.part===null||c.part==='A'))return false;
  if(![false,true].every(after=>{const t=w[after?'after':'before'];return Array.isArray(t)&&t.length<=3&&t.every((r,i)=>r&&r.position===positions[i]&&r.voltage===(after||fault==='windowJam'||r.position==='A'?12.4:0));}))return false;
  if(!Object.entries(c.readings).every(([k,v])=>['1-A','1-B','2-A','2-B'].includes(k)&&v===read(k[0] as Pin,k[2] as DoorPosition)))return false;

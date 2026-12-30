@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "W110-physical-door-harness",
+  "profile": "W111-physical-body-family",
   "families": {
     "body": [
       "order.0018",
