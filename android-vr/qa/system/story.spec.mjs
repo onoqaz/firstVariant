@@ -4,6 +4,7 @@ import {openPanel,closePanel,controls,playerSlots,watchErrors} from '../family/s
 import {finishGroundContact,aimAndUseFast} from '../family/spatial.mjs';
 
 const relayService=JSON.parse(readFileSync(new URL('../../game/src/data/relayService.json',import.meta.url),'utf8')).targets;
+const starterAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors;
 const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8'));
 test('Normal career: six real orders, four systems, trusted final report, both endings and v1 reload',async({page},testInfo)=>{
  test.setTimeout(720000);
@@ -21,12 +22,16 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  const story=async(ending=false)=>{await openPanel(page);const opener=page.getByTestId('story-open');await expect(opener).toBeVisible({timeout:15000});await opener.click({timeout:15000});await expect(page.getByTestId(ending?'story-complete':'story-panel')).toBeVisible();};
  const done=async xp=>{await click('Выдать автомобиль');await phase('Заказ выдан');await expect.poll(async()=>(await primary())?.xp).toBe(xp);};
  const ground=async()=>{await finishGroundContact(page);await openPanel(page);await phase('Заказ выдан');await expect.poll(async()=>(await primary())?.xp).toBe(100);};
- const starter=async(uid,answer,repair,rest,load,branch,xp)=>{
-  await next(uid);await click('Взять мультиметр');await measure('batteryPlus','batteryMinus',rest);
-  await click('Включить пусковую нагрузку');await measure('batteryPlus','batteryMinus',load);
-  if(branch)await measure(...branch,'3.54');
-  await click(answer);await phase('Согласованный ремонт');await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');await click(repair);await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Включить пусковую нагрузку');await measure('starterPlus','starterMinus','10.96');await done(xp);
+ const starter=async(uid,battery,xp)=>{
+  await next(uid);await closePanel(page);
+  const anchor=battery?starterAnchors.starterBattery:starterAnchors.starterFeed,prefix=battery?'starter-battery':'starter-feed';
+  await aimAndUseFast(page,...anchor.position,anchor.label);const popup=page.getByRole('dialog',{name:anchor.dialog});await expect(popup).toBeVisible();
+  const use=id=>popup.getByTestId(id).click();
+  for(const id of ['power','detach'])await use(prefix+'-'+id);await phase('Ремонт');
+  for(const id of battery?['battery-lead-red','battery-terminal-plus','battery-terminal-minus','battery-cycle','battery-remove-red','battery-remove-black','battery-reconnect']:['contact-method-replace','contact-part-A','contact-area-face','contact-area-seat','contact-assemble'])await use(id);
+  await phase('Контроль результата');await use(prefix+'-power');await use(prefix+'-load');await expect(popup.getByTestId(prefix+'-output')).toHaveAttribute('data-state','normal');await use(prefix+'-finish');await phase('Заказ выдан');
+  await expect.poll(async()=>(await primary())?.xp).toBe(xp);
+  await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();await openPanel(page);
  };
  const relay=async(uid,target,xp)=>{
   await next(uid);await closePanel(page);
@@ -55,8 +60,8 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await expect(page.locator('.card.order')).not.toContainText('Клиент: «');
  await ground();
  await story();await expect(page.getByTestId('story-goal-first')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','first');await note('Первая запись о машине');
- await starter('order.0005','Недозаряд АКБ','Восстановить заряд АКБ','12.00','7.74',null,200);
- await starter('order.0006','Потери по плюсу стартера','Восстановить силовой плюс','12.60','11.42',['batteryPlus','starterPlus'],300);
+ await starter('order.0005',true,200);
+ await starter('order.0006',false,300);
  await relay('order.0008','K1',400);
  await story();await expect(page.getByTestId('story-goal-trust')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-final-challenge')).toBeVisible();await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);
  await relay('order.0009','S1',500);

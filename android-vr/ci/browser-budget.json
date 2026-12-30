@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "profile": "W102-world-tool-rail",
+  "profile": "W103-physical-battery",
   "families": {
-    "relay": [
-      "order.0009"
+    "starter": [
+      "order.0005"
     ]
   },
   "systems": {
-    "world-economy": [
+    "story": [
       "all"
     ]
   },

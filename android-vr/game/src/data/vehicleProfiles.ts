@@ -15,5 +15,5 @@ export const GROUND_SERVICE={...specification.serviceAnchors.ground,position:spe
 
 export const STARTER_GROUND_SERVICE={...specification.serviceAnchors.starterGround,position:specification.serviceAnchors.starterGround.position as [number,number,number]};
 
-export const STARTER_CONTACT_SERVICES={starterGround:{...STARTER_GROUND_SERVICE,id:'starterGroundService' as const},starterSupply:{...specification.serviceAnchors.starterFeed,position:specification.serviceAnchors.starterFeed.position as [number,number,number],id:'starterFeedService' as const}};
+export const STARTER_CONTACT_SERVICES={battery:{...specification.serviceAnchors.starterBattery,position:specification.serviceAnchors.starterBattery.position as [number,number,number],id:'starterBatteryService' as const},starterGround:{...STARTER_GROUND_SERVICE,id:'starterGroundService' as const},starterSupply:{...specification.serviceAnchors.starterFeed,position:specification.serviceAnchors.starterFeed.position as [number,number,number],id:'starterFeedService' as const}};
 export const starterContactService=(fault:string)=>Object.hasOwn(STARTER_CONTACT_SERVICES,fault)?STARTER_CONTACT_SERVICES[fault as keyof typeof STARTER_CONTACT_SERVICES]:undefined;

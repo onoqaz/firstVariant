@@ -4,98 +4,38 @@ import {scenarioRef} from './projectRegistry.mjs';
 import {readFileSync} from 'node:fs';
 import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
 
-const SCENARIOS=[
- {...scenarioRef('starter','L1-010'),answer:'Недозаряд АКБ',repair:'Восстановить заряд АКБ',rest:'12.00',load:'7.74',clamp:true}
-];
-for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — loaded voltage and safety proof',async({page},testInfo)=>{
- const errors=watchErrors(page),{click,phase,chooseMode,measure}=controls(page);
- const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
- expect(normal).toEqual([null,null]);
- await expect(page.locator('.order h2')).toContainText('Стартер');
- if(scenario.caseId==='L1-010'){
-  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vaz-21073');
-  await expect(page.getByTestId('client-card')).toContainText('ВАЗ-21073');
-  const passport=page.getByTestId('vehicle-passport');
-  await expect(passport).toHaveAttribute('data-model-uid','vehicle.model.vaz-21073');
-  await passport.locator('summary').click();
-  await expect(passport).toContainText('Центральный впрыск (моновпрыск)');
-  await expect(passport).toContainText('две катушки (парная искра), без распределителя');
-  await expect(passport).toContainText('59 кВт');await expect(passport).toContainText('128 Н·м');
-  await expect(passport).toContainText('универсальный OBD-II/PID не подтверждены');
-  await passport.locator('summary').click();
-  await captureWorkshopSpawn(page,testInfo,'desktop-vaz-21073-workshop-spawn');
- }
- await click('Взять мультиметр');
- await measure('batteryPlus','batteryMinus',scenario.rest);
- await click('Включить пусковую нагрузку');
- if(scenario.clamp){
-  const canvas=page.getByTestId('workshop-canvas'),selector=page.getByTestId('hud-meter-mode'),hud=page.getByTestId('hud-meter');
-  await expect(selector).toHaveCount(0); // The open drawer retains its original controls.
-  await closePanel(page);await expect(canvas).toHaveAttribute('data-handheld','true');
-  await expect(selector).toBeVisible();
-  expect(await selector.locator('option').evaluateAll(options=>options.map(option=>option.value))).toEqual(['V','clamp','off']);
-  await expect(selector).toHaveValue('V');
-  await canvas.focus();await expect(canvas).toBeFocused();
-  await page.keyboard.press('KeyM');
-  await expect(selector).toBeFocused();await expect(selector).toHaveValue('V'); // Keyboard shortcut never changes the mode.
-  await selector.selectOption('clamp');await expect(canvas).toHaveAttribute('data-meter-mode','clamp');
-  await expect(selector).toHaveValue('clamp');await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
-  const records=page.getByTestId('hud-meter-records'),before=Number((await records.innerText()).match(/\d+/)[0]);
-  // A mode alone cannot create an observation. Select the actual conductor
-  // in the 3D world and use the ordinary record key, not a panel button.
-  await expect(hud).not.toContainText('77.42');
-  await aimAndUseFast(page,-.51,1.10,.50,'Силовой провод стартера');
-  await expect(canvas).toHaveAttribute('data-clamp-attached','true');
-  await expect(page.getByTestId('hud-clamp-status')).toContainText('ZERO нужен');
-  await canvas.focus();await page.keyboard.press('r');await expect(records).toHaveText('Записей: '+before);
-  // ZERO on a current-carrying wire is rejected. Detach, zero, then use real raycast again.
-  await page.getByTestId('hud-clamp-zero').click();await expect(page.getByTestId('hud-clamp-status')).toContainText('ZERO нужен');
-  await canvas.focus();await page.keyboard.press('q');await expect(canvas).toHaveAttribute('data-clamp-attached','false');
-  await page.getByTestId('hud-clamp-zero').click();await expect(page.getByTestId('hud-clamp-status')).toContainText('ZERO ✓');
-  await aimAndUseFast(page,-.51,1.10,.50,'Силовой провод стартера');
-  await expect(hud).toContainText('77.42');
-  await page.getByTestId('hud-clamp-reverse').click();await expect(canvas).toHaveAttribute('data-clamp-direction','-1');await expect(hud).toContainText('-77.42');
-  await canvas.focus();await page.keyboard.press('r');
-  await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(before+1);
-  await page.getByTestId('hud-clamp-reverse').click();await expect(canvas).toHaveAttribute('data-clamp-direction','1');await expect(hud).not.toContainText('-77.42');
-  await canvas.focus();await page.keyboard.press('r');
-  await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(before+2);
-  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
-  await testInfo.attach('held-meter-clamp',{body:await page.screenshot(),contentType:'image/png'});
-  await openPanel(page);await expect(selector).toHaveCount(0);
-  await expect(page.locator('.meter-probes')).toContainText('Силовой провод стартера');
-  await expect(page.getByTestId('meter-reading')).toContainText('77.42');
-  const history=page.locator('.instrument-history');await history.locator('summary').click();
-  await expect(history.locator('li').filter({hasText:'Клещи: Силовой провод стартера'}).first()).toContainText('77.42 А');
-  await expect(history.locator('li').filter({hasText:'Клещи: Силовой провод стартера'}).last()).toContainText('-77.42 А');
-  await expect(page.getByTestId('clamp-status')).toContainText('ZERO ✓');
-  await click('Снять щупы');await chooseMode('V');
- }
- await measure('batteryPlus','batteryMinus',scenario.load);
- await expect(page.getByTestId('order-checklist')).toContainText('не все обязательны');
- await click(scenario.answer);await phase('Согласованный ремонт');
- // Keep this refusal explicit: loaded circuit is not a safe repair state.
- await click(scenario.repair);await phase('Согласованный ремонт');
- await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');
- await click(scenario.repair);await phase('Контроль результата');
- // Real premature handover: the missing loaded retest is one status, not
- // a second copy above the mentor control. Preserve its exact actionable evidence.
- await click('Выдать автомобиль');await phase('Контроль результата');
- const missingRetest=page.getByTestId('order-feedback');
- await expect(missingRetest).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
- const feedback=await missingRetest.innerText();
- await expect(page.getByText(feedback,{exact:true})).toHaveCount(1);
- await expect(page.locator('[data-testid="message"][role="status"] [data-testid="order-feedback"]')).toHaveCount(1);
- await testInfo.attach('starter-single-retest-feedback',{body:await page.locator('.console').screenshot(),contentType:'image/png'});
- // Progressive mentor access has its own real world + reading scenario; not repeated here.
- await expect(page.getByTestId('order-feedback')).toContainText('Напряжение стартера: 30 ↔ 31 (плюс ↔ масса двигателя)');
- await click('Подключить питание цепи');await click('Включить пусковую нагрузку');
- await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');
- await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
-});
-
-
 const anchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors;
+const batteryScenario=scenarioRef('starter','L1-010');
+test.describe(batteryScenario.caseId,()=>{
+ test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+ test('physical battery and protected charger, loaded пуск',async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,batteryScenario),normal=await playerSlots(page);
+ const id=name=>page.getByTestId(name),use=name=>id(name).tap({timeout:15000}),tap=el=>el.tap({timeout:15000}),b=name=>use('starter-battery-'+name),message=id('message');
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const canvas=id('workshop-canvas');expect(normal).toEqual([null,null]);
+ await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-21073');await expect(id('client-card')).toContainText('ВАЗ-21073');
+ const passport=id('vehicle-passport');await expect(passport).toHaveAttribute('data-model-uid','vehicle.model.vaz-21073');await passport.locator('summary').tap();
+ await expect(passport).toContainText('Центральный впрыск (моновпрыск)');await expect(passport).toContainText('две катушки (парная искра), без распределителя');await expect(passport).toContainText('59 кВт');await expect(passport).toContainText('128 Н·м');await expect(passport).toContainText('универсальный OBD-II/PID не подтверждены');await passport.locator('summary').tap();
+ await expect(id('starter-battery-world-info')).toBeVisible();await expect(id('order-checklist')).toHaveCount(0);
+ await closePanel(page);await aimAndUseTouch(page,...anchors.starterBattery.position,anchors.starterBattery.label);
+ const popup=page.getByRole('dialog',{name:anchors.starterBattery.dialog});await expect(popup).toBeVisible();
+ const meter=id('starter-battery-service').getByTestId('instrument-panel'),own=meter.getByTestId('meter-ownership');
+ const voltage=async(red,black,value)=>{if(await own.getAttribute('aria-pressed')==='false')await tap(own);await tap(meter.getByTestId('meter-mode-V'));await tap(meter.getByTestId('point-'+red));await tap(meter.getByTestId('point-'+black));await expect(meter.getByTestId('meter-reading')).toContainText(value);await tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));await tap(own);};
+ const status=async(value,label)=>{await expect(id('starter-battery-output')).toHaveAttribute('data-state',value);await expect(page.locator('[aria-label="Состояние пуска"]')).toContainText(label);};
+ await voltage('batteryPlus','batteryMinus','12.00');await b('load');await status('weak','ВЯЛЫЙ');await voltage('starterPlus','starterMinus','7.74');
+ await b('detach');await expect(message).toContainText('Останови пуск');await b('load');await b('power');await b('detach');await phase('Ремонт');
+ await use('battery-reconnect');await phase('Контроль результата');await b('power');await b('load');await status('weak','ВЯЛЫЙ');
+ await b('finish');await expect(message).toContainText('не восстановлена');await frame('battery-without-charge');
+ await b('retry');await phase('Диагностика');await b('power');await b('detach');
+ await use('battery-lead-red');await use('battery-terminal-minus');await use('battery-terminal-plus');
+ await use('battery-cycle');await expect(message).toContainText('полярность');await expect(id('battery-charger-status')).toContainText('ожидании');
+ await use('battery-remove-red');await use('battery-remove-black');await use('battery-lead-red');await use('battery-terminal-plus');await use('battery-terminal-minus');
+ await use('battery-cycle');await expect(id('battery-charger-status')).toContainText('Цикл завершён');await frame('battery-charger-connected');
+ await use('battery-reconnect');await expect(message).toContainText('Сними оба зажима');await use('battery-remove-red');await use('battery-remove-black');await use('battery-reconnect');await phase('Контроль результата');
+ await b('finish');await expect(message).toContainText('не восстановлена');await b('power');await voltage('batteryPlus','batteryMinus','12.60');await b('load');await status('normal','НОРМА');await voltage('starterPlus','starterMinus','10.96');await frame('battery-restored-pusk');
+ await b('finish');await phase('Заказ выдан');await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap();await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ });
+});
 const physicalScenarios=[
  {...scenarioRef('starter','L1-012'),prefix:'starter-feed',anchor:anchors.starterFeed,branch:['batteryPlus','starterPlus'],inspect:'seat',observation:'Повреждён конец кабеля'},
  {...scenarioRef('starter','L1-013'),prefix:'starter-ground',anchor:anchors.starterGround,branch:['starterMinus','batteryMinus'],inspect:'face',observation:'Питтинг'}

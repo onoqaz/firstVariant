@@ -28,7 +28,7 @@ export function actionSource(source?:ActionOrigin|null):Data{
 type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
-const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc']);
+const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc','terminal']);
 const unitFields=new Set(['unit','value']);
 const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
 const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;
@@ -75,6 +75,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.relayUpgradeWork)return {open:s.relayUpgradeWork.open,groundOpen:s.relayUpgradeWork.groundOpen,installed:s.relayUpgradeWork.installed,partCount:Object.keys(s.relayUpgradeWork.parts).length,connections:s.relayUpgradeWork.links.length,cost:relayUpgradeCost(s.relayUpgradeWork),lampVoltage:relayUpgradeVoltage(s).lamp};
  if(s.injectorWork)return {target:s.injectorWork.target,connected:s.injectorWork.connected,testerHeld:s.injectorWork.held,response:injectorPulse(s.injectorWork),status:injectorResult(s),replacedCount:s.injectorWork.serviced.length};
  if(s.ignitionWork)return {stage:s.ignitionWork.stage,target:s.ignitionWork.target,workedCount:s.ignitionWork.serviced.length,disconnected:s.ignitionWork.capOpen,status:ignitionResult(s)};
+ if(s.batteryWork)return {stage:s.batteryWork.detached?(s.batteryWork.charged?'charged':'detached'):'connected',disconnected:s.batteryWork.detached,firstProbe:s.batteryWork.red,point:s.batteryWork.black,lead:s.batteryWork.selected};
  if(s.contactWork)return {stage:s.contactWork.stage,method:s.contactWork.method,workedCount:s.contactWork.worked.length};
  return undefined;
 }
