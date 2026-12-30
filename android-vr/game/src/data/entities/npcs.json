@@ -3,7 +3,8 @@
     "placeUid": "place.box",
     "journalTextUid": "text.npc.master.journal",
     "sceneTextUid": "text.npc.master.scene",
-    "targetTextUid": "text.npc.master.target"
+    "targetTextUid": "text.npc.master.target",
+    "appearance": "master"
   },
   "npc.reception": {
     "placeUid": "place.box",
@@ -16,7 +17,8 @@
       "color": "#8b6c85",
       "capColor": "#7b624e",
       "rotatingClearance": false
-    }
+    },
+    "appearance": "reception"
   },
   "npc.mechanic": {
     "placeUid": "place.yard",
@@ -29,7 +31,8 @@
       "color": "#936c3e",
       "capColor": "#343b39",
       "rotatingClearance": false
-    }
+    },
+    "appearance": "mechanic"
   },
   "npc.client": {
     "placeUid": "place.yard",
@@ -41,7 +44,8 @@
       "color": "#718459",
       "capColor": "#7d6859",
       "rotatingClearance": false
-    }
+    },
+    "appearance": "client"
   },
   "npc.shopkeeper": {
     "placeUid": "place.shop",
@@ -54,7 +58,8 @@
       "color": "#587568",
       "capColor": "#4e5045",
       "rotatingClearance": false
-    }
+    },
+    "appearance": "shopkeeper"
   },
   "npc.arkady": {
     "placeUid": "place.box",
@@ -67,7 +72,8 @@
       "color": "#655c78",
       "capColor": "#47454b",
       "rotatingClearance": false
-    }
+    },
+    "appearance": "arkady"
   },
   "npc.tamara": {
     "placeUid": "place.cafe",
@@ -80,7 +86,8 @@
       "color": "#9b755d",
       "capColor": "#816354",
       "rotatingClearance": true
-    }
+    },
+    "appearance": "tamara"
   },
   "npc.lena": {
     "placeUid": "place.cafe",
@@ -93,7 +100,8 @@
       "color": "#6f8394",
       "capColor": "#765f55",
       "rotatingClearance": true
-    }
+    },
+    "appearance": "lena"
   },
   "npc.pavel": {
     "placeUid": "place.salvage",
@@ -106,7 +114,8 @@
       "color": "#a7844d",
       "capColor": "#56534b",
       "rotatingClearance": true
-    }
+    },
+    "appearance": "pavel"
   },
   "npc.buyer": {
     "placeUid": "place.inspection",
@@ -118,7 +127,8 @@
       "color": "#537a86",
       "capColor": "#435c68",
       "rotatingClearance": true
-    }
+    },
+    "appearance": "buyer"
   },
   "npc.seller": {
     "placeUid": "place.inspection",
@@ -130,6 +140,7 @@
       "color": "#846b56",
       "capColor": "#5c564b",
       "rotatingClearance": true
-    }
+    },
+    "appearance": "seller"
   }
 }

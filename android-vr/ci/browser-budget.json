@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W77-contact-shadows-visual-review",
+  "profile": "W78-npc-wardrobe-world",
   "families": {},
   "systems": {
-    "visual-profiles": [
+    "world": [
       "all"
     ]
   },

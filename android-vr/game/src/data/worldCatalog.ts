@@ -6,6 +6,7 @@ import toolRows from './entities/tools.json';
 import objectRows from './entities/worldObjects.json';
 import npcAliases from './entities/legacy/npcAliases.json';
 import {text,type TextUid} from './texts';
+import type {NpcAppearanceId} from '../NpcVisual';
 export type NpcId=keyof typeof npcAliases;
 export const NPC_IDS=Object.keys(npcAliases) as NpcId[];
 export type NpcUid=keyof typeof npcRows;
@@ -14,7 +15,7 @@ type ObjectUid=keyof typeof objectRows;
 type ObjectSlug<U>=U extends `world.object.${infer S}`?S:never;
 type WorldObjectId=ObjectSlug<ObjectUid>;
 type Visual={x:number;z:number;color:string;capColor:string;rotatingClearance:boolean};
-type NpcSpec=Readonly<{placeUid:PlaceUid;journalTextUid:TextUid;sceneTextUid:TextUid;dialogueTextUid?:TextUid;targetTextUid?:TextUid;visual?:Readonly<Visual>}>;
+type NpcSpec=Readonly<{placeUid:PlaceUid;appearance:NpcAppearanceId;journalTextUid:TextUid;sceneTextUid:TextUid;dialogueTextUid?:TextUid;targetTextUid?:TextUid;visual?:Readonly<Visual>}>;
 const npcs=npcRows as unknown as Record<NpcUid,NpcSpec>;
 const roles=npcAliases as unknown as Record<NpcId,NpcUid>;
 export const npcById=(id:NpcId)=>npcs[roles[id]];
@@ -38,7 +39,7 @@ export function createWorldProjection(readText:TextReadPort){
  const multimeterLabel=(role:'name'|'interaction')=>readText((role==='name'?multimeter.nameTextUid:multimeter.interactionTextUid) as TextUid);
  const npcSceneRecords=()=>NPC_IDS.flatMap(id=>{
   const row=npcById(id),visual=row.visual;
-  return visual?[{id,uid:npcUidFor(id),placeUid:row.placeUid,label:npcLabel(id,'scene'),...visual}]:[];
+  return visual?[{id,uid:npcUidFor(id),placeUid:row.placeUid,appearance:row.appearance,label:npcLabel(id,'scene'),...visual}]:[];
  });
  return {npcLabel,clientLabel,buyerLabel,placeLabel,worldObjectLabel,multimeterLabel,npcSceneRecords};
 }

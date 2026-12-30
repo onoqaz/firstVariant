@@ -13,7 +13,8 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessWorldHud,harnessWorldTar
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,multimeter} from './data/worldCatalog';
+import {createWorldProjection,multimeter,npcById} from './data/worldCatalog';
+import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor} from './data/orderCatalog';
 import {isTiming} from './engineEvidenceModel';
 import {isNtc} from './ntcModel';
@@ -301,25 +302,19 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   marker(-3.75,1.8,.72,'cabinet',worldObjectLabel('cabinet','scene'));
   cylinder(3.9,1.03,3.92,.14,.24,'#acb4b1');marker(3.9,1.35,3.92,'kettle',worldObjectLabel('kettle','scene'));
   marker(3.1,1.13,3.9,'newspaper',worldObjectLabel('newspaper','scene'));
-  // Three supporting NPCs with silhouettes and phase-sensitive dialogue.
-  function person(x:number,z:number,color:string,id:WorldInteract,label:string,cap:string){
-   const g=new T.Group();g.position.set(x,0,z);scene.add(g);
-   box(0,1.05,0,.46,.58,.27,color,g);box(0,1.04,.144,.025,.46,.018,'#3c4d4c',g);for(const x of [-.13,.13])box(x,1.12,.144,.12,.13,.023,color,g);
-   for(const side of [-1,1]){box(.13*side,.42,0,.19,.73,.21,'#39474a',g);box(.13*side,.08,.06,.22,.15,.34,'#263033',g);box(.31*side,1.03,0,.15,.52,.17,color,g);}
-   const head=box(0,1.51,0,.29,.30,.26,'#cba389',g);box(0,1.69,0,.32,.09,.29,cap,g);box(0,1.64,.15,.34,.035,.15,cap,g);box(0,1.48,.145,.055,.08,.04,'#b69479',g);box(0,1.41,.137,.10,.018,.014,'#75584c',g);for(const x of [-.31,.31])box(x,.75,.01,.14,.12,.15,'#cba389',g);
-   box(-.055,1.52,.137,.025,.023,.016,'#303735',g);box(.055,1.52,.137,.025,.023,.016,'#303735',g);
-   register(g,id,label);marker(x,1.83,z,id,label);return {head,body:g};
-  }
-  const heads=npcSceneRecords().map(n=>person(n.x,n.z,n.color,n.id as WorldInteract,n.label,n.capColor));
-  // Master: low-poly original character, fixed conversational anchor.
-  const npc=new T.Group();npc.position.set(-2.95,0,1.9);scene.add(npc);
-  box(0,1.1,0,.51,.58,.30,'#315e65',npc);
-  box(-.13,.40,0,.20,.75,.23,'#34454b',npc);box(.13,.40,0,.20,.75,.23,'#34454b',npc);
-  box(-.13,.08,.07,.24,.15,.37,'#262e2e',npc);box(.13,.08,.07,.24,.15,.37,'#262e2e',npc);
-  box(-.34,1.08,0,.16,.58,.19,'#315e65',npc);box(.34,1.08,0,.16,.58,.19,'#315e65',npc);
-  box(0,1.55,0,.32,.32,.27,'#c49a77',npc);box(0,1.76,0,.36,.11,.3,'#41504a',npc);
-  box(0,1.6,.143,.21,.025,.018,'#66534a',npc);for(const x of [-.065,.065])box(x,1.55,.144,.026,.025,.018,'#293431',npc);box(0,1.49,.151,.065,.070,.045,'#b88d6d',npc);box(0,1.43,.144,.11,.018,.02,'#6d5143',npc);box(.14,1.19,.157,.11,.13,.016,'#497071',npc);box(0,1.1,.156,.025,.48,.015,'#9eaaa1',npc);marker(-2.95,1.98,1.9,'master',npcLabel('master','scene'));
-  register(npc,'master',npcLabel('master','target'));
+  // Shared wardrobe/geometry, canonical UID appearance, independent legacy hits.
+  const people=createNpcVisualFactory();
+  const heads=npcSceneRecords().map(n=>{
+   const person=people.make(n.appearance,n.color,n.capColor);
+   person.body.position.set(n.x,0,n.z);scene.add(person.body);
+   register(person.hit,n.id as WorldInteract,n.label);marker(n.x,1.83,n.z,n.id as WorldInteract,n.label);
+   return person;
+  });
+  // The master keeps the fixed conversational anchor, facing +Z as before.
+  const master=people.make(npcById('master').appearance,'#315e65','#41504a');
+  master.body.position.set(-2.95,0,1.9);scene.add(master.body);
+  marker(-2.95,1.98,1.9,'master',npcLabel('master','scene'));
+  register(master.hit,'master',npcLabel('master','target'));
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
   // Floor sibling: the contact cue neither contributes to the vehicle bounds

@@ -84,6 +84,7 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,10,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-1.9,3.5);});
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.box.name']);
  await expect(page.getByTestId('phase')).toContainText('Знакомство');
+ await aimAt(page,-2.95,1.65,1.9);await frame(page,testInfo,'master-wardrobe-before-dialogue');
  await aimAndUse(page,-2.95,1.98,1.9,text['text.npc.master.scene']);
  await expect(page.getByTestId('phase')).toContainText('Диагностика');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0001');
