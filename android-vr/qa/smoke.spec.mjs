@@ -210,6 +210,23 @@ test.describe('mobile', () => {
     await page.goto('/');
     await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+    await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
+    for(const width of [390,360]){
+      await page.setViewportSize({width,height:844});
+      const header=await page.locator('.top').evaluate(el=>{
+        const box=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
+        const save=el.querySelector('[data-testid="save-writer"]');
+        return {brand:box(el.querySelector('.brand')),panel:box(el.querySelector('.panel-toggle')),status:box(el.querySelector('.status')),header:box(el),save:box(save),saveClip:getComputedStyle(save).clipPath,mode:save.dataset.mode,overflow:document.documentElement.scrollWidth>innerWidth+1};
+      });
+      expect(header.overflow).toBe(false);
+      expect(Math.abs((header.brand.top+header.brand.bottom)-(header.panel.top+header.panel.bottom))/2).toBeLessThanOrEqual(1);
+      expect(header.panel.height).toBeGreaterThanOrEqual(44);
+      expect(header.status.top).toBeGreaterThanOrEqual(Math.max(header.brand.bottom,header.panel.bottom)-1);
+      expect(header.header.bottom-header.status.bottom).toBeLessThanOrEqual(8);
+      expect(header.save.width).toBeLessThanOrEqual(1);expect(header.save.height).toBeLessThanOrEqual(1);
+      expect(header.saveClip).not.toBe('none');expect(['owner','guarded']).toContain(header.mode);
+    }
+    await page.setViewportSize({width:390,height:844});
     await testInfo.attach('mobile-immersive-closed',{body:await page.screenshot(),contentType:'image/png'});
     const canvas=page.getByTestId('workshop-canvas');
     await expect(canvas).toHaveAttribute('data-position',/\d/);await canvas.focus();
