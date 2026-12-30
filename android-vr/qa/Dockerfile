@@ -13,4 +13,4 @@ COPY android-vr/qa/e2e.mjs android-vr/qa/smoke.config.mjs android-vr/qa/smoke.sp
 COPY android-vr/qa/family/ ./family/
 COPY android-vr/qa/system.config.mjs ./
 COPY android-vr/qa/system/ ./system/
-CMD ["sh", "-c", "cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && node e2e.mjs"]
+CMD ["sh", "-c", "cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs"]

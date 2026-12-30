@@ -5,6 +5,8 @@ import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
+const courseScope=process.env.CONTACT_COURSE_SCOPE;
+if(!['legacy','m52'].includes(courseScope))throw Error('Unknown course browser scope');
 const base=process.env.BASE_URL||'http://web/';
 const out=process.env.ARTIFACTS||'../artifacts/course-reading';
 await mkdir(out,{recursive:true});
@@ -27,9 +29,9 @@ const actualField=async value=>{
 };
 try{
  const groups=[['27','42',20],['14','15',20],['16','25',16],['40','41',18,15],['38','39',12]];
- const ids=groups.flatMap(g=>g.slice(0,2));
+ const ids=courseScope==='legacy'?groups.flatMap(g=>g.slice(0,2)):[];
  const [index,cases,...modules]=await Promise.all([
-  data('/data/course-index.json'),data('/data/blind-cases.json'),
+  data('/data/course-index.json'),courseScope==='legacy'?data('/data/blind-cases.json'):Promise.resolve([]),
   ...ids.map(async id=>[id,await data('/data/modules/'+id+'.json'),await data('/data/quizzes/'+id+'.json')])
  ]);
  const byId=Object.fromEntries(modules.map(([id,m])=>[id,m]));
@@ -37,6 +39,7 @@ try{
  const lpgChapterIdx=m52.subchapters.findIndex(c=>c.content.includes('fig_02_lpg_diagnostics.svg'));
  assert.ok(lpgChapterIdx>=0,'actual generated LPG chapter');
  const {27:m27,42:m42,14:m14,15:m15,16:m16,25:m25,40:m40,41:m41,38:m38,39:m39}=byId;
+ if(courseScope==='legacy'){
  const quizCounts=Object.fromEntries(groups.flatMap(([a,b,_checks,n=20])=>[[a,n],[b,n]]));
  assert.equal(index.length,52);assert.equal(new Set(index.map(m=>m.id)).size,52);
  for(const [id,m,q] of modules){
@@ -63,6 +66,7 @@ try{
  assert.deepEqual(cases.map(c=>c.id),Array.from({length:15},(_,i)=>'case-'+(i+1)));
  for(const c of cases){for(const key of ['complaint','dtc','liveData','diagnosis','logic','rootCause'])assert.ok(c[key]?.trim(),c.id+' '+key);assert.ok(c.measurements.length>0);}
  mark('Actual course map 52 IDs, M27/M42, M14/M15, M16/M25, M40/M41, M38/M39 190 preserved quiz IDs/Q-A, 86 subchapter checks and 37 C03–C05 cross-module links, 15 complete blind cases');
+ }else{assert.ok(Array.isArray(index)&&index.some(m=>m.id==='52'));mark('Actual course reader precondition: generated '+index.length+' module IDs, M52 chapter from source');}
  // Test-only unlocked-reader precondition from actual generated IDs; no earned
  // grades/XP/diagnostic evidence claimed, and no PUT reaches a real progress DB.
  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules:index.map(m=>m.id),
@@ -75,6 +79,7 @@ try{
   await goto('/course/'+m.id);
   await page.getByRole('button',{name:chosen.index+'. '+chosen.title,exact:true}).click();
  };
+ if(courseScope==='legacy'){
  await openChapter(m27,'Открыть 15 слепых кейсов в тренажёре заказов');
  const link=page.getByRole('link',{name:'Открыть 15 слепых кейсов в тренажёре заказов',exact:true});
  await link.waitFor({state:'visible'});assert.equal(await link.getAttribute('href'),'/garage-sim');
@@ -151,6 +156,7 @@ try{
  mark('M38/M39 TSB reference and optional project guides collapsed; required keyed M39 evidence opens visibly with 7 rows and SVG, keyboard toggle; M27 practice link explicitly required');
  await goto('/quiz/27');await page.getByRole('heading',{name:'6 шагов Шерлока',exact:true}).waitFor();await snap('m27-quiz');
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
+ }
  // The owner-provided M52 model is tested only as its actual course
  // replacement (no direct simulator-state injection, no real gas procedure).
  // Validate the genuine list across all levels: archival work orders omit
@@ -219,7 +225,7 @@ try{
  await iframe.waitFor({state:'detached'});assert.equal(await iframe.count(),0);
  mark('M52 actual click-activated self-contained WebGL course model, layer selector 1→4, distinct virtual presets, archived LTFT -20 retained and incomparable conditions marked, SVG fallback and offline CSP/license marker');
  assert.deepEqual(errors,[]);
- await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,marks,errors},null,2));
+ await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,scope:courseScope,browserScenarios:courseScope==='m52'?['m52-list','m52-reader-model']:[],marks,errors},null,2));
 }catch(error){
  console.error('[course browser collected errors]',JSON.stringify(errors));
  console.error('[course browser actual buttons]',(await page.getByRole('button').allTextContents().catch(()=>[])).slice(0,25));

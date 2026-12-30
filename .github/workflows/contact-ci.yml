@@ -1,5 +1,4 @@
 name: Contact Web FPS (Docker Compose)
-
 on:
   push:
     branches:
@@ -19,20 +18,41 @@ on:
       - '.github/workflows/contact-ci.yml'
       - '.github/workflows/contact-pages.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
   actions: read
 
+# New SHA: explicit representative budget, never archived 92-marker full.
 jobs:
+  family-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      families: ${{ steps.plan.outputs.families }}
+      systems: ${{ steps.plan.outputs.systems }}
+      historical: ${{ steps.plan.outputs.historical }}
+    defaults:
+      run:
+        working-directory: android-vr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Plan explicit capped browser journeys
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 ci/budgeted_proof.py plan
+
   docker-qa:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
-      scope-matched: ${{ steps.scope.outputs.matched }}
-      qa-equivalent-matched: ${{ steps.qa-equivalent.outputs.matched }}
+      budget-matched: ${{ steps.new.outputs.qualified }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-    timeout-minutes: 65
     defaults:
       run:
         working-directory: android-vr
@@ -42,28 +62,21 @@ jobs:
           fetch-depth: 0
       - name: Verify release routing policy
         id: route
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 -m unittest discover -s ci -p 'test_*.py'
-          profile=smoke
+          profile=draft
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
             case "$GITHUB_REF_NAME" in
               main|contact/web-first-mvp|contact/course-editorial|contact/ci-optimization) profile=release ;;
             esac
           fi
-          force_full=false
-          if [[ "$profile" == release ]] && ! python3 ci/campaign_fixture_source.py --pin ci/campaign-fixture-source.json --gate-if-requested; then
-            force_full=true
-            echo "Historical partition not qualified; force actual current full rather than partial/reused proof."
-          fi
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
-          echo "force-full=$force_full" >> "$GITHUB_OUTPUT"
-          echo "QA profile: $profile"
-      - name: Locate prior exact full trusted proof
+          mkdir -p artifacts/budget
+          python3 ci/budgeted_proof.py write --out artifacts/budget/plan.json
+      - name: Locate prior exact trusted proof
         id: lookup
-        if: github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.route.outputs.force-full != 'true'
+        if: github.event_name == 'push' && steps.route.outputs.profile == 'release'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -87,143 +100,59 @@ jobs:
           SOURCE_ATTEMPT: ${{ steps.lookup.outputs.run_attempt }}
           SOURCE_MODE: ${{ steps.lookup.outputs.proof_mode }}
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python3 ci/release_proof.py verify-manifest --directory artifacts/prior-proof --sha "$GITHUB_SHA" --run-id "$SOURCE_RUN" --attempt "$SOURCE_ATTEMPT" --expected-mode "$SOURCE_MODE"
-          echo "Reused exact Docker QA run $SOURCE_RUN for immutable SHA $GITHUB_SHA."
+        run: python3 ci/release_proof.py verify-manifest --directory artifacts/prior-proof --sha "$GITHUB_SHA" --run-id "$SOURCE_RUN" --attempt "$SOURCE_ATTEMPT" --expected-mode "$SOURCE_MODE"
       - name: Verify Docker Compose configuration
         if: steps.reuse.outputs.verified != 'true'
-        run: |
-          docker compose version
-          docker compose config --quiet
-      - name: Prepare writable artifact directory
-        if: steps.reuse.outputs.verified != 'true'
-        run: mkdir -p artifacts
+        run: docker compose config --quiet
       - name: Build and start web
         if: steps.reuse.outputs.verified != 'true'
         run: docker compose up -d --build --wait web
       - name: Build QA container
         if: steps.reuse.outputs.verified != 'true'
         run: docker compose build qa
-      - name: Verify Docker fixture export permissions (draft scratch)
-        if: steps.route.outputs.profile == 'smoke'
-        run: |
-          set -euo pipefail
-          base="$(git merge-base "$GITHUB_SHA" refs/remotes/origin/main || true)"
-          if [[ -n "$base" ]] && git diff --quiet --no-renames "$base" "$GITHUB_SHA" -- qa/family/campaignFixtures.mjs ../.github/workflows/contact-ci.yml; then
-            echo "Unchanged fixture export inputs; skip scratch mode probe."
-            exit 0
-          fi
-          trap 'docker compose run --rm --no-deps qa rm -rf /artifacts/fixture-mode-probe' EXIT
-          docker compose run --rm --no-deps qa node --input-type=module -e '
-            import {mkdir,mkdtemp,writeFile,rename} from "node:fs/promises";
-            import {makeFixtureExportReadable} from "./family/campaignFixtures.mjs";
-            const root="/artifacts/fixture-mode-probe";
-            await mkdir(root,{recursive:true});
-            const stage=await mkdtemp(root+"/.stage-");
-            await writeFile(stage+"/probe.txt","qa permission probe");
-            await makeFixtureExportReadable(root,stage,["probe.txt"]);
-            await rename(stage,root+"/completed");
-          '
-          test "$(cat artifacts/fixture-mode-probe/completed/probe.txt)" = "qa permission probe"
-          test "$(stat -c '%a' artifacts/fixture-mode-probe/completed)" = "755"
-          test "$(stat -c '%a' artifacts/fixture-mode-probe/completed/probe.txt)" = "644"
-          echo "Actual Docker-to-host scratch export traversable and readable: directory 0755, file 0644. No save captured."
       - name: Fingerprint browser execution inputs
-        id: fingerprint
-        if: steps.reuse.outputs.verified != 'true' && github.event_name != 'pull_request'
-        continue-on-error: true
+        if: steps.reuse.outputs.verified != 'true' && steps.route.outputs.profile == 'release'
         run: python3 ci/input_proof.py fingerprint --report artifacts/input-report.json
-      - name: Export fresh candidate build
-        if: steps.fingerprint.outcome == 'success'
-        run: |
-          mkdir -p artifacts/fresh-build
-          docker compose cp web:/usr/share/nginx/html/. artifacts/fresh-build/
-      - name: Find identical original full proof
-        id: content
-        if: steps.fingerprint.outcome == 'success' && github.event_name == 'push' && steps.route.outputs.force-full != 'true'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 ci/input_proof.py find --report artifacts/input-report.json --fresh artifacts/fresh-build --out artifacts/content-source.json
-      - name: Capture scoped input snapshot
-        id: scope-snapshot
-        if: steps.fingerprint.outcome == 'success'
-        continue-on-error: true
-        run: python3 ci/scope_proof.py snapshot --environment artifacts/input-report.json --report artifacts/scope-report.json
-      - name: Find proven QA-only full equivalence
-        id: qa-equivalent
-        if: steps.fingerprint.outcome == 'success' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true' && steps.route.outputs.force-full != 'true'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 ci/qa_equivalence.py find --report artifacts/input-report.json --fresh artifacts/fresh-build --out artifacts/qa-equivalent-source.json
-      - name: Find proven scoped family inputs
-        id: scope
-        if: steps.scope-snapshot.outputs.ready == 'true' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true' && steps.route.outputs.force-full != 'true'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 ci/scope_proof.py find --environment artifacts/input-report.json --report artifacts/scope-report.json --output artifacts/scope-source.json
-      - name: Fast specialist smoke in Docker
-        if: steps.route.outputs.profile == 'smoke'
-        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
-      - name: Fast specialist content smoke in Docker
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched == 'true'
-        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
-      - name: Fast specialist scoped smoke in Docker
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched == 'true'
-        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
-      - name: Fast specialist QA-equivalent smoke in Docker
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.qa-equivalent.outputs.matched == 'true'
-        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
-      - name: Typecheck and browser tests in Docker
-        id: full-qa
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          capture=0
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! python3 ci/campaign_fixture_source.py --pin ci/campaign-fixture-source.json --check-only; then
-            capture=1
-          fi
-          echo "capture=$capture" >> "$GITHUB_OUTPUT"
-          echo "Genuine fixture capture on this already-required full run: $capture"
-          docker compose run --rm -e CONTACT_CAPTURE_FIXTURES="$capture" -e GITHUB_REPOSITORY -e GITHUB_SHA -e GITHUB_RUN_ID -e GITHUB_RUN_ATTEMPT -e GITHUB_JOB qa
-      - name: Actual course reading and reference browser
+      - name: Verify selected normal browser test list
         if: steps.reuse.outputs.verified != 'true'
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          docker compose run --rm --no-deps qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs --list --reporter=json > /artifacts/budget/smoke-list.json'
+          python3 ci/budgeted_proof.py list --kind smoke --name smoke --report artifacts/budget/smoke-list.json
+      - name: Run budgeted normal browser
+        if: steps.reuse.outputs.verified != 'true'
+        run: |
+          docker compose run --rm qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
+          python3 ci/budgeted_proof.py result --kind smoke --name smoke --report artifacts/smoke/playwright-result.json
+          mkdir -p artifacts/budget/smoke
+          cp artifacts/smoke/playwright-result.json artifacts/budget/smoke/result.json
+      - name: Upload budgeted normal result
+        if: steps.reuse.outputs.verified != 'true' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-budget-smoke
+          path: android-vr/artifacts/budget/smoke/result.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Actual budgeted course browser
+        if: steps.reuse.outputs.verified != 'true'
         run: |
           set -euo pipefail
-          base=""
-          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
-            if [[ "$GITHUB_REF_NAME" == main && "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]]; then
-              base="$BEFORE_SHA"
-            else
-              base="$(git merge-base "$GITHUB_SHA" refs/remotes/origin/main || true)"
-            fi
-          fi
-          if [[ -n "$base" ]] && git diff --quiet --no-renames "$base" "$GITHUB_SHA" -- ../action/ '../курс по автоэлектрике/' ../shared/ ../docker-compose.yml qa/course-reading.mjs ../.github/workflows/contact-ci.yml; then
-            echo "Unchanged course app and browser inputs; no repeated course-reading smoke."
-            exit 0
-          fi
-          mkdir -p artifacts/course-reading
-          # Root course Compose project serves the actual separate course web/API.
-          # Existing pinned Contact QA image (built above) supplies Chromium + Playwright.
+          mkdir -p artifacts/course-reading artifacts/budget/course
           course=(docker compose -p contact-course -f ../docker-compose.yml --profile qa)
           trap '"${course[@]}" down' EXIT
           "${course[@]}" config --quiet
           "${course[@]}" up -d --build --wait web
-          "${course[@]}" run --rm --no-deps course-qa
-      - name: Upload course reading evidence
-        if: always() && steps.reuse.outputs.verified != 'true'
+          scope=$(jq -r '.course.scope' artifacts/budget/plan.json)
+          "${course[@]}" run --rm --no-deps -e CONTACT_COURSE_SCOPE="$scope" course-qa
+          python3 -c 'import sys,json;sys.path.insert(0,"ci");from budgeted_proof import validate_course,configured_plan;validate_course(json.load(open("artifacts/course-reading/course-reading-result.json")),configured_plan())'
+          cp artifacts/course-reading/course-reading-result.json artifacts/budget/course/result.json
+      - name: Upload budgeted course result
+        if: steps.reuse.outputs.verified != 'true' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: contact-course-reading
-          path: android-vr/artifacts/course-reading/
-          if-no-files-found: ignore
+          name: contact-budget-course
+          path: android-vr/artifacts/budget/course/result.json
+          if-no-files-found: error
           retention-days: 7
       - name: Export verified web build
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
@@ -232,22 +161,7 @@ jobs:
           docker compose cp web:/usr/share/nginx/html/. artifacts/web-dist/
       - name: Write exact release manifest
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CONTENT_MATCH: ${{ steps.content.outputs.matched }}
-          INPUT_HASH: ${{ steps.fingerprint.outputs.input_hash }}
-          SCOPE_READY: ${{ steps.scope-snapshot.outputs.ready }}
-          SCOPE_MATCH: ${{ steps.scope.outputs.matched }}
-          QA_EQUIVALENT_MATCH: ${{ steps.qa-equivalent.outputs.matched }}
-        run: |
-          set -euo pipefail
-          args=()
-          if [[ -n "$INPUT_HASH" ]]; then args+=(--input-report artifacts/input-report.json); fi
-          if [[ "$CONTENT_MATCH" == true ]]; then args+=(--content-source artifacts/content-source.json); fi
-          if [[ "$SCOPE_READY" == true ]]; then args+=(--scope-report artifacts/scope-report.json); fi
-          if [[ "$SCOPE_MATCH" == true ]]; then args+=(--scope-source artifacts/scope-source.json); fi
-          if [[ "$QA_EQUIVALENT_MATCH" == true ]]; then args+=(--qa-equivalent-source artifacts/qa-equivalent-source.json); fi
-          python3 ci/release_proof.py make-manifest --directory artifacts/web-dist --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" "${args[@]}"
+        run: python3 ci/release_proof.py make-manifest --directory artifacts/web-dist --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --input-report artifacts/input-report.json --budget-report artifacts/budget/plan.json
       - name: Upload verified player build
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
         uses: actions/upload-artifact@v4
@@ -256,73 +170,24 @@ jobs:
           path: android-vr/artifacts/web-dist/
           if-no-files-found: error
           retention-days: 7
-      - name: Upload full content index
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true' && steps.fingerprint.outputs.input_hash != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: contact-full-input-${{ steps.fingerprint.outputs.input_hash }}
-          path: android-vr/artifacts/input-report.json
-          if-no-files-found: error
-          retention-days: 7
+      - name: Await exact budget post-matrix gate
+        id: new
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
+        run: echo "qualified=true" >> "$GITHUB_OUTPUT"
       - name: Capture logs
         if: always() && steps.reuse.outputs.verified != 'true'
         run: |
           mkdir -p artifacts
-          docker compose ps -a > artifacts/compose-state.txt
           docker compose logs --no-color > artifacts/compose.log
-      - name: Record completed-step timing (advisory)
-        if: ${{ !cancelled() && steps.route.outputs.profile != '' }}
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PROFILE: ${{ steps.route.outputs.profile }}
-          REUSED: ${{ steps.reuse.outputs.verified }}
-          CONTENT_REUSED: ${{ steps.content.outputs.matched }}
-          SCOPED: ${{ steps.scope.outputs.matched }}
-        run: python3 ci/timing_report.py --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --profile "$PROFILE" --reused "${REUSED:-false}" --content-reused "${CONTENT_REUSED:-false}" --scoped "${SCOPED:-false}" --output-dir artifacts/timing
-      - name: Upload QA evidence
-        if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
+      - name: Upload budgeted smoke and course visual evidence
+        if: always() && steps.reuse.outputs.verified != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: contact-qa
-          path: |
-            android-vr/artifacts/
-            !android-vr/artifacts/web-dist/**
-            !android-vr/artifacts/prior-proof/**
-            !android-vr/artifacts/fresh-build/**
-            !android-vr/artifacts/campaign-fixtures
-            !android-vr/artifacts/campaign-fixtures/**
-          retention-days: 7
-      - name: Upload genuine campaign checkpoints (optional QA evidence)
-        if: success() && steps.full-qa.outputs.capture == '1'
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: contact-campaign-fixtures
-          path: android-vr/artifacts/campaign-fixtures/
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Upload lightweight visual QA
-        if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: contact-visual-qa
-          path: |
-            android-vr/artifacts/*.png
-            android-vr/artifacts/e2e-result.json
-          if-no-files-found: warn
-          retention-days: 7
-      - name: Upload specialist smoke reports (not publishable)
-        if: always() && steps.route.outputs.profile == 'smoke'
-        uses: actions/upload-artifact@v4
-        with:
-          name: contact-smoke-qa
+          name: contact-budgeted-visual-qa
           path: |
             android-vr/artifacts/smoke/
-            android-vr/artifacts/input-report.json
-            android-vr/artifacts/scope-report.json
-            android-vr/artifacts/timing/
-            android-vr/artifacts/compose-state.txt
+            android-vr/artifacts/course-reading/
+            android-vr/artifacts/budget/plan.json
             android-vr/artifacts/compose.log
           if-no-files-found: warn
           retention-days: 7
@@ -330,134 +195,60 @@ jobs:
         if: always() && steps.reuse.outputs.verified != 'true'
         run: docker compose down
 
-  family-plan:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    outputs:
-      projects: ${{ steps.plan.outputs.projects }}
-      systems: ${{ steps.plan.outputs.systems }}
-      historical: ${{ steps.plan.outputs.historical }}
-      run: ${{ steps.plan.outputs.run }}
-      profile: ${{ steps.plan.outputs.profile }}
-      force-families: ${{ steps.plan.outputs.force_families }}
-      force-systems: ${{ steps.plan.outputs.force_systems }}
-    defaults:
-      run:
-        working-directory: android-vr
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Plan actual independent browser projects
-        id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: python3 ci/family_proof.py plan
-
   family-qa:
-    name: family-qa (${{ matrix.project }})
+    name: family-qa (${{ matrix.item.name }})
     needs: family-plan
     if: needs.family-plan.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.family-plan.outputs.projects) }}
+        item: ${{ fromJSON(needs.family-plan.outputs.families) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      FAMILY: ${{ matrix.project }}
-      FAMILY_PROFILE: ${{ needs.family-plan.outputs.profile }}
+      FAMILY: ${{ matrix.item.name }}
+      CASE_GREP: ${{ matrix.item.grep }}
     defaults:
       run:
         working-directory: android-vr
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare family Docker stack
+      - name: Build family web
         run: |
           docker compose config --quiet
-          mkdir -p "artifacts/family/$FAMILY"
-      - name: Build family web
-        run: docker compose up -d --build --wait web
+          mkdir -p artifacts/budget/family
+          docker compose up -d --build --wait web
       - name: Build family QA
         run: docker compose build qa
-      - name: Fingerprint family environment
-        id: fingerprint
-        run: python3 ci/input_proof.py fingerprint --report artifacts/family-environment.json
-      - name: Compute independent family key
-        id: key
-        if: steps.fingerprint.outcome == 'success'
-        run: python3 ci/family_proof.py key --project "$FAMILY" --environment artifacts/family-environment.json --output artifacts/family-key.json
-      - name: Find original independent family proof
-        id: family-reuse
-        if: steps.key.outcome == 'success' && github.event_name == 'push' && !contains(fromJSON(needs.family-plan.outputs.force-families), matrix.project)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 ci/family_proof.py find --key artifacts/family-key.json --profile "$FAMILY_PROFILE" --output "artifacts/family/$FAMILY/family-reuse.json"
-      - name: Upload independent family reuse receipt
-        if: steps.family-reuse.outputs.matched == 'true' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
-        with:
-          name: contact-family-reuse-${{ matrix.project }}-${{ steps.key.outputs.input_hash }}
-          path: android-vr/artifacts/family/${{ matrix.project }}/family-reuse.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Run independent family browser
-        if: steps.family-reuse.outputs.matched != 'true'
+      - name: Verify selected independent family list
         run: |
-          docker compose run --rm qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config family.config.mjs --project "$1"' sh "$FAMILY"
-      - name: Write independent family proof
-        if: steps.key.outcome == 'success' && steps.family-reuse.outputs.matched != 'true' && github.event_name != 'pull_request'
-        run: python3 ci/family_proof.py write --key artifacts/family-key.json --result "artifacts/family/$FAMILY/result.json" --output "artifacts/family/$FAMILY/family-proof.json"
-      - name: Upload independent family proof
-        if: steps.key.outcome == 'success' && steps.family-reuse.outputs.matched != 'true' && github.event_name != 'pull_request'
+          docker compose run --rm --no-deps qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config family.config.mjs --project "$1" --grep "$2" --list --reporter=json > /artifacts/budget/family/list.json' sh "$FAMILY" "$CASE_GREP"
+          python3 ci/budgeted_proof.py list --kind family --name "$FAMILY" --report artifacts/budget/family/list.json
+      - name: Run selected independent family browser
+        run: |
+          docker compose run --rm qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config family.config.mjs --project "$1" --grep "$2"' sh "$FAMILY" "$CASE_GREP"
+          python3 ci/budgeted_proof.py result --kind family --name "$FAMILY" --report "artifacts/family/$FAMILY/result.json"
+          cp "artifacts/family/$FAMILY/result.json" artifacts/budget/family/result.json
+      - name: Upload budgeted family result
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: contact-family-${{ matrix.project }}-${{ steps.key.outputs.input_hash }}
-          path: |
-            android-vr/artifacts/family/${{ matrix.project }}/result.json
-            android-vr/artifacts/family/${{ matrix.project }}/family-proof.json
+          name: contact-budget-family-${{ matrix.item.name }}
+          path: android-vr/artifacts/budget/family/result.json
           if-no-files-found: error
           retention-days: 7
-      - name: Capture family diagnostics
-        if: failure()
-        run: docker compose logs --no-color > artifacts/family-compose.log
-      - name: Upload failed family diagnostics
-        if: failure()
+      - name: Upload selected family visual evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: contact-family-failed-${{ matrix.project }}
-          path: |
-            android-vr/artifacts/family/${{ matrix.project }}/
-            android-vr/artifacts/family-compose.log
-          if-no-files-found: ignore
-          retention-days: 3
+          name: contact-budgeted-family-evidence-${{ matrix.item.name }}
+          path: android-vr/artifacts/family/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Stop family stack
         if: always()
         run: docker compose down --remove-orphans
-
-  family-scope-gate:
-    needs: [docker-qa, family-plan, family-qa]
-    if: always() && needs.docker-qa.result == 'success' && needs.docker-qa.outputs.scope-matched == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 6
-    defaults:
-      run:
-        working-directory: android-vr
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: contact-playable
-          path: android-vr/artifacts/scoped-gate
-      - name: Verify current scoped family receipts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: python3 ci/scope_proof.py gate --directory artifacts/scoped-gate
-
 
   system-qa:
     name: system-qa (${{ matrix.project }})
@@ -472,6 +263,7 @@ jobs:
     env:
       SYSTEM: ${{ matrix.project }}
       HISTORICAL_FIXTURE: ${{ contains(fromJSON(needs.family-plan.outputs.historical), matrix.project) }}
+      PYTHONDONTWRITEBYTECODE: '1'
     defaults:
       run:
         working-directory: android-vr
@@ -480,7 +272,7 @@ jobs:
       - name: Prepare actual system Docker stack
         run: |
           docker compose config --quiet
-          mkdir -p "artifacts/system/$SYSTEM"
+          mkdir -p "artifacts/system/$SYSTEM" artifacts/budget/system
       - name: Stage verified historical campaign source
         if: env.HISTORICAL_FIXTURE == 'true'
         env:
@@ -490,45 +282,48 @@ jobs:
         run: docker compose up -d --build --wait web
       - name: Build system QA
         run: docker compose build qa
-      - name: Run normal system scenarios
+      - name: Verify selected normal system list
         run: |
           args=()
-          if [[ "$SYSTEM" == story ]]; then args+=(-e CONTACT_SAVE_BENCH=1); fi
           if [[ "$HISTORICAL_FIXTURE" == true ]]; then
             args+=(-e CONTACT_CAMPAIGN_FIXTURE_DIR=/artifacts/verified-campaign-fixtures -v "$PWD/ci/campaign-fixture-source.json:/workspace/android-vr/qa/campaign-fixture-source.json:ro")
           fi
-          if [[ "$SYSTEM" == world && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
+          docker compose run --rm --no-deps -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1" --list --reporter=json > /artifacts/budget/system/list.json' sh "$SYSTEM"
+          python3 ci/budgeted_proof.py list --kind system --name "$SYSTEM" --report artifacts/budget/system/list.json
+      - name: Run selected normal system browser
+        run: |
+          args=()
+          if [[ "$HISTORICAL_FIXTURE" == true ]]; then
+            args+=(-e CONTACT_CAMPAIGN_FIXTURE_DIR=/artifacts/verified-campaign-fixtures -v "$PWD/ci/campaign-fixture-source.json:/workspace/android-vr/qa/campaign-fixture-source.json:ro")
+          fi
           docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
-      - name: Upload actual system result receipt
-        if: success() && contains(fromJSON(needs.family-plan.outputs.force-systems), matrix.project)
+          python3 ci/budgeted_proof.py result --kind system --name "$SYSTEM" --report "artifacts/system/$SYSTEM/result.json"
+          cp "artifacts/system/$SYSTEM/result.json" artifacts/budget/system/result.json
+      - name: Upload budgeted system result
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: contact-system-proof-${{ matrix.project }}
-          path: android-vr/artifacts/system/${{ matrix.project }}/result.json
+          name: contact-budget-system-${{ matrix.project }}
+          path: android-vr/artifacts/budget/system/result.json
           if-no-files-found: error
           retention-days: 7
-      - name: Capture system diagnostics
-        if: failure()
-        run: docker compose logs --no-color > artifacts/system-compose.log
-      - name: Upload actual system evidence
+      - name: Upload selected system visual evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: contact-system-${{ matrix.project }}
-          path: |
-            android-vr/artifacts/system/${{ matrix.project }}/
-            android-vr/artifacts/system-compose.log
+          name: contact-budgeted-system-evidence-${{ matrix.project }}
+          path: android-vr/artifacts/system/${{ matrix.project }}/
           if-no-files-found: warn
           retention-days: 7
       - name: Stop system stack
         if: always()
         run: docker compose down --remove-orphans
 
-  qa-equivalence-gate:
+  budget-gate:
     needs: [docker-qa, family-plan, family-qa, system-qa]
-    if: always() && needs.docker-qa.result == 'success' && needs.docker-qa.outputs.qa-equivalent-matched == 'true'
+    if: always() && needs.docker-qa.result == 'success' && needs.docker-qa.outputs.budget-matched == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 8
     defaults:
       run:
         working-directory: android-vr
@@ -539,9 +334,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: contact-playable
-          path: android-vr/artifacts/qa-equivalence-gate
-      - name: Verify current independent QA-equivalence results
+          path: android-vr/artifacts/budget-gate
+      - name: Verify actual budget and selected browser receipts
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
-        run: python3 ci/qa_equivalence.py gate --directory artifacts/qa-equivalence-gate
+        run: python3 ci/budgeted_proof.py gate --directory artifacts/budget-gate

@@ -36,7 +36,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Select exact full QA and current main course proof
+      - name: Select exact qualified QA and current main course build proof
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,7 +91,7 @@ jobs:
           run-id: ${{ steps.gate.outputs.run_id }}
           github-token: ${{ github.token }}
 
-      - name: Verify full release manifest and record public provenance
+      - name: Verify exact release manifest and record public provenance
         id: site
         if: steps.gate.outputs.ready == 'true'
         env:
@@ -114,9 +114,11 @@ jobs:
           input_hash=$(jq -r '.input_hash // ""' site/contact-release-proof.json)
           scoped_groups=$(jq -c '.changed_groups // []' site/contact-release-proof.json)
           qa_projects=$(jq -c '.qa_equivalence.projects // []' site/contact-release-proof.json)
+          budget_count=$(jq -c '.budget.scenario_count // null' site/contact-release-proof.json)
+          budget_playwright=$(jq -c '.budget.playwright_test_count // null' site/contact-release-proof.json)
           rm site/contact-release-proof.json
-          jq -n --arg sha "$BUILD_SHA" --arg qr "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg course "$COURSE_RUN" --arg artifact "$ARTIFACT_ID" --arg mode "$mode" --arg original "$original" --arg hash "$input_hash" --argjson groups "$scoped_groups" --argjson qa_projects "$qa_projects" '{sha:$sha,docker_qa_run:$qr,docker_qa_attempt:$attempt,course_ci_run:$course,artifact_id:$artifact,proof_mode:$mode,original_full_run:$original,input_hash:$hash,scoped_groups:$groups,qa_projects:$qa_projects}' > site/contact-build.json
-          echo "Release proof mode: $mode; original full browser run $original."
+          jq -n --arg sha "$BUILD_SHA" --arg qr "$BUILD_RUN" --arg attempt "$BUILD_ATTEMPT" --arg course "$COURSE_RUN" --arg artifact "$ARTIFACT_ID" --arg mode "$mode" --arg original "$original" --arg hash "$input_hash" --argjson groups "$scoped_groups" --argjson qa_projects "$qa_projects" --argjson budget_count "$budget_count" --argjson budget_playwright "$budget_playwright" '{sha:$sha,docker_qa_run:$qr,docker_qa_attempt:$attempt,course_ci_run:$course,artifact_id:$artifact,proof_mode:$mode,original_full_run:(if $mode=="budgeted" then null else $original end),input_hash:$hash,scoped_groups:$groups,qa_projects:$qa_projects,browser_scenario_count:$budget_count,playwright_test_count:$budget_playwright}' > site/contact-build.json
+          if [[ "$mode" == budgeted ]]; then echo "Release proof mode: budgeted; $budget_count actual scenario journeys, $budget_playwright Playwright cases; not full." ; else echo "Release proof mode: $mode; original full browser run $original."; fi
           echo 'publish=true' >> "$GITHUB_OUTPUT"
           echo "Docker QA run $BUILD_RUN and main course run $COURSE_RUN both passed for $BUILD_SHA."
 

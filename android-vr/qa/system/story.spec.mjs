@@ -67,6 +67,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await click('Подключить питание цепи');await sleepRecords('25',['0.100','0.075','0.080']);await done(600);
  await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','offer');await expect(page.getByTestId('story-final-report')).toContainText('L1-015A');await expect(page.getByTestId('story-goal-ready')).toHaveClass(/unlocked/);await note('Заключительный отчёт в архиве');
  const before=await primary();expect(before.version).toBe(1);expect(before.completed).toHaveLength(6);expect(before.history).toHaveLength(6);expect(before.storyEnding).toBeUndefined();
+ testInfo.annotations.push({type:'normal-order-journeys',description:String(before.history.length)});
  const report=before.history.find(h=>h.orderUid==='order.0014');expect(report.sleep.some(r=>r.afterRepair===false)).toBe(true);expect(report.sleep.some(r=>r.afterRepair===true)).toBe(true);
  // Actual portable export; the second choice starts from this genuine evidence,
  // not injected localStorage or debug-completed jobs.

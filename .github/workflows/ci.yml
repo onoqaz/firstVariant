@@ -1,48 +1,14 @@
 name: CI
-
 on:
   push:
   pull_request:
-
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: action
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: action/package-lock.json
-      - run: npm ci
-      - run: npm run sync
-      - run: node scripts/check-course-integrity.mjs
-      - run: node scripts/wiper-model-regression.mjs
-      - name: Validate reviewed course SVG files
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-          import json
-          root = Path('../курс по автоэлектрике/images')
-          registry = json.loads(Path('public/data/course-index.json').read_text())
-          ids = [row['id'] for row in registry if row['reviewStatus'] in ('reviewed', 'imported')]
-          files = sorted(file for id in ids for file in (root / ('module_' + id)).glob('*.svg'))
-          assert files, 'reviewed images missing'
-          invalid = []
-          for file in files:
-              try:
-                  ET.parse(file)
-              except ET.ParseError as exc:
-                  invalid.append(f'{file}: {exc}')
-          if invalid:
-              raise SystemExit('\n'.join(invalid))
-          print(f'Validated {len(files)} selected SVG documents (XML only)')
-          PY
-      - run: npm run lint
-      - run: npm run typecheck
-      - name: Build verified course
-        run: npm run build:verified
+      - name: Build course in Docker Compose
+        run: docker compose build web

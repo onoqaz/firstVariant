@@ -4,7 +4,7 @@ import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mj
 import {scenarioRef} from './projectRegistry.mjs';
 
 const SCENARIO={...scenarioRef('light','L1-004')};
-test('fuse: actual multi-sheet branch isolation, short localization, protection and loaded retest',async({page},testInfo)=>{
+test('L1-004: fuse: actual multi-sheet branch isolation, short localization, protection and loaded retest',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase,measure}=controls(page);
  const order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);

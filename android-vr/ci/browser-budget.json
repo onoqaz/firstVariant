@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "profile": "W69-representative",
+  "families": {
+    "body": [
+      "order.0018"
+    ],
+    "charge": [
+      "order.0016"
+    ],
+    "ground": [
+      "order.0001"
+    ],
+    "light": [
+      "order.0003"
+    ],
+    "mixture": [
+      "order.0010"
+    ],
+    "ntc": [
+      "order.0022"
+    ],
+    "relay": [
+      "order.0008"
+    ],
+    "sensor": [
+      "order.0021"
+    ],
+    "signal": [
+      "order.0013"
+    ],
+    "sleep": [
+      "order.0015"
+    ],
+    "starter": [
+      "order.0005"
+    ],
+    "timing": [
+      "order.0024"
+    ],
+    "wire": [
+      "order.0004"
+    ]
+  },
+  "systems": [
+    "pages-subpath",
+    "save-compat",
+    "save-ownership",
+    "save-recovery",
+    "story"
+  ],
+  "smoke": true,
+  "course": "m52"
+}

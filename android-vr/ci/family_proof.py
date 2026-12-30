@@ -296,6 +296,9 @@ def plan(repo, sha, current, event, branch):
                     from qa_equivalence import verify_original, verify_current
                     verify_original(api,repo,proof)
                     verify_current(api,repo,proof)
+                if mode == "budgeted":
+                    from budgeted_proof import verify_current
+                    verify_current(api,repo,proof)
                 print("Exact prior trusted workflow verified; independent browser matrix not repeated.")
                 return [], profile
         except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
