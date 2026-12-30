@@ -1,8 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {controls,openPanel,closePanel,playerSlots,watchErrors} from '../family/support.mjs';
-import {aimAtFast,walkToFast,groundRepairTarget,closeGroundInspection} from '../family/spatial.mjs';
+import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,groundRepairTarget,closeGroundInspection} from '../family/spatial.mjs';
 
+// A single normal campaign, with actual touch input in a narrow viewport at the lamp step.
+test.use({hasTouch:true});
+const frame=async(page,testInfo,name)=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
 const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8'));
 const current=async page=>{const [a,b]=await playerSlots(page);return a&&a===b?JSON.parse(a):null;};
 const ready=async page=>{
@@ -19,8 +22,10 @@ const interact=async(page,x,y,z)=>{
  const canvas=await aimAtFast(page,x,y,z);await canvas.click();
 };
 test('Normal world economy: physical workshop, mechanic/customer, shop lamp purchase, Lena and real side-task reward',async({page},testInfo)=>{
- test.setTimeout(360000);
- const errors=watchErrors(page),{click,phase,measure,button}=controls(page);
+ test.setTimeout(480000);
+ const errors=watchErrors(page),{click,phase,measure:rawMeasure,button}=controls(page);
+ const clearMeter=()=>page.getByTestId('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}).click();
+ const measure=async(red,black,value)=>{await clearMeter();await rawMeasure(red,black,value,{clear:false});};
  await page.goto('/');await ready(page);expect(await playerSlots(page)).toEqual([null,null]);
  const canvas=page.getByTestId('workshop-canvas');
  await expect(canvas).toHaveAttribute('data-spawn','arrival');
@@ -41,14 +46,14 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await openPanel(page);await expect(page.getByTestId('client-card')).toContainText('Валентина');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0001');
  await expect(canvas).toHaveAttribute('data-order-uid','order.0001');
- await testInfo.attach('physical-yard-customer',{body:await page.screenshot(),contentType:'image/png'});
+ await frame(page,testInfo,'physical-yard-customer');
 
  // Earn the purchasing budget honestly in the current normal campaign,
  // using the short positive first-job flow. Existing family/normal tests
  // retain detailed negative evidence and all electrical variants.
  await route(page,[[-2.8,7.5],[-1.9,3.5]]);await openPanel(page);
  await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');await phase('Согласованный ремонт');
- await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
+ await click('Выключить фары');await clearMeter();await click('Отключить питание цепи');
  await groundRepairTarget(page);
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();await page.getByTestId('contact-method-clean').click();
  for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
@@ -66,7 +71,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await expect(page.locator('.inventory')).toBeVisible();await click('Купить контрольную лампу · 450 ₽');
  await expect(page.getByTestId('lamp-owned')).toContainText('В твоём наборе');await expect(button('Уже куплена')).toBeDisabled();
  await economy(100,1050);expect((await current(page)).ownedLamp).toBe(true);expect((await current(page)).shopKnown).toBe(true);
- await testInfo.attach('physical-shop-lamp',{body:await page.screenshot(),contentType:'image/png'});
+ await frame(page,testInfo,'physical-shop-lamp');
 
  // Actual continuous shop-to-café passage and NPC interaction (markers11/12).
  await route(page,[[17.85,7.5],[13.7,7.5],[13.7,11.65]]);
@@ -76,7 +81,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  const [cafeX,,cafeZ]=(await canvas.getAttribute('data-position')).split(',').map(Number);
  expect(Math.hypot(cafeX-12.52,cafeZ-12.55)).toBeGreaterThanOrEqual(.64);
  await economy(100,1050);expect((await current(page)).cafeQuest.phase).toBe('offered');
- await testInfo.attach('physical-cafe-lena',{body:await page.screenshot(),contentType:'image/png'});
+ await frame(page,testInfo,'physical-cafe-lena');
  await page.reload();await ready(page);await openPanel(page);await phase('Заказ выдан');
  await click('Сумка');await expect(page.getByTestId('lamp-owned')).toContainText('В твоём наборе');await expect(button('Уже куплена')).toBeDisabled();
  await economy(100,1050);expect((await current(page)).cafeQuest.phase).toBe('offered');await click('Вернуться к заказу');
@@ -85,10 +90,34 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  // supply case. Its observation does not fabricate a meter evidence row.
  await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases['order.0002'].seed));await click('Следующий заказ');await phase('Знакомство');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0002');await click('Принять заказ');await phase('Диагностика');
- await click('Проверить контрольной лампой');await expect(page.getByTestId('lamp-result')).toContainText('Тускло');
- expect((await current(page)).lastLamp.mainLoad).toBe(false);
- await click('Включить фары');await click('Проверить контрольной лампой');await expect(page.getByTestId('lamp-result')).toBeVisible();
- expect((await current(page)).lastLamp.mainLoad).toBe(true);
+ await expect(button('Проверить контрольной лампой')).toHaveCount(0);
+ await route(page,[[-1.9,3.5]]);
+ const id=name=>page.getByTestId(name),output=id('control-lamp-output');
+ const points={lampPlus:[.42,1.10,.90,'Питание правой фары'],lampMinus:[.88,1.10,.90,'Масса правой фары'],batteryMinus:[.48,1.33,.18,'АКБ − (31)']};
+ const use=async(point,touch=false)=>{const [x,y,z,label]=points[point];await (touch?aimAndUseTouch:aimAndUseFast)(page,x,y,z,label);};
+ await id('lamp-take').click();await expect(output).toHaveAttribute('data-state','unconnected');await expect(canvas).toHaveAttribute('data-control-lamp','unconnected');
+ await use('lampPlus');await expect(output).toHaveAttribute('data-state','unconnected');await use('lampMinus');
+ await expect(output).toHaveAttribute('data-state','positive');await expect(canvas).toHaveAttribute('data-control-lamp','positive');
+ await id('control-lamp-clear').click();await use('lampMinus');await use('lampPlus');
+ await expect(output).toHaveAttribute('data-state','negative');await expect(canvas).toHaveAttribute('data-control-lamp','negative');
+ expect((await current(page)).lastLamp).toBeUndefined();
+
+ await page.setViewportSize({width:390,height:844});await id('control-lamp-clear').tap();
+ await use('lampMinus',true);await use('batteryMinus',true);await expect(output).toHaveAttribute('data-state','off');
+ await id('control-lamp-mode').selectOption('load');await expect(id('control-lamp-record')).toBeDisabled();
+ await use('lampPlus',true);await expect(id('control-lamp-record')).toBeDisabled();await use('lampMinus',true);
+ await expect(output).toHaveAttribute('data-state','dim');await expect(id('control-lamp-record')).toBeEnabled();await id('control-lamp-record').tap();
+ await expect.poll(async()=> (await current(page))?.lastLamp?.mainLoad).toBe(false);
+ const first=(await current(page)).lastLamp;expect(first.condition).toBe('dim');expect(first.mainLoad).toBe(false);
+ // The same attached lamp is read again with the main light on. No guessed
+ // nodal load solver and no fake DMM proof, only the original modeled pair.
+ await aimAndUseTouch(page,-1.25,1.13,-.05,'Выключатель нагрузки');await expect(output).toHaveAttribute('data-state','dim');await id('control-lamp-record').tap();
+ await expect.poll(async()=> (await current(page))?.lastLamp?.mainLoad).toBe(true);
+ const second=(await current(page)).lastLamp;expect(second.mainLoad).toBe(true);expect(second.voltage).toBeLessThan(first.voltage);
+ await frame(page,testInfo,'held-control-lamp-touch');
+ await id('control-lamp-return').tap();await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
+ await page.setViewportSize({width:1440,height:900});await openPanel(page);await expect(id('lamp-result')).toContainText('Тускло');
+ expect((await current(page)).instrumentReadings).toEqual([]);
  await click('Взять мультиметр');await click('Питающий контакт');await phase('Диагностика');
  await expect(page.getByTestId('order-feedback')).toContainText('Нет достаточного доказательства');
  expect((await current(page)).readings).toEqual([]);await economy(100,1050);
@@ -117,7 +146,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await expect(button('Закрыть задачу Лены')).toHaveCount(0);
  await click('КПК');await click('Задача Лены завершена');await expect(page.getByTestId('cafe-complete')).toBeVisible();
  await expect(button('Закрыть задачу Лены')).toHaveCount(0);await economy(180,1550);
- await testInfo.attach('lena-real-reward',{body:await page.screenshot(),contentType:'image/png'});
+ await frame(page,testInfo,'lena-real-reward');
  await page.reload();await ready(page);await openPanel(page);await phase('Диагностика');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0002');
  await economy(180,1550);expect((await current(page)).ownedLamp).toBe(true);expect((await current(page)).cafeQuest.phase).toBe('done');

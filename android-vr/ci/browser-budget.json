@@ -1,15 +1,12 @@
 {
   "schema": 1,
-  "profile": "W81-terminology",
-  "families": {
-    "relay": [
-      "order.0008"
-    ],
-    "starter": [
-      "order.0006"
+  "profile": "W82-handheld-control-lamp-real-economy",
+  "families": {},
+  "systems": {
+    "world-economy": [
+      "all"
     ]
   },
-  "systems": {},
   "smoke": true,
   "course": "none"
 }

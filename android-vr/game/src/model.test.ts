@@ -148,10 +148,10 @@ describe('Shop and separate load test',()=>{
  });
  it('control lamp never substitutes proof or works on starter',()=>{
   let s=apply(initialState(0),{type:'start',seed:0});s={...s,ownedLamp:true};
-  s=reduce(s,{type:'testLamp'});expect(s.lastLamp?.condition).toBe('dim');expect(s.readings).toHaveLength(0);
+  s=apply(s,{type:'takeLamp'},{type:'lampMode',mode:'load'},{type:'probe',point:'lampPlus'},{type:'probe',point:'lampMinus'},{type:'testLamp'});expect(s.lastLamp?.condition).toBe('dim');expect(s.readings).toHaveLength(0);
   expect(reduce(s,{type:'diagnose',fault:'ground'}).phase).toBe('diagnose');
   const starter={...take(4),ownedLamp:true};expect(reduce(starter,{type:'testLamp'}).lastLamp).toBeUndefined();
-  s=apply(s,{type:'takeTool'},{type:'probe',point:'batteryPlus'});
+  s=apply(s,{type:'returnLamp'},{type:'takeTool'},{type:'probe',point:'batteryPlus'});
   expect(reduce(s,{type:'testLamp'}).message).toContain('Сними щупы');
  });
 });

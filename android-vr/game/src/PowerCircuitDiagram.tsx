@@ -65,7 +65,7 @@ function DiagramWires({kind}:{kind:Kind}){
  return <><Battery x={58} start={30} end={326}/><Wire d="M58 30V86"/><Fuse x={58} start={86} end={144}/><Wire d="M58 144V203"/><Lamp x={58} start={203} end={271}/><Wire d="M58 271V326"/></>;
 }
 
-export default function PowerCircuitDiagram({kind,state,onProbe}:{kind:Kind;state:Pick<GameState,'red'|'black'>;onProbe:(point:ClassicPoint)=>void}){
+export default function PowerCircuitDiagram({kind,state,onProbe}:{kind:Kind;state:Pick<GameState,'red'|'black'>;onProbe?:(point:ClassicPoint)=>void}){
  const l=layouts[kind],viewport=useRef<HTMLDivElement>(null),[zoom,setZoom]=useState(100);
  const reset=()=>{setZoom(100);if(viewport.current)viewport.current.scrollLeft=0;};
  return <div className="power-schematic">
@@ -82,7 +82,7 @@ export default function PowerCircuitDiagram({kind,state,onProbe}:{kind:Kind;stat
     {l.nodes.map(n=>{
      const command=n.side==='command',x=command?268:l.bus,cardX=command?289:l.cardX,w=command?178:l.cardWidth;
      const red=state.red===n.point,black=state.black===n.point,lead=red&&black?'both':red?'red':black?'black':'none';
-     return <g key={n.point} className="power-terminal" data-testid={'schematic-point-'+n.point} data-lead={lead} role="button" tabIndex={0} aria-label={'Схема: '+POINTS[n.point]} onClick={()=>onProbe(n.point)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onProbe(n.point);}}}>
+     return <g key={n.point} className="power-terminal" data-testid={'schematic-point-'+n.point} data-lead={lead} role={onProbe?'button':undefined} tabIndex={onProbe?0:undefined} aria-label={'Схема: '+POINTS[n.point]} onClick={onProbe?()=>onProbe?.(n.point):undefined} onKeyDown={onProbe?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onProbe?.(n.point);}}:undefined}>
       <Wire d={`M${x} ${n.y}H${cardX}`}/>
       <circle cx={x} cy={n.y} r="4.5" className="power-terminal-dot"/>
       <rect x={cardX} y={n.y-20} width={w} height="40" rx="4" className="power-terminal-card"/>

@@ -25,6 +25,7 @@ SYSTEMS={
  "story":(["Normal career: six real orders, four systems, trusted final report, both endings and v1 reload"],6),
  "world":(["Arrival: actual bus map, continuous street/home route and first conversation at workshop",
            "actual local workbench assets load in mobile renderer"],2),
+ "world-economy":(["Normal world economy: physical workshop, mechanic/customer, shop lamp purchase, Lena and real side-task reward"],3),
  "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
  "visual-profiles":(["Visual profiles: four canonical cars at front, side and rear presets"],12),
 }

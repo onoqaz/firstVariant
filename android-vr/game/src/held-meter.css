@@ -16,3 +16,8 @@
 @media(pointer:coarse){.hud-clamp-controls .clamp-buttons button{min-height:44px}.hud-clamp-controls{max-width:120px}}
 
 .clamp-closeup{width:100%;max-height:76px;display:block}
+
+/* The personal-kit selector and held probe share the world HUD; no panel test button. */
+.hud-lamp-ready button,.hud-meter [data-testid="lamp-take"],.hud-control-lamp button{pointer-events:auto;min-height:34px;cursor:pointer}
+.hud-control-lamp{max-width:190px;text-align:left;gap:5px}.hud-control-lamp b{font-size:11px;color:#f4e2b5}.hud-control-lamp .hud-mode-select{max-width:100%}.hud-control-lamp small{white-space:normal}.control-lamp-output{display:flex;align-items:center;gap:7px;font-weight:700}.control-lamp-output span{font-size:13px;color:#e9eee5}.control-lamp-led{display:block;width:18px;height:18px;flex:none;border:2px solid #a9b6af;border-radius:50%;background:#222c2c}.control-lamp-led.positive{background:#ff5049;box-shadow:0 0 8px #ff5149}.control-lamp-led.negative{background:#65ec81;box-shadow:0 0 8px #5ce880}.control-lamp-led.dim{background:#9e8151}.control-lamp-led.bright{background:#ffdf8c;box-shadow:0 0 9px #ffe1a0}
+@media(pointer:coarse){.hud-lamp-ready button,.hud-meter [data-testid="lamp-take"],.hud-control-lamp button{min-height:44px}.hud-control-lamp{max-width:154px}}
