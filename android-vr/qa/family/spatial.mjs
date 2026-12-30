@@ -185,7 +185,16 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
  else await aimAndUseFast(page,...position,label);
  await expect(popup).toBeVisible();
 }
-export async function openSleepInspection(page,options={}){await openPhysicalInspection(page,options,sleepService.position,sleepService.label,sleepService.dialog);}
+export async function openSleepInspection(page,options={}){
+ const popup=page.getByRole('dialog',{name:sleepService.dialog});if(await popup.isVisible())return;
+ const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
+ const canvas=page.getByTestId('workshop-canvas');await expect(canvas).toHaveAttribute('data-ready','true');
+ const [x,,z]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+ // The board is beyond the real 6m interaction range from the workshop spawn.
+ // Walk along the free aisle in front of the car before sighting the board.
+ if(Math.hypot(x-sleepService.position[0],z-sleepService.position[2])>5.5){if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);}
+ await openPhysicalInspection(page,options,sleepService.position,sleepService.label,sleepService.dialog);
+}
 export async function closeSleepInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sleepService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function openSensorInspection(page,options={}){await openPhysicalInspection(page,options,sensorService.position,sensorService.label,sensorService.dialog);}
 export async function closeSensorInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sensorService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
