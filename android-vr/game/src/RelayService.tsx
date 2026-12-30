@@ -2,7 +2,7 @@ import type {ReactNode,KeyboardEvent} from 'react';
 import {RELAY_SERVICE,type RelayTarget} from './relayWork';
 import type {GameState,Action} from './model';
 export function RelayService({state:s,target,run,feedback}:{state:GameState;target:RelayTarget;run:(a:Action)=>void;feedback:ReactNode}){
- const spec=RELAY_SERVICE.targets[target],work=s.relayWork,stage=work?.stage,locked=!s.isolated||!!(s.lights||s.red||s.black||s.clampWire),other=work&&work.target!==target,same=!other;
+ const spec=RELAY_SERVICE.targets[target],work=s.relayWork,stage=work?.stage,locked=!!s.jumper||!s.isolated||!!(s.lights||s.red||s.black||s.clampWire),other=work&&work.target!==target,same=!other;
  const send=(type:'detach'|'inspect'|'connect')=>run({type:'relayWork',action:{type,target}});
  const fit=(part:'compatible'|'other')=>run({type:'relayWork',action:{type:'fit',target,part}});
  const physicalStep=!locked&&same&&['diagnose','repair'].includes(s.phase)?!work?'detach':stage==='detached'?'inspect':stage==='fitted'?'connect':null:null;
@@ -28,7 +28,7 @@ export function RelayService({state:s,target,run,feedback}:{state:GameState;targ
    <button data-testid="relay-power" disabled={!!(s.lights||s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
    {(s.red||s.black||s.clampWire)&&<button data-testid="relay-clear" onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}
   </div>
-  {s.phase==='done'?<p>Заказ выдан.</p>:s.phase==='retest'?<><p>Узел собран. Включи фары; оценивать нужно сам свет, а не заполненный журнал.</p>{feedback}<button data-testid="relay-finish" className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></>:locked?<><p>Выключи фары, сними щупы и отключи питание перед разъединением.</p>{feedback}</>:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
+  {s.phase==='done'?<p>Заказ выдан.</p>:s.phase==='retest'?<><p>Узел собран. Включи фары; оценивать нужно сам свет, а не заполненный журнал.</p>{feedback}<button data-testid="relay-finish" className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></>:locked?<><p>Выключи фары, убери приборы и перемычку, отключи питание перед разъединением.</p>{feedback}</>:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
    <p>Паспорт этой машины: {spec.part}.</p>
    {physicalStep&&<p>Коснись детали на рисунке: {physicalLabel}.</p>}
    {stage==='inspected'&&<><p>{spec.observation}</p><div className="control-grid"><button data-testid="relay-fit-other" onClick={()=>fit('other')}>{spec.wrong}</button><button data-testid="relay-fit-compatible" onClick={()=>fit('compatible')}>{spec.part}</button></div></>}

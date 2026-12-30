@@ -19,7 +19,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const walk=(x,z)=>(scenario.touch?walkToTouch:walkToFast)(page,x,z);
  const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
- const light=on=>expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class',on?'on':'');
+ const light=async on=>{const canvas=page.getByTestId('workshop-canvas');for(const side of ['left','right']){await expect(page.getByTestId(side+'-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-'+side+'-headlamp',on?'on':'off');}};
  await expect(page.getByTestId('relay-world-info')).toBeVisible();
  await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await expect(button('Взять мультиметр')).toHaveCount(0);
@@ -43,6 +43,34 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await page.locator('.terminal-quick summary').click();await use(button('5 выводов · переключение'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87a замкнуты');await use(page.getByTestId('relay-reference-toggle'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87 замкнуты');await use(button('Назад в КПК'));await use(button('Заказ'));
  }else await use(button('Вернуться к заказу'));
  await closePanel(page);
+ // Temporary two-contact connection uses the protected world tool, not a
+ // diagnosis, and is removed before the existing physical repair.
+ const j=id=>page.getByTestId('jumper-'+id),canvas=page.getByTestId('workshop-canvas');
+ await use(j('take'));await expect(page.getByTestId('hud-jumper')).toHaveAttribute('data-state','empty');
+ await use(j('power'));await expect(j('output')).toHaveText('Без питания');await light(false);
+ if(!scenario.touch){
+  // An existing equipotential section can be bridged but cannot restore the light.
+  await aim(service.probes.relayOut.position,service.probes.relayOut.label);
+  await aim(service.jumper.extraPoint.position,service.jumper.extraPoint.label);
+  await expect(canvas).toHaveAttribute('data-jumper','connected');
+  await use(j('power'));await light(false);
+  await use(j('power'));await use(j('clear'));
+  // An unmodelled pair is refused and never becomes a connection.
+  await aim(service.probes.relayIn.position,service.probes.relayIn.label);
+  await aim(service.probes.relayReturn.position,service.probes.relayReturn.label);
+  await expect(j('message')).toContainText('соединение не разрешено');
+  await expect(canvas).toHaveAttribute('data-jumper','first');await use(j('clear'));
+ }
+ await aim(service.probes[scenario.touch?'relayOut':'relayIn'].position,service.probes[scenario.touch?'relayOut':'relayIn'].label);
+ await aim(service.probes[scenario.touch?'relayIn':'relayOut'].position,service.probes[scenario.touch?'relayIn':'relayOut'].label);
+ await expect(canvas).toHaveAttribute('data-jumper','connected');await light(false);
+ await use(j('power'));await light(true);await expect(j('output')).toHaveText('Обе фары горят');
+ await frame('jumper-live-both-headlights');await expect(j('clear')).toBeDisabled();
+ await use(j('power'));await light(false);
+ if(scenario.touch){if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else{await canvas.focus();await page.keyboard.press('q');}
+ await expect(canvas).toHaveAttribute('data-jumper','empty');
+ await use(j('power'));await light(false);await use(j('return'));await expect(canvas).toHaveAttribute('data-jumper','stowed');
+ await phase('Диагностика');
  // Use the existing clear aisle between the car and cabinet, around the master. 
  await walk(-1.9,3.5);await walk(-1.9,-1.8); 
  await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await expect(page.getByTestId('hud-meter')).toBeVisible();

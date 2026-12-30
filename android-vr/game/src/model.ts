@@ -15,6 +15,7 @@ import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type N
 import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,connectorReady,connectorReduce,connectorInstruction,validDoorWork,type DoorWork,type ConnectorAction} from './doorWork';
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,harnessResolved,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
 import {physicalHarnessWorkflow,physicalRelayWorkflow,freePhysicalWorkflow} from './orderWorkflow';
+import {jumperAvailable,jumperPoints,jumperEffect,jumperActive,jumperAttached,validJumper,type JumperState} from './diagnosticJumper';
 import {relayOpen,relayResolved,relayReduce,validRelayWork,type RelayWork,type RelayAction} from './relayWork';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,clampSetupFor,freshClamp,validClampSetup,type ClampSetup,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
@@ -52,7 +53,7 @@ export interface GameState {
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
   knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; readCourseModules?:string[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; signal?:SignalRecord[]; mechanicalProtocol?:true; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorMode?:SensorMode;
   harness?:HarnessState; relayWork?:RelayWork; doorWork?:DoorWork; shortWork?:ShortWork; ntc?:NtcRecord[];ntcTemp?:NtcTemp;ntcUnplugged?:boolean;timingMode?:TimingMode;timingRecords?:TimingRecord[];trim?:TrimState;scanner?:ScannerState;
-  shopKnown?:boolean; ownedLamp?:boolean; lampMode?:ControlLampMode; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
+  shopKnown?:boolean; ownedLamp?:boolean; lampMode?:ControlLampMode; jumper?:JumperState; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
 export const POINTS:Record<Point,string> = {
   batteryPlus:'АКБ + (30)', batteryMinus:'АКБ − (31)', lampPlus:'Питание правой фары', lampMinus:'Масса правой фары (31)', fuseIn:'Вход предохранителя F1', fuseOut:'Выход предохранителя F1', starterPlus:'Плюс стартера (30)', starterMinus:'Масса двигателя (31)',relayIn:'K1/30 · вход силового контакта',relayOut:'K1/87 · выход силового контакта',relayCoil:'K1/86 · вывод обмотки со стороны S1',relayReturn:'K1/85 · масса обмотки реле',...EXTRA_POINTS
@@ -75,7 +76,7 @@ export type Action =
  | {type:'start';seed:number} | {type:'toggleLights'} | {type:'isolate'} | {type:'takeTool'}
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point} | {type:'clamp';wire:ClampWire} | {type:'clampZero'} | {type:'clampReverse'}
  | {type:'timingMode';mode:TimingMode} | {type:'timingRecord';kind:TimingKind;timeDiv?:number;channels?:boolean;cursors?:TimingCursor} | {type:'scannerPlug'} | {type:'scannerIgnition'} | {type:'scannerSelect';block:ScannerBlock} | {type:'trimMode';mode:TrimMode} | {type:'trimBank';bank:TrimBank} | {type:'trimCapture';pid:TrimPid} | {type:'trimFlow'} | {type:'trimAdapt'} | {type:'ntcTemp';temp:NtcTemp} | {type:'ntcUnplug'} | {type:'ntcRecord';kind:'thermometer'|'scan'} | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'scopeSelect';lead:ScopeLead} | {type:'scopeProbe';node:ScopeNode} | {type:'scopeClear'} | {type:'recordSignal';kind:SignalRecord['kind'];settings?:ScopeSettings;mechanical?:MechanicalRequest} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'readCourseModule';id:string} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean;readCourseModules?:string[]} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'} | {type:'takeLamp'} | {type:'returnLamp'} | {type:'lampMode';mode:ControlLampMode}
- | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
+ | {type:'takeJumper'} | {type:'returnJumper'} | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
  | {type:'relayWork';action:RelayAction} | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'retryOrder'} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
 
 const note = (s:GameState,message:string):GameState => ({...s,message});
@@ -85,13 +86,13 @@ export function initialState(seed=0):GameState {
     lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',clampWire:null,clampSetup:freshClamp(),instrumentReadings:[],
     readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],courseBadges:[],readCourseModules:[],mixture:[],signal:[],...(isSignalCase(order.fault)?{mechanicalProtocol:true as const}:{}),sleep:[],sleepMinutes:0,charge:[],chargeMode:'off',body:[],doorPosition:'A',...(order.fault==='fuse'?{shortWork:newShortWork()}:{}),...(isBodyCase(order.fault)?{doorWork:newDoorWork()}:{}),sensor:[],sensorMode:'A',...(isNtc(order.fault)?{ntc:[],ntcTemp:20 as const,ntcUnplugged:false}:{}),...(isTiming(order.fault)?{timingMode:'idle' as const,timingRecords:[]}:{}),...(isMixtureCase(order.fault)?{trim:initialTrim(),scanner:freshScanner()}:{}),message:'Первый день на СТО. Познакомься с мастером.'};
 }
-export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):Record<ClassicPoint,number> {
+export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'>):Record<ClassicPoint,number> {
   // Classic fixture dispatch; headlamp parameters/evidence share the authored circuit profile.
   if(s.isolated)return {batteryPlus:0,batteryMinus:0,fuseIn:0,fuseOut:0,lampPlus:0,lampMinus:0,starterPlus:0,starterMinus:0,relayIn:0,relayOut:0,relayCoil:0,relayReturn:0};
   if(isRelayCase(s.variant)){
     // Source and fuse intact; switch S1 is the explicit command source, winding returns directly to battery minus in this fictional topology; normally open power contacts.
     const v=12.4, coil=s.lights&&(s.repaired||s.variant!=='relayControl')?v:0;
-    const out=coil>0&&s.repaired?v:0;
+    const out=(coil>0&&s.repaired)||jumperActive(s)?v:0;
     return {batteryPlus:v,batteryMinus:0,fuseIn:v,fuseOut:v,lampPlus:out,lampMinus:0,starterPlus:v,starterMinus:0,relayIn:v,relayOut:out,relayCoil:coil,relayReturn:0};
   }
   if(isStarterCase(s.variant)){
@@ -107,10 +108,11 @@ export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolate
   const lamp=headlampVoltages({loaded:s.lights,repaired:s.repaired,isolated:s.isolated},lampFaultFor(s.variant));
   return {...lamp,starterPlus:lamp.batteryPlus,starterMinus:0,relayIn:lamp.batteryPlus,relayOut:0,relayCoil:0,relayReturn:0};
 }
-export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>,red:Point,black:Point):number {
+export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'>,red:Point,black:Point):number {
   const v=voltages(s); return Math.round(((v[red as ClassicPoint]??0)-(v[black as ClassicPoint]??0))*100)/100;
 }
 export function lampVoltage(s:GameState):number { return Math.abs(voltage(s,'lampPlus','lampMinus')); }
+export const headlampPowered=(s:GameState)=>!s.isolated&&(isRelayCase(s.variant)?lampVoltage(s)>.1:s.lights);
 export function starterVoltage(s:GameState):number { return Math.abs(voltage(s,'starterPlus','starterMinus')); }
 export function meterReading(s:GameState):{value:number;unit:InstrumentUnit}|null{
  return readMeter(s,{classicVoltage:(red,black)=>voltage(s,red,black),lampVoltage:()=>lampVoltage(s)});
@@ -158,7 +160,7 @@ function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReadi
 export const LAMP_PRICE=450;
 // Separate momentary 6 Ω test lamp, connected only across the fictional right headlamp terminals.
 // When the main 3 Ω lamp is on, both loads are in parallel. This never writes DMM evidence.
-export function controlLamp(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'>):NonNullable<GameState['lastLamp']>{
+export function controlLamp(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'>):NonNullable<GameState['lastLamp']>{
  const fault=s.repaired?null:s.variant;
  const open=s.isolated||isStarterCase(s.variant)||isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant)||isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant)||isSensorCase(s.variant)||isNtc(s.variant)||(isRelayCase(s.variant)&&(!s.lights||!s.repaired))||fault==='fuse'||fault==='wire';
  const r=s.lights?2:6, contact=(fault==='ground'||fault==='supply')?3*3.2/9.2:0;
@@ -289,6 +291,7 @@ export function reduce(s:GameState,a:Action):GameState {
     return {...s,cash:s.cash-LAMP_PRICE,ownedLamp:true,message:'Контрольная лампа добавлена в набор; покупка только за игровые рубли.'};
   }
   if(a.type==='retryOrder'){
+    if(jumperAttached(s))return note(s,'Сначала обесточь модель и сними перемычку.');
     if(!freePhysicalWorkflow(s)||s.phase==='intro'||s.phase==='done')return s;
     return {...initialState(s.seed),...careerCarry(s),practice:s.practice,phase:'diagnose',message:'Начали эту заявку заново. Ранее заработанные деньги, опыт и другие заказы сохранены.'};
   }
@@ -458,7 +461,17 @@ export function reduce(s:GameState,a:Action):GameState {
       const record:MixtureRecord={kind,target,value,afterRepair:s.repaired};
       return {...s,mixture:[...(s.mixture||[]).filter(r=>!(r.kind===kind&&r.target===target&&r.value===value&&r.afterRepair===s.repaired)),record].slice(-80),message:kind==='scan'?'Коррекция '+value+'%.':kind==='smoke'?(value?'Трассер виден на участке.':'Выход трассера не обнаружен.'):'Индекс подачи '+value+' из 100.'};
     }
+    case 'takeJumper':{
+      if(!jumperAvailable(s)||s.tool||s.lampMode)return note(s,'Сначала убери другой прибор; перемычка доступна только в этой модели реле 12 В.');
+      if(s.jumper)return s;
+      return {...s,jumper:{first:null,second:null},message:'Защищённая перемычка взята. Отключи питание модели, затем выбери два контакта.'};
+    }
+    case 'returnJumper':
+      if(!s.jumper)return s;
+      if(jumperAttached(s)&&!s.isolated)return note(s,'Сначала отключи питание модели.');
+      return {...s,jumper:undefined,message:'Перемычка убрана.'};
     case 'takeLamp':{
+      if(s.jumper)return note(s,'Убери перемычку перед сменой прибора.');
       if(!controlLampAvailable(s))return note(s,'Контрольная лампа доступна из личного набора только на силовой цепи фар этой модели.');
       if(s.tool&&(s.red||s.black||s.clampWire))return note(s,'Сними щупы или клещи мультиметра перед сменой прибора.');
       if(s.lampMode)return s;
@@ -481,6 +494,7 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'toggleLights': if(isNtc(s.variant)&&s.ntcUnplugged)return note(s,'Сначала соедини разъём ECT.');if(isBodyCase(s.variant))return note(s,'Для кузовного заказа используй кнопку привода.');if(isChargeCase(s.variant))return note(s,'Используй три режима в панели системы зарядки.');if(isSleepCase(s.variant))return note(s,'В этом заказе двигатель выключен; используй пробуждение и ожидание сети.');return s.isolated?note(s,'Питание цепи отключено. Сначала восстанови питание.'):{...s,lights:!s.lights,...(s.scanner&&!s.lights?{scanner:{...s.scanner,ignition:true}}:{}),message:isTiming(s.variant)?(!s.lights?'Просмотр архива включён.':'Архив остановлен.'):isNtc(s.variant)?(!s.lights?'Цепь ECT включена.':'Цепь ECT выключена; для омметра отключи питание и разъём.'):isSensorCase(s.variant)?(!s.lights?'Датчики включены.':'Датчики остановлены.'):(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?(!s.lights?'Двигатель запущен.':'Двигатель остановлен.'):isStarterCase(s.variant)?(!s.lights?'Пусковая нагрузка включена. Сравни напряжение.':'Пусковая нагрузка остановлена; питание ещё присутствует.'):(!s.lights?'Фары включены. Сравни яркость.':'Фары выключены, но питание F1 ещё присутствует.')};
     case 'isolate':
+      if(s.isolated&&s.jumper?.first&&!s.jumper.second)return note(s,'Подключи второй зажим или сними первый.');
       if(s.isolated&&relayOpen(s.relayWork))return note(s,'Узел разъединён. Собери его перед восстановлением питания.');
       if(s.isolated&&s.shortWork&&shortOpen(s.shortWork))return note(s,'Ветви или F1 разъединены. Заверши работу, сними щупы и восстанови соединения перед подключением питания.');
       if(s.isolated&&isNtc(s.variant)&&s.ntcUnplugged)return note(s,'Сначала соедини разъём ECT.');
@@ -488,10 +502,19 @@ export function reduce(s:GameState,a:Action):GameState {
       if(s.isolated&&isHarnessFault(s.variant)&&s.harness&&s.harness.ends.length)return note(s,'Жгут разъединён. Закончи проверку и восстанови разъёмы перед подключением питания.');
       if(s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,isBodyCase(s.variant)?'Останови привод и сними щупы/клещи перед изменением питания.':isChargeCase(s.variant)?'Останови двигатель и сними щупы/клещи перед изменением питания.':isSleepCase(s.variant)?'Сними щупы и клещи перед изменением питания.':(isSensorCase(s.variant)||isNtc(s.variant))?'Останови датчики и сними щупы.':(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?'Останови двигатель и сними сигнальные щупы.':isStarterCase(s.variant)?'Останови пусковую нагрузку и сними щупы.':'Выключи фары и сними щупы перед изменением питания.');
       return {...s,isolated:!s.isolated,...(s.scanner?{scanner:{...s.scanner,ignition:false,block:null}}:{}),...(isSleepCase(s.variant)?{sleepMinutes:0}:{}),message:!s.isolated?'Источник отключён. Все точки этой цепи обесточены.':'Источник подключён.'};
-    case 'takeTool': if(s.lampMode&&(s.red||s.black))return note(s,'Сними щупы контрольной лампы перед сменой прибора.');if(noMeter(s.variant))return note(s,'Для этой задачи используй предусмотренный сканер, осциллограф или мотортестер.');return {...s,lampMode:undefined,tool:true,mode:'V',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Мультиметр взят. Выбери режим и подключи точки.'};
+    case 'takeTool': if(s.jumper)return note(s,'Убери перемычку перед сменой прибора.');if(s.lampMode&&(s.red||s.black))return note(s,'Сними щупы контрольной лампы перед сменой прибора.');if(noMeter(s.variant))return note(s,'Для этой задачи используй предусмотренный сканер, осциллограф или мотортестер.');return {...s,lampMode:undefined,tool:true,mode:'V',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Мультиметр взят. Выбери режим и подключи точки.'};
     case 'returnTool': return {...s,tool:false,mode:'off',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Прибор возвращён.'};
     case 'mode': return s.tool&&meterModes(s.variant).includes(a.mode)?{...s,mode:a.mode,red:null,black:null,clampWire:null,clampSetup:a.mode==='off'?freshClamp():clampSetupFor(s),next:'red',message:a.mode==='clamp'?(clampSetupFor(s).zeroed?'Токовые клещи DC. Выбери один проводник.':'Токовые клещи DC. Сначала ZERO на сомкнутых губках без проводника.'):a.mode==='AC'?'Переменное напряжение. Выбери две точки.':a.mode==='mV'?'Милливольты. Выбери обе стороны участка.':a.mode==='V'?'Измерение постоянного напряжения.':a.mode==='ohm'?'Омметр: только на обесточенном, разъединённом NTC.':'Прибор выключен.'}:note(s,'Возьми мультиметр и выбери допустимый режим.');
     case 'probe': {
+      if(s.jumper){
+        if(!jumperAvailable(s)||!jumperPoints().includes(a.point))return note(s,'Эта точка недоступна защищённой перемычке.');
+        if(!s.isolated)return note(s,'Отключи питание модели перед подключением зажимов.');
+        if(s.jumper.second)return note(s,'Сначала сними оба зажима.');
+        if(!s.jumper.first)return {...s,jumper:{first:a.point,second:null},message:'Первый зажим: '+POINTS[a.point]+'. Выбери второй.'};
+        const j={first:s.jumper.first,second:a.point};
+        if(!jumperEffect(j))return note(s,'Защита модели: соединение не разрешено. Первый зажим остаётся на месте.');
+        return {...s,jumper:j,message:'Перемычка подключена. Включи питание модели и посмотри на фары.'};
+      }
       if(s.lampMode){
         if(!controlLampAvailable(s)||!controlLampPoints(s).includes(a.point))return note(s,'Эта точка недоступна контрольной лампе в выбранном режиме.');
         if(s.lampMode==='load'&&s.next==='black'&&s.red===a.point)return note(s,'Для нагрузки 6 Ом выбери вторую клемму правой фары.');
@@ -516,7 +539,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!s.tool||s.mode!=='clamp'||s.phase==='repair')return note(s,'Выбери токовые клещи DC.');
       const setup=clampSetupFor(s);return {...s,clampSetup:{...setup,direction:setup.direction===1?-1:1},message:'Клещи развёрнуты. Проверь знак тока относительно стрелки.'};
     }
-    case 'clearProbes':return {...s,red:null,black:null,clampWire:null,next:'red',message:'Щупы и клещи сняты.'};
+    case 'clearProbes':if(s.jumper){if(jumperAttached(s)&&!s.isolated)return note(s,'Сначала отключи питание модели.');return {...s,jumper:{first:null,second:null},message:'Оба зажима перемычки сняты.'};}return {...s,red:null,black:null,clampWire:null,next:'red',message:'Щупы и клещи сняты.'};
     case 'measure':{
       const r=meterReading(s);
       if(!r&&isNtc(s.variant)&&s.mode==='ohm'){const issue=ntcResistanceProblem(s);if(issue)return note(s,issue);}
@@ -564,6 +587,7 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,harness:result.state,...(cut?{phase:'repair' as const}:{}),message:result.message};
     }
     case 'relayWork':{
+      if(s.jumper)return note(s,'Убери перемычку перед работой с узлом.');
       if(!physicalRelayWorkflow(s)||!isRelayCase(s.variant)||!['diagnose','repair'].includes(s.phase))return note(s,'Работа с этим узлом недоступна на данном этапе.');
       if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,'Выключи фары, сними приборы и отключи питание цепи.');
       const result=relayReduce(s.relayWork,a.action);
@@ -582,6 +606,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(isHarnessFault(s.variant)&&!harnessReady(s.harness))return note(s,'Закончи поиск секции и восстановление жгута: оба стыка, манжеты, контроль и разъёмы.');
       return {...s,repaired:true,phase:'retest',message:isTiming(s.variant)?'Повтори угловые записи и независимые отчёты в обоих режимах.':isNtc(s.variant)?'Повтори независимую температуру, сканер, напряжения и сопротивление NTC в двух точках.':isSensorCase(s.variant)?'Повтори все группы наблюдений в обеих позициях.':isBodyCase(s.variant)?'Повтори независимую проверку и электрические наблюдения в обеих позициях.':isChargeCase(s.variant)?'Причина устранена. Повтори покой, холостой ход, нагрузку, выход и пульсации.':isSleepCase(s.variant)?'Причина устранена. Подключи источник, дождись нового засыпания, повтори ток и падения.':isSignalCase(s.variant)?'Причина устранена. Повтори три сравнительные записи.':isMixtureCase(s.variant)?'Причина устранена. Повтори герметичность, данные обоих режимов и независимую подачу.':isStarterCase(s.variant)?'Причина устранена. Подключи питание, включи пусковую нагрузку и измерь напряжение на стартере.':'Цепь восстановлена. Подключи питание цепи, включи свет, измерь напряжение непосредственно на фаре, сравни с исправной.'};
     case 'finish':
+      if(s.jumper)return note(s,'Перед выдачей убери перемычку и проверь штатную работу.');
       if(s.phase!=='retest')return note(s,'Заказ ещё не находится на этапе контроля после ремонта.');
       if(freePhysicalWorkflow(s)){
         if(s.isolated||!s.lights)return note(s,'Восстанови питание и включи фары, чтобы проверить работу.');
@@ -665,6 +690,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.practice!==undefined&&typeof d.practice!=='boolean')||
       (d.knownNPCs!==undefined&&(!Array.isArray(d.knownNPCs)||d.knownNPCs.length>NPC_IDS.length||!d.knownNPCs.every(n=>NPC_IDS.includes(n))))||
       (d.history!==undefined&&(!Array.isArray(d.history)||d.history.length>128||!d.history.every(h=>h&&matchesArchiveOrder(h.seed,h.fault,h.caseId,h.orderUid)&&(h.doorWork===undefined||isBodyCase(h.fault)&&validDoorWork(h.doorWork,h.fault)&&(h.fault!=='doorHarness'||connectorReady(h.doorWork.connector))&&traceReady(h.doorWork,false)&&traceReady(h.doorWork,true))&&(h.shortWork===undefined||h.fault==='fuse'&&validShortWork(h.shortWork)&&shortReady(h.shortWork))&&(h.harness===undefined||isHarnessFault(h.fault)&&validHarness(h.harness,h.fault)&&harnessResolved(h.harness,h.fault))&&(h.instrumentReadings===undefined||(Array.isArray(h.instrumentReadings)&&h.instrumentReadings.length<=160&&h.instrumentReadings.every(x=>validInstrumentRecord(x)&&(x.mode==='clamp'||isPoint(x.red)&&isPoint(x.black)))))&&(h.sensor===undefined||(Array.isArray(h.sensor)&&h.sensor.length<=80&&h.sensor.every(validSensorRecord)))&&(h.body===undefined||(Array.isArray(h.body)&&h.body.length<=80&&h.body.every(x=>x&&['voltage','current','motion','guide'].includes(x.kind)&&['A','B'].includes(x.position)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))&&(h.charge===undefined||(Array.isArray(h.charge)&&h.charge.length<=80&&h.charge.every(x=>x&&['battery','generator','ripple'].includes(x.kind)&&['off','idle','load'].includes(x.mode)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))&&(h.sleep===undefined||(Array.isArray(h.sleep)&&h.sleep.length<=80&&h.sleep.every(sleepRecordValid)))&&(h.signal===undefined||(Array.isArray(h.signal)&&h.signal.length<=80&&h.signal.every(x=>x&&['scope','motor','mechanical'].includes(x.kind)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean'&&(x.capture===undefined||x.kind==='scope'&&validSignalCapture(x.capture,x.value))&&(x.mechanical===undefined||x.kind==='mechanical'&&validMechanicalRecord(x.mechanical,x.value)))))&&(h.mixture===undefined||(Array.isArray(h.mixture)&&h.mixture.length<=80&&h.mixture.every(x=>x&&['scan','smoke','fuel'].includes(x.kind)&&typeof x.target==='string'&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))&&(isTiming(h.fault)?validTimingRows(h.timingRecords,h.fault)&&timingProof(h.timingRecords!,h.fault)&&timingProof(h.timingRecords!,h.fault,true):h.timingRecords===undefined)&&(h.trimRecords===undefined||isMixtureCase(h.fault)&&Array.isArray(h.trimRecords)&&h.trimRecords.length<=48&&h.trimRecords.every(r=>validTrimRecord(r,h.fault as import('./engineEvidenceModel').TrimFault))&&trimProof(h.trimRecords,h.fault)&&trimProof(h.trimRecords,h.fault,true))&&(isNtc(h.fault)?validNtcRecords(h.ntc,h.fault)&&ntcProof(h.ntc!,h.fault)&&ntcProof(h.ntc!,h.fault,true):h.ntc===undefined)&&FAULTS.includes(h.fault)&&Number.isFinite(h.hints)&&Array.isArray(h.measurements)&&h.measurements.length<=80&&h.measurements.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean'))))||
+      (d.jumper!==undefined&&!validJumper(d as GameState))||
       (d.shopKnown!==undefined&&typeof d.shopKnown!=='boolean')||(d.ownedLamp!==undefined&&typeof d.ownedLamp!=='boolean')||(d.lampMode!==undefined&&(!['indicator','load'].includes(d.lampMode)||!d.ownedLamp||d.tool||d.mode!=='off'||d.phase==='intro'||d.phase==='done'||!supportsControlLamp(d.variant!)||[d.red,d.black].some(p=>p!==null&&!controlLampPoints(d as GameState).includes(p!))))||(d.lastLamp!==undefined&&(!d.lastLamp||!Number.isFinite(d.lastLamp.voltage)||!Number.isFinite(d.lastLamp.relative)||d.lastLamp.relative<0||d.lastLamp.relative>100||!['off','dim','bright'].includes(d.lastLamp.condition)||typeof d.lastLamp.mainLoad!=='boolean'))||
       !Number.isFinite(d.xp)||d.xp!<0||!Number.isFinite(d.cash)||d.cash!<0||!Number.isFinite(d.hints)||typeof d.message!=='string')return null;
     if(d.mentorHint!==undefined&&!validMentorHint(d.mentorHint))return null;

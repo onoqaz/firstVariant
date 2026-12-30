@@ -57,6 +57,7 @@ function publicChecklist(s:GameState):Data|undefined{
 }
 /** Player-visible controls and record counts only; never expected readings/fault. */
 function publicStage(s:GameState):Data|undefined{
+ if(s.jumper)return {stage:s.jumper.second?'connected':s.jumper.first?'first':'empty',firstProbe:s.jumper.first,point:s.jumper.second};
  if(s.lampMode){const v=controlLampVisual(s);return {mode:s.lampMode,stage:v.status,relative:v.relative,polarity:v.polarity};}
  if(s.relayWork)return {stage:s.relayWork.stage,target:s.relayWork.target};
  if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}

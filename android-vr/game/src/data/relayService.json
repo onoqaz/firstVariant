@@ -76,5 +76,32 @@
       -0.05
     ],
     "label": "Выключатель нагрузки"
+  },
+  "jumper": {
+    "extraPoint": {
+      "id": "lampPlus",
+      "position": [
+        0.42,
+        1.1,
+        0.9
+      ],
+      "label": "Питание правой фары"
+    },
+    "pairs": [
+      {
+        "points": [
+          "relayIn",
+          "relayOut"
+        ],
+        "effect": "bypass"
+      },
+      {
+        "points": [
+          "relayOut",
+          "lampPlus"
+        ],
+        "effect": "same-node"
+      }
+    ]
   }
 }

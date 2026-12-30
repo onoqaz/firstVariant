@@ -1,7 +1,12 @@
 {
   "schema": 1,
-  "profile": "W87-two-row-mobile-header",
-  "families": {},
+  "profile": "W88-protected-diagnostic-jumper",
+  "families": {
+    "relay": [
+      "order.0008",
+      "order.0009"
+    ]
+  },
   "systems": {},
   "smoke": true,
   "course": "none"
