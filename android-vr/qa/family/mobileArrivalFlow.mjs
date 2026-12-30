@@ -35,12 +35,12 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  assert.ok(lesson.includes('# Модуль 1. Основы электричества')&&lesson.includes('Закон Ома'));
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
  assert.equal((await saved()).hints,0);assert.equal((await saved()).mentorHint,undefined);
- await page.getByTestId('course-mark-read').tap();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null')?.readCourseModules?.includes('01'));
+ await page.getByTestId('course-mark-read').tap({timeout:15000});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null')?.readCourseModules?.includes('01'),undefined,{timeout:15000});
  // Acknowledging actual material is not a hint. Returning to the same NPC is a real touch.
  assert.equal((await saved()).hints,0);
- await page.getByTestId('mentor-course-return-bottom').tap();
- await page.getByTestId('diagnostic-panel').waitFor({state:'hidden'});
+ await page.getByTestId('mentor-course-return-bottom').tap({timeout:15000});
+ await page.getByTestId('diagnostic-panel').waitFor({state:'hidden',timeout:15000});
  await aimAndUseTouch(page,x,markerY,z,mentorText);
  await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='1',undefined,{timeout:15000});
  assert.ok((await page.locator('.world-dialog').textContent()).includes('где энергия теряется'));
@@ -48,8 +48,8 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
 
  // Real reload retains the explicit reading and allows the second physical
  // consultation without asking the player to read the same module again.
- await page.reload();await canvas.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.ready==='true');
- await page.waitForFunction(()=>['owner','guarded'].includes(document.querySelector('[data-testid="save-writer"]')?.dataset.mode));
+ await page.reload({timeout:30000});await canvas.waitFor({state:'visible',timeout:15000});await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.ready==='true',undefined,{timeout:15000});
+ await page.waitForFunction(()=>['owner','guarded'].includes(document.querySelector('[data-testid="save-writer"]')?.dataset.mode),undefined,{timeout:15000});
  assert.deepEqual((await saved()).readCourseModules,['01']);
  await aimAndUseTouch(page,x,markerY,z,mentorText);
  await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='2',undefined,{timeout:15000});
@@ -57,12 +57,23 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  assert.ok((await page.locator('.world-dialog').textContent()).includes('При включённых фарах'));
 
  await canvas.scrollIntoViewIfNeeded();
- const cdp=await page.context().newCDPSession(page),mb=await page.getByTestId('move-w').boundingBox();
+ // Mobile controls can be reset to the pointer-preference default after a
+ // reload. If hidden, restore them by touching the actual visible control.
+ const move=page.getByTestId('move-w');
+ if(!await move.isVisible()){
+  const toggle=page.getByRole('button',{name:'Мобильное управление',exact:true});
+  await toggle.waitFor({state:'visible',timeout:15000});
+  assert.equal((await toggle.textContent({timeout:15000})).trim(),'Сенсор');
+  await toggle.tap({timeout:15000});
+ }
+ await move.waitFor({state:'visible',timeout:15000});
+ const mb=await move.boundingBox({timeout:15000});assert.ok(mb,'Mobile movement button has no visible bounds');
+ const cdp=await page.context().newCDPSession(page);
  const old=await canvas.getAttribute('data-position');
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mb.x+mb.width/2,y:mb.y+mb.height/2}]});
  try{await page.waitForFunction(v=>document.querySelector('canvas')?.dataset.position!==v,old,{timeout:15000});}
  finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
- const oldYaw=await canvas.getAttribute('data-yaw'),bb=await canvas.boundingBox();
+ const oldYaw=await canvas.getAttribute('data-yaw'),bb=await canvas.boundingBox({timeout:15000});assert.ok(bb,'World canvas has no visible bounds');
  const tx=bb.x+bb.width*.52,ty=bb.y+bb.height*.35;
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty}]});
  try{await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:tx+70,y:ty}]});}
