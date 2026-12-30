@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
+const sleepService=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')).service;
 const sensorService=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8')).service;
 const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
 
@@ -184,6 +185,8 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
  else await aimAndUseFast(page,...position,label);
  await expect(popup).toBeVisible();
 }
+export async function openSleepInspection(page,options={}){await openPhysicalInspection(page,options,sleepService.position,sleepService.label,sleepService.dialog);}
+export async function closeSleepInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sleepService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function openSensorInspection(page,options={}){await openPhysicalInspection(page,options,sensorService.position,sensorService.label,sensorService.dialog);}
 export async function closeSensorInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sensorService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function openNtcInspection(page,options={}){await openPhysicalInspection(page,options,[.48,1.62,.83],'Контрольный адаптер ECT','Контроль ECT под капотом');}

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W113-physical-sensor-family",
+  "profile": "W114-physical-sleep-family",
   "families": {
-    "sensor": [
-      "order.0020",
-      "order.0021"
+    "sleep": [
+      "order.0014",
+      "order.0015"
     ]
   },
   "systems": {},

@@ -5,22 +5,23 @@ export type SleepBranch='body'|'audio'|'comfort';
 export const SLEEP_BRANCHES:SleepBranch[]=['body','audio','comfort'];
 export const SLEEP_LABELS:Record<SleepBranch,string>={body:'F-B · кузов',audio:'F-A · аудио',comfort:'F-C · комфорт'};
 export const FUSE_R:Record<SleepBranch,number>={body:.010,audio:.015,comfort:.008};
-export interface SleepRecord{kind:'clamp'|'status'|'fuse';branch?:SleepBranch;value:number;minutes:number;afterRepair:boolean}
-export function sleepFixture(fault:SleepFault,repaired:boolean,minutes:number){
+export interface SleepRecord{kind:'clamp'|'status'|'fuse';branch?:SleepBranch;value:number;minutes:number;afterRepair:boolean;fusesOut?:SleepBranch[]}
+export function sleepFixture(fault:SleepFault,repaired:boolean,minutes:number,fusesOut:readonly SleepBranch[]=[]){
  let currents:Record<SleepBranch,number>={body:150,audio:160,comfort:110};let asleep=false;
  if(minutes>=20){
-  asleep=repaired||fault==='sleepLeak';
+  asleep=repaired||fault==='sleepLeak'||fusesOut.includes('audio');
   currents={body:10,audio:5,comfort:10};
   if(!repaired&&fault==='sleepLeak')currents.comfort+=125;
   if(!repaired&&fault==='awakeModule')currents.audio+=235;
  }
+ for(const branch of fusesOut)currents[branch]=0;
  return {asleep,currents,total:Object.values(currents).reduce((a,b)=>a+b,0)};
 }
-export function sleepValue(fault:SleepFault,repaired:boolean,minutes:number,kind:SleepRecord['kind'],branch?:SleepBranch):number{
- const f=sleepFixture(fault,repaired,minutes);
+export function sleepValue(fault:SleepFault,repaired:boolean,minutes:number,kind:SleepRecord['kind'],branch?:SleepBranch,fusesOut:readonly SleepBranch[]=[]):number{
+ const f=sleepFixture(fault,repaired,minutes,fusesOut);
  if(kind==='clamp')return f.total;
  if(kind==='status')return f.asleep?1:0;
- return branch?Math.round(f.currents[branch]*FUSE_R[branch]*1000)/1000:0;
+ return branch&&fusesOut.includes(branch)?12400:branch?Math.round(f.currents[branch]*FUSE_R[branch]*1000)/1000:0;
 }
 export function sleepProof(records:SleepRecord[],fault:SleepFault):boolean{
  const before=records.filter(x=>!x.afterRepair),waited=before.filter(x=>x.minutes>=20);
