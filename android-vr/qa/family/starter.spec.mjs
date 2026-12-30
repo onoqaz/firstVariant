@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel,captureWorkshopSpawn} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 import {aimAndUseFast} from './spatial.mjs';
 
@@ -13,6 +13,19 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
  await expect(page.locator('.order h2')).toContainText('Стартер');
+ if(scenario.caseId==='L1-010'){
+  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vaz-21073');
+  await expect(page.getByTestId('client-card')).toContainText('ВАЗ-21073');
+  const passport=page.getByTestId('vehicle-passport');
+  await expect(passport).toHaveAttribute('data-model-uid','vehicle.model.vaz-21073');
+  await passport.locator('summary').click();
+  await expect(passport).toContainText('Центральный впрыск (моновпрыск)');
+  await expect(passport).toContainText('две катушки (парная искра), без распределителя');
+  await expect(passport).toContainText('59 кВт');await expect(passport).toContainText('128 Н·м');
+  await expect(passport).toContainText('универсальный OBD-II/PID не подтверждены');
+  await passport.locator('summary').click();
+  await captureWorkshopSpawn(page,testInfo,'desktop-vaz-21073-workshop-spawn');
+ }
  await click('Взять мультиметр');
  await measure('batteryPlus','batteryMinus',scenario.rest);
  await click('Включить пусковую нагрузку');

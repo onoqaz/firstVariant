@@ -1,7 +1,11 @@
 {
   "schema": 1,
-  "profile": "W90-first-real-vaz-2101",
-  "families": {},
+  "profile": "W92-real-vaz-21073-central-injection",
+  "families": {
+    "starter": [
+      "L1-010"
+    ]
+  },
   "systems": {},
   "smoke": true,
   "course": "none"
