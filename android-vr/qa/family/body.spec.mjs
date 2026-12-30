@@ -4,7 +4,6 @@ import {openBodyInspection,closeBodyInspection} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
 const SCENARIOS=[
- {...scenarioRef('body','L1-023'),connector:true,answer:'Потеря питания в жгуте двери',wrong:'Подтверждённое механическое препятствие',repair:'Восстановить соединение жгута'},
  {...scenarioRef('body','L1-022B'),connector:false,answer:'Подтверждённое механическое препятствие',wrong:'Потеря питания в жгуте двери',repair:'Устранить механическое препятствие'}
 ];
 for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
@@ -83,7 +82,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(button('Выдать автомобиль')).toBeDisabled();
  await expect(id('body-issue-readiness')).toContainText('положение A');
  await expect(id('door-trace-condition')).toContainText('Первый замер A не заменяет возврат в A');
- if(touch){await id('door-trace').scrollIntoViewIfNeeded();await testInfo.attach('door-return-A-missing-touch',{body:await page.screenshot(),contentType:'image/png'});}
+ if(touch){await id('door-trace').scrollIntoViewIfNeeded();const screenshot=testInfo.outputPath('door-return-A-missing-touch.png');await page.screenshot({path:screenshot});await testInfo.attach('door-return-A-missing-touch',{path:screenshot,contentType:'image/png'});}
  await click('Подключить питание цепи');await click('Подать команду приводу');await click('Положение двери A');await sampleVoltage('12.40');
  await expect(id('door-trace')).toContainText('3/3');await expect(button('Выдать автомобиль')).toBeEnabled();
  await click('Выдать автомобиль');await phase('Заказ выдан');await closeBodyInspection(page,{touch});await openPanel(page);
@@ -92,5 +91,45 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  expect(log.some(e=>e.name==='popup-open'&&e.detail?.popup==='body'&&e.detail?.anchor==='bodyService')).toBeTruthy();
  expect(log.some(e=>e.name==='measure'&&e.detail?.origin==='popup'&&e.detail?.publicAfter?.traceCount===3)).toBeTruthy();
  expect(log.filter(e=>e.name==='finish'&&e.detail?.origin==='popup')).toHaveLength(1);
+ });
+});
+
+test.describe(scenarioRef('body','L1-023').caseId,()=>{
+ test.use({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ test('native door X2: optional readings, wrong contact and actual repair',async({page},testInfo)=>{
+  test.setTimeout(240000);
+  const scenario=scenarioRef('body','L1-023'),errors=watchErrors(page),{button,phase}=controls(page);
+  const id=name=>page.getByTestId(name),tap=locator=>locator.tap(),click=name=>tap(button(name));
+  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
+  expect(normal).toEqual([null,null]);
+  await expect(id('body-summary')).toBeVisible();await expect(id('connector-repair')).toHaveCount(0);
+  await openBodyInspection(page,{touch:true});await expect(id('body-caption')).toBeFocused();
+  await expect(button('Потеря питания в жгуте двери')).toHaveCount(0);
+  await expect(id('body-checklist')).toHaveCount(0);
+  const sample=async value=>{await tap(id('meter-mode-V'));await tap(id('point-doorMotorPlus'));await tap(id('point-doorMotorMinus'));await expect(id('meter-reading')).toContainText(value);await tap(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));};
+  const poweredB=async()=>{await click('Подключить питание цепи');await click('Подать команду приводу');await click('Положение двери B');};
+  const c=name=>tap(id('connector-'+name));
+  const equip=tool=>bagTool(page,'connector-'+tool,{touch:true});
+  const fix=async pin=>{
+   await click('Остановить привод');await click('Отключить питание цепи');await c('unplug');
+   await expect(id('connector-confirm-1')).toHaveCount(0);await expect(id('connector-confirm-2')).toHaveCount(0);
+   await c('lock');await equip('extractor');await c(pin+'-front');
+   await c('part-A');await equip('stripper');await c('wire');await equip('crimper');await c('wire');await equip('inspect');await c('wire');await c(pin+'-front');await c('pull');
+   await c('lock');await c('unplug');await phase('Контроль результата');
+  };
+  await click('Подать команду приводу');await click('Положение двери B');
+  await bagTool(page,'meter',{touch:true});await sample('0.00');await expect(id('body-live-status')).toContainText('не движется');
+  await click('Положение двери A');await sample('12.40');await expect(id('body-live-status')).toContainText('Стекло движется');
+  await fix('2');await poweredB();await sample('0.00');await expect(id('body-live-status')).toContainText('не движется');
+  await click('Выдать автомобиль');await phase('Контроль результата');await expect(id('message')).toContainText('начать заявку заново');
+  await click('Начать заявку заново');await phase('Диагностика');
+  await click('Подать команду приводу');await click('Положение двери B');
+  await fix('1');await poweredB();await bagTool(page,'meter',{touch:true});await sample('12.40');
+  await expect(id('body-live-status')).toContainText('Стекло движется');
+  await expect(page.locator('details.journal summary')).toContainText('0 уникальных');
+  await id('body-live-status').scrollIntoViewIfNeeded();
+  const screenshot=testInfo.outputPath('door-x2-native-repaired.png');await page.screenshot({path:screenshot});await testInfo.attach('door-x2-native-repaired',{path:screenshot,contentType:'image/png'});
+  await click('Выдать автомобиль');await phase('Заказ выдан');await closeBodyInspection(page,{touch:true});await openPanel(page);
+  await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  });
 });

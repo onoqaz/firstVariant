@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W109-physical-charge-family",
+  "profile": "W110-physical-door-harness",
   "families": {
-    "charge": [
-      "order.0016",
-      "order.0017"
+    "body": [
+      "order.0018",
+      "order.0019"
     ]
   },
   "systems": {},

@@ -1,5 +1,6 @@
 import type {KeyboardEvent,PointerEvent,ReactNode} from 'react';
 import type {Action,GameState} from './model';
+import {physicalDoorHarnessWorkflow} from './orderWorkflow';
 import {bodyFixture} from './bodyModel';
 import {connectorInstruction,traceInstruction,type ConnectorTool,type ConnectorAction,type ConnectorState,type Pin,type ProbePoint} from './doorWork';
 
@@ -33,7 +34,8 @@ export function connectorArchive(c:ConnectorState){
  return (['1','2'] as const).map(pin=>'X2/'+pin+' · до A '+contactText(c.readings[pin+'-A' as keyof typeof c.readings])+', B '+contactText(c.readings[pin+'-B' as keyof typeof c.readings])+'; после A '+contactText(c.afterReadings[pin+'-A' as keyof typeof c.afterReadings])+', B '+contactText(c.afterReadings[pin+'-B' as keyof typeof c.afterReadings]));
 }
 export function ConnectorPanel({state:s,run}:{state:GameState;run:(a:Action)=>void}){
- if(!s.doorWork||s.guess!=='doorHarness'||s.phase!=='repair')return null;
+ const free=physicalDoorHarnessWorkflow(s);
+ if(!s.doorWork||!(free?['diagnose','repair'].includes(s.phase):s.guess==='doorHarness'&&s.phase==='repair'))return null;
  const c=s.doorWork.connector,stage=c.stage,action=(a:ConnectorAction)=>run({type:'connector',action:a});
  const testStage=stage==='unplugged'||stage==='retained',isOpen=stage!=='closed'&&stage!=='complete',removed=['extracted','prepared','crimped','inspected'].includes(stage),lockOpen=['unlocked','extracted','prepared','crimped','inspected','inserted','retained'].includes(stage);
  const point=(pin:Pin,side:'front'|'rear')=>{const p=`${pin}-${side}` as ProbePoint;action(testStage?{type:'probe',point:p}:{type:'pin',pin});};
@@ -41,7 +43,7 @@ export function ConnectorPanel({state:s,run}:{state:GameState;run:(a:Action)=>vo
  return <div className="card harness-card" data-testid="connector-repair"><span className="kicker">М03 · М04 · М07 · М08 · М10</span><h3>Разъём двери X2</h3>
  <p>Паспорт этой цепи: X2, две ремонтируемые клеммы серии T, жила 1,0 мм², штатное уплотнение S. Работа только на обесточенной цепи, с подходящим инструментом. Данные относятся к автомобилю в игре.</p>
  {!s.isolated||s.lights||s.red||s.black||s.clampWire?<p className="harness-warning">Останови привод, сними щупы/клещи и отключи питание.</p>:null}
- <div className="task" data-testid="connector-stage"><b>{connectorInstruction(c)}</b><span>Дверь {s.doorPosition||'A'} · {isOpen?'разъединён':'корпуса соединены'} · {lockOpen?'фиксатор открыт':'фиксатор закрыт'}</span></div>
+ <div className="task" data-testid="connector-stage"><b>{connectorInstruction(c,free)}</b><span>Дверь {s.doorPosition||'A'} · {isOpen?'разъединён':'корпуса соединены'} · {lockOpen?'фиксатор открыт':'фиксатор закрыт'}</span></div>
  {testStage&&<label className="door-slider">Подвижный жгут у двери · {s.doorPosition||'A'}<input data-testid="connector-bend" aria-label="Положение жгута у X2" type="range" min="0" max="1" step="1" value={(s.doorPosition||'A')==='A'?0:1} onChange={e=>run({type:'bodyPosition',position:e.target.value==='0'?'A':'B'})}/></label>}
  <p className="tiny">Разрез одной колодки. Точки с двух сторон одной клеммы доступны через предусмотренный адаптер; это не измерение между двумя разъединёнными половинами.</p>
  <svg className="harness-route connector-graphic" viewBox="0 0 320 208" aria-label="Разрез колодки X2, две полости, фиксатор, выводы">
@@ -56,7 +58,7 @@ export function ConnectorPanel({state:s,run}:{state:GameState;run:(a:Action)=>vo
  </svg>
  <p className="tiny" data-testid="connector-selected-tool">Инструмент: {CONNECTOR_TOOLS[c.tool]}. Выбор в сумке.</p>
  <div className="connector-readings" data-testid="connector-readings"><strong>Целостность контактов X2</strong><table><thead><tr><th>Полость</th><th>До A</th><th>До B</th><th>После A</th><th>После B</th></tr></thead><tbody>{(['1','2'] as const).map(pin=><tr key={pin}><th scope="row">#{pin}</th>{([c.readings,c.afterReadings]).flatMap((records,i)=>(['A','B'] as const).map(pos=><td key={i+pos} data-testid={'connector-read-'+i+'-'+pin+'-'+pos}>{contactText(records[`${pin}-${pos}`])}</td>))}</tr>)}</tbody></table></div>
- {stage==='unplugged'&&<div className="control-grid">{(['1','2'] as const).map(pin=><button data-testid={'connector-confirm-'+pin} key={pin} onClick={()=>action({type:'confirm',pin})}>Подтвердить X2/{pin}</button>)}</div>}
+ {!free&&stage==='unplugged'&&<div className="control-grid">{(['1','2'] as const).map(pin=><button data-testid={'connector-confirm-'+pin} key={pin} onClick={()=>action({type:'confirm',pin})}>Подтвердить X2/{pin}</button>)}</div>}
  {stage==='extracted'&&<div className="lab-options"><b>Клеммы на верстаке</b>{(['A','B','C'] as const).map(part=><button data-testid={'connector-part-'+part} key={part} aria-pressed={c.part===part} className={c.part===part?'active-control':''} onClick={()=>action({type:'part',part})}>{part}: {part==='A'?'T · 1,0 мм² · уплотнение S':part==='B'?'T · 0,35 мм² · уплотнение S':'U · 1,0 мм² · без уплотнения'}</button>)}</div>}
  {stage==='inserted'&&<button data-testid="connector-pull" onClick={()=>action({type:'pull'})}>Проверить удержание клеммы</button>}
  <details><summary>Точки и операции с клавиатуры</summary><div className="harness-tools"><button onClick={()=>action({type:isOpen?'replug':'unplug'})}>{isOpen?'Соединить X2':'Разъединить X2'}</button><button onClick={()=>action({type:'lock'})}>Вторичный фиксатор</button>{(['1','2'] as const).flatMap(pin=>(['front','rear'] as const).map(side=><button key={pin+side} onClick={()=>point(pin,side)}>#{pin} · {side==='front'?'перед':'зад'}</button>))}<button onClick={()=>action({type:'wire'})}>Жила и клемма</button></div></details>

@@ -26,25 +26,26 @@ export function addDoorTrace(w:DoorWork,position:DoorPosition,voltage:number,aft
 export const traceInstruction=(w:DoorWork,after:boolean)=>traceReady(w,after)?'Воспроизводимость A → B → A записана.':'Для повторяемости: положение '+positions[w[after?'after':'before'].length]+', команда приводу и запись напряжения щупами на приводе.';
 export const connectorReady=(c:ConnectorState)=>c.stage==='complete';
 export const connectorOpen=(c:ConnectorState)=>c.stage!=='closed'&&!connectorReady(c);
-export function connectorInstruction(c:ConnectorState):string{
+export const connectorResolved=(c:ConnectorState)=>connectorReady(c)&&c.chosen==='1';
+export function connectorInstruction(c:ConnectorState,free=false):string{
  switch(c.stage){
  case 'closed':return 'Разъедини X2 за корпуса (после отключения питания).';
- case 'unplugged':return 'Прибором проверь обе стороны каждой клеммы в A и B. Затем выбери контакт, поведение которого воспроизводит дефект.';
+ case 'unplugged':if(free)return 'Можно проверить контакты тестером или открыть вторичный фиксатор.';return 'Прибором проверь обе стороны каждой клеммы в A и B. Затем выбери контакт, поведение которого воспроизводит дефект.';
  case 'localized':return 'Освободи вторичный фиксатор колодки.';
- case 'unlocked':return 'Подбери экстрактор для серии X2; извлеки подтверждённую клемму.';
+ case 'unlocked':return 'Подбери экстрактор для серии X2; извлеки выбранную клемму.';
  case 'extracted':return 'Сверь паспорт детали, выбери подходящую клемму и подготовь жилу.';
  case 'prepared':return 'Выбери клещи с матрицей X2 и выполни обжим жилы и опоры изоляции.';
  case 'crimped':return 'Осмотри обжим и уплотнение на модели.';
  case 'inspected':return 'Установи клемму в ту же полость.';
  case 'inserted':return 'Проверь фиксацию лёгким контрольным движением за провод по паспорту X2.';
- case 'retained':return 'Повтори четыре проверки клемм в A/B на X2, затем верни вторичный фиксатор.';
+ case 'retained':if(free)return 'При желании проверь целостность; верни вторичный фиксатор.';return 'Повтори четыре проверки клемм в A/B на X2, затем верни вторичный фиксатор.';
  case 'locked':return 'Соедини корпуса X2 и проверь замок.';
- case 'complete':return 'X2 собран. Подтверди ремонт и повтори проверки под рабочей нагрузкой.';
+ case 'complete':if(free)return 'X2 собран. Подключи питание и проверь привод при открытой двери.';return 'X2 собран. Подтверди ремонт и повтори проверки под рабочей нагрузкой.';
  }
 }
 const read=(p:Pin,pos:DoorPosition):'OL'|'closed'=>p==='1'&&pos==='B'?'OL':'closed';
 const localized=(c:ConnectorState)=>pins.every(p=>(['A','B'] as const).every(pos=>c.readings[`${p}-${pos}`]===read(p,pos)));
-export function connectorReduce(c:ConnectorState,a:ConnectorAction,pos:DoorPosition):{state:ConnectorState;message:string}{
+export function connectorReduce(c:ConnectorState,a:ConnectorAction,pos:DoorPosition,free=false):{state:ConnectorState;message:string}{
  const reply=(message:string,state=c)=>({state,message});
  const step=(stage:ConnectorStage,message:string,extra:Partial<ConnectorState>={})=>reply(message,{...c,stage,probe:null,...extra});
  if(a.type==='tool')return reply('Инструмент выбран.',{...c,tool:a.tool,probe:null});
@@ -53,21 +54,22 @@ export function connectorReduce(c:ConnectorState,a:ConnectorAction,pos:DoorPosit
   if(!['unplugged','retained'].includes(c.stage)||c.tool!=='tester')return reply('Для проверки контакта выбери тестер на разъединённом X2.');
   if(!c.probe)return reply('Первый вывод подключён. Выбери вторую сторону этой же клеммы.',{...c,probe:a.point});
   if(c.probe===a.point||c.probe[0]!==a.point[0])return reply('Сравни переднюю и заднюю стороны одной клеммы, а не разные контакты.',{...c,probe:null});
-  const p=a.point[0] as Pin,after=c.stage==='retained',v=after?'closed':read(p,pos),key=after?'afterReadings':'readings';
+  const p=a.point[0] as Pin,after=c.stage==='retained',v=after&&(!free||c.chosen==='1')?'closed':read(p,pos),key=after?'afterReadings':'readings';
   return reply('X2 / '+p+' · '+pos+': '+(v==='OL'?'OL, цепь разомкнута':'цепь замкнута; это ещё не контроль под нагрузкой'),{...c,probe:null,[key]:{...c[key],[`${p}-${pos}`]:v}});
  }
  if(a.type==='confirm'&&c.stage==='unplugged'){
+  if(free)return reply('Выбери контакт непосредственно в колодке после открытия фиксатора.');
   if(!localized(c))return reply('Нужны четыре сравнительные записи: обе клеммы, A и B.');
   return a.pin==='1'?step('localized','Локализовано изменение в одной клемме. Соседняя цепь сохраняет целостность.',{chosen:a.pin}):reply('Сравни записи: выбранная клемма не меняет состояния в A/B.');
  }
  if(a.type==='lock'){
-  if(c.stage==='localized')return step('unlocked','Вторичный фиксатор освобождён.');
-  if(c.stage==='retained')return Object.keys(c.afterReadings).length===4?step('locked','Вторичный фиксатор возвращён.'):reply('Сначала повтори четыре записи целостности в A/B.');
+  if(c.stage==='localized'||free&&c.stage==='unplugged')return step('unlocked','Вторичный фиксатор освобождён.');
+  if(c.stage==='retained')return free||Object.keys(c.afterReadings).length===4?step('locked','Вторичный фиксатор возвращён.'):reply('Сначала повтори четыре записи целостности в A/B.');
   return reply('Фиксатор пока не готов к этой операции.');
  }
  if(a.type==='pin'){
-  if(a.pin!==c.chosen)return reply('Это не подтверждённая полость. Сохрани соседнюю клемму.');
-  if(c.stage==='unlocked')return c.tool==='extractor'?step('extracted','Клемма извлечена без повреждения колодки.'):reply('Для серии X2 нужен подходящий экстрактор, а не универсальный острый предмет.');
+  if(!(free&&c.stage==='unlocked')&&a.pin!==c.chosen)return reply('Это не подтверждённая полость. Сохрани соседнюю клемму.');
+  if(c.stage==='unlocked')return c.tool==='extractor'?step('extracted','Клемма извлечена без повреждения колодки.',{chosen:a.pin}):reply('Для серии X2 нужен подходящий экстрактор, а не универсальный острый предмет.');
   if(c.stage==='inspected')return step('inserted','Клемма установлена в исходную полость. Проверь первичную фиксацию.');
  }
  if(a.type==='part'&&c.stage==='extracted'){
@@ -80,15 +82,15 @@ export function connectorReduce(c:ConnectorState,a:ConnectorAction,pos:DoorPosit
  }
  if(a.type==='pull'&&c.stage==='inserted')return step('retained','Клемма удерживается первичным фиксатором в пределах паспорта модели.');
  if(a.type==='replug'&&c.stage==='locked')return step('complete','Корпуса состыкованы, замок закрыт.');
- return reply(connectorInstruction(c));
+ return reply(connectorInstruction(c,free));
 }
-export function validDoorWork(x:unknown,fault:BodyFault):x is DoorWork{
+export function validDoorWork(x:unknown,fault:BodyFault,free=false):x is DoorWork{
  if(!x||typeof x!=='object')return false;
  const w=x as DoorWork,c=w.connector;
- if(!c||!stages.includes(c.stage)||!toolIds.includes(c.tool)||!(c.probe===null||['1-front','1-rear','2-front','2-rear'].includes(c.probe))||!c.readings||typeof c.readings!=='object'||Array.isArray(c.readings)||!c.afterReadings||typeof c.afterReadings!=='object'||Array.isArray(c.afterReadings)||!(c.chosen===null||c.chosen==='1')||!(c.part===null||c.part==='A'))return false;
+ if(!c||!stages.includes(c.stage)||!toolIds.includes(c.tool)||!(c.probe===null||['1-front','1-rear','2-front','2-rear'].includes(c.probe))||!c.readings||typeof c.readings!=='object'||Array.isArray(c.readings)||!c.afterReadings||typeof c.afterReadings!=='object'||Array.isArray(c.afterReadings)||!(c.chosen===null||c.chosen==='1'||free&&c.chosen==='2')||!(c.part===null||c.part==='A'))return false;
  if(![false,true].every(after=>{const t=w[after?'after':'before'];return Array.isArray(t)&&t.length<=3&&t.every((r,i)=>r&&r.position===positions[i]&&r.voltage===(after||fault==='windowJam'||r.position==='A'?12.4:0));}))return false;
  if(!Object.entries(c.readings).every(([k,v])=>['1-A','1-B','2-A','2-B'].includes(k)&&v===read(k[0] as Pin,k[2] as DoorPosition)))return false;
- if(!Object.entries(c.afterReadings).every(([k,v])=>['1-A','1-B','2-A','2-B'].includes(k)&&v==='closed'))return false;
+ if(!Object.entries(c.afterReadings).every(([k,v])=>['1-A','1-B','2-A','2-B'].includes(k)&&v===(free&&c.chosen==='2'?read(k[0] as Pin,k[2] as DoorPosition):'closed')))return false;
  const n=stages.indexOf(c.stage);
- return (n===0?Object.keys(c.readings).length===0:true)&&(n>=2?c.chosen==='1'&&localized(c):c.chosen===null)&&(n>=5?c.part==='A':n<4?c.part===null:true)&&(n<9?Object.keys(c.afterReadings).length===0:n>=10?Object.keys(c.afterReadings).length===4:true)&&(c.probe===null||(n===1||n===9)&&c.tool==='tester')&&(fault==='windowJam'?n===0:w.after.length===0||connectorReady(c));
+ return (n===0?Object.keys(c.readings).length===0:true)&&(free?(n>=4?c.chosen!==null:n<2?c.chosen===null:true):(n>=2?c.chosen==='1'&&localized(c):c.chosen===null))&&(n>=5?c.part==='A':n<4?c.part===null:true)&&(n<9?Object.keys(c.afterReadings).length===0:n>=10&&!free?Object.keys(c.afterReadings).length===4:true)&&(c.probe===null||(n===1||n===9)&&c.tool==='tester')&&(fault==='windowJam'?n===0:w.after.length===0||connectorReady(c));
 }
