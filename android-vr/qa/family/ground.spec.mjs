@@ -92,7 +92,12 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D p
  const popup=page.getByRole('dialog',{name:'Осмотр контакта массы'});
  await expect(popup).toBeVisible();await expect(page.locator('.world')).toHaveAttribute('inert','');
  await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('Сначала осмотри');
+ await expect(page.getByTestId('contact-progress')).toContainText('Осмотрено · 0/2');
+ await expect(page.getByTestId('contact-area-face')).toHaveAttribute('data-contact-done','false');
  await page.getByTestId('contact-area-face').focus();await page.keyboard.press('Enter');
+ await expect(page.getByTestId('contact-area-face')).toHaveAttribute('data-contact-done','true');
+ await expect(page.getByTestId('contact-area-seat')).toHaveAttribute('data-contact-done','false');
+ await expect(page.getByTestId('contact-progress')).toContainText('Осмотрено · 1/2');
  const originalViewport=page.viewportSize(),cdp=await page.context().newCDPSession(page);
  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
  try{
@@ -103,8 +108,15 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D p
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await expect(page.getByTestId('contact-inspection')).toContainText('Поверхностная плёнка');
   await expect(page.locator('.contact-observations p').nth(1)).not.toContainText('не осмотрена');
+  await expect(page.getByTestId('contact-area-seat')).toHaveAttribute('data-contact-done','true');
+  await expect(page.getByTestId('contact-progress')).toContainText('Осмотрено · 2/2');
+  await expect(page.getByTestId('contact-next')).toContainText('Выбери способ работы');
   await testInfo.attach('world-contact-closeup-mobile',{body:await page.screenshot(),contentType:'image/png'});
  }finally{await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();if(originalViewport)await page.setViewportSize(originalViewport);}
+ // The observed marks are canonical state, not a temporary drawing.
+ await closeGroundInspection(page);await groundRepairTarget(page);await expect(popup).toBeVisible();
+ await expect(page.getByTestId('contact-progress')).toContainText('Осмотрено · 2/2');
+ for(const area of ['face','seat'])await expect(page.getByTestId('contact-area-'+area)).toHaveAttribute('data-contact-done','true');
  await page.getByTestId('contact-method-replace').click();await expect(page.getByTestId('message')).toContainText('замену не согласовали');
  await page.getByTestId('contact-method-clean').click();
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
