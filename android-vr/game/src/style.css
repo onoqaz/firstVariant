@@ -195,7 +195,9 @@
 .harness-card .message{margin:0}.harness-route [data-probe-role=first]>circle:nth-child(2){stroke:#f0c46d}.harness-route [data-probe-role=partner]>circle:nth-child(2){stroke:#80d7b4}
 
 /* World-triggered, focused 2D close-up: the general journal is not a workbench. */
-.immersive.contact-open .phase,.immersive.contact-open .console footer{display:none}
+/* Dedicated schematic and world close-ups share the focused sheet header;
+   the ordinary order phase and export controls return with the main panel. */
+.immersive.scheme-open .phase,.immersive.scheme-open .console footer{display:none}
 .immersive.contact-open .contact-closeup{width:100%;max-width:680px;align-self:center;display:grid;gap:8px}
 .immersive.contact-open .contact-closeup .contact-scene{max-width:600px;margin-inline:auto}
 .immersive.contact-open .contact-closeup button{min-height:44px}
