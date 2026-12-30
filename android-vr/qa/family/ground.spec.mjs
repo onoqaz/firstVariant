@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
-import {aimAndUseFast} from './spatial.mjs';
+import {aimAndUseFast,groundRepairTarget,closeGroundInspection} from './spatial.mjs';
 
 const SCENARIO=scenarioRef('ground','L1-001');
-test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D probe/held meter, physical repair and retest',async({page},testInfo)=>{
+test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D probe/held meter, contextual world repair and retest',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase,measure}=controls(page);
  const order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
@@ -80,26 +80,40 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D p
  await expect(page.getByTestId('evidence-light-supply')).toHaveAttribute('data-recorded','false');
  await click('Питающий контакт');await phase('Диагностика');
  await click('Плохая масса');await phase('Согласованный ремонт');
- await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
- await expect(page.getByTestId('message')).toContainText('Выключи фары');
+ await expect(page.getByTestId('ground-world-repair-info')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Восстановить согласованный контакт',exact:true})).toHaveCount(0);
+ await expect(page.getByTestId('contact-inspection')).toHaveCount(0);
+ await groundRepairTarget(page);await phase('Согласованный ремонт');
+ await expect(page.locator('.world-dialog')).toContainText('Выключи фары');
  await click('Выключить фары');await click('Снять щупы');
- await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
- await expect(page.getByTestId('message')).toContainText('Отключи питание цепи');
- await click('Отключить питание цепи');await closePanel(page);
- await aimAndUseFast(page,.88,1.24,.90,'Согласованный ремонт');
- await expect(page.locator('.world-dialog')).toContainText('Осмотри контакт массы');
- await expect(page.getByTestId('contact-inspection')).toBeVisible();await phase('Согласованный ремонт');
+ await groundRepairTarget(page);await phase('Согласованный ремонт');
+ await expect(page.locator('.world-dialog')).toContainText('Отключи питание цепи');
+ await click('Отключить питание цепи');await groundRepairTarget(page);await phase('Согласованный ремонт');
+ const popup=page.getByRole('dialog',{name:'Осмотр контакта массы'});
+ await expect(popup).toBeVisible();await expect(page.locator('.world')).toHaveAttribute('inert','');
  await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('Сначала осмотри');
- for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
- await expect(page.getByTestId('contact-inspection')).toContainText('Поверхностная плёнка');
+ await page.getByTestId('contact-area-face').focus();await page.keyboard.press('Enter');
+ const originalViewport=page.viewportSize(),cdp=await page.context().newCDPSession(page);
+ await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ try{
+  await page.setViewportSize({width:390,height:844});await expect(popup).toBeVisible();
+  const area=page.getByTestId('contact-area-seat');await area.scrollIntoViewIfNeeded();const box=await area.boundingBox();
+  if(!box)throw Error('Contact seat touch target missing');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect(page.getByTestId('contact-inspection')).toContainText('Поверхностная плёнка');
+  await expect(page.locator('.contact-observations p').nth(1)).not.toContainText('не осмотрена');
+  await testInfo.attach('world-contact-closeup-mobile',{body:await page.screenshot(),contentType:'image/png'});
+ }finally{await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();if(originalViewport)await page.setViewportSize(originalViewport);}
  await page.getByTestId('contact-method-replace').click();await expect(page.getByTestId('message')).toContainText('замену не согласовали');
  await page.getByTestId('contact-method-clean').click();
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
- await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ // Leaving a partially serviced contact cannot finish the repair in the world.
+ await closeGroundInspection(page);await groundRepairTarget(page);await expect(popup).toBeVisible();await phase('Согласованный ремонт');
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
  await testInfo.attach('contact-inspection',{body:await page.getByTestId('contact-inspection').screenshot(),contentType:'image/png'});
- await click('Восстановить согласованный контакт');await phase('Контроль результата');
- await expect(page.locator('.meter-probes .red')).toContainText('Красный щуп');await expect(page.locator('.meter-probes .black')).toContainText('Чёрный щуп');
+ await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
+ await openPanel(page);await expect(page.locator('.meter-probes .red')).toContainText('Красный щуп');await expect(page.locator('.meter-probes .black')).toContainText('Чёрный щуп');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение фары: питание ↔ масса фары');
  await expect(page.getByTestId('order-checklist')).toContainText('0/1');

@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
+import {groundRepairTarget,closeGroundInspection} from '../family/spatial.mjs';
 import {loadHistoricalCampaign} from './historicalCampaign.mjs';
 
 const normalize=s=>{const {saveRevision,...rest}=s;return rest;};
@@ -44,10 +45,11 @@ test('Completed normal order practice: real diagnosis, repair and retest do not 
  await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');await phase('Согласованный ремонт');
  await unchanged();
  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
+ await groundRepairTarget(page);
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
  await page.getByTestId('contact-method-clean').click();
  for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
- await click('Восстановить согласованный контакт');await phase('Контроль результата');
+ await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
  await click('Выдать автомобиль');await phase('Контроль результата');await unchanged();
  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');
  await click('Выдать автомобиль');await phase('Заказ выдан');

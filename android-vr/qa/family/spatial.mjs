@@ -94,3 +94,14 @@ export async function walkToFast(page,x,z){
  }
  throw Error('Cannot reach physical waypoint '+[x,z]+' from '+await canvas.getAttribute('data-position'));
 }
+
+/** Ground contact: the actual world marker is the only entry to the close-up. */
+export async function groundRepairTarget(page){
+ const panel=page.getByTestId('diagnostic-panel');
+ if(await panel.isVisible()){await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
+ await aimAndUseFast(page,.88,1.24,.90,'Контакт массы');
+}
+export async function closeGroundInspection(page){
+ const popup=page.getByRole('dialog',{name:'Осмотр контакта массы'});
+ await expect(popup).toBeVisible();await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();await expect(popup).toHaveCount(0);
+}

@@ -4,6 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 import {controls,openPanel,closePanel,playerSlots,watchErrors} from './family/support.mjs';
+import {groundRepairTarget,closeGroundInspection} from './family/spatial.mjs';
 
 const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
 const browserLoad=page=>page.evaluate(()=>{
@@ -105,10 +106,11 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
     await measure('lampMinus','batteryMinus','3.20');
     await click('Плохая масса');await phase('Согласованный ремонт');
     await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
+    await groundRepairTarget(page);
     for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
     await page.getByTestId('contact-method-clean').click();
     for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
-    await click('Восстановить согласованный контакт');await phase('Контроль результата');
+    await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
     await click('Выдать автомобиль');await phase('Контроль результата');
     await click('Подключить питание цепи');await click('Включить фары');
     await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');

@@ -19,7 +19,7 @@ from release_proof import (HEX, canonical_hash, exact_receipt, file_hashes, gh_a
 # It imports helpers, not independent test entrypoints. A change to any
 # non-entrypoint QA file or its Docker/Compose command requires fresh review
 # before this narrower tier can apply, even after a successful fresh full.
-AUDITED_RUNNER = "99747a5d91bacc03398cd21d1903ef1b5fc87528"
+AUDITED_RUNNER = "7174aebaa7a80cc208a940dc4480718147e46b8a"
 QA = "android-vr/qa/"
 SYSTEM = re.compile(r"android-vr/qa/system/([a-z-]+)\.spec\.mjs")
 FAMILY = re.compile(r"android-vr/qa/family/([a-z-]+)\.spec\.mjs")
