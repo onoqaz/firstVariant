@@ -1,13 +1,10 @@
 {
   "schema": 1,
-  "profile": "W108-physical-charge-touch-event",
+  "profile": "W109-physical-charge-family",
   "families": {
     "charge": [
       "order.0016",
       "order.0017"
-    ],
-    "relay": [
-      "order.0009"
     ]
   },
   "systems": {},

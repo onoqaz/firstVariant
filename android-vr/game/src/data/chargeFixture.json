@@ -1,0 +1,47 @@
+{
+  "off": {
+    "battery": 12.4,
+    "generator": 12.4,
+    "ripple": 0
+  },
+  "healthy": {
+    "idle": {
+      "battery": 14,
+      "generator": 14.1,
+      "ripple": 0.08
+    },
+    "load": {
+      "battery": 13.8,
+      "generator": 13.9,
+      "ripple": 0.12
+    }
+  },
+  "faults": {
+    "chargeControl": {
+      "repairPart": "regulator",
+      "idle": {
+        "battery": 12.9,
+        "generator": 13,
+        "ripple": 0.09
+      },
+      "load": {
+        "battery": 12.3,
+        "generator": 12.4,
+        "ripple": 0.12
+      }
+    },
+    "chargeRipple": {
+      "repairPart": "rectifier",
+      "idle": {
+        "battery": 13.7,
+        "generator": 13.8,
+        "ripple": 0.6
+      },
+      "load": {
+        "battery": 12.8,
+        "generator": 12.9,
+        "ripple": 0.75
+      }
+    }
+  }
+}

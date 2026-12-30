@@ -1,15 +1,14 @@
-import {chargeFixture,type ChargeFault} from './chargeModel';
+import {chargeFixture,chargeRepairPart,type ChargeFault} from './chargeModel';
 import {withMember,uniqueSubset} from './assemblyKit';
 import type {GameState} from './model';
 // Simplified serviceable virtual alternator. No OEM disassembly or real pinout.
 export const CHARGE_PARTS={regulator:{label:'Регулятор напряжения',short:'Регулятор',color:'#a57b42'},rectifier:{label:'Выпрямительный блок',short:'Выпрямитель',color:'#677d77'}} as const;
 export type ChargePart=keyof typeof CHARGE_PARTS;
 const parts=Object.keys(CHARGE_PARTS) as ChargePart[];
-const faultPart:Record<ChargeFault,ChargePart>={chargeControl:'regulator',chargeRipple:'rectifier'};
 export type ChargeWork={open:boolean;removed:ChargePart|null;serviced:ChargePart[]};
 export type ChargeWorkAction={type:'open'|'inspect'|'replace'|'reinstall'|'close'}|{type:'remove';part:ChargePart};
-export const chargeWorkInitial=(fault:ChargeFault,repaired=false):ChargeWork=>({open:false,removed:null,serviced:repaired?[faultPart[fault]]:[]});
-export const chargeWorkResolved=(w:ChargeWork,fault:ChargeFault)=>!w.open&&!w.removed&&w.serviced.includes(faultPart[fault]);
+export const chargeWorkInitial=(fault:ChargeFault,repaired=false):ChargeWork=>({open:false,removed:null,serviced:repaired?[chargeRepairPart(fault)]:[]});
+export const chargeWorkResolved=(w:ChargeWork,fault:ChargeFault)=>!w.open&&!w.removed&&w.serviced.includes(chargeRepairPart(fault));
 export function chargeWorkReduce(w:ChargeWork,a:ChargeWorkAction,safe:boolean){
  const reply=(message:string,state=w)=>({state,message});
  if(!safe)return reply('Останови двигатель, сними щупы и отключи питание цепи.');

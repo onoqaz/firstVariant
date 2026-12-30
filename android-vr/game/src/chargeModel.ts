@@ -1,15 +1,13 @@
+import fixture from './data/chargeFixture.json';
 // M05 generator and M29 ElPower-inspired fictional test fixture.
 // These values describe only the game's abstract vehicle and are not diagnostic thresholds for real cars.
 export type ChargeFault='chargeControl'|'chargeRipple';
 export type ChargeMode='off'|'idle'|'load';
 export type ChargeRecord={kind:'battery'|'generator'|'ripple';mode:ChargeMode;value:number;afterRepair:boolean};
 export const CHARGE_LABELS:Record<ChargeMode,string>={off:'Двигатель остановлен',idle:'Холостой ход',load:'Работа под нагрузкой'};
+export const chargeRepairPart=(fault:ChargeFault)=>fixture.faults[fault].repairPart as 'regulator'|'rectifier';
 export function chargeFixture(fault:ChargeFault,repaired:boolean,mode:ChargeMode){
- if(mode==='off')return {battery:12.4,generator:12.4,ripple:0};
- const load=mode==='load';
- if(!repaired&&fault==='chargeControl')return {battery:load?12.3:12.9,generator:load?12.4:13.0,ripple:load?.12:.09};
- if(!repaired&&fault==='chargeRipple')return {battery:load?12.8:13.7,generator:load?12.9:13.8,ripple:load?.75:.60};
- return {battery:load?13.8:14.0,generator:load?13.9:14.1,ripple:load?.12:.08};
+ return mode==='off'?fixture.off:(repaired?fixture.healthy:fixture.faults[fault])[mode];
 }
 export function chargeWave(fault:ChargeFault,repaired:boolean,mode:ChargeMode,t:number):number{
  const f=chargeFixture(fault,repaired,mode);
@@ -42,7 +40,8 @@ export function chargeDiagnosisFeedback(records:ChargeRecord[],fault:ChargeFault
  const data=chargeChecks(records,false),at=(id:string)=>data.find(x=>x.id===id)?.record?.value;
  const missing=chargeMissingText(records,false);
  let detail='';
- if(fault==='chargeRipple'&&at('load-ripple')===.12&&at('load-battery')===12.3&&at('load-generator')===12.4)detail='Под нагрузкой записаны АКБ 12,30 В, выход 12,40 В и переменная составляющая 0,12 В. В этой цепи DC низкое, но пульсации не избыточны; гипотеза выпрямителя не подтверждается.';
- else if(fault==='chargeControl'&&at('load-ripple')===.75)detail='Под нагрузкой записана переменная составляющая 0,75 В. Для этого генератора это избыточные пульсации; гипотеза только низкого DC при нормальных пульсациях не подтверждается.';
+ const control=chargeFixture('chargeControl',false,'load'),ripple=chargeFixture('chargeRipple',false,'load'),fmt=(n:number)=>n.toFixed(2).replace('.',',');
+ if(fault==='chargeRipple'&&at('load-ripple')===control.ripple&&at('load-battery')===control.battery&&at('load-generator')===control.generator)detail='Под нагрузкой записаны АКБ '+fmt(control.battery)+' В, выход '+fmt(control.generator)+' В и переменная составляющая '+fmt(control.ripple)+' В. В этой цепи DC низкое, но пульсации не избыточны; гипотеза выпрямителя не подтверждается.';
+ else if(fault==='chargeControl'&&at('load-ripple')===ripple.ripple)detail='Под нагрузкой записана переменная составляющая '+fmt(ripple.ripple)+' В. Для этого генератора это избыточные пульсации; гипотеза только низкого DC при нормальных пульсациях не подтверждается.';
  return [detail,missing].filter(Boolean).join(' ')||'Выбранная гипотеза не подтверждена. Сопоставь АКБ в покое и двух рабочих режимах, выход и пульсации под нагрузкой.';
 }
