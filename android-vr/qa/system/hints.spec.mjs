@@ -8,6 +8,7 @@ test('Directed discovery: same broad hints for sibling faults, optional method a
  const hints=async({uid,caseId,answer,broad,method,detailed})=>{
   await openDebug(page,testInfo,{uid,caseId});const normal=await playerSlots(page);expect(normal).toEqual([null,null]);
   await expect(level).toHaveAttribute('data-hint-level','0');
+  if(caseId.startsWith('L2-NTC-')){await expect(level).toHaveCount(1);await expect(level).toBeVisible();await expect(page.getByRole('button',{name:'Спросить у мастера',exact:true})).toHaveAttribute('aria-describedby','mentor-hint-state');}
   await expect(detail).not.toHaveAttribute('open','');
   await click('Спросить у мастера');await expect(level).toHaveAttribute('data-hint-level','1');await expect(message).toContainText(broad);
   const one=await message.textContent();await expect(message).not.toContainText(answer);

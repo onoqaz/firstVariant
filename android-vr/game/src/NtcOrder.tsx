@@ -4,6 +4,8 @@ import {INSTRUMENT_MODE_LABELS} from './instrument';
 import './ntc-work.css';
 import {POINTS,type GameState,type Action,type Point} from './model';
 import MeterPanel from './MeterPanel';
+import {EvidenceDetails} from './OrderEvidence';
+import {careerEvidence} from './orderEvidence';
 
 export function NtcDiagram({state:s,run}:{state:GameState;run?:(a:Action)=>void}){
  const nodes:[Point,number,number,string][]=[['ntcSupply',110,35,'5 В'],['ntcInput',110,104,'Вход ECT'],['ntcReturn',110,192,'Возврат ECT'],['ntcGround',110,244,'Масса ЭБУ'],['ntcPin1',242,104,'1'],['ntcPin2',242,192,'2']];
@@ -67,6 +69,7 @@ export default function NtcOrder({state:s,run}:{state:GameState;run:(a:Action)=>
  <p>Паспорт этой модели: NTC 2490 Ω при 20 °C, 330 Ω при 80 °C; источник 5 В, подтяжка 2490 Ω. Это не универсальные нормы.</p>
  <p className="tiny">Работа с измерениями находится под капотом: наведи на «Контрольный адаптер ECT» и нажми E или коснись объекта. X3 и щупы доступны непосредственно в мире; крупный план позволяет выбирать те же точки.</p>
  <NtcState state={s}/><NtcMatrix state={s}/>
+ {(s.phase==='diagnose'||s.phase==='retest')&&<EvidenceDetails state={s}>{careerEvidence(s,s.phase==='retest').rows.filter(r=>!r.recorded).map(r=><div className="evidence-row tiny" key={r.id} data-testid={'evidence-'+r.id} data-recorded="false"><strong>{r.label}</strong><small>{r.conditions}{r.missingPoints?.length?' · ещё '+r.missingPoints.join(', '):''}</small></div>)}</EvidenceDetails>}
  <div className="journal"><h3>Записи</h3><ol>{(s.ntc||[]).map((row,i)=><li key={i}><span>{ntcRecordText(row)}</span><small>{row.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></div>
  {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'ntcBias'})}>Смещена характеристика NTC</button><button onClick={()=>run({type:'diagnose',fault:'ntcReturn'})}>Потери в обратной цепи ECT</button></div></div>}
  {s.phase==='repair'&&<button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='ntcBias'?'Заменить NTC на деталь по паспорту':'Восстановить обратную цепь ECT'}</button>}

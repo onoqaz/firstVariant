@@ -85,9 +85,12 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await expect(page.getByTestId('ntc-checklist')).toContainText(physical?'12/12':'8/12');
  if(!physical){
   for(const t of [20,80])for(const kind of ['source','return'])await expect(page.getByTestId('ntc-cell-'+t+'-'+kind)).toHaveAttribute('data-recorded','false');
-  const snapshot=await page.getByTestId('ntc-checklist').innerText();
-  await info();await expect(page.getByTestId('ntc-checklist')).toHaveText(snapshot);
-  await openNtcInspection(page);await expect(page.getByTestId('ntc-checklist')).toHaveText(snapshot);
+  // Compare each actual cell (not innerText table formatting vs textContent).
+  const matrix=async()=>({heading:await page.getByTestId('ntc-checklist').locator('h4').textContent(),
+   cells:await page.getByTestId('ntc-checklist').locator('[data-testid^="ntc-cell-"]').evaluateAll(els=>els.map(el=>({id:el.dataset.testid,recorded:el.dataset.recorded,value:el.textContent})))});
+  const snapshot=await matrix();expect(snapshot.cells).toHaveLength(12);expect(snapshot.cells.filter(c=>c.recorded==='true')).toHaveLength(8);
+  await info();await expect.poll(matrix).toEqual(snapshot);
+  await openNtcInspection(page);await expect.poll(matrix).toEqual(snapshot);
   await page.getByTestId('ntc-temp-80').click();await expect(page.getByTestId('ntc-state')).toContainText('80 °C');
   await testInfo.attach('ntc-eight-observations-retained',{body:await page.screenshot(),contentType:'image/png'});
   await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');
