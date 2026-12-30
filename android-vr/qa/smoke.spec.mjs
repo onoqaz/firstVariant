@@ -31,6 +31,10 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
   const canvas = page.locator('canvas[data-ready="true"]');
   await expect(canvas).toHaveCount(1);
+  await expect(page.locator('.scene-location,.scene-control')).toHaveCount(0);
+  await expect(page.locator('.world-bottom')).not.toContainText('Мастерская · Берёзовка');
+  await expect(canvas).toHaveAttribute('data-zone-uid',/^place\./);
+  await expect(canvas).toHaveAttribute('aria-keyshortcuts','C');
   await expect(canvas).not.toHaveAttribute('data-visual-preset',/.+/);
   await expect(canvas).not.toHaveAttribute('data-visual-frame',/.+/);
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
