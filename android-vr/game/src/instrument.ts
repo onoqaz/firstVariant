@@ -5,7 +5,7 @@ import {isTiming,trimFixture} from './engineEvidenceModel';
 import {chargeFixture} from './chargeModel';
 import {bodyFixture} from './bodyModel';
 import {SLEEP_BRANCHES,sleepFixture,sleepValue,type SleepBranch} from './sleepModel';
-import {isNtc,ntcFixture} from './ntcModel';
+import {isNtc,ntcFixture,ntcMeterKind} from './ntcModel';
 import {sensorFixture,type SensorKind} from './sensorModel';
 import type {GameState,Fault,Point} from './model';
 export const EXTRA_POINTS={generatorPlus:'Генератор B+',generatorCase:'Корпус генератора (31)',doorFeed:'Питание до жгута',doorMotorPlus:'Привод +',doorMotorMinus:'Привод −',sleepBodyIn:'F-B вход',sleepBodyOut:'F-B выход',sleepAudioIn:'F-A вход',sleepAudioOut:'F-A выход',sleepComfortIn:'F-C вход',sleepComfortOut:'F-C выход',sensorRefSource:'Источник опоры',sensorRefA:'Опора A',sensorRefB:'Опора B',sensorGndA:'Масса A',sensorGndB:'Масса B',sensorASignal:'Сигнал A у датчика',sensorAInput:'Вход A',sensorBSignal:'Сигнал B у датчика',sensorBInput:'Вход B',ntcSupply:'Источник опоры ECT',ntcInput:'Вход ECT',ntcReturn:'Возврат ECT',ntcGround:'Опорная масса ЭБУ',ntcPin1:'Вывод 1 NTC',ntcPin2:'Вывод 2 NTC',scopeSource:'Источник сигнала',scopeReceived:'Сигнал после соединения',scopeGround:'Опорная масса',trimSource:'Источник 12 В',trimFeed:'Вход нагрузки подачи',trimGround:'Возврат нагрузки',timingTdc:'Адаптер ВМТ сжатия',timingSpark:'Адаптер события искры',timingGround:'Опорная масса архива'} as const;
@@ -116,7 +116,7 @@ export function readMeter(s:MeterReadState,port:Readonly<CircuitReadPort>):{valu
  }
  if(!s.red||!s.black||!meterPoints(s.variant).includes(s.red)||!meterPoints(s.variant).includes(s.black))return null;
  if(s.mode==='ohm'){
-  if(!isNtc(s.variant)||!s.isolated||s.lights||!s.ntcUnplugged||!pairPoints(s.red,s.black,'ntcPin1','ntcPin2'))return null;
+  if(!isNtc(s.variant)||ntcMeterKind(s)!=='resistance')return null;
   return {value:ntcFixture(s.variant,s.repaired,s.ntcTemp||20).resistance,unit:'Ω'};
  }
  const value=isSpecialMeter(s.variant)?specialVoltage(s,s.red,s.black,s.mode):s.mode==='V'?port.classicVoltage(s.red,s.black):null;

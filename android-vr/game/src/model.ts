@@ -1,4 +1,4 @@
-import {ntcConnectorProblem,ntcScanProblem,ntcResistanceProblem,ntcVoltageProblem} from './ntcModel';
+import {ntcConnectorProblem,ntcScanProblem,ntcResistanceProblem,ntcVoltageProblem,ntcMeterKind} from './ntcModel';
 import {mechanicalReady,observeMechanical,validMechanicalRecord,type MechanicalRequest} from './mechanicalEvidence';
 import {newShortWork,reduceShort,shortOpen,shortReady,shortInstruction,validShortWork,type ShortWork,type ShortAction} from './shortModel';
 import {headlampVoltages,lampEvidencePort,lampProof,lampRetest} from './headlampModel';
@@ -119,7 +119,7 @@ function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReadi
  const recorded={...s,instrumentReadings,message:'Записано: '+r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2)+' '+r.unit+'.'};
  if(isMixtureCase(s.variant)&&s.trim&&s.mode==='V'&&s.lights&&!s.isolated&&TRIM_MODES.includes(s.trim.mode as 'idle'|'load')&&isTrimPoint(entry.red)&&isTrimPoint(entry.black)&&entry.red!==entry.black){const r:TrimRecord={kind:'feed',mode:s.trim.mode as 'idle'|'load',red:TRIM_POINT_MAP[entry.red],black:TRIM_POINT_MAP[entry.black],value:entry.value,afterRepair:s.repaired};return {...recorded,trim:{...s.trim,records:trimLatest(s.trim.records,r)},message:'Записано: '+trimRecordText(r)};}
  if(isNtc(s.variant)){
-  const {red,black}=entry;const kind=s.mode==='ohm'?'resistance':s.mode==='V'&&s.lights&&!s.isolated&&!s.ntcUnplugged?(pairPoints(red,black,'ntcSupply','ntcGround')?'source':pairPoints(red,black,'ntcInput','ntcGround')?'signal':pairPoints(red,black,'ntcReturn','ntcGround')?'return':null):null;
+  const kind=ntcMeterKind(s);
   if(!kind){const condition=ntcVoltageProblem(s);return {...recorded,message:recorded.message+' Дополнительное измерение сохранено. '+(condition?condition:'Для контрольной отметки сравни источник 5 В, вход ECT и возврат ECT по отдельности с опорной массой ЭБУ. Вход ↔ возврат не заменяет эти три пары.')};}
   const row:NtcRecord={kind,temp:s.ntcTemp||20,value:Math.abs(r.value),afterRepair:s.repaired};
   return {...recorded,ntc:ntcLatest(s.ntc||[],row),message:'Записано: '+ntcRecordText(row)+'.'};

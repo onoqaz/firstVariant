@@ -1,5 +1,5 @@
 import type {KeyboardEvent,PointerEvent} from 'react';
-import {isNtc,ntcFixture,ntcRecordText,ntcUnit,TEMPS,NTC_KINDS,ntcConnectorProblem,ntcScanProblem,ntcResistanceProblem,type NtcKind,type NtcTemp} from './ntcModel';
+import {isNtc,ntcFixture,ntcRecordText,TEMPS,NTC_KINDS,NTC_OBSERVATIONS,ntcObservedRows,ntcConnectorProblem,ntcScanProblem,ntcResistanceProblem,type NtcTemp} from './ntcModel';
 import {INSTRUMENT_MODE_LABELS} from './instrument';
 import './ntc-work.css';
 import {POINTS,type GameState,type Action,type Point} from './model';
@@ -25,13 +25,12 @@ export function NtcDiagram({state:s,run}:{state:GameState;run?:(a:Action)=>void}
  </svg>;
 }
 
-const observations:Record<NtcKind,string>={thermometer:'Независимый термометр',scan:'ECT сканера',source:'V⎓ · источник 5 В ↔ опорная масса ЭБУ',signal:'V⎓ · вход ECT ↔ опорная масса ЭБУ',return:'V⎓ · возврат ECT ↔ опорная масса ЭБУ',resistance:'Ω · выводы NTC 1 ↔ 2 (X3 снят)'};
 function NtcMatrix({state:s}:{state:GameState}){
- const current=(s.ntc||[]).filter(record=>record.afterRepair===s.repaired),count=current.length;
+ const rows=ntcObservedRows(s.ntc||[],s.repaired),count=rows.filter(row=>row.record).length;
  return <section className="ntc-observations" data-testid="ntc-checklist">
-  <h4>{s.repaired?'После ремонта':'До ремонта'} · {count}/12 наблюдений</h4>
+  <h4>{s.repaired?'После ремонта':'До ремонта'} · {count}/{rows.length} наблюдений</h4>
   <table><thead><tr><th scope="col">Наблюдение</th>{TEMPS.map(temp=><th scope="col" key={temp} className={temp===(s.ntcTemp||20)?'ntc-current-temp':''}>{temp} °C</th>)}</tr></thead><tbody>
-  {NTC_KINDS.map(kind=><tr key={kind}><th scope="row">{observations[kind]}</th>{TEMPS.map(temp=>{const row=current.find(r=>r.temp===temp&&r.kind===kind);return <td key={temp} data-testid={'ntc-cell-'+temp+'-'+kind} data-recorded={row?'true':'false'} className={row?'recorded':'missing'}>{row?'✓ '+row.value.toFixed(kind==='source'||kind==='signal'||kind==='return'?2:0)+' '+ntcUnit(kind):'— нет'}</td>;})}</tr>)}
+  {NTC_KINDS.map(kind=><tr key={kind}><th scope="row">{NTC_OBSERVATIONS[kind].matrixLabel}</th>{rows.filter(row=>row.kind===kind).map(({id,temp,record,unit})=><td key={temp} data-testid={'ntc-cell-'+id} data-recorded={record?'true':'false'} className={record?'recorded':'missing'}>{record?'✓ '+record.value.toFixed(unit==='В'?2:0)+' '+unit:'— нет'}</td>)}</tr>)}
   </tbody></table><p className="tiny">Три напряжения сравниваются по отдельности с одной опорной массой. Сопротивление — только с разъединённым X3 и отключённым питанием.</p>
  </section>;
 }
