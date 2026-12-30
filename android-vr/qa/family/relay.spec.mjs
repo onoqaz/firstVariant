@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,closePanel,openPanel} from './support.mjs';
+import {aimAndUseFast} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
 const SCENARIOS=[
@@ -13,7 +14,16 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await expect(page.locator('.order h2')).toContainText('Обе фары');
  await click('Включить фары');await click('Взять мультиметр');
  await expect(page.locator('.lights span').nth(0).locator('i')).toHaveAttribute('class','');
- await measure('relayIn','relayOut','12.40');await click(scenario.answer);await phase('Диагностика');
+ if(scenario.schematic){
+  await closePanel(page);
+  await aimAndUseFast(page,-1.07,1.30,.62,'K1/30 · вход');
+  await aimAndUseFast(page,-.49,1.30,.62,'K1/87 · выход');
+  const path=testInfo.outputPath('relay-world-30-87-focused.png');
+  await page.screenshot({path});await testInfo.attach('relay-world-30-87-focused',{path,contentType:'image/png'});
+  await openPanel(page);await expect(page.getByTestId('meter-reading')).toContainText('12.40');
+  await click('Записать показание');
+ }else await measure('relayIn','relayOut','12.40');
+ await click(scenario.answer);await phase('Диагностика');
  await expect(page.getByTestId('order-feedback')).toContainText('Обмотка реле K1: 86 ↔ 85');
  await expect(page.getByTestId('order-checklist')).toContainText('1/3');
  await measure('relayIn','batteryMinus','12.40');
@@ -23,7 +33,13 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await expect(page.locator('.order-schematic')).toContainText('85 — масса обмотки реле');
   await expect(page.locator('.console')).not.toContainText(/катушк/i);
   await click('Снять щупы со схемы');
-  await page.getByTestId('schematic-point-relayCoil').click();await page.getByTestId('schematic-point-relayReturn').click();
+  await closePanel(page);
+  await aimAndUseFast(page,-1.07,1.61,.62,'K1/86 · от S1');
+  await aimAndUseFast(page,-.49,1.61,.62,'K1/85 · масса обмотки');
+  const path=testInfo.outputPath('relay-world-86-85-focused.png');
+  await page.screenshot({path});await testInfo.attach('relay-world-86-85-focused',{path,contentType:'image/png'});
+  await openPanel(page);
+  await expect(page.getByTestId('schematic-meter')).toBeVisible();
   await expect(page.getByTestId('schematic-meter')).toContainText(scenario.coil);
   await click('Записать показание со схемы');
   for(const point of ['relayIn','relayOut','relayCoil','relayReturn'])await expect(page.getByTestId('schematic-point-'+point)).toBeVisible();
