@@ -12,7 +12,7 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
  const node=(id:HarnessNode)=>{playHarnessObservation(s,h,id);send({type:'node',node:id});},segment=(id:HarnessSegment)=>send({type:'segment',segment:id}),joint=(id:Joint)=>send({type:'joint',joint:id});
  const locked=!s.isolated||!!(s.red||s.black||s.clampWire||s.lights);
  const press=(fn:()=>void)=>({onClick:fn,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}},tabIndex:0,role:'button' as const});
- const index=HARNESS_PHASES.indexOf(h.phase),checking=h.phase==='locate'&&h.tool==='tester'&&!h.transmitter,partners=checking&&h.probe?harnessPartners(h.probe):[];
+ const index=HARNESS_PHASES.indexOf(h.phase),chosen=h.selected&&h.selected!=='n1'?h.selected:null,measured=HARNESS_SEGMENTS.filter(seg=>seg.id!=='n1'&&h.sections[seg.id]!==undefined),checking=h.phase==='locate'&&h.tool==='tester'&&!h.transmitter,partners=checking&&h.probe?harnessPartners(h.probe):[];
  return <section className="card harness-card" aria-label="Ремонт жгута" data-testid="harness-repair">
   <h3>Жгут правой фары · трассировка и ремонт</h3>
   <p className="tiny">Паспорт этой машины: медная жила класса K1, изоляция H, гильза K1 и клеевые манжеты; ремонт секции согласован, соседние жилы не трогаем. Условия относятся к игровой машине.</p>
@@ -37,18 +37,24 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
     const labelX=seg.id==='n1'?268:(x1+x2)/2,labelY=seg.id==='n1'?129:31;
     return <g key={seg.id}>
      <path d={route} stroke={selected?(index===8?'#75d5a5':'#e3b861'):seg.id==='n1'?'#79929a':'#8aa7a8'} strokeWidth={selected?9:6} strokeLinecap="round" strokeDasharray={removed?'6 5':seg.id==='n1'?'4 3':undefined} fill="none" pointerEvents="none"/>
-     <g data-testid={'harness-segment-'+seg.id} aria-label={seg.label} {...press(()=>segment(seg.id))}>
+     <g data-testid={'harness-segment-'+seg.id} aria-label={seg.label} {...(h.phase==='locate'&&seg.id==='n1'?{role:'img' as const}:press(()=>segment(seg.id)))} aria-pressed={h.phase==='locate'&&seg.id!=='n1'?selected:undefined}>
       <rect x={labelX-(seg.id==='n1'?22:24)} y={seg.id==='n1'?112:8} width={seg.id==='n1'?44:48} height={seg.id==='n1'?32:38} rx="4" fill="transparent" stroke={selected?'#e3b861':'transparent'}/>
-      <text x={labelX} y={labelY} fill="#c9dce0" fontSize="9" textAnchor="middle">{seg.id==='n1'?'соседняя':seg.id.toUpperCase()}</text>
+      <text x={labelX} y={labelY} fill="#c9dce0" fontSize="9" textAnchor="middle">{seg.id==='n1'?'отд. жила':seg.id.toUpperCase()}</text>
      </g>
     </g>;
    })}
-   {HARNESS_NODES.map(n=>{const [x,y]=positions[n],tone=h.tones[n],first=checking&&h.probe===n,partner=partners.includes(n);return <g key={n} data-testid={'harness-node-'+n} data-probe-role={first?'first':partner?'partner':'none'} aria-label={'Точка '+n} aria-pressed={checking?first:undefined} {...press(()=>node(n))}><circle cx={x} cy={y} r="22" fill="transparent"/><circle cx={x} cy={y} r="15" fill="#263f48" stroke={first?'#f0c46d':partner?'#80d7b4':'#9dbbc1'} strokeDasharray={partner?'4 2':undefined} strokeWidth={first||partner?3:2}/><circle cx={x} cy={y} r="7" fill={tone==='signal'?'#68d9a4':tone==='weak'?'#e3b861':tone==='silent'?'#56707a':'#3e5760'}/><text x={x} y={y+25} textAnchor="middle" fill="#e4eef2" fontSize="10">{n}</text></g>;})}
-   <text x="14" y="165" fill="#8ba6b0" fontSize="9">F1 и L1 — разъединяемые концы ветви</text>
+   {HARNESS_NODES.map(n=>{const [x,y]=positions[n],tone=h.tones[n],first=checking&&h.probe===n,partner=partners.includes(n);return <g key={n} data-testid={'harness-node-'+n} data-probe-role={first?'first':partner?'partner':'none'} aria-label={n==='N1'?'N1 · отдельная жила, не секция основной ветви':'Точка '+n} aria-pressed={checking?first:undefined} {...press(()=>node(n))}><circle cx={x} cy={y} r="22" fill="transparent"/><circle cx={x} cy={y} r="15" fill="#263f48" stroke={first?'#f0c46d':partner?'#80d7b4':'#9dbbc1'} strokeDasharray={partner?'4 2':undefined} strokeWidth={first||partner?3:2}/><circle cx={x} cy={y} r="7" fill={tone==='signal'?'#68d9a4':tone==='weak'?'#e3b861':tone==='silent'?'#56707a':'#3e5760'}/><text x={x} y={y+25} textAnchor="middle" fill="#e4eef2" fontSize="10">{n}</text></g>;})}
+   <text x="14" y="155" fill="#8ba6b0" fontSize="9">F1 и L1 — разъединяемые концы ветви</text><text x="14" y="168" fill="#d9b77d" fontSize="9">N1 — отдельная жила, не секция основной ветви</text>
   </svg>
   <div className="harness-records"><strong>Журнал трассировки</strong><div>{Object.entries(h.tones).length?Object.entries(h.tones).map(([n,v])=><span key={n} data-testid={'harness-tone-'+n}>{n}: {toneLabel(v!)}</span>):'Приёмник ещё не записал точки.'}</div>
   <strong>Независимая проверка секции</strong><div>{Object.entries(h.sections).length?Object.entries(h.sections).map(([n,v])=><span key={n} data-testid={'harness-reading-'+n}>{sectionLabel(n as HarnessSegment)}: {sectionResultLabel(v!)}</span>):'Нет записей с двух выводов.'}</div></div>
-  {h.phase==='locate'&&<><small>Выбран: {h.selected?sectionLabel(h.selected):'не выбран'}</small><button className="primary" onClick={()=>send({type:'confirm'})}>Подтвердить повреждённую секцию</button></>}
+  {h.phase==='locate'&&<div className="task" data-testid="harness-selection">
+   <b>1. Выбери проверенный участок</b><span>Запись двух выводов не выбирает участок автоматически. Нажми строку ниже или участок основной ветви на маршруте.</span>
+   {measured.length?<div className="control-grid">{measured.map(seg=><button key={seg.id} data-testid={'harness-select-'+seg.id} aria-pressed={chosen===seg.id} className={chosen===seg.id?'active-control':''} onClick={()=>segment(seg.id)}>{seg.label} · {sectionResultLabel(h.sections[seg.id]!)}</button>)}</div>:<span>Пока нет отдельной проверки секции.</span>}
+   <strong data-testid="harness-selected">Выбран: {chosen?sectionLabel(chosen):'не выбран'}</strong>
+   <b>2. Подтверди выбор наблюдениями</b>{!chosen&&<span>Сначала выбери участок. N1 — отдельная жила, не секция основной ветви.</span>}
+   <button className="primary" disabled={!chosen} onClick={()=>send({type:'confirm'})}>Подтвердить повреждённую секцию</button>
+  </div>}
   {index>=2&&index<7&&<>
    {h.phase==='removed'&&<div className="control-grid">{HARNESS_WIRES.map(w=><button data-testid={'harness-wire-'+w.id} key={w.id} className={h.wire===w.id?'active-control':''} onClick={()=>send({type:'wire',wire:w.id})}>{w.label}</button>)}</div>}
    <svg className="harness-route harness-splice" viewBox="0 0 380 112" aria-label="Вставка и два места соединения">
@@ -60,7 +66,7 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
    </svg>
    <div className="control-grid"><button onClick={()=>joint('left')}>Обработать левый стык</button><button onClick={()=>joint('right')}>Обработать правый стык</button></div>
   </>}
-  <details><summary>Альтернативное управление точками и секциями</summary><div className="control-grid">{HARNESS_NODES.map(n=><button key={n} className={checking&&h.probe===n?'active-control':''} aria-pressed={checking?h.probe===n:undefined} onClick={()=>node(n)}>Точка {n}</button>)}{HARNESS_SEGMENTS.map(seg=><button key={seg.id} onClick={()=>segment(seg.id)}>{seg.label}</button>)}</div></details>
+  <details><summary>Альтернативное управление точками и секциями</summary><div className="control-grid">{HARNESS_NODES.map(n=><button key={n} className={checking&&h.probe===n?'active-control':''} aria-pressed={checking?h.probe===n:undefined} onClick={()=>node(n)}>Точка {n}</button>)}{HARNESS_SEGMENTS.filter(seg=>h.phase!=='locate'||seg.id!=='n1').map(seg=><button key={seg.id} onClick={()=>segment(seg.id)}>{seg.label}</button>)}</div></details>
   </>}
  </section>;
 }

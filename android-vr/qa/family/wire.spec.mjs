@@ -94,7 +94,11 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  await expect(page.getByTestId('harness-tone-N1')).toContainText('Слабая наводка');
  await expect(page.getByTestId('harness-tone-'+a)).toContainText('Устойчивый тон');
  await expect(page.getByTestId('harness-tone-'+b)).toContainText(scenario.opened?'Тона нет':'Устойчивый тон');
- await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
+ const confirm=page.getByRole('button',{name:'Подтвердить повреждённую секцию',exact:true});
+ await expect(confirm).toBeDisabled();await expect(page.getByTestId('harness-selected')).toContainText('не выбран');
+ await expect(page.getByTestId('harness-node-N1')).toHaveAttribute('aria-label',/отдельная жила/);
+ if(scenario.opened){await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');}
+ else{await hclick('node-F1');await hclick('node-X1');}
  if(scenario.opened){
   await closeHarnessInspection(page);
   await world(sceneLayout.transmitter,'Передатчик жгута');
@@ -142,8 +146,19 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   }finally{await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();if(previousViewport)await page.setViewportSize(previousViewport);}
  }
  await expect(page.getByTestId('harness-reading-'+section)).toContainText(scenario.opened?'OL':'Повышенное сопротивление');
- await hclick('segment-s0');await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
- if(scenario.opened){await closeHarnessInspection(page);await aimAndUseFast(page,...positionBetween(a,b,.5),'Участок жгута · '+a+' — '+b);await expect(page.getByRole('dialog',{name:'Жгут под капотом'})).toBeVisible();}else await hclick('segment-'+section);
+ if(!scenario.opened){
+  // Both measured sections are equally selectable; measurements do not choose an answer.
+  await expect(confirm).toBeDisabled();await expect(page.getByTestId('harness-selected')).toContainText('не выбран');
+  await expect(page.getByTestId('harness-select-'+section)).toHaveAttribute('aria-pressed','false');
+  await hclick('node-F1');await hclick('node-X1');
+  await expect(page.getByTestId('harness-select-s0')).toContainText('Непрерывность');
+  await expect(page.getByTestId('harness-select-'+section)).toContainText('Повышенное сопротивление');
+  await page.getByTestId('harness-select-s0').click();await expect(page.getByTestId('harness-selected')).toContainText('F1 — X1');
+ }else await hclick('segment-s0');
+ await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
+ if(!scenario.opened)await expect(page.getByTestId('message')).toContainText('Наблюдения не подтверждают');
+ if(scenario.opened){await closeHarnessInspection(page);await aimAndUseFast(page,...positionBetween(a,b,.5),'Участок жгута · '+a+' — '+b);await expect(page.getByRole('dialog',{name:'Жгут под капотом'})).toBeVisible();}else await page.getByTestId('harness-select-'+section).click();
+ await expect(page.getByTestId('harness-selected')).toContainText(a+' — '+b);await expect(confirm).toBeEnabled();
  await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Удали');
  if(!scenario.opened){
   const canvas=page.getByTestId('workshop-canvas'),tool=page.getByTestId('hud-harness-tool'),wire=page.getByTestId('hud-harness-wire');
