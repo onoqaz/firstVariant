@@ -1,16 +1,35 @@
 {
   "schema": 1,
-  "profile": "W106-simultaneous-jumper-meter",
+  "profile": "W104-106-bag-compact-simultaneous",
   "families": {
     "relay": [
       "order.0008",
       "order.0009"
     ],
+    "starter": [
+      "order.0005"
+    ],
+    "wire": [
+      "order.0004"
+    ],
+    "injector": [
+      "order.0032"
+    ],
+    "body": [
+      "order.0018"
+    ],
+    "mixture": [
+      "order.0010"
+    ],
     "ntc": [
       "order.0022"
     ]
   },
-  "systems": {},
+  "systems": {
+    "world-economy": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }

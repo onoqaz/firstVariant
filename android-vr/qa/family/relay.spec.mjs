@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,closePanel,openPanel,bagTool} from './support.mjs';
-import {aimAndUseFast,aimAndUseTouch,walkToFast,walkToTouch} from './spatial.mjs';
+import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../../game/src/data/'+path,import.meta.url),'utf8'));
-const service=read('relayService.json'),meter=read('entities/tools.json')['tool.multimeter'].marker,text=read('text/ru.world.json');
+const service=read('relayService.json');
 const SCENARIOS=[
  {...scenarioRef('relay','L1-018A'),target:'K1',coil:'12.40',touch:false},
  {...scenarioRef('relay','L1-018B'),target:'S1',coil:'0.00',touch:true}
@@ -16,7 +16,6 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  expect(normal).toEqual([null,null]);
  const use=async l=>{if(scenario.touch)await l.tap();else await l.click();};
  const aim=(position,label)=>(scenario.touch?aimAndUseTouch:aimAndUseFast)(page,...position,label);
- const walk=(x,z)=>(scenario.touch?walkToTouch:walkToFast)(page,x,z);
  const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const light=async on=>{const canvas=page.getByTestId('workshop-canvas');for(const side of ['left','right']){await expect(page.getByTestId(side+'-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-'+side+'-headlamp',on?'on':'off');}};
@@ -92,9 +91,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  }else{
   await use(j('power'));await light(false);await canvas.focus();await page.keyboard.press('q');
   await expect(canvas).toHaveAttribute('data-jumper','empty');await use(j('power'));await light(false);await bagTool(page,'jumper',{held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');
-  await walk(-1.9,3.5);await walk(-1.9,-1.8);
-  await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await bagTool(page,'meter',{restore:false});await expect(page.getByTestId('hud-meter')).toBeVisible();
-  await walk(-1.9,3.5);await walk(-2.8,4.4);
+  await bagTool(page,'meter',{restore:false});await expect(page.getByTestId('hud-meter')).toBeVisible();
  }
  await phase('Диагностика');
  await aim(service.switch.position,service.switch.label);await light(false);
