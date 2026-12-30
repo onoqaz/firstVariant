@@ -6,7 +6,7 @@ import {aimAndUseTouch} from './spatial.mjs';
 const service=JSON.parse(readFileSync(new URL('../../game/src/data/injectorService.json',import.meta.url),'utf8'));
 const sc=scenarioRef('injector','L2-INJ-A');
 test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
-test('physical injector tester, independent response and wrong repair retry',async({page},testInfo)=>{
+test(`${sc.caseId}: physical injector tester, independent response and wrong repair retry`,async({page},testInfo)=>{
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('injector-'+name),message=page.getByTestId('message');
  const use=async name=>id(name).tap({timeout:15000});
  const result=async state=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(id('world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-injector-engine',state);};
