@@ -1,4 +1,4 @@
-import {createWorldProjection,placeLabel,rotatingNpcClearance,type PlaceUid} from './data/worldCatalog';
+import {createWorldProjection,placeLabel,rotatingNpcClearance,masterAnchor,type PlaceUid} from './data/worldCatalog';
 import {text as canonicalText,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
 import {customerFor} from './orders';
@@ -19,7 +19,7 @@ const obstacles:Rect[]=[
  [-4.45,-3.02,-.42,.92], // cabinet
  [2.9,4.45,-5.06,-2.50], // shelves
  [2.54,4.55,2.87,4.42], // reception desk
- [-3.40,-2.50,1.45,2.35], // master
+ [masterAnchor.x-.45,masterAnchor.x+.45,masterAnchor.z-.45,masterAnchor.z+.45], // master
  [2.45,3.35,4.55,5.1],
  [2.6,3.5,-.9,.0], // Arkady by calibration console // receptionist
  [-4.15,-3.25,8.1,9.0], // mechanic

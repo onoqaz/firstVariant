@@ -82,7 +82,7 @@ export function addVillageScene({scene,readText,txt,marker,occluders}:Context){
  }
  // Independent little exhibition lamp: visible response locally, no career
  // action, money, progression, hidden answers or extra point-light workload.
- // It starts off when a scene is loaded, just like a physical display.
+ // State comes from the same portable fixture reducer as the close-up.
  const bulbMat=new T.MeshStandardMaterial({color:'#b6b9a5',emissive:'#000000',roughness:.55});
  const bulb=new T.Mesh(new T.SphereGeometry(.072,10,7),bulbMat),bp=village.lamp.bulbPosition;
  bulb.position.set(bp[0],bp[1],bp[2]);bulb.scale.y=.60;root.add(bulb);
@@ -91,14 +91,15 @@ export function addVillageScene({scene,readText,txt,marker,occluders}:Context){
  indicator.position.set(ip[0],ip[1],ip[2]);root.add(indicator);
  const switchLever=new T.Mesh(new T.BoxGeometry(.075,.065,.06),new T.MeshStandardMaterial({color:'#bab19a',roughness:.72}));
  switchLever.position.set(ip[0]-.12,ip[1]-.005,ip[2]);switchLever.rotation.x=-.38;root.add(switchLever);
- let on=false;
- function activate(id:string){
-  if(id!=='villageLamp')return false;
-  on=!on;
-  bulbMat.color.set(on?'#fff0a1':'#b6b9a5');bulbMat.emissive.set(on?'#ffc75f':'#000000');
-  indicatorMat.color.set(on?'#eac26c':'#6f7b70');indicatorMat.emissive.set(on?'#d69b38':'#000000');
-  switchLever.rotation.x=on ? .38 : -.38;
-  return true;
+ let lastLit=false,lastPower=false;
+ function updateLamp(lit:boolean,power:boolean){
+  if(lit!==lastLit){
+   lastLit=lit;bulbMat.color.set(lit?'#fff0a1':'#b6b9a5');bulbMat.emissive.set(lit?'#ffc75f':'#000000');
+  }
+  if(power!==lastPower){
+   lastPower=power;indicatorMat.color.set(power?'#eac26c':'#6f7b70');indicatorMat.emissive.set(power?'#d69b38':'#000000');
+   switchLever.rotation.x=power ? .38 : -.38;
+  }
  }
- return {activate,lampOn:()=>on};
+ return {updateLamp};
 }

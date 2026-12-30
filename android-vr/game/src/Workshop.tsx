@@ -1,4 +1,5 @@
 import type {ActionInput} from './actionJournal';
+import {portableLit,type PortableState} from './portableLampModel';
 import './held-meter.css';
 import ClampControls from './ClampControls';
 import {addSmokeScene} from './SmokeScene';
@@ -13,7 +14,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessWorldHud,harnessWorldTar
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,multimeter,npcById} from './data/worldCatalog';
+import {createWorldProjection,multimeter,npcById,masterAnchor} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor} from './data/orderCatalog';
 import {isTiming} from './engineEvidenceModel';
@@ -39,15 +40,16 @@ import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'harnessService'|'bodyService';
-interface Props {state:GameState;smoke:SmokeSession;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
+interface Props {state:GameState;smoke:SmokeSession;portableFixture:PortableState;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type Target = {mesh:T.Object3D;id:InteractId;label:string};
 
-export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMeterMode,allowMeterSelector,presentation,debugVisualRef,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
+export default function Workshop({state,smoke,portableFixture,onInteract,onInteractionMiss,onMeterMode,allowMeterSelector,presentation,debugVisualRef,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
  const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel,multimeterLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
  const zone=(z:number,x:number)=>placeLabel(zoneUid(z,x));
  const host=useRef<HTMLDivElement>(null),meterModeRef=useRef<HTMLSelectElement>(null);
  const stateRef=useRef(state), actionRef=useRef(onInteract),missRef=useRef(onInteractionMiss); stateRef.current=state;actionRef.current=onInteract;missRef.current=onInteractionMiss;
  const smokeRef=useRef(smoke);smokeRef.current=smoke;
+ const portableRef=useRef(portableFixture);portableRef.current=portableFixture;
  const zoneChangeRef=useRef(onZoneChange);zoneChangeRef.current=onZoneChange;
  const inputBlockedRef=useRef(inputBlocked);inputBlockedRef.current=inputBlocked;
  const [error,setError]=useState(''),[aim,setAim]=useState(''),[locked,setLocked]=useState(false),[location,setLocation]=useState(()=>zone(sceneSpawn(spawn).z,sceneSpawn(spawn).x));
@@ -312,8 +314,8 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   });
   // The master keeps the fixed conversational anchor, facing +Z as before.
   const master=people.make(npcById('master').appearance,'#315e65','#41504a');
-  master.body.position.set(-2.95,0,1.9);scene.add(master.body);
-  marker(-2.95,1.98,1.9,'master',npcLabel('master','scene'));
+  master.body.position.set(masterAnchor.x,0,masterAnchor.z);scene.add(master.body);
+  marker(masterAnchor.x,masterAnchor.markerY,masterAnchor.z,'master',npcLabel('master','scene'));
   register(master.hit,'master',npcLabel('master','target'));people.finish();
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
@@ -457,7 +459,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
    return undefined;
   }
-  const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target){if(village.activate(target.id))renderer.domElement.dataset.villageLamp=village.lampOn()?'on':'off';actionRef.current(target.id,input,control);}else missRef.current?.(input,control);};
+  const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target)actionRef.current(target.id,input,control);else missRef.current?.(input,control);};
   let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
   const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
   const touchMove=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-touchX,dy=e.clientY-touchY;touchDistance+=Math.abs(dx)+Math.abs(dy);if(touchDistance>2)touchDragged=true;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);touchX=e.clientX;touchY=e.clientY;};
@@ -532,7 +534,9 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    if(inputBlockedRef.current){keys.clear();touchKeys.current.clear();down=false;}
    const held=(key:string)=>keys.has(key)||touchKeys.current.has(key);const forward=(held('w')||held('arrowup')?1:0)-(held('s')||held('arrowdown')?1:0);
    const side=(held('d')||held('arrowright')?1:0)-(held('a')||held('arrowleft')?1:0);
-   const changed=stateRef.current!==lastState||yaw!==lastYaw||pitch!==lastPitch;
+   const currentLamp=portableLit(portableRef.current),lampChanged=renderer.domElement.dataset.villageLamp!==(currentLamp?'on':'off');
+   village.updateLamp(currentLamp,portableRef.current.power);if(lampChanged)renderer.domElement.dataset.villageLamp=currentLamp?'on':'off';
+   const changed=stateRef.current!==lastState||yaw!==lastYaw||pitch!==lastPitch||lampChanged;
    if(visualResult&&(forward||side||changed))clearVisual();
    if(!forward&&!side&&!changed&&now-last<50){raf=requestAnimationFrame(tick);return;}
    const dt=frameDelta(now-last);last=now;lastState=stateRef.current;lastYaw=yaw;lastPitch=pitch;

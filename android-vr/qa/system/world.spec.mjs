@@ -5,7 +5,7 @@ import {watchErrors,openPanel,closePanel} from '../family/support.mjs';
 import {mobileArrivalFlow} from '../family/mobileArrivalFlow.mjs';
 import {installIdleProfile,profileIdle,profileMovement} from './idle-profile.mjs';
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
-const projection=source('workbenchProjection.json'),home=source('scenes/home.json'),village=source('scenes/village.json'),text=source('text/ru.world.json');
+const projection=source('workbenchProjection.json'),home=source('scenes/home.json'),village=source('scenes/village.json'),master=source('entities/npcs.json')['npc.master'].fixedAnchor,text=source('text/ru.world.json');
 const ready=async page=>{
  const canvas=page.getByTestId('workshop-canvas');
  await expect(canvas).toHaveAttribute('data-ready','true');
@@ -67,11 +67,30 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  const lamp=village.anchors.villageLamp.position;
  await expect(canvas).toHaveAttribute('data-village-lamp','off');
  await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
- await expect(canvas).toHaveAttribute('data-village-lamp','on');
- await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.villageLamp.line.read']);
+ const fixture=page.getByTestId('portable-lamp'),dialogue=page.getByRole('dialog',{name:text['text.village.lamp.dialog']});
+ await expect(dialogue).toBeVisible();await expect(fixture).toHaveAttribute('data-lit','false');
+ const button=id=>fixture.getByTestId('portable-'+id),point=id=>button('point-'+id);
+ const measure=async(red,black,expected)=>{
+  await button('clear').click();await point(red).click();await point(black).click();
+  await expect(button('volts')).toHaveText(expected+' В');await button('record').click();
+ };
+ // The identical physical fixture is inspected, de-energized, repaired and
+ // retested, not solved via a hidden answer switch or a campaign mutation.
+ await button('power').click();await expect(fixture).toHaveAttribute('data-lit','false');
+ await button('seat').click();await expect(button('feedback')).toContainText(text['text.village.lamp.notice.safe']);
+ await measure('feed','return','6,00');await measure('feed','load','6,00');
+ await frame(page,testInfo,'village-lamp-diagnosis');
+ await button('power').click();await button('clear').click();await button('seat').click();
+ await expect(button('feedback')).toContainText(text['text.village.lamp.notice.seated']);
+ await button('power').click();await expect(fixture).toHaveAttribute('data-lit','true');
+ await measure('load','return','6,00');await measure('feed','load','0,00');
+ await expect(fixture).toHaveAttribute('data-complete','true');
+ await button('close').click();await expect(dialogue).toHaveCount(0);await expect(canvas).toHaveAttribute('data-village-lamp','on');
  await frame(page,testInfo,'village-lamp-on');
  await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
- await expect(canvas).toHaveAttribute('data-village-lamp','off');
+ await expect(fixture).toHaveAttribute('data-complete','true');
+ await button('power').click();await expect(fixture).toHaveAttribute('data-lit','false');
+ await button('close').click();await expect(canvas).toHaveAttribute('data-village-lamp','off');
  await aimAndUse(page,...village.anchors.villageExchange.position,text['text.world.object.villageExchange.scene']);
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.villageExchange.line.read']);
  await aimAndUse(page,...village.anchors.villageMap.position,text['text.world.object.villageMap.scene']);
@@ -84,8 +103,8 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,10,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-1.9,3.5);});
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.box.name']);
  await expect(page.getByTestId('phase')).toContainText('Знакомство');
- await aimAt(page,-2.95,1.65,1.9);await frame(page,testInfo,'master-wardrobe-before-dialogue');
- await aimAndUse(page,-2.95,1.98,1.9,text['text.npc.master.scene']);
+ await aimAt(page,master.x,master.focusY,master.z);await frame(page,testInfo,'master-wardrobe-before-dialogue');
+ await aimAndUse(page,master.x,master.markerY,master.z,text['text.npc.master.scene']);
  await expect(page.getByTestId('phase')).toContainText('Диагностика');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0001');
  await expect(page.locator('.world-dialog')).toContainText('Снимай куртку');

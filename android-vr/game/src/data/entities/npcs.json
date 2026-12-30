@@ -4,7 +4,13 @@
     "journalTextUid": "text.npc.master.journal",
     "sceneTextUid": "text.npc.master.scene",
     "targetTextUid": "text.npc.master.target",
-    "appearance": "master"
+    "appearance": "master",
+    "fixedAnchor": {
+      "x": -2.95,
+      "z": 1.9,
+      "markerY": 1.98,
+      "focusY": 1.65
+    }
   },
   "npc.reception": {
     "placeUid": "place.box",
