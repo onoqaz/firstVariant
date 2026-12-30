@@ -44,7 +44,7 @@ QA_EQUIVALENT_STEPS = ("Verify Docker Compose configuration", "Build and start w
                        "Export verified web build", "Write exact release manifest", "Upload verified player build")
 BUDGETED_STEPS = ("Verify release routing policy","Verify Docker Compose configuration","Build and start web","Build QA container",
                   "Fingerprint browser execution inputs","Verify selected normal browser test list","Run budgeted normal browser",
-                  "Upload budgeted normal result","Actual budgeted course browser","Upload budgeted course result",
+                  "Upload budgeted normal result",
                   "Export verified web build","Write exact release manifest","Upload verified player build")
 INPUT_FULL_STEPS = RELEASE_STEPS + ("Build QA container", "Fingerprint browser execution inputs",
                                    "Upload full content index")

@@ -74,6 +74,7 @@ jobs:
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
           mkdir -p artifacts/budget
           python3 ci/budgeted_proof.py write --out artifacts/budget/plan.json
+          echo "course-required=$(jq -r '.course.scenarios|length>0' artifacts/budget/plan.json)" >> "$GITHUB_OUTPUT"
       - name: Locate prior exact trusted proof
         id: lookup
         if: github.event_name == 'push' && steps.route.outputs.profile == 'release'
@@ -134,7 +135,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Actual budgeted course browser
-        if: steps.reuse.outputs.verified != 'true'
+        if: steps.reuse.outputs.verified != 'true' && steps.route.outputs.course-required == 'true'
         run: |
           set -euo pipefail
           mkdir -p artifacts/course-reading artifacts/budget/course
@@ -147,7 +148,7 @@ jobs:
           python3 -c 'import sys,json;sys.path.insert(0,"ci");from budgeted_proof import validate_course,configured_plan;validate_course(json.load(open("artifacts/course-reading/course-reading-result.json")),configured_plan())'
           cp artifacts/course-reading/course-reading-result.json artifacts/budget/course/result.json
       - name: Upload budgeted course result
-        if: steps.reuse.outputs.verified != 'true' && github.event_name != 'pull_request'
+        if: steps.reuse.outputs.verified != 'true' && steps.route.outputs.course-required == 'true' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: contact-budget-course
@@ -198,7 +199,7 @@ jobs:
   family-qa:
     name: family-qa (${{ matrix.item.name }})
     needs: family-plan
-    if: needs.family-plan.outputs.run == 'true'
+    if: needs.family-plan.outputs.run == 'true' && needs.family-plan.outputs.families != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -251,18 +252,19 @@ jobs:
         run: docker compose down --remove-orphans
 
   system-qa:
-    name: system-qa (${{ matrix.project }})
+    name: system-qa (${{ matrix.item.name }})
     needs: family-plan
     if: needs.family-plan.outputs.run == 'true' && needs.family-plan.outputs.systems != '[]'
     strategy:
       fail-fast: false
       matrix:
-        project: ${{ fromJSON(needs.family-plan.outputs.systems) }}
+        item: ${{ fromJSON(needs.family-plan.outputs.systems) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SYSTEM: ${{ matrix.project }}
-      HISTORICAL_FIXTURE: ${{ contains(fromJSON(needs.family-plan.outputs.historical), matrix.project) }}
+      SYSTEM: ${{ matrix.item.name }}
+      SYSTEM_GREP: ${{ matrix.item.grep }}
+      HISTORICAL_FIXTURE: ${{ contains(fromJSON(needs.family-plan.outputs.historical), matrix.item.name) }}
       PYTHONDONTWRITEBYTECODE: '1'
     defaults:
       run:
@@ -288,7 +290,7 @@ jobs:
           if [[ "$HISTORICAL_FIXTURE" == true ]]; then
             args+=(-e CONTACT_CAMPAIGN_FIXTURE_DIR=/artifacts/verified-campaign-fixtures -v "$PWD/ci/campaign-fixture-source.json:/workspace/android-vr/qa/campaign-fixture-source.json:ro")
           fi
-          docker compose run --rm --no-deps -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1" --list --reporter=json > /artifacts/budget/system/list.json' sh "$SYSTEM"
+          docker compose run --rm --no-deps -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1" --grep "$2" --list --reporter=json > /artifacts/budget/system/list.json' sh "$SYSTEM" "$SYSTEM_GREP"
           python3 ci/budgeted_proof.py list --kind system --name "$SYSTEM" --report artifacts/budget/system/list.json
       - name: Run selected normal system browser
         run: |
@@ -296,14 +298,14 @@ jobs:
           if [[ "$HISTORICAL_FIXTURE" == true ]]; then
             args+=(-e CONTACT_CAMPAIGN_FIXTURE_DIR=/artifacts/verified-campaign-fixtures -v "$PWD/ci/campaign-fixture-source.json:/workspace/android-vr/qa/campaign-fixture-source.json:ro")
           fi
-          docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
+          docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1" --grep "$2"' sh "$SYSTEM" "$SYSTEM_GREP"
           python3 ci/budgeted_proof.py result --kind system --name "$SYSTEM" --report "artifacts/system/$SYSTEM/result.json"
           cp "artifacts/system/$SYSTEM/result.json" artifacts/budget/system/result.json
       - name: Upload budgeted system result
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: contact-budget-system-${{ matrix.project }}
+          name: contact-budget-system-${{ matrix.item.name }}
           path: android-vr/artifacts/budget/system/result.json
           if-no-files-found: error
           retention-days: 7
@@ -311,8 +313,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: contact-budgeted-system-evidence-${{ matrix.project }}
-          path: android-vr/artifacts/system/${{ matrix.project }}/
+          name: contact-budgeted-system-evidence-${{ matrix.item.name }}
+          path: android-vr/artifacts/system/${{ matrix.item.name }}/
           if-no-files-found: warn
           retention-days: 7
       - name: Stop system stack

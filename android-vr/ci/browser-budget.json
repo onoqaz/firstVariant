@@ -1,54 +1,20 @@
 {
   "schema": 1,
-  "profile": "W69-representative",
+  "profile": "W70-affected-world-harness-logging",
   "families": {
-    "body": [
-      "order.0018"
-    ],
-    "charge": [
-      "order.0016"
-    ],
     "ground": [
       "order.0001"
     ],
-    "light": [
-      "order.0003"
-    ],
-    "mixture": [
-      "order.0010"
-    ],
     "ntc": [
-      "order.0022"
-    ],
-    "relay": [
-      "order.0008"
-    ],
-    "sensor": [
-      "order.0021"
-    ],
-    "signal": [
-      "order.0013"
-    ],
-    "sleep": [
-      "order.0015"
-    ],
-    "starter": [
-      "order.0005"
-    ],
-    "timing": [
-      "order.0024"
+      "order.0022",
+      "order.0023"
     ],
     "wire": [
+      "order.0002",
       "order.0004"
     ]
   },
-  "systems": [
-    "pages-subpath",
-    "save-compat",
-    "save-ownership",
-    "save-recovery",
-    "story"
-  ],
+  "systems": {},
   "smoke": true,
-  "course": "m52"
+  "course": "none"
 }

@@ -2,7 +2,7 @@ import {inFamily,lampFaultFor} from './data/orderCatalog';
 import {lampEvidencePort,lampEvidenceRows,lampConditionTextUid,lampCompareTextUid,requiredLampRow} from './headlampModel';
 import {text} from './data/texts';
 import {isTiming,TIMING_MODES,timingKinds,timingRecordText,TRIM_MODES,TRIM_PIDS,trimNames,trimNodeLabel,trimRecordText} from './engineEvidenceModel';
-import {isNtc,TEMPS,NTC_KINDS,NTC_LABELS,ntcUnit} from './ntcModel';
+import {isNtc,ntcObservedRows} from './ntcModel';
 import {traceReady,traceInstruction} from './doorWork';
 // Evidence checklists describe the player's recorded observations, not the hidden fault.
 // Acceptance remains in hasProof/hasRetest; a checkmark never certifies a diagnosis.
@@ -107,10 +107,8 @@ export function sensorPlan(s:GameState,after:boolean):EvidencePlan{
  return {rows,alternative:false,comparison:'Сравни источник и обе опоры, обе массы, сигналы до соединения и на входах в двух положениях. Сканер показывает симптом, а не причину.'};
 }
 export function careerEvidence(s:GameState,after=s.repaired):EvidencePlan{
- if(isNtc(s.variant))return {alternative:false,comparison:'Сравни независимый термометр со сканером и входным напряжением. Измерь падение обратной ветви под питанием, а характеристику NTC отдельно, на отключённом датчике.',rows:TEMPS.flatMap(temp=>NTC_KINDS.map(kind=>{
-  const r=(s.ntc||[]).find(x=>x.temp===temp&&x.kind===kind&&x.afterRepair===after);
-  const condition=kind==='thermometer'?'независимый термометр':kind==='scan'?'питание включено, разъём соединён':kind==='resistance'?'Ω · питание отключено, разъём разъединён, выводы 1 ↔ 2 NTC':kind==='source'?'V⎓ · источник ↔ опорная масса ЭБУ, питание включено':kind==='signal'?'V⎓ · вход ECT ↔ опорная масса ЭБУ, питание включено':'V⎓ · возврат ECT ↔ опорная масса ЭБУ, питание включено';
-  return {id:temp+'-'+kind,label:temp+' °C · '+NTC_LABELS[kind],conditions:condition,recorded:!!r,observed:r?fmt(r.value)+' '+ntcUnit(kind):undefined};
+ if(isNtc(s.variant))return {alternative:false,comparison:'Сравни независимый термометр со сканером и входным напряжением. Измерь падение обратной ветви под питанием, а характеристику NTC отдельно, на отключённом датчике.',rows:ntcObservedRows(s.ntc||[],after).map(row=>({
+  id:row.id,label:row.temp+' °C · '+row.label,conditions:row.conditions,recorded:!!row.record,observed:row.record?fmt(row.record.value)+' '+row.unit:undefined
  }))};
  if(isTiming(s.variant))return timingPlan(s,after);
  if(mixture(s.variant))return s.trim?trimPlan(s,after):mixturePlan(s,after);

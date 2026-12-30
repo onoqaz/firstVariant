@@ -53,9 +53,11 @@ class BudgetRouting(unittest.TestCase):
         with self.assertRaises(ValueError): validate_browser(r,group,"system",True)
         course={"passed":True,"errors":[],"scope":"m52","browserScenarios":["m52-list","m52-reader-model"],
                 "marks":["Actual course reader precondition: generated IDs","Actual course list all four levels: actual","M52 actual click-activated self-contained WebGL course model"]}
-        self.assertEqual(validate_course(course,self.plan),2)
+        course_plan={"course":{"scope":"m52","scenarios":["m52-list","m52-reader-model"]}}
+        self.assertEqual(validate_course(course,course_plan),2)
+        with self.assertRaises(ValueError): validate_course(course,{"course":{"scope":"none","scenarios":[]}})
         course["marks"].append("unplanned browser journey")
-        with self.assertRaises(ValueError): validate_course(course,self.plan)
+        with self.assertRaises(ValueError): validate_course(course,course_plan)
 
 if __name__=="__main__":
     unittest.main()

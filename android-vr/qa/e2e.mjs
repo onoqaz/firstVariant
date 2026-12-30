@@ -1,4 +1,4 @@
-import {openNtcInspection,closeNtcInspection} from './family/spatial.mjs';
+import {openNtcInspection,closeNtcInspection,openHarnessInspection,closeHarnessInspection} from './family/spatial.mjs';
 import {compatFitmentFlow} from './family/fitmentFlow.mjs';
 import {shortFlow} from './family/shortFlow.mjs';
 import {mobileArrivalFlow} from './family/mobileArrivalFlow.mjs';
@@ -58,7 +58,7 @@ const harnessPlay=async(fault,repairLabel)=>{
  const hclick=id=>page.getByTestId('harness-'+id).click();
  const [a,b,section]=fault==='wire'?['X2','X3','s2']:['X3','X4','s3'];
  await click(repairLabel);await phase('Согласованный ремонт');
- assert.ok((await page.getByTestId('message').textContent()).includes('Закончи поиск секции'));
+ assert.ok((await page.getByTestId('message').textContent()).includes('Закончи поиск секции'));await openHarnessInspection(page);
  await hclick('end-F1');await hclick('transmitter');assert.ok((await page.getByTestId('message').textContent()).includes('оба конца'));
  await hclick('end-L1');await hclick('transmitter');
  await hclick('node-N1');await hclick('node-'+a);await hclick('node-'+b);
@@ -77,7 +77,7 @@ const harnessPlay=async(fault,repairLabel)=>{
  await hclick('segment-'+section);await hclick('wire-B');assert.ok((await page.getByTestId('message').textContent()).includes('не соответствует'));
  await hclick('wire-A');await hclick('tool-stripper');await hclick('joint-left');
  // Refresh in the middle of repair, with real campaign writer/storage.
- if(fault==='wire'){await page.reload({waitUntil:'networkidle'});await openPanel(page);await box.waitFor();assert.ok((await page.getByTestId('harness-joint-left').textContent()).includes('✓'));}
+ if(fault==='wire'){await page.reload({waitUntil:'networkidle'});await openHarnessInspection(page);await box.waitFor();assert.ok((await page.getByTestId('harness-joint-left').textContent()).includes('✓'));}
  await hclick('joint-right');assert.ok((await stage.textContent()).includes('термоусадку'));
  await hclick('tool-crimper');await hclick('joint-left');assert.ok((await stage.textContent()).includes('термоусадку'));
  await hclick('tool-sleeve');await hclick('joint-left');await hclick('joint-right');
@@ -85,9 +85,9 @@ const harnessPlay=async(fault,repairLabel)=>{
  await hclick('tool-crimper');await hclick('joint-left');await hclick('joint-right');
  await hclick('tool-heater');await hclick('joint-left');await hclick('joint-right');await snap(fault==='wire'?'64-splice-sealed':'65-splice-sealed');
  await hclick('tool-inspect');await hclick('joint-left');await hclick('joint-right');assert.ok((await stage.textContent()).includes('разъёма'));
- await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Жгут разъединён'));
+ await closeHarnessInspection(page);await openPanel(page);await click('Подключить питание цепи');assert.ok((await page.getByTestId('message').textContent()).includes('Жгут разъединён'));await openHarnessInspection(page);
  await hclick('end-F1');await hclick('end-L1');assert.ok((await stage.textContent()).includes('подтвердить'));
- await click(repairLabel);await phase('Контроль результата');await click('Выдать автомобиль');await phase('Контроль результата');
+ await closeHarnessInspection(page);await openPanel(page);await click(repairLabel);await phase('Контроль результата');await click('Выдать автомобиль');await phase('Контроль результата');
 };
 const takeMeter=async()=>{const b=button('Взять мультиметр');if(await b.count())await b.click();};
 const chooseMode=async mode=>{await takeMeter();await page.getByTestId('meter-mode-'+mode).click();if(mode==='clamp'&&(await page.getByTestId('clamp-status').innerText()).includes('ZERO нужен'))await page.getByTestId('clamp-zero').click();};
@@ -851,7 +851,7 @@ try{
  try{
   await mobileHarness.addInitScript(raw=>{localStorage.setItem('contact-save-v1',raw);localStorage.setItem('contact-save-backup-v1',raw);},harnessMobileSave);
   const hp=await mobileHarness.newPage();hp.on('pageerror',x=>errors.push('mobile-harness: '+x.message));
-  await hp.goto(base,{waitUntil:'networkidle'});await openPanel(hp);await hp.getByTestId('harness-repair').waitFor();await hp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
+  await hp.goto(base,{waitUntil:'networkidle'});await openHarnessInspection(hp,{touch:true});await hp.getByTestId('harness-repair').waitFor();await hp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
   const route=hp.locator('.harness-route').first();await route.scrollIntoViewIfNeeded();const rb=await route.boundingBox();assert.ok(rb&&rb.x>=0&&rb.x+rb.width<=391,'Harness route fits narrow viewport');
   await hp.screenshot({path:path.join(artifacts,'67-mobile-harness-route.png')});
   await hp.getByTestId('harness-tool-cutters').tap();await hp.getByTestId('harness-segment-s2').tap();

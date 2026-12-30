@@ -1,13 +1,21 @@
 import type {Action,GameState} from './model';
 import {orderBySeed} from './data/orderCatalog';
 import {smokeLogTarget} from './smokeWorld';
+import {careerEvidence} from './orderEvidence';
 
 export const ACTION_LOG_KEY='contact-action-log-v1';
 const VERSION=1,MAX_EVENTS=1200,MAX_BYTES=512*1024;
 type Mode='normal'|'practice'|'debug';
 type Kind='session'|'action'|'ui'|'world'|'scene'|'save'|'import'|'export';
+export type ActionInput='key'|'touch'|'mouse'|'unknown';
+export type ActionOrigin={origin:'world'|'panel'|'popup'|'unknown';input:ActionInput;control?:string;target?:string;tab?:string};
 type Primitive=string|number|boolean|null;
 interface Data {[key:string]:Primitive|Data}
+export function actionSource(source?:ActionOrigin|null):Data{
+ const result:Data={origin:source?.origin??'unknown',input:source?.input??'unknown'};
+ if(source?.control)result.control=source.control;if(source?.target)result.target=source.target;if(source?.tab)result.tab=source.tab;
+ return result;
+}
 type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
@@ -35,10 +43,26 @@ function selected(v:unknown,depth=0):Data{
  }
  return out;
 }
+function publicChecklist(s:GameState):Data|undefined{
+ if(s.phase!=='diagnose'&&s.phase!=='retest')return undefined;
+ const plan=careerEvidence(s,s.phase==='retest');
+ return {recorded:plan.rows.filter(row=>row.recorded).length,total:plan.rows.length,alternative:plan.alternative};
+}
+/** Player-visible controls and record counts only; never expected readings/fault. */
+function publicStage(s:GameState):Data|undefined{
+ if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}
+ if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
+ if(s.contactWork)return {stage:s.contactWork.stage};
+ return undefined;
+}
+function viewport():Data{
+ // Coarse UI geometry only, never exact screen or device identity.
+ return {widthBucket:Math.round(window.innerWidth/100)*100,heightBucket:Math.round(window.innerHeight/100)*100,visibility:document.hidden?'background':'foreground'};
+}
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){
@@ -94,7 +118,7 @@ function entryAsset():string|null{
 }
 export function createActionJournal(){
  const session=(()=>{try{return crypto.randomUUID();}catch{return 'session-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}})();
- let sequence=0,started=false,events:Event[]=[],storageError=false;
+ let sequence=0,started=false,events:Event[]=[],storageError=false,lastViewport='',lastMissAt=-10000;
  let lastRaw:string|null|undefined,lastShared:Event[]=[];
  const asset=entryAsset();
  // The browser must still be read before every immediate durable append.
@@ -112,11 +136,25 @@ export function createActionJournal(){
   }catch{storageError=true;}
  };
  const start=(mode:Mode,s:GameState,loadStatus:string,spawn:string)=>{
-  if(started)return;started=true;append(mode,'session','page-load',s,{loadStatus,spawn});
+  if(started)return;started=true;const view=viewport();lastViewport=JSON.stringify(view);append(mode,'session','page-load',s,{loadStatus,spawn,viewport:view});
  };
- const action=(mode:Mode,a:Action,before:GameState,after:GameState,outcome:'applied'|'feedback-only'|'unchanged'|'not-applied',feedback?:string,observed?:{value:number;unit:string}|null)=>{
+ const environment=(mode:Mode,s:GameState)=>{
+  try{const view=viewport(),key=JSON.stringify(view);if(key!==lastViewport){lastViewport=key;append(mode,'ui','environment',s,{viewport:view});}}catch{/* no game impact */}
+ };
+ const miss=(mode:Mode,s:GameState,source:ActionOrigin)=>{
+  const now=performance.now();if(now-lastMissAt<750)return;lastMissAt=now;
+  append(mode,'world','interaction-miss',s,{...actionSource(source),outcome:'not-applied',reason:'no-target'});
+ };
+ const action=(mode:Mode,a:Action,before:GameState,after:GameState,outcome:'applied'|'feedback-only'|'unchanged'|'not-applied',feedback?:string,observed?:{value:number;unit:string}|null,source?:ActionOrigin)=>{
   try{
-   const detail:Data={action:selected(a),phaseBefore:before.phase,orderBefore:token(before.orderUid)||token(orderBySeed(before.seed)?.uid),outcome};
+   const detail:Data={action:selected(a),phaseBefore:before.phase,orderBefore:token(before.orderUid)||token(orderBySeed(before.seed)?.uid),outcome,...actionSource(source)};
+   const prior=publicStage(before),next=publicStage(after);
+   if(prior||next){
+    // Preserve the pre-action context even for a refused or repeated operation.
+    if(prior)detail.publicBefore=prior;
+    if(next&&JSON.stringify(next)!==JSON.stringify(prior))detail.publicAfter=next;
+   }
+   if((a.type==='diagnose'||a.type==='finish')&&outcome!=='applied'){const checklist=publicChecklist(before);if(checklist)detail.checklist=checklist;}
    if(observed&&Number.isFinite(observed.value))detail.observed={value:observed.value,unit:observed.unit};
    // Scope settings are the player's selected controls. Accepted counts are
    // copied only from the newly persisted, public frozen frame, never from
@@ -148,5 +186,5 @@ export function createActionJournal(){
   const existing=shared(),ring=bounded(existing===events?events:merge(events,existing));events=ring.events;
   return JSON.stringify({schema:'contact.action-log',version:VERSION,exportedAt:new Date().toISOString(),build:{sha,asset,provenance},retention:{maxEvents:MAX_EVENTS,maxBytes:MAX_BYTES,storageError},events:ring.events});
  }
- return {append,start,action,exportJson};
+ return {append,start,action,environment,miss,exportJson};
 }

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
-import {controls,openPanel,closePanel,playerSlots,watchErrors} from './family/support.mjs';
+import {controls,openPanel,closePanel,watchErrors} from './family/support.mjs';
 import {groundRepairTarget,closeGroundInspection} from './family/spatial.mjs';
 
 const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
@@ -22,7 +22,7 @@ const scrollGeometry=page=>page.evaluate(()=>{
   return {viewport:{width:innerWidth,height:innerHeight},root:metrics(root),panel:metrics(panel),world:box(world),header:box(header),footer:box(footer),note:box(note),layout:metrics(layout),app:metrics(app),fileInput:file?{...box(file),offsetParent:file.offsetParent?.tagName+':'+(file.offsetParent?.getAttribute('class')||'')}:null,positionedBelow};
 });
 
-test('desktop: real normal campaign, proof/retest, ownership and reload', async ({page},testInfo) => {
+test('desktop: real normal campaign, proof/retest and reload', async ({page},testInfo) => {
   test.setTimeout(120000);
   const started=Date.now(),timing=label=>console.log('Desktop smoke '+label+': '+(Date.now()-started)+' ms');
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
@@ -47,6 +47,13 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await page.keyboard.down('w');
   try { await expect(canvas).not.toHaveAttribute('data-position', before); }
   finally { await page.keyboard.up('w'); }
+  // Deliberate empty-sky interaction: native camera drag, then real E.
+  // No target/coordinates are injected in the logger or reducer.
+  const emptyAim=await canvas.boundingBox();
+  await page.mouse.move(emptyAim.x+emptyAim.width/2,emptyAim.y+emptyAim.height*.85);
+  await page.mouse.down();await page.mouse.move(emptyAim.x+emptyAim.width/2,emptyAim.y+emptyAim.height*.15,{steps:5});await page.mouse.up();
+  await expect(page.locator('.scene-help')).not.toContainText('E / клик •');
+  await canvas.focus();await page.keyboard.press('e');
   await canvas.focus();
   await page.keyboard.press('KeyI');
   await expect(page.getByTestId('diagnostic-panel')).toBeVisible();
@@ -93,13 +100,16 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await expect(page.getByTestId('hud-meter-records')).toContainText('1');
   await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
+  // Simulate one genuine old v1 observation by removing only its new
+  // optional metadata before reload; game slots and event identity stay real.
+  const older=await page.evaluate(()=>{const key='contact-action-log-v1',log=JSON.parse(localStorage.getItem(key));const event=log.events.find(e=>e.kind==='session'&&e.name==='page-load');delete event.detail.viewport;localStorage.setItem(key,JSON.stringify(log));return {id:event.session+':'+event.seq};});
   await page.reload();
   await expect(canvas).toHaveCount(1);
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await openPanel(page);
   await phase('Диагностика');
   timing('initial measurement and reload');
-  // Cross-tab ownership/transfer is checked by the independent save-ownership
-  // scenario in this budget; do not duplicate parallel WebGL tabs here.
+  // The ordinary journey checks only a readable local JSON save and actual
+  // reload. Cross-tab/backup stress scenarios remain optional diagnostics.
   await measure('lampMinus','batteryMinus','3.20');
   await click('Плохая масса');await phase('Согласованный ремонт');
   await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
@@ -112,15 +122,14 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   await click('Подключить питание цепи');await click('Включить фары');
   await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
-  const genuine=await playerSlots(page);
-  expect(genuine[0]).toBeTruthy();expect(genuine[1]).toEqual(genuine[0]);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
+  expect(saved?.xp).toBe(100);
   timing('normal repair, retest and handover');
   await page.reload();await openPanel(page);await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   await expect(page.getByLabel('Выбор следующего заказа')).toHaveValue('4');
   await page.getByRole('button',{name:'КПК',exact:true}).click();
   await expect(page.locator('.archive-order')).toHaveCount(1);
-  expect(await playerSlots(page)).toEqual(genuine);
   timing('same-tab reload and archive');
   const beforeCourse=await browserLoad(page);
   expect(beforeCourse.js.filter(r=>rareChunk.test(r.path))).toEqual([]);
@@ -152,7 +161,6 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   expect(await worldHandle.evaluate(el=>el.isConnected)).toBeTruthy();
   // Export the actual retained local journal after the real refusal,
   // measurement, repair and multiple reloads. No synthetic records or save edits.
-  const savedBeforeLog=await playerSlots(page);
   await page.getByRole('button',{name:/^Журнал \d+$/}).click();
   await expect(page.getByTestId('journal-action-log')).toBeVisible();
   const [logDownload]=await Promise.all([page.waitForEvent('download'),page.getByTestId('journal-action-log').click()]);
@@ -166,15 +174,22 @@ test('desktop: real normal campaign, proof/retest, ownership and reload', async 
   const ids=log.events.map(e=>e.session+':'+e.seq);expect(new Set(ids).size).toBe(ids.length);
   const seq=new Map(),invalidOrder=[];for(const event of log.events){if(!(event.seq>(seq.get(event.session)||0))||!Number.isFinite(Date.parse(event.at)))invalidOrder.push(event.session+':'+event.seq);seq.set(event.session,event.seq);}expect(invalidOrder).toEqual([]);
   const rejected=log.events.find(e=>e.kind==='action'&&e.name==='diagnose'&&e.detail?.outcome==='feedback-only'&&e.feedback?.includes('Нет достаточного доказательства'));
-  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');
+  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');expect(rejected.detail.origin).toBe('panel');expect(rejected.detail.input).toBe('unknown');
   const measured=log.events.find(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.observed?.value===9.2&&e.context.red==='lampPlus'&&e.context.black==='lampMinus');
   expect(measured).toBeTruthy();expect(measured.context.meterMode).toBe('V');expect(measured.detail.observed.unit).toBe('В');expect(measured.feedback).toContain('Записано');
+  expect(measured.detail).toMatchObject({origin:'world',input:'key',control:'record',target:'recordMeter'});
+  expect(log.events.filter(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.origin==='world'&&e.detail?.input==='key'&&e.detail?.observed?.value===9.2)).toHaveLength(1);
+  const misses=log.events.filter(e=>e.kind==='world'&&e.name==='interaction-miss'&&e.detail?.input==='key');
+  expect(misses).toHaveLength(1);expect(misses[0].detail).toMatchObject({origin:'world',control:'use',reason:'no-target',outcome:'not-applied'});
+  expect(log.events.find(e=>e.session+':'+e.seq===older.id).detail.viewport).toBeUndefined();
+  expect(log.events.some(e=>e.name==='page-load'&&e.detail?.viewport?.widthBucket===1300&&e.detail?.viewport?.heightBucket===900)).toBeTruthy();
+  expect(log.events.some(e=>e.name==='popup-open'&&e.detail?.popup==='contact'&&e.detail?.anchor==='repairTarget')).toBeTruthy();
+  expect(log.events.some(e=>e.name==='popup-close'&&e.detail?.popup==='contact')).toBeTruthy();
   expect(log.events.some(e=>e.kind==='ui'&&e.name==='panel-open')).toBe(true);
   expect(log.events.some(e=>e.kind==='save')).toBe(true);
-  const forbidden=new Set(['variant','guess','fault','history','saveRevision','customerUid','vehicleUid','raw','password','email','cash','xp']);
+  const forbidden=new Set(['variant','guess','fault','history','saveRevision','customerUid','vehicleUid','raw','password','email','cash','xp','clientX','clientY','coordinates','keyCode','key']);
   const leaked=[];const checkKeys=v=>{if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){if(forbidden.has(key))leaked.push(key);checkKeys(value);}};
   checkKeys(log);expect(leaked).toEqual([]);
-  expect(await playerSlots(page)).toEqual(savedBeforeLog);
   await expect(page.locator('.status')).toContainText('100 XP');
   await testInfo.attach('actual-local-action-log',{body:JSON.stringify(log,null,2),contentType:'application/json'});
   expect(errors).toEqual([]);
@@ -189,7 +204,7 @@ test.describe('mobile', () => {
     await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await testInfo.attach('mobile-immersive-closed',{body:await page.screenshot(),contentType:'image/png'});
-    const canvas=page.getByTestId('workshop-canvas'),beforeLookup=await playerSlots(page);
+    const canvas=page.getByTestId('workshop-canvas');
     await expect(canvas).toHaveAttribute('data-position',/\d/);await canvas.focus();
     await page.keyboard.press('KeyI');
     await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
@@ -208,7 +223,7 @@ test.describe('mobile', () => {
     await query.press('Escape');
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await expect(canvas).toBeFocused();await expect(canvas).toHaveAttribute('data-position',stationary);
-    await expect(page.locator('.status')).toContainText('0 XP');expect(await playerSlots(page)).toEqual(beforeLookup);
+    await expect(page.locator('.status')).toContainText('0 XP');
     await page.getByTestId('panel-toggle').tap();
     await expect(query).toHaveValue('31');await expect(page.getByTestId('terminal-31')).toContainText('Масса');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();

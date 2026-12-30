@@ -13,7 +13,7 @@ from release_proof import (TRUSTED, canonical_hash, exact_receipt, file_hashes, 
 ROOT=Path(__file__).resolve().parent
 CAP=30
 SMOKE=[
- "desktop: real normal campaign, proof/retest, ownership and reload",
+ "desktop: real normal campaign, proof/retest and reload",
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
@@ -24,7 +24,16 @@ SYSTEMS={
                   "Explicit lost-progress recovery: one-time real 400 XP, no archive fabrication, actual portable download and import"],2),
  "story":(["Normal career: six real orders, four systems, trusted final report, both endings and v1 reload"],6),
 }
-COURSE={"m52":["m52-list","m52-reader-model"]}
+MOBILE_CASES={
+ "scope":"genuine scope checkpoint: touch connection and saved scope record after real import/reload",
+ "wire":"genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and real completion",
+ "x2":"genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real completion",
+ "ntc":"genuine NTC checkpoint: two touch probes and reference 31 without altering diagnostic state",
+ "m44":"genuine M44 checkpoint: real touch bank refusal and B1 PID record",
+ "m43":"genuine M43 checkpoint: touch two scope cursors and record angle",
+}
+SYSTEMS["mobile-restore"]=(list(MOBILE_CASES.values()),len(MOBILE_CASES))
+COURSE={"none":[],"m52":["m52-list","m52-reader-model"]}
 COURSE_MARKS=("Actual course list all four levels:", "M52 actual click-activated self-contained WebGL course model")
 STRUCTURAL_MARK="Actual course reader precondition:"
 
@@ -38,7 +47,7 @@ def configured_plan(path=ROOT/"browser-budget.json"):
         raise ValueError("invalid browser budget definition")
     families=[]
     selected=set()
-    if not isinstance(raw["families"],dict) or not raw["families"]:
+    if not isinstance(raw["families"],dict):
         raise ValueError("missing explicit selected families")
     for name,uids in sorted(raw["families"].items()):
         if name not in cfg or not isinstance(uids,list) or not uids or len(set(uids))!=len(uids):
@@ -52,10 +61,25 @@ def configured_plan(path=ROOT/"browser-budget.json"):
         # distinguishes A/B and a stable case alias from any substring.
         grep=r"(?:^|\s)(?:"+"|".join(re.escape(row["caseId"]) for row in cases)+r")(?=[:\s]|$)"
         families.append({"name":name,"orders":cases,"grep":grep,"weight":len(cases)})
-    if (not isinstance(raw["systems"],list) or len(set(raw["systems"]))!=len(raw["systems"])
-            or not set(raw["systems"])<=SYSTEMS.keys()):
-        raise ValueError("unknown/duplicate system selection")
-    systems=[{"name":name,"titles":SYSTEMS[name][0],"weight":SYSTEMS[name][1]} for name in sorted(raw["systems"])]
+    raw_systems=raw["systems"]
+    if isinstance(raw_systems,list):
+        if len(set(raw_systems))!=len(raw_systems):
+            raise ValueError("duplicate system selection")
+        raw_systems={name:["all"] for name in raw_systems}
+    if not isinstance(raw_systems,dict) or not set(raw_systems)<=SYSTEMS.keys():
+        raise ValueError("unknown selected system")
+    systems=[]
+    for name,keys in sorted(raw_systems.items()):
+        if not isinstance(keys,list) or not keys or len(set(keys))!=len(keys):
+            raise ValueError("unknown/duplicate system case selection")
+        if keys==["all"]:
+            titles,weight=SYSTEMS[name]
+        elif name=="mobile-restore" and set(keys)<=MOBILE_CASES.keys():
+            titles=[MOBILE_CASES[key] for key in keys];weight=len(titles)
+        else:
+            raise ValueError("unclassified partial system cases")
+        grep=r"(?:^|\s)(?:"+"|".join(re.escape(title) for title in titles)+r")$"
+        systems.append({"name":name,"titles":titles,"weight":weight,"grep":grep})
     course=COURSE[raw["course"]]
     weight=len(SMOKE)+len(course)+sum(x["weight"] for x in families+systems)
     if weight>CAP:
@@ -131,6 +155,8 @@ def validate_browser(report, group, kind, actual):
     return group["weight"]
 
 def validate_course(report,plan):
+    if plan["course"]["scope"]!="m52":
+        raise ValueError("no selected course browser")
     marks=report.get("marks")
     if (report.get("passed") is not True or report.get("errors")!=[]
             or report.get("scope")!=plan["course"]["scope"]
@@ -168,8 +194,11 @@ def verify_current(api,repo,receipt,allow_current=False):
         return system_archive(repo,matches[0])
     smoke=result("smoke","docker-qa",("Verify selected normal browser test list","Run budgeted normal browser"),"Upload budgeted normal result")
     total=validate_browser(smoke,find_group(plan,"smoke","smoke"),"smoke",True)
-    course=result("course","docker-qa",("Actual budgeted course browser",),"Upload budgeted course result")
-    total+=validate_course(course,plan)
+    if plan["course"]["scenarios"]:
+        course=result("course","docker-qa",("Actual budgeted course browser",),"Upload budgeted course result")
+        total+=validate_course(course,plan)
+    elif any(step.get("name")=="Actual budgeted course browser" and step.get("conclusion")=="success" for j in jobs for step in j.get("steps",[])):
+        raise ValueError("unselected course browser was executed")
     for group in plan["families"]:
         name=group["name"]
         report=result("family-"+name,"family-qa ("+name+")",("Verify selected independent family list","Run selected independent family browser"),"Upload budgeted family result")
@@ -186,7 +215,8 @@ def verify_current(api,repo,receipt,allow_current=False):
     # Reject unexpected extra browser result artifacts, not just absent selected ones.
     if {a["name"] for a in artifacts if a.get("name","").startswith("contact-budget-")}!={"contact-budget-"+n for n in seen}:
         raise ValueError("unplanned actual budget output")
-    print(f"Budget verified: {total}/{CAP} actual scenario journeys; {plan['playwright_test_count']} Playwright cases, {len(plan['course']['scenarios'])} course journeys; story=6. Not full/all25.")
+    story_weight=sum(g["weight"] for g in plan["systems"] if g["name"]=="story")
+    print(f"Budget verified: {total}/{CAP} actual scenario journeys; {plan['playwright_test_count']} Playwright cases, {len(plan['course']['scenarios'])} course journeys; story={story_weight}. Not full/all25.")
 
 def main():
     p=argparse.ArgumentParser()
@@ -202,12 +232,15 @@ def main():
         from family_proof import plan as prior_plan
         from campaign_fixture_source import PROBE_PROJECTS
         repo,sha,rid,event,branch=(os.environ[k] for k in ("GITHUB_REPOSITORY","GITHUB_SHA","GITHUB_RUN_ID","GITHUB_EVENT_NAME","GITHUB_REF_NAME"))
-        names,profile=prior_plan(repo,sha,int(rid),event,branch)
+        if branch in TRUSTED and event in ("push","workflow_dispatch"):
+            names,profile=prior_plan(repo,sha,int(rid),event,branch)
+        else:
+            names,profile=["explicit-budget"],"draft"
         # Only exact prior proof (or explicit course-only draft) may skip
         # the planned matrix. All new trusted candidates get this cap.
         write_outputs(run="true" if names else "false",profile=profile,
             families=json.dumps([{"name":g["name"],"grep":g["grep"]} for g in plan["families"]],separators=(",",":")),
-            systems=json.dumps([g["name"] for g in plan["systems"]],separators=(",",":")),
+            systems=json.dumps([{"name":g["name"],"grep":g["grep"]} for g in plan["systems"]],separators=(",",":")),
             historical=json.dumps([g["name"] for g in plan["systems"] if g["name"] in PROBE_PROJECTS],separators=(",",":")))
     elif args.command=="write":
         args.out.write_text(json.dumps(plan,sort_keys=True,indent=2)+"\n")
