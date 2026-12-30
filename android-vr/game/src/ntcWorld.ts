@@ -13,5 +13,5 @@ export const ntcPositions:Record<NtcPoint,[number,number,number]>={
  ntcReturn:xyz(layout.points.ntcReturn),ntcPin1:xyz(layout.points.ntcPin1),ntcPin2:xyz(layout.points.ntcPin2)
 };
 export const ntcConnectorPosition=(unplugged:boolean)=>xyz(layout.connector[unplugged?'detached':'attached']);
-export const ntcWorldActive=(s:GameState)=>isNtc(s.variant)&&(s.phase==='diagnose'||s.phase==='retest');
-export const ntcPointExposed=(s:GameState,id:NtcPoint)=>ntcWorldActive(s)&&((id!=='ntcPin1'&&id!=='ntcPin2')||!!s.ntcUnplugged);
+export const ntcWorldActive=(s:GameState)=>isNtc(s.variant)&&(s.phase==='diagnose'||s.phase==='repair'||s.phase==='retest');
+export const ntcPointExposed=(s:GameState,id:NtcPoint)=>ntcWorldActive(s)&&s.phase!=='repair'&&((id!=='ntcPin1'&&id!=='ntcPin2')||!!s.ntcUnplugged);

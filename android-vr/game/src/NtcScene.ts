@@ -13,16 +13,14 @@ export function addNtcScene(scene:T.Scene){
  // Front of the model engine: cast housing, hose, hex-base sensor and contact cap.
  box([-.54,1.06,.78],[.47,.21,.34],'#718080');
  cable([[-.72,1.04,.82],[-.83,1.04,.63],[-.64,1.04,.43],[-.36,1.04,.34]],.063,'#344544');
- cyl([-.54,1.18,.78],.105,.10,'#b1a16d',6,.42);
- cyl([-.54,1.26,.78],.073,.12,'#b28c50',12,.52);
- box([-.54,1.31,.78],[.24,.085,.14],'#364447');
+ const sensorParts=[cyl([-.54,1.18,.78],.105,.10,'#b1a16d',6,.42),cyl([-.54,1.26,.78],.073,.12,'#b28c50',12,.52),box([-.54,1.31,.78],[.24,.085,.14],'#364447')];
  const pins=[ntcPositions.ntcPin1,ntcPositions.ntcPin2].map(p=>box([p[0],p[1]-.018,p[2]],[.035,.065,.036],'#d9c68e'));
  const plug=box([-.54,1.40,.78],[.29,.13,.20],'#343e40');
  const plugLatch=box([-.54,1.46,.85],[.13,.027,.09],'#c2ad70');
  const wireAttached=cable([[-.54,1.40,.70],[-.43,1.38,.58],[-.22,1.29,.73],ntcPositions.ntcReturn],.026,'#435a58');
  const wireDetached=cable([[-.92,1.34,.87],[-.70,1.34,.64],[-.40,1.31,.65],ntcPositions.ntcReturn],.026,'#435a58');
  box([ntcPositions.ntcReturn[0],1.25,ntcPositions.ntcReturn[2]],[.18,.10,.12],'#4a5c53');
- cyl([ntcPositions.ntcReturn[0],1.30,ntcPositions.ntcReturn[2]],.034,.025,'#d0b77c',12,.3);
+ const returnContact=cyl([ntcPositions.ntcReturn[0],1.30,ntcPositions.ntcReturn[2]],.034,.025,'#d0b77c',12,.3);
  // A labeled low-voltage breakout adapter beside the engine; not an OEM cavity map.
  box([.48,1.22,.83],[.70,.19,.23],'#394e52');
  box([.48,1.30,.83],[.65,.035,.20],'#5d7270');
@@ -48,7 +46,7 @@ export function addNtcScene(scene:T.Scene){
   group.visible=isNtc(s.variant)&&s.phase!=='intro'&&s.phase!=='done';
   const unplugged=!!s.ntcUnplugged,p=ntcConnectorPosition(unplugged);
   plug.position.set(p[0],p[1]-.07,p[2]);plugLatch.position.set(p[0],p[1]-.01,p[2]+.07);
-  wireAttached.visible=!unplugged;wireDetached.visible=unplugged;for(const pin of pins)pin.visible=unplugged;
+  wireAttached.visible=!unplugged;wireDetached.visible=unplugged;const sensorInstalled=s.ntcWork?.removed!=='sensor';for(const part of sensorParts)part.visible=sensorInstalled;returnContact.visible=s.ntcWork?.removed!=='return';for(const pin of pins)pin.visible=unplugged&&sensorInstalled;
   projection={visible:group.visible,connected:group.visible&&!unplugged,pins:group.visible&&unplugged&&pins.every(pin=>pin.visible)};
   return projection;
  }
