@@ -33,6 +33,9 @@ try{
   ...ids.map(async id=>[id,await data('/data/modules/'+id+'.json'),await data('/data/quizzes/'+id+'.json')])
  ]);
  const byId=Object.fromEntries(modules.map(([id,m])=>[id,m]));
+ const m52=await data('/data/modules/52.json');assert.equal(m52.id,'52');
+ const lpgChapterIdx=m52.subchapters.findIndex(c=>c.content.includes('fig_02_lpg_diagnostics.svg'));
+ assert.ok(lpgChapterIdx>=0,'actual generated LPG chapter');
  const {27:m27,42:m42,14:m14,15:m15,16:m16,25:m25,40:m40,41:m41,38:m38,39:m39}=byId;
  const quizCounts=Object.fromEntries(groups.flatMap(([a,b,_checks,n=20])=>[[a,n],[b,n]]));
  assert.equal(index.length,52);assert.equal(new Set(index.map(m=>m.id)).size,52);
@@ -63,7 +66,8 @@ try{
  // Test-only unlocked-reader precondition from actual generated IDs; no earned
  // grades/XP/diagnostic evidence claimed, and no PUT reaches a real progress DB.
  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules:index.map(m=>m.id),
-  completedChapters:Object.fromEntries(Object.values(byId).map(m=>[m.id,m.subchapters.map(c=>c.id)])),
+  completedChapters:{...Object.fromEntries(Object.values(byId).map(m=>[m.id,m.subchapters.map(c=>c.id)])),
+   '52':m52.subchapters.slice(0,lpgChapterIdx).map(c=>c.id)},
   questionStats:{},gameResults:{},solvedCases:{},completedLabs:[],completedMissions:[],checklists:{}};
  await context.route('**/api/progress',route=>route.fulfill({json:route.request().method()==='GET'?{exists:true,state:fixture}:{ok:true}}));
  const openChapter=async(m,needle)=>{
@@ -149,8 +153,12 @@ try{
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
  // The owner-provided M52 model is tested only as its actual course
  // replacement (no direct simulator-state injection, no real gas procedure).
- const m52=await data('/data/modules/52.json');assert.equal(m52.id,'52');
- await openChapter(m52,'fig_02_lpg_diagnostics.svg');
+ // Only actual preceding chapter IDs are in the gated, test-only reader fixture.
+ await goto('/course/52');const lpgChapter=m52.subchapters[lpgChapterIdx];
+ const chapterButton=page.getByRole('button').filter({has:page.getByText(lpgChapter.index+'. '+lpgChapter.title,{exact:true})});
+ await chapterButton.waitFor({state:'visible'});assert.equal(await chapterButton.count(),1);
+ assert.ok(await chapterButton.isEnabled(),'actual preceding reader chapters unlock this chapter');
+ await chapterButton.click();
  const title='3D-стенд: Послойное устройство ГБО-4 и коррекции LTFT';
  const figure=page.getByText(title,{exact:true}).locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," rounded-2xl ")][1]');
  const activation=figure.getByRole('button',{name:'Запустить интерактивный 3D-разрез',exact:true});
@@ -190,6 +198,8 @@ try{
  assert.deepEqual(errors,[]);
  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,marks,errors},null,2));
 }catch(error){
+ console.error('[course browser collected errors]',JSON.stringify(errors));
+ console.error('[course browser actual buttons]',(await page.getByRole('button').allTextContents().catch(()=>[])).slice(0,25));
  console.error('[course browser failure page]',page.url(),(await page.locator('article').count()?await page.locator('article').first().innerText({timeout:1000}).catch(()=>''):await page.locator('body').innerText({timeout:1000}).catch(()=>'')).slice(0,1600));
  await page.screenshot({path:path.join(out,'course-reading-failure.png')}).catch(()=>{});
  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:false,marks,errors,error:String(error)},null,2));
