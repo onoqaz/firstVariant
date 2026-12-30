@@ -33,12 +33,15 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await expect(page.locator('.order-schematic')).toContainText('85 — масса обмотки реле');
   await expect(page.locator('.console')).not.toContainText(/катушк/i);
   await click('Снять щупы со схемы');
+  // Scheme close returns to the order tab; only then close the drawer.
+  await click('Вернуться к заказу');
   await closePanel(page);
   await aimAndUseFast(page,-1.07,1.61,.62,'K1/86 · от S1');
   await aimAndUseFast(page,-.49,1.61,.62,'K1/85 · масса обмотки');
   const path=testInfo.outputPath('relay-world-86-85-focused.png');
   await page.screenshot({path});await testInfo.attach('relay-world-86-85-focused',{path,contentType:'image/png'});
   await openPanel(page);
+  await click('Схема текущего заказа');
   await expect(page.getByTestId('schematic-meter')).toBeVisible();
   await expect(page.getByTestId('schematic-meter')).toContainText(scenario.coil);
   await click('Записать показание со схемы');
