@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel,bagTool} from './support.mjs';
 import {openHarnessInspection,closeHarnessInspection,aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
@@ -33,7 +33,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   const canvas=page.getByTestId('workshop-canvas'),popup=page.getByRole('dialog',{name:'Жгут под капотом'}),stage=page.getByTestId('harness-stage'),feedback=page.getByTestId('message');
   const h=key=>page.getByTestId('harness-'+key);
   const use=async locator=>{if(touch)await locator.tap();else await locator.click();};
-  const hc=key=>use(h(key));
+  const hc=key=>key.startsWith('tool-')?bagTool(page,'harness-'+key.slice(5),{touch}):use(h(key));
   const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
   const open=()=>openHarnessInspection(page,{touch}),close=()=>closeHarnessInspection(page,{touch});
   const world=async(a,b,label)=>{await close();await (touch?aimAndUseTouch:aimAndUseFast)(page,...between(a,b,.5),'Участок жгута · '+label);await expect(popup).toBeVisible();};

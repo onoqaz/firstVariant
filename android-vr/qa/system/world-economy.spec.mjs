@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-import {controls,openPanel,closePanel,playerSlots,watchErrors} from '../family/support.mjs';
+import {controls,openPanel,closePanel,playerSlots,watchErrors,bagTool} from '../family/support.mjs';
 import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,finishGroundContact,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
 
 // A single normal campaign, with actual touch input in a narrow viewport at the lamp step.
@@ -92,7 +92,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  const id=name=>page.getByTestId(name),output=id('control-lamp-output');
  const points={lampPlus:[.42,1.10,.90,'Питание правой фары'],lampMinus:[.88,1.10,.90,'Масса правой фары'],batteryMinus:[.48,1.33,.18,'АКБ − (31)']};
  const use=async(point,touch=false)=>{const [x,y,z,label]=points[point];await (touch?aimAndUseTouch:aimAndUseFast)(page,x,y,z,label);};
- await id('lamp-take').click();await expect(output).toHaveAttribute('data-state','unconnected');await expect(canvas).toHaveAttribute('data-control-lamp','unconnected');
+ await bagTool(page,'lamp',{restore:false});await expect(output).toHaveAttribute('data-state','unconnected');await expect(canvas).toHaveAttribute('data-control-lamp','unconnected');
  await use('lampPlus');await expect(output).toHaveAttribute('data-state','unconnected');await use('lampMinus');
  await expect(output).toHaveAttribute('data-state','positive');await expect(canvas).toHaveAttribute('data-control-lamp','positive');
  await id('control-lamp-clear').click();await use('lampMinus');await use('lampPlus');
@@ -112,7 +112,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await expect.poll(async()=> (await current(page))?.lastLamp?.mainLoad).toBe(true);
  const second=(await current(page)).lastLamp;expect(second.mainLoad).toBe(true);expect(second.voltage).toBeLessThan(first.voltage);
  await frame(page,testInfo,'held-control-lamp-touch');
- await id('control-lamp-return').tap();await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
+ await bagTool(page,'lamp',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
  await page.setViewportSize({width:1440,height:900});await openPanel(page);await expect(id('lamp-result')).toContainText('Тускло');
  expect((await current(page)).instrumentReadings).toEqual([]);
  await expect(page.getByTestId('harness-world-info')).toBeVisible();await expect(button('Питающий контакт')).toHaveCount(0);
@@ -157,20 +157,22 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await click('Следующий заказ');await phase('Знакомство');await click('Принять заказ');await phase('Диагностика');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0008');
  await closePanel(page);
- const geometry=async()=>{
-  const lamp=id('lamp-take'),jumper=id('jumper-take'),rail=id('hud-tool-rail');
+ const geometry=async(touch=false)=>{
+  const open=id('bag-open-world');if(touch)await open.tap();else await open.click();
+  const lamp=id('bag-lamp'),jumper=id('bag-jumper');
   await expect(lamp).toBeVisible();await expect(jumper).toBeVisible();await expect(lamp).toBeEnabled();await expect(jumper).toBeEnabled();
-  const rects=await rail.evaluate(el=>{const r=n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};};return {lamp:r(el.querySelector('[data-testid="lamp-take"]')),jumper:r(el.querySelector('[data-testid="jumper-take"]')),scene:r(el.closest('.scene-frame'))};});
-  expect(rects.lamp.bottom).toBeLessThan(rects.jumper.top);
-  for(const box of [rects.lamp,rects.jumper]){expect(box.left).toBeGreaterThanOrEqual(rects.scene.left);expect(box.right).toBeLessThanOrEqual(rects.scene.right);expect(box.bottom).toBeLessThanOrEqual(rects.scene.bottom);}
+  const a=await lamp.boundingBox(),b=await jumper.boundingBox();expect(a.y+a.height).toBeLessThan(b.y);
+  await expect(id('lamp-take')).toHaveCount(0);await expect(id('jumper-take')).toHaveCount(0);
+  if(touch)await id('panel-close').tap();else await id('panel-close').click();
+  await expect(id('diagnostic-panel')).toBeHidden();
  };
  await geometry();
- await page.setViewportSize({width:390,height:844});await geometry();
- await frame(page,testInfo,'relay-tool-rail-mobile');
- await id('lamp-take').tap();await expect(id('hud-control-lamp')).toBeVisible();await expect(id('jumper-take')).toHaveCount(0);
- await id('control-lamp-return').tap();await geometry();
- await id('jumper-take').tap();await expect(id('hud-jumper')).toBeVisible();await expect(id('lamp-take')).toHaveCount(0);
- await id('jumper-return').tap();await geometry();
+ await page.setViewportSize({width:390,height:844});await geometry(true);
+ await id('bag-open-world').tap();await frame(page,testInfo,'relay-tool-bag-mobile');await id('panel-close').tap();
+ await bagTool(page,'lamp',{touch:true,restore:false});await expect(id('hud-control-lamp')).toBeVisible();await expect(id('control-lamp-return')).toHaveCount(0);
+ await bagTool(page,'lamp',{touch:true,held:false,restore:false});await geometry(true);
+ await bagTool(page,'jumper',{touch:true,restore:false});await expect(id('hud-jumper')).toBeVisible();await expect(id('jumper-return')).toHaveCount(0);
+ await bagTool(page,'jumper',{touch:true,held:false,restore:false});await geometry(true);
  expect((await current(page)).ownedLamp).toBe(true);await economy(100,1050);
  expect(errors).toEqual([]);
 });

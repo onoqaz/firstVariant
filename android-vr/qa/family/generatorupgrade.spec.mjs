@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {scenarioRef} from './projectRegistry.mjs';
-import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel,bagTool} from './support.mjs';
 import {aimAndUseTouch} from './spatial.mjs';
 const anchor=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors.charge;
 const service=JSON.parse(readFileSync(new URL('../../game/src/data/generatorUpgrade.json',import.meta.url),'utf8'));
@@ -13,9 +13,8 @@ test(`${sc.caseId}: physical generator adaptation, output and battery balance`,a
  const status=async(state,lamp)=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(id('lamp')).toHaveAttribute('data-state',lamp);await expect(id('world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-generator-upgrade',state);await expect(canvas).toHaveAttribute('data-generator-upgrade-lamp',lamp);};
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const meter=page.getByTestId('generator-upgrade-service').getByTestId('instrument-panel'),tap=async el=>el.tap({timeout:15000}),clear=()=>tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));
- const ownership=meter.getByTestId('meter-ownership');
- const hold=async()=>{await expect(ownership).toBeVisible();await expect(ownership).toHaveAttribute('aria-pressed',/^(true|false)$/);if(await ownership.getAttribute('aria-pressed')==='false')await tap(ownership);await expect(ownership).toHaveAttribute('aria-pressed','true');};
- const returnMeter=async()=>{await expect(ownership).toHaveAttribute('aria-pressed','true');await tap(ownership);await expect(ownership).toHaveAttribute('aria-pressed','false');};
+ const hold=()=>bagTool(page,'meter',{touch:true});
+ const returnMeter=()=>bagTool(page,'meter',{touch:true,held:false});
  const readCurrent=async (output,net)=>{await hold();await tap(meter.getByTestId('meter-mode-clamp'));await tap(meter.getByTestId('clamp-zero'));await tap(meter.getByTestId('wire-generatorCable'));await expect(meter.getByTestId('meter-reading')).toContainText(output.toFixed(2));await clear();await tap(meter.getByTestId('wire-batteryCable'));await expect(meter.getByTestId('meter-reading')).toContainText(net.toFixed(2));await clear();await returnMeter();};
  const readVoltage=async(programmed)=>{await hold();await tap(meter.getByTestId('meter-mode-V'));await tap(meter.getByTestId('point-generatorPlus'));await tap(meter.getByTestId('point-generatorCase'));await expect(meter.getByTestId('meter-reading')).toContainText(programmed.toFixed(2));await clear();await returnMeter();};
  const startWork=async()=>{await use('begin');await phase('Ремонт');await use('disconnect');await use('belt');await use('remove');};

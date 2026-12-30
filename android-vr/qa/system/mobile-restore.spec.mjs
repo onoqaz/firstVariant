@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {openNtcInspection,closeNtcInspection,openHarnessInspection,closeHarnessInspection,openBodyInspection,closeBodyInspection} from '../family/spatial.mjs';
-import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
+import {controls,openPanel,playerSlots,watchErrors,bagTool} from '../family/support.mjs';
 import {loadHistoricalCampaigns} from './historicalCampaign.mjs';
 
 // Reuse the original actual 390×844 normal-campaign snapshots. The family
@@ -93,13 +93,13 @@ test('genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and re
  const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-wire','harness-summary');await expect(page.getByTestId('harness-repair')).toHaveCount(0);await openHarnessInspection(page,{touch:true});
  const route=page.locator('.harness-route').first();await route.scrollIntoViewIfNeeded();const rb=await route.boundingBox();expect(rb&&rb.x>=0&&rb.x+rb.width<=391).toBeTruthy();
  await screenshot(page,testInfo,'wire-route');
- await tap(page,'harness-tool-cutters');await tap(page,'harness-segment-s2');await expect(page.getByTestId('harness-stage')).toContainText('Подбери вставку');
- await tap(page,'harness-wire-A');await tap(page,'harness-tool-stripper');await tap(page,'harness-joint-left');
+ await bagTool(page,'harness-cutters',{touch:true});await tap(page,'harness-segment-s2');await expect(page.getByTestId('harness-stage')).toContainText('Подбери вставку');
+ await tap(page,'harness-wire-A');await bagTool(page,'harness-stripper',{touch:true});await tap(page,'harness-joint-left');
  await expect(page.getByTestId('harness-joint-left')).toContainText('✓');
  const splice=page.locator('.harness-splice');await splice.scrollIntoViewIfNeeded();const sb=await splice.boundingBox();expect(sb&&sb.x>=0&&sb.x+sb.width<=391).toBeTruthy();
  await screenshot(page,testInfo,'wire-splice');
  const {resumed:p,errors:after}=await reopenCurrent(page,source,'harness','harness-summary');await openHarnessInspection(p,{touch:true});
- const h=id=>tap(p,'harness-'+id),{click,phase,chooseMode,measure}=controls(p);
+ const h=id=>id.startsWith('tool-')?bagTool(p,'harness-'+id.slice(5),{touch:true}):tap(p,'harness-'+id),{click,phase,chooseMode,measure}=controls(p);
  await expect(p.getByTestId('harness-joint-left')).toContainText('✓');
  await h('joint-right');await expect(p.getByTestId('harness-stage')).toContainText('термоусадку');
  await h('tool-sleeve');await h('joint-left');await h('joint-right');
@@ -119,19 +119,19 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
  test.setTimeout(150000);
  const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-x2','body-summary');await openBodyInspection(page,{touch:true});
  await expect(page.getByTestId('connector-part-A')).toHaveAttribute('aria-pressed','true');
- await tap(page,'connector-tool-stripper');await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('матрицей X2');
- await tap(page,'connector-tool-crimper');await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('Осмотри обжим');
+ await bagTool(page,'connector-stripper',{touch:true});await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('матрицей X2');
+ await bagTool(page,'connector-crimper',{touch:true});await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('Осмотри обжим');
  await page.getByTestId('connector-stage').scrollIntoViewIfNeeded();expect(await page.getByTestId('connector-repair').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await screenshot(page,testInfo,'connector-crimp');
  const {resumed:p,errors:after}=await reopenCurrent(page,source,'doorWork','body-summary');await openBodyInspection(p,{touch:true});
- const c=id=>tap(p,'connector-'+id),{click,phase,chooseMode,measure}=controls(p);
+ const c=id=>id.startsWith('tool-')?bagTool(p,'connector-'+id.slice(5),{touch:true}):tap(p,'connector-'+id),{click,phase,chooseMode,measure}=controls(p);
  const clear=()=>p.getByTestId('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}).tap();
  // Part options exist only in extracted stage. The crimped stage retains
  // the selected part in the real save and exposes the wire/inspection cue.
  await expect.poll(async()=>{const c=(await readState(p))?.doorWork?.connector;return c?{stage:c.stage,part:c.part,chosen:c.chosen,tool:c.tool}:null;}).toEqual({stage:'crimped',part:'A',chosen:'1',tool:'crimper'});
  await expect(p.getByTestId('connector-part-A')).toHaveCount(0);
  await expect(p.getByTestId('connector-wire')).toBeVisible();
- await expect(p.getByTestId('connector-tool-crimper')).toHaveAttribute('aria-pressed','true');
+ await expect(p.getByTestId('connector-selected-tool')).toContainText('Клещи X2');
  await expect(p.getByTestId('connector-stage')).toContainText('Осмотри обжим');
  await c('tool-inspect');await c('wire');await c('1-front');await c('pull');
  await c('lock');await expect(p.getByTestId('message')).toContainText('четыре');

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel,captureWorkshopSpawn} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel,captureWorkshopSpawn,bagTool} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 import {readFileSync} from 'node:fs';
 import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
@@ -19,8 +19,8 @@ test.describe(batteryScenario.caseId,()=>{
  await expect(id('starter-battery-world-info')).toBeVisible();await expect(id('order-checklist')).toHaveCount(0);
  await closePanel(page);await aimAndUseTouch(page,...anchors.starterBattery.position,anchors.starterBattery.label);
  const popup=page.getByRole('dialog',{name:anchors.starterBattery.dialog});await expect(popup).toBeVisible();
- const meter=id('starter-battery-service').getByTestId('instrument-panel'),own=meter.getByTestId('meter-ownership');
- const voltage=async(red,black,value)=>{if(await own.getAttribute('aria-pressed')==='false')await tap(own);await tap(meter.getByTestId('meter-mode-V'));await tap(meter.getByTestId('point-'+red));await tap(meter.getByTestId('point-'+black));await expect(meter.getByTestId('meter-reading')).toContainText(value);await tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));await tap(own);};
+ const meter=id('starter-battery-service').getByTestId('instrument-panel');
+ const voltage=async(red,black,value)=>{await bagTool(page,'meter',{touch:true});await tap(meter.getByTestId('meter-mode-V'));await tap(meter.getByTestId('point-'+red));await tap(meter.getByTestId('point-'+black));await expect(meter.getByTestId('meter-reading')).toContainText(value);await tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));await bagTool(page,'meter',{touch:true,held:false});};
  const status=async(value,label)=>{await expect(id('starter-battery-output')).toHaveAttribute('data-state',value);await expect(page.locator('[aria-label="Состояние пуска"]')).toContainText(label);};
  await voltage('batteryPlus','batteryMinus','12.00');await b('load');await status('weak','ВЯЛЫЙ');await voltage('starterPlus','starterMinus','7.74');
  await b('detach');await expect(message).toContainText('Останови пуск');await b('load');await b('power');await b('detach');await phase('Ремонт');
@@ -47,8 +47,8 @@ for(const physicalScenario of physicalScenarios)test.describe(physicalScenario.c
  const use=async name=>id(name).tap({timeout:15000}),contact=async name=>page.getByTestId('contact-'+name).tap({timeout:15000});
  const result=async(state,label)=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(page.locator('[aria-label="Состояние пуска"]')).toContainText(label);};
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
- const meter=id('service').getByTestId('instrument-panel'),ownership=meter.getByTestId('meter-ownership'),tap=async el=>el.tap({timeout:15000});
- const voltages=async(entries)=>{await expect(ownership).toBeVisible();if(await ownership.getAttribute('aria-pressed')==='false')await tap(ownership);await expect(ownership).toHaveAttribute('aria-pressed','true');await tap(meter.getByTestId('meter-mode-V'));for(const [red,black,expected] of entries){await tap(meter.getByTestId('point-'+red));await tap(meter.getByTestId('point-'+black));await expect(meter.getByTestId('meter-reading')).toContainText(expected);await tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));}await tap(ownership);await expect(ownership).toHaveAttribute('aria-pressed','false');};
+ const meter=id('service').getByTestId('instrument-panel'),tap=async el=>el.tap({timeout:15000});
+ const voltages=async(entries)=>{await bagTool(page,'meter',{touch:true});await tap(meter.getByTestId('meter-mode-V'));for(const [red,black,expected] of entries){await tap(meter.getByTestId('point-'+red));await tap(meter.getByTestId('point-'+black));await expect(meter.getByTestId('meter-reading')).toContainText(expected);await tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));}await bagTool(page,'meter',{touch:true,held:false});};
  expect(normal).toEqual([null,null]);await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await closePanel(page);await aimAndUseTouch(page,...physicalScenario.anchor.position,physicalScenario.anchor.label);const popup=page.getByRole('dialog',{name:physicalScenario.anchor.dialog});await expect(popup).toBeVisible();
  await use('load');await result('weak','ВЯЛЫЙ');await voltages([['starterPlus','starterMinus','7.88'],[...physicalScenario.branch,'3.54']]);await use('detach');await expect(message).toContainText('Останови пуск');await use('load');await use('power');await use('detach');await phase('Ремонт');await contact('method-reseat');await contact('assemble');await phase('Контроль результата');await use('power');await use('load');await result('weak','ВЯЛЫЙ');await use('finish');await expect(message).toContainText('не восстановлена');await frame('wrong-reseat');

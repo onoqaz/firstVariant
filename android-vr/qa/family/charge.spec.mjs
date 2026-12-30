@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,openPanel,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,openPanel,playerSlots,watchErrors,bagTool} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 import {aimAndUseFast,openChargeInspection,closeChargeInspection} from './spatial.mjs';
 
@@ -15,7 +15,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name);
  const activate=locator=>touch?locator.tap():locator.click(),click=name=>activate(button(name));
  const clear=()=>activate(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));
- const chooseMode=async mode=>{const take=id('instrument-panel').getByRole('button',{name:'Взять мультиметр',exact:true});if(await take.count())await activate(take);await activate(id('meter-mode-'+mode));};
+ const chooseMode=async mode=>{await bagTool(page,'meter',{touch});await activate(id('meter-mode-'+mode));};
  const measure=async(red,black,value)=>{await activate(id('point-'+red));await activate(id('point-'+black));await expect(id('meter-reading')).toContainText(value);await activate(id('measure'));};
  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);

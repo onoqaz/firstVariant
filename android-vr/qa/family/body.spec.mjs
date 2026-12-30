@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,openPanel,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,openPanel,playerSlots,watchErrors,bagTool} from './support.mjs';
 import {openBodyInspection,closeBodyInspection} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
@@ -17,7 +17,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const id=name=>page.getByTestId(name);
  // The mobile world has its own Q button; this action intentionally operates the instrument inside the door close-up.
  const clear=()=>activate(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));
- const chooseMode=async mode=>{const take=button('Взять мультиметр');if(await take.count())await activate(take);await activate(id('meter-mode-'+mode));if(mode==='clamp'&&(await id('clamp-status').innerText()).includes('ZERO нужен'))await activate(id('clamp-zero'));};
+ const chooseMode=async mode=>{await bagTool(page,'meter',{touch});await activate(id('meter-mode-'+mode));if(mode==='clamp'&&(await id('clamp-status').innerText()).includes('ZERO нужен'))await activate(id('clamp-zero'));};
  const measure=async(red,black,value)=>{await activate(id('point-'+red));await activate(id('point-'+black));await expect(id('meter-reading')).toContainText(value);await activate(id('measure'));};
  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
@@ -57,7 +57,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(page.getByTestId('body-checklist')).toContainText('7/7');
  await click(scenario.wrong);await phase('Диагностика');await click(scenario.answer);await phase('Согласованный ремонт');
  if(scenario.connector){
-  const c=id=>page.getByTestId('connector-'+id).click(),stage=page.getByTestId('connector-stage');
+  const c=id=>id.startsWith('tool-')?bagTool(page,'connector-'+id.slice(5)):page.getByTestId('connector-'+id).click(),stage=page.getByTestId('connector-stage');
   await click(scenario.repair);await phase('Согласованный ремонт');await c('unplug');await c('confirm-1');await expect(page.getByTestId('message')).toContainText('четыре');
   const testContacts=async()=>{const slider=page.getByTestId('connector-bend');for(const pos of ['A','B']){await slider.press(pos==='A'?'Home':'End');await expect(slider).toHaveValue(pos==='A'?'0':'1');for(const pin of ['1','2']){await c(pin+'-front');await c(pin+'-rear');}}};
   await testContacts();await expect(page.getByTestId('connector-read-0-1-B')).toHaveText('OL');await expect(page.getByTestId('connector-read-0-2-B')).toHaveText('Замкнута');

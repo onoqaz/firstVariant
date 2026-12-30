@@ -1,13 +1,25 @@
 {
   "schema": 1,
-  "profile": "W103-physical-battery",
+  "profile": "W104-portable-tool-bag",
   "families": {
+    "relay": [
+      "order.0009"
+    ],
     "starter": [
       "order.0005"
+    ],
+    "wire": [
+      "order.0004"
+    ],
+    "injector": [
+      "order.0032"
+    ],
+    "body": [
+      "order.0018"
     ]
   },
   "systems": {
-    "story": [
+    "world-economy": [
       "all"
     ]
   },

@@ -20,14 +20,24 @@ export async function closePanel(page) {
   if(await page.getByTestId('panel-toggle').getAttribute('aria-expanded')==='true')await page.getByTestId('panel-close').click();
   await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
 }
+// Actual Bag UI, preserving physical close-up or returning to the normal world.
+export async function bagTool(page,key,{touch=false,held=true,restore=true}={}){
+ const act=async l=>{if(touch)await l.tap({timeout:15000});else await l.click({timeout:15000});};
+ const wasOpen=await page.getByTestId('diagnostic-panel').isVisible(),inBag=await page.locator('.inventory').isVisible();
+ const wasContext=wasOpen&&await page.locator('.panel-shell').getAttribute('role')==='dialog'&&await page.locator('.scheme-caption').isVisible();
+ if(!inBag)await act(page.getByTestId(wasOpen?'bag-open-panel':'bag-open-world'));
+ const choice=page.getByTestId('bag-'+key);await expect(choice).toBeVisible();
+ if(key.startsWith('harness-')||key.startsWith('connector-')||await choice.getAttribute('aria-pressed')!==String(held)){await expect(choice).toBeEnabled();await act(choice);}else await act(page.getByTestId('panel-close'));
+ await expect(page.locator('.inventory')).toHaveCount(0);
+ if(restore&&wasOpen&&!inBag&&!wasContext)await openPanel(page);
+}
 export function controls(page) {
   const button=name=>page.getByRole('button',{name,exact:true});
   const click=async name=>{await openPanel(page);await button(name).click();};
   const phase=async name=>expect(page.getByTestId('phase')).toContainText(name);
   const chooseMode=async mode=> {
     await openPanel(page);
-    const take=button('Взять мультиметр');
-    if(await take.count())await take.click();
+    await bagTool(page,'meter');
     await page.getByTestId('meter-mode-'+mode).click();
     if(mode==='clamp'&&(await page.getByTestId('clamp-status').innerText()).includes('ZERO нужен'))await page.getByTestId('clamp-zero').click();
   };

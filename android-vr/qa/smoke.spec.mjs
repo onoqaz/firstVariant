@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
-import {controls,openPanel,closePanel,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
+import {controls,openPanel,closePanel,bagTool,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
 import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast} from './family/spatial.mjs';
 
 const worldData=rel=>JSON.parse(readFileSync(new URL('../game/src/data/'+rel,import.meta.url),'utf8'));
@@ -110,7 +110,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await closePanel(page);
   // Optional actual hand-held observation; no panel/diagram measurement or proof gate.
   await walkToFast(page,-1.9,3.5);await walkToFast(page,-1.9,-1.8);
-  await aimAndUseFast(page,meter.x,meter.y,meter.z,'Мультиметр');
+  await aimAndUseFast(page,meter.x,meter.y,meter.z,'Мультиметр');await bagTool(page,'meter',{restore:false});
   await walkToFast(page,-1.9,3.5);await walkToFast(page,-2.8,4.4);
   await aimAndUseFast(page,...relaySource.switch.position,relaySource.switch.label);
   await aimAndUseFast(page,...relaySource.jumper.extraPoint.position,relaySource.jumper.extraPoint.label);

@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,closePanel,openPanel} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,closePanel,openPanel,bagTool} from './support.mjs';
 import {aimAndUseFast,aimAndUseTouch,walkToFast,walkToTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../../game/src/data/'+path,import.meta.url),'utf8'));
@@ -46,7 +46,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  // Temporary two-contact connection uses the protected world tool, not a
  // diagnosis, and is removed before the existing physical repair.
  const j=id=>page.getByTestId('jumper-'+id),canvas=page.getByTestId('workshop-canvas');
- await use(j('take'));await expect(page.getByTestId('hud-jumper')).toHaveAttribute('data-state','empty');
+ await bagTool(page,'jumper',{touch:scenario.touch,restore:false});await expect(page.getByTestId('hud-jumper')).toHaveAttribute('data-state','empty');
  await use(j('power'));await expect(j('output')).toHaveText('Без питания');await light(false);
  if(!scenario.touch){
   // An existing equipotential section can be bridged but cannot restore the light.
@@ -69,11 +69,11 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await use(j('power'));await light(false);
  if(scenario.touch){if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else{await canvas.focus();await page.keyboard.press('q');}
  await expect(canvas).toHaveAttribute('data-jumper','empty');
- await use(j('power'));await light(false);await use(j('return'));await expect(canvas).toHaveAttribute('data-jumper','stowed');
+ await use(j('power'));await light(false);await bagTool(page,'jumper',{touch:scenario.touch,held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');
  await phase('Диагностика');
  // Use the existing clear aisle between the car and cabinet, around the master. 
  await walk(-1.9,3.5);await walk(-1.9,-1.8); 
- await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await expect(page.getByTestId('hud-meter')).toBeVisible();
+ await aim([meter.x,meter.y,meter.z],text['text.tool.multimeter.name']);await bagTool(page,'meter',{touch:scenario.touch,restore:false});await expect(page.getByTestId('hud-meter')).toBeVisible();
  // Return along the same clear aisle to the original under-hood viewing angle. 
  await walk(-1.9,3.5);await walk(-2.8,4.4); 
  await aim(service.switch.position,service.switch.label);await light(false);

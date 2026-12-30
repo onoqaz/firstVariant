@@ -172,7 +172,7 @@
  display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 10px;
  border-right:0;border-bottom:1px solid var(--line);overflow:visible;
 }
-.immersive.scheme-open .panel-tabs button:not(.panel-close){display:none}
+.immersive.scheme-open .panel-tabs button:not(.panel-close):not(.bag-open-panel){display:none}
 .immersive.scheme-open .panel-tabs .panel-close{
  flex:0 0 44px;width:44px;min-height:44px;margin:0;padding:0;font-size:27px;
 }
@@ -213,3 +213,5 @@
 
 /* Actual location remains announced by assistive technology, not an overlay. */
 .scene-zone-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+
+.world-bag-toggle{position:absolute;top:54px;left:14px;z-index:2;min-height:36px;padding:6px 10px;background:#172628eb;color:#efdfb7}.world-bag-toggle kbd{font:inherit;color:#c2d0c9}.inventory-row>div{min-width:0;flex:1}.inventory-row button{width:100%;min-height:44px;text-align:left}@media(pointer:coarse){.world-bag-toggle{top:51px;left:8px;min-height:44px}.world-bag-toggle kbd{display:none}}
