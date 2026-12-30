@@ -4,11 +4,29 @@ on:
   pull_request:
 permissions:
   contents: read
+  actions: read
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Confirm exact course build reuse
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 android-vr/ci/course_build_proof.py
       - name: Build course in Docker Compose
+        if: steps.reuse.outputs.selected != 'true'
         run: docker compose build web
+      - name: Upload exact course build reuse receipt
+        if: steps.reuse.outputs.selected == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-course-build-reuse
+          path: artifacts/course-build-reuse/result.json
+          if-no-files-found: error
+          retention-days: 7

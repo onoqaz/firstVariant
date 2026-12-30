@@ -188,8 +188,8 @@ def main_green(api, repo, sha, trigger=None):
     return None
 
 
-def course_status(api, repo, sha):
-    """Return (state, run ID): latest exact main course run must be fully green."""
+def course_status_details(api, repo, sha):
+    """Latest exact main course run with actual build or verified exact original."""
     repo_id = api("")["id"]
     workflow = api("/actions/workflows/ci.yml")["id"]
     runs = api(f"/actions/workflows/ci.yml/runs?head_sha={sha}&branch=main&event=push&per_page=100").get("workflow_runs", [])
@@ -200,14 +200,22 @@ def course_status(api, repo, sha):
                 or run.get("head_repository", {}).get("id") != repo_id):
             continue
         if run.get("status") != "completed":
-            return "pending", None
+            return "pending", None, None
         if not valid_run(run, repo, repo_id, workflow, sha, {"main"}):
-            return "red", None
+            return "red", None, None
         jobs = api(f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100").get("jobs", [])
         if any(valid_job(j, run, "check", COURSE_STEPS) or valid_job(j,run,"check",COURSE_BUILD_STEPS) for j in jobs):
-            return "green", run["id"]
-        return "red", None
-    return "pending", None
+            return "green", run["id"], run["id"]
+        from course_build_proof import verify_reuse
+        source=verify_reuse(api,repo,repo_id,workflow,run,jobs)
+        if source:
+            return "green",run["id"],source["run_id"]
+        return "red", None, None
+    return "pending", None, None
+
+
+def course_status(api, repo, sha):
+    return course_status_details(api,repo,sha)[:2]
 
 
 def file_hashes(directory):
@@ -475,10 +483,10 @@ def main():
             return 1
         write_outputs(main_run_id=rid)
     elif args.command == "course":
-        status, run_id = course_status(api, args.repo, args.sha)
-        print(f"Course CI: {status}, run {run_id}")
+        status, run_id, build_run = course_status_details(api, args.repo, args.sha)
+        print(f"Course CI: {status}, main run {run_id}, actual build run {build_run}")
         if status == "green":
-            write_outputs(course_run_id=run_id)
+            write_outputs(course_run_id=run_id,course_build_run_id=build_run)
             return 0
         return 2 if status == "pending" else 1
     else:

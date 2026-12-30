@@ -115,6 +115,21 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(course_status(fake_api(course=[run("main", 8) | {"status": "in_progress"}]), REPO, SHA), ("pending", None))
         self.assertEqual(course_status(fake_api(course=[run("main", 8) | {"conclusion": "failure"}, run("main", 8)]), REPO, SHA), ("red", None))
 
+    def test_course_exact_reuse_requires_original_actual_build(self):
+        from course_build_proof import source_record, CONFIRM
+        from release_proof import COURSE_BUILD_STEPS
+        before=NOW+dt.timedelta(minutes=2)
+        original=run(workflow=8)|{"updated_at":"2026-12-29T00:00:10Z"}
+        actual=job("check",COURSE_BUILD_STEPS)|{"completed_at":"2026-12-29T00:00:05Z"}
+        api=fake_api(jobs=[actual])
+        self.assertEqual(source_record(api,REPO,REPO_ID,8,SHA,original,before,999),
+                         {"run_id":RUN_ID,"run_attempt":1,"job_id":19,"branch":"contact/web-first-mvp"})
+        for change in ({"head_sha":"b"*40},{"head_branch":"main"},{"event":"pull_request"},
+                       {"conclusion":"failure"},{"updated_at":"2026-12-29T00:03:00Z"}):
+            self.assertIsNone(source_record(api,REPO,REPO_ID,8,SHA,original|change,before,999))
+        self.assertIsNone(source_record(fake_api(jobs=[job("check",(CONFIRM,))]),REPO,REPO_ID,8,SHA,original,before,999))
+        self.assertIsNone(source_record(fake_api(jobs=[job("check",COURSE_BUILD_STEPS+(CONFIRM,))]),REPO,REPO_ID,8,SHA,original,before,999))
+
     def test_cross_sha_input_and_output_proof_never_chains(self):
         payload={"schema":1,"tracked_input_hash":"a"*64,"environment":{"runner":"pinned"}}
         report={"input":payload,"input_hash":canonical_hash(payload)}

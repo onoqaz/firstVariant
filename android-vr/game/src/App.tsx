@@ -155,7 +155,7 @@ export default function App(){
   if(writerRef.current==='waiting'){setSaveStatus('Другая вкладка активна. Действие не выполнено; прогресс защищён. Закрой её и активируй эту.');return false;}
   const state={...next,saveRevision:Math.max(campaignRef.current.saveRevision??0,next.saveRevision??0)+1};
   if(blocked.current&&!replace){applyLocal(state);unsavedRef.current=true;setSaveStatus('Старое сохранение не читается. Не перезаписываю; скачай копию или восстанови прогресс.');return true;}
-  const result=browserGuardedWrite(snapshotRef.current,state,replace);
+  const result=browserGuardedWrite(snapshotRef.current,state,replace,blocked.current);
   if(result.status==='conflict'){
    if(unsavedRef.current)setConflictCopy(campaignRef.current);
    if(result.current.status==='loaded'||result.current.status==='recovered'){
@@ -169,7 +169,7 @@ export default function App(){
    blocked.current=true;snapshotRef.current=result.current.snapshot;setSaveStatus('Существующее сохранение не читается. Не перезаписываю.');return false;
   }
   applyLocal(state);
-  if(replace)blocked.current=false;
+  if(replace&&(result.status==='saved'||result.status==='partial'))blocked.current=false;
   unsavedRef.current=result.status==='failed';
   if(result.current.snapshot)snapshotRef.current=result.current.snapshot;
   setSaveStatus(result.status==='saved'?'Сохранено · основная и резервная копии':result.status==='partial'?'Сохранено только в одной копии. Скачай резервный файл.':'Не сохранено! Скачай резервный файл до закрытия вкладки.');

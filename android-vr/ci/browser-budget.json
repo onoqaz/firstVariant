@@ -1,19 +1,7 @@
 {
   "schema": 1,
-  "profile": "W70-affected-world-harness-logging",
-  "families": {
-    "ground": [
-      "order.0001"
-    ],
-    "ntc": [
-      "order.0022",
-      "order.0023"
-    ],
-    "wire": [
-      "order.0002",
-      "order.0004"
-    ]
-  },
+  "profile": "W71-save-hotpath-exact-course-build-reuse",
+  "families": {},
   "systems": {},
   "smoke": true,
   "course": "none"
