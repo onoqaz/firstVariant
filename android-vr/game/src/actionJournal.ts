@@ -60,6 +60,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.jumper)return {stage:s.jumper.second?'connected':s.jumper.first?'first':'empty',firstProbe:s.jumper.first,point:s.jumper.second};
  if(s.lampMode){const v=controlLampVisual(s);return {mode:s.lampMode,stage:v.status,relative:v.relative,polarity:v.polarity};}
  if(s.relayWork)return {stage:s.relayWork.stage,target:s.relayWork.target};
+ if(s.shortWork)return {stage:s.shortWork.stage,status:s.shortWork.fuse,sheet:s.shortWork.sheet,recordCount:s.shortWork.records.length,target:s.shortWork.target?.branch??null,selectedSection:s.shortWork.target?.segment??null};
  if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}
  if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isCharge(s.variant)){const stage:Data={mode:s.chargeMode??'off',recordCount:s.charge?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}

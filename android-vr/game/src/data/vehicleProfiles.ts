@@ -8,3 +8,5 @@ export const DEFAULT_BODY_PROFILE=specification.default as BodyProfile;
 
 // Shared physical anchor for the common under-hood scene, independent of body profile.
 export const CHARGE_SERVICE={...specification.serviceAnchors.charge,position:specification.serviceAnchors.charge.position as [number,number,number]};
+
+export const FUSE_SERVICE={...specification.serviceAnchors.fuse,position:specification.serviceAnchors.fuse.position as [number,number,number]};

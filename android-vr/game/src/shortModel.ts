@@ -9,7 +9,7 @@ type BranchState={source:boolean;load:boolean;split:boolean};
 export type ShortRecord={branch:ShortBranch;segment:ShortSegment;value:number|null;after:boolean};
 type ShortStage='search'|'selected'|'removed'|'part'|'mounted';
 export type ShortWork={
- sheet:ShortSheet;visited:ShortSheet[];fuse:'blown'|'removed'|'new';
+ sheet:ShortSheet;visited:ShortSheet[];fuse:'blown'|'removed'|'new'|'tripped';
  branches:Record<ShortBranch,BranchState>;red:ShortProbe|null;black:ShortProbe|null;next:'red'|'black';
  records:ShortRecord[];target:{branch:ShortBranch;segment:'up'|'down'}|null;stage:ShortStage;
 };
@@ -35,9 +35,12 @@ const record=(s:ShortWork,b:ShortBranch,segment:ShortSegment,after:boolean)=>s.r
 const verified=(s:ShortWork,b:ShortBranch,segment:ShortSegment,after:boolean)=>record(s,b,segment,after)?.value===expected(b,segment,after);
 export function shortBeforeReady(s:ShortWork){return SHORT_BRANCHES.every(b=>verified(s,b,'whole',false))&&verified(s,TARGET.branch,'up',false)&&verified(s,TARGET.branch,'down',false);}
 export function shortPostReady(s:ShortWork){return SHORT_BRANCHES.every(b=>verified(s,b,'whole',true))&&verified(s,TARGET.branch,'up',true)&&verified(s,TARGET.branch,'down',true);}
-export function shortReady(s:ShortWork|undefined):boolean{return !!s&&s.stage==='mounted'&&s.fuse==='new'&&closed(s)&&shortBeforeReady(s)&&shortPostReady(s)&&s.target?.branch===TARGET.branch&&s.target.segment===TARGET.segment;}
+export const shortResolved=(s:ShortWork)=>s.stage==='mounted'&&s.target?.branch===TARGET.branch&&s.target.segment===TARGET.segment;
+export const shortAssembled=(s:ShortWork)=>['new','tripped'].includes(s.fuse)&&closed(s)&&['search','mounted'].includes(s.stage);
+export function shortReady(s:ShortWork|undefined,free=false):boolean{return !!s&&shortResolved(s)&&s.fuse==='new'&&closed(s)&&(free||shortBeforeReady(s)&&shortPostReady(s));}
 export const shortText=(r:ShortRecord)=>SHORT_LAYOUT[r.branch].label+' · '+SHORT_SECTIONS[r.segment]+' ↔ 31: '+(r.value===null?'OL':r.value.toFixed(2)+' Ω')+(r.after?' · после ремонта':' · до ремонта');
-export function shortInstruction(s:ShortWork){
+export function shortInstruction(s:ShortWork,free=false){
+ if(free){if(s.fuse==='tripped')return 'F1 снова сработал. Причина осталась; начни заявку заново.';if(s.fuse==='new')return 'Проверка под нагрузкой покажет, восстановилась ли цепь.';if(s.fuse==='blown')return 'Осмотри F1 и ветви. Отключи питание перед работой.';if(s.stage==='search')return 'Выбери изолированную секцию; измерения и записи доступны по желанию.';if(s.stage!=='mounted')return 'Собери выбранную секцию с паспортной защитой.';return 'Сними щупы, восстанови все разъёмы и штатный F1; проверь свет.';}
  if(!shortBeforeReady(s))return 'Предохранитель разомкнут; это следствие. Проследи питание от листа 1 через S2, разъедини оба конца каждой ветви, измерь ветвь относительно 31. Подозрительную ветвь раздели промежуточным разъёмом и проверь обе секции.';
  if(s.stage==='search')return 'Сравни обе секции доказанной ветви и укажи точный участок.';
  if(s.stage!=='mounted')return 'Замени только согласованный участок, восстанови крепление и защиту проводника.';
@@ -66,11 +69,11 @@ export function shortReading(s:ShortWork):{branch:ShortBranch;segment:ShortSegme
  const pin=s.red==='ground'?s.black:s.black==='ground'?s.red:null;
  if(!pin||pin==='ground')return null;
  const segment=ends.split?pin:'whole',after=s.stage==='mounted';
- return {branch,segment,value:expected(branch,segment,after),after};
+ return {branch,segment,value:expected(branch,segment,after&&shortResolved(s)),after};
 }
 const clear=(s:ShortWork):ShortWork=>({...s,red:null,black:null,next:'red'});
 const neighbor=(from:ShortSheet,to:ShortSheet)=>from==='power'?to==='junction':from==='junction'?to==='power'||isBranch(to):to==='junction';
-export function reduceShort(s:ShortWork,a:ShortAction,safe:boolean,working:boolean):{state:ShortWork;message:string}{
+export function reduceShort(s:ShortWork,a:ShortAction,safe:boolean,working:boolean,free=false):{state:ShortWork;message:string}{
  const tell=(message:string,state=s)=>({state,message});
  if(a.type==='navigate'){
   if(!neighbor(s.sheet,a.sheet))return tell('Переходи по указанному переходу листа.');
@@ -80,13 +83,13 @@ export function reduceShort(s:ShortWork,a:ShortAction,safe:boolean,working:boole
  if(!working)return tell('Сначала подтверди разрыв F1 штатными замерами.');
  if(!safe)return tell('Выключи фары, сними основные щупы и отключи питание цепи. Омметр нельзя подключать к запитанной цепи.');
  if(a.type==='clear')return tell('Щупы омметра сняты.',clear(s));
- if(shortReady(s))return tell('Штатная защита и все соединения уже восстановлены. Переходи к контрольному замеру.');
+ if(shortReady(s,free)||free&&shortAssembled(s))return tell('Штатная защита и все соединения уже восстановлены. Переходи к контрольному замеру.');
  if(a.type==='fuseRemove'){
   if(s.sheet!=='power'||s.fuse!=='blown')return tell('Снятие F1 выполняется на листе питания после отключения.');
   return tell('F1 снят, источник изолирован. Теперь раздели ветви и нагрузки.',{...s,fuse:'removed'});
  }
  if(a.type==='fuseInstall'){
-  if(s.sheet!=='power'||s.fuse!=='removed'||s.stage!=='mounted'||!shortPostReady(s)||!closed(s))return tell('Устрани причину, запиши контроль обеих секций и ветвей, соедини все разъёмы и сними щупы.');
+  if(s.sheet!=='power'||s.fuse!=='removed'||!closed(s)||(free?!['search','mounted'].includes(s.stage):s.stage!=='mounted'||!shortPostReady(s)))return tell(free?'Собери начатую секцию, соедини все разъёмы и сними щупы.':'Устрани причину, запиши контроль обеих секций и ветвей, соедини все разъёмы и сними щупы.');
   if(a.part!=='specified')return tell('Нельзя повышать номинал штатной защиты. Сверь паспорт этой машины.');
   return tell('Установлен F1 по паспорту. Готово к сборке и нагрузочному контролю.',{...s,fuse:'new'});
  }
@@ -112,13 +115,13 @@ export function reduceShort(s:ShortWork,a:ShortAction,safe:boolean,working:boole
   return tell('Записано: '+shortText(read),{...s,records});
  }
  if(a.type==='select'){
-  if(s.stage!=='search'||!shortBeforeReady(s)||!ends.split||s.red||s.black)return tell('Запиши все три целые ветви, обе секции подозрительной ветви и сними щупы.');
+  if(s.stage!=='search'||s.fuse!=='removed'||!ends.source||!ends.load||!ends.split||s.red||s.black||!free&&!shortBeforeReady(s))return tell(free?'Сними F1, отдели ветвь и раздели секции, затем сними щупы.':'Запиши все три целые ветви, обе секции подозрительной ветви и сними щупы.');
   const r=record(s,b,a.section,false),other=record(s,b,a.section==='up'?'down':'up',false);
-  if(r?.value!==.3||other?.value!==null||b!==TARGET.branch||a.section!==TARGET.segment)return tell('Наблюдения не подтверждают этот участок. Сравни результаты обеих секций.');
-  return tell('Согласован конкретный повреждённый участок.',{...s,target:{branch:b,segment:a.section},stage:'selected'});
+  if(!free&&(r?.value!==.3||other?.value!==null||b!==TARGET.branch||a.section!==TARGET.segment))return tell('Наблюдения не подтверждают этот участок. Сравни результаты обеих секций.');
+  return tell(free?'Выбран участок для замены.':'Согласован конкретный повреждённый участок.',{...s,target:{branch:b,segment:a.section},stage:'selected'});
  }
  if(!s.target||s.target.branch!==b||!ends.source||!ends.load||!ends.split||s.red||s.black)return tell('Работай только с согласованным изолированным участком; сними щупы.');
- if(a.type==='removeSection'&&s.stage==='selected')return tell('Повреждённая секция снята. Подбери защищённую деталь из паспорта.',{...s,stage:'removed'});
+ if(a.type==='removeSection'&&s.stage==='selected')return tell('Секция снята. Подбери защищённую деталь из паспорта.',{...s,stage:'removed'});
  if(a.type==='choosePart'&&s.stage==='removed'){
   if(a.part!=='shielded')return tell('Деталь не соответствует этому ремонтному паспорту: нужна та же защищённая секция с креплением.');
   return tell('Совместимая защищённая секция выбрана.',{...s,stage:'part'});
@@ -126,15 +129,16 @@ export function reduceShort(s:ShortWork,a:ShortAction,safe:boolean,working:boole
  if(a.type==='mount'&&s.stage==='part')return tell('Секция установлена и закреплена в штатной защите. Теперь повтори измерения.',{...s,stage:'mounted'});
  return tell('Сначала выполни предыдущую операцию.');
 }
-export function validShortWork(x:unknown):x is ShortWork{
+export function validShortWork(x:unknown,free=false):x is ShortWork{
  if(!x||typeof x!=='object')return false;
  const s=x as ShortWork;
- if(!SHEETS.includes(s.sheet)||!Array.isArray(s.visited)||!s.visited.includes(s.sheet)||!s.visited.includes('power')||s.visited.length>5||new Set(s.visited).size!==s.visited.length||s.visited.some(p=>!SHEETS.includes(p))||!['blown','removed','new'].includes(s.fuse)||!['search','selected','removed','part','mounted'].includes(s.stage)||!['red','black'].includes(s.next))return false;
+ if(!SHEETS.includes(s.sheet)||!Array.isArray(s.visited)||!s.visited.includes(s.sheet)||!s.visited.includes('power')||s.visited.length>5||new Set(s.visited).size!==s.visited.length||s.visited.some(p=>!SHEETS.includes(p))||!(free?['blown','removed','new','tripped']:['blown','removed','new']).includes(s.fuse)||!['search','selected','removed','part','mounted'].includes(s.stage)||!['red','black'].includes(s.next))return false;
  if(!s.branches||Object.keys(s.branches).length!==3||SHORT_BRANCHES.some(b=>!s.branches[b]||!['source','load','split'].every(k=>typeof s.branches[b][k as keyof BranchState]==='boolean')||(s.branches[b].split&&(!s.branches[b].source||!s.branches[b].load))))return false;
  if([s.red,s.black].some(p=>p!==null&&!PROBES.includes(p))||(s.red||s.black)&&(!isBranch(s.sheet)||s.fuse!=='removed'||!s.branches[s.sheet].source||!s.branches[s.sheet].load))return false;
- if(!Array.isArray(s.records)||s.records.length>18||new Set(s.records.map(r=>r&&[r.branch,r.segment,r.after].join(':'))).size!==s.records.length||s.records.some(r=>!r||!SHORT_BRANCHES.includes(r.branch)||!SEGMENTS.includes(r.segment)||typeof r.after!=='boolean'||r.value!==expected(r.branch,r.segment,r.after)||r.after&&s.stage!=='mounted'))return false;
- if(s.stage==='search'?s.target!==null:!s.target||s.target.branch!==TARGET.branch||s.target.segment!==TARGET.segment||!shortBeforeReady(s))return false;
+ if(!Array.isArray(s.records)||s.records.length>18||new Set(s.records.map(r=>r&&[r.branch,r.segment,r.after].join(':'))).size!==s.records.length||s.records.some(r=>!r||!SHORT_BRANCHES.includes(r.branch)||!SEGMENTS.includes(r.segment)||typeof r.after!=='boolean'||r.value!==expected(r.branch,r.segment,r.after&&shortResolved(s))||r.after&&s.stage!=='mounted'))return false;
+ if(s.stage==='search'?s.target!==null:!s.target||!SHORT_BRANCHES.includes(s.target.branch)||!['up','down'].includes(s.target.segment)||!free&&(s.target.branch!==TARGET.branch||s.target.segment!==TARGET.segment||!shortBeforeReady(s)))return false;
  if(s.fuse==='blown'&&(s.records.length||s.stage!=='search'||!closed(s)))return false;
- if(s.fuse==='new'&&!shortReady(s))return false;
+ if(s.fuse==='new'&&!(free?shortAssembled(s):shortReady(s)))return false;
+ if(s.fuse==='tripped'&&(!free||!shortAssembled(s)||shortResolved(s)))return false;
  return true;
 }

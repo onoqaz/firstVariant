@@ -21,7 +21,8 @@ import type {PresentationPort} from './data/presentationPort';
 import {createWorldProjection,multimeter,npcById,masterAnchor} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor} from './data/orderCatalog';
-import {CHARGE_SERVICE} from './data/vehicleProfiles';
+import {physicalFuseWorkflow} from './orderWorkflow';
+import {CHARGE_SERVICE,FUSE_SERVICE} from './data/vehicleProfiles';
 import {isTiming} from './engineEvidenceModel';
 import {isNtc} from './ntcModel';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,clampSetupFor,INSTRUMENT_MODE_LABELS,type InstrumentMode,type ClampWire,type ExtraPoint} from './instrument';
@@ -44,7 +45,7 @@ import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,headlampPowered,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'harnessService'|'bodyService'|'chargeService'|'relayServiceK1'|'relayServiceS1';
+export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'harnessService'|'bodyService'|'chargeService'|'relayServiceK1'|'relayServiceS1'|'fuseService';
 interface Props {state:GameState;smoke:SmokeSession;portableFixture:PortableState;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;onLampAction:(action:LampAction)=>void;onJumperAction:(action:JumperAction)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type MarkerCue={visual:T.Object3D;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;color:string};
 type Target = {mesh:T.Object3D;id:InteractId;label:string;marker?:MarkerCue};
@@ -452,12 +453,13 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    const bodyServiceMark=marker(-1.02,1.48,-.68,'bodyService','Дверь · привод и X2','#86c7c0',.9,.18);bodyServiceMark.visible=false;
    const ntcServiceMark=marker(.48,1.62,.83,'ntcService','Контрольный адаптер ECT','#86c7c0',.85,.12);ntcServiceMark.visible=false;
   const smokeScene=addSmokeScene(scene,camera,register);let lastSmokeVisual:ReturnType<typeof smokeScene.update>|undefined;
+  const fuseServiceMark=marker(...FUSE_SERVICE.position,'fuseService',FUSE_SERVICE.label,'#86c7c0',.82,.085);fuseServiceMark.visible=false;
   const relayServiceMarks=RELAY_TARGETS.map(id=>{const spec=RELAY_SERVICE.targets[id],mark=marker(...relayPosition(spec.position),id==='K1'?'relayServiceK1':'relayServiceS1',spec.label,'#86c7c0',.82,.085);mark.visible=false;return mark;});
   const harnessServiceMark=marker(...HARNESS_TRAY_POSITION,'harnessService','Инструменты и крупный план жгута','#86c7c0',.85,.12);harnessServiceMark.visible=false;
   const harnessScene=addHarnessScene(scene,camera,register);let lastHarnessVisual:ReturnType<typeof harnessScene.update>|undefined,lastJointLabelBoxes:ReturnType<typeof harnessScene.layoutJointLabels>|undefined;
   const repairLocations:Record<string,T.Vector3>={
    ground:new T.Vector3(.88,1.24,.90),supply:new T.Vector3(.42,1.24,.90),
-   fuse:new T.Vector3(-.61,1.40,.37),wire:new T.Vector3(-.18,1.26,.70),
+   fuse:new T.Vector3(...FUSE_SERVICE.position),wire:new T.Vector3(-.18,1.26,.70),
    battery:new T.Vector3(.58,1.40,.28),starterSupply:new T.Vector3(-.46,1.46,.22),
    starterGround:new T.Vector3(-.80,1.46,.22),relay:new T.Vector3(-.78,1.42,.62),
    relayControl:new T.Vector3(-.78,1.60,.55),intakeLeak:new T.Vector3(-.23,1.32,.50),fuelSupply:new T.Vector3(.12,1.22,.65),signalDropout:new T.Vector3(-.33,1.35,.42),cylinderWeak:new T.Vector3(-2.95,1.92,1.90),sleepLeak:new T.Vector3(.50,1.18,.62),awakeModule:new T.Vector3(-.50,1.20,.64),chargeControl:new T.Vector3(-.40,1.10,.55),chargeRipple:new T.Vector3(-.40,1.10,.55),doorHarness:new T.Vector3(-.83,.80,-.20),windowJam:new T.Vector3(-.82,1.05,-.5),ntcBias:new T.Vector3(-.54,1.42,.78),ntcReturn:new T.Vector3(...ntcPositions.ntcReturn),sensorSignal:new T.Vector3(...SENSOR_REPAIR_ANCHORS.sensorSignal),sharedReference:new T.Vector3(...SENSOR_REPAIR_ANCHORS.sharedReference)
@@ -477,7 +479,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    const state=stateRef.current,points=state.jumper?jumperPoints():state.lampMode?controlLampPoints(state):meterPoints(state.variant),wires=clampWires(state.variant);
    const bodyActive=isBodyCase(state.variant)&&state.phase!=='intro'&&state.phase!=='done';
    const chargeActive=isChargeCase(state.variant)&&state.phase!=='intro'&&state.phase!=='done';
-   const selectable=targetList.filter(t=>(t.id!=='chargeService'||chargeActive)&&(t.id!=='bodyService'||bodyActive)&&((t.id!=='ntcConnector'&&t.id!=='ntcService')||ntcWorldActive(state))&&(!isNtcPoint(t.id)||ntcPointExposed(state,t.id))&&(t.id!=='scannerCabin'||!!state.scanner&&(state.phase==='diagnose'||state.phase==='retest'))&&(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='harnessService'||harnessServiceAvailable(state))&&((t.id!=='relayServiceK1'&&t.id!=='relayServiceS1')||relayServiceAvailable(state))&&(t.id!=='repairTarget'||state.phase==='repair'&&!bodyActive&&!chargeActive&&!harnessServiceAvailable(state)&&!relayServiceAvailable(state))&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(((state.jumper||state.lampMode)?state.phase==='diagnose'||state.phase==='retest':state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp')&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
+   const selectable=targetList.filter(t=>(t.id!=='chargeService'||chargeActive)&&(t.id!=='bodyService'||bodyActive)&&((t.id!=='ntcConnector'&&t.id!=='ntcService')||ntcWorldActive(state))&&(!isNtcPoint(t.id)||ntcPointExposed(state,t.id))&&(t.id!=='scannerCabin'||!!state.scanner&&(state.phase==='diagnose'||state.phase==='retest'))&&(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='harnessService'||harnessServiceAvailable(state))&&(t.id!=='fuseService'||physicalFuseWorkflow(state)&&['diagnose','repair','retest'].includes(state.phase))&&((t.id!=='relayServiceK1'&&t.id!=='relayServiceS1')||relayServiceAvailable(state))&&(t.id!=='repairTarget'||state.phase==='repair'&&!bodyActive&&!chargeActive&&!harnessServiceAvailable(state)&&!relayServiceAvailable(state))&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||(((state.jumper||state.lampMode)?state.phase==='diagnose'||state.phase==='retest':state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp')&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
    // A large sphere's near surface is not its visible center. Among real
@@ -617,7 +619,8 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    camera.updateMatrixWorld();handheld.updateMatrixWorld();heldLamp.updateMatrixWorld();heldJumper.updateMatrixWorld();updateJumper(s);
    const jointLabelBoxes=harnessScene.layoutJointLabels();if(lastJointLabelBoxes!==jointLabelBoxes){lastJointLabelBoxes=jointLabelBoxes;renderer.domElement.dataset.harnessJointLabelBoxes=JSON.stringify(jointLabelBoxes);}
    updateLead(redLead,s.mode==='clamp'?null:s.red,-1);updateLead(blackLead,s.mode==='clamp'?null:s.black,1);
-   const relayWork=relayServiceAvailable(s);for(const mark of relayServiceMarks){mark.visible=relayWork;mark.quaternion.copy(camera.quaternion);}const harnessWork=harnessServiceAvailable(s);const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp&&!harnessWork&&!relayWork&&!isBodyCase(s.variant)&&!isChargeCase(s.variant);harnessServiceMark.visible=harnessWork;harnessServiceMark.quaternion.copy(camera.quaternion);
+   fuseServiceMark.visible=physicalFuseWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);fuseServiceMark.quaternion.copy(camera.quaternion);
+   const relayWork=relayServiceAvailable(s);for(const mark of relayServiceMarks){mark.visible=relayWork;mark.quaternion.copy(camera.quaternion);}const harnessWork=harnessServiceAvailable(s);const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp&&!harnessWork&&!relayWork&&!physicalFuseWorkflow(s)&&!isBodyCase(s.variant)&&!isChargeCase(s.variant);harnessServiceMark.visible=harnessWork;harnessServiceMark.quaternion.copy(camera.quaternion);
    if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);const target=targetList.find(t=>t.id==='repairTarget');if(target)target.label=s.guess==='ground'?'Контакт массы · '+(s.contactWork?.stage==='ready'?'завершить ремонт':'осмотр'):'Согласованный ремонт';}
    renderer.domElement.dataset.handheld=handheld.visible?'true':'false';
    current=pick();setMarkerFocus(current?.marker);const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
