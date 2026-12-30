@@ -1,5 +1,5 @@
 import layout from './data/harnessScene.json';
-import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,harnessReady,harnessTone,isHarnessFault,newHarness,sectionLabel,type HarnessAction,type HarnessNode,type HarnessState,type HarnessSegment,type HarnessTool,type Joint} from './harnessModel';
+import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,harnessReady,harnessTone,harnessPartners,isHarnessFault,newHarness,sectionLabel,type HarnessAction,type HarnessNode,type HarnessState,type HarnessSegment,type HarnessTool,type Joint} from './harnessModel';
 import type {GameState} from './model';
 
 type WireId=typeof HARNESS_WIRES[number]['id'];
@@ -97,7 +97,7 @@ export function harnessWorldHud(s:GameState){
  if(!harnessWorldActive(s))return null;
  const h=harnessWorldState(s);
  return {tool:h.tool==='receiver'?'Приёмник трассировки':h.tool==='tester'?'Проверка секции':HARNESS_TOOL_LABELS[h.tool],message:s.message,tones:Object.keys(h.tones).length,sections:Object.keys(h.sections).length,
-  transmitter:h.transmitter,safe:harnessWorldSafe(s),ends:h.ends.length,phase:h.phase,stage:HARNESS_PHASE_LABELS[h.phase],selectedTool:h.tool,wire:h.wire,worked:h.worked.length,selected:h.selected?sectionLabel(h.selected):null,
+  probe:h.phase==='locate'&&h.tool==='tester'?h.probe:null,partners:h.phase==='locate'&&h.tool==='tester'&&h.probe?harnessPartners(h.probe):[],transmitter:h.transmitter,safe:harnessWorldSafe(s),ends:h.ends.length,phase:h.phase,stage:HARNESS_PHASE_LABELS[h.phase],selectedTool:h.tool,wire:h.wire,worked:h.worked.length,selected:h.selected?sectionLabel(h.selected):null,
   tools:repairStage(h)?HARNESS_REPAIR_TOOLS.map(id=>({id,label:HARNESS_TOOL_LABELS[id]})):[],wires:h.phase==='removed'?HARNESS_WIRES:[]};
 }
 /** The same observable tone in the 2D accessible panel and the physical world.

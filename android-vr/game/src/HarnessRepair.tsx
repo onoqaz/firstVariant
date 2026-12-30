@@ -1,38 +1,46 @@
 import {playHarnessObservation} from './harnessWorld';
-import type {KeyboardEvent} from 'react';
-import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,HARNESS_PHASES,newHarness,toneLabel,sectionResultLabel,sectionLabel,type HarnessAction,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
+import type {KeyboardEvent,ReactNode} from 'react';
+import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,HARNESS_PHASES,newHarness,harnessPartners,toneLabel,sectionResultLabel,sectionLabel,type HarnessAction,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
 import type {Action,GameState} from './model';
-const positions:Record<HarnessNode,[number,number]>={F1:[30,52],X1:[94,52],X2:[158,52],X3:[222,52],X4:[286,52],L1:[350,52],N1:[222,108]};
-export default function HarnessRepair({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+const positions:Record<HarnessNode,[number,number]>={F1:[30,70],X1:[94,70],X2:[158,70],X3:[222,70],X4:[286,70],L1:[350,70],N1:[222,126]};
+export default function HarnessRepair({state:s,run,feedback}:{state:GameState;run:(a:Action)=>void;feedback:ReactNode}){
  const h=s.harness||newHarness(),send=(action:HarnessAction)=>run({type:'harness',action});
  const node=(id:HarnessNode)=>{playHarnessObservation(s,h,id);send({type:'node',node:id});},segment=(id:HarnessSegment)=>send({type:'segment',segment:id}),joint=(id:Joint)=>send({type:'joint',joint:id});
  const locked=!s.isolated||!!(s.red||s.black||s.clampWire||s.lights);
  const press=(fn:()=>void)=>({onClick:fn,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}},tabIndex:0,role:'button' as const});
- const index=HARNESS_PHASES.indexOf(h.phase);
+ const index=HARNESS_PHASES.indexOf(h.phase),checking=h.phase==='locate'&&h.tool==='tester'&&!h.transmitter,partners=checking&&h.probe?harnessPartners(h.probe):[];
  return <section className="card harness-card" aria-label="Ремонт жгута" data-testid="harness-repair">
   <h3>Жгут правой фары · трассировка и ремонт</h3>
   <p className="tiny">Паспорт этой машины: медная жила класса K1, изоляция H, гильза K1 и клеевые манжеты; ремонт секции согласован, соседние жилы не трогаем. Условия относятся к игровой машине.</p>
   <strong data-testid="harness-stage">{HARNESS_PHASE_LABELS[h.phase]}</strong>
   <div className="harness-steps" aria-label="Этапы ремонта">{['Поиск','Участок','Удаление','Зачистка','Манжеты','Обжим','Усадка','Контроль','Сборка'].map((x,i)=><span key={x} className={index>=i?'complete':''}>{index>i?'✓ ':''}{x}</span>)}</div>
-  {locked?<p className="harness-warning">Выключи фары, сними щупы и отключи питание цепи. Прибор трассировки подключается только к отдельно изолированной жиле.</p>:<>
+  {locked?<><p className="harness-warning">Выключи фары, сними щупы и отключи питание цепи. Прибор трассировки подключается только к отдельно изолированной жиле.</p>{feedback}</>:<>
   <div className="control-grid">
    {(['F1','L1'] as const).map(n=><button key={n} data-testid={'harness-end-'+n} disabled={h.phase==='locate'?h.ends.includes(n):h.phase!=='checked'||!h.ends.includes(n)} onClick={()=>send({type:h.phase==='checked'?'reconnect':'disconnect',node:n})}>{h.ends.includes(n)?(h.phase==='checked'?'Подключить '+n:n+' отсоединён'):h.phase==='locate'?'Отсоединить '+n:n+' подключён'}</button>)}
    {h.phase==='locate'&&<button className={h.transmitter?'active-control':''} data-testid="harness-transmitter" onClick={()=>send(h.transmitter?{type:'transmitter',connect:false}:{type:'transmitter',connect:true,node:'F1'})}>{h.transmitter?'Снять передатчик':'Подключить передатчик к F1'}</button>}
   </div>
   <p className="tiny">{h.phase==='locate'?'Приёмник: коснись точек на трассе или сверни панель, чтобы подойти к открытому жгуту под капотом и проверить точки в мире. Слабая наводка на соседней жиле не доказывает её связь. Сними передатчик, выбери проверку секции и два её вывода; тон сам по себе не исключает высокое сопротивление.':h.phase==='confirmed'?'Выбери бокорезы и щёлкни подтверждённый участок на схеме или под капотом в мире.':h.phase==='removed'?'Выбери вставку по паспорту, затем стриппер и оба стыка на рисунке.':h.phase==='ready'?'Стыки проверены, разъёмы собраны. Подтверди выполненный ремонт; электрический контроль ещё впереди.':'Выбери подходящий инструмент и обработай оба стыка на рисунке.'}</p>
   <div className="harness-tools">{HARNESS_TOOLS.filter(t=>h.phase==='locate'?['receiver','tester'].includes(t):!['receiver','tester'].includes(t)).map(t=><button key={t} data-testid={'harness-tool-'+t} className={h.tool===t?'active-control':''} aria-pressed={h.tool===t} onClick={()=>send({type:'tool',tool:t})}>{HARNESS_TOOL_LABELS[t]}</button>)}</div>
-  <svg className="harness-route" viewBox="0 0 380 146" aria-label="Трасса жгута, точки и секции">
-   <rect x="5" y="10" width="370" height="126" rx="12" fill="#182a30" stroke="#54717b"/>
+  {checking&&<div className="harness-probe-status" data-testid="harness-probe-status">
+   <b>Первый вывод: <span data-testid="harness-first-probe">{h.probe||'не выбран'}</span></b>
+   {h.probe?<><span>Допустимые соседние выводы: <strong data-testid="harness-partners">{partners.length?partners.join(', '):'нет'}</strong>. Это только схема соединений.</span><div className="harness-probe-actions">{partners.map(n=><button key={n} data-testid={'harness-partner-'+n} onClick={()=>node(n)}>Второй: {n}</button>)}<button data-testid="harness-clear-probe" onClick={()=>send({type:'clearProbe'})}>Снять первый щуп</button></div></>:<span>Выбери первый вывод на схеме или в списке точек. После двух выводов запись появится в журнале.</span>}
+  </div>}
+  {feedback}
+  <svg className="harness-route" viewBox="0 0 380 178" aria-label="Трасса жгута, точки и секции">
+   <rect x="5" y="5" width="370" height="168" rx="12" fill="#182a30" stroke="#54717b"/>
    {HARNESS_SEGMENTS.map(seg=>{
-    const [x1,y1]=positions[seg.a],[x2,y2]=positions[seg.b];const selected=h.selected===seg.id,removed=selected&&index>=2&&index<8;const route=seg.id==='n1'?'M 166 81 Q 200 92 222 108':`M ${x1} ${y1} L ${x2} ${y2}`;
-    return <g key={seg.id} data-testid={'harness-segment-'+seg.id} aria-label={seg.label} {...press(()=>segment(seg.id))}>
-     <path d={route} stroke="transparent" strokeWidth="21" fill="none"/>
-     <path d={route} stroke={selected?(index===8?'#75d5a5':'#e3b861'):seg.id==='n1'?'#79929a':'#8aa7a8'} strokeWidth={selected?9:6} strokeLinecap="round" strokeDasharray={removed?'6 5':seg.id==='n1'?'4 3':undefined} fill="none"/>
-     <text x={seg.id==='n1'?267:(x1+x2)/2} y={seg.id==='n1'?110:(y1+y2)/2-10} fill="#c9dce0" fontSize="8" textAnchor="middle">{seg.id==='n1'?'соседняя':seg.id.toUpperCase()}</text>
+    const [x1,y1]=positions[seg.a],[x2,y2]=positions[seg.b];const selected=h.selected===seg.id,removed=selected&&index>=2&&index<8;const route=seg.id==='n1'?'M 166 99 Q 200 110 222 126':`M ${x1} ${y1} L ${x2} ${y2}`;
+    const labelX=seg.id==='n1'?268:(x1+x2)/2,labelY=seg.id==='n1'?129:31;
+    return <g key={seg.id}>
+     <path d={route} stroke={selected?(index===8?'#75d5a5':'#e3b861'):seg.id==='n1'?'#79929a':'#8aa7a8'} strokeWidth={selected?9:6} strokeLinecap="round" strokeDasharray={removed?'6 5':seg.id==='n1'?'4 3':undefined} fill="none" pointerEvents="none"/>
+     <g data-testid={'harness-segment-'+seg.id} aria-label={seg.label} {...press(()=>segment(seg.id))}>
+      <rect x={labelX-(seg.id==='n1'?22:24)} y={seg.id==='n1'?112:8} width={seg.id==='n1'?44:48} height={seg.id==='n1'?32:38} rx="4" fill="transparent" stroke={selected?'#e3b861':'transparent'}/>
+      <text x={labelX} y={labelY} fill="#c9dce0" fontSize="9" textAnchor="middle">{seg.id==='n1'?'соседняя':seg.id.toUpperCase()}</text>
+     </g>
     </g>;
    })}
-   {HARNESS_NODES.map(n=>{const [x,y]=positions[n],tone=h.tones[n];return <g key={n} data-testid={'harness-node-'+n} aria-label={'Точка '+n} {...press(()=>node(n))}><circle cx={x} cy={y} r="13" fill="#263f48" stroke={h.probe===n?'#f0c46d':'#9dbbc1'} strokeWidth="2"/><circle cx={x} cy={y} r="7" fill={tone==='signal'?'#68d9a4':tone==='weak'?'#e3b861':tone==='silent'?'#56707a':'#3e5760'}/><text x={x} y={y+25} textAnchor="middle" fill="#e4eef2" fontSize="10">{n}</text></g>;})}
-   <text x="14" y="125" fill="#8ba6b0" fontSize="9">F1 и L1 — разъединяемые концы ветви</text>
+   {HARNESS_NODES.map(n=>{const [x,y]=positions[n],tone=h.tones[n],first=checking&&h.probe===n,partner=partners.includes(n);return <g key={n} data-testid={'harness-node-'+n} data-probe-role={first?'first':partner?'partner':'none'} aria-label={'Точка '+n} aria-pressed={checking?first:undefined} {...press(()=>node(n))}><circle cx={x} cy={y} r="22" fill="transparent"/><circle cx={x} cy={y} r="15" fill="#263f48" stroke={first?'#f0c46d':partner?'#80d7b4':'#9dbbc1'} strokeDasharray={partner?'4 2':undefined} strokeWidth={first||partner?3:2}/><circle cx={x} cy={y} r="7" fill={tone==='signal'?'#68d9a4':tone==='weak'?'#e3b861':tone==='silent'?'#56707a':'#3e5760'}/><text x={x} y={y+25} textAnchor="middle" fill="#e4eef2" fontSize="10">{n}</text></g>;})}
+   <text x="14" y="165" fill="#8ba6b0" fontSize="9">F1 и L1 — разъединяемые концы ветви</text>
   </svg>
   <div className="harness-records"><strong>Журнал трассировки</strong><div>{Object.entries(h.tones).length?Object.entries(h.tones).map(([n,v])=><span key={n} data-testid={'harness-tone-'+n}>{n}: {toneLabel(v!)}</span>):'Приёмник ещё не записал точки.'}</div>
   <strong>Независимая проверка секции</strong><div>{Object.entries(h.sections).length?Object.entries(h.sections).map(([n,v])=><span key={n} data-testid={'harness-reading-'+n}>{sectionLabel(n as HarnessSegment)}: {sectionResultLabel(v!)}</span>):'Нет записей с двух выводов.'}</div></div>
@@ -48,7 +56,7 @@ export default function HarnessRepair({state:s,run}:{state:GameState;run:(a:Acti
    </svg>
    <div className="control-grid"><button onClick={()=>joint('left')}>Обработать левый стык</button><button onClick={()=>joint('right')}>Обработать правый стык</button></div>
   </>}
-  <details><summary>Альтернативное управление точками и секциями</summary><div className="control-grid">{HARNESS_NODES.map(n=><button key={n} onClick={()=>node(n)}>Точка {n}</button>)}{HARNESS_SEGMENTS.map(seg=><button key={seg.id} onClick={()=>segment(seg.id)}>{seg.label}</button>)}</div></details>
+  <details><summary>Альтернативное управление точками и секциями</summary><div className="control-grid">{HARNESS_NODES.map(n=><button key={n} className={checking&&h.probe===n?'active-control':''} aria-pressed={checking?h.probe===n:undefined} onClick={()=>node(n)}>Точка {n}</button>)}{HARNESS_SEGMENTS.map(seg=><button key={seg.id} onClick={()=>segment(seg.id)}>{seg.label}</button>)}</div></details>
   </>}
  </section>;
 }
