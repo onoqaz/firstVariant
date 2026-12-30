@@ -1,0 +1,16 @@
+{
+  "uid": "event.37bd00b7a01bcdd0baa83f016ee511",
+  "entity": "work.game.physical-starter",
+  "op": 2,
+  "state": "active",
+  "summary": "W101: physical starter positive-feed cable .0006; three declarative contact profiles, shared physical workflow.",
+  "reason": "Replace damaged cable as assembly, not surface cleaning; preserve legacy saves and actual loaded pуск. Reuse existing reducer/component.",
+  "ref": "37bd00b7a01bcdd0baa83f016ee5117d1c0ba588",
+  "next": "Exact qualification and public deployment; migrate battery .0005 separately.",
+  "related": [
+    "order.0001",
+    "order.0006",
+    "order.0007"
+  ],
+  "at": "2026-12-30T18:35:52.951Z"
+}
