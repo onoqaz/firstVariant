@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "profile": "W104-portable-tool-bag",
+  "profile": "W104-106-bag-compact-simultaneous",
   "families": {
     "relay": [
+      "order.0008",
       "order.0009"
     ],
     "starter": [
@@ -16,6 +17,12 @@
     ],
     "body": [
       "order.0018"
+    ],
+    "mixture": [
+      "order.0010"
+    ],
+    "ntc": [
+      "order.0022"
     ]
   },
   "systems": {

@@ -26,7 +26,7 @@ export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
 // and two read-only simulation queries; it cannot reach XP, save or NPC state.
 export type InstrumentCircuitState=Readonly<Pick<GameState,'variant'|'repaired'|'lights'|'isolated'|'chargeMode'|'generatorUpgradeWork'|'doorPosition'|'sleepMinutes'|'ntcTemp'|'ntcUnplugged'|'sensorMode'>> & {readonly trim?:Readonly<Pick<NonNullable<GameState['trim']>,'mode'>>};
 export type MeterReadState=InstrumentCircuitState&Readonly<Pick<GameState,'tool'|'mode'|'red'|'black'|'clampWire'|'clampSetup'>>;
-export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number}
+export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number;relayResistance?(red:Point,black:Point):number|null}
 export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean;clampDirection?:ClampDirection};
 export const isCharge=(f:Fault)=>inFamily(f,'charge');
 const isGeneratorUpgrade=(f:Fault)=>inFamily(f,'generator-upgrade');
@@ -62,7 +62,7 @@ export function clampWires(f:Fault):ClampWire[]{
 export const clampHead=(f:Fault)=>isSleep(f)?'DC · малые токи (мА)':'DC · ток нагрузки (А)';
 export function meterModes(f:Fault):InstrumentMode[]{
  if(noMeter(f))return ['off'];
- return ['V',...(isNtc(f)?['ohm' as const]:[]),...(isCharge(f)?['AC' as const]:[]),...(isSleep(f)?['mV' as const]:[]),...(clampWires(f).length?['clamp' as const]:[]),'off'];
+ return ['V',...((isNtc(f)||isRelay(f))?['ohm' as const]:[]),...(isCharge(f)?['AC' as const]:[]),...(isSleep(f)?['mV' as const]:[]),...(clampWires(f).length?['clamp' as const]:[]),'off'];
 }
 export const pairPoints=(red:Point|null,black:Point|null,a:Point,b:Point)=>red===a&&black===b||red===b&&black===a;
 const round=(n:number,d:number)=>Math.round(n*10**d)/10**d;
@@ -104,6 +104,7 @@ export function clampReading(s:InstrumentCircuitState,wire:ClampWire,legacyLampV
   const f=sleepFixture(s.variant,s.repaired,s.sleepMinutes||0);const branches={sleepBodyWire:'body',sleepAudioWire:'audio',sleepComfortWire:'comfort'} as const;
   return {value:wire==='batteryCable'?f.total:wire in branches?f.currents[branches[wire as keyof typeof branches]]:0,unit:'мА'};
  }
+ if(isRelay(s.variant))return {value:round(Math.abs(legacyLampVoltage||0)/3,2),unit:'А'};
  if(s.isolated||!s.lights)return {value:0,unit:'А'};
  if(isGeneratorUpgrade(s.variant)){const f=generatorUpgradeResult(s);return {value:wire==='generatorCable'?f.output:f.net,unit:'А'};}
  if(s.variant==='doorHarness'||s.variant==='windowJam')return {value:wire==='motorPair'?0:bodyFixture(s.variant,s.repaired,s.doorPosition||'A',true).current,unit:'А'};
@@ -122,6 +123,7 @@ export function readMeter(s:MeterReadState,port:Readonly<CircuitReadPort>):{valu
  }
  if(!s.red||!s.black||!meterPoints(s.variant).includes(s.red)||!meterPoints(s.variant).includes(s.black))return null;
  if(s.mode==='ohm'){
+  if(isRelay(s.variant)){const value=s.isolated&&!s.lights?port.relayResistance?.(s.red,s.black)??null:null;return value===null?null:{value,unit:'Ω'};}
   if(!isNtc(s.variant)||ntcMeterKind(s)!=='resistance')return null;
   return {value:ntcFixture(s.variant,s.repaired,s.ntcTemp||20).resistance,unit:'Ω'};
  }

@@ -93,13 +93,15 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  const points={lampPlus:[.42,1.10,.90,'Питание правой фары'],lampMinus:[.88,1.10,.90,'Масса правой фары'],batteryMinus:[.48,1.33,.18,'АКБ − (31)']};
  const use=async(point,touch=false)=>{const [x,y,z,label]=points[point];await (touch?aimAndUseTouch:aimAndUseFast)(page,x,y,z,label);};
  await bagTool(page,'lamp',{restore:false});await expect(output).toHaveAttribute('data-state','unconnected');await expect(canvas).toHaveAttribute('data-control-lamp','unconnected');
+ await expect(id('control-lamp-mode')).toBeHidden();await id('hud-settings-lamp').click();await expect(id('control-lamp-mode')).toBeVisible();
  await use('lampPlus');await expect(output).toHaveAttribute('data-state','unconnected');await use('lampMinus');
  await expect(output).toHaveAttribute('data-state','positive');await expect(canvas).toHaveAttribute('data-control-lamp','positive');
  await id('control-lamp-clear').click();await use('lampMinus');await use('lampPlus');
  await expect(output).toHaveAttribute('data-state','negative');await expect(canvas).toHaveAttribute('data-control-lamp','negative');
  expect((await current(page)).lastLamp).toBeUndefined();
 
- await page.setViewportSize({width:390,height:844});await id('control-lamp-clear').tap();
+ await page.setViewportSize({width:390,height:844});await id('hud-settings-lamp').tap();await expect(id('control-lamp-mode')).toBeHidden();
+ await id('hud-rail-toggle').tap();await expect(output).toBeHidden();await expect(id('hud-rail-toggle')).toHaveAttribute('aria-expanded','false');await id('hud-rail-toggle').tap();await expect(output).toBeVisible();await expect(id('control-lamp-mode')).toBeHidden();await id('hud-settings-lamp').tap();await expect(id('control-lamp-mode')).toBeVisible();await id('control-lamp-clear').tap();
  await use('lampMinus',true);await use('batteryMinus',true);await expect(output).toHaveAttribute('data-state','off');
  await id('control-lamp-mode').selectOption('load');await expect(id('control-lamp-record')).toBeDisabled();
  await use('lampPlus',true);await expect(id('control-lamp-record')).toBeDisabled();await use('lampMinus',true);

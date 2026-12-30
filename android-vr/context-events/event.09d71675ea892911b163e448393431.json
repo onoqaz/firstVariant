@@ -1,0 +1,16 @@
+{
+  "uid": "event.09d71675ea892911b163e448393431",
+  "entity": "work.game.tool-bag",
+  "op": 2,
+  "state": "active",
+  "summary": "W105 compact disclosure HUD; W106 attached jumper + meter independent, one final qualification with W104.",
+  "reason": "User requests collapsible toolbar and simultaneous instruments; retain actual virtual circuit, separate active vs installed tool and safe isolated Ω.",
+  "ref": "09d71675ea892911b163e4483934313cda7c8048",
+  "next": "Qualify exact combined release (18 real journeys) and public deployment; then ordinary charging migration.",
+  "related": [
+    "order.0008",
+    "order.0009",
+    "order.0022"
+  ],
+  "at": "2026-12-30T19:20:03.841Z"
+}
