@@ -11,7 +11,7 @@ export function GroundService({state:s,run}:{state:GameState;run:(a:Action)=>voi
  <button data-testid={prefix+'-power'} disabled={!!(s.lights||s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
  {(s.red||s.black||s.clampWire)&&<button data-testid={prefix+'-clear'} onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}</div>
  {starter&&(s.phase==='diagnose'||s.phase==='retest')&&<MeterPanel state={s} run={run}/>}
- {(s.phase==='diagnose'||s.phase==='repair'&&!s.contactWork)&&<div className="task"><p>{profile.unit} Перед разъединением обесточь цепь.</p><button data-testid={prefix+'-detach'} onClick={()=>run({type:'contactDetach'})}>{profile.detach}</button></div>}
+ {(s.phase==='diagnose'||s.phase==='repair'&&!s.contactWork)&&<div className="task"><p>{profile.unit} Перед разъединением обесточь цепь.</p><button data-testid={prefix+'-detach'} onClick={()=>run({type:starter?'contactDetach':'groundDetach'})}>{profile.detach}</button></div>}
  {s.phase==='repair'&&s.contactWork&&<ContactInspection state={s} run={run}/>}
  {s.phase==='retest'&&<><p>{starter?'Контакт собран. Проверь пусковую цепь после подключения питания.':'Контакт собран. Проверь свет после подключения питания.'}</p><button data-testid={prefix+'-finish'} className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></>}
  {s.phase==='done'&&<p>Заказ выдан.</p>}
