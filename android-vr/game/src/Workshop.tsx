@@ -544,7 +544,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    const jointLabelBoxes=harnessScene.layoutJointLabels();if(lastJointLabelBoxes!==jointLabelBoxes){lastJointLabelBoxes=jointLabelBoxes;renderer.domElement.dataset.harnessJointLabelBoxes=JSON.stringify(jointLabelBoxes);}
    updateLead(redLead,s.mode==='clamp'?null:s.red,-1);updateLead(blackLead,s.mode==='clamp'?null:s.black,1);
    const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp;
-   if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);}
+   if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);const target=targetList.find(t=>t.id==='repairTarget');if(target)target.label=s.guess==='ground'?'Контакт массы · '+(s.contactWork?.stage==='ready'?'завершить ремонт':'осмотр'):'Согласованный ремонт';}
    renderer.domElement.dataset.handheld=handheld.visible?'true':'false';
    current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
    acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}

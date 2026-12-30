@@ -168,17 +168,19 @@ try{
  await snap('13-handheld-meter');report('3D probe targeting, camera-mounted live meter and keyboard record/clear');
  assert.equal(await page.getByTestId('evidence-light-ground').getAttribute('data-recorded'),'true');
  assert.equal(await page.getByTestId('evidence-light-supply').getAttribute('data-recorded'),'false');
+ const groundRepairWorld=async()=>{const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){await page.getByTestId('panel-close').click();await panel.waitFor({state:'hidden'});}await aimAt(.88,1.24,.90);await page.waitForFunction(()=>document.querySelector('.scene-help')?.textContent.includes('Контакт массы'));await page.getByTestId('workshop-canvas').click();};
+ const closeGroundPopup=async()=>{const popup=page.getByRole('dialog',{name:'Осмотр контакта массы'});await popup.waitFor();await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();await popup.waitFor({state:'hidden'});};
  await click('Плохая масса');await phase('Согласованный ремонт');
- await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ await groundRepairWorld();await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Выключи фары'));
- await click('Выключить фары');await click('Снять щупы');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ await click('Выключить фары');await click('Снять щупы');await groundRepairWorld();await phase('Согласованный ремонт');
  assert.ok((await page.getByTestId('message').textContent()).includes('Отключи питание цепи'));
  const contactPlay=async(method='clean')=>{
   for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
   await page.getByTestId('contact-method-'+method).click();if(method==='replace')await page.getByTestId('contact-part-A').click();
   for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
  };
- await click('Отключить питание цепи');await aimAt(.88,1.24,.90);await page.getByTestId('workshop-canvas').click();await phase('Согласованный ремонт');await contactPlay();await click('Восстановить согласованный контакт');await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));report('Agreed repair target clicked directly in 3D after power isolation');
+ await click('Отключить питание цепи');await groundRepairWorld();await phase('Согласованный ремонт');await contactPlay();await closeGroundPopup();await groundRepairWorld();await phase('Контроль результата');assert.ok((await page.locator('.meter-probes .red').textContent()).includes('Красный щуп'));assert.ok((await page.locator('.meter-probes .black').textContent()).includes('Чёрный щуп'));report('Agreed repair target clicked directly in 3D after power isolation');
  await click('Выдать автомобиль');await phase('Контроль результата');assert.ok((await page.getByTestId('order-feedback').textContent()).includes('Напряжение фары: питание ↔ масса фары'));
  assert.ok((await page.getByTestId('order-checklist').textContent()).includes('0/1'));
  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');assert.ok((await page.getByTestId('order-checklist').textContent()).includes('1/1'));await snap('02-retest');
@@ -575,7 +577,7 @@ try{
  await fixtureCollector.capture('career-25',page);
  const campaignCash=(await page.locator('.cash').textContent()).replace(/\D/g,'');
  await click('Заказ 1 · Правая фара светит тускло');await phase('Знакомство');await click('Принять первый заказ');await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');
- await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await contactPlay();await click('Восстановить согласованный контакт');await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
+ await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');await groundRepairWorld();await contactPlay();await closeGroundPopup();await groundRepairWorld();await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
  await phase('Заказ выдан');assert.equal((await page.locator('.cash').textContent()).replace(/\D/g,''),campaignCash);assert.ok((await page.locator('.status').textContent()).includes('2500 XP'));
  await click('Вернуться к основной смене');await click('КПК');assert.equal(await page.locator('.archive-order').count(),25);await snap('16-practice');
  report('Replay training without overwriting completed campaign, XP or funds');await click('Заказ');

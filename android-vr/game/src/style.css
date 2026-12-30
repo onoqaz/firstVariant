@@ -193,3 +193,9 @@
 .harness-probe-status>span{color:#b6cfcc}.harness-probe-status> b{color:#f0cf84}.harness-probe-status strong{color:#a1e1c3}
 .harness-probe-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:5px}.harness-probe-actions button,.harness-card details button{min-height:44px}
 .harness-card .message{margin:0}.harness-route [data-probe-role=first]>circle:nth-child(2){stroke:#f0c46d}.harness-route [data-probe-role=partner]>circle:nth-child(2){stroke:#80d7b4}
+
+/* World-triggered, focused 2D close-up: the general journal is not a workbench. */
+.immersive.contact-open .phase,.immersive.contact-open .console footer{display:none}
+.immersive.contact-open .contact-closeup{width:100%;max-width:680px;align-self:center;display:grid;gap:8px}
+.immersive.contact-open .contact-closeup .contact-scene{max-width:600px;margin-inline:auto}
+.immersive.contact-open .contact-closeup button{min-height:44px}
