@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openNtcInspection,closeNtcInspection,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
+import {openNtcInspection,closeNtcInspection,openHarnessInspection,closeHarnessInspection,openBodyInspection,closeBodyInspection} from '../family/spatial.mjs';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaigns} from './historicalCampaign.mjs';
 
@@ -117,13 +117,13 @@ test('genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and re
 });
 test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real completion',async({page},testInfo)=>{
  test.setTimeout(150000);
- const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-x2','connector-repair');
+ const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-x2','body-summary');await openBodyInspection(page,{touch:true});
  await expect(page.getByTestId('connector-part-A')).toHaveAttribute('aria-pressed','true');
  await tap(page,'connector-tool-stripper');await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('матрицей X2');
  await tap(page,'connector-tool-crimper');await tap(page,'connector-wire');await expect(page.getByTestId('connector-stage')).toContainText('Осмотри обжим');
  await page.getByTestId('connector-stage').scrollIntoViewIfNeeded();expect(await page.getByTestId('connector-repair').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await screenshot(page,testInfo,'connector-crimp');
- const {resumed:p,errors:after}=await reopenCurrent(page,source,'doorWork','connector-repair');
+ const {resumed:p,errors:after}=await reopenCurrent(page,source,'doorWork','body-summary');await openBodyInspection(p,{touch:true});
  const c=id=>tap(p,'connector-'+id),{click,phase,chooseMode,measure}=controls(p);
  const clear=()=>p.getByTestId('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}).tap();
  // Part options exist only in extracted stage. The crimped stage retains
@@ -152,10 +152,10 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
  // Existing normal/family contract also requires repeatability A→B→A.
  await click('Положение двери A');await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await clear();
  await expect(p.getByTestId('door-trace')).toContainText('3/3');
- await click('Выдать автомобиль');await phase('Контроль результата');await expect(p.getByTestId('message')).toContainText('направляющей');
+ await expect(p.getByRole('button',{name:'Выдать автомобиль',exact:true})).toBeDisabled();await expect(p.getByTestId('body-issue-readiness')).toContainText('направляющей');
  await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
  await expect(p.getByTestId('body-checklist')).toContainText('7/7');await click('Выдать автомобиль');
- await completedOnce(p,source,'doorWork');await screenshot(p,testInfo,'connector-fresh-tab-done');
+ await closeBodyInspection(p,{touch:true});await openPanel(p);await completedOnce(p,source,'doorWork');await screenshot(p,testInfo,'connector-fresh-tab-done');
  expect([...errors,...after]).toEqual([]);
  await p.close();
 });

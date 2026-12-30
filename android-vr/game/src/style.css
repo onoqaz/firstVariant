@@ -201,3 +201,6 @@
 .immersive.contact-open .contact-closeup{width:100%;max-width:680px;align-self:center;display:grid;gap:8px}
 .immersive.contact-open .contact-closeup .contact-scene{max-width:600px;margin-inline:auto}
 .immersive.contact-open .contact-closeup button{min-height:44px}
+
+/* Door close-up: a recorded slot and the next repeatability sample use different states. */
+.door-trace .next{border-color:#d9b675;background:#3b3529}.door-trace .next strong{color:#ffe1a2}.body-checklist .control-grid>div{min-width:0;display:grid;gap:3px}.body-checklist [data-recorded='false']{color:#ebcf9a}.body-checklist [data-recorded='true']{color:#b8dbcb}

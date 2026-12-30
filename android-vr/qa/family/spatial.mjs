@@ -140,3 +140,10 @@ export async function closeNtcInspection(page,{touch=false}={}){
  const popup=page.getByRole('dialog',{name:'Контроль ECT под капотом'}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
  await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
 }
+
+/** The actual driver's door is the only entry to its working close-up. */
+export async function openBodyInspection(page,options={}){await openPhysicalInspection(page,options,[-1.02,1.48,-.68],'Дверь · привод и X2','Работа у двери');}
+export async function closeBodyInspection(page,{touch=false}={}){
+ const popup=page.getByRole('dialog',{name:'Работа у двери'}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
+ await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
+}

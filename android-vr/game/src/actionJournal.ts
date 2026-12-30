@@ -2,6 +2,8 @@ import type {Action,GameState} from './model';
 import {orderBySeed} from './data/orderCatalog';
 import {smokeLogTarget} from './smokeWorld';
 import {careerEvidence} from './orderEvidence';
+import {bodyChecks} from './bodyModel';
+import {isBody} from './instrument';
 
 export const ACTION_LOG_KEY='contact-action-log-v1';
 const VERSION=1,MAX_EVENTS=1200,MAX_BYTES=512*1024;
@@ -45,6 +47,7 @@ function selected(v:unknown,depth=0):Data{
 }
 function publicChecklist(s:GameState):Data|undefined{
  if(s.phase!=='diagnose'&&s.phase!=='retest')return undefined;
+ if(isBody(s.variant)){const rows=bodyChecks(s.body||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}
  const plan=careerEvidence(s,s.phase==='retest');
  return {recorded:plan.rows.filter(row=>row.recorded).length,total:plan.rows.length,alternative:plan.alternative};
 }
@@ -52,6 +55,7 @@ function publicChecklist(s:GameState):Data|undefined{
 function publicStage(s:GameState):Data|undefined{
  if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}
  if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
+ if(isBody(s.variant)){const stage:Data={position:s.doorPosition??'A',recordCount:s.body?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;if(s.doorWork){stage.traceCount=s.doorWork[s.repaired?'after':'before'].length;stage.stage=s.doorWork.connector.stage;}return stage;}
  if(s.contactWork)return {stage:s.contactWork.stage};
  return undefined;
 }
@@ -62,7 +66,7 @@ function viewport():Data{
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){

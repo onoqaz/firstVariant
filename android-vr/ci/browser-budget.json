@@ -1,7 +1,12 @@
 {
   "schema": 1,
-  "profile": "W71-save-hotpath-exact-course-build-reuse",
-  "families": {},
+  "profile": "W72-world-door-repeatability",
+  "families": {
+    "body": [
+      "order.0018",
+      "order.0019"
+    ]
+  },
   "systems": {},
   "smoke": true,
   "course": "none"

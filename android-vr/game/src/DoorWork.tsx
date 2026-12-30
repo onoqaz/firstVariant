@@ -24,7 +24,7 @@ export function DoorMotion({state:s,run}:{state:GameState;run:(a:Action)=>void})
 export function DoorTrace({state:s}:{state:GameState}){
  if(!s.doorWork||s.phase==='repair')return null;
  const list=s.doorWork[s.repaired?'after':'before'];
- return <div className="task" data-testid="door-trace"><b>Повторяемость A → B → A · {list.length}/3</b><div className="door-trace">{(['A','B','A'] as const).map((p,i)=><span key={i} className={list[i]?'complete':''}>{p}<strong>{list[i]?list[i].voltage.toFixed(2)+' В':'— В'}</strong></span>)}</div><span className="tiny">{traceInstruction(s.doorWork,s.repaired)}</span></div>;
+ return <div className="task" data-testid="door-trace"><b>Повторяемость A → B → A · {list.length}/3</b><div className="door-trace">{(['A','B','A'] as const).map((p,i)=><span key={i} data-testid={'door-trace-step-'+(i+1)} data-status={list[i]?'recorded':i===list.length?'next':'waiting'} className={list[i]?'complete':i===list.length?'next':''}>{i+1}. Дверь {p}<strong>{list[i]?list[i].voltage.toFixed(2)+' В':i===list.length?'Следующий замер':'—'}</strong></span>)}</div><span className="tiny" data-testid="door-trace-condition" aria-live="polite">{traceInstruction(s.doorWork,s.repaired)}{list.length===2?' Первый замер A не заменяет возврат в A.':''}</span></div>;
 }
 const tools:Record<ConnectorTool,string>={tester:'Тестер целостности',extractor:'Экстрактор X2',pick:'Шило',stripper:'Съёмник изоляции',crimper:'Клещи X2',pliers:'Пассатижи',inspect:'Лупа'};
 const accessible=(fn:()=>void)=>(e:KeyboardEvent<SVGGElement>)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};
