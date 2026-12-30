@@ -46,5 +46,9 @@
   "skill.timing": {
     "nameTextUid": "text.skill.timing.name",
     "descriptionTextUid": "text.skill.timing.description"
+  },
+  "skill.ignition": {
+    "nameTextUid": "text.skill.ignition.name",
+    "descriptionTextUid": "text.skill.ignition.description"
   }
 }

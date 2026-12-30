@@ -23,5 +23,7 @@
   "ntcBias": "fault.0022",
   "ntcReturn": "fault.0023",
   "timingThermal": "fault.0024",
-  "timingReference": "fault.0025"
+  "timingReference": "fault.0025",
+  "ignitionBreaker": "fault.0026",
+  "ignitionCondenser": "fault.0027"
 }

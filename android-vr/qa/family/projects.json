@@ -151,5 +151,17 @@
         "uid": "order.0001"
       }
     ]
+  },
+  {
+    "name": "ignition",
+    "spec": "ignition.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0026"
+      },
+      {
+        "uid": "order.0027"
+      }
+    ]
   }
 ]

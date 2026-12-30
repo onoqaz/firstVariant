@@ -5,7 +5,8 @@
     "bodyProfile": "sedan",
     "visualStyle": "vaz-2101",
     "compatibleFamilyUids": [
-      "family.voltage-drop"
+      "family.voltage-drop",
+      "family.ignition"
     ],
     "capabilities": {
       "electrical": "12v",

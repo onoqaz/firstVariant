@@ -123,5 +123,15 @@
     "seed": 24,
     "caseId": "L3-UOZ-B",
     "fault": "timingReference"
+  },
+  "order.0026": {
+    "seed": 25,
+    "caseId": "L2-IGN-A",
+    "fault": "ignitionBreaker"
+  },
+  "order.0027": {
+    "seed": 26,
+    "caseId": "L2-IGN-B",
+    "fault": "ignitionCondenser"
   }
 }

@@ -1,9 +1,10 @@
 {
   "schema": 1,
-  "profile": "W92-real-vaz-21073-central-injection",
+  "profile": "W93-contact-ignition-repairs-vaz2101",
   "families": {
-    "starter": [
-      "order.0005"
+    "ignition": [
+      "order.0026",
+      "order.0027"
     ]
   },
   "systems": {},

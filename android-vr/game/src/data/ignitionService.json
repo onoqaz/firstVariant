@@ -1,0 +1,24 @@
+{
+  "position": [
+    -0.26,
+    1.51,
+    0.7
+  ],
+  "label": "Распределитель зажигания · трамблёр",
+  "dialog": "Распределитель зажигания",
+  "components": {
+    "breaker": {
+      "label": "Контактная группа прерывателя",
+      "fault": "ignitionBreaker"
+    },
+    "condenser": {
+      "label": "Конденсатор",
+      "fault": "ignitionCondenser"
+    }
+  },
+  "source": {
+    "engine": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
+    "distributor": "https://ride-classic.com/sites/default/files/books/2020-07/instrukciya-po-ekspl-vaz-2101.pdf#page=22",
+    "scope": "Рис. 40 руководства ВАЗ-21011/21013, состав узла; не заводская схема, параметры и действия симулированы."
+  }
+}
