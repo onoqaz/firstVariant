@@ -52,8 +52,9 @@ export function harnessWorldTarget(s:GameState,id:HarnessWorldId):boolean{
  if(id==='harness-end-F1'||id==='harness-end-L1'){
   const n=id==='harness-end-F1'?'F1':'L1';return h.phase==='locate'?!h.ends.includes(n):h.phase==='checked'&&h.ends.includes(n);
  }
- if(id==='harness-transmitter'||id.startsWith('harness-node-'))return h.phase==='locate';
- if(id.startsWith('harness-segment-'))return (h.phase==='locate'||h.phase==='confirmed')&&id!=='harness-segment-n1';
+ if(id==='harness-transmitter')return h.phase==='locate';
+ if(id.startsWith('harness-node-'))return h.phase==='locate'&&(h.tool==='receiver'||h.tool==='tester');
+ if(id.startsWith('harness-segment-'))return (h.phase==='locate'||h.phase==='confirmed')&&h.tool==='cutters'&&id!=='harness-segment-n1';
  if(id.startsWith('harness-joint-'))return jointsStage(h);
  if(id.startsWith('harness-wire-'))return h.phase==='removed';
  if(id.startsWith('harness-tool-'))return id==='harness-tool-receiver'||id==='harness-tool-tester'?h.phase==='locate':id==='harness-tool-cutters'?h.phase==='locate'||repairStage(h):repairStage(h);

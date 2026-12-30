@@ -63,7 +63,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   if(!scenario.opened){
    // An unmeasured wrong section is an actual legal physical attempt. It
    // doesn't trigger a hidden correct-answer check before cutting.
-   await hc('tool-cutters');await world('F1','X1','F1 — X1');await expect(feedback).toContainText('удалён');
+   await hc('tool-cutters');await expect(h('node-X1')).toHaveAttribute('role','img');await expect(h('segment-s0')).toHaveAttribute('role','button');await world('F1','X1','F1 — X1');await expect(feedback).toContainText('удалён');
    await frame('wrong-section-real-gap');
    await splice();await expect(page.getByTestId('right-headlamp-status')).toHaveClass('dim');
    await hc('finish');await phase('Контроль результата');await expect(feedback).toContainText('тусклее');
@@ -73,7 +73,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   }else{
    // Optional trace and two-point measurement stay useful on actual touch
    // input, with no required record on another branch.
-   await hc('transmitter');await hc('node-N1');await hc('node-'+scenario.a);await hc('node-'+scenario.b);
+   await hc('transmitter');await expect(h('node-N1')).toHaveAttribute('role','button');await expect(h('segment-'+scenario.section)).toHaveAttribute('role','img');await hc('node-N1');await hc('node-'+scenario.a);await hc('node-'+scenario.b);
    await expect(h('tone-N1')).toContainText('Слабая наводка');await expect(h('tone-'+scenario.b)).toContainText('Тона нет');
    await hc('transmitter');await hc('tool-tester');
    await hc('node-'+scenario.a);await hc('node-N1');await expect(h('first-probe')).toHaveText(scenario.a);

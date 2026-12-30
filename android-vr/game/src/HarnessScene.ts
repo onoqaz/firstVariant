@@ -53,9 +53,9 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
   const lamp=new T.Mesh(new T.SphereGeometry(point ? .048 : .032,9,7),new T.MeshBasicMaterial({color:colors.neutral}));lamp.position.set(0,.065,.065);base.add(lamp);
   hitAt(id,p,point ? .135 : .16);items.push({id,base,lamp,label:label(shortLabel(id),p),plug});
  }
- // The confirmed segment can be cut from the actual routing, including a
- // physically selectable wrong segment. In locate mode, the isolated tester
- // exposes section selection only after a completed two-point reading.
+ // Cutters expose the actual main-branch segments, including wrong ones.
+ // Receiver and tester instead expose individual nodes; never let their
+ // hit spheres compete with a segment being cut.
  const cuts=HARNESS_SEGMENTS.map(seg=>{
   const id=`harness-segment-${seg.id}` as const,p=vec(harnessWorldAnchor(id));
   hitAt(id,p,.135);const sprite=label(seg.id.toUpperCase(),p);sprite.visible=false;return {id,sprite};
@@ -91,7 +91,7 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
   const h=harnessWorldState(s),index=HARNESS_PHASES.indexOf(h.phase),locating=h.phase==='locate',confirmed=h.phase==='confirmed',selected=h.selected;
   for(const item of items){
    const {id,base,lamp,label,plug}=item,end=id==='harness-end-F1'||id==='harness-end-L1',node=id.startsWith('harness-node-')?id.slice('harness-node-'.length) as HarnessNode:null;
-   base.visible=end||!!node||locating;label.visible=base.visible&&active&&(locating||end&&h.phase==='checked');
+   base.visible=end||!!node||locating;label.visible=base.visible&&active&&(node?harnessWorldTarget(s,id):locating||end&&h.phase==='checked');
    const tone=locating&&node?h.tones[node]:undefined;
    if(node)lamp.material.color.set(locating&&h.probe===node?'#f0c46d':tone?colors[tone]:colors.neutral);
    else if(end){const disconnected=h.ends.includes(id==='harness-end-F1'?'F1':'L1');if(plug)plug.position.x=disconnected ? .19 : .055;lamp.material.color.set(disconnected?'#e3b861':'#75d5a5');}
