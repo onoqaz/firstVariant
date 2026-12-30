@@ -1,0 +1,15 @@
+{
+  "uid": "event.6f29efa01885ebe4049dca5487a9f8",
+  "entity": "work.game.physical-starter",
+  "op": 2,
+  "state": "active",
+  "summary": "W100: starterGround .0007 physical contact repair; W99 explicit budget overage/rework.",
+  "reason": "Reuse ContactWork/GroundService and actual starter voltage; separate budget from charge.",
+  "ref": "6f29efa01885ebe4049dca5487a9f8dd62efc61b",
+  "next": "Exact qualification; migrate other physical starter/charge families gradually.",
+  "related": [
+    "order.0007",
+    "order.0035"
+  ],
+  "at": "2026-12-30T18:06:00.752Z"
+}
