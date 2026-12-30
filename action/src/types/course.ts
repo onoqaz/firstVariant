@@ -50,7 +50,7 @@ export interface SubchapterDeepDive {
 export interface RealWorkOrder {
   car: string;
   mileage: string;
-  rewardRub: number;
+  rewardRub?: number;
   complaint: string;
   liveData: { param: string; value: string; norm: string; bad?: boolean }[];
   wastedFix: string;
@@ -130,7 +130,7 @@ export interface BlindCase {
 
 export interface CourseModuleWorkOrderSummary {
   car: string;
-  rewardRub: number;
+  rewardRub?: number;
   rootCause: string;
 }
 

@@ -1,3 +1,4 @@
+import { workOrderReward } from './workOrderReward';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -342,6 +343,7 @@ export const CourseListPage: React.FC = () => {
             const doneCh = (state.completedChapters[mod.id] || []).length;
             const chPct = totalCh > 0 ? Math.min(100, Math.round((doneCh / totalCh) * 100)) : 0;
             const gameUnlocked = !isLocked && totalCh > 0 && doneCh >= totalCh;
+            const reward = workOrderReward(mod.workOrderSummary?.rewardRub);
 
             return (
               <article
@@ -395,8 +397,8 @@ export const CourseListPage: React.FC = () => {
                         <Car className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                         <span className="truncate">{mod.workOrderSummary.car}</span>
                       </span>
-                      <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                        +{mod.workOrderSummary.rewardRub.toLocaleString('ru-RU')} ₽
+                      <span className={`font-mono font-bold shrink-0 ${reward.hasReward ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-300'}`}>
+                        {reward.label}
                       </span>
                     </div>
                   )}

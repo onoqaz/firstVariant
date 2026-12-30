@@ -153,8 +153,24 @@ try{
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
  // The owner-provided M52 model is tested only as its actual course
  // replacement (no direct simulator-state injection, no real gas procedure).
+ // Validate the genuine list across all levels: archival work orders omit
+ // rewardRub intentionally; no fabricated numeric reward or prize.
+ const noReward=m=>m.workOrderSummary&&!(typeof m.workOrderSummary.rewardRub==='number'&&Number.isFinite(m.workOrderSummary.rewardRub)&&m.workOrderSummary.rewardRub>=0);
+ const absent=index.filter(noReward);assert.ok(absent.some(m=>m.id==='52'));
+ await goto('/course');await page.getByRole('heading',{name:/Ранг:/}).waitFor({state:'visible'});
+ for(const level of [1,2,3,4]){
+  await page.getByRole('button',{name:new RegExp('^Уровень '+level+':')}).click();
+  const visibleModules=index.filter(m=>m.level===level);
+  await page.waitForFunction(n=>document.querySelectorAll('article').length===n,visibleModules.length);
+  assert.equal(await page.getByText('Разбор без начисления',{exact:true}).count(),visibleModules.filter(noReward).length);
+  const real=visibleModules.find(m=>m.workOrderSummary&&!noReward(m));
+  if(real)await page.getByText('+'+real.workOrderSummary.rewardRub.toLocaleString('ru-RU')+' ₽',{exact:true}).first().waitFor({state:'visible'});
+ }
+ mark('Actual course list all four levels: '+absent.length+' reference work orders without reward visible; explicit numeric rewards preserved');
  // Only actual preceding chapter IDs are in the gated, test-only reader fixture.
- await goto('/course/52');const lpgChapter=m52.subchapters[lpgChapterIdx];
+ await goto('/course/52');
+ const orderCard=page.getByRole('button').filter({hasText:'Заказ-наряд на посту:'});
+ await orderCard.getByText('Разбор без начисления',{exact:true}).waitFor({state:'visible'});const lpgChapter=m52.subchapters[lpgChapterIdx];
  const chapterButton=page.getByRole('button').filter({has:page.getByText(lpgChapter.index+'. '+lpgChapter.title,{exact:true})});
  await chapterButton.waitFor({state:'visible'});assert.equal(await chapterButton.count(),1);
  assert.ok(await chapterButton.isEnabled(),'actual preceding reader chapters unlock this chapter');

@@ -1,3 +1,4 @@
+import { workOrderReward } from './workOrderReward';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -95,6 +96,7 @@ export const ModuleConnectionsStrip: React.FC<{ connections?: ModuleConnections 
 export const RealWorkOrderPanel: React.FC<{ workOrder?: RealWorkOrder }> = ({ workOrder }) => {
   const [open, setOpen] = useState(false);
   if (!workOrder) return null;
+  const reward = workOrderReward(workOrder.rewardRub);
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
@@ -110,8 +112,8 @@ export const RealWorkOrderPanel: React.FC<{ workOrder?: RealWorkOrder }> = ({ wo
           <div className="min-w-0">
             <div className="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-2">
               <span>Заказ-наряд на посту: {workOrder.car}</span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-black whitespace-nowrap">
-                +{workOrder.rewardRub.toLocaleString('ru-RU')} ₽
+              <span className={`px-2 py-0.5 rounded-md text-[11px] font-black whitespace-nowrap ${reward.hasReward ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                {reward.label}
               </span>
             </div>
             <p className="text-[12px] text-slate-500 dark:text-slate-400 truncate">
