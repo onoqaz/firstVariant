@@ -1,0 +1,16 @@
+{
+  "uid": "event.fbfca9ab5b3284efdb51865bf11115",
+  "entity": "work.game.tool-bag",
+  "op": 2,
+  "state": "active",
+  "summary": "W107: one bounded HUD settings sheet, simultaneous readings and unobstructed touch controls; H26 M37 precision.",
+  "reason": "Actual W106 mobile screenshot shows expanded settings encroach on E/R/Q; course source kept separate.",
+  "ref": "fbfca9ab5b3284efdb51865bf11115367f42bf21",
+  "next": "Exact budgeted qualification and HTTPS; then physical charging .0016.",
+  "related": [
+    "order.0009",
+    "order.0010",
+    "course.m37"
+  ],
+  "at": "2026-12-30T20:01:39.698Z"
+}
