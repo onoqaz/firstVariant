@@ -1,0 +1,19 @@
+{
+  "uid": "event.967ab0771a9bc9c9cc66e580cd0bd1",
+  "entity": "work.game.tool-bag",
+  "op": 2,
+  "state": "active",
+  "summary": "W104: portable tool selection and return only from Bag.",
+  "reason": "Direct player request; single selection source, world instrument operations remain physical.",
+  "ref": "967ab0771a9bc9c9cc66e580cd0bd1c94be4a41d",
+  "next": "Qualify then W105 compact collapsible HUD and attached jumper plus active meter; retain distinct tool states.",
+  "related": [
+    "order.0001",
+    "order.0004",
+    "order.0005",
+    "order.0009",
+    "order.0018",
+    "order.0032"
+  ],
+  "at": "2026-12-30T19:11:23.898Z"
+}
