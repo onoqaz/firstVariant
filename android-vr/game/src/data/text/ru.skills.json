@@ -26,5 +26,7 @@
   "text.skill.ignition.name": "Контактное зажигание",
   "text.skill.ignition.description": "Прерыватель, конденсатор, распределитель; безопасная модель снятых деталей.",
   "text.skill.injector.name": "Форсунки",
-  "text.skill.injector.description": "Электрическая проверка отдельной форсунки; отклик не доказывает расход и факел."
+  "text.skill.injector.description": "Электрическая проверка отдельной форсунки; отклик не доказывает расход и факел.",
+  "text.skill.adaptation.name": "Инженерная адаптация",
+  "text.skill.adaptation.description": "Подбор совместимых компонентов, смета, обратимость и функциональный контроль."
 }

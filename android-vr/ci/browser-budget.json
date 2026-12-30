@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W96-injector-tester",
+  "profile": "W97-headlamp-relay-upgrade",
   "families": {
-    "injector": [
-      "order.0032"
+    "relay-upgrade": [
+      "order.0033"
     ]
   },
   "systems": {},

@@ -158,5 +158,10 @@
     "seed": 31,
     "caseId": "L2-INJ-A",
     "fault": "injectorOpen"
+  },
+  "order.0033": {
+    "seed": 32,
+    "caseId": "L4-ADAPT-A",
+    "fault": "relayUpgrade"
   }
 }

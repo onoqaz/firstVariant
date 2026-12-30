@@ -6,7 +6,8 @@
     "visualStyle": "vaz-2101",
     "compatibleFamilyUids": [
       "family.voltage-drop",
-      "family.ignition"
+      "family.ignition",
+      "family.relay-upgrade"
     ],
     "capabilities": {
       "electrical": "12v",

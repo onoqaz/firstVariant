@@ -1,0 +1,176 @@
+{
+  "position": [
+    0.47,
+    1.53,
+    0.61
+  ],
+  "label": "Релейный поджгут · правая фара",
+  "dialog": "Релейная доработка фар",
+  "source": "https://www.hella.co.nz/en/about-us/technology/relays-and-flasher-units/elimating-voltage-spikes/",
+  "budget": 2800,
+  "labor": 450,
+  "testing": 200,
+  "parts": {
+    "relay": [
+      {
+        "id": "R12",
+        "label": "R12 · обмотка 12 В, нормально разомкнутый",
+        "price": 550,
+        "compatible": true
+      },
+      {
+        "id": "R24",
+        "label": "R24 · похожий донор, обмотка 24 В",
+        "price": 250,
+        "compatible": false
+      }
+    ],
+    "socket": [
+      {
+        "id": "Q1",
+        "label": "Q1 · согласованная колодка",
+        "price": 300,
+        "compatible": true
+      },
+      {
+        "id": "Q2",
+        "label": "Q2 · похожий корпус, другая фиксация",
+        "price": 150,
+        "compatible": false
+      }
+    ],
+    "fuse": [
+      {
+        "id": "F1",
+        "label": "F1 · согласованная защита комплекта",
+        "price": 200,
+        "compatible": true
+      },
+      {
+        "id": "FX",
+        "label": "FX · защита не подтверждена",
+        "price": 100,
+        "compatible": false
+      }
+    ],
+    "harness": [
+      {
+        "id": "H1",
+        "label": "H1 · защищённый комплект по паспорту",
+        "price": 700,
+        "compatible": true
+      },
+      {
+        "id": "H2",
+        "label": "H2 · донорский комплект, повышенное сопротивление",
+        "price": 350,
+        "compatible": false
+      },
+      {
+        "id": "H3",
+        "label": "H3 · тот же согласованный комплект, срочная доставка",
+        "price": 1450,
+        "compatible": true
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "source",
+      "label": "Защищённый источник",
+      "x": 58,
+      "y": 38
+    },
+    {
+      "id": "command",
+      "label": "Штатная команда",
+      "x": 58,
+      "y": 165
+    },
+    {
+      "id": "return",
+      "label": "Масса управления",
+      "x": 58,
+      "y": 226
+    },
+    {
+      "id": "p30",
+      "label": "30",
+      "x": 174,
+      "y": 38
+    },
+    {
+      "id": "p86",
+      "label": "86",
+      "x": 174,
+      "y": 165
+    },
+    {
+      "id": "p85",
+      "label": "85",
+      "x": 174,
+      "y": 226
+    },
+    {
+      "id": "p87",
+      "label": "87",
+      "x": 259,
+      "y": 102
+    },
+    {
+      "id": "lamp",
+      "label": "Фара",
+      "x": 339,
+      "y": 102
+    },
+    {
+      "id": "fuseIn",
+      "label": "F1 вход",
+      "x": 34,
+      "y": 102
+    },
+    {
+      "id": "fuseOut",
+      "label": "F1 выход",
+      "x": 104,
+      "y": 102
+    }
+  ],
+  "links": [
+    {
+      "id": "feed",
+      "a": "source",
+      "b": "fuseIn"
+    },
+    {
+      "id": "power",
+      "a": "fuseOut",
+      "b": "p30"
+    },
+    {
+      "id": "command",
+      "a": "command",
+      "b": "p86"
+    },
+    {
+      "id": "return",
+      "a": "return",
+      "b": "p85"
+    },
+    {
+      "id": "out",
+      "a": "p87",
+      "b": "lamp"
+    }
+  ],
+  "fixture": {
+    "sourceV": 12.4,
+    "loadR": 2.8,
+    "stockFeedR": 0.35,
+    "relayFeedR": 0.06,
+    "wornFeedR": 0.7,
+    "groundFaultR": 0.8,
+    "groundCleanR": 0.015
+  },
+  "scope": "Фиктивный защищённый стенд. Цены и электрические параметры условные, не заводские параметры ВАЗ и не руководство по монтажу."
+}

@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {scenarioRef} from './projectRegistry.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
+import {aimAndUseTouch} from './spatial.mjs';
+const service=JSON.parse(readFileSync(new URL('../../game/src/data/relayUpgrade.json',import.meta.url),'utf8'));
+const sc=scenarioRef('relay-upgrade','L4-ADAPT-A');
+test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+test(`${sc.caseId}: physical headlamp relay upgrade, wrong donor and original ground`,async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('upgrade-'+name),message=page.getByTestId('message');
+ const use=async name=>id(name).tap({timeout:15000});
+ const result=async(state,label)=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('aria-label',label);};
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const selectParts=async relay=>{for(const part of [relay,'Q1','F1','H1'])await use('part-'+part);};
+ const connect=async()=>{for(const link of service.links){await use('node-'+link.a);await use('node-'+link.b);}};
+ const reading=async(a,b,expected)=>{await use('probe-'+a);await use('probe-'+b);await expect(id('reading')).toContainText(expected);await use('clear-probes');};
+ const calc=(feed,ground)=>{const f=service.fixture,amps=f.sourceV/(f.loadR+feed+ground);return {lamp:(amps*f.loadR).toFixed(2),ground:(amps*ground).toFixed(2)};};
+ const f=service.fixture,before=calc(f.stockFeedR,f.groundFaultR),after=calc(f.relayFeedR,f.groundCleanR);
+ expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
+ await closePanel(page);await aimAndUseTouch(page,...service.position,service.label);const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();
+ await use('light');await result('dim','Тускло');await use('meter');await reading('lampPlus','lampMinus',before.lamp);await reading('lampMinus','batteryMinus',before.ground);await frame('original-ground-loss');await use('meter');await use('light');await use('power');await use('begin');await phase('Ремонт');await selectParts('R24');await use('part-FX');await expect(message).toContainText('нельзя подключать');await connect();await use('assemble');await phase('Контроль результата');await use('power');await use('light');await result('off','Не горит');await use('finish');await expect(message).toContainText('не готова');await frame('wrong-donor');
+ await use('retry');await phase('Диагностика');await use('power');await use('begin');await selectParts('R12');await connect();await use('assemble');await use('power');await use('light');await result('dim','Тускло');await frame('relay-does-not-mask-ground');await use('light');await use('power');await use('begin');await use('ground');await use('clean');await use('ground');await use('assemble');await phase('Контроль результата');await use('power');await use('light');await result('bright','Горит ярко');await use('meter');await reading('lampPlus','lampMinus',after.lamp);await reading('lampMinus','batteryMinus',after.ground);await use('meter');await frame('protected-branch-restored');await use('light');await result('off','Не горит');await use('light');await result('bright','Горит ярко');await use('finish');await phase('Заказ выдан');
+ await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap({timeout:15000});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

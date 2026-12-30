@@ -40,5 +40,8 @@
   },
   "family.injector": {
     "presentationId": "injector"
+  },
+  "family.relay-upgrade": {
+    "presentationId": "relay-upgrade"
   }
 }

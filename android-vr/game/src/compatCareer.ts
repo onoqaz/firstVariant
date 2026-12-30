@@ -46,7 +46,7 @@ export const COMPAT_JOBS:CompatJob[]=[
  {id:'K-05',name:'Обоснованный отказ',brief:'Клиент просит недокументированную замену элемента обязательной безопасности на похожий донор неизвестного происхождения. Штатное соответствие не подтверждено. Испытание либо установка не разрешены.',budget:1000,safety:true,voltage:0,logic:'',connector:'',mount:'',current:0,peak:0,maxHeat:0,maxOff:0,minCycles:0,reward:160,parts:[]}
 ];
 export const COMPAT_IDS=COMPAT_JOBS.map(j=>j.id);
-export const compatCost=(c:Candidate)=>c.part+c.adapter+c.labor+c.testing+c.delivery;
+export const compatCost=(c:Pick<Candidate,'part'|'adapter'|'labor'|'testing'|'delivery'>)=>c.part+c.adapter+c.labor+c.testing+c.delivery;
 export type Check={label:string;pass:boolean;detail:string};
 export function compatPassport(job:CompatJob,c:Candidate,setup:CompatSetup):Check[]{
  const adapted=setup===c.setup&&(setup==='catalog'||setup==='kit')&&c.docs;

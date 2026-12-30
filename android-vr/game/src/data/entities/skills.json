@@ -54,5 +54,9 @@
   "skill.injector": {
     "nameTextUid": "text.skill.injector.name",
     "descriptionTextUid": "text.skill.injector.description"
+  },
+  "skill.adaptation": {
+    "nameTextUid": "text.skill.adaptation.name",
+    "descriptionTextUid": "text.skill.adaptation.description"
   }
 }
