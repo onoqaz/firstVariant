@@ -1,12 +1,10 @@
 {
   "schema": 1,
-  "profile": "W107-bounded-exclusive-hud-options",
+  "profile": "W108-physical-charge-regulator",
   "families": {
-    "relay": [
-      "order.0009"
-    ],
-    "mixture": [
-      "order.0010"
+    "charge": [
+      "order.0016",
+      "order.0017"
     ]
   },
   "systems": {},
