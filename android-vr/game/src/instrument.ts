@@ -35,7 +35,7 @@ export const isStarter=(f:Fault)=>inFamily(f,'starter');
 export const isRelay=(f:Fault)=>inFamily(f,'relay');
 export const isTrimCase=(f:Fault):f is 'intakeLeak'|'fuelSupply'=>inFamily(f,'mixture');
 export const isSpecialMeter=(f:Fault)=>isTrimCase(f)||isCharge(f)||isBody(f)||isSleep(f)||isSensor(f)||isNtc(f);
-export const noMeter=(f:Fault)=>inFamily(f,'signal')||inFamily(f,'timing')||inFamily(f,'ignition')||inFamily(f,'injector');
+export const noMeter=(f:Fault)=>inFamily(f,'signal')||inFamily(f,'timing')||inFamily(f,'ignition')||inFamily(f,'injector')||inFamily(f,'ignition-upgrade');
 export const SLEEP_POINTS:Record<SleepBranch,[ExtraPoint,ExtraPoint]>={body:['sleepBodyIn','sleepBodyOut'],audio:['sleepAudioIn','sleepAudioOut'],comfort:['sleepComfortIn','sleepComfortOut']};
 export const SENSOR_POINTS:Record<Exclude<SensorKind,'scan'>,ExtraPoint[]>={reference:['sensorRefSource','sensorRefA','sensorRefB'],ground:['sensorGndA','sensorGndB'],signalA:['sensorASignal','sensorAInput'],signalB:['sensorBSignal','sensorBInput']};
 export function meterPoints(f:Fault):Point[]{

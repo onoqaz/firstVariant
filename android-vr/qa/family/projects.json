@@ -193,5 +193,14 @@
         "uid": "order.0033"
       }
     ]
+  },
+  {
+    "name": "ignitionupgrade",
+    "spec": "ignitionupgrade.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0034"
+      }
+    ]
   }
 ]

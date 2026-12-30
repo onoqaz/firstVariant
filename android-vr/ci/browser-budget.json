@@ -1,9 +1,12 @@
 {
   "schema": 1,
-  "profile": "W97-headlamp-relayupgrade",
+  "profile": "W98-contactless-ignition",
   "families": {
-    "relayupgrade": [
-      "order.0033"
+    "ignition": [
+      "order.0027"
+    ],
+    "ignitionupgrade": [
+      "order.0034"
     ]
   },
   "systems": {},

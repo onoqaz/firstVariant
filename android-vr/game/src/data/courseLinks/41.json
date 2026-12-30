@@ -2,7 +2,8 @@
   "level": 4,
   "concepts": "Техническое задание, обратимое сопряжение, четыре испытания, полная стоимость, обоснованный отказ",
   "cases": [
-    "L4-ADAPT-A"
+    "L4-ADAPT-A",
+    "L4-ADAPT-B"
   ],
   "advancedLabs": [],
   "specializations": [

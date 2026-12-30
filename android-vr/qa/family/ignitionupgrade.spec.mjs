@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {scenarioRef} from './projectRegistry.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
+import {aimAndUseTouch} from './spatial.mjs';
+const anchor=JSON.parse(readFileSync(new URL('../../game/src/data/ignitionService.json',import.meta.url),'utf8'));
+const service=JSON.parse(readFileSync(new URL('../../game/src/data/ignitionUpgrade.json',import.meta.url),'utf8'));
+const sc=scenarioRef('ignitionupgrade','L4-ADAPT-B');
+test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+test(`${sc.caseId}: physical contactless ignition kit, shaft fit and wrong donor retry`,async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('ignupgrade-'+name),message=page.getByTestId('message');
+ const use=async name=>id(name).tap({timeout:15000});
+ const result=async state=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(page.getByTestId('ignition-world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-ignition-engine',state);};
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const removeStock=async()=>{await use('disconnect');await use('remove-distributor');await use('remove-coil');};
+ const install=async(group,part)=>{await use('part-'+part);await use('install-'+group);await use('connect-'+group);};
+ const kit=async sw=>{await install('distributor','Dshort');await install('coil','Ckit');await install('switcher',sw);await install('harness','Hkit');};
+ expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);await expect(canvas).toHaveAttribute('data-ignition-architecture','contact');
+ await closePanel(page);await aimAndUseTouch(page,...anchor.position,anchor.label);const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();
+ await use('crank');await result('cranking');await use('begin');await expect(message).toContainText('отключи питание');await use('crank');await use('power');await use('begin');await phase('Ремонт');await removeStock();await use('inspect');await expect(message).toContainText('повреждены');await frame('old-contact-damage');
+ await use('part-Dlong');await use('install-distributor');await expect(message).toContainText('Длинный вал не подходит');await expect(id('connect-distributor')).toHaveCount(0);await frame('long-shaft-refused');await kit('Sother');await use('assemble');await phase('Контроль результата');await use('power');await use('crank');await result('cranking');await use('finish');await expect(message).toContainText('не прошёл функциональный контроль');await frame('wrong-switch-no-start');
+ await use('retry');await phase('Диагностика');await use('power');await use('begin');await removeStock();await kit('Skit');await use('assemble');await phase('Контроль результата');await use('power');await use('crank');await result('running');await expect(canvas).toHaveAttribute('data-ignition-architecture','contactless');await frame('matched-kit-running');await use('finish');await phase('Заказ выдан');
+ await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap({timeout:15000});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

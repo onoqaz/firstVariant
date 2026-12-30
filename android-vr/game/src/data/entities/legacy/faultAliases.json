@@ -31,5 +31,6 @@
   "ignitionCoil": "fault.0030",
   "ignitionRotor": "fault.0031",
   "injectorOpen": "fault.0032",
-  "relayUpgrade": "fault.0033"
+  "relayUpgrade": "fault.0033",
+  "ignitionUpgrade": "fault.0034"
 }

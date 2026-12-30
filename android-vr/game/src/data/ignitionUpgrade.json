@@ -1,0 +1,110 @@
+{
+  "dialog": "Комплект бесконтактного зажигания",
+  "source": {
+    "short": "https://shop.soate.ru/komplekty-bsz/komplekt-bsz-dlya-vaz-bszv-625-01-vaz/",
+    "long": "https://shop.soate.ru/komplekty-bsz/komplekt-bsz-dlya-vaz-bszv-625-vaz/"
+  },
+  "budget": 6000,
+  "labor": 800,
+  "testing": 350,
+  "groups": [
+    {
+      "id": "distributor",
+      "label": "Датчик-распределитель",
+      "x": 84,
+      "y": 83
+    },
+    {
+      "id": "coil",
+      "label": "Катушка зажигания",
+      "x": 267,
+      "y": 83
+    },
+    {
+      "id": "switcher",
+      "label": "Коммутатор",
+      "x": 84,
+      "y": 183
+    },
+    {
+      "id": "harness",
+      "label": "Согласованный жгут",
+      "x": 267,
+      "y": 183
+    }
+  ],
+  "parts": {
+    "distributor": [
+      {
+        "id": "Dshort",
+        "label": "038.3706-01 · короткий вал, 1,2–1,3 л",
+        "price": 2000,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Dlong",
+        "label": "038.3706 · длинный вал, 1,5–1,6 л",
+        "price": 1700,
+        "compatible": false,
+        "mount": false
+      }
+    ],
+    "coil": [
+      {
+        "id": "Ckit",
+        "label": "Катушка из согласованного комплекта БСЗ",
+        "price": 900,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Cold",
+        "label": "Штатная катушка контактной системы · совместимость не подтверждена",
+        "price": 300,
+        "compatible": false,
+        "mount": false
+      }
+    ],
+    "switcher": [
+      {
+        "id": "Skit",
+        "label": "Коммутатор из согласованного комплекта",
+        "price": 1000,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Sother",
+        "label": "Похожий коммутатор · иной интерфейс сигнала",
+        "price": 450,
+        "compatible": false,
+        "mount": true
+      }
+    ],
+    "harness": [
+      {
+        "id": "Hkit",
+        "label": "Согласованный жгут комплекта",
+        "price": 400,
+        "compatible": true,
+        "mount": true
+      },
+      {
+        "id": "Hunknown",
+        "label": "Неизвестный жгут · нет подтверждённой схемы",
+        "price": 200,
+        "compatible": false,
+        "mount": false
+      },
+      {
+        "id": "Hexpress",
+        "label": "Согласованный жгут со срочной доставкой",
+        "price": 1200,
+        "compatible": true,
+        "mount": true
+      }
+    ]
+  },
+  "scope": "Фиктивная изолированная модель: цены сметные, разъёмы условные. Это не распиновка СОАТЭ, инструкция по работе с высоким напряжением или настройке УОЗ."
+}

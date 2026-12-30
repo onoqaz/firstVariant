@@ -2,7 +2,8 @@
   "level": 4,
   "concepts": "OE-кроссы, точная конфигурация, паспорт совместимости, типы замены, донорские детали",
   "cases": [
-    "L4-ADAPT-A"
+    "L4-ADAPT-A",
+    "L4-ADAPT-B"
   ],
   "advancedLabs": [],
   "specializations": [

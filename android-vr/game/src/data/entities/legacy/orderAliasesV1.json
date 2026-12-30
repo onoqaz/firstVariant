@@ -163,5 +163,10 @@
     "seed": 32,
     "caseId": "L4-ADAPT-A",
     "fault": "relayUpgrade"
+  },
+  "order.0034": {
+    "seed": 33,
+    "caseId": "L4-ADAPT-B",
+    "fault": "ignitionUpgrade"
   }
 }
