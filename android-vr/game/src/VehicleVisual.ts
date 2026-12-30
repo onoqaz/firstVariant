@@ -11,7 +11,7 @@ export const WORKSHOP_CAR_DIMENSIONS = {
  track:1.72, tyreRadius:.34, tyreWidth:.24, archRadius:.40,
 } as const;
 
-const paint=()=>new T.MeshStandardMaterial({color:'#54768b',roughness:.48,metalness:.12});
+const paint=(roughness:number)=>new T.MeshStandardMaterial({color:'#54768b',roughness,metalness:.10});
 const material=(color:string,roughness=.82)=>new T.MeshStandardMaterial({color,roughness});
 type V3=readonly [number,number,number];
 
@@ -26,8 +26,11 @@ function face(parent:T.Object3D,mat:T.Material,a:V3,b:V3,c:V3,d:V3){
 }
 
 export function addWorkshopVehicleShell(car:T.Group){
- const bodyMaterial=paint(),roofMaterial=paint(),hoodMaterial=paint();
+ // Same canonical paint colour on all parts; older low-poly panels vary in
+ // finish, not arbitrary case-dependent grime or diagnostic clues.
+ const bodyMaterial=paint(.58),roofMaterial=paint(.66),hoodMaterial=paint(.52);
  const trim=material('#293638'),rubber=material('#20272a'),steel=material('#9aa4a3',.56);
+ const moulding=material('#35423f',.88),sidewall=material('#343c3c',.94);
  const glass=new T.MeshStandardMaterial({color:'#354d58',roughness:.29,side:T.DoubleSide});
  const frame=new T.MeshStandardMaterial({color:'#344c54',side:T.DoubleSide,roughness:.8});
  const cabinTrim=new T.MeshStandardMaterial({color:'#263236',side:T.DoubleSide});
@@ -68,6 +71,8 @@ export function addWorkshopVehicleShell(car:T.Group){
   // Physical door divisions/handles; no marker IDs or selectable hit areas are moved.
   for(const z of [.39,-.55])box(sign*.89,.61,z,.014,.38,.015,trim);
   box(sign*.89,.78,-1.34,.014,.13,.016,trim);
+  // Restrained protective side moulding, inside the pre-existing vehicle envelope.
+  box(sign*.887,.52,0,.014,.045,1.47,moulding);
   box(sign*.89,.77,-.36,.028,.038,.145,steel);
   box(sign*.89,.77,-1.00,.028,.038,.145,steel);
   box(sign*.90,1.00,.17,.20,.115,.155,trim);
@@ -105,9 +110,12 @@ export function addWorkshopVehicleShell(car:T.Group){
  const glassLocal=(z:number,y:number):V3=>{const a=sidePoint(-1,z,y);return [a[0],a[1]-glassRestY,a[2]-glassRestZ];};
  const doorWindow=face(car,glass,glassLocal(.27,.91),glassLocal(-.49,.91),glassLocal(-.53,1.35),glassLocal(-.12,1.35));
  doorWindow.position.set(0,glassRestY,glassRestZ);
+ const sidewallEdge=new T.TorusGeometry(.267,.009,6,24);
  for(const x of [-WORKSHOP_CAR_DIMENSIONS.track/2,WORKSHOP_CAR_DIMENSIONS.track/2])for(const z of [-WORKSHOP_CAR_DIMENSIONS.wheelbase/2,WORKSHOP_CAR_DIMENSIONS.wheelbase/2]){
   const sign=Math.sign(x),outer=x+sign*.086;
   cylinder(x,.35,z,WORKSHOP_CAR_DIMENSIONS.tyreRadius,WORKSHOP_CAR_DIMENSIONS.tyreWidth,rubber);
+  // Subtle sidewall band, inset inside the tyre/mirror silhouette.
+  const band=add(car,sidewallEdge,sidewall,x+sign*(WORKSHOP_CAR_DIMENSIONS.tyreWidth/2-.002),.35,z);band.rotation.y=Math.PI/2;
   cylinder(outer,.35,z,.222,.020,trim);
   cylinder(outer+sign*.018,.35,z,.202,.018,steel);
   for(let i=0;i<5;i++){

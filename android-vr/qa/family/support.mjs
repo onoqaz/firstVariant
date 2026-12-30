@@ -97,7 +97,9 @@ export async function captureWorkshopSpawn(page,testInfo,label,{touch=false}={})
  if(wasOpen){const close=page.getByTestId('panel-close');if(touch)await close.tap();else await close.click();}
  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
  const pose=await canvas.evaluate(c=>({position:c.dataset.position,yaw:c.dataset.yaw,pitch:c.dataset.pitch,bodyProfile:c.dataset.carBodyProfile,viewport:{width:innerWidth,height:innerHeight},canvas:{width:c.width,height:c.height}}));
- await testInfo.attach(label,{body:await page.screenshot(),contentType:'image/png'});
+ const png=testInfo.outputPath(label+'.png');
+ await page.screenshot({path:png});
+ await testInfo.attach(label,{path:png,contentType:'image/png'});
  await testInfo.attach(label+'-pose',{body:JSON.stringify(pose),contentType:'application/json'});
  if(wasOpen){if(touch)await toggle.tap();else await toggle.click();await expect(page.getByTestId('diagnostic-panel')).toBeVisible();}
 }

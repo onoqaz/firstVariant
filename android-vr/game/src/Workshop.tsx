@@ -29,7 +29,8 @@ import {addWorkbenchProps} from './WorkbenchProps';
 import {addPegboardProps} from './PegboardProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
-import {addWorkshopVehicleShell} from './VehicleVisual';
+import {addWorkshopVehicleShell,WORKSHOP_CAR_DIMENSIONS} from './VehicleVisual';
+import {addVehicleContactShadows} from './VehicleContactShadow';
 import {DEBUG_VISUAL_PRESETS,type DebugVisualPresetId,type DebugVisualRenderPort,type DebugVisualSnapshot,type DebugGeometryBounds} from './debugVisual';
 import {homeAnchors} from './homeAccess';
 import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
@@ -95,7 +96,11 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   };
   const marker=(x:number,y:number,z:number,id:InteractId,label:string,color='#e9bb68',visualScale=1,hitRadius=.23)=>{
     const a=new T.Mesh(new T.SphereGeometry(.095,12,10),new T.MeshBasicMaterial({color}));a.position.set(x,y,z);scene.add(a);
-    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide}));a.add(ring);a.scale.setScalar(visualScale);
+    // Only the larger generic gold cue is quieter. Explicit small/probe cues
+    // and the independently measured hit sphere keep their original size.
+    const quieter=color==='#e9bb68'&&visualScale>=.85;
+    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide,...(quieter?{transparent:true,opacity:.76,depthWrite:false}:{})}));
+    a.add(ring);a.scale.setScalar(quieter?visualScale*.80:visualScale);
     const hit=new T.Mesh(new T.SphereGeometry(hitRadius,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(a.position);scene.add(hit);
     targetList.push({mesh:hit,id,label});if(id in POINTS)pointPositions.set(id as Point,a.position.clone());return a;
   };
@@ -317,6 +322,9 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   register(npc,'master',npcLabel('master','target'));
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
+  // Floor sibling: the contact cue neither contributes to the vehicle bounds
+  // nor enters the interaction registry or physical collision geometry.
+  addVehicleContactShadows(scene,car.position,WORKSHOP_CAR_DIMENSIONS);
   const {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin}=addWorkshopVehicleShell(car);
   txt('К 021 КТ',.40,.10,0,.43,1.185,0,'#26302c','#d8d9cd');
   const lm=left.material as T.MeshStandardMaterial,rm=right.material as T.MeshStandardMaterial;
