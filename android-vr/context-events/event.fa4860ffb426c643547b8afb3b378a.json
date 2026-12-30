@@ -1,0 +1,15 @@
+{
+  "uid": "event.fa4860ffb426c643547b8afb3b378a",
+  "entity": "work.game.physical-ignition",
+  "op": 2,
+  "state": "released",
+  "summary": "W93: контактное зажигание ВАЗ-2101, прерыватель и конденсатор, два новых заказа опубликованы.",
+  "reason": "HTTPS Pages52775335890, точная квалификация 5/30 game52774331225.",
+  "ref": "fa4860ffb426c643547b8afb3b378ad62b519da5",
+  "next": "Добавить отдельный электронный модуль и парные цилиндры ВАЗ-21073.",
+  "related": [
+    "work.game.real-vehicles",
+    "work.game.web"
+  ],
+  "at": "2026-12-30T14:58:42.744Z"
+}
