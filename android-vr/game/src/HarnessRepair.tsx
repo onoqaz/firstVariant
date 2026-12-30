@@ -15,7 +15,7 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
  const index=HARNESS_PHASES.indexOf(h.phase),chosen=h.selected&&h.selected!=='n1'?h.selected:null,mainSegments=HARNESS_SEGMENTS.filter(seg=>seg.id!=='n1'),checking=h.phase==='locate'&&h.tool==='tester'&&!h.transmitter,partners=checking&&h.probe?harnessPartners(h.probe):[];
  return <section className="card harness-card" aria-label="Ремонт жгута" data-testid="harness-repair">
   <h3>Жгут правой фары · трассировка и ремонт</h3>
-  <p className="tiny">Паспорт этой машины: медная жила класса K1, изоляция H, гильза K1 и клеевые манжеты; ремонт секции согласован, соседние жилы не трогаем. Условия относятся к игровой машине.</p>
+  <p className="tiny">Паспорт этой машины: медная жила класса K1, изоляция H, гильза K1 и клеевые манжеты; для замены участка основной ветви; соседние жилы не трогаем. Условия относятся к игровой машине.</p>
   <strong data-testid="harness-stage">{HARNESS_PHASE_LABELS[h.phase]}</strong>
   <div className="harness-steps" aria-label="Этапы ремонта">{['Поиск','Участок','Удаление','Зачистка','Манжеты','Обжим','Усадка','Контроль','Сборка'].map((x,i)=><span key={x} className={index>=i?'complete':''}>{index>i?'✓ ':''}{x}</span>)}</div>
   <div className="control-grid">

@@ -20,11 +20,21 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await expect(page.getByTestId('order-checklist')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Взять мультиметр',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Подтвердить повреждённую секцию',exact:true})).toHaveCount(0);
-  await closePanel(page);
+  const schemeAction=async locator=>{if(touch)await locator.tap();else await locator.click();};
+  await schemeAction(page.getByTestId('order-scheme-open'));
+  const sheet=page.getByTestId('schematic-point-batteryPlus');
+  await expect(sheet).toBeVisible();await expect(sheet).not.toHaveAttribute('role','button');await expect(sheet).not.toHaveAttribute('tabindex','0');
+  await expect(page.getByTestId('schematic-meter')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Взять прибор',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Записать показание со схемы',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Снять щупы со схемы',exact:true})).toHaveCount(0);
+  await schemeAction(page.getByRole('button',{name:'Вернуться к заказу',exact:true}));
+  await expect(page.getByTestId('harness-world-info')).toBeVisible();await closePanel(page);
   const canvas=page.getByTestId('workshop-canvas'),popup=page.getByRole('dialog',{name:'Жгут под капотом'}),stage=page.getByTestId('harness-stage'),feedback=page.getByTestId('message');
   const h=key=>page.getByTestId('harness-'+key);
   const use=async locator=>{if(touch)await locator.tap();else await locator.click();};
   const hc=key=>use(h(key));
+  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
   const open=()=>openHarnessInspection(page,{touch}),close=()=>closeHarnessInspection(page,{touch});
   const world=async(a,b,label)=>{await close();await (touch?aimAndUseTouch:aimAndUseFast)(page,...between(a,b,.5),'Участок жгута · '+label);await expect(popup).toBeVisible();};
   const disconnect=async()=>{
@@ -54,7 +64,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    // An unmeasured wrong section is an actual legal physical attempt. It
    // doesn't trigger a hidden correct-answer check before cutting.
    await hc('tool-cutters');await world('F1','X1','F1 — X1');await expect(feedback).toContainText('удалён');
-   await testInfo.attach('wrong-section-real-gap',{body:await page.screenshot(),contentType:'image/png'});
+   await frame('wrong-section-real-gap');
    await splice();await expect(page.getByTestId('right-headlamp-status')).toHaveClass('dim');
    await hc('finish');await phase('Контроль результата');await expect(feedback).toContainText('тусклее');
    expect(await page.evaluate(()=>window.contactDebug.status())).toMatchObject({uid:order.uid,phase:'retest',xp:0,cash:0});
@@ -68,7 +78,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await hc('transmitter');await hc('tool-tester');
    await hc('node-'+scenario.a);await hc('node-N1');await expect(h('first-probe')).toHaveText(scenario.a);
    await hc('node-'+scenario.b);await expect(h('reading-'+scenario.section)).toContainText('OL');
-   await testInfo.attach('optional-touch-trace',{body:await page.screenshot(),contentType:'image/png'});
+   await frame('optional-touch-trace');
   }
   await hc('tool-cutters');
   if(touch){await hc('segment-'+scenario.section);}else{await world(scenario.a,scenario.b,scenario.a+' — '+scenario.b);}
