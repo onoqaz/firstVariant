@@ -1,13 +1,16 @@
 {
   "schema": 1,
-  "profile": "W101-physical-starter-feed",
+  "profile": "W102-world-tool-rail",
   "families": {
-    "starter": [
-      "order.0006",
-      "order.0007"
+    "relay": [
+      "order.0009"
     ]
   },
-  "systems": {},
+  "systems": {
+    "world-economy": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }

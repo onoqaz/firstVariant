@@ -79,6 +79,10 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await click('Сумка');await expect(page.getByTestId('lamp-owned')).toContainText('В твоём наборе');await expect(button('Уже куплена')).toBeDisabled();
  await economy(100,1050);expect((await current(page)).cafeQuest.phase).toBe('offered');await click('Вернуться к заказу');
 
+ // Preserve an actual UI-exported normal save for a short alternate next-order route.
+ const [ownedExport]=await Promise.all([page.waitForEvent('download'),button('Скачать сохранение').click()]);
+ const ownedPath=await ownedExport.path();
+
  // Unique independent control-lamp experience on the next actual normal
  // supply case. Its observation does not fabricate a meter evidence row.
  await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases['order.0002'].seed));await click('Следующий заказ');await phase('Знакомство');
@@ -145,5 +149,28 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0002');
  await economy(180,1550);expect((await current(page)).ownedLamp).toBe(true);expect((await current(page)).cafeQuest.phase).toBe('done');
  await click('КПК');await expect(page.locator('.archive-order')).toHaveCount(1);
+ // Reopen the actual exported owned-lamp shift; the next relay order offers both tools.
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByLabel('Загрузить сохранение').setInputFiles(ownedPath);
+ await phase('Заказ выдан');await economy(100,1050);
+ await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases['order.0008'].seed));
+ await click('Следующий заказ');await phase('Знакомство');await click('Принять заказ');await phase('Диагностика');
+ await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0008');
+ await closePanel(page);
+ const geometry=async()=>{
+  const lamp=id('lamp-take'),jumper=id('jumper-take'),rail=id('hud-tool-rail');
+  await expect(lamp).toBeVisible();await expect(jumper).toBeVisible();await expect(lamp).toBeEnabled();await expect(jumper).toBeEnabled();
+  const rects=await rail.evaluate(el=>{const r=n=>{const b=n.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};};return {lamp:r(el.querySelector('[data-testid="lamp-take"]')),jumper:r(el.querySelector('[data-testid="jumper-take"]')),scene:r(el.closest('.scene-frame'))};});
+  expect(rects.lamp.bottom).toBeLessThan(rects.jumper.top);
+  for(const box of [rects.lamp,rects.jumper]){expect(box.left).toBeGreaterThanOrEqual(rects.scene.left);expect(box.right).toBeLessThanOrEqual(rects.scene.right);expect(box.bottom).toBeLessThanOrEqual(rects.scene.bottom);}
+ };
+ await geometry();
+ await page.setViewportSize({width:390,height:844});await geometry();
+ await frame(page,testInfo,'relay-tool-rail-mobile');
+ await id('lamp-take').tap();await expect(id('hud-control-lamp')).toBeVisible();await expect(id('jumper-take')).toHaveCount(0);
+ await id('control-lamp-return').tap();await geometry();
+ await id('jumper-take').tap();await expect(id('hud-jumper')).toBeVisible();await expect(id('lamp-take')).toHaveCount(0);
+ await id('jumper-return').tap();await geometry();
+ expect((await current(page)).ownedLamp).toBe(true);await economy(100,1050);
  expect(errors).toEqual([]);
 });
