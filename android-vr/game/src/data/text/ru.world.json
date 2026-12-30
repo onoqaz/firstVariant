@@ -106,5 +106,19 @@
   "text.world.orientation.static": "Схема с остановки, не GPS. Показывает расположение мест, а не текущее положение героя.",
   "text.world.orientation.toSto": "Путь от остановки до СТО",
   "text.world.orientation.reference": "Точка отсчёта",
-  "text.world.orientation.branches": "Другие места по дороге"
+  "text.world.orientation.branches": "Другие места по дороге",
+  "text.place.square.name": "Сквер у жилых домов",
+  "text.scene.route.mapSquare": "СКВЕР",
+  "text.scene.village.mapSign": "КАРТА ОТ ОСТАНОВКИ",
+  "text.scene.village.lampSign": "МАКЕТ КРУЖКА",
+  "text.scene.village.exchangeSign": "ОБМЕН КНИГАМИ",
+  "text.world.object.villageMap.label": "Карта Берёзовки",
+  "text.world.object.villageMap.scene": "Карта от остановки · открыть",
+  "text.world.object.villageMap.line.read": "Здесь та же карта, что на остановке. СТО на западе, разборка на востоке, а комната — по соседству со сквером.",
+  "text.world.object.villageLamp.label": "Фонарь на макете",
+  "text.world.object.villageLamp.scene": "Фонарь на макете · переключить",
+  "text.world.object.villageLamp.line.read": "Ребята из кружка собрали этот фонарь для выставки. Кнопка работает; к проводке улицы макет не подключён.",
+  "text.world.object.villageExchange.label": "Полка обмена книгами",
+  "text.world.object.villageExchange.scene": "Полка обмена · осмотреть",
+  "text.world.object.villageExchange.line.read": "На записке: «Взял книгу — оставь другую». У Тамары в кафе знают, кто ищет помощь, а Павел на разборке ведёт журнал деталей."
 }

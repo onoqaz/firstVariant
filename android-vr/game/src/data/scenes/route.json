@@ -676,6 +676,14 @@
           0.52,
           0.75
         ]
+      },
+      {
+        "uid": "place.square",
+        "textKey": "text.scene.route.mapSquare",
+        "point": [
+          0.32,
+          0.75
+        ]
       }
     ],
     "edges": [
@@ -698,6 +706,10 @@
       [
         "place.shop",
         "place.home"
+      ],
+      [
+        "place.cafe",
+        "place.square"
       ]
     ],
     "hereTextKey": "text.scene.route.mapHere"

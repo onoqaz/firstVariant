@@ -3,12 +3,13 @@ import {text as canonicalText,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
 import {customerFor} from './orders';
 import {homeContains,homeCanWalk} from './homeAccess';
+import {villageContains,villageCanWalk} from './villageAccess';
 import {PURCHASE_JOBS,purchaseInitial,PURCHASE_LABELS,type PurchaseSource} from './purchaseCareer';
 import {purchaseUnlocked} from './model';
 import {complaint,isStarterCase,compatUnlocked,type GameState} from './model';
-export type WorldInteract='homeJournal'|'reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision'|'buyer'|'seller'|'purchaseHistory'|'purchaseScan'|'purchaseCondition'|'purchaseCost';
+export type WorldInteract='villageMap'|'villageLamp'|'villageExchange'|'homeJournal'|'reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision'|'buyer'|'seller'|'purchaseHistory'|'purchaseScan'|'purchaseCondition'|'purchaseCost';
 export type Zone=string;
-export function zoneUid(z:number,x=0):PlaceUid{return z<5.70&&homeContains(x,z)?'place.home':x< -4.5&&z>=8.0&&z<13.3?'place.inspection':x>24.5?'place.salvage':x>9.1?(x>15.4&&x<20.45&&z>10.55?'place.shop':x>10.1&&x<14.55&&z>10.55?'place.cafe':'place.street'):z>5.45?'place.yard':'place.box';}
+export function zoneUid(z:number,x=0):PlaceUid{return z<5.70&&homeContains(x,z)?'place.home':z<5.70&&villageContains(x,z)?'place.square':x< -4.5&&z>=8.0&&z<13.3?'place.inspection':x>24.5?'place.salvage':x>9.1?(x>15.4&&x<20.45&&z>10.55?'place.shop':x>10.1&&x<14.55&&z>10.55?'place.cafe':'place.street'):z>5.45?'place.yard':'place.box';}
 export function zone(z:number,x=0):Zone{return placeLabel(zoneUid(z,x));}
 type Rect=readonly [number,number,number,number];
 // Axis-aligned footprints expanded by roughly 0.2 m for the avatar.
@@ -49,6 +50,7 @@ const obstacles:Rect[]=[
 ];
 export function canWalk(x:number,z:number):boolean {
  if(homeContains(x,z))return homeCanWalk(x,z);
+ if(villageContains(x,z))return villageCanWalk(x,z);
  // Two actual openings: garage door and pedestrian side gate.
  const inside=z>=-5.10&&z<=5.45&&Math.abs(x)<4.34;
  const gate=z>=5.10&&z<=5.70&&Math.abs(x)<3.91;
@@ -66,6 +68,9 @@ export function canWalk(x:number,z:number):boolean {
 export function worldLine(id:WorldInteract,s:GameState,presentation?:PresentationPort):{name:string;line:string}{
  const text=(uid:TextUid)=>canonicalText(uid,presentation),{npcLabel,clientLabel,buyerLabel,worldObjectLabel}=createWorldProjection(text);
  switch(id){
+  case 'villageMap':return {name:worldObjectLabel('villageMap','dialogue'),line:text('text.world.object.villageMap.line.read')};
+  case 'villageLamp':return {name:worldObjectLabel('villageLamp','dialogue'),line:text('text.world.object.villageLamp.line.read')};
+  case 'villageExchange':return {name:worldObjectLabel('villageExchange','dialogue'),line:text('text.world.object.villageExchange.line.read')};
   case 'homeJournal':return {name:worldObjectLabel('homeJournal','dialogue'),line:text('text.world.object.homeJournal.line.read')};
   case 'reception':return {name:npcLabel('reception','dialogue'),line:s.phase==='intro'?text('text.npc.reception.line.intro'):s.phase==='done'?text('text.npc.reception.line.donePrefix')+s.cash+text('text.npc.reception.line.doneSuffix'):s.phase==='repair'?text('text.npc.reception.line.repair'):text('text.npc.reception.line.complaintPrefix')+complaint(s.variant,presentation)+text('text.npc.reception.line.complaintSuffix')};
   case 'mechanic':return {name:npcLabel('mechanic','dialogue'),line:s.phase==='done'?text('text.npc.mechanic.line.done'):s.phase==='intro'?text('text.npc.mechanic.line.intro'):isStarterCase(s.variant)?text('text.npc.mechanic.line.starter'):text('text.npc.mechanic.line.default')};
