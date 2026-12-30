@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {controls,openPanel,closePanel,playerSlots,watchErrors} from '../family/support.mjs';
-import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,groundRepairTarget,closeGroundInspection,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
+import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,finishGroundContact,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
 
 // A single normal campaign, with actual touch input in a narrow viewport at the lamp step.
 test.use({hasTouch:true});
@@ -51,14 +51,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  // Earn the purchasing budget honestly in the current normal campaign,
  // using the short positive first-job flow. Existing family/normal tests
  // retain detailed negative evidence and all electrical variants.
- await route(page,[[-2.8,7.5],[-1.9,3.5]]);await openPanel(page);
- await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');await phase('Согласованный ремонт');
- await click('Выключить фары');await clearMeter();await click('Отключить питание цепи');
- await groundRepairTarget(page);
- for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();await page.getByTestId('contact-method-clean').click();
- for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
- await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
- await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+ await route(page,[[-2.8,7.5],[-1.9,3.5]]);await finishGroundContact(page);await openPanel(page);await phase('Заказ выдан');
  await expect.poll(async()=>{const s=await current(page);return s?{xp:s.xp,cash:s.cash,count:s.history.length}:null;}).toEqual({xp:100,cash:1500,count:1});
  const earned=await current(page);expect(earned.completed).toEqual([aliases['order.0001'].seed]);expect(earned.history[0].orderUid).toBe('order.0001');
  const economy=async(xp,cash)=>expect.poll(async()=>{const s=await current(page);return s?{xp:s.xp,cash:s.cash,completed:s.completed,history:s.history}:null;})

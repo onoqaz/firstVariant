@@ -10,3 +10,5 @@ export const DEFAULT_BODY_PROFILE=specification.default as BodyProfile;
 export const CHARGE_SERVICE={...specification.serviceAnchors.charge,position:specification.serviceAnchors.charge.position as [number,number,number]};
 
 export const FUSE_SERVICE={...specification.serviceAnchors.fuse,position:specification.serviceAnchors.fuse.position as [number,number,number]};
+
+export const GROUND_SERVICE={...specification.serviceAnchors.ground,position:specification.serviceAnchors.ground.position as [number,number,number],probe:{...specification.serviceAnchors.ground.probe,position:specification.serviceAnchors.ground.probe.position as [number,number,number]}};

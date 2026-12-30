@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {openPanel,closePanel,controls,playerSlots,watchErrors} from '../family/support.mjs';
-import {groundRepairTarget,closeGroundInspection,aimAndUseFast} from '../family/spatial.mjs';
+import {finishGroundContact,aimAndUseFast} from '../family/spatial.mjs';
 
 const relayService=JSON.parse(readFileSync(new URL('../../game/src/data/relayService.json',import.meta.url),'utf8')).targets;
 const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8'));
@@ -20,15 +20,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  const note=async value=>{if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();await expect(page.getByTestId('story-notebook-line')).toContainText(value);};
  const story=async(ending=false)=>{await openPanel(page);const opener=page.getByTestId('story-open');await expect(opener).toBeVisible({timeout:15000});await opener.click({timeout:15000});await expect(page.getByTestId(ending?'story-complete':'story-panel')).toBeVisible();};
  const done=async xp=>{await click('Выдать автомобиль');await phase('Заказ выдан');await expect.poll(async()=>(await primary())?.xp).toBe(xp);};
- const ground=async()=>{
-  await click('Включить фары');await click('Взять мультиметр');await measure('lampMinus','batteryMinus','3.20');
-  await click('Плохая масса');await phase('Согласованный ремонт');await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
-  // When the oxidation mechanic is present, perform its actual physical sequence;
-  // the ordinary repair gate still has to accept it (no state setup or bypass).
-  await groundRepairTarget(page);for(const id of ['contact-area-face','contact-area-seat','contact-method-clean','contact-area-face','contact-area-seat','contact-area-face','contact-area-seat'])await page.getByTestId(id).click();
-  await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');await done(100);
- };
+ const ground=async()=>{await finishGroundContact(page);await openPanel(page);await phase('Заказ выдан');await expect.poll(async()=>(await primary())?.xp).toBe(100);};
  const starter=async(uid,answer,repair,rest,load,branch,xp)=>{
   await next(uid);await click('Взять мультиметр');await measure('batteryPlus','batteryMinus',rest);
   await click('Включить пусковую нагрузку');await measure('batteryPlus','batteryMinus',load);

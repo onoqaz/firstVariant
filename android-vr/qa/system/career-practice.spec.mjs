@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
-import {groundRepairTarget,closeGroundInspection} from '../family/spatial.mjs';
+import {finishGroundContact} from '../family/spatial.mjs';
 import {loadHistoricalCampaign} from './historicalCampaign.mjs';
 
 const normalize=s=>{const {saveRevision,...rest}=s;return rest;};
@@ -41,18 +41,7 @@ test('Completed normal order practice: real diagnosis, repair and retest do not 
  await expect(page.locator('.card.order')).toContainText('Тренировка без начисления XP');
  await unchanged();
  await click('Принять заказ');await phase('Диагностика');
- await click('Включить фары');await click('Взять мультиметр');
- await measure('lampMinus','batteryMinus','3.20');await click('Плохая масса');await phase('Согласованный ремонт');
- await unchanged();
- await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
- await groundRepairTarget(page);
- for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
- await page.getByTestId('contact-method-clean').click();
- for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
- await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
- await click('Выдать автомобиль');await phase('Контроль результата');await unchanged();
- await click('Подключить питание цепи');await click('Включить фары');await measure('lampPlus','lampMinus','12.40');
- await click('Выдать автомобиль');await phase('Заказ выдан');
+ await finishGroundContact(page);await openPanel(page);await phase('Заказ выдан');
  await expect(page.getByTestId('message')).toContainText('Основной прогресс не изменился');await unchanged();
  await testInfo.attach('practice-completed-no-reward',{body:await page.screenshot(),contentType:'image/png'});
  await click('Вернуться к основной смене');await phase('Заказ выдан');

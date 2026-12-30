@@ -1,11 +1,14 @@
 import { test, expect } from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 import {controls,openPanel,closePanel,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
-import {groundRepairTarget,closeGroundInspection} from './family/spatial.mjs';
+import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast} from './family/spatial.mjs';
 
+const worldData=rel=>JSON.parse(readFileSync(new URL('../game/src/data/'+rel,import.meta.url),'utf8'));
+const meter=worldData('entities/tools.json')['tool.multimeter'].marker,relaySource=worldData('relayService.json'),groundSource=worldData('vehicleProfiles.json').serviceAnchors.ground;
 const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
 const browserLoad=page=>page.evaluate(()=>{
   const nav=performance.getEntriesByType('navigation')[0];
@@ -90,10 +93,10 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(desktop.root.scrollHeight).toBeLessThanOrEqual(desktop.root.clientHeight+1);
   expect(desktop.note.bottom).toBeLessThanOrEqual(desktop.viewport.height+1);
   expect(desktop.panel.overflowY).toBe('auto');
-  expect(desktop.panel.scrollHeight).toBeGreaterThan(desktop.panel.clientHeight);
+  expect(desktop.panel.scrollHeight).toBeGreaterThanOrEqual(desktop.panel.clientHeight);
   await page.locator('.console').evaluate(e=>{e.scrollTop=e.scrollHeight;});
   const desktopBottom=await scrollGeometry(page);
-  expect(desktopBottom.panel.scrollTop).toBeGreaterThan(0);
+  if(desktop.panel.scrollHeight>desktop.panel.clientHeight+1)expect(desktopBottom.panel.scrollTop).toBeGreaterThan(0);else expect(desktopBottom.panel.scrollTop).toBe(0);
   expect(desktopBottom.footer.bottom).toBeLessThanOrEqual(desktopBottom.panel.bottom+1);
   expect(desktopBottom.root.scrollTop).toBe(0);
   expect(desktopBottom.world.top).toBe(desktop.world.top);
@@ -102,17 +105,18 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await testInfo.attach('desktop-single-scrollbar',{body:await page.screenshot(),contentType:'image/png'});
   await page.locator('.console').evaluate(e=>{e.scrollTop=0;});
   timing('geometry');
-  await page.getByRole('button', {name: 'Включить фары', exact: true}).click();
-  await page.getByRole('button', {name: 'Взять мультиметр', exact: true}).click();
-  await page.getByRole('button', {name: 'Плохая масса', exact: true}).click();
-  await expect(page.getByTestId('message')).toContainText('Нет достаточного доказательства');
-  await expect(page.getByTestId('phase')).toContainText('Диагностика');
-  await page.getByTestId('point-lampPlus').click();
-  await page.getByTestId('point-lampMinus').click();
-  await expect(page.getByTestId('meter-reading')).toContainText('9.20');
-  await closePanel(page);await expect(page.getByTestId('hud-meter')).toContainText('9.20');
-  await canvas.focus();await page.keyboard.press('r');
-  await expect(page.getByTestId('hud-meter-records')).toContainText('1');
+  await expect(page.getByTestId('ground-world-info')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Плохая масса',exact:true})).toHaveCount(0);
+  await closePanel(page);
+  // Optional actual hand-held observation; no panel/diagram measurement or proof gate.
+  await walkToFast(page,-1.9,3.5);await walkToFast(page,-1.9,-1.8);
+  await aimAndUseFast(page,meter.x,meter.y,meter.z,'Мультиметр');
+  await walkToFast(page,-1.9,3.5);await walkToFast(page,-2.8,4.4);
+  await aimAndUseFast(page,...relaySource.switch.position,relaySource.switch.label);
+  await aimAndUseFast(page,...relaySource.jumper.extraPoint.position,relaySource.jumper.extraPoint.label);
+  await aimAndUseFast(page,...groundSource.probe.position,groundSource.probe.label);
+  await expect(page.getByTestId('hud-meter')).toContainText('9.20');
+  await canvas.focus();await page.keyboard.press('r');await expect(page.getByTestId('hud-meter-records')).toContainText('1');
   await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
   // Simulate one genuine old v1 observation by removing only its new
@@ -125,17 +129,14 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   timing('initial measurement and reload');
   // The ordinary journey checks only a readable local JSON save and actual
   // reload. Cross-tab/backup stress scenarios remain optional diagnostics.
-  await measure('lampMinus','batteryMinus','3.20');
-  await click('Плохая масса');await phase('Согласованный ремонт');
-  await click('Выключить фары');await click('Снять щупы');await click('Отключить питание цепи');
   await groundRepairTarget(page);
-  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
-  await page.getByTestId('contact-method-clean').click();
-  for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
-  await closeGroundInspection(page);await groundRepairTarget(page);await phase('Контроль результата');
-  await click('Выдать автомобиль');await phase('Контроль результата');
-  await click('Подключить питание цепи');await click('Включить фары');
-  await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');await phase('Заказ выдан');
+  const ground=id=>page.getByTestId('ground-'+id);
+  await ground('detach').click();await expect(page.getByTestId('message')).toContainText('Выключи фары');await phase('Диагностика');
+  await ground('load').click();await ground('clear').click();await ground('power').click();await ground('detach').click();await phase('Ремонт');
+  await cleanGroundContact(page);await phase('Контроль результата');
+  await ground('finish').click();await expect(page.getByTestId('message')).toContainText('включи фары');
+  await ground('power').click();await ground('load').click();await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
+  await ground('finish').click();await phase('Заказ выдан');await closeGroundInspection(page);await openPanel(page);
   await expect(page.locator('.status')).toContainText('100 XP');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
   expect(saved?.xp).toBe(100);
@@ -188,8 +189,8 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(log.events.filter(e=>e.kind==='session'&&e.name==='page-load'&&e.mode==='normal').length).toBeGreaterThanOrEqual(2);
   const ids=log.events.map(e=>e.session+':'+e.seq);expect(new Set(ids).size).toBe(ids.length);
   const seq=new Map(),invalidOrder=[];for(const event of log.events){if(!(event.seq>(seq.get(event.session)||0))||!Number.isFinite(Date.parse(event.at)))invalidOrder.push(event.session+':'+event.seq);seq.set(event.session,event.seq);}expect(invalidOrder).toEqual([]);
-  const rejected=log.events.find(e=>e.kind==='action'&&e.name==='diagnose'&&e.detail?.outcome==='feedback-only'&&e.feedback?.includes('Нет достаточного доказательства'));
-  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');expect(rejected.detail.origin).toBe('panel');expect(rejected.detail.input).toBe('unknown');
+  const rejected=log.events.find(e=>e.kind==='action'&&e.name==='groundDetach'&&e.detail?.outcome==='feedback-only'&&e.feedback?.includes('Выключи фары'));
+  expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');expect(rejected.detail.origin).toBe('popup');expect(rejected.detail.input).toBe('unknown');
   const measured=log.events.find(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.observed?.value===9.2&&e.context.red==='lampPlus'&&e.context.black==='lampMinus');
   expect(measured).toBeTruthy();expect(measured.context.meterMode).toBe('V');expect(measured.detail.observed.unit).toBe('В');expect(measured.feedback).toContain('Записано');
   expect(measured.detail).toMatchObject({origin:'world',input:'key',control:'record',target:'recordMeter'});
@@ -198,7 +199,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(misses).toHaveLength(1);expect(misses[0].detail).toMatchObject({origin:'world',control:'use',reason:'no-target',outcome:'not-applied'});
   expect(log.events.find(e=>e.session+':'+e.seq===older.id).detail.viewport).toBeUndefined();
   expect(log.events.some(e=>e.name==='page-load'&&e.detail?.viewport?.widthBucket===1300&&e.detail?.viewport?.heightBucket===900)).toBeTruthy();
-  expect(log.events.some(e=>e.name==='popup-open'&&e.detail?.popup==='contact'&&e.detail?.anchor==='repairTarget')).toBeTruthy();
+  expect(log.events.some(e=>e.name==='popup-open'&&e.detail?.popup==='contact'&&e.detail?.anchor==='groundService')).toBeTruthy();
   expect(log.events.some(e=>e.name==='popup-close'&&e.detail?.popup==='contact')).toBeTruthy();
   expect(log.events.some(e=>e.kind==='ui'&&e.name==='panel-open')).toBe(true);
   expect(log.events.some(e=>e.kind==='save')).toBe(true);
@@ -301,8 +302,7 @@ test.describe('mobile', () => {
     await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
     await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
     await captureWorkshopSpawn(page,testInfo,'mobile-vaz-2101-workshop-spawn',{touch:true});
-    await page.getByRole('button',{name:'Включить фары',exact:true}).tap();
-    await page.getByRole('button',{name:'Взять мультиметр',exact:true}).tap();
+    await expect(page.getByTestId('ground-world-info')).toBeVisible();
     const originalWidth=(await page.locator('.console').boundingBox()).width;
     await page.getByTestId('order-scheme-open').tap();
     const sheet=page.getByRole('dialog',{name:'Схема текущего заказа'});
@@ -310,8 +310,7 @@ test.describe('mobile', () => {
     await expect(sheet.getByTestId('phase')).toBeHidden();await expect(sheet.getByTestId('export-action-log')).toBeHidden();
     expect((await sheet.locator('.wiring-diagram').boundingBox()).width).toBeGreaterThan(originalWidth);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
-    await page.getByTestId('schematic-point-lampPlus').tap();await page.getByTestId('schematic-point-lampMinus').tap();
-    await expect(page.getByTestId('schematic-meter')).toContainText('9.20');
+    await expect(page.getByTestId('schematic-point-lampPlus')).not.toHaveAttribute('role','button');await expect(page.getByTestId('schematic-meter')).toHaveCount(0);
     await testInfo.attach('separate-schematic-mobile',{body:await page.screenshot(),contentType:'image/png'});
     await sheet.getByTestId('schematic-zoom-in').tap();
     await expect(sheet.getByTestId('schematic-zoom')).toHaveText('125%');
@@ -320,17 +319,15 @@ test.describe('mobile', () => {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
     await sheet.getByTestId('schematic-zoom-fit').tap();
     await expect(sheet.getByTestId('schematic-zoom')).toHaveText('100%');
-    await expect(page.getByTestId('schematic-meter')).toContainText('9.20');
+    await expect(page.getByTestId('schematic-meter')).toHaveCount(0);
     await page.getByRole('button',{name:'Вернуться к заказу',exact:true}).tap();
-    await expect(sheet).toHaveCount(0);await expect(page.getByTestId('meter-reading')).toContainText('9.20');
+    await expect(sheet).toHaveCount(0);await expect(page.getByTestId('ground-world-info')).toBeVisible();
     await expect(page.getByTestId('phase')).toContainText('Диагностика');await expect(page.getByTestId('export-action-log')).toBeVisible();
     await page.getByTestId('panel-close').tap();
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await expect(page.locator('.world')).not.toHaveAttribute('inert','');
-    await expect(page.getByTestId('hud-meter')).toContainText('9.20');
-    await page.getByTestId('touch-record').tap();await expect(page.getByTestId('hud-meter-records')).toContainText('1');
-    await page.getByTestId('touch-clear').tap();
-    await page.getByTestId('panel-toggle').tap();await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
+    await groundRepairTarget(page,{touch:true});await expect(page.getByTestId('ground-detach')).toBeVisible();await closeGroundInspection(page,{touch:true});
+    await page.getByTestId('panel-toggle').tap();await expect(page.getByRole('button',{name:'Журнал 0',exact:true})).toBeVisible();
     await page.getByTestId('panel-close').tap();await expect(page.getByTestId('panel-toggle')).toBeFocused();
     expect(errors).toEqual([]);
   });

@@ -1,7 +1,11 @@
 {
   "schema": 1,
-  "profile": "W90-first-real-vaz-2101",
-  "families": {},
+  "profile": "W91-physical-ground-vaz2101",
+  "families": {
+    "ground": [
+      "order.0001"
+    ]
+  },
   "systems": {},
   "smoke": true,
   "course": "none"

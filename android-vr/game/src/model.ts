@@ -5,7 +5,7 @@ import {headlampVoltages,lampEvidencePort,lampProof,lampRetest} from './headlamp
 import {usesHintLadder,nextHintCursor,hintMethod,validMentorHint,type MentorHintCursor} from './hintLadder';
 import {STORY,storyOverview,chooseStoryEnding,validStoryEnding,type StoryEnding,type StoryEndingUid,type StoryInput} from './storyModel';
 import {text,type TextUid} from './data/texts';
-import {isContactFault,contactInitial,contactReduce,contactReady,validContactWork,type ContactWork,type ContactAction} from './contactInspection';
+import {isContactFault,contactInitial,contactReduce,contactReady,contactResolved,contactOpen,validContactWork,type ContactWork,type ContactAction} from './contactInspection';
 import {NPC_IDS,type NpcId} from './data/worldCatalog';
 export {NPC_IDS,type NpcId} from './data/worldCatalog';
 import {CASES,FAULTS,CAMPAIGN_ORDER,complaint,inFamily,lampFaultFor,orderBySeed,requireOrder,prerequisitesMet,matchesCurrentOrder,matchesArchiveOrder,type Fault,type OrderUid} from './data/orderCatalog';
@@ -14,7 +14,7 @@ import {isTiming,timingFixture,timingProof,timingCursorsValid,timingAngle,timing
 import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type NtcRecord,type NtcTemp} from './ntcModel';
 import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,connectorReady,connectorReduce,connectorInstruction,validDoorWork,type DoorWork,type ConnectorAction} from './doorWork';
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,harnessResolved,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
-import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,freePhysicalWorkflow} from './orderWorkflow';
+import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,physicalGroundWorkflow,freePhysicalWorkflow} from './orderWorkflow';
 import {jumperAvailable,jumperPoints,jumperEffect,jumperActive,jumperAttached,validJumper,type JumperState} from './diagnosticJumper';
 import {relayOpen,relayResolved,relayReduce,validRelayWork,type RelayWork,type RelayAction} from './relayWork';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
@@ -77,7 +77,7 @@ export type Action =
  | {type:'returnTool'} | {type:'mode';mode:MeterMode} | {type:'probe';point:Point} | {type:'clamp';wire:ClampWire} | {type:'clampZero'} | {type:'clampReverse'}
  | {type:'timingMode';mode:TimingMode} | {type:'timingRecord';kind:TimingKind;timeDiv?:number;channels?:boolean;cursors?:TimingCursor} | {type:'scannerPlug'} | {type:'scannerIgnition'} | {type:'scannerSelect';block:ScannerBlock} | {type:'trimMode';mode:TrimMode} | {type:'trimBank';bank:TrimBank} | {type:'trimCapture';pid:TrimPid} | {type:'trimFlow'} | {type:'trimAdapt'} | {type:'ntcTemp';temp:NtcTemp} | {type:'ntcUnplug'} | {type:'ntcRecord';kind:'thermometer'|'scan'} | {type:'sensorMode';mode:SensorMode} | {type:'sensorRecord';kind:SensorRecord['kind']} | {type:'sensorDefer'} | {type:'bodyPosition';position:DoorPosition} | {type:'bodyCommand'} | {type:'bodyRecord';kind:BodyRecord['kind']} | {type:'chargeMode';mode:ChargeMode} | {type:'chargeRecord';kind:ChargeRecord['kind']} | {type:'sleepWait'} | {type:'sleepWake'} | {type:'sleepRecord';kind:SleepRecord['kind'];branch?:SleepBranch} | {type:'scopeSelect';lead:ScopeLead} | {type:'scopeProbe';node:ScopeNode} | {type:'scopeClear'} | {type:'recordSignal';kind:SignalRecord['kind'];settings?:ScopeSettings;mechanical?:MechanicalRequest} | {type:'scanMixture';regime:MixtureRegime} | {type:'smokeMixture';zone:SmokeZone} | {type:'fuelMixture'} | {type:'completeCourseLab';lab:CourseLabId} | {type:'readCourseModule';id:string} | {type:'cafeQuest';action:CafeAction} | {type:'tuningCareer';action:CareerAction} | {type:'purchaseCareer';action:PurchaseAction} | {type:'compatCareer';action:CompatAction} | {type:'completeLab';lab:LabId} | {type:'practiceSetup';seed:number;ownedLamp:boolean;shopKnown:boolean;readCourseModules?:string[]} | {type:'meetNpc';npc:NpcId} | {type:'visitShop'} | {type:'buyLamp'} | {type:'testLamp'} | {type:'takeLamp'} | {type:'returnLamp'} | {type:'lampMode';mode:ControlLampMode}
  | {type:'takeJumper'} | {type:'returnJumper'} | {type:'clearProbes'} | {type:'measure'} | {type:'diagnose';fault:Fault}
- | {type:'relayWork';action:RelayAction} | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'retryOrder'} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
+ | {type:'relayWork';action:RelayAction} | {type:'groundDetach'} | {type:'contactWork';action:ContactAction} | {type:'connector';action:ConnectorAction} | {type:'harness';action:HarnessAction} | {type:'shortWork';action:ShortAction} | {type:'repair';fault:Fault} | {type:'finish'} | {type:'hint'} | {type:'storyChoose';choice:StoryEndingUid} | {type:'reset';seed:number} | {type:'retryOrder'} | {type:'nextOrder';seed?:number} | {type:'recoverIntro'};
 
 const note = (s:GameState,message:string):GameState => ({...s,message});
 export function initialState(seed=0):GameState {
@@ -494,6 +494,7 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'toggleLights': if(physicalFuseWorkflow(s)&&s.shortWork?.fuse==='new'&&!s.repaired&&!s.isolated&&!s.lights)return {...s,lights:true,shortWork:{...s.shortWork,fuse:'tripped'},message:'F1 снова сработал. Свет не восстановлен. Начни заявку заново.'};if(isNtc(s.variant)&&s.ntcUnplugged)return note(s,'Сначала соедини разъём ECT.');if(isBodyCase(s.variant))return note(s,'Для кузовного заказа используй кнопку привода.');if(isChargeCase(s.variant))return note(s,'Используй три режима в панели системы зарядки.');if(isSleepCase(s.variant))return note(s,'В этом заказе двигатель выключен; используй пробуждение и ожидание сети.');return s.isolated?note(s,'Питание цепи отключено. Сначала восстанови питание.'):{...s,lights:!s.lights,...(s.scanner&&!s.lights?{scanner:{...s.scanner,ignition:true}}:{}),message:isTiming(s.variant)?(!s.lights?'Просмотр архива включён.':'Архив остановлен.'):isNtc(s.variant)?(!s.lights?'Цепь ECT включена.':'Цепь ECT выключена; для омметра отключи питание и разъём.'):isSensorCase(s.variant)?(!s.lights?'Датчики включены.':'Датчики остановлены.'):(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?(!s.lights?'Двигатель запущен.':'Двигатель остановлен.'):isStarterCase(s.variant)?(!s.lights?'Пусковая нагрузка включена. Сравни напряжение.':'Пусковая нагрузка остановлена; питание ещё присутствует.'):(!s.lights?'Фары включены. Сравни яркость.':'Фары выключены, но питание F1 ещё присутствует.')};
     case 'isolate':
+      if(s.isolated&&physicalGroundWorkflow(s)&&contactOpen(s.contactWork))return note(s,'Собери контакт массы перед подключением питания.');
       if(s.isolated&&s.jumper?.first&&!s.jumper.second)return note(s,'Подключи второй зажим или сними первый.');
       if(s.isolated&&relayOpen(s.relayWork))return note(s,'Узел разъединён. Собери его перед восстановлением питания.');
       if(s.isolated&&s.shortWork&&shortOpen(s.shortWork))return note(s,'Ветви или F1 разъединены. Заверши работу, сними щупы и восстанови соединения перед подключением питания.');
@@ -568,10 +569,16 @@ export function reduce(s:GameState,a:Action):GameState {
       if(free&&result.state.fuse==='new')return {...s,shortWork:result.state,phase:'retest',repaired:shortResolved(result.state),message:result.message};
       return {...s,shortWork:result.state,...(free&&result.state.fuse==='removed'?{phase:'repair' as const,guess:null}:{}),message:result.message};
     }
+    case 'groundDetach':{
+      if(!physicalGroundWorkflow(s)||!['diagnose','repair'].includes(s.phase)||s.contactWork)return note(s,'Контакт уже открыт или недоступен.');
+      if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,'Выключи фары, сними приборы и отключи питание.');
+      return {...s,contactWork:contactInitial(),phase:'repair',guess:null,message:'Контакт массы разъединён. Осмотри поверхности или выбери способ работы.'};
+    }
     case 'contactWork':{
-      if(!s.contactWork||!isContactFault(s.variant)||s.phase!=='repair'||s.guess!==s.variant||!hasProof(s,s.variant))return note(s,'Сначала докажи причину и согласуй осмотр контакта.');
+      const free=physicalGroundWorkflow(s);
+      if(!s.contactWork||!isContactFault(s.variant)||s.phase!=='repair'||!free&&(s.guess!==s.variant||!hasProof(s,s.variant)))return note(s,'Сначала докажи причину и согласуй осмотр контакта.');
       if(!s.isolated||s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,'Останови нагрузку, сними приборы и отключи питание цепи.');
-      const result=contactReduce(s.contactWork,s.variant,a.action);return {...s,contactWork:result.state,message:result.message};
+      const result=contactReduce(s.contactWork,s.variant,a.action,free);if(free&&contactReady(result.state))return {...s,contactWork:result.state,phase:'retest',repaired:contactResolved(result.state),message:result.message};return {...s,contactWork:result.state,message:result.message};
     }
     case 'connector':{
       if(s.variant!=='doorHarness'||!s.doorWork||s.phase!=='repair'||s.guess!==s.variant||!hasProof(s,s.variant))return note(s,'Сначала докажи причину и согласуй работу с X2.');
@@ -596,6 +603,7 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,relayWork:result.state,...(result.state?{phase:'repair' as const,guess:null}:{}),message:result.message};
     }
     case 'repair':
+      if(physicalGroundWorkflow(s))return note(s,'Работа выполняется у контакта массы.');
       if(physicalFuseWorkflow(s))return note(s,'Работа выполняется у F1 и разъёмов ветвей.');
       if(physicalRelayWorkflow(s))return note(s,'Работа выполняется у реле K1 или разъёма S1.');
       if(physicalHarnessWorkflow(s)){if(isHarnessFault(s.variant)&&s.phase==='repair'&&harnessReady(s.harness)&&s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire)return {...s,phase:'retest',repaired:!!harnessResolved(s.harness,s.variant),message:'Жгут собран. Восстанови питание и проверь свет.'};return note(s,'Работа выполняется на жгуте. После сборки включи свет.');}
@@ -612,6 +620,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(s.phase!=='retest')return note(s,'Заказ ещё не находится на этапе контроля после ремонта.');
       if(freePhysicalWorkflow(s)){
         if(s.isolated||!s.lights)return note(s,'Восстанови питание и включи фары, чтобы проверить работу.');
+        if(physicalGroundWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3))return note(s,'Правая фара всё ещё тусклее левой. Не выдавай машину; можно начать заявку заново.');
         if(physicalFuseWorkflow(s)&&(!s.shortWork||!shortReady(s.shortWork,true)||!s.repaired))return note(s,'F1 не выдержал проверку: свет всё ещё не работает. Начни заявку заново.');
         if(physicalRelayWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3||s.relayWork&&!relayResolved(s.relayWork,s.variant)))return note(s,'Обе фары всё ещё не горят. Заявка не закрыта; можно начать её заново.');
         if(!s.repaired||lampVoltage(s)<12.3||isHarnessFault(s.variant)&&s.harness&&!harnessResolved(s.harness,s.variant))return note(s,lampVoltage(s)<.1?'Правая фара всё ещё не горит. Заявка не закрыта; можно начать её заново.':'Правая фара всё ещё тусклее левой. Заявка не закрыта; можно начать её заново.');
@@ -621,6 +630,11 @@ export function reduce(s:GameState,a:Action):GameState {
       const module=recommendMentorModule(s.seed);
       if(!module)return note(s,'Мастер: Материал пока не загружен. Самостоятельную работу можно продолжить.');
       if(!(s.readCourseModules||[]).includes(module.id))return note(s,mentorRecommendation(module));
+      if(physicalGroundWorkflow(s)){
+        const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
+        const advice=s.phase==='repair'?'Сними питание и осмотри обе контактные поверхности. Одна посадка обратно не обязательно убирает окисление.':cursor?.level===3?(s.phase==='retest'?'Сравни свет; если он не восстановился, начни заявку заново.':'Измерь падение на питании и массе при включённых фарах, затем осмотри выбранный контакт.'):cursor?hintMethod(s.variant,cursor):undefined;
+        return {...s,mentorHint:cursor,hints:s.hints+1,message:'Мастер: '+(advice||'Сравни свет в том же режиме.')};
+      }
       if(physicalFuseWorkflow(s)){
         const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
         const level=s.phase==='repair'?3:cursor?.level??3;
@@ -683,7 +697,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.doorPosition!==undefined&&!['A','B'].includes(d.doorPosition))||(d.body!==undefined&&(!Array.isArray(d.body)||d.body.length>80||!d.body.every(x=>x&&['voltage','current','motion','guide'].includes(x.kind)&&['A','B'].includes(x.position)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.chargeMode!==undefined&&!['off','idle','load'].includes(d.chargeMode))||(d.charge!==undefined&&(!Array.isArray(d.charge)||d.charge.length>80||!d.charge.every(x=>x&&['battery','generator','ripple'].includes(x.kind)&&['off','idle','load'].includes(x.mode)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.sleepMinutes!==undefined&&(!Number.isSafeInteger(d.sleepMinutes)||d.sleepMinutes<0||d.sleepMinutes>60))||(d.sleep!==undefined&&(!Array.isArray(d.sleep)||d.sleep.length>80||!d.sleep.every(sleepRecordValid)))||
-      (d.contactWork!==undefined&&(!isContactFault(d.variant!)||!validContactWork(d.contactWork,d.variant as import('./contactInspection').ContactFault)||!['repair','retest','done'].includes(d.phase||'')||((d.phase==='retest'||d.phase==='done')&&!contactReady(d.contactWork))))||
+      (d.contactWork!==undefined&&(!isContactFault(d.variant!)||!validContactWork(d.contactWork,d.variant as import('./contactInspection').ContactFault,physicalGroundWorkflow(d as GameState))||!['repair','retest','done'].includes(d.phase||'')||((d.phase==='retest'||d.phase==='done')&&!contactReady(d.contactWork))||(physicalGroundWorkflow(d as GameState)&&(d.phase==='repair'&&d.guess!=='ground'&&contactOpen(d.contactWork)&&(!d.isolated||d.lights)||d.phase==='retest'&&d.repaired!==contactResolved(d.contactWork)||d.phase==='done'&&!contactResolved(d.contactWork)))))||
       (d.scanner!==undefined&&(!d.trim||!isMixtureCase(d.variant!)||!validScanner(d.scanner)||(d.isolated&&(d.scanner.ignition||d.scanner.block!==null))||(d.lights&&!d.scanner.ignition)))||
       (d.scopeWiring!==undefined&&(!d.scopeWiring||!['A','B','ref'].includes(d.scopeWiring.selected)||!['A','B','ref'].every(k=>{const x=d.scopeWiring![k as ScopeLead];return x===null||SCOPE_NODES.includes(x);})))||
       (d.mechanicalProtocol!==undefined&&(d.mechanicalProtocol!==true||!isSignalCase(d.variant!)))||

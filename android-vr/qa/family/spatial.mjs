@@ -1,6 +1,6 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-const chargeService=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors.charge;
+const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
 
 // Read the actual renderer's visible camera pose, then operate it with ordinary
 // drag/click input. No direct mutation of camera, engine or fixture state.
@@ -98,16 +98,34 @@ export async function walkToFast(page,x,z){
 }
 
 /** Ground contact: the actual world marker is the only entry to the close-up. */
-export async function groundRepairTarget(page){
+export async function groundRepairTarget(page,{touch=false}={}){
  const panel=page.getByTestId('diagnostic-panel');
- if(await panel.isVisible()){await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
- await aimAndUseFast(page,.88,1.24,.90,'Контакт массы');
+ if(await panel.isVisible()){const close=page.getByTestId('panel-close');if(touch)await close.tap({timeout:15000});else await close.click({timeout:15000});await expect(panel).toBeHidden();}
+ await (touch?aimAndUseTouch:aimAndUseFast)(page,...groundService.position,groundService.label);
+ await expect(page.getByRole('dialog',{name:groundService.dialog})).toBeVisible();
 }
-export async function closeGroundInspection(page){
- const popup=page.getByRole('dialog',{name:'Осмотр контакта массы'});
- await expect(popup).toBeVisible();await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).click();await expect(popup).toHaveCount(0);
+export async function closeGroundInspection(page,{touch=false}={}){
+ const popup=page.getByRole('dialog',{name:groundService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
+ await expect(popup).toBeVisible();if(touch)await button.tap({timeout:15000});else await button.click({timeout:15000});await expect(popup).toHaveCount(0);
 }
-
+export async function cleanGroundContact(page,{touch=false,inspect=false}={}){
+ const use=async id=>{const button=page.getByTestId(id);if(touch)await button.tap({timeout:15000});else await button.click({timeout:15000});};
+ if(inspect)for(const area of ['face','seat'])await use('contact-area-'+area);
+ await use('contact-method-clean');
+ for(const area of ['face','seat'])await use('contact-area-'+area);
+ await use('contact-assemble');
+}
+// Normal positive journey: actual contextual buttons, not state injection.
+export async function finishGroundContact(page,{touch=false}={}){
+ const use=async id=>{const button=page.getByTestId(id);if(touch)await button.tap({timeout:15000});else await button.click({timeout:15000});};
+ await groundRepairTarget(page,{touch});
+ if(await page.getByTestId('ground-load').innerText()==='Выключить фары')await use('ground-load');
+ if(await page.getByTestId('ground-clear').count())await use('ground-clear');
+ if(await page.getByTestId('ground-power').innerText()==='Отключить питание цепи')await use('ground-power');
+ await use('ground-detach');await cleanGroundContact(page,{touch});
+ await use('ground-power');await use('ground-load');await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
+ await use('ground-finish');await closeGroundInspection(page,{touch});
+}
 /** Ordinary touch camera drag and actual centered raycast, based on observed
  * renderer pose rather than spawn-specific screen pixels. */
 export async function aimAtTouch(page,x,y,z){
