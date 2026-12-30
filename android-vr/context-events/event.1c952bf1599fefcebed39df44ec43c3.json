@@ -1,0 +1,14 @@
+{
+  "uid": "event.1c952bf1599fefcebed39df44ec43c3",
+  "entity": "work.game.real-vehicles",
+  "op": 2,
+  "state": "released",
+  "summary": "W90: ВАЗ-2101 с паспортом и оригинальной стилизацией опубликован.",
+  "reason": "GitHub Pages точный SHA, успешная desktop/mobile квалификация budgeted 2/30, game52766942255, Pages52767690967.",
+  "ref": "1c952bf1599fefcebed39df44ec43c32362f497f",
+  "next": "Добавить отдельную совместимую конфигурацию с центральным впрыском, без ложной универсальности OBD.",
+  "related": [
+    "work.game.web"
+  ],
+  "at": "2026-12-30T14:15:31.278Z"
+}
