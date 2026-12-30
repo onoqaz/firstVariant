@@ -8,7 +8,7 @@ import path from 'node:path';
 const base=process.env.BASE_URL||'http://web/';
 const out=process.env.ARTIFACTS||'../artifacts/course-reading';
 await mkdir(out,{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const context=await browser.newContext({viewport:{width:1280,height:900}});
 const page=await context.newPage();
 const errors=[],marks=[];
@@ -147,6 +147,46 @@ try{
  mark('M38/M39 TSB reference and optional project guides collapsed; required keyed M39 evidence opens visibly with 7 rows and SVG, keyboard toggle; M27 practice link explicitly required');
  await goto('/quiz/27');await page.getByRole('heading',{name:'6 шагов Шерлока',exact:true}).waitFor();await snap('m27-quiz');
  mark('M27 original quiz UI reachable; both M27/M42 generated quiz IDs retained');
+ // The owner-provided M52 model is tested only as its actual course
+ // replacement (no direct simulator-state injection, no real gas procedure).
+ const m52=await data('/data/modules/52.json');assert.equal(m52.id,'52');
+ await openChapter(m52,'fig_02_lpg_diagnostics.svg');
+ const title='3D-стенд: Послойное устройство ГБО-4 и коррекции LTFT';
+ const figure=page.getByText(title,{exact:true}).locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," rounded-2xl ")][1]');
+ const activation=figure.getByRole('button',{name:'Запустить интерактивный 3D-разрез',exact:true});
+ const iframe=page.locator('iframe[title="'+title+'"]');
+ await activation.waitFor({state:'visible'});assert.equal(await iframe.count(),0);
+ assert.equal(await figure.getByRole('link',{name:'На весь экран',exact:true}).getAttribute('href'),'/models-3d/automotive-lpg-layers.html');
+ const outside=[];
+ const track=request=>{
+  try{const origin=new URL(request.url()).origin;if(/^https?:/.test(request.url())&&origin!==new URL(base).origin&&request.frame().url().includes('/models-3d/automotive-lpg-layers.html'))outside.push(origin);}
+  catch{/* Navigation request can have no frame yet. Its iframe URL is checked separately. */}
+ };
+ page.on('request',track);
+ await activation.click();await iframe.waitFor({state:'visible'});
+ assert.equal(await iframe.getAttribute('src'),'/models-3d/automotive-lpg-layers.html');
+ const model=page.frameLocator('iframe[title="'+title+'"]');
+ const canvas=model.locator('#studio-canvas'),telemetry=model.locator('#sd-telemetry');
+ await canvas.waitFor({state:'visible'});await telemetry.locator('.sd-tel-val').first().waitFor({state:'visible'});
+ assert.ok(await canvas.evaluate(el=>el.width>0&&el.height>0&&!!globalThis.__studio&&!!el.getContext('webgl2')));
+ assert.ok((await model.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).includes("connect-src 'none'"));
+ assert.ok(await model.locator('script').evaluateAll(els=>els.some(el=>el.textContent.includes('SPDX-License-Identifier: MIT'))));
+ const publicValue=async value=>telemetry.getByText(value,{exact:true}).waitFor({state:'visible'});
+ await model.getByRole('button',{name:'Interactive',exact:true}).click();
+ await model.locator('[data-variant="lpg_normal"]').click();await publicValue('ГАЗ · Модель');await publicValue('1.15 бар');
+ await model.getByRole('button',{name:'Tune',exact:true}).click();
+ const layer=model.getByRole('slider',{name:'Слои ГБО',exact:true});await layer.waitFor({state:'visible'});
+ await layer.press('Home');await publicValue('1/4');await layer.press('End');await publicValue('4/4');
+ await model.locator('[data-variant="membrane_leak"]').click();await publicValue('Утечка · Вакуум');await publicValue('-20%');await publicValue('1.15 бар');
+ await canvas.screenshot({path:path.join(out,'m52-lpg-canvas.png')});await snap('m52-lpg-layers-actual-leak');
+ await model.locator('[data-variant="petrol_test"]').click();await publicValue('Архив: бензин');await publicValue('-20%');await publicValue('0.00 бар');
+ const temp=model.getByRole('slider',{name:'Т редуктора',exact:true});await temp.press('Home');await publicValue('Условия не совпадают');
+ await model.locator('[data-variant="petrol_test"]').click();await publicValue('Архив: бензин');await publicValue('-20%');
+ await snap('m52-lpg-archive-retained-ltft');assert.deepEqual(outside,[]);
+ page.off('request',track);
+ await figure.getByRole('button',{name:'SVG',exact:true}).click();await figure.locator('img').waitFor({state:'visible'});
+ await iframe.waitFor({state:'detached'});assert.equal(await iframe.count(),0);
+ mark('M52 actual click-activated self-contained WebGL course model, layer selector 1→4, distinct virtual presets, archived LTFT -20 retained and incomparable conditions marked, SVG fallback and offline CSP/license marker');
  assert.deepEqual(errors,[]);
  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,marks,errors},null,2));
 }catch(error){

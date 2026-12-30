@@ -43,6 +43,7 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D p
  await click('Схема текущего заказа');
  const sheet=page.getByRole('dialog',{name:'Схема текущего заказа'});
  await expect(sheet).toBeVisible();await expect(page.getByTestId('scheme-caption')).toBeFocused();
+ await expect(sheet.getByTestId('phase')).toBeHidden();await expect(sheet.getByTestId('export-action-log')).toBeHidden();
  await expect(page.locator('.world')).toHaveAttribute('inert','');
  expect((await sheet.boundingBox()).width).toBeGreaterThan(consoleWidth);
  expect((await sheet.locator('.wiring-diagram').boundingBox()).width).toBeGreaterThan(consoleWidth);
@@ -54,6 +55,7 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D p
  await testInfo.attach('separate-schematic-desktop',{body:await page.screenshot(),contentType:'image/png'});
  await page.keyboard.press('Escape');await expect(sheet).toHaveCount(0);
  await expect(page.getByTestId('order-scheme-open')).toBeFocused();
+ await expect(page.getByTestId('phase')).toContainText('Диагностика');await expect(page.getByTestId('export-action-log')).toBeVisible();
  await expect(page.locator('.world')).not.toHaveAttribute('inert','');
  await expect(page.getByTestId('meter-reading')).toContainText('9.20');
  await expect(page.getByRole('button',{name:'Журнал 3',exact:true})).toBeVisible();

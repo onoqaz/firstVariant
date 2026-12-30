@@ -269,6 +269,7 @@ test.describe('mobile', () => {
     await page.getByTestId('order-scheme-open').tap();
     const sheet=page.getByRole('dialog',{name:'Схема текущего заказа'});
     await expect(sheet).toBeVisible();await expect(page.locator('.world')).toHaveAttribute('inert','');
+    await expect(sheet.getByTestId('phase')).toBeHidden();await expect(sheet.getByTestId('export-action-log')).toBeHidden();
     expect((await sheet.locator('.wiring-diagram').boundingBox()).width).toBeGreaterThan(originalWidth);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
     await page.getByTestId('schematic-point-lampPlus').tap();await page.getByTestId('schematic-point-lampMinus').tap();
@@ -276,6 +277,7 @@ test.describe('mobile', () => {
     await testInfo.attach('separate-schematic-mobile',{body:await page.screenshot(),contentType:'image/png'});
     await page.getByRole('button',{name:'Вернуться к заказу',exact:true}).tap();
     await expect(sheet).toHaveCount(0);await expect(page.getByTestId('meter-reading')).toContainText('9.20');
+    await expect(page.getByTestId('phase')).toContainText('Диагностика');await expect(page.getByTestId('export-action-log')).toBeVisible();
     await page.getByTestId('panel-close').tap();
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await expect(page.locator('.world')).not.toHaveAttribute('inert','');

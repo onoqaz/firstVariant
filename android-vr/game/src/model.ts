@@ -256,7 +256,7 @@ export function reduce(s:GameState,a:Action):GameState {
   if(a.type==='nextOrder'){
     const available=availableOrders(s),target=a.seed??available[0];
     if(s.phase!=='done'||s.practice||!available.includes(target))return s;
-    return {...initialState(target),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,...(s.storyEnding?{storyEnding:s.storyEnding}:{}),shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[]};
+    return {...initialState(target),xp:s.xp,cash:s.cash,completed:completedSeeds(s),recoveredIntro:s.recoveredIntro,...(s.storyEnding?{storyEnding:s.storyEnding}:{}),shopKnown:!!s.shopKnown,ownedLamp:!!s.ownedLamp,knownNPCs:s.knownNPCs||[],history:s.history||[],advancedBadges:s.advancedBadges||[],tuningCareer:s.tuningCareer,compatCareer:s.compatCareer,purchaseCareer:s.purchaseCareer,cafeQuest:s.cafeQuest,courseBadges:s.courseBadges||[],message:'Выбран следующий заказ. Прими его, когда будешь готов.'};
   }
   if(a.type==='start') {
     if(s.phase!=='intro'||!orderBySeed(a.seed)) return s;
