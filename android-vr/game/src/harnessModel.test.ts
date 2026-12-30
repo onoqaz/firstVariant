@@ -31,7 +31,7 @@ describe('isolated harness location and repair',()=>{
    act({type:'node',node:'N1'});act({type:'node',node:seg.a});act({type:'node',node:seg.b});
    act({type:'segment',segment:seg.id});act({type:'confirm'});expect(s.harness!.phase).toBe('locate');
    act({type:'tool',tool:'tester'});act({type:'node',node:seg.a});expect(s.harness!.probe).toBeNull(); // transmitter on
-   act({type:'transmitter',connect:false});act({type:'node',node:'F1'});act({type:'node',node:'X3'});expect(s.harness!.sections).toEqual({});
+   act({type:'transmitter',connect:false});act({type:'node',node:'F1'});act({type:'node',node:'X3'});expect(s.harness!.sections).toEqual({});expect(s.harness!.probe).toBe('F1');act({type:'tool',tool:'tester'});expect(s.harness!.probe).toBe('F1');
    act({type:'node',node:'F1'});act({type:'node',node:'X1'});act({type:'tool',tool:'receiver'});act({type:'transmitter',connect:true,node:'F1'});act({type:'node',node:'F1'});act({type:'node',node:'X1'});act({type:'transmitter',connect:false});
    act({type:'segment',segment:'s0'});act({type:'confirm'});expect(s.harness!.phase).toBe('locate');
    act({type:'tool',tool:'tester'});act({type:'node',node:seg.a});act({type:'node',node:seg.b});

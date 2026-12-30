@@ -98,10 +98,45 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   await world(sceneLayout.transmitter,'Передатчик жгута');
   await world(sceneLayout.tools.tester,'Прибор проверки секции');
   await worldNode(a);await expect(hud).toContainText('Первый вывод');
+  await worldNode('F1');await expect(hud).toContainText('Первый вывод '+a+' сохранён');
+  await expect(page.getByTestId('hud-harness-probe')).toContainText('Первый вывод: '+a);
+  await expect(page.getByTestId('hud-harness-records')).toContainText('секции 0');
   await worldNode(b);await expect(hud).toContainText('OL');
   await expect(page.getByTestId('hud-harness-records')).toContainText('секции 1');
   await openPanel(page);
- }else{await hclick('transmitter');await hclick('tool-tester');await hclick('node-'+a);await hclick('node-'+b);}
+ }else{
+  await hclick('transmitter');await hclick('tool-tester');
+  // Actual touch input on the narrow drawer, not a direct reducer call.
+  const previousViewport=page.viewportSize(),cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
+  const tap=async locator=>{
+   await locator.scrollIntoViewIfNeeded();const box=await locator.boundingBox();if(!box)throw Error('Touch target not visible');
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  const touchNode=n=>tap(page.getByTestId('harness-node-'+n).locator('circle').first());
+  const first=page.getByTestId('harness-first-probe');
+  try{
+   await touchNode(a);await expect(first).toHaveText(a);
+   await expect(page.getByTestId('harness-partners')).toContainText(b);
+   await touchNode('F1');await expect(first).toHaveText(a);
+   await expect(page.getByTestId('message')).toContainText('Первый вывод '+a+' сохранён');
+   await expect(page.locator('[data-testid^="harness-reading-"]')).toHaveCount(0);
+   await tap(page.getByTestId('harness-tool-tester'));await expect(first).toHaveText(a);
+   await touchNode(a);await expect(first).toHaveText(a);
+   await expect(page.locator('[data-testid^="harness-reading-"]')).toHaveCount(0);
+   await expect(page.getByTestId('harness-repair').getByTestId('message')).toHaveCount(1);
+   await testInfo.attach('section-first-probe-retained-mobile',{body:await page.screenshot(),contentType:'image/png'});
+   await touchNode(b);await expect(first).toHaveText('не выбран');
+   await expect(page.locator('[data-testid^="harness-reading-"]')).toHaveCount(1);
+   await expect(page.getByTestId('message')).toContainText('Повышенное сопротивление');
+   await touchNode(a);await expect(first).toHaveText(a);
+   await tap(page.getByTestId('harness-clear-probe'));await expect(first).toHaveText('не выбран');
+   await expect(page.locator('[data-testid^="harness-reading-"]')).toHaveCount(1);
+  }finally{await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();if(previousViewport)await page.setViewportSize(previousViewport);}
+ }
  await expect(page.getByTestId('harness-reading-'+section)).toContainText(scenario.opened?'OL':'Повышенное сопротивление');
  await hclick('segment-s0');await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Удали');

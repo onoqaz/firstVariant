@@ -8,3 +8,5 @@
 .hud-harness .hud-repair-controls{pointer-events:auto;display:flex;gap:5px;align-items:end;flex-wrap:wrap}
 .hud-harness .hud-repair-controls .hud-mode-control{flex:1 1 96px;min-width:0}
 .hud-harness .hud-repair-controls .hud-mode-select{max-width:100%;width:100%}
+
+.hud-harness-probe{display:grid;gap:4px;color:#e8cc86}.hud-harness-probe button{pointer-events:auto;min-height:36px;padding:4px 7px;font-size:11px}

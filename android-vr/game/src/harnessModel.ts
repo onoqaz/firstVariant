@@ -28,6 +28,7 @@ export type HarnessAction=
  | {type:'transmitter';connect:boolean;node?:HarnessNode}
  | {type:'tool';tool:HarnessTool}
  | {type:'node';node:HarnessNode}
+ | {type:'clearProbe'}
  | {type:'segment';segment:HarnessSegment}
  | {type:'confirm'}
  | {type:'wire';wire:'A'|'B'|'C'}
@@ -48,10 +49,14 @@ export const harnessTone=(f:HarnessFault,n:HarnessNode):TraceTone=>n==='N1'?'wea
 export const harnessSection=(f:HarnessFault,id:HarnessSegment):SectionResult=>id===defectiveSegment(f)?f==='wire'?'open':'resistive':'intact';
 export const harnessReady=(h?:HarnessState)=>h?.phase==='ready'&&!h.transmitter&&h.ends.length===0&&h.selected!==null&&h.wire==='A';
 const pair=(a:HarnessNode,b:HarnessNode)=>HARNESS_SEGMENTS.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+// Neutral topology only: the separately isolated neighboring conductor is not
+// a permitted pair on this branch. No fault/reading is consulted.
+export const harnessPartners=(node:HarnessNode):HarnessNode[]=>HARNESS_SEGMENTS.filter(seg=>seg.id!=='n1'&&(seg.a===node||seg.b===node)).map(seg=>seg.a===node?seg.b:seg.a);
 const both=(h:HarnessState)=>h.ends.includes('F1')&&h.ends.includes('L1');
 export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{state:HarnessState;message:string}{
  const reply=(message:string,state=h)=>({state,message});
- if(a.type==='tool')return reply('Выбран инструмент. Примени его к нужной точке.',{...h,tool:a.tool,probe:null});
+ if(a.type==='tool')return a.tool===h.tool?reply(h.probe?'Первый вывод '+h.probe+' сохранён. Выбери соседний вывод или сними щуп.':'Инструмент уже выбран. Примени его к нужной точке.'):reply('Выбран инструмент. Примени его к нужной точке.',{...h,tool:a.tool,probe:null});
+ if(a.type==='clearProbe')return h.phase==='locate'&&h.tool==='tester'?reply('Первый щуп снят. Выбери новую пару.',{...h,probe:null}):reply('Снятие первого щупа доступно при проверке секции.');
  if(a.type==='disconnect'){
   if(h.phase!=='locate'||!['F1','L1'].includes(a.node))return reply('Разъединять можно два конца указанной ветви до ремонта.');
   return reply('Разъём '+a.node+' отсоединён.',{...h,ends:[...new Set([...h.ends,a.node])]});
@@ -70,9 +75,9 @@ export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{st
   }
   if(h.tool==='tester'){
    if(h.transmitter)return reply('Сними передатчик перед отдельной проверкой изолированной секции.');
-   if(!h.probe)return reply('Первый вывод '+a.node+'. Выбери второй конец того же участка.',{...h,probe:a.node});
+   if(!h.probe)return harnessPartners(a.node).length?reply('Первый вывод '+a.node+'. Выбери второй конец того же участка.',{...h,probe:a.node}):reply('Эта точка относится к отдельной соседней жиле. Выбери первый вывод основной ветви.');
    const segment=pair(h.probe,a.node);
-   if(!segment||segment.id==='n1')return reply('Это не два вывода одной разрешённой секции. Выбери пару по схеме.',{...h,probe:null});
+   if(!segment||segment.id==='n1')return reply('Это не два вывода одной разрешённой секции. Первый вывод '+h.probe+' сохранён; выбери соседний вывод или сними щуп.');
    const reading=harnessSection(f,segment.id);
    return reply(segment.label+': '+sectionResultLabel(reading)+'.',{...h,probe:null,sections:{...h.sections,[segment.id]:reading}});
   }
