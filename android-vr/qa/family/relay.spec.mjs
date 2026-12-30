@@ -20,6 +20,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  if(scenario.schematic){
   await click('Схема текущего заказа');
   await expect(page.getByTestId('relay-command-source')).toContainText('Выключатель S1');
+  await expect(page.locator('.order-schematic')).toContainText('85 — масса обмотки реле');
   await expect(page.locator('.console')).not.toContainText(/катушк/i);
   await click('Снять щупы со схемы');
   await page.getByTestId('schematic-point-relayCoil').click();await page.getByTestId('schematic-point-relayReturn').click();

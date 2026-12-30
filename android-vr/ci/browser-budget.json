@@ -1,10 +1,12 @@
 {
   "schema": 1,
-  "profile": "W80-world-charge",
+  "profile": "W81-terminology",
   "families": {
-    "charge": [
-      "order.0016",
-      "order.0017"
+    "relay": [
+      "order.0008"
+    ],
+    "starter": [
+      "order.0006"
     ]
   },
   "systems": {},
