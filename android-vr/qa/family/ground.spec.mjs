@@ -1,9 +1,10 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
+import {aimAndUseFast} from './spatial.mjs';
 
 const SCENARIO=scenarioRef('ground','L1-001');
-test('L1-001: loaded lamp and ground branch proof through actual schematic, safe repair and retest',async({page},testInfo)=>{
+test('L1-001: loaded lamp and ground branch proof through actual schematic, 3D probe/held meter, physical repair and retest',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase,measure}=controls(page);
  const order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
@@ -59,7 +60,22 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  await expect(canvas).toHaveAttribute('data-position',position);
  await measure('lampPlus','lampMinus','9.20');
  await click('Плохая масса');await phase('Диагностика');
- await measure('lampMinus','batteryMinus','3.20');
+ // Replace the redundant panel-only branch measurement with the actual
+ // 3D ground-terminal raycast and camera-held instrument.
+ await closePanel(page);await expect(canvas).toHaveAttribute('data-handheld','true');
+ await expect(canvas).toHaveAttribute('data-meter-mode','V');
+ await canvas.focus();await page.keyboard.press('q');
+ await openPanel(page);await expect(page.locator('.meter-probes .red')).toContainText('Красный щуп');await expect(page.locator('.meter-probes .black')).toContainText('Чёрный щуп');
+ await closePanel(page);await aimAndUseFast(page,.88,1.10,.90,'Масса правой фары');
+ await openPanel(page);await expect(page.locator('.meter-probes .red')).toContainText('Масса правой фары');
+ await page.getByTestId('point-batteryMinus').click();await expect(page.getByTestId('meter-reading')).toContainText('3.20');
+ await closePanel(page);await expect(page.getByTestId('hud-meter')).toContainText('3.20');
+ await expect(canvas).toHaveAttribute('data-handheld','true');
+ const beforeRecord=Number((await page.getByTestId('hud-meter-records').innerText()).match(/\d+$/)?.[0]);expect(Number.isInteger(beforeRecord)).toBe(true);
+ await canvas.focus();await page.keyboard.press('r');
+ await expect(page.getByTestId('hud-meter-records')).toHaveText('Записей: '+(beforeRecord+1));
+ await testInfo.attach('headlight-held-meter',{body:await page.screenshot(),contentType:'image/png'});
+ await openPanel(page);
  await expect(page.getByTestId('evidence-light-ground')).toHaveAttribute('data-recorded','true');
  await expect(page.getByTestId('evidence-light-supply')).toHaveAttribute('data-recorded','false');
  await click('Питающий контакт');await phase('Диагностика');
@@ -69,7 +85,10 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  await click('Выключить фары');await click('Снять щупы');
  await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
  await expect(page.getByTestId('message')).toContainText('Отключи питание цепи');
- await click('Отключить питание цепи');await click('Восстановить согласованный контакт');await phase('Согласованный ремонт');
+ await click('Отключить питание цепи');await closePanel(page);
+ await aimAndUseFast(page,.88,1.24,.90,'Согласованный ремонт');
+ await expect(page.locator('.world-dialog')).toContainText('Осмотри контакт массы');
+ await expect(page.getByTestId('contact-inspection')).toBeVisible();await phase('Согласованный ремонт');
  await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('Сначала осмотри');
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
  await expect(page.getByTestId('contact-inspection')).toContainText('Поверхностная плёнка');
@@ -80,6 +99,7 @@ test('L1-001: loaded lamp and ground branch proof through actual schematic, safe
  for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();
  await testInfo.attach('contact-inspection',{body:await page.getByTestId('contact-inspection').screenshot(),contentType:'image/png'});
  await click('Восстановить согласованный контакт');await phase('Контроль результата');
+ await expect(page.locator('.meter-probes .red')).toContainText('Красный щуп');await expect(page.locator('.meter-probes .black')).toContainText('Чёрный щуп');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await expect(page.getByTestId('order-feedback')).toContainText('Напряжение фары: питание ↔ масса фары');
  await expect(page.getByTestId('order-checklist')).toContainText('0/1');
