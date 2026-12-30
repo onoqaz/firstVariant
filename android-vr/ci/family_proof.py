@@ -292,6 +292,10 @@ def plan(repo, sha, current, event, branch):
                     origin = verified_original(api, repo, proof["original_full"])
                     if any(origin[k] != proof[k] for k in ("input","input_hash","files")):
                         raise ValueError("content proof mismatch")
+                if mode == "qa-equivalent":
+                    from qa_equivalence import verify_original, verify_current
+                    verify_original(api,repo,proof)
+                    verify_current(api,repo,proof)
                 print("Exact prior trusted workflow verified; independent browser matrix not repeated.")
                 return [], profile
         except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
@@ -320,7 +324,17 @@ def main():
         if historical:
             selected = plan_probes(repo,sha,os.environ["GITHUB_EVENT_NAME"],os.environ["GITHUB_REF_NAME"],gh_api(repo),historical)
             systems = [name for name in systems if name not in historical or name in selected]
-        write_outputs(projects=json.dumps(names,separators=(",",":")), systems=json.dumps(systems,separators=(",",":")), historical=json.dumps(selected,separators=(",",":")), run="true" if names else "false", profile=profile)
+        force_families,force_systems=[],[]
+        if names and profile=="release" and os.environ["GITHUB_EVENT_NAME"]=="push":
+            try:
+                from qa_equivalence import source_candidate
+                candidate=source_candidate(gh_api(repo),repo,sha,int(rid))
+                if candidate:
+                    for project in candidate[0]["qa_equivalence"]["projects"]:
+                        (force_families if project["kind"]=="family" else force_systems).append(project["name"])
+            except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError,zipfile.BadZipFile):
+                print("No independently planned QA-only equivalent scope; normal matrix policy.")
+        write_outputs(force_families=json.dumps(force_families,separators=(",",":")),force_systems=json.dumps(force_systems,separators=(",",":")),projects=json.dumps(names,separators=(",",":")), systems=json.dumps(systems,separators=(",",":")), historical=json.dumps(selected,separators=(",",":")), run="true" if names else "false", profile=profile)
     elif args.command == "key":
         report = compute_key(args.project, json.loads(args.environment.read_text(encoding="utf-8")))
         args.output.parent.mkdir(parents=True, exist_ok=True)

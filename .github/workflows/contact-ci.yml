@@ -29,6 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       scope-matched: ${{ steps.scope.outputs.matched }}
+      qa-equivalent-matched: ${{ steps.qa-equivalent.outputs.matched }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     timeout-minutes: 65
@@ -150,9 +151,16 @@ jobs:
         if: steps.fingerprint.outcome == 'success'
         continue-on-error: true
         run: python3 ci/scope_proof.py snapshot --environment artifacts/input-report.json --report artifacts/scope-report.json
+      - name: Find proven QA-only full equivalence
+        id: qa-equivalent
+        if: steps.fingerprint.outcome == 'success' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true' && steps.route.outputs.force-full != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/qa_equivalence.py find --report artifacts/input-report.json --fresh artifacts/fresh-build --out artifacts/qa-equivalent-source.json
       - name: Find proven scoped family inputs
         id: scope
-        if: steps.scope-snapshot.outputs.ready == 'true' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true' && steps.route.outputs.force-full != 'true'
+        if: steps.scope-snapshot.outputs.ready == 'true' && github.event_name == 'push' && steps.route.outputs.profile == 'release' && steps.content.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true' && steps.route.outputs.force-full != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -166,9 +174,12 @@ jobs:
       - name: Fast specialist scoped smoke in Docker
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched == 'true'
         run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
+      - name: Fast specialist QA-equivalent smoke in Docker
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.qa-equivalent.outputs.matched == 'true'
+        run: docker compose run --rm qa sh -c 'cd /workspace/android-vr/game && npm run typecheck && cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs'
       - name: Typecheck and browser tests in Docker
         id: full-qa
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true'
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -227,6 +238,7 @@ jobs:
           INPUT_HASH: ${{ steps.fingerprint.outputs.input_hash }}
           SCOPE_READY: ${{ steps.scope-snapshot.outputs.ready }}
           SCOPE_MATCH: ${{ steps.scope.outputs.matched }}
+          QA_EQUIVALENT_MATCH: ${{ steps.qa-equivalent.outputs.matched }}
         run: |
           set -euo pipefail
           args=()
@@ -234,6 +246,7 @@ jobs:
           if [[ "$CONTENT_MATCH" == true ]]; then args+=(--content-source artifacts/content-source.json); fi
           if [[ "$SCOPE_READY" == true ]]; then args+=(--scope-report artifacts/scope-report.json); fi
           if [[ "$SCOPE_MATCH" == true ]]; then args+=(--scope-source artifacts/scope-source.json); fi
+          if [[ "$QA_EQUIVALENT_MATCH" == true ]]; then args+=(--qa-equivalent-source artifacts/qa-equivalent-source.json); fi
           python3 ci/release_proof.py make-manifest --directory artifacts/web-dist --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" "${args[@]}"
       - name: Upload verified player build
         if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true'
@@ -244,7 +257,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Upload full content index
-        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.fingerprint.outputs.input_hash != ''
+        if: steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true' && steps.fingerprint.outputs.input_hash != ''
         uses: actions/upload-artifact@v4
         with:
           name: contact-full-input-${{ steps.fingerprint.outputs.input_hash }}
@@ -290,7 +303,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Upload lightweight visual QA
-        if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true'
+        if: always() && steps.route.outputs.profile == 'release' && steps.reuse.outputs.verified != 'true' && steps.content.outputs.matched != 'true' && steps.scope.outputs.matched != 'true' && steps.qa-equivalent.outputs.matched != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: contact-visual-qa
@@ -326,6 +339,8 @@ jobs:
       historical: ${{ steps.plan.outputs.historical }}
       run: ${{ steps.plan.outputs.run }}
       profile: ${{ steps.plan.outputs.profile }}
+      force-families: ${{ steps.plan.outputs.force_families }}
+      force-systems: ${{ steps.plan.outputs.force_systems }}
     defaults:
       run:
         working-directory: android-vr
@@ -376,7 +391,7 @@ jobs:
         run: python3 ci/family_proof.py key --project "$FAMILY" --environment artifacts/family-environment.json --output artifacts/family-key.json
       - name: Find original independent family proof
         id: family-reuse
-        if: steps.key.outcome == 'success' && github.event_name == 'push'
+        if: steps.key.outcome == 'success' && github.event_name == 'push' && !contains(fromJSON(needs.family-plan.outputs.force-families), matrix.project)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -484,6 +499,14 @@ jobs:
           fi
           if [[ "$SYSTEM" == world && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then args+=(-e CONTACT_IDLE_PROFILE=1); fi
           docker compose run --rm -e CONTACT_SYSTEM_PROJECT="$SYSTEM" "${args[@]}" qa sh -c 'cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config system.config.mjs --project "$1"' sh "$SYSTEM"
+      - name: Upload actual system result receipt
+        if: success() && contains(fromJSON(needs.family-plan.outputs.force-systems), matrix.project)
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-system-proof-${{ matrix.project }}
+          path: android-vr/artifacts/system/${{ matrix.project }}/result.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Capture system diagnostics
         if: failure()
         run: docker compose logs --no-color > artifacts/system-compose.log
@@ -500,3 +523,25 @@ jobs:
       - name: Stop system stack
         if: always()
         run: docker compose down --remove-orphans
+
+  qa-equivalence-gate:
+    needs: [docker-qa, family-plan, family-qa, system-qa]
+    if: always() && needs.docker-qa.result == 'success' && needs.docker-qa.outputs.qa-equivalent-matched == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: android-vr
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: contact-playable
+          path: android-vr/artifacts/qa-equivalence-gate
+      - name: Verify current independent QA-equivalence results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 ci/qa_equivalence.py gate --directory artifacts/qa-equivalence-gate
