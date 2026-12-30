@@ -124,7 +124,12 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
  await screenshot(page,testInfo,'connector-crimp');
  const {resumed:p,errors:after}=await reopenCurrent(page,source,'doorWork','connector-repair');
  const c=id=>tap(p,'connector-'+id),{click,phase,chooseMode,measure}=controls(p);
- await expect(p.getByTestId('connector-part-A')).toHaveAttribute('aria-pressed','true');
+ // Part options exist only in extracted stage. The crimped stage retains
+ // the selected part in the real save and exposes the wire/inspection cue.
+ await expect.poll(async()=>{const c=(await readState(p))?.doorWork?.connector;return c?{stage:c.stage,part:c.part,chosen:c.chosen,tool:c.tool}:null;}).toEqual({stage:'crimped',part:'A',chosen:'1',tool:'crimper'});
+ await expect(p.getByTestId('connector-part-A')).toHaveCount(0);
+ await expect(p.getByTestId('connector-wire')).toBeVisible();
+ await expect(p.getByTestId('connector-tool-crimper')).toHaveAttribute('aria-pressed','true');
  await expect(p.getByTestId('connector-stage')).toContainText('Осмотри обжим');
  await c('tool-inspect');await c('wire');await c('1-front');await c('pull');
  await c('lock');await expect(p.getByTestId('message')).toContainText('четыре');
@@ -142,6 +147,9 @@ test('genuine X2 checkpoint: new touch crimp save, fresh-tab resume and real com
   await chooseMode('clamp');await p.getByTestId('wire-motorWire').click();await expect(p.getByTestId('meter-reading')).toContainText('4.00');await p.getByTestId('measure').click();await click('Снять щупы');
   await click('Записать движение');
  }
+ // Existing normal/family contract also requires repeatability A→B→A.
+ await click('Положение двери A');await chooseMode('V');await measure('doorMotorPlus','doorMotorMinus','12.40',{clear:false});await click('Снять щупы');
+ await expect(p.getByTestId('door-trace')).toContainText('3/3');
  await click('Выдать автомобиль');await phase('Контроль результата');await expect(p.getByTestId('message')).toContainText('направляющей');
  await click('Остановить привод');await click('Отключить питание цепи');await click('Независимый контроль направляющей');
  await expect(p.getByTestId('body-checklist')).toContainText('7/7');await click('Выдать автомобиль');
