@@ -1,0 +1,16 @@
+{
+  "uid": "event.bdd1fa9168b0ee9e9a7f44c2c25ef7",
+  "entity": "work.game.charge",
+  "op": 2,
+  "state": "active",
+  "summary": "W108: physical alternator regulator order .0016 and H27 terminology.",
+  "reason": "Replace mandatory charge diagnosis/evidence with actual underhood measurements, component service and loaded functional check.",
+  "ref": "bdd1fa9168b0ee9e9a7f44c2c25ef7124479d83a",
+  "next": "Exact qualification, HTTPS, then physical ripple fault .0017.",
+  "related": [
+    "order.0016",
+    "order.0017",
+    "order.0035"
+  ],
+  "at": "2026-12-30T20:34:35.297Z"
+}
