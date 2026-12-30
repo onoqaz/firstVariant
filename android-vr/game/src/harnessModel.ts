@@ -18,7 +18,7 @@ export type HarnessTool=typeof HARNESS_TOOLS[number];
 export const HARNESS_TOOL_LABELS:Readonly<Record<HarnessTool,string>>={receiver:'Приёмник',tester:'Проверка секции',cutters:'Бокорезы',stripper:'Стриппер',sleeve:'Манжета',crimper:'Кримпер',pliers:'Пассатижи',heater:'Фен',inspect:'Контроль качества'};
 export const HARNESS_PHASES=['locate','confirmed','removed','prepared','sleeved','joined','sealed','checked','ready'] as const;
 export type HarnessPhase=typeof HARNESS_PHASES[number];
-export const HARNESS_PHASE_LABELS:Readonly<Record<HarnessPhase,string>>={locate:'Найди повреждённую секцию',confirmed:'Удали только согласованный участок',removed:'Подбери вставку и подготовь оба стыка',prepared:'Надень термоусадку на оба стыка',sleeved:'Обожми обе совместимые гильзы',joined:'Усаживай манжеты контролируемым нагревом',sealed:'Проверь качество обоих стыков',checked:'Восстанови оба разъёма',ready:'Можно подтвердить ремонт'};
+export const HARNESS_PHASE_LABELS:Readonly<Record<HarnessPhase,string>>={locate:'Найди участок и выбери инструмент',confirmed:'Выбери бокорезы и участок',removed:'Подбери вставку и подготовь оба стыка',prepared:'Надень термоусадку на оба стыка',sleeved:'Обожми обе совместимые гильзы',joined:'Усаживай манжеты контролируемым нагревом',sealed:'Проверь качество обоих стыков',checked:'Восстанови оба разъёма',ready:'Жгут собран — проверь свет'};
 export type TraceTone='signal'|'weak'|'silent';
 export type SectionResult='intact'|'open'|'resistive';
 export type Joint='left'|'right';
@@ -47,7 +47,8 @@ export const HARNESS_WIRES=[
 ] as const;
 export const harnessTone=(f:HarnessFault,n:HarnessNode):TraceTone=>n==='N1'?'weak':f==='wire'&&['X3','X4','L1'].includes(n)?'silent':'signal';
 export const harnessSection=(f:HarnessFault,id:HarnessSegment):SectionResult=>id===defectiveSegment(f)?f==='wire'?'open':'resistive':'intact';
-export const harnessReady=(h?:HarnessState)=>h?.phase==='ready'&&!h.transmitter&&h.ends.length===0&&h.selected!==null&&h.wire==='A';
+export const harnessReady=(h?:HarnessState)=>h?.phase==='ready'&&!h.transmitter&&h.ends.length===0&&h.selected!==null&&h.selected!=='n1'&&h.wire==='A';
+export const harnessResolved=(h:HarnessState|undefined,f:HarnessFault)=>harnessReady(h)&&h?.selected===defectiveSegment(f);
 const pair=(a:HarnessNode,b:HarnessNode)=>HARNESS_SEGMENTS.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
 // Neutral topology only: the separately isolated neighboring conductor is not
 // a permitted pair on this branch. No fault/reading is consulted.
@@ -84,20 +85,19 @@ export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{st
   return reply('Для точек жгута выбери приёмник или прибор проверки секций.');
  }
  if(a.type==='segment'){
-  if(h.phase==='locate')return reply('Выбран участок '+sectionLabel(a.segment)+'. Подтверди его наблюдениями.',{...h,selected:a.segment});
-  if(h.phase==='confirmed'&&h.tool==='cutters'&&a.segment===h.selected&&!h.transmitter)return reply('Согласованный повреждённый участок удалён. Подбери вставку по паспорту.',{...h,phase:'removed',worked:[]});
-  return reply('Не режь соседнюю жилу или неподтверждённый участок. Выбери нужный инструмент и этап.');
+  if(a.segment==='n1')return reply('Это отдельная соседняя жила. Работай только с основной ветвью.');
+  if(h.phase==='locate'||h.phase==='confirmed'){
+   if(h.tool==='cutters'){
+    if(!both(h)||h.transmitter||h.probe)return reply('Разъедини оба конца, сними передатчик и щупы перед разрезанием.');
+    return reply('Участок '+sectionLabel(a.segment)+' удалён. Подбери вставку по паспорту.',{...h,selected:a.segment,phase:'removed',worked:[],probe:null});
+   }
+   return reply('Выбран участок '+sectionLabel(a.segment)+'. Выбери бокорезы и коснись участка для удаления.',{...h,selected:a.segment});
+  }
+  return reply('Работа уже идёт на выбранном участке. Заверши стыки и сборку.');
  }
- if(a.type==='confirm'){
-  if(h.phase!=='locate'||!h.selected)return reply('Сначала выбери участок на жгуте.');
-  if(h.transmitter)return reply('Сними передатчик перед подтверждением отдельного замера.');
-  const seg=HARNESS_SEGMENTS.find(x=>x.id===h.selected)!;
-  if(!both(h)||!h.tones[seg.a]||!h.tones[seg.b]||!h.sections[seg.id])return reply('Нужны записи тона с двух сторон участка и отдельная проверка его двух выводов.');
-  if(seg.id!==defectiveSegment(f)||h.sections[seg.id]==='intact')return reply('Наблюдения не подтверждают повреждение выбранной секции. Продолжи поиск.');
-  return reply(f==='wire'?'Граница разрыва подтверждена. Мастер разрешил удалить именно эту секцию.':'Тон проходит, но секция имеет повышенное R и ранее доказана потеря под нагрузкой. Мастер согласовал замену.',{...h,phase:'confirmed',probe:null});
- }
+ if(a.type==='confirm')return reply('Отдельное подтверждение не требуется. Выбери инструмент и работай с участком.');
  if(a.type==='wire'){
-  if(h.phase!=='removed')return reply('Сначала локализуй и удали согласованную секцию.');
+  if(h.phase!=='removed')return reply('Сначала выбери и удали участок.');
   if(a.wire!==expectedWire)return reply('Вставка не соответствует паспорту жгута. Сравни материал, класс сечения и изоляцию.');
   return reply('Вставка соответствует паспорту. Подготовь оба стыка инструментом снятия изоляции.',{...h,wire:a.wire});
  }
@@ -110,7 +110,7 @@ export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{st
    sealed:{tool:'inspect',next:'checked',message:'Оба стыка прошли модельную визуальную и контрольную механическую проверку. Восстанови разъёмы.'}
   };
   const step=steps[h.phase];
-  if(!step||h.wire!==expectedWire||h.transmitter)return reply('Этот этап пока недоступен. Следуй подтверждённой последовательности.');
+  if(!step||h.wire!==expectedWire||h.transmitter)return reply('Этот этап пока недоступен. Следуй последовательности работы.');
   if(h.tool!==step.tool)return reply(h.tool==='pliers'?'Пассатижи не обеспечивают предусмотренный обжим гильзы.':'Инструмент не подходит для текущего этапа.');
   if(h.worked.includes(a.joint))return reply('Этот стык уже обработан. Проверь другой.');
   const worked=[...h.worked,a.joint];
@@ -119,7 +119,7 @@ export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{st
  if(a.type==='reconnect'){
   if(h.phase!=='checked'||!h.ends.includes(a.node)||h.transmitter)return reply('Сначала проверь оба стыка и сними приборы.');
   const ends=h.ends.filter(n=>n!==a.node);
-  return reply(ends.length?'Один разъём подключён; восстанови второй.':'Жгут собран и проверен. Подтверди ремонт, затем проведи контроль под нагрузкой.',{...h,ends,phase:ends.length?'checked':'ready'});
+  return reply(ends.length?'Один разъём подключён; восстанови второй.':'Жгут собран. Восстанови питание и проверь свет.',{...h,ends,phase:ends.length?'checked':'ready'});
  }
  return reply('Это действие здесь недоступно.');
 }
@@ -130,11 +130,7 @@ export function validHarness(x:unknown,f:HarnessFault):x is HarnessState{
  if(stage<0||!HARNESS_TOOLS.includes(h.tool)||typeof h.transmitter!=='boolean'||!Array.isArray(h.ends)||h.ends.length>2||new Set(h.ends).size!==h.ends.length||h.ends.some(n=>n!=='F1'&&n!=='L1')||!Array.isArray(h.worked)||h.worked.length>1||h.worked.some(n=>n!=='left'&&n!=='right')||!h.tones||typeof h.tones!=='object'||!h.sections||typeof h.sections!=='object'||(h.probe!==null&&!HARNESS_NODES.includes(h.probe))||(h.selected!==null&&!HARNESS_SEGMENTS.some(s=>s.id===h.selected))||!(h.wire===null||h.wire==='A'))return false;
  if(Object.entries(h.tones).some(([n,v])=>!HARNESS_NODES.includes(n as HarnessNode)||v!==harnessTone(f,n as HarnessNode))||Object.entries(h.sections).some(([id,v])=>!HARNESS_SEGMENTS.some(s=>s.id===id&&s.id!=='n1')||v!==harnessSection(f,id as HarnessSegment)))return false;
  if(h.transmitter&&(!both(h)||stage!==0))return false;
- if(stage>=1){
-  if(h.selected!==defectiveSegment(f)||h.sections[h.selected]!==harnessSection(f,h.selected))return false;
-  const seg=HARNESS_SEGMENTS.find(s=>s.id===h.selected)!;
-  if(h.tones[seg.a]!==harnessTone(f,seg.a)||h.tones[seg.b]!==harnessTone(f,seg.b)||h.probe!==null)return false;
- }
+ if(stage>=1&&(!h.selected||h.selected==='n1'||h.probe!==null))return false;
  if(stage>=1&&stage<=6&&!both(h))return false;
  if(stage===7&&h.ends.length===0||stage===8&&h.ends.length!==0)return false;
  if(stage>=3&&h.wire!=='A'||stage<2&&h.wire!==null)return false;

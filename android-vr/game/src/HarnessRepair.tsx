@@ -12,19 +12,24 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
  const node=(id:HarnessNode)=>{playHarnessObservation(s,h,id);send({type:'node',node:id});},segment=(id:HarnessSegment)=>send({type:'segment',segment:id}),joint=(id:Joint)=>send({type:'joint',joint:id});
  const locked=!s.isolated||!!(s.red||s.black||s.clampWire||s.lights);
  const press=(fn:()=>void)=>({onClick:fn,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}},tabIndex:0,role:'button' as const});
- const index=HARNESS_PHASES.indexOf(h.phase),chosen=h.selected&&h.selected!=='n1'?h.selected:null,measured=HARNESS_SEGMENTS.filter(seg=>seg.id!=='n1'&&h.sections[seg.id]!==undefined),checking=h.phase==='locate'&&h.tool==='tester'&&!h.transmitter,partners=checking&&h.probe?harnessPartners(h.probe):[];
+ const index=HARNESS_PHASES.indexOf(h.phase),chosen=h.selected&&h.selected!=='n1'?h.selected:null,mainSegments=HARNESS_SEGMENTS.filter(seg=>seg.id!=='n1'),checking=h.phase==='locate'&&h.tool==='tester'&&!h.transmitter,partners=checking&&h.probe?harnessPartners(h.probe):[];
  return <section className="card harness-card" aria-label="Ремонт жгута" data-testid="harness-repair">
   <h3>Жгут правой фары · трассировка и ремонт</h3>
   <p className="tiny">Паспорт этой машины: медная жила класса K1, изоляция H, гильза K1 и клеевые манжеты; ремонт секции согласован, соседние жилы не трогаем. Условия относятся к игровой машине.</p>
   <strong data-testid="harness-stage">{HARNESS_PHASE_LABELS[h.phase]}</strong>
   <div className="harness-steps" aria-label="Этапы ремонта">{['Поиск','Участок','Удаление','Зачистка','Манжеты','Обжим','Усадка','Контроль','Сборка'].map((x,i)=><span key={x} className={index>=i?'complete':''}>{index>i?'✓ ':''}{x}</span>)}</div>
-  {locked?<><p className="harness-warning">Выключи фары, сними щупы и отключи питание цепи. Прибор трассировки подключается только к отдельно изолированной жиле.</p>{feedback}</>:<>
+  <div className="control-grid">
+   <button data-testid="harness-load" disabled={!!s.isolated} onClick={()=>run({type:'toggleLights'})}>{s.lights?'Выключить фары':'Включить фары'}</button>
+   <button data-testid="harness-power" disabled={!!s.lights||!!(s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
+   {(s.red||s.black||s.clampWire)&&<button data-testid="harness-clear-meter" onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}
+  </div>
+  {s.phase==='done'?<div className="success">Заказ выдан.</div>:s.phase==='retest'?<><p>Жгут собран. Включи фары и оцени работу машины. Запись показания не обязательна.</p>{feedback}<div className="control-grid"><button className="primary" data-testid="harness-finish" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button><button data-testid="harness-retry" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button></div></>:locked?<><p className="harness-warning">Выключи фары, сними щупы и отключи питание цепи. Прибор трассировки подключается только к отдельно изолированной жиле.</p>{feedback}</>:<>
   <div className="control-grid">
    {(['F1','L1'] as const).map(n=><button key={n} data-testid={'harness-end-'+n} disabled={h.phase==='locate'?h.ends.includes(n):h.phase!=='checked'||!h.ends.includes(n)} onClick={()=>send({type:h.phase==='checked'?'reconnect':'disconnect',node:n})}>{h.ends.includes(n)?(h.phase==='checked'?'Подключить '+n:n+' отсоединён'):h.phase==='locate'?'Отсоединить '+n:n+' подключён'}</button>)}
    {h.phase==='locate'&&<button className={h.transmitter?'active-control':''} data-testid="harness-transmitter" onClick={()=>send(h.transmitter?{type:'transmitter',connect:false}:{type:'transmitter',connect:true,node:'F1'})}>{h.transmitter?'Снять передатчик':'Подключить передатчик к F1'}</button>}
   </div>
-  <p className="tiny">{h.phase==='locate'?'Приёмник: коснись точек на трассе или вернись к машине, чтобы подойти к открытому жгуту под капотом и проверить точки в мире. Слабая наводка на соседней жиле не доказывает её связь. Сними передатчик, выбери проверку секции и два её вывода; тон сам по себе не исключает высокое сопротивление.':h.phase==='confirmed'?'Выбери бокорезы и щёлкни подтверждённый участок на схеме или под капотом в мире.':h.phase==='removed'?'Выбери вставку по паспорту, затем стриппер и оба стыка на крупном плане или в мире.':h.phase==='ready'?'Стыки проверены, разъёмы собраны. Подтверди выполненный ремонт; электрический контроль ещё впереди.':'Выбери подходящий инструмент и обработай оба стыка на рисунке.'}</p>
-  <div className="harness-tools">{HARNESS_TOOLS.filter(t=>h.phase==='locate'?['receiver','tester'].includes(t):!['receiver','tester'].includes(t)).map(t=><button key={t} data-testid={'harness-tool-'+t} className={h.tool===t?'active-control':''} aria-pressed={h.tool===t} onClick={()=>send({type:'tool',tool:t})}>{HARNESS_TOOL_LABELS[t]}</button>)}</div>
+  <p className="tiny">{h.phase==='locate'?'Приёмник: коснись точек на трассе или вернись к машине, чтобы подойти к открытому жгуту под капотом и проверить точки в мире. Слабая наводка на соседней жиле не доказывает её связь. Сними передатчик, выбери проверку секции и два её вывода; тон сам по себе не исключает высокое сопротивление. Измерения необязательны: когда выберешь участок, возьми бокорезы и коснись его.':h.phase==='confirmed'?'Выбери бокорезы и коснись участка на рисунке или под капотом.':h.phase==='removed'?'Выбери вставку по паспорту, затем стриппер и оба стыка на крупном плане или в мире.':h.phase==='ready'?'Стыки проверены, разъёмы собраны. Проверь свет.':'Выбери подходящий инструмент и обработай оба стыка на рисунке.'}</p>
+  <div className="harness-tools">{HARNESS_TOOLS.filter(t=>h.phase==='locate'?['receiver','tester','cutters'].includes(t):!['receiver','tester'].includes(t)).map(t=><button key={t} data-testid={'harness-tool-'+t} className={h.tool===t?'active-control':''} aria-pressed={h.tool===t} onClick={()=>send({type:'tool',tool:t})}>{HARNESS_TOOL_LABELS[t]}</button>)}</div>
   {checking&&<div className="harness-probe-status" data-testid="harness-probe-status">
    <b>Первый вывод: <span data-testid="harness-first-probe">{h.probe||'не выбран'}</span></b>
    {h.probe?<><span>Допустимые соседние выводы: <strong data-testid="harness-partners">{partners.length?partners.join(', '):'нет'}</strong>. Это только схема соединений.</span><div className="harness-probe-actions">{partners.map(n=><button key={n} data-testid={'harness-partner-'+n} onClick={()=>node(n)}>Второй: {n}</button>)}<button data-testid="harness-clear-probe" onClick={()=>send({type:'clearProbe'})}>Снять первый щуп</button></div></>:<span>Выбери первый вывод на схеме или в списке точек. После двух выводов запись появится в журнале.</span>}
@@ -49,11 +54,10 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
   <div className="harness-records"><strong>Журнал трассировки</strong><div>{Object.entries(h.tones).length?Object.entries(h.tones).map(([n,v])=><span key={n} data-testid={'harness-tone-'+n}>{n}: {toneLabel(v!)}</span>):'Приёмник ещё не записал точки.'}</div>
   <strong>Независимая проверка секции</strong><div>{Object.entries(h.sections).length?Object.entries(h.sections).map(([n,v])=><span key={n} data-testid={'harness-reading-'+n}>{sectionLabel(n as HarnessSegment)}: {sectionResultLabel(v!)}</span>):'Нет записей с двух выводов.'}</div></div>
   {h.phase==='locate'&&<div className="task" data-testid="harness-selection">
-   <b>1. Выбери проверенный участок</b><span>Запись двух выводов не выбирает участок автоматически. Нажми строку ниже или участок основной ветви на маршруте.</span>
-   {measured.length?<div className="control-grid">{measured.map(seg=><button key={seg.id} data-testid={'harness-select-'+seg.id} aria-pressed={chosen===seg.id} className={chosen===seg.id?'active-control':''} onClick={()=>segment(seg.id)}>{seg.label} · {sectionResultLabel(h.sections[seg.id]!)}</button>)}</div>:<span>Пока нет отдельной проверки секции.</span>}
+   <b>Участок основной ветви</b><span>Выбери нужный участок. Измерения и записи помогают, но не требуют отдельного подтверждения.</span>
+   <div className="control-grid">{mainSegments.map(seg=><button key={seg.id} data-testid={'harness-select-'+seg.id} aria-pressed={chosen===seg.id} className={chosen===seg.id?'active-control':''} onClick={()=>segment(seg.id)}>{seg.label}{h.sections[seg.id]?' · '+sectionResultLabel(h.sections[seg.id]!):''}</button>)}</div>
    <strong data-testid="harness-selected">Выбран: {chosen?sectionLabel(chosen):'не выбран'}</strong>
-   <b>2. Подтверди выбор наблюдениями</b>{!chosen&&<span>Сначала выбери участок. N1 — отдельная жила, не секция основной ветви.</span>}
-   <button className="primary" disabled={!chosen} onClick={()=>send({type:'confirm'})}>Подтвердить повреждённую секцию</button>
+   <span>N1 — отдельная жила. Для разрезания выбери бокорезы и коснись участка основной ветви.</span>
   </div>}
   {index>=2&&index<7&&<>
    {h.phase==='removed'&&<div className="control-grid">{HARNESS_WIRES.map(w=><button data-testid={'harness-wire-'+w.id} key={w.id} className={h.wire===w.id?'active-control':''} onClick={()=>send({type:'wire',wire:w.id})}>{w.label}</button>)}</div>}
@@ -68,5 +72,6 @@ export default function HarnessRepair({state:s,run,feedback}:{state:GameState;ru
   </>}
   <details><summary>Альтернативное управление точками и секциями</summary><div className="control-grid">{HARNESS_NODES.map(n=><button key={n} className={checking&&h.probe===n?'active-control':''} aria-pressed={checking?h.probe===n:undefined} onClick={()=>node(n)}>Точка {n}</button>)}{HARNESS_SEGMENTS.filter(seg=>h.phase!=='locate'||seg.id!=='n1').map(seg=><button key={seg.id} onClick={()=>segment(seg.id)}>{seg.label}</button>)}</div></details>
   </>}
+  {(s.phase==='diagnose'||s.phase==='repair')&&<button data-testid="harness-retry" className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button>}
  </section>;
 }

@@ -47,6 +47,7 @@ function selected(v:unknown,depth=0):Data{
  return out;
 }
 function publicChecklist(s:GameState):Data|undefined{
+ if(physicalHarnessWorkflow(s))return undefined;
  if(s.phase!=='diagnose'&&s.phase!=='retest')return undefined;
  if(isCharge(s.variant)){const rows=chargeChecks(s.charge||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}
  if(isBody(s.variant)){const rows=bodyChecks(s.body||[],s.phase==='retest');return {recorded:rows.filter(row=>row.record).length,total:rows.length,alternative:false};}

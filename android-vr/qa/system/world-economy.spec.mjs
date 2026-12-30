@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {controls,openPanel,closePanel,playerSlots,watchErrors} from '../family/support.mjs';
-import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,groundRepairTarget,closeGroundInspection} from '../family/spatial.mjs';
+import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,groundRepairTarget,closeGroundInspection,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
 
 // A single normal campaign, with actual touch input in a narrow viewport at the lamp step.
 test.use({hasTouch:true});
@@ -118,9 +118,10 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await id('control-lamp-return').tap();await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
  await page.setViewportSize({width:1440,height:900});await openPanel(page);await expect(id('lamp-result')).toContainText('Тускло');
  expect((await current(page)).instrumentReadings).toEqual([]);
- await click('Взять мультиметр');await click('Питающий контакт');await phase('Диагностика');
- await expect(page.getByTestId('order-feedback')).toContainText('Нет достаточного доказательства');
- expect((await current(page)).readings).toEqual([]);await economy(100,1050);
+ await expect(page.getByTestId('harness-world-info')).toBeVisible();await expect(button('Питающий контакт')).toHaveCount(0);
+ const previous=await current(page);expect(previous.readings).toEqual([]);await economy(100,1050);
+ await openHarnessInspection(page);await page.getByTestId('harness-retry').click();await phase('Диагностика');await closeHarnessInspection(page);await openPanel(page);
+ const retried=await current(page);expect(retried.history).toEqual(previous.history);expect(retried.ownedLamp).toBe(true);expect(retried.cafeQuest).toEqual(previous.cafeQuest);expect(retried.lastLamp).toBeUndefined();await economy(100,1050);
 
  // The already physically discovered optional task can be continued from
  // КПК. Actual separate 5 V lab observations, correct conclusion, repeated

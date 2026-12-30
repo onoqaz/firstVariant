@@ -99,8 +99,8 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
    else lamp.material.color.set(h.tool===(id==='harness-tool-receiver'?'receiver':'tester')?'#e3b861':colors.neutral);
    label.material.opacity=harnessWorldTarget(s,id)?1:.68;
   }
-  for(const [id,mesh] of segmentWires){mesh.visible=!(id===selected&&index>=2);mesh.material.color.set(confirmed&&id===selected?'#e3b861':id==='n1'?'#677879':'#343d3d');}
-  for(const cut of cuts)cut.sprite.visible=active&&(confirmed||(locating&&cut.id!=='harness-segment-n1'&&h.tool==='tester'&&!h.transmitter&&!h.probe&&Object.keys(h.sections).length>0));
+  for(const [id,mesh] of segmentWires){mesh.visible=!(id===selected&&index>=2);mesh.material.color.set((confirmed||locating)&&id===selected?'#e3b861':id==='n1'?'#677879':'#343d3d');}
+  for(const cut of cuts)cut.sprite.visible=active&&harnessWorldTarget(s,cut.id);
   const changed=!!selected&&index>=2;
   stubA.visible=stubB.visible=changed;insert.visible=changed&&!!h.wire;
   if(changed&&selected){
