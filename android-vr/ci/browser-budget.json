@@ -1,7 +1,15 @@
 {
   "schema": 1,
-  "profile": "W82-handheld-control-lamp-real-economy",
-  "families": {},
+  "profile": "W83-free-harness-and-precision-markers",
+  "families": {
+    "wire": [
+      "order.0002",
+      "order.0004"
+    ],
+    "relay": [
+      "order.0008"
+    ]
+  },
   "systems": {
     "world-economy": [
       "all"

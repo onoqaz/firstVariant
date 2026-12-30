@@ -25,7 +25,7 @@ SYSTEMS={
  "story":(["Normal career: six real orders, four systems, trusted final report, both endings and v1 reload"],6),
  "world":(["Arrival: actual bus map, continuous street/home route and first conversation at workshop",
            "actual local workbench assets load in mobile renderer"],2),
- "world-economy":(["Normal world economy: physical workshop, mechanic/customer, shop lamp purchase, Lena and real side-task reward"],3),
+ "world-economy":(["Normal world economy: physical workshop, mechanic/customer, shop lamp purchase, Lena and real side-task reward"],4),
  "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
  "visual-profiles":(["Visual profiles: four canonical cars at front, side and rear presets"],12),
 }
@@ -65,7 +65,9 @@ def configured_plan(path=ROOT/"browser-budget.json"):
         # Full Playwright title includes suite names. Exact token boundary
         # distinguishes A/B and a stable case alias from any substring.
         grep=r"(?:^|\s)(?:"+"|".join(re.escape(row["caseId"]) for row in cases)+r")(?=[:\s]|$)"
-        families.append({"name":name,"orders":cases,"grep":grep,"weight":len(cases)})
+        # W83 explicitly replays L1-002 after a completed wrong physical attempt.
+        retry_episodes=sum(1 for row in cases if name=="wire" and row["uid"]=="order.0002")
+        families.append({"name":name,"orders":cases,"grep":grep,"weight":len(cases)+retry_episodes})
     raw_systems=raw["systems"]
     if isinstance(raw_systems,list):
         if len(set(raw_systems))!=len(raw_systems):

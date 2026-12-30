@@ -43,7 +43,8 @@ import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isCharg
 
 export type InteractId = 'master'|'tool'|'switch'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'harnessService'|'bodyService'|'chargeService';
 interface Props {state:GameState;smoke:SmokeSession;portableFixture:PortableState;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;onLampAction:(action:LampAction)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
-type Target = {mesh:T.Object3D;id:InteractId;label:string};
+type MarkerCue={visual:T.Object3D;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;color:string};
+type Target = {mesh:T.Object3D;id:InteractId;label:string;marker?:MarkerCue};
 
 export default function Workshop({state,smoke,portableFixture,onInteract,onInteractionMiss,onMeterMode,onLampAction,allowMeterSelector,presentation,debugVisualRef,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
  const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel,multimeterLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
@@ -100,14 +101,15 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
     const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
   };
   const marker=(x:number,y:number,z:number,id:InteractId,label:string,color='#e9bb68',visualScale=1,hitRadius=.23)=>{
+    const precision=id in POINTS||id in WIRES;
     const a=new T.Mesh(new T.SphereGeometry(.095,12,10),new T.MeshBasicMaterial({color}));a.position.set(x,y,z);scene.add(a);
-    // Only the larger generic gold cue is quieter. Explicit small/probe cues
-    // and the independently measured hit sphere keep their original size.
-    const quieter=color==='#e9bb68'&&visualScale>=.85;
-    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide,...(quieter?{transparent:true,opacity:.76,depthWrite:false}:{})}));
-    a.add(ring);a.scale.setScalar(quieter?visualScale*.80:visualScale);
+    // Compact visible pin, independent generous hit radius. Even crowded
+    // F1/K1 terminals remain distinct; only the active ring turns white.
+    const scale=precision?visualScale*.44:visualScale*(color==='#e9bb68'&&visualScale>=.85 ? .65 : .78);
+    const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.78,depthWrite:false}));
+    a.add(ring);a.scale.setScalar(scale);
     const hit=new T.Mesh(new T.SphereGeometry(hitRadius,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(a.position);scene.add(hit);
-    targetList.push({mesh:hit,id,label});if(id in POINTS)pointPositions.set(id as Point,a.position.clone());return a;
+    targetList.push({mesh:hit,id,label,marker:{visual:a,ring,color}});if(id in POINTS)pointPositions.set(id as Point,a.position.clone());return a;
   };
   const register=(mesh:T.Object3D,id:InteractId,label:string)=>targetList.push({mesh,id,label});
   // daylight, ceiling luminaires, and warm task light.
@@ -362,7 +364,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   box(-.59,1.12,.20,.22,.17,.35,'#718087');
   // Functional terminal labels attached to the actual selectable points, not invented OEM plug cavity numbers.
   const terminalMarkers:[Point,string][]=[['batteryPlus','30'],['batteryMinus','31'],['lampMinus','31'],['starterPlus','30'],['starterMinus','31'],['relayIn','K1/30'],['relayOut','K1/87'],['relayCoil','K1/86'],['relayReturn','K1/85']];
-  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const dy=point==='relayIn'||point==='relayOut'?-.16:.16;const mesh=txt(label,.34,.135,pos.x,pos.y+dy,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
+  const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const dy=point==='relayIn'||point==='relayOut'?-.115:.115;const mesh=txt(label,.25,.095,pos.x,pos.y+dy,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
   marker(-1.25,1.13,-.05,'switch','Выключатель нагрузки');box(-.87,.94,-.03,.09,.16,.22,'#c0ae70',car);
   // All additional measuring points are physical, labeled teaching terminals; positions are not OEM pinouts.
   const extraPositions:Record<ExtraPoint,[number,number,number]>={
@@ -452,7 +454,9 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(debugVisualRef&&visualResult){visualResult=null;delete renderer.domElement.dataset.visualPreset;delete renderer.domElement.dataset.visualFrame;}};
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
   const ray=new T.Raycaster(), keys=new Set<string>();let down=false,lastX=0,lastY=0,dragged=false,dragDistance=0;
-  let current:Target|undefined;let lastAim='';
+  let current:Target|undefined;let lastAim='',focusedMarker:MarkerCue|undefined;
+  const markerOffset=new T.Vector3();
+  const setMarkerFocus=(cue:MarkerCue|undefined)=>{if(cue===focusedMarker)return;if(focusedMarker){focusedMarker.ring.material.color.set(focusedMarker.color);focusedMarker.ring.material.opacity=.78;}focusedMarker=cue;if(cue){cue.ring.material.color.set('#ffffff');cue.ring.material.opacity=1;}};
   function pick(px?:number,py?:number){
    const rect=renderer.domElement.getBoundingClientRect();
    const ndc=px===undefined?new T.Vector2(0,0):new T.Vector2((px-rect.left)/rect.width*2-1,-((py!-rect.top)/rect.height*2-1));
@@ -464,8 +468,22 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    const selectable=targetList.filter(t=>(t.id!=='chargeService'||chargeActive)&&(t.id!=='bodyService'||bodyActive)&&((t.id!=='ntcConnector'&&t.id!=='ntcService')||ntcWorldActive(state))&&(!isNtcPoint(t.id)||ntcPointExposed(state,t.id))&&(t.id!=='scannerCabin'||!!state.scanner&&(state.phase==='diagnose'||state.phase==='retest'))&&(!isSmokeWorldId(t.id)||smokeSafe(state))&&(!isHarnessWorldId(t.id)||harnessWorldTarget(state,t.id))&&(t.id!=='harnessService'||harnessServiceAvailable(state))&&(t.id!=='repairTarget'||state.phase==='repair'&&!bodyActive&&!chargeActive&&!harnessServiceAvailable(state))&&(!(t.id in POINTS)||((isSignalCase(state.variant)&&String(t.id).startsWith('scope')||isTiming(state.variant)&&String(t.id).startsWith('timing'))&&state.phase!=='repair')||((state.lampMode?state.phase==='diagnose'||state.phase==='retest':state.tool&&state.phase!=='repair'&&state.mode!=='off'&&state.mode!=='clamp')&&points.includes(t.id as Point)))&&(!(t.id in WIRES)||(state.tool&&state.phase!=='repair'&&state.mode==='clamp'&&wires.includes(t.id as ClampWire))));
    const hits=ray.intersectObjects(selectable.map(x=>x.mesh),true);
    const wall=ray.intersectObjects(occluders,false)[0];
-   for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
-   return undefined;
+   // A large sphere's near surface is not its visible center. Among real
+   // ray-hits on available cues, choose the closest angular center. Stop at
+   // an intervening solid object/wall, and prefer the nearer center on ties.
+   let best:Target|undefined,bestScore=Infinity,bestDepth=Infinity;
+   for(const hit of hits){
+    if(hit.distance>6||(wall&&wall.distance<hit.distance))break;
+    const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});
+    if(!found)continue;
+    if(!found.marker){if(!best)return found;break;}
+    if(!found.marker.visual.visible)continue;
+    markerOffset.subVectors(found.mesh.position,ray.ray.origin);
+    const depth=markerOffset.dot(ray.ray.direction);if(depth<=0)continue;
+    const score=Math.max(0,markerOffset.lengthSq()-depth*depth)/(depth*depth);
+    if(score<bestScore-1e-7||(Math.abs(score-bestScore)<=1e-7&&depth<bestDepth)){best=found;bestScore=score;bestDepth=depth;}
+   }
+   return best;
   }
   const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target)actionRef.current(target.id,input,control);else missRef.current?.(input,control);};
   let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
@@ -588,7 +606,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    const harnessWork=harnessServiceAvailable(s);const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp&&!harnessWork&&!isBodyCase(s.variant)&&!isChargeCase(s.variant);harnessServiceMark.visible=harnessWork;harnessServiceMark.quaternion.copy(camera.quaternion);
    if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);const target=targetList.find(t=>t.id==='repairTarget');if(target)target.label=s.guess==='ground'?'Контакт массы · '+(s.contactWork?.stage==='ready'?'завершить ремонт':'осмотр'):'Согласованный ремонт';}
    renderer.domElement.dataset.handheld=handheld.visible?'true':'false';
-   current=pick();const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
+   current=pick();setMarkerFocus(current?.marker);const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
    acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';
    if(debugVisualRef&&visualSelection&&!visualResult){
