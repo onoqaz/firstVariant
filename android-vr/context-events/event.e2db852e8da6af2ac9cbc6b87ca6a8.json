@@ -1,0 +1,15 @@
+{
+  "uid": "event.e2db852e8da6af2ac9cbc6b87ca6a8",
+  "entity": "work.game.declarative-ecs",
+  "op": 2,
+  "state": "active",
+  "summary": "E01: общая typed assemblyKit и declarative AssemblyPartsTray, два действующих заказа используют один набор систем. H21 M27/M28.",
+  "reason": "Пользователь разрешил внедрение ECS/data-oriented принципа, без нового движка и миграции сохранений; следующий генератор использует общий код.",
+  "ref": "e2db852e8da6af2ac9cbc6b87ca6a85afd59422c",
+  "next": "Exact квалификация 6 journeys, затем W99 на общей системе; измерить реальное повторное использование.",
+  "related": [
+    "order.0033",
+    "order.0034"
+  ],
+  "at": "2026-12-30T17:17:49.898Z"
+}
