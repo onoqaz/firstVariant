@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
-import {addVaz2101Visual} from './Vaz2101Visual';
+import {addVazClassicVisual,type ClassicVazStyle} from './Vaz2101Visual';
 import type {VehicleVisualStyle} from './data/vehicleCatalog';
 
 /**
@@ -141,8 +141,12 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(x-Math.sign(x)*.14,.69,-2.012,.115,.105,.018,reverseLamp,genericTrim);
  }
  box(0,.69,-1.992,.42,.12,.026,reverseLamp,genericTrim);
- const classicTrim=addVaz2101Visual(car,left.material,right.material);
- const setVisualStyle=(style:VehicleVisualStyle)=>{genericTrim.visible=style==='generic';classicTrim.visible=style==='vaz-2101';};
+ const classicTrims=new Map<ClassicVazStyle,T.Group>();
+ const setVisualStyle=(style:VehicleVisualStyle)=>{
+  genericTrim.visible=style==='generic';
+  if(style!=='generic'&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
+  for(const [id,group] of classicTrims)group.visible=id===style;
+ };
  // Open hood, hinged near the cowl. Tapered plan, separate underside reinforcements.
  const hoodPlan=new T.Shape();
  hoodPlan.moveTo(-.83,-.74);hoodPlan.lineTo(.83,-.74);hoodPlan.lineTo(.77,.70);

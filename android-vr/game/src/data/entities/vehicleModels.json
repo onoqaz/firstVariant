@@ -10,9 +10,29 @@
     "capabilities": {
       "electrical": "12v",
       "onboardDiagnostics": false,
-      "engineControlUnit": false
+      "engineControlUnit": false,
+      "genericObd2": false
     },
     "noteTextUid": "text.vehicle.model.vaz-2101.note",
-    "historySource": "https://www.lada-image.ru/about/for_press/news/lada_50_let_istorii_/"
+    "historySource": "https://www.lada-image.ru/about/for_press/news/lada_50_let_istorii_/",
+    "diagnosticsTextUid": "text.vehicle.model.vaz-2101.diagnostics"
+  },
+  "vehicle.model.vaz-21073": {
+    "nameTextUid": "text.vehicle.model.vaz-21073.name",
+    "engineUid": "engine.vaz-21073",
+    "bodyProfile": "sedan",
+    "visualStyle": "vaz-21073",
+    "compatibleFamilyUids": [
+      "family.starter"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "diagnosticsTextUid": "text.vehicle.model.vaz-21073.diagnostics",
+    "noteTextUid": "text.vehicle.model.vaz-21073.note",
+    "historySource": "https://ru.djvu.online/file/EdG7hk7LiJc3T"
   }
 }

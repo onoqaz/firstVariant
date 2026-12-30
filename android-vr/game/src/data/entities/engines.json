@@ -18,6 +18,23 @@
       2
     ],
     "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
-    "serviceSource": "https://ride-classic.com/sites/default/files/books/2020-07/instrukciya-po-ekspl-vaz-2101.pdf"
+    "serviceSource": "https://ride-classic.com/sites/default/files/books/2020-07/instrukciya-po-ekspl-vaz-2101.pdf",
+    "serviceSourceLabelTextUid": "text.engine.vaz-2101.service-source"
+  },
+  "engine.vaz-21073": {
+    "nameTextUid": "text.engine.vaz-21073.name",
+    "fuelUid": "fuel.central-injection",
+    "ignitionUid": "ignition.wasted-spark-module",
+    "displacementCc": 1700,
+    "displacementNominal": true,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 59,
+    "torqueNm": 128,
+    "boreMm": 82,
+    "strokeMm": 80,
+    "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
+    "serviceSource": "https://ru.djvu.online/file/EdG7hk7LiJc3T",
+    "serviceSourceLabelTextUid": "text.engine.vaz-21073.service-source"
   }
 }

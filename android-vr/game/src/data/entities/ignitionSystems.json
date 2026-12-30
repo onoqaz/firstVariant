@@ -10,5 +10,8 @@
   },
   "ignition.coil-on-plug": {
     "nameTextUid": "text.ignition.coil-on-plug.name"
+  },
+  "ignition.wasted-spark-module": {
+    "nameTextUid": "text.ignition.wasted-spark-module.name"
   }
 }

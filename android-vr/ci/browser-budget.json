@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W91-physical-ground-vaz2101",
+  "profile": "W92-real-vaz-21073-central-injection",
   "families": {
-    "ground": [
-      "order.0001"
+    "starter": [
+      "L1-010"
     ]
   },
   "systems": {},

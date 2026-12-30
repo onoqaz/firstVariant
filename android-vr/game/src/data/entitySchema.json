@@ -164,7 +164,8 @@
         "compatibleFamilyUids",
         "capabilities",
         "noteTextUid",
-        "historySource"
+        "historySource",
+        "diagnosticsTextUid"
       ]
     },
     "engines": {
@@ -511,6 +512,17 @@
       "from": "ignitionSystems",
       "field": "nameTextUid",
       "to": "texts"
+    },
+    {
+      "from": "vehicleModels",
+      "field": "diagnosticsTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "engines",
+      "field": "serviceSourceLabelTextUid",
+      "to": "texts",
+      "optional": true
     }
   ],
   "legacy": {
