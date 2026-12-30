@@ -29,6 +29,7 @@ import {addWorkbenchProps} from './WorkbenchProps';
 import {addPegboardProps} from './PegboardProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
+import {addWorkshopVehicleShell} from './VehicleVisual';
 import {homeAnchors} from './homeAccess';
 import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
@@ -191,7 +192,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   for(let x=10.5;x<22.5;x+=2.0)box(x,.16,15.1,1.9,.35,.25,'#83918a');
   // W03: continuous route from street to the protagonist's modest room.
   addHomeScene({scene,box,surface,txt,readText:uid=>text(uid,presentation),occluders});
-  addRouteScenery({scene,txt,readText:uid=>text(uid,presentation)});
+  const village=addRouteScenery({scene,txt,readText:uid=>text(uid,presentation),marker,occluders});renderer.domElement.dataset.villageLamp='off';
   const homeJournal=homeAnchors.journal.position;
   marker(homeJournal[0],homeJournal[1],homeJournal[2],'homeJournal',worldObjectLabel('homeJournal','scene'),'#e9bb68',.48);
   // W26: continuous eastern approach and dismantler's yard, behind the bus stop.
@@ -314,26 +315,13 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
   register(npc,'master',npcLabel('master','target'));
   // Vehicle, front facing positive z. Fictional blue sedan, open hood.
   const car=new T.Group();car.position.set(0,0,-.9);scene.add(car);
-  const bodyPaint=box(0,.55,0,1.78,.55,3.9,'#54768b',car);bodyPaint.material=(bodyPaint.material as T.MeshStandardMaterial).clone();box(0,.36,0,1.85,.2,3.95,'#34474f',car);
-  const roofPaint=box(0,1.05,-.52,1.48,.64,1.61,'#46677a',car);roofPaint.material=(roofPaint.material as T.MeshStandardMaterial).clone();
-  box(0,1.11,.30,1.33,.40,.055,'#273b43',car);box(0,1.11,-1.33,1.35,.39,.055,'#273b43',car);
-  for(const x of [-.75,.75]){box(x,1.14,-.52,.055,.34,1.35,'#354951',car);box(x,.94,.02,.065,.12,.20,'#344a51',car);box(x,.79,-.44,.045,.045,.16,'#c6c9b9',car);box(x,.57,-.48,.03,.025,1.25,'#3c515c',car);box(x,.57,.68,.03,.025,.65,'#3c515c',car);}
-  for(const x of [-.84,.84]){box(x,1.03,.07,.19,.12,.12,'#344c57',car);box(x,1.03,-.002,.14,.078,.020,'#9dafb0',car);}
-  for(const x of [-.86,.86])for(const z of [-1.23,1.23]){
-   const wheel=cylinder(x,.35,z,.34,.27,'#22282b',car);wheel.rotation.z=Math.PI/2;
-   const rim=cylinder(x+(x>0?.142:-.142),.35,z,.20,.025,'#849194',car);rim.rotation.z=Math.PI/2;
-  }
-  box(0,.54,1.96,1.82,.16,.14,'#2e383a',car);box(0,.68,1.97,.69,.20,.055,'#303b3e',car);
-  for(let i=0;i<5;i++)box(-.27+i*.135,.68,2,.04,.18,.025,'#606e72',car);
-  box(0,.43,2.055,.42,.12,.025,'#d9d9ce',car);txt('К 021 КТ',.40,.10,0,.43,1.185,0,'#26302c','#d8d9cd');
-  const left=box(-.61,.72,1.99,.46,.23,.075,'#b8b8a3',car);
-  const right=box(.61,.72,1.99,.46,.23,.075,'#b8b8a3',car);
+  const {bodyPaint,roofPaint,hood,left,right,doorWindow}=addWorkshopVehicleShell(car);
+  txt('К 021 КТ',.40,.10,0,.43,1.185,0,'#26302c','#d8d9cd');
   const lm=left.material as T.MeshStandardMaterial,rm=right.material as T.MeshStandardMaterial;
   const beamL=new T.PointLight('#fff1bb',0,4,2);beamL.position.set(-.61,.72,2.18);car.add(beamL);
   const beamR=new T.PointLight('#fff1bb',0,4,2);beamR.position.set(.61,.72,2.18);car.add(beamR);
-  const doorWindow=box(-.78,1.14,-.34,.018,.33,.66,'#718e9a',car);doorWindow.visible=false;
-  // Hood hinged open with engine bay and service points.
-  const hood=box(0,1.22,.63,1.70,.085,1.65,'#54768b',car);hood.rotation.x=-.82;hood.material=(hood.material as T.MeshStandardMaterial).clone();let paintSeed=-1;
+  // Functional engine bay/anchors stay in the original metre coordinate system.
+  let paintSeed=-1;
   box(0,.88,1.03,1.5,.20,1.5,'#263338',car);
   box(-.22,1.01,.88,.64,.31,.76,'#596367',car);
   for(let j=0;j<4;j++)box(-.4+j*.12,1.2,1.04,.075,.065,.36,'#9aa5a2',car);
@@ -464,7 +452,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    for(const hit of hits){if(hit.distance>6||(wall&&wall.distance<hit.distance))break;const found=targetList.find(x=>{let o:T.Object3D|null=hit.object;while(o){if(o===x.mesh)return true;o=o.parent;}return false});if(found)return found;}
    return undefined;
   }
-  const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target)actionRef.current(target.id,input,control);else missRef.current?.(input,control);};
+  const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target){if(village.activate(target.id))renderer.domElement.dataset.villageLamp=village.lampOn()?'on':'off';actionRef.current(target.id,input,control);}else missRef.current?.(input,control);};
   let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
   const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
   const touchMove=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-touchX,dy=e.clientY-touchY;touchDistance+=Math.abs(dx)+Math.abs(dy);if(touchDistance>2)touchDragged=true;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);touchX=e.clientX;touchY=e.clientY;};
@@ -540,7 +528,7 @@ export default function Workshop({state,smoke,onInteract,onInteractionMiss,onMet
    ntcConnectorMark.visible=ntcWorldActive(s);ntcConnectorMark.quaternion.copy(camera.quaternion);ntcServiceMark.visible=ntcWorldActive(s);ntcServiceMark.quaternion.copy(camera.quaternion);
    bodyServiceMark.visible=isBodyCase(s.variant)&&s.phase!=='intro'&&s.phase!=='done';bodyServiceMark.quaternion.copy(camera.quaternion);
    scannerCabinMark.visible=!!s.scanner&&(s.phase==='diagnose'||s.phase==='retest');scannerCabinMark.quaternion.copy(camera.quaternion);
-   if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else doorWindow.visible=false;
+   if(isBodyCase(s.variant)){doorWindow.visible=true;const f=bodyFixture(s.variant,s.repaired,s.doorPosition||'A',s.lights);doorWindow.position.y=1.14-(f.motion ? .14+.10*Math.sin(now/650) : 0);}else {doorWindow.visible=true;doorWindow.position.y=1.14;}
    if(mixture&&s.lights){car.position.y=Math.sin(now/(s.repaired?70:140))*(s.repaired?.003:.014);}else if(starting&&s.lights){car.position.y=Math.sin(now/(starterVoltage(s)<10.8?100:45))*.008;}else car.position.y=0;
    const smokeVisual=smokeScene.update(s,smokeRef.current.state);if(lastSmokeVisual!==smokeVisual){lastSmokeVisual=smokeVisual;renderer.domElement.dataset.smokeHose=String(smokeVisual.hose);renderer.domElement.dataset.smokeCap=String(smokeVisual.cap);renderer.domElement.dataset.smokePlume=String(smokeVisual.plume);}
    const harnessVisual=harnessScene.update(s);renderer.domElement.dataset.harnessWorld=harnessWorldActive(s)?'active':'off';if(lastHarnessVisual!==harnessVisual){lastHarnessVisual=harnessVisual;renderer.domElement.dataset.harnessGap=String(harnessVisual.gap);renderer.domElement.dataset.harnessInsert=String(harnessVisual.inserted);renderer.domElement.dataset.harnessShrunk=harnessVisual.shrunk.join(',');}

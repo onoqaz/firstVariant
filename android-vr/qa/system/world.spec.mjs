@@ -5,7 +5,7 @@ import {watchErrors,openPanel,closePanel} from '../family/support.mjs';
 import {mobileArrivalFlow} from '../family/mobileArrivalFlow.mjs';
 import {installIdleProfile,profileIdle,profileMovement} from './idle-profile.mjs';
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
-const projection=source('workbenchProjection.json'),home=source('scenes/home.json'),text=source('text/ru.world.json');
+const projection=source('workbenchProjection.json'),home=source('scenes/home.json'),village=source('scenes/village.json'),text=source('text/ru.world.json');
 const ready=async page=>{
  const canvas=page.getByTestId('workshop-canvas');
  await expect(canvas).toHaveAttribute('data-ready','true');
@@ -60,7 +60,25 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await profileIdle(page,testInfo,'home-stationary');
  await aimAndUse(page,jx,jy,jz,text['text.world.object.homeJournal.scene']);await expect(page.getByTestId('story-panel')).toBeVisible();await closePanel(page);
  for(const key of ['room','entry','street']){const [x,,z]=home.anchors[key].position;await walkTo(page,x,z);}
- await walkTo(page,18.35,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
+ // The square is a short optional branch from the same continuous street.
+ await walkTo(page,18.35,7.5);await walkTo(page,12.55,7.5);await walkTo(page,12.55,5.0);
+ await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.square.name']);
+ await aimAt(page,12.0,1.5,3.0);await frame(page,testInfo,'village-square-houses');
+ const lamp=village.anchors.villageLamp.position;
+ await expect(canvas).toHaveAttribute('data-village-lamp','off');
+ await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
+ await expect(canvas).toHaveAttribute('data-village-lamp','on');
+ await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.villageLamp.line.read']);
+ await frame(page,testInfo,'village-lamp-on');
+ await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
+ await expect(canvas).toHaveAttribute('data-village-lamp','off');
+ await aimAndUse(page,...village.anchors.villageExchange.position,text['text.world.object.villageExchange.scene']);
+ await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.villageExchange.line.read']);
+ await aimAndUse(page,...village.anchors.villageMap.position,text['text.world.object.villageMap.scene']);
+ const villageMap=await verifyMap(page);await expect(villageMap).toContainText(text['text.scene.route.mapSquare']);
+ await page.keyboard.press('Escape');await expect(villageMap).toHaveCount(0);
+ await expect(canvas).toBeFocused();await expect(page.locator('.status')).toContainText('0 XP');
+ await walkTo(page,12.55,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
  await aimAndUse(page,10,1.4,9.56,text['text.world.object.streetNotice.scene']);
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.streetNotice.line.read']);
  await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,10,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-1.9,3.5);});

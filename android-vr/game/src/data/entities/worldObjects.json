@@ -48,5 +48,20 @@
     "placeUid": "place.home",
     "dialogueTextUid": "text.world.object.homeJournal.dialogue",
     "sceneTextUid": "text.world.object.homeJournal.scene"
+  },
+  "world.object.villageMap": {
+    "placeUid": "place.square",
+    "dialogueTextUid": "text.world.object.villageMap.label",
+    "sceneTextUid": "text.world.object.villageMap.scene"
+  },
+  "world.object.villageLamp": {
+    "placeUid": "place.square",
+    "dialogueTextUid": "text.world.object.villageLamp.label",
+    "sceneTextUid": "text.world.object.villageLamp.scene"
+  },
+  "world.object.villageExchange": {
+    "placeUid": "place.square",
+    "dialogueTextUid": "text.world.object.villageExchange.label",
+    "sceneTextUid": "text.world.object.villageExchange.scene"
   }
 }

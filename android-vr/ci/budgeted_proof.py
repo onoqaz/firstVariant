@@ -23,6 +23,9 @@ SYSTEMS={
  "save-recovery":(["Genuine four-order backup recovery: close/reopen, isolated corrupt primary, next normal order repairs both copies",
                   "Explicit lost-progress recovery: one-time real 400 XP, no archive fabrication, actual portable download and import"],2),
  "story":(["Normal career: six real orders, four systems, trusted final report, both endings and v1 reload"],6),
+ "world":(["Arrival: actual bus map, continuous street/home route and first conversation at workshop",
+           "actual local workbench assets load in mobile renderer"],2),
+ "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
 }
 MOBILE_CASES={
  "scope":"genuine scope checkpoint: touch connection and saved scope record after real import/reload",

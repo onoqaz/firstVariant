@@ -1,0 +1,15 @@
+/* Local to the three M10–13 learning diagrams; other order diagrams keep their own geometry. */
+.schematic-practice .schematic-sheet{display:block;max-width:520px;margin:8px auto;background:#132427}
+.schematic-practice .schematic-wire{stroke:#95afa7;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.schematic-practice .schematic-wire.marked{stroke:#f0c779;stroke-width:3.3}
+.schematic-practice .schematic-junction{fill:#95afa7}
+.schematic-practice .schematic-node .node-background{fill:#2b4144;stroke:#8bacaa;stroke-width:1.2}
+.schematic-practice .schematic-node.marked .node-background{fill:#735d35;stroke:#f0c779;stroke-width:1.6}
+.schematic-practice .schematic-node .node-title{font-size:12px;font-weight:650;fill:#f0f3e9}
+.schematic-practice .schematic-node .node-detail{font-size:10px;fill:#c6d6cd}
+.schematic-practice .schematic-node:focus-visible .node-background{stroke:#fff2bb;stroke-width:3}
+.schematic-practice .schematic-node{touch-action:manipulation}
+.schematic-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:#b7cbca;align-items:center}
+.schematic-legend span{display:flex;align-items:center;gap:5px}
+.schematic-legend i{display:block;width:20px;height:3px;background:#95afa7;border-radius:2px}
+.schematic-legend i.selected-wire{background:#f0c779}

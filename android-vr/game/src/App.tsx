@@ -351,7 +351,7 @@ export default function App(){
   if(isSmokeWorldId(id)){smoke.send(smokeWorldAction(id));return;}
   if(isHarnessWorldId(id)){const action=harnessWorldAction(s,id);if(action){if(action.type==='node')playHarnessObservation(s,harnessWorldState(s),action.node);run({type:'harness',action});if(action.type==='segment'&&harnessWorldState(s).phase==='locate')openWorldDetail('harness');}return;}
   if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
-  if(id==='busStop'){openMap();return;}
+  if(id==='busStop'||id==='villageMap'){openMap();return;}
   if(id==='recordMeter'){run({type:'measure'});return;}
   if(id==='clearMeter'){const h=s.harness;if(s.phase==='repair'&&isHarnessFault(s.variant)&&h?.phase==='locate'&&h.tool==='tester'){run({type:'harness',action:{type:'clearProbe'}});return;}run({type:'clearProbes'});return;}
   if(id==='clampZero'||id==='clampReverse'){run(id==='clampZero'?{type:'clampZero'}:{type:'clampReverse'});return;}

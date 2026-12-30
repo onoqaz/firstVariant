@@ -1,10 +1,11 @@
 import * as T from 'three';
 import route from './data/scenes/route.json';
 import type {TextUid} from './data/texts';
+import {addVillageScene} from './VillageScene';
 
 type ReadText=(uid:TextUid)=>string;
 type TextMesh=(message:string,w:number,h:number,x:number,y:number,z:number,rot?:number,fg?:string,bg?:string,fontPx?:number)=>T.Mesh;
-type Context={scene:T.Scene;readText:ReadText;txt:TextMesh};
+type Context={scene:T.Scene;readText:ReadText;txt:TextMesh;marker?:Parameters<typeof addVillageScene>[0]['marker'];occluders?:T.Object3D[]};
 
 // One non-interactive map showing the existing walkable locations, not order
 // solutions or objective arrows. The stop's existing marker opens timetable.
@@ -36,7 +37,7 @@ function mapSign(scene:T.Scene,readText:ReadText) {
   mesh.userData={visualOnly:true,mapNodeUids:spec.nodes.map(n=>n.uid)};scene.add(mesh);
 }
 
-export function addRouteScenery({scene,readText,txt}:Context){
+export function addRouteScenery({scene,readText,txt,marker,occluders}:Context){
   const root=new T.Group();root.name=route.uid;root.userData.visualOnly=true;scene.add(root);
   const batches=new Map<string,typeof route.boxes>();
   for(const e of route.boxes){const rows=batches.get(e.color)||[];rows.push(e);batches.set(e.color,rows);}
@@ -60,4 +61,5 @@ export function addRouteScenery({scene,readText,txt}:Context){
   for(let n=0;n<8;n++){const y=.31+n*.38;const bark=mesh(new T.BoxGeometry(tree.radius*.84,.09,.025),'#636d61',0,y,tree.radius*.75);bark.rotation.y=n*.72;}
   for(const n of tree.canopy)mesh(new T.IcosahedronGeometry(n.radius,1),n.color,n.center[0],n.center[1],n.center[2]);
   mapSign(scene,readText);
+  return addVillageScene({scene,readText,txt,marker,occluders});
 }

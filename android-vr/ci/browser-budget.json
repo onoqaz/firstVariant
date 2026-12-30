@@ -1,12 +1,20 @@
 {
   "schema": 1,
-  "profile": "W72-world-door-mobile-locator-retry",
+  "profile": "W73-vehicle-geometry-village-schematics",
   "families": {
     "body": [
+      "order.0018",
       "order.0019"
     ]
   },
-  "systems": {},
+  "systems": {
+    "course-labs": [
+      "all"
+    ],
+    "world": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }

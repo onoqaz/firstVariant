@@ -71,3 +71,50 @@ test('CourseLabs: direct divider/Pull-Up/PWM/reverse, three schematic schools an
  await testInfo.attach('schematic-schools',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });
+
+test.describe('Narrow schematic surface',()=>{
+ test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ test('CourseLabs: three schematic schools on narrow touch and keyboard',async({page},testInfo)=>{
+  test.setTimeout(150000);
+  const errors=watchErrors(page),{button,click}=controls(page);
+  await page.goto('/');
+  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
+  await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
+  await click('Принять первый заказ');await click('Стенд');await click('Лабораторные курса');
+  await click('Чтение схем · М10–13');
+  const sheet=page.getByTestId('schematic-practice-sheet');
+  const schools=[
+   ['Немецкая школа',['30 · питание','F1','K1','X1','L1 · лампа','31 · масса'],'F2 · соседняя'],
+   ['Японская/корейская школа',['B+ · питание','J/B · F1','R1','J/C · C1','L1 · лампа','E1 · масса'],'F2 · соседняя'],
+   ['Американская школа',['HOT ALL TIMES','Fuse F1','Relay R1','C101','Lamp L1','G101'],'Circuit 200'],
+  ];
+  for(const [index,[name,labels,branch]] of schools.entries()){
+   if(index)await click(name);
+   await expect(sheet).toBeVisible();
+   const geometry=await sheet.evaluate(svg=>{
+    const rect=svg.getBoundingClientRect(),view=svg.viewBox.baseVal;
+    return {width:rect.width,viewport:innerWidth,nodes:[...svg.querySelectorAll('[data-node]')].map(g=>{
+     const b=g.getBBox();return b.x>=view.x&&b.y>=view.y&&b.x+b.width<=view.x+view.width&&b.y+b.height<=view.y+view.height;
+    })};
+   });
+   expect(geometry.width).toBeGreaterThan(200);expect(geometry.width).toBeLessThanOrEqual(geometry.viewport);
+   expect(geometry.nodes).toEqual(Array(7).fill(true));
+   await sheet.getByRole('button',{name:branch,exact:true}).tap();
+   await expect(page.getByTestId('schema-progress')).toContainText('0/6');
+   await expect(page.getByTestId('schema-message')).toContainText('не очередной');
+   for(const [i,label] of labels.entries()){
+    const node=sheet.getByRole('button',{name:label,exact:true});
+    if(i===0)await node.press('Enter');else await node.tap();
+    await expect(node).toHaveAttribute('aria-pressed','true');
+   }
+   await expect(page.getByTestId('schema-message')).toContainText('✓');
+   await expect(sheet.locator('path.schematic-wire.marked')).toHaveCount(5);
+   await testInfo.attach('schematic-narrow-'+index,{body:await sheet.screenshot(),contentType:'image/png'});
+  }
+  await expect(page.locator('.status')).toContainText('0 XP');
+  await page.reload();
+  await click('Стенд');await click('Лабораторные курса');await click('Чтение схем · М10–13');
+  for(const [name] of schools)await expect(button('✓ '+name)).toBeVisible();
+  expect(errors).toEqual([]);
+ });
+});

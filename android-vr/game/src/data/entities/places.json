@@ -22,5 +22,8 @@
   },
   "place.home": {
     "nameTextUid": "text.place.home.name"
+  },
+  "place.square": {
+    "nameTextUid": "text.place.square.name"
   }
 }
