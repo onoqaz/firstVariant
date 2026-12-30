@@ -50,5 +50,9 @@
   "skill.ignition": {
     "nameTextUid": "text.skill.ignition.name",
     "descriptionTextUid": "text.skill.ignition.description"
+  },
+  "skill.injector": {
+    "nameTextUid": "text.skill.injector.name",
+    "descriptionTextUid": "text.skill.injector.description"
   }
 }

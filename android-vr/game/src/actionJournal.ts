@@ -1,3 +1,4 @@
+import {injectorResult,injectorPulse} from './injectorWork';
 import {ignitionResult} from './ignitionWork';
 import {controlLampVisual,type Action,type GameState} from './model';
 import {freePhysicalWorkflow} from './orderWorkflow';
@@ -66,6 +67,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.ntc!==undefined){const stage:Data={temp:s.ntcTemp??20,disconnected:s.ntcUnplugged===true,recordCount:s.ntc.length};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isCharge(s.variant)){const stage:Data={mode:s.chargeMode??'off',recordCount:s.charge?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;return stage;}
  if(isBody(s.variant)){const stage:Data={position:s.doorPosition??'A',recordCount:s.body?.length??0};const checklist=publicChecklist(s);if(checklist)stage.checklist=checklist;if(s.doorWork){stage.traceCount=s.doorWork[s.repaired?'after':'before'].length;stage.stage=s.doorWork.connector.stage;}return stage;}
+ if(s.injectorWork)return {target:s.injectorWork.target,connected:s.injectorWork.connected,testerHeld:s.injectorWork.held,response:injectorPulse(s.injectorWork),status:injectorResult(s),replacedCount:s.injectorWork.serviced.length};
  if(s.ignitionWork)return {stage:s.ignitionWork.stage,target:s.ignitionWork.target,workedCount:s.ignitionWork.serviced.length,disconnected:s.ignitionWork.capOpen,status:ignitionResult(s)};
  if(s.contactWork)return {stage:s.contactWork.stage,method:s.contactWork.method,workedCount:s.contactWork.worked.length};
  return undefined;

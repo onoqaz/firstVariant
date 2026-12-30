@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {scenarioRef} from './projectRegistry.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
+import {aimAndUseTouch} from './spatial.mjs';
+const service=JSON.parse(readFileSync(new URL('../../game/src/data/injectorService.json',import.meta.url),'utf8'));
+const sc=scenarioRef('injector','L2-INJ-A');
+test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+test('physical injector tester, independent response and wrong repair retry',async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('injector-'+name),message=page.getByTestId('message');
+ const use=async name=>id(name).tap({timeout:15000});
+ const result=async state=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(id('world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-injector-engine',state);};
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ expect(normal).toEqual([null,null]);await expect(page.getByTestId('client-card')).toContainText('ВАЗ-21074-21');await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-21074-21');await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
+ await closePanel(page);await aimAndUseTouch(page,...service.position,service.label);const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();
+ await use('crank');await result('rough');await use('cylinder-1');await expect(message).toContainText('отключи питание');await use('crank');await use('power');await use('take');await use('cylinder-1');await phase('Ремонт');await use('connect');await use('pulse');await expect(id('reading')).toHaveAttribute('data-state','click');await frame('good-injector-response');await use('detach');await use('replace');await use('reconnect');await phase('Контроль результата');await use('power');await use('crank');await result('rough');await use('finish');await expect(message).toContainText('пропусками');
+ await use('retry');await phase('Диагностика');await use('power');await use('take');await use('cylinder-1');await use('connect');await use('pulse');await expect(id('reading')).toHaveAttribute('data-state','click');await use('detach');await use('reconnect');
+ await use('cylinder-3');await expect(id('crank')).toBeDisabled();await expect(id('power')).toBeDisabled();await use('connect');await use('pulse');await expect(id('reading')).toHaveAttribute('data-state','open');await frame('failed-injector-response');await use('detach');await use('replace');await use('connect');await use('pulse');await expect(id('reading')).toHaveAttribute('data-state','click');await use('detach');await use('reconnect');await phase('Контроль результата');await use('take');await use('power');await use('crank');await result('running');await frame('four-cylinder-running');await use('finish');await phase('Заказ выдан');
+ await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap({timeout:15000});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

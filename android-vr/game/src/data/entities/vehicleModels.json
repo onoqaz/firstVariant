@@ -36,5 +36,23 @@
     "diagnosticsTextUid": "text.vehicle.model.vaz-21073.diagnostics",
     "noteTextUid": "text.vehicle.model.vaz-21073.note",
     "historySource": "https://ru.djvu.online/file/EdG7hk7LiJc3T"
+  },
+  "vehicle.model.vaz-21074-21": {
+    "nameTextUid": "text.vehicle.model.vaz-21074-21.name",
+    "engineUid": "engine.vaz-21067-10",
+    "bodyProfile": "sedan",
+    "visualStyle": "vaz-21073",
+    "compatibleFamilyUids": [
+      "family.injector"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "diagnosticsTextUid": "text.vehicle.model.vaz-21074-21.diagnostics",
+    "noteTextUid": "text.vehicle.model.vaz-21074-21.note",
+    "historySource": "https://www.lada.co.uk/manuals/2107.pdf#page=6"
   }
 }

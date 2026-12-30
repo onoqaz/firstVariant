@@ -175,5 +175,14 @@
         "uid": "order.0031"
       }
     ]
+  },
+  {
+    "name": "injector",
+    "spec": "injector.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0032"
+      }
+    ]
   }
 ]

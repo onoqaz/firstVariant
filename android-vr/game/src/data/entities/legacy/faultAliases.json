@@ -29,5 +29,6 @@
   "ignitionModule": "fault.0028",
   "ignitionLead": "fault.0029",
   "ignitionCoil": "fault.0030",
-  "ignitionRotor": "fault.0031"
+  "ignitionRotor": "fault.0031",
+  "injectorOpen": "fault.0032"
 }

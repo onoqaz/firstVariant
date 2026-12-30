@@ -3,12 +3,13 @@ import {orderBySeed,familyFor} from './data/orderCatalog';
 // not the physical safety and functional acceptance conditions. Other orders
 // stay on their existing workflow until individually converted.
 // Ignition is fully physical by canonical family; new members inherit this route.
-export const WORKFLOW_POLICIES={legacy:{kind:'legacy',recordedEvidence:true,retryCurrent:false},physicalHarness:{kind:'physicalHarness',recordedEvidence:false,retryCurrent:true},physicalRelay:{kind:'physicalRelay',recordedEvidence:false,retryCurrent:true},physicalFuse:{kind:'physicalFuse',recordedEvidence:false,retryCurrent:true},physicalGround:{kind:'physicalGround',recordedEvidence:false,retryCurrent:true},physicalIgnition:{kind:'physicalIgnition',recordedEvidence:false,retryCurrent:true}} as const;
+export const WORKFLOW_POLICIES={legacy:{kind:'legacy',recordedEvidence:true,retryCurrent:false},physicalHarness:{kind:'physicalHarness',recordedEvidence:false,retryCurrent:true},physicalRelay:{kind:'physicalRelay',recordedEvidence:false,retryCurrent:true},physicalFuse:{kind:'physicalFuse',recordedEvidence:false,retryCurrent:true},physicalGround:{kind:'physicalGround',recordedEvidence:false,retryCurrent:true},physicalIgnition:{kind:'physicalIgnition',recordedEvidence:false,retryCurrent:true},physicalInjector:{kind:'physicalInjector',recordedEvidence:false,retryCurrent:true}} as const;
 const ORDERS:Readonly<Record<string,keyof typeof WORKFLOW_POLICIES>>={'order.0001':'physicalGround','order.0002':'physicalHarness','order.0003':'physicalFuse','order.0004':'physicalHarness','order.0008':'physicalRelay','order.0009':'physicalRelay'};
-export function orderWorkflow(s:{seed:number;shortWork?:unknown}){const order=orderBySeed(s.seed),policy=order?(familyFor(order.fault)==='ignition'?'physicalIgnition':ORDERS[order.uid]??'legacy'):'legacy';return WORKFLOW_POLICIES[policy==='physicalFuse'&&!s.shortWork?'legacy':policy];}
+export function orderWorkflow(s:{seed:number;shortWork?:unknown}){const order=orderBySeed(s.seed),policy=order?(familyFor(order.fault)==='ignition'?'physicalIgnition':familyFor(order.fault)==='injector'?'physicalInjector':ORDERS[order.uid]??'legacy'):'legacy';return WORKFLOW_POLICIES[policy==='physicalFuse'&&!s.shortWork?'legacy':policy];}
 export const physicalHarnessWorkflow=(s:{seed:number})=>orderWorkflow(s).kind==='physicalHarness';
 export const physicalRelayWorkflow=(s:{seed:number})=>orderWorkflow(s).kind==='physicalRelay';
 export const physicalGroundWorkflow=(s:{seed:number})=>orderWorkflow(s).kind==='physicalGround';
 export const physicalFuseWorkflow=(s:{seed:number;shortWork?:unknown})=>orderWorkflow(s).kind==='physicalFuse';
 export const physicalIgnitionWorkflow=(s:{seed:number})=>orderWorkflow(s).kind==='physicalIgnition';
+export const physicalInjectorWorkflow=(s:{seed:number})=>orderWorkflow(s).kind==='physicalInjector';
 export const freePhysicalWorkflow=(s:{seed:number;shortWork?:unknown})=>!orderWorkflow(s).recordedEvidence;

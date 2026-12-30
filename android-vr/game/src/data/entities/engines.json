@@ -36,5 +36,21 @@
     "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
     "serviceSource": "https://ru.djvu.online/file/EdG7hk7LiJc3T",
     "serviceSourceLabelTextUid": "text.engine.vaz-21073.service-source"
+  },
+  "engine.vaz-21067-10": {
+    "nameTextUid": "text.engine.vaz-21067-10.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.distributorless",
+    "displacementCc": 1600,
+    "displacementNominal": true,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 54.5,
+    "torqueNm": 116,
+    "boreMm": 79,
+    "strokeMm": 80,
+    "source": "https://kpias.ru/Doc2/rumo/2022/Monual.pdf#page=7",
+    "serviceSource": "https://www.lada.co.uk/manuals/2107.pdf#page=239",
+    "serviceSourceLabelTextUid": "text.engine.vaz-21067-10.service-source"
   }
 }

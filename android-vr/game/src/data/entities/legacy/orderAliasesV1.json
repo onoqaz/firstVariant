@@ -153,5 +153,10 @@
     "seed": 30,
     "caseId": "L2-IGN-F",
     "fault": "ignitionRotor"
+  },
+  "order.0032": {
+    "seed": 31,
+    "caseId": "L2-INJ-A",
+    "fault": "injectorOpen"
   }
 }

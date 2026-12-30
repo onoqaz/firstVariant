@@ -1,11 +1,9 @@
 {
   "schema": 1,
-  "profile": "W95-contact-coil-rotor",
+  "profile": "W96-injector-tester",
   "families": {
-    "ignition": [
-      "order.0027",
-      "order.0030",
-      "order.0031"
+    "injector": [
+      "order.0032"
     ]
   },
   "systems": {},
