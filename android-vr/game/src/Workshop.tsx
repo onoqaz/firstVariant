@@ -3,6 +3,8 @@ import ClampControls from './ClampControls';
 import {addSmokeScene} from './SmokeScene';
 import {isSmokeWorldId,smokeSafe,smokePlume,type SmokeWorldId,type SmokeSession} from './smokeWorld';
 import {tracerCanRecord,type TracerTool} from './tracerPuzzle';
+import {addSensorScene} from './SensorScene';
+import {sensorPositions,isSensorPoint,SENSOR_REPAIR_ANCHORS} from './sensorWorld';
 import {addNtcScene} from './NtcScene';
 import {ntcPositions,ntcConnectorPosition,ntcWorldActive,ntcPointExposed,isNtcPoint} from './ntcWorld';
 import {addHarnessScene} from './HarnessScene';
@@ -372,16 +374,14 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    sleepAudioIn:[1.64,1.40,-.60],sleepAudioOut:[1.64,.86,-.60],
    sleepComfortIn:[1.64,1.40,-.02],sleepComfortOut:[1.64,.86,-.02],
    ...ntcPositions,
-   sensorRefSource:[1.64,1.56,-1.33],sensorRefA:[1.64,1.56,-.77],sensorRefB:[1.64,1.56,-.21],
-   sensorGndA:[1.64,.72,-1.33],sensorGndB:[1.64,.72,-.77],
-   sensorASignal:[1.64,1.13,-1.33],sensorAInput:[1.64,1.13,-.77],
-   sensorBSignal:[1.64,1.13,-.21],sensorBInput:[1.64,1.13,.35],scopeSource:[1.64,1.40,-1.18],scopeReceived:[1.64,1.40,-.60],scopeGround:[1.64,.86,-.60],trimSource:[1.64,1.40,-1.18],trimFeed:[1.64,1.40,-.60],trimGround:[1.64,.86,-.60],timingTdc:[1.64,1.40,-1.18],timingSpark:[1.64,1.40,-.60],timingGround:[1.64,.86,-.60]
+   ...sensorPositions,
+   scopeSource:[1.64,1.40,-1.18],scopeReceived:[1.64,1.40,-.60],scopeGround:[1.64,.86,-.60],trimSource:[1.64,1.40,-1.18],trimFeed:[1.64,1.40,-.60],trimGround:[1.64,.86,-.60],timingTdc:[1.64,1.40,-1.18],timingSpark:[1.64,1.40,-.60],timingGround:[1.64,.86,-.60]
   };
   // The training breakout strip is adjacent to the car, not a hidden real ECU connector.
   const breakoutBox=box(1.76,1.15,-.53,.13,1.12,2.02,'#4a5c5b');const breakoutStand=box(1.78,.36,-.53,.12,.73,.89,'#53635e');
   const breakoutLabel=txt('КОНТРОЛЬНЫЕ КЛЕММЫ',1.68,.20,1.68,1.78,-.53,-Math.PI/2,'#f3dda1','#435b59');
   const gen=cylinder(-.53,1.01,.60,.24,.32,'#85928d');gen.rotation.z=Math.PI/2;
-  const extraTags=Object.entries(extraPositions).map(([name,xyz])=>({point:name as ExtraPoint,mesh:marker(...xyz,name as ExtraPoint,EXTRA_POINTS[name as ExtraPoint],name.includes('Minus')||name.includes('Gnd')||name.includes('Case')?'#d8e5e4':'#dcc16f',isNtcPoint(name) ? .62 : 1,isNtcPoint(name) ? .075 : .23)}));
+  const extraTags=Object.entries(extraPositions).map(([name,xyz])=>({point:name as ExtraPoint,mesh:marker(...xyz,name as ExtraPoint,EXTRA_POINTS[name as ExtraPoint],name.includes('Minus')||name.includes('Gnd')||name.includes('Case')?'#d8e5e4':'#dcc16f',(isNtcPoint(name)||isSensorPoint(name)) ? .62 : 1,(isNtcPoint(name)||isSensorPoint(name)) ? .075 : .23)}));
   for(const [point,label] of [['generatorPlus','B+'],['generatorCase','31']] as const){const pos=pointPositions.get(point)!;const mesh=txt(label,.34,.135,pos.x,pos.y+.16,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;terminalLabels.push({point,label,mesh});}
   const wirePositions:Record<ClampWire,[number,number,number]>={
    starterCable:[-.51,1.10,.50],lampWire:[.68,1.01,.80],motorWire:[-1.0,.77,-1.12],motorPair:[-1.0,.77,-1.69],
@@ -429,6 +429,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
   const scannerCabinMark=marker(-.98,1.36,-1.15,'scannerCabin','Салон · диагностический разъём','#86c7c0',.8);scannerCabinMark.visible=false;
   const repairMark=marker(.88,1.2,.9,'repairTarget','Согласованный ремонт','#87cba6');
   const repairHit=targetList.find(t=>t.id==='repairTarget')!.mesh;
+  const sensorScene=addSensorScene(scene);let lastSensorVisual:ReturnType<typeof sensorScene.update>|undefined;
   const ntcScene=addNtcScene(scene);let lastNtcVisual:ReturnType<typeof ntcScene.update>|undefined;
   const ntcConnectorMark=marker(...ntcConnectorPosition(false),'ntcConnector','Разъём ECT X3','#86c7c0',.75,.09);ntcConnectorMark.visible=false;
   const ntcConnectorHit=targetList.find(t=>t.id==='ntcConnector')!.mesh;
@@ -439,7 +440,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    fuse:new T.Vector3(-.61,1.40,.37),wire:new T.Vector3(-.18,1.26,.70),
    battery:new T.Vector3(.58,1.40,.28),starterSupply:new T.Vector3(-.46,1.46,.22),
    starterGround:new T.Vector3(-.80,1.46,.22),relay:new T.Vector3(-.78,1.42,.62),
-   relayControl:new T.Vector3(-.78,1.60,.55),intakeLeak:new T.Vector3(-.23,1.32,.50),fuelSupply:new T.Vector3(.12,1.22,.65),signalDropout:new T.Vector3(-.33,1.35,.42),cylinderWeak:new T.Vector3(-2.95,1.92,1.90),sleepLeak:new T.Vector3(.50,1.18,.62),awakeModule:new T.Vector3(-.50,1.20,.64),chargeControl:new T.Vector3(-.40,1.10,.55),chargeRipple:new T.Vector3(-.40,1.10,.55),doorHarness:new T.Vector3(-.83,.80,-.20),windowJam:new T.Vector3(-.82,1.05,-.5),ntcBias:new T.Vector3(-.54,1.42,.78),ntcReturn:new T.Vector3(...ntcPositions.ntcReturn)
+   relayControl:new T.Vector3(-.78,1.60,.55),intakeLeak:new T.Vector3(-.23,1.32,.50),fuelSupply:new T.Vector3(.12,1.22,.65),signalDropout:new T.Vector3(-.33,1.35,.42),cylinderWeak:new T.Vector3(-2.95,1.92,1.90),sleepLeak:new T.Vector3(.50,1.18,.62),awakeModule:new T.Vector3(-.50,1.20,.64),chargeControl:new T.Vector3(-.40,1.10,.55),chargeRipple:new T.Vector3(-.40,1.10,.55),doorHarness:new T.Vector3(-.83,.80,-.20),windowJam:new T.Vector3(-.82,1.05,-.5),ntcBias:new T.Vector3(-.54,1.42,.78),ntcReturn:new T.Vector3(...ntcPositions.ntcReturn),sensorSignal:new T.Vector3(...SENSOR_REPAIR_ANCHORS.sensorSignal),sharedReference:new T.Vector3(...SENSOR_REPAIR_ANCHORS.sharedReference)
   };
   // Renderer resize and camera controls.
   const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
@@ -527,7 +528,8 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    renderer.domElement.dataset.terminalMarkings=terminalLabels.filter(t=>t.mesh.visible).map(t=>t.label).join(',');
    for(const {point,mesh} of extraTags){mesh.visible=(probeOn&&allowed.includes(point)&&(!isNtcPoint(point)||ntcPointExposed(s,point)))||((isSignalCase(s.variant)&&point.startsWith('scope')||isTiming(s.variant)&&point.startsWith('timing'))&&s.phase!=='repair');mesh.quaternion.copy(camera.quaternion);}
    for(const {wire,mesh,cable} of wireTags){mesh.visible=s.tool&&s.mode==='clamp'&&s.phase!=='repair'&&allowedWires.includes(wire);cable.visible=allowedWires.includes(wire);mesh.quaternion.copy(camera.quaternion);}
-   breakoutBox.visible=!isNtc(s.variant);breakoutStand.visible=breakoutBox.visible;breakoutLabel.visible=breakoutBox.visible;gen.visible=isChargeCase(s.variant);
+   breakoutBox.visible=!isNtc(s.variant)&&!isSensorCase(s.variant);breakoutStand.visible=breakoutBox.visible;breakoutLabel.visible=breakoutBox.visible;gen.visible=isChargeCase(s.variant);
+   const sensorVisual=sensorScene.update(s);if(lastSensorVisual!==sensorVisual){lastSensorVisual=sensorVisual;renderer.domElement.dataset.sensorWorld=String(sensorVisual.visible);renderer.domElement.dataset.sensorPosition=sensorVisual.visible?sensorVisual.mode:'';}
    const ntcVisual=ntcScene.update(s);if(lastNtcVisual!==ntcVisual){lastNtcVisual=ntcVisual;renderer.domElement.dataset.ntcWorld=String(ntcVisual.visible);renderer.domElement.dataset.ntcConnected=String(ntcVisual.connected);renderer.domElement.dataset.ntcPins=String(ntcVisual.pins);ntcConnectorMark.position.set(...ntcConnectorPosition(!!s.ntcUnplugged));ntcConnectorHit.position.copy(ntcConnectorMark.position);}
    ntcConnectorMark.visible=ntcWorldActive(s);ntcConnectorMark.quaternion.copy(camera.quaternion);
    scannerCabinMark.visible=!!s.scanner&&(s.phase==='diagnose'||s.phase==='retest');scannerCabinMark.quaternion.copy(camera.quaternion);
@@ -549,7 +551,7 @@ export default function Workshop({state,smoke,onInteract,onMeterMode,allowMeterS
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';raf=requestAnimationFrame(tick);
   }
   raf=requestAnimationFrame(tick);
-  return()=>{ntcScene.dispose();smokeScene.dispose();harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
+  return()=>{sensorScene.dispose();ntcScene.dispose();smokeScene.dispose();harnessScene.dispose();cancelWorkbenchProps();cancelAnimationFrame(raf);ro.disconnect();returnView();touchKeys.current.clear();renderer.domElement.removeEventListener('pointerdown',touchDown);renderer.domElement.removeEventListener('pointermove',touchMove);renderer.domElement.removeEventListener('pointerup',touchUp);renderer.domElement.removeEventListener('pointercancel',touchUp);renderer.domElement.removeEventListener('mousedown',md);window.removeEventListener('mouseup',mu);renderer.domElement.removeEventListener('click',click);
    document.removeEventListener('mousemove',mouseMove);document.removeEventListener('pointerlockchange',change);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',blur);
    for(const t of Object.values(grains))t.dispose();
    for(const l of [redLead,blackLead]){l.geometry.dispose();(l.material as T.Material).dispose();}
