@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openNtcInspection,closeNtcInspection} from '../family/spatial.mjs';
+import {openNtcInspection,closeNtcInspection,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaigns} from './historicalCampaign.mjs';
 
@@ -90,7 +90,7 @@ test('genuine scope checkpoint: touch connection and saved scope record after re
 });
 test('genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and real completion',async({page},testInfo)=>{
  test.setTimeout(150000);
- const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-wire','harness-repair');
+ const errors=watchErrors(page),source=await restore(page,testInfo,'mobile-wire','harness-summary');await expect(page.getByTestId('harness-repair')).toHaveCount(0);await openHarnessInspection(page,{touch:true});
  const route=page.locator('.harness-route').first();await route.scrollIntoViewIfNeeded();const rb=await route.boundingBox();expect(rb&&rb.x>=0&&rb.x+rb.width<=391).toBeTruthy();
  await screenshot(page,testInfo,'wire-route');
  await tap(page,'harness-tool-cutters');await tap(page,'harness-segment-s2');await expect(page.getByTestId('harness-stage')).toContainText('Подбери вставку');
@@ -98,7 +98,7 @@ test('genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and re
  await expect(page.getByTestId('harness-joint-left')).toContainText('✓');
  const splice=page.locator('.harness-splice');await splice.scrollIntoViewIfNeeded();const sb=await splice.boundingBox();expect(sb&&sb.x>=0&&sb.x+sb.width<=391).toBeTruthy();
  await screenshot(page,testInfo,'wire-splice');
- const {resumed:p,errors:after}=await reopenCurrent(page,source,'harness','harness-repair');
+ const {resumed:p,errors:after}=await reopenCurrent(page,source,'harness','harness-summary');await openHarnessInspection(p,{touch:true});
  const h=id=>tap(p,'harness-'+id),{click,phase,chooseMode,measure}=controls(p);
  await expect(p.getByTestId('harness-joint-left')).toContainText('✓');
  await h('joint-right');await expect(p.getByTestId('harness-stage')).toContainText('термоусадку');
@@ -106,8 +106,8 @@ test('genuine wire checkpoint: new touch cut/strip save, fresh-tab resume and re
  await h('tool-crimper');await h('joint-left');await h('joint-right');
  await h('tool-heater');await h('joint-left');await h('joint-right');
  await h('tool-inspect');await h('joint-left');await h('joint-right');
- await click('Подключить питание цепи');await expect(p.getByTestId('message')).toContainText('Жгут разъединён');
- await h('end-F1');await h('end-L1');await click('Восстановить провод');await phase('Контроль результата');
+ await closeHarnessInspection(p,{touch:true});await openPanel(p);await click('Подключить питание цепи');await expect(p.getByTestId('message')).toContainText('Жгут разъединён');await openHarnessInspection(p,{touch:true});
+ await h('end-F1');await h('end-L1');await closeHarnessInspection(p,{touch:true});await openPanel(p);await click('Восстановить провод');await phase('Контроль результата');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await click('Подключить питание цепи');await click('Включить фары');await chooseMode('V');
  await measure('lampPlus','lampMinus','12.40',{clear:false});await click('Выдать автомобиль');

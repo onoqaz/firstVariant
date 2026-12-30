@@ -54,7 +54,8 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
   hitAt(id,p,point ? .135 : .16);items.push({id,base,lamp,label:label(shortLabel(id),p),plug});
  }
  // The confirmed segment can be cut from the actual routing, including a
- // physically selectable wrong segment. Labels are absent before confirmation.
+ // physically selectable wrong segment. In locate mode, the isolated tester
+ // exposes section selection only after a completed two-point reading.
  const cuts=HARNESS_SEGMENTS.map(seg=>{
   const id=`harness-segment-${seg.id}` as const,p=vec(harnessWorldAnchor(id));
   hitAt(id,p,.135);const sprite=label(seg.id.toUpperCase(),p);sprite.visible=false;return {id,sprite};
@@ -99,7 +100,7 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
    label.material.opacity=harnessWorldTarget(s,id)?1:.68;
   }
   for(const [id,mesh] of segmentWires){mesh.visible=!(id===selected&&index>=2);mesh.material.color.set(confirmed&&id===selected?'#e3b861':id==='n1'?'#677879':'#343d3d');}
-  for(const cut of cuts)cut.sprite.visible=active&&confirmed;
+  for(const cut of cuts)cut.sprite.visible=active&&(confirmed||(locating&&h.tool==='tester'&&!h.transmitter&&!h.probe&&Object.keys(h.sections).length>0));
   const changed=!!selected&&index>=2;
   stubA.visible=stubB.visible=changed;insert.visible=changed&&!!h.wire;
   if(changed&&selected){

@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
+import {openHarnessInspection,closeHarnessInspection,aimAndUseFast} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
 const sceneLayout=JSON.parse(readFileSync(new URL('../../game/src/data/harnessScene.json',import.meta.url),'utf8'));
@@ -26,6 +27,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  await click(scenario.repair);await phase('Согласованный ремонт');
  await expect(page.getByTestId('message')).toContainText('Отключи питание цепи');
  await click('Отключить питание цепи');
+ await expect(page.getByTestId('harness-summary')).toBeVisible();await expect(page.getByTestId('harness-repair')).toHaveCount(0);
  const stage=page.getByTestId('harness-stage'),hclick=id=>page.getByTestId('harness-'+id).click();
  const {a,b,section}=scenario;
  await click(scenario.repair);await phase('Согласованный ремонт');
@@ -83,9 +85,9 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   await worldNode(b);await expect(hud).toContainText('Тона нет');
   await expect(page.getByTestId('hud-harness-records')).toContainText('Точки 3');
   await testInfo.attach('world-tracer-receiver',{body:await page.screenshot(),contentType:'image/png'});
-  await openPanel(page);
+  await openHarnessInspection(page);
  }else{
-  await hclick('end-F1');await hclick('transmitter');await expect(page.getByTestId('message')).toContainText('оба конца');
+  await openHarnessInspection(page);await hclick('end-F1');await hclick('transmitter');await expect(page.getByTestId('message')).toContainText('оба конца');
   await hclick('end-L1');await hclick('transmitter');
   await hclick('node-N1');await hclick('node-'+a);await hclick('node-'+b);
  }
@@ -94,7 +96,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  await expect(page.getByTestId('harness-tone-'+b)).toContainText(scenario.opened?'Тона нет':'Устойчивый тон');
  await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
  if(scenario.opened){
-  await closePanel(page);
+  await closeHarnessInspection(page);
   await world(sceneLayout.transmitter,'Передатчик жгута');
   await world(sceneLayout.tools.tester,'Прибор проверки секции');
   await worldNode(a);await expect(hud).toContainText('Первый вывод');
@@ -105,14 +107,14 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   await expect(page.getByTestId('hud-harness-records')).toContainText('секции 0');
   await worldNode(b);await expect(hud).toContainText('OL');
   await expect(page.getByTestId('hud-harness-records')).toContainText('секции 1');
-  await openPanel(page);
+  await openHarnessInspection(page);
  }else{
   await hclick('transmitter');await hclick('tool-tester');
   // Actual touch input on the narrow drawer, not a direct reducer call.
   const previousViewport=page.viewportSize(),cdp=await page.context().newCDPSession(page);
   await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await page.setViewportSize({width:390,height:844});
-  await expect(page.getByRole('dialog',{name:'Панель диагностики'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'Жгут под капотом'})).toBeVisible();
   const tap=async locator=>{
    await locator.scrollIntoViewIfNeeded();const box=await locator.boundingBox();if(!box)throw Error('Touch target not visible');
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
@@ -141,10 +143,11 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  }
  await expect(page.getByTestId('harness-reading-'+section)).toContainText(scenario.opened?'OL':'Повышенное сопротивление');
  await hclick('segment-s0');await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Найди');
- await hclick('segment-'+section);await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Удали');
+ if(scenario.opened){await closeHarnessInspection(page);await aimAndUseFast(page,...positionBetween(a,b,.5),'Участок жгута · '+a+' — '+b);await expect(page.getByRole('dialog',{name:'Жгут под капотом'})).toBeVisible();}else await hclick('segment-'+section);
+ await click('Подтвердить повреждённую секцию');await expect(stage).toContainText('Удали');
  if(!scenario.opened){
   const canvas=page.getByTestId('workshop-canvas'),tool=page.getByTestId('hud-harness-tool'),wire=page.getByTestId('hud-harness-wire');
-  await closePanel(page);await expect(tool).toBeVisible();await tool.selectOption('cutters');
+  await closeHarnessInspection(page);await expect(tool).toBeVisible();await tool.selectOption('cutters');
   // The raycast selects a physical section, including the genuine wrong
   // one; only the reducer may authorize its removal.
   await world(positionBetween('F1','X1',.5),'Участок жгута · F1 — X1');
@@ -156,7 +159,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
   await wire.selectOption('B');await expect(hud).toContainText('не соответствует');await expect(canvas).toHaveAttribute('data-harness-insert','false');
   await wire.selectOption('A');await expect(hud).toContainText('соответствует паспорту');
   await expect(canvas).toHaveAttribute('data-harness-insert','true');await expect(canvas).toHaveAttribute('data-harness-gap','false');
-  await openPanel(page);
+  await openHarnessInspection(page);
  }else{
   await hclick('tool-cutters');await hclick('segment-s0');await expect(stage).toContainText('Удали');
   await hclick('segment-'+section);await hclick('wire-B');await expect(page.getByTestId('message')).toContainText('не соответствует');
@@ -171,7 +174,7 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
  await hclick('tool-crimper');await hclick('joint-left');await hclick('joint-right');
  if(!scenario.opened){
   const canvas=page.getByTestId('workshop-canvas'),tool=page.getByTestId('hud-harness-tool');
-  await closePanel(page);await tool.selectOption('heater');
+  await closeHarnessInspection(page);await tool.selectOption('heater');
   await expect(canvas).toHaveAttribute('data-harness-shrunk','');
   await world(positionBetween(a,b,.22),'Левый стык жгута');await expect(hud).toContainText('Один стык готов');
   await expect(canvas).toHaveAttribute('data-harness-shrunk','left');
@@ -185,12 +188,12 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': isolated cable tracing, 
     (a.right<=b.left||b.right<=a.left||a.top<=b.bottom||b.top<=a.bottom);
   }).toBe(true); // both actual billboard bounds stay visible and do not overlap
   await testInfo.attach('world-shrunk-joints',{body:await page.screenshot(),contentType:'image/png'});
-  await openPanel(page);await expect(stage).toContainText('Проверь качество');
+  await openHarnessInspection(page);await expect(stage).toContainText('Проверь качество');
  }else{await hclick('tool-heater');await hclick('joint-left');await hclick('joint-right');}
  await hclick('tool-inspect');await hclick('joint-left');await hclick('joint-right');await expect(stage).toContainText('разъёма');
- await click('Подключить питание цепи');await expect(page.getByTestId('message')).toContainText('Жгут разъединён');
+ await closeHarnessInspection(page);await openPanel(page);await click('Подключить питание цепи');await expect(page.getByTestId('message')).toContainText('Жгут разъединён');await openHarnessInspection(page);
  await hclick('end-F1');await hclick('end-L1');await expect(stage).toContainText('подтвердить');
- await click(scenario.repair);await phase('Контроль результата');
+ await closeHarnessInspection(page);await openPanel(page);await click(scenario.repair);await phase('Контроль результата');
  await click('Выдать автомобиль');await phase('Контроль результата');
  await click('Подключить питание цепи');await click('Включить фары');
  await measure('lampPlus','lampMinus','12.40');await click('Выдать автомобиль');
