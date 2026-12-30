@@ -1,5 +1,12 @@
 {
   "default": "sedan",
+  "serviceAnchors": {
+    "charge": {
+      "position": [-0.53, 1.58, 0.6],
+      "label": "Генератор · система зарядки",
+      "dialog": "Работа у генератора"
+    }
+  },
   "profiles": {
     "sedan": {
       "roofRearZ": -1.14,

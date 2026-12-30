@@ -17,6 +17,7 @@ import type {PresentationPort} from './data/presentationPort';
 import {createWorldProjection,multimeter,npcById,masterAnchor} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor} from './data/orderCatalog';
+import {CHARGE_SERVICE} from './data/vehicleProfiles';
 import {isTiming} from './engineEvidenceModel';
 import {isNtc} from './ntcModel';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,clampSetupFor,INSTRUMENT_MODE_LABELS,type InstrumentMode,type ClampWire,type ExtraPoint} from './instrument';
@@ -429,7 +430,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const ntcScene=addNtcScene(scene);let lastNtcVisual:ReturnType<typeof ntcScene.update>|undefined;
   const ntcConnectorMark=marker(...ntcConnectorPosition(false),'ntcConnector','Разъём ECT X3','#86c7c0',.75,.09);ntcConnectorMark.visible=false;
   const ntcConnectorHit=targetList.find(t=>t.id==='ntcConnector')!.mesh;
-  const chargeServiceMark=marker(-.53,1.58,.60,'chargeService','Генератор · система зарядки','#86c7c0',.9,.14);chargeServiceMark.visible=false;
+  const chargeServiceMark=marker(...CHARGE_SERVICE.position,'chargeService',CHARGE_SERVICE.label,'#86c7c0',.9,.14);chargeServiceMark.visible=false;
    const bodyServiceMark=marker(-1.02,1.48,-.68,'bodyService','Дверь · привод и X2','#86c7c0',.9,.18);bodyServiceMark.visible=false;
    const ntcServiceMark=marker(.48,1.62,.83,'ntcService','Контрольный адаптер ECT','#86c7c0',.85,.12);ntcServiceMark.visible=false;
   const smokeScene=addSmokeScene(scene,camera,register);let lastSmokeVisual:ReturnType<typeof smokeScene.update>|undefined;

@@ -1,4 +1,6 @@
 import {expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+const chargeService=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors.charge;
 
 // Read the actual renderer's visible camera pose, then operate it with ordinary
 // drag/click input. No direct mutation of camera, engine or fixture state.
@@ -156,8 +158,8 @@ export async function closeBodyInspection(page,{touch=false}={}){
 }
 
 /** Physical alternator opens the charging work area; global scheme remains read-only. */
-export async function openChargeInspection(page,options={}){await openPhysicalInspection(page,options,[-.53,1.58,.60],'Генератор · система зарядки','Работа у генератора');}
+export async function openChargeInspection(page,options={}){await openPhysicalInspection(page,options,chargeService.position,chargeService.label,chargeService.dialog);}
 export async function closeChargeInspection(page,{touch=false}={}){
- const popup=page.getByRole('dialog',{name:'Работа у генератора'}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
+ const popup=page.getByRole('dialog',{name:chargeService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
  await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
 }

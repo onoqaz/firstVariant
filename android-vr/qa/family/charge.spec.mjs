@@ -54,7 +54,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(page.getByTestId('charge-checklist')).toContainText('4/5');
  await expect(button('Выдать автомобиль')).toBeDisabled();await expect(id('charge-cell-off-battery')).toHaveAttribute('data-recorded','false');await expect(id('charge-issue-readiness')).toContainText('АКБ DC · Двигатель остановлен');
  await closeChargeInspection(page,{touch});await openPanel(page);await expect(id('charge-summary')).toContainText('4/5');await openChargeInspection(page,{touch});await expect(id('charge-checklist')).toContainText('4/5');
- if(touch){await id('charge-issue-readiness').scrollIntoViewIfNeeded();await testInfo.attach('charge-rest-evidence-missing-touch',{body:await page.screenshot(),contentType:'image/png'});}
+ if(touch){await id('charge-issue-readiness').scrollIntoViewIfNeeded();const path=testInfo.outputPath('charge-rest-evidence-missing-touch.png');await page.screenshot({path});await testInfo.attach('charge-rest-evidence-missing-touch',{path,contentType:'image/png'});}
  await click('Двигатель остановлен');await battery('12.40');
  await expect(page.getByTestId('charge-checklist')).toContainText('5/5');
  await expect(button('Выдать автомобиль')).toBeEnabled();await click('Выдать автомобиль');await phase('Заказ выдан');await closeChargeInspection(page,{touch});await openPanel(page);await debugDone(page,order.uid,normal);

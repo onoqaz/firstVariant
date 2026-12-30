@@ -1,6 +1,7 @@
 import {failedRetest} from './orderEvidence';
 import {hintLevel,hintProgressText} from './hintLadder';
 import ChargeSchematic from './ChargeSchematic';
+import {CHARGE_SERVICE} from './data/vehicleProfiles';
 import MeterPanel from './MeterPanel';
 import {meterReading,hasRetest} from './model';
 import {chargeWave,chargeChecks,chargeLatest,chargeMissingText,CHARGE_LABELS,type ChargeRecord,type ChargeMode} from './chargeModel';
@@ -9,7 +10,7 @@ export const chargeRecordText=(r:ChargeRecord)=>(r.kind==='battery'?'АКБ DC':
 export function ChargeSummary({state:s}:{state:GameState}){
  if(!isChargeCase(s.variant))return null;
  const count=chargeChecks(s.charge||[],s.repaired).filter(c=>c.record).length;
- return <div className="card controls" data-testid="charge-summary"><span className="kicker">М05 · М06 · М29</span><h3>Система зарядки</h3><p>Подойди к генератору под капотом. Наведи на «Генератор · система зарядки», нажми E или коснись метки: там управление режимом двигателя, приборы и ремонт.</p><div className="task"><b>{s.phase==='repair'?'Согласованный ремонт':s.repaired?'Контроль после ремонта':'Наблюдения до ремонта'} · {count}/5</b><span>{CHARGE_LABELS[s.chargeMode||'off']} · {s.isolated?'питание отключено':'цепь подключена'}</span></div></div>;
+ return <div className="card controls" data-testid="charge-summary"><span className="kicker">М05 · М06 · М29</span><h3>Система зарядки</h3><p>Подойди к генератору под капотом. Наведи на «{CHARGE_SERVICE.label}», нажми E или коснись метки: там управление режимом двигателя, приборы и ремонт.</p><div className="task"><b>{s.phase==='repair'?'Согласованный ремонт':s.repaired?'Контроль после ремонта':'Наблюдения до ремонта'} · {count}/5</b><span>{CHARGE_LABELS[s.chargeMode||'off']} · {s.isolated?'питание отключено':'цепь подключена'}</span></div></div>;
 }
 export default function ChargeOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isChargeCase(s.variant))return null;

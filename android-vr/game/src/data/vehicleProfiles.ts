@@ -5,3 +5,6 @@ import specification from './vehicleProfiles.json';
 export const BODY_PROFILES=specification.profiles;
 export type BodyProfile=keyof typeof BODY_PROFILES;
 export const DEFAULT_BODY_PROFILE=specification.default as BodyProfile;
+
+// Shared physical anchor for the common under-hood scene, independent of body profile.
+export const CHARGE_SERVICE={...specification.serviceAnchors.charge,position:specification.serviceAnchors.charge.position as [number,number,number]};
