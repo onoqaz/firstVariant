@@ -9,7 +9,7 @@ export function instrumentRecordText(r:InstrumentReading){
 export default function MeterPanel({state:s,run,showTake=true,pointView}:{state:GameState;run:(a:Action)=>void;showTake?:boolean;pointView?:ReactNode}){
  const reading=meterReading(s),modes=meterModes(s.variant),points=meterPoints(s.variant),wires=clampWires(s.variant);
  return <div className="instrument-panel" data-testid="instrument-panel">
-  {showTake&&<button className="secondary" onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button>}
+  {showTake&&<button data-testid="meter-ownership" aria-pressed={s.tool} className="secondary" onClick={()=>run({type:s.tool?'returnTool':'takeTool'})}>{s.tool?'Вернуть мультиметр':'Взять мультиметр'}</button>}
   <div className="meter"><div className="meter-top"><span>{s.mode==='clamp'?'ТОКОВЫЕ КЛЕЩИ':'МУЛЬТИМЕТР'} <b>{INSTRUMENT_MODE_LABELS[s.mode]}</b></span><span>{s.tool?'● ВЗЯТ':'○ НА ВЕРСТАКЕ'}</span></div>
    <div className="lcd" data-testid="meter-reading">{meterText(s)}<small> {reading?.unit||(s.mode==='mV'?'мВ':s.mode==='clamp'?'А':s.mode==='AC'?'В AC':s.mode==='ohm'?'Ω':'В')}</small></div>
    {s.mode==='clamp'?<div className="meter-probes"><span>◎ {s.clampWire?WIRES[s.clampWire]:'Выбери проводник'}</span></div>:<div className="meter-probes"><span className="red">● {s.red?POINTS[s.red]:'Красный щуп'}</span><span className="black">● {s.black?POINTS[s.black]:'Чёрный щуп'}</span></div>}
