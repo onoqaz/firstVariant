@@ -17,17 +17,17 @@ for(const sc of scenarios)test.describe(sc.caseId,()=>{
  await expect(page.getByTestId('ignition-world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await closePanel(page);await (sc.touch?aimAndUseTouch:aimAndUseFast)(page,...service.position,service.label);
  const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();
- await use('crank');await result('cranking');await use('cap');await expect(message).toContainText('отключи питание');
+ await use('crank');await result('cranking');await use(sc.target==='coil'?'remove-coil':'cap');await expect(message).toContainText('отключи питание');
  await use('crank');await use('power');await use('cap');await phase('Ремонт');
  if(!sc.touch){
   await use('remove-condenser');await use('fit-new');await use('install');await use('cap');await phase('Контроль результата');
   await use('power');await use('crank');await result('cranking');await use('finish');await expect(message).toContainText('не работает');await frame('wrong-part-no-start');
-  await use('retry');await phase('Диагностика');await use('power');await use('cap');
+  await use('retry');await phase('Диагностика');await use('power');if(sc.target!=='coil')await use('cap');
  }
- await use('remove-'+sc.target);await use('inspect');if(sc.target==='rotor')await expect(message).toContainText('виден разрыв');
+ await use('remove-'+sc.target);if(sc.target==='coil'){await phase('Ремонт');await expect(id('crank')).toBeDisabled();await expect(id('power')).toBeDisabled();}await use('inspect');if(sc.target==='rotor')await expect(message).toContainText('виден разрыв');
  await use('probe-a');await use('probe-b');await expect(id('reading')).toHaveAttribute('data-state',sc.target==='condenser'?'conducting':'open');await frame('isolated-component');
  if(sc.target==='breaker'){await use('cam-open');await expect(id('reading')).toHaveAttribute('data-state','open');await use('cam-closed');}
- await use('clear');await use('fit-wrong');await expect(message).toContainText('не подходит');await use('fit-new');await use('install');await use('cap');await phase('Контроль результата');
+ await use('clear');await use('fit-wrong');await expect(message).toContainText('не подходит');await use('fit-new');await use('install');if(sc.target!=='coil')await use('cap');await phase('Контроль результата');
  await use('finish');await expect(message).toContainText('не работает');
  await use('power');await use('crank');await result('running');await frame('engine-started');await use('finish');await phase('Заказ выдан');
  const close=popup.getByRole('button',{name:'Вернуться к машине',exact:true});if(sc.touch)await close.tap({timeout:15000});else await close.click({timeout:15000});

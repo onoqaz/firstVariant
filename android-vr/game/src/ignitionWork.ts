@@ -12,8 +12,9 @@ export const isElectronicIgnition=(fault:Fault)=>Object.values(data.electronic.c
 export const ignitionTargets=(fault:Fault)=>Object.keys(isElectronicIgnition(fault)?data.electronic.components:data.components) as IgnitionTarget[];
 export const isIgnitionCase=(fault:Fault)=>IGNITION_TARGETS.some(t=>IGNITION_COMPONENTS[t].fault===fault);
 export const ignitionInitial=():IgnitionWork=>({capOpen:false,target:null,stage:'idle',part:null,serviced:[],first:null,second:null,cam:'closed',observed:false});
+export const ignitionOpen=(w:IgnitionWork)=>w.capOpen||w.stage!=='idle';
 export const ignitionResolved=(w:IgnitionWork,fault:Fault)=>w.serviced.some(t=>IGNITION_COMPONENTS[t].fault===fault);
-export const ignitionResult=(s:Pick<GameState,'isolated'|'lights'|'ignitionWork'|'variant'>):'stopped'|'cranking'|'rough'|'running'=>!s.lights||s.isolated||!s.ignitionWork||s.ignitionWork.capOpen?'stopped':ignitionResolved(s.ignitionWork,s.variant)?'running':isElectronicIgnition(s.variant)?'rough':'cranking';
+export const ignitionResult=(s:Pick<GameState,'isolated'|'lights'|'ignitionWork'|'variant'>):'stopped'|'cranking'|'rough'|'running'=>!s.lights||s.isolated||!s.ignitionWork||ignitionOpen(s.ignitionWork)?'stopped':ignitionResolved(s.ignitionWork,s.variant)?'running':isElectronicIgnition(s.variant)?'rough':'cranking';
 export const ignitionResultText={stopped:'Двигатель остановлен',cranking:'Стартер крутит, искры нет',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 export function ignitionPairs(s:Pick<GameState,'isolated'|'lights'|'ignitionWork'|'variant'>){
  const engine=ignitionResult(s),failed=Object.values(data.electronic.components).find(c=>c.fault===s.variant)?.pair;
@@ -33,7 +34,7 @@ export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault,safe:
   if(w.stage!=='idle'||w.first||w.second)return reply('Установи снятую деталь и сними щупы перед сборкой.');
   return reply(electronic?(w.capOpen?'Соединения восстановлены. Проверь запуск.':'Разъём разъединён. Выбери деталь.'):(w.capOpen?'Крышка установлена. Проверь запуск.':'Крышка снята. Выбери деталь для осмотра.'),{...w,capOpen:!w.capOpen});
  }
- if(!w.capOpen)return reply(electronic?'Сначала разъедини разъём модуля.':'Сначала открой крышку распределителя.');
+ if(!w.capOpen&&!(a.type==='remove'&&a.target==='coil'&&!electronic)&&w.target!=='coil')return reply(electronic?'Сначала разъедини разъём модуля.':'Сначала открой крышку распределителя.');
  if(a.type==='remove'&&w.stage==='idle'){
   if(!ignitionTargets(fault).includes(a.target))return reply('Выбери доступную деталь.');
   return reply('Деталь снята; доступна безопасная отдельная проверка.',{...w,target:a.target,stage:'removed',observed:false,cam:'closed'});
@@ -64,6 +65,6 @@ export function validIgnitionWork(w:unknown,fault?:Fault):w is IgnitionWork{
  if(typeof v.capOpen!=='boolean'||typeof v.observed!=='boolean'||!['idle','removed','fitted'].includes(v.stage)||!['closed','open'].includes(v.cam)||!Array.isArray(v.serviced)||v.serviced.length>targets.length||new Set(v.serviced).size!==v.serviced.length||v.serviced.some(t=>!targets.includes(t)))return false;
  if([v.first,v.second].some(t=>t!==null&&t!=='a'&&t!=='b')||v.second!==null&&(!v.first||v.first===v.second))return false;
  if(v.stage==='idle')return v.target===null&&v.part===null&&!v.first&&!v.second&&!v.observed;
- if(!v.capOpen||!v.target||!targets.includes(v.target))return false;
+ if(!v.target||!targets.includes(v.target)||!v.capOpen&&v.target!=='coil')return false;
  return v.stage==='removed'?v.part===null:!v.first&&!v.second&&(v.part==='original'||v.part==='replacement');
 }
