@@ -1,0 +1,17 @@
+{
+  "uid": "event.eddf4004d6d15bb290ffdf752ace7d",
+  "entity": "work.game.sleep",
+  "op": 2,
+  "state": "active",
+  "summary": "W114: физический ремонт цепей тока покоя; H32 OBD и SENT",
+  "reason": "Проверка тока и пробуждения, сохранение работоспособности всех защищённых ветвей.",
+  "ref": "eddf4004d6d15bb290ffdf752ace7d2045114f8d",
+  "next": "Квалификация normal + sleep; W115 смесь.",
+  "related": [
+    "order.0014",
+    "order.0015",
+    "module.49",
+    "module.50"
+  ],
+  "at": "2026-12-30T23:36:25.885Z"
+}
