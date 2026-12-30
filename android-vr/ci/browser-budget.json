@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "profile": "W97-headlamp-relay-upgrade",
+  "profile": "W97-headlamp-relay_upgrade",
   "families": {
-    "relay-upgrade": [
+    "relay_upgrade": [
       "order.0033"
     ]
   },

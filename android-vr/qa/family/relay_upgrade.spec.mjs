@@ -4,7 +4,7 @@ import {scenarioRef} from './projectRegistry.mjs';
 import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel} from './support.mjs';
 import {aimAndUseTouch} from './spatial.mjs';
 const service=JSON.parse(readFileSync(new URL('../../game/src/data/relayUpgrade.json',import.meta.url),'utf8'));
-const sc=scenarioRef('relay-upgrade','L4-ADAPT-A');
+const sc=scenarioRef('relay_upgrade','L4-ADAPT-A');
 test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
 test(`${sc.caseId}: physical headlamp relay upgrade, wrong donor and original ground`,async({page},testInfo)=>{
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('upgrade-'+name),message=page.getByTestId('message');

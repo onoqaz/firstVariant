@@ -186,8 +186,8 @@
     ]
   },
   {
-    "name": "relay-upgrade",
-    "spec": "relay-upgrade.spec.mjs",
+    "name": "relay_upgrade",
+    "spec": "relay_upgrade.spec.mjs",
     "orders": [
       {
         "uid": "order.0033"
