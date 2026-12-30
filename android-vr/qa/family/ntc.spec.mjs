@@ -1,7 +1,11 @@
+import {readFileSync} from 'node:fs';
+import {aimAndUseFast} from './spatial.mjs';
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 
+const ntcLayout=JSON.parse(readFileSync(new URL('../../game/src/data/ntcScene.json',import.meta.url),'utf8'));
+const NTC_LABELS={ntcSupply:'Источник опоры ECT',ntcInput:'Вход ECT',ntcGround:'Опорная масса ЭБУ',ntcReturn:'Возврат ECT',ntcPin1:'Вывод 1 NTC',ntcPin2:'Вывод 2 NTC'};
 const SCENARIOS=[
  {...scenarioRef('ntc','L2-NTC-A'),answer:'Смещена характеристика NTC',wrong:'Потери в обратной цепи ECT',repair:'Заменить NTC на деталь по паспорту',before:[[20,'3.33','0.00'],[80,'1.05','0.00']],ohms:[[20,'4980.00'],[80,'660.00']],presentation:true},
  {...scenarioRef('ntc','L2-NTC-B'),answer:'Потери в обратной цепи ECT',wrong:'Смещена характеристика NTC',repair:'Восстановить обратную цепь ECT',before:[[20,'2.92','0.84'],[80,'1.74','1.31']],ohms:[[20,'2490.00'],[80,'330.00']],presentation:false}
@@ -38,23 +42,45 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
   await click('Заказ');
  }
  const thermal=async temp=>{const t=page.getByTestId('ntc-thermal');await t.scrollIntoViewIfNeeded();const box=await t.boundingBox();await page.mouse.move(box.x+box.width*(temp===20?.85:.15),box.y+box.height*.54);await page.mouse.down();await page.mouse.move(box.x+box.width*(temp===20?.15:.85),box.y+box.height*.54,{steps:4});await page.mouse.up();};
- const powered=async values=>{await chooseMode('V');for(const [temp,signal,ret] of values){await thermal(temp);await page.getByTestId('ntc-thermometer').click();await page.getByTestId('ntc-scan').click();for(const [p,value] of [['ntcSupply','5.00'],['ntcInput',signal],['ntcReturn',ret]])await measure(p,'ntcGround',value,{prefix:'ntc-node-',clear:false});await click('Снять щупы');}};
- const resistance=async values=>{await chooseMode('ohm');for(const [temp,value] of values){await thermal(temp);await measure('ntcPin1','ntcPin2',value,{prefix:'ntc-node-',clear:false});}await click('Снять щупы');};
+ const worldCanvas=page.getByTestId('workshop-canvas'),physical=!scenario.presentation;
+ const worldSample=async(red,black,value,shot)=>{
+  await click('Снять щупы');await closePanel(page);await expect(worldCanvas).toHaveAttribute('data-ntc-world','true');
+  await aimAndUseFast(page,...ntcLayout.points[red],NTC_LABELS[red]);await aimAndUseFast(page,...ntcLayout.points[black],NTC_LABELS[black]);
+  await expect(page.getByTestId('hud-meter')).toContainText(value);
+  const records=page.getByTestId('hud-meter-records'),before=Number((await records.innerText()).match(/\d+/)[0]);
+  await worldCanvas.focus();await page.keyboard.press('r');await expect.poll(async()=>Number((await records.innerText()).match(/\d+/)[0])).toBe(before+1);
+  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
+  if(shot)await testInfo.attach(shot,{body:await page.screenshot(),contentType:'image/png'});
+  await openPanel(page);await expect(page.getByTestId('meter-reading')).toContainText(value);
+ };
+ const worldConnector=async(unplugged,expected)=>{
+  await closePanel(page);
+  await aimAndUseFast(page,...ntcLayout.connector[unplugged?'detached':'attached'],'Разъём ECT X3');
+  await expect(worldCanvas).toHaveAttribute('data-ntc-connected',String(expected));
+  await expect(worldCanvas).toHaveAttribute('data-ntc-pins',String(!expected));
+  await openPanel(page);
+ };
+ const powered=async(values,after=false)=>{await chooseMode('V');for(const [temp,signal,ret] of values){await thermal(temp);await page.getByTestId('ntc-thermometer').click();await page.getByTestId('ntc-scan').click();for(const [p,value] of [['ntcSupply','5.00'],['ntcInput',signal],['ntcReturn',ret]]){
+  if(physical&&temp===20&&p==='ntcInput')await worldSample(p,'ntcGround',value,after?null:'ntc-underhood-probes');else await measure(p,'ntcGround',value,{prefix:'ntc-node-',clear:false});
+ }await click('Снять щупы');}};
+ const resistance=async(values,after=false)=>{await chooseMode('ohm');for(const [temp,value] of values){await thermal(temp);if(physical&&after&&temp===20)await worldSample('ntcPin1','ntcPin2',value,'ntc-exposed-sensor-pins');else await measure('ntcPin1','ntcPin2',value,{prefix:'ntc-node-',clear:false});}await click('Снять щупы');};
  await click(scenario.answer);await phase('Диагностика');
  await click('Включить цепь ECT');await powered(scenario.before);
  await expect(page.getByTestId('ntc-checklist')).toContainText('10/12');
  await click(scenario.answer);await phase('Диагностика');
- await click('Выключить цепь ECT');await click('Отключить питание цепи');await page.getByTestId('ntc-unplug').click();
+ if(physical){await worldConnector(false,true);await expect(page.getByTestId('message')).toContainText('Останови систему');}
+ await click('Выключить цепь ECT');await click('Отключить питание цепи');if(physical)await worldConnector(false,false);else await page.getByTestId('ntc-unplug').click();
  await resistance(scenario.ohms);
  await expect(page.getByTestId('ntc-checklist')).toContainText('12/12');
  await click(scenario.wrong);await phase('Диагностика');
  await click(scenario.answer);await phase('Согласованный ремонт');
  await click(scenario.repair);await phase('Контроль результата');
- await resistance([[20,'2490.00'],[80,'330.00']]);
+ await resistance([[20,'2490.00'],[80,'330.00']],true);
  await click('Выдать автомобиль');await phase('Контроль результата');
- await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');
- await powered([[20,'2.50','0.00'],[80,'0.59','0.00']]);await click('Выдать автомобиль');
+ if(physical)await worldConnector(true,true);else await page.getByTestId('ntc-unplug').click();await click('Подключить питание цепи');await click('Включить цепь ECT');
+ await powered([[20,'2.50','0.00'],[80,'0.59','0.00']],true);await click('Выдать автомобиль');
  await debugDone(page,order.uid,normal);
+ if(physical){const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);const probes=events.filter(e=>e.kind==='world'&&e.name==='interact').map(e=>e.detail.target);expect(probes.filter(p=>p==='ntcInput')).toHaveLength(2);expect(probes.filter(p=>p==='ntcGround')).toHaveLength(2);expect(probes).toContain('ntcPin1');expect(probes).toContain('ntcPin2');expect(probes.filter(p=>p==='ntcConnector')).toHaveLength(3);}
  if(scenario.presentation){
   await page.reload();await phase('Знакомство');
   await expect(page.getByTestId('client-card')).not.toContainText('Тестовый клиент');
