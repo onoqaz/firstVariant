@@ -1,0 +1,23 @@
+{
+  "engine.vaz-2101": {
+    "nameTextUid": "text.engine.vaz-2101.name",
+    "fuelUid": "fuel.carburetor",
+    "ignitionUid": "ignition.contact-distributor",
+    "displacementCc": 1198,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 43.2,
+    "torqueNm": 87,
+    "boreMm": 76,
+    "strokeMm": 66,
+    "compressionRatio": 8.5,
+    "firingOrder": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
+    "serviceSource": "https://ride-classic.com/sites/default/files/books/2020-07/instrukciya-po-ekspl-vaz-2101.pdf"
+  }
+}

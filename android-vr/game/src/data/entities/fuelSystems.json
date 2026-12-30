@@ -1,0 +1,11 @@
+{
+  "fuel.carburetor": {
+    "nameTextUid": "text.fuel.carburetor.name"
+  },
+  "fuel.central-injection": {
+    "nameTextUid": "text.fuel.central-injection.name"
+  },
+  "fuel.port-injection": {
+    "nameTextUid": "text.fuel.port-injection.name"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "ignition.contact-distributor": {
+    "nameTextUid": "text.ignition.contact-distributor.name"
+  },
+  "ignition.electronic-distributor": {
+    "nameTextUid": "text.ignition.electronic-distributor.name"
+  },
+  "ignition.distributorless": {
+    "nameTextUid": "text.ignition.distributorless.name"
+  },
+  "ignition.coil-on-plug": {
+    "nameTextUid": "text.ignition.coil-on-plug.name"
+  }
+}

@@ -152,6 +152,51 @@
         "endingTextUid",
         "mentorReplyTextUid"
       ]
+    },
+    "vehicleModels": {
+      "file": "entities/vehicleModels.json",
+      "uidPattern": "^vehicle\\.model\\.[a-z0-9-]+$",
+      "required": [
+        "nameTextUid",
+        "engineUid",
+        "bodyProfile",
+        "visualStyle",
+        "compatibleFamilyUids",
+        "capabilities",
+        "noteTextUid",
+        "historySource"
+      ]
+    },
+    "engines": {
+      "file": "entities/engines.json",
+      "uidPattern": "^engine\\.[a-z0-9-]+$",
+      "required": [
+        "nameTextUid",
+        "fuelUid",
+        "ignitionUid",
+        "displacementCc",
+        "cylinders",
+        "layout",
+        "powerKw",
+        "torqueNm",
+        "boreMm",
+        "strokeMm",
+        "source"
+      ]
+    },
+    "fuelSystems": {
+      "file": "entities/fuelSystems.json",
+      "uidPattern": "^fuel\\.[a-z0-9-]+$",
+      "required": [
+        "nameTextUid"
+      ]
+    },
+    "ignitionSystems": {
+      "file": "entities/ignitionSystems.json",
+      "uidPattern": "^ignition\\.[a-z0-9-]+$",
+      "required": [
+        "nameTextUid"
+      ]
     }
   },
   "texts": {
@@ -413,6 +458,58 @@
     {
       "from": "storyEndings",
       "field": "mentorReplyTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "vehicles",
+      "field": "modelUid",
+      "to": "vehicleModels",
+      "optional": true
+    },
+    {
+      "from": "vehicleModels",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "vehicleModels",
+      "field": "engineUid",
+      "to": "engines"
+    },
+    {
+      "from": "vehicleModels",
+      "field": "compatibleFamilyUids",
+      "to": "families",
+      "many": true
+    },
+    {
+      "from": "vehicleModels",
+      "field": "noteTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "engines",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "engines",
+      "field": "fuelUid",
+      "to": "fuelSystems"
+    },
+    {
+      "from": "engines",
+      "field": "ignitionUid",
+      "to": "ignitionSystems"
+    },
+    {
+      "from": "fuelSystems",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "ignitionSystems",
+      "field": "nameTextUid",
       "to": "texts"
     }
   ],

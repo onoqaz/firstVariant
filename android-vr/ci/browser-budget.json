@@ -1,12 +1,7 @@
 {
   "schema": 1,
-  "profile": "W88-protected-diagnostic-jumper",
-  "families": {
-    "relay": [
-      "order.0008",
-      "order.0009"
-    ]
-  },
+  "profile": "W90-first-real-vaz-2101",
+  "families": {},
   "systems": {},
   "smoke": true,
   "course": "none"

@@ -89,6 +89,23 @@ for(const [uid,v]of Object.entries(vehicles)){
  assert.match(v.color,/^#[0-9a-f]{6}$/i,'vehicle color '+uid);
  assert.ok(owns(visualProfiles.profiles,v.bodyProfile??visualProfiles.default),'unknown body profile '+uid);
 }
+// Real models are assigned only to an explicitly audited diagnostic family.
+// This rejects a future accidental OBD/injection order for a stock 2101.
+for(const [uid,m] of Object.entries(tables.vehicleModels)){
+ assert.ok(owns(visualProfiles.profiles,m.bodyProfile),'unknown model body '+uid);
+ assert.ok(['generic','vaz-2101'].includes(m.visualStyle),'unknown model visual style '+uid);
+ assert.ok(m.compatibleFamilyUids.length&&typeof m.capabilities?.onboardDiagnostics==='boolean'&&typeof m.capabilities?.engineControlUnit==='boolean','missing model diagnostic capabilities '+uid);
+}
+for(const [uid,e] of Object.entries(tables.engines)){
+ assert.ok([e.displacementCc,e.cylinders,e.powerKw,e.torqueNm,e.boreMm,e.strokeMm].every(n=>Number.isFinite(n)&&n>0),'invalid engine specs '+uid);
+ assert.ok(typeof e.source==='string'&&e.source.startsWith('https://'),'missing source '+uid);
+}
+for(const [uid,o] of Object.entries(orders)){
+ const v=vehicles[o.vehicleUid];if(!v.modelUid)continue;
+ const m=tables.vehicleModels[v.modelUid];
+ assert.ok(m.compatibleFamilyUids.includes(faults[o.faultUid].familyUid),'incompatible real model for order '+uid);
+ assert.equal(v.nameTextUid,m.nameTextUid,'vehicle instance should share real model name '+uid);
+}
 for(const [uid,f]of Object.entries(faults))if(f.voltageDrop!==undefined)assert.ok(Number.isFinite(f.voltageDrop)&&f.voltageDrop>=0,'invalid modeled voltage drop '+uid);
 // Circuit-local contract: one referenced branch defines the modeled effect,
 // diagnostic pair and stable checklist ID. Invalid parameters cannot create

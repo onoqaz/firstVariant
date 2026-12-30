@@ -11,6 +11,7 @@ import campaignOrder from './entities/campaign.json';
 import {entityRecords} from './entityTables';
 import {text,type TextUid} from './texts';
 import {DEFAULT_BODY_PROFILE,type BodyProfile} from './vehicleProfiles';
+import {modelFor,type VehicleModelUid,type VehicleVisualStyle} from './vehicleCatalog';
 export type Fault=keyof typeof faultAliases;
 export type OrderUid=keyof typeof legacyV1;
 type FamilyUid=keyof typeof familyRows;
@@ -22,7 +23,7 @@ export type SkillUid=keyof typeof skillRows;
 type FaultSpec={familyUid:FamilyUid;titleTextUid:TextUid;voltageDrop?:number;lampSegmentUid?:LampSegmentUid};
 type OrderSpec={faultUid:string;customerUid:CustomerUid;vehicleUid:VehicleUid;skillUid:SkillUid;complaintTextUid:TextUid;quoteTextUid:TextUid;requiresCompleted:OrderUid[]};
 type CustomerSpec={nameTextUid:TextUid};
-type VehicleSpec={nameTextUid:TextUid;color:string;bodyProfile?:BodyProfile};
+type VehicleSpec={nameTextUid:TextUid;color:string;bodyProfile?:BodyProfile;modelUid?:VehicleModelUid};
 type SkillSpec={nameTextUid:TextUid;descriptionTextUid:TextUid};
 type LegacyAlias={seed:number;caseId:string;fault:Fault};
 export type OrderDefinition=OrderSpec&{uid:OrderUid;legacySeed:number;legacyCaseId:string;fault:Fault;complaint:string;quote:string};
@@ -74,7 +75,9 @@ export function customerFor(seed:number,presentation?:PresentationPort):readonly
  return [text(customer.nameTextUid,presentation),text(vehicle.nameTextUid,presentation),presentation?presentation.vehicleColor(o.vehicleUid,vehicle.color):vehicle.color,text(o.quoteTextUid,presentation)];
 }
 /** Visual body type is canonical vehicle metadata, independent of display text and saves. */
-export const vehicleBodyProfileFor=(seed:number):BodyProfile=>vehicles[requireOrder(seed).vehicleUid].bodyProfile??DEFAULT_BODY_PROFILE;
+export const vehicleModelUidFor=(seed:number)=>vehicles[requireOrder(seed).vehicleUid].modelUid;
+export const vehicleVisualStyleFor=(seed:number):VehicleVisualStyle=>{const uid=vehicleModelUidFor(seed);return uid?modelFor(uid).visualStyle:'generic';};
+export const vehicleBodyProfileFor=(seed:number):BodyProfile=>{const vehicle=vehicles[requireOrder(seed).vehicleUid];return vehicle.modelUid?modelFor(vehicle.modelUid).bodyProfile:vehicle.bodyProfile??DEFAULT_BODY_PROFILE;};
 /** Derived presentation lists for a narrow read-only editor/test port; no duplicate authored table. */
 export function orderPresentationTextUids():readonly TextUid[]{
  return [...new Set(ORDER_CATALOG.flatMap(o=>[o.complaintTextUid,o.quoteTextUid,customers[o.customerUid].nameTextUid,vehicles[o.vehicleUid].nameTextUid]))];
