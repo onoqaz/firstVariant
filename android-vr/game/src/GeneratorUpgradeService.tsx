@@ -2,7 +2,7 @@ import type {KeyboardEvent,SVGProps} from 'react';
 import {AssemblyPartsTray} from './AssemblyPartsTray';
 import MeterPanel from './MeterPanel';
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {GENERATOR_UPGRADE,generatorUpgradeCost,generatorUpgradeResult,type GeneratorUpgradeAction,type GeneratorGroup} from './generatorUpgrade';
+import {GENERATOR_UPGRADE,generatorUpgradeCost,generatorUpgradeOverage,generatorUpgradeResult,type GeneratorUpgradeAction,type GeneratorGroup} from './generatorUpgrade';
 import type {GameState,Action} from './model';
 export function GeneratorUpgradeDiagram({state:s,activate}:{state?:GameState;activate?:(a:GeneratorUpgradeAction,id:string,label:string)=>SVGProps<SVGGElement>&{'data-testid'?:string}}){
  const w=s?.generatorUpgradeWork,can=!!activate&&!!w?.open&&w.disconnected;
@@ -15,9 +15,9 @@ export function GeneratorUpgradeDiagram({state:s,activate}:{state?:GameState;act
 }
 export function GeneratorUpgradeService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const w=s.generatorUpgradeWork;if(!w)return null;
- const active=s.phase!=='done',r=generatorUpgradeResult(s),go=(action:GeneratorUpgradeAction)=>run({type:'generatorUpgradeWork',action}),mode=s.chargeMode||'off';
+ const active=s.phase!=='done',r=generatorUpgradeResult(s),go=(action:GeneratorUpgradeAction)=>run({type:'generatorUpgradeWork',action}),mode=s.chargeMode||'off',over=generatorUpgradeOverage(w);
  const activate=(a:GeneratorUpgradeAction,id:string,label:string)=>({role:'button' as const,tabIndex:0,'data-testid':'genupgrade-'+id,'aria-label':label,onClick:()=>go(a),onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(a);}}});
- return <section className="card" data-testid="generator-upgrade-service"><h3>ВАЗ-2101 · адаптация генератора</h3><div className="task" data-testid="genupgrade-output" data-state={r.status}><b>Контрольная лампа <span data-testid="genupgrade-lamp" data-state={r.lamp?'on':'off'}>{r.lamp?'горит':'погашена'}</span></b><p>{CHARGE_LABELS[mode]} · {mode==='load'?'дополнительные потребители включены':'дополнительная нагрузка выключена'}</p><p>Генератор: {r.rated} А по каталогу (не ток на холостом ходу).</p><p data-testid="genupgrade-budget">{generatorUpgradeCost(w)} / {GENERATOR_UPGRADE.budget} ₽ · смета клиента</p></div>
+ return <section className="card" data-testid="generator-upgrade-service"><h3>ВАЗ-2101 · адаптация генератора</h3><div className="task" data-testid="genupgrade-output" data-state={r.status}><b>Контрольная лампа <span data-testid="genupgrade-lamp" data-state={r.lamp?'on':'off'}>{r.lamp?'горит':'погашена'}</span></b><p>{CHARGE_LABELS[mode]} · {mode==='load'?'дополнительные потребители включены':'дополнительная нагрузка выключена'}</p><p>Генератор: {r.rated} А по каталогу (не ток на холостом ходу).</p><p data-testid="genupgrade-budget" aria-live="polite">{generatorUpgradeCost(w)} / {GENERATOR_UPGRADE.budget} ₽ · смета клиента{over>0?` · превышение +${over} ₽`:``}</p></div>
  {active&&!w.open&&<><div className="control-grid">{(Object.keys(CHARGE_LABELS) as ChargeMode[]).map(k=><button key={k} data-testid={'genupgrade-mode-'+k} aria-pressed={mode===k} disabled={s.isolated} onClick={()=>run({type:'chargeMode',mode:k})}>{CHARGE_LABELS[k]}</button>)}<button data-testid="genupgrade-power" disabled={s.lights||!!s.red||!!s.black||!!s.clampWire} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button><button data-testid="genupgrade-begin" onClick={()=>go({type:'begin'})}>Открыть рабочий узел</button></div><MeterPanel state={s} run={run}/></>}
  {active&&w.open&&<div className="control-grid">{!w.disconnected&&<button data-testid="genupgrade-disconnect" onClick={()=>go({type:'disconnect'})}>Разъединить соединения</button>}{w.disconnected&&<button data-testid="genupgrade-belt" onClick={()=>go({type:'belt'})}>{w.beltReleased?'Восстановить привод':'Освободить привод'}</button>}</div>}
  <GeneratorUpgradeDiagram state={s} activate={active?activate:undefined}/>

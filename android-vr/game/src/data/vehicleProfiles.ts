@@ -12,3 +12,5 @@ export const CHARGE_SERVICE={...specification.serviceAnchors.charge,position:spe
 export const FUSE_SERVICE={...specification.serviceAnchors.fuse,position:specification.serviceAnchors.fuse.position as [number,number,number]};
 
 export const GROUND_SERVICE={...specification.serviceAnchors.ground,position:specification.serviceAnchors.ground.position as [number,number,number],probe:{...specification.serviceAnchors.ground.probe,position:specification.serviceAnchors.ground.probe.position as [number,number,number]}};
+
+export const STARTER_GROUND_SERVICE={...specification.serviceAnchors.starterGround,position:specification.serviceAnchors.starterGround.position as [number,number,number]};

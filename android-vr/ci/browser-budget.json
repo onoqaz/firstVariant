@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W99-generator-adaptation",
+  "profile": "W100-starter-ground-budget-feedback",
   "families": {
-    "charge": [
-      "order.0016"
+    "starter": [
+      "order.0007"
     ],
     "generatorupgrade": [
       "order.0035"

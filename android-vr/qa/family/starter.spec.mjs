@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel,captureWorkshopSpawn} from './support.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
-import {aimAndUseFast} from './spatial.mjs';
+import {readFileSync} from 'node:fs';
+import {aimAndUseFast,aimAndUseTouch} from './spatial.mjs';
 
 const SCENARIOS=[
  {...scenarioRef('starter','L1-010'),answer:'Недозаряд АКБ',repair:'Восстановить заряд АКБ',rest:'12.00',load:'7.74',clamp:true},
- {...scenarioRef('starter','L1-012'),answer:'Потери по плюсу стартера',repair:'Восстановить силовой плюс',rest:'12.60',load:'11.42',branch:['batteryPlus','starterPlus'],missing:'АКБ + ↔ плюс стартера'},
- {...scenarioRef('starter','L1-013'),answer:'Потери по массе двигателя',repair:'Восстановить массу двигателя',rest:'12.60',load:'11.42',branch:['starterMinus','batteryMinus'],missing:'масса двигателя ↔ АКБ −'}
+ {...scenarioRef('starter','L1-012'),answer:'Потери по плюсу стартера',repair:'Восстановить силовой плюс',rest:'12.60',load:'11.42',branch:['batteryPlus','starterPlus'],missing:'АКБ + ↔ плюс стартера'}
 ];
 for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — loaded voltage and safety proof',async({page},testInfo)=>{
  const errors=watchErrors(page),{click,phase,chooseMode,measure}=controls(page);
@@ -92,7 +92,6 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  // Keep this refusal explicit: loaded circuit is not a safe repair state.
  await click(scenario.repair);await phase('Согласованный ремонт');
  await click('Остановить пуск');await click('Снять щупы');await click('Отключить питание цепи');
- if(scenario.caseId==='L1-013'){for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();await expect(page.getByTestId('contact-inspection')).toContainText('Питтинг');await page.getByTestId('contact-method-clean').click();await expect(page.getByTestId('message')).toContainText('не устраняются очисткой');await page.getByTestId('contact-method-replace').click();await page.getByTestId('contact-part-B').click();await page.getByTestId('contact-area-face').click();await expect(page.getByTestId('message')).toContainText('совместимую деталь');await page.getByTestId('contact-part-A').click();for(let i=0;i<2;i++)for(const area of ['face','seat'])await page.getByTestId('contact-area-'+area).click();}
  await click(scenario.repair);await phase('Контроль результата');
  // Real premature handover: the missing loaded retest is one status, not
  // a second copy above the mentor control. Preserve its exact actionable evidence.
@@ -108,4 +107,23 @@ for(const scenario of SCENARIOS)test(scenario.caseId+': '+scenario.answer+' — 
  await click('Подключить питание цепи');await click('Включить пусковую нагрузку');
  await measure('starterPlus','starterMinus','10.96');await click('Выдать автомобиль');
  await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});
+
+const starterGround=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors.starterGround;
+const physicalScenario=scenarioRef('starter','L1-013');
+test.describe(physicalScenario.caseId,()=>{
+ test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+ test('physical engine ground replacement and loaded pуск',async({page},testInfo)=>{
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,physicalScenario),normal=await playerSlots(page),id=name=>page.getByTestId('starter-ground-'+name),message=page.getByTestId('message');
+ const use=async name=>id(name).tap({timeout:15000}),contact=async name=>page.getByTestId('contact-'+name).tap({timeout:15000});
+ const result=async(state,label)=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(page.locator('[aria-label="Состояние пуска"]')).toContainText(label);};
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const meter=id('service').getByTestId('instrument-panel'),ownership=meter.getByTestId('meter-ownership'),tap=async el=>el.tap({timeout:15000});
+ const voltage=async(expected)=>{await expect(ownership).toBeVisible();if(await ownership.getAttribute('aria-pressed')==='false')await tap(ownership);await expect(ownership).toHaveAttribute('aria-pressed','true');await tap(meter.getByTestId('meter-mode-V'));await tap(meter.getByTestId('point-starterPlus'));await tap(meter.getByTestId('point-starterMinus'));await expect(meter.getByTestId('meter-reading')).toContainText(expected);await tap(meter.getByRole('button',{name:'Снять щупы',exact:true}));await tap(ownership);await expect(ownership).toHaveAttribute('aria-pressed','false');};
+ expect(normal).toEqual([null,null]);await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
+ await closePanel(page);await aimAndUseTouch(page,...starterGround.position,starterGround.label);const popup=page.getByRole('dialog',{name:starterGround.dialog});await expect(popup).toBeVisible();
+ await use('load');await result('weak','ВЯЛЫЙ');await voltage('7.88');await use('detach');await expect(message).toContainText('Останови пуск');await use('load');await use('power');await use('detach');await phase('Ремонт');await contact('method-reseat');await contact('assemble');await phase('Контроль результата');await use('power');await use('load');await result('weak','ВЯЛЫЙ');await use('finish');await expect(message).toContainText('не восстановлена');await frame('wrong-reseat');
+ await use('retry');await phase('Диагностика');await use('power');await use('detach');await contact('area-face');await expect(page.getByTestId('contact-inspection')).toContainText('Питтинг');await contact('method-replace');await contact('part-B');await contact('area-face');await expect(message).toContainText('совместимую деталь');await contact('part-A');await contact('area-face');await contact('area-seat');await contact('assemble');await phase('Контроль результата');await use('finish');await expect(message).toContainText('не восстановлена');await use('power');await use('load');await result('normal','НОРМА');await voltage('10.96');await frame('restored-pusk');await use('finish');await phase('Заказ выдан');
+ await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap({timeout:15000});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ });
 });

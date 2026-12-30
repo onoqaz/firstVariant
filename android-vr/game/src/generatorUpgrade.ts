@@ -10,6 +10,7 @@ const kit=assemblyKit(data),{groups,part}=kit,ports:GeneratorGroup[]=['harness',
 export const isGeneratorUpgradeCase=(f:Fault)=>f==='generatorUpgrade';
 export const generatorUpgradeInitial=():GeneratorUpgradeWork=>({open:false,disconnected:false,beltReleased:false,stockRemoved:false,parts:{},installed:[],connected:[]});
 export const generatorUpgradeCost=kit.cost;
+export const generatorUpgradeOverage=(w:GeneratorUpgradeWork)=>Math.max(0,kit.cost(w)-data.budget);
 const assembled=(w:GeneratorUpgradeWork)=>!w.open&&w.stockRemoved&&!w.beltReleased&&groups.every(g=>w.installed.includes(g))&&ports.every(g=>w.connected.includes(g));
 export const generatorUpgradeReady=(w:GeneratorUpgradeWork)=>assembled(w)&&kit.compatible(w)&&kit.withinBudget(w);
 export function generatorUpgradeResult(s:Pick<GameState,'lights'|'isolated'|'chargeMode'|'generatorUpgradeWork'>){
@@ -39,7 +40,8 @@ export function generatorUpgradeReduce(w:GeneratorUpgradeWork,a:GeneratorUpgrade
  if(a.type==='part'){
   const selected=kit.select(w,a.group,a.id);if(!selected)return reply('Такой детали нет.');
   if(!w.beltReleased&&w.installed.includes(a.group)&&['generator','mount','pulley'].includes(a.group))return reply('Сначала освободи привод.');
-  return reply('Деталь выбрана. Установи её в соответствующее гнездо.',{...w,parts:selected.parts,installed:w.installed.filter(g=>g!==a.group),connected:w.connected.filter(g=>g!==a.group)});
+  const next={...w,parts:selected.parts,installed:w.installed.filter(g=>g!==a.group),connected:w.connected.filter(g=>g!==a.group)},over=generatorUpgradeOverage(next);
+  return reply(over?'Деталь выбрана. Перерасход сметы: +'+over+' ₽. Можно выбрать более дешёвый совместимый компонент.':'Деталь выбрана. Установи её в соответствующее гнездо.',next);
  }
  if(a.type==='install'){
   if(!w.stockRemoved)return reply('Сними штатный генератор.');

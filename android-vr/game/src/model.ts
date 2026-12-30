@@ -14,10 +14,10 @@ import {isTiming,timingFixture,timingProof,timingCursorsValid,timingAngle,timing
 import {isNtc,ntcFixture,ntcProof,ntcLatest,validNtcRecords,ntcRecordText,type NtcRecord,type NtcTemp} from './ntcModel';
 import {newDoorWork,addDoorTrace,traceReady,traceInstruction,connectorOpen,connectorReady,connectorReduce,connectorInstruction,validDoorWork,type DoorWork,type ConnectorAction} from './doorWork';
 import {isHarnessFault,newHarness,harnessReduce,harnessReady,harnessResolved,validHarness,type HarnessState,type HarnessAction} from './harnessModel';
-import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,physicalGroundWorkflow,physicalIgnitionWorkflow,physicalInjectorWorkflow,physicalRelayUpgradeWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,freePhysicalWorkflow} from './orderWorkflow';
+import {physicalHarnessWorkflow,physicalRelayWorkflow,physicalFuseWorkflow,physicalGroundWorkflow,physicalIgnitionWorkflow,physicalInjectorWorkflow,physicalRelayUpgradeWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalStarterGroundWorkflow,freePhysicalWorkflow} from './orderWorkflow';
 import {isIgnitionCase,isElectronicIgnition,ignitionInitial,ignitionReduce,ignitionResolved,ignitionResult,ignitionResultText,ignitionOpen,validIgnitionWork,type IgnitionWork,type IgnitionAction} from './ignitionWork';
 import {assemblyPhase} from './assemblyKit';
-import {isGeneratorUpgradeCase,generatorUpgradeInitial,generatorUpgradeReady,generatorUpgradeResult,generatorUpgradeReduce,validGeneratorUpgrade,type GeneratorUpgradeWork,type GeneratorUpgradeAction} from './generatorUpgrade';
+import {isGeneratorUpgradeCase,generatorUpgradeInitial,generatorUpgradeReady,generatorUpgradeOverage,generatorUpgradeResult,generatorUpgradeReduce,validGeneratorUpgrade,type GeneratorUpgradeWork,type GeneratorUpgradeAction} from './generatorUpgrade';
 import {isIgnitionUpgradeCase,ignitionUpgradeInitial,ignitionUpgradeReady,ignitionUpgradeResult,ignitionUpgradeReduce,validIgnitionUpgrade,type IgnitionUpgradeWork,type IgnitionUpgradeAction} from './ignitionUpgrade';
 import {isRelayUpgradeCase,relayUpgradeInitial,relayUpgradeReady,relayUpgradeVoltage,relayUpgradeReduce,validRelayUpgrade,type RelayUpgradeWork,type RelayUpgradeAction} from './relayUpgrade';
 import {isInjectorCase,injectorInitial,injectorOpen,injectorResolved,injectorReduce,injectorResult,injectorResultText,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
@@ -226,6 +226,7 @@ export function hasProof(s:GameState,fault:Fault):boolean {
   return profile?lampProof(profile,lampEvidencePort(s.readings)):false;
 }
 export function hasRetest(s:GameState):boolean {
+  if(physicalStarterGroundWorkflow(s))return !!s.repaired&&s.lights&&!s.isolated&&starterVoltage(s)>=10.8;
   if(physicalGeneratorUpgradeWorkflow(s)){const r=generatorUpgradeResult(s);return !!s.generatorUpgradeWork&&generatorUpgradeReady(s.generatorUpgradeWork)&&s.chargeMode==='load'&&r.net>0&&!r.lamp;}
   if(physicalIgnitionUpgradeWorkflow(s))return !!s.ignitionUpgradeWork&&ignitionUpgradeReady(s.ignitionUpgradeWork)&&ignitionUpgradeResult(s)==='running';
   if(physicalRelayUpgradeWorkflow(s))return !!s.relayUpgradeWork&&relayUpgradeReady(s.relayUpgradeWork)&&s.relayUpgradeWork.offChecked&&s.lights&&!s.isolated&&lampVoltage(s)>11;
@@ -561,7 +562,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(s.isolated&&s.relayUpgradeWork?.open)return note(s,'Собери защищённый комплект перед восстановлением питания.');
       if(s.isolated&&s.injectorWork&&injectorOpen(s.injectorWork))return note(s,'Отсоедини тестер и восстанови штатный разъём.');
       if(s.isolated&&s.ignitionWork&&ignitionOpen(s.ignitionWork))return note(s,'Установи снятые детали и восстанови соединения.');
-      if(s.isolated&&physicalGroundWorkflow(s)&&contactOpen(s.contactWork))return note(s,'Собери контакт массы перед подключением питания.');
+      if(s.isolated&&(physicalGroundWorkflow(s)||physicalStarterGroundWorkflow(s))&&contactOpen(s.contactWork))return note(s,'Собери контакт массы перед подключением питания.');
       if(s.isolated&&s.jumper?.first&&!s.jumper.second)return note(s,'Подключи второй зажим или сними первый.');
       if(s.isolated&&relayOpen(s.relayWork))return note(s,'Узел разъединён. Собери его перед восстановлением питания.');
       if(s.isolated&&s.shortWork&&shortOpen(s.shortWork))return note(s,'Ветви или F1 разъединены. Заверши работу, сними щупы и восстанови соединения перед подключением питания.');
@@ -637,15 +638,15 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,shortWork:result.state,...(free&&result.state.fuse==='removed'?{phase:'repair' as const,guess:null}:{}),message:result.message};
     }
     case 'groundDetach':{
-      if(!physicalGroundWorkflow(s)||!['diagnose','repair'].includes(s.phase)||s.contactWork)return note(s,'Контакт уже открыт или недоступен.');
-      if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,'Выключи фары, сними приборы и отключи питание.');
+      if(!(physicalGroundWorkflow(s)||physicalStarterGroundWorkflow(s))||!['diagnose','repair'].includes(s.phase)||s.contactWork)return note(s,'Контакт уже открыт или недоступен.');
+      if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,physicalStarterGroundWorkflow(s)?'Останови пуск, сними приборы и отключи питание.':'Выключи фары, сними приборы и отключи питание.');
       return {...s,contactWork:contactInitial(),phase:'repair',guess:null,message:'Контакт массы разъединён. Осмотри поверхности или выбери способ работы.'};
     }
     case 'contactWork':{
-      const free=physicalGroundWorkflow(s);
+      const free=physicalGroundWorkflow(s)||physicalStarterGroundWorkflow(s);
       if(!s.contactWork||!isContactFault(s.variant)||s.phase!=='repair'||!free&&(s.guess!==s.variant||!hasProof(s,s.variant)))return note(s,'Сначала докажи причину и согласуй осмотр контакта.');
       if(!s.isolated||s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,'Останови нагрузку, сними приборы и отключи питание цепи.');
-      const result=contactReduce(s.contactWork,s.variant,a.action,free);if(free&&contactReady(result.state))return {...s,contactWork:result.state,phase:'retest',repaired:contactResolved(result.state),message:result.message};return {...s,contactWork:result.state,message:result.message};
+      const result=contactReduce(s.contactWork,s.variant,a.action,free);if(free&&contactReady(result.state))return {...s,contactWork:result.state,phase:'retest',repaired:contactResolved(result.state,s.variant),message:result.message};return {...s,contactWork:result.state,message:result.message};
     }
     case 'connector':{
       if(s.variant!=='doorHarness'||!s.doorWork||s.phase!=='repair'||s.guess!==s.variant||!hasProof(s,s.variant))return note(s,'Сначала докажи причину и согласуй работу с X2.');
@@ -675,6 +676,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(physicalRelayUpgradeWorkflow(s))return note(s,'Работа выполняется у релейного поджгута.');
       if(physicalInjectorWorkflow(s))return note(s,'Работа выполняется у топливной рампы.');
       if(physicalIgnitionWorkflow(s))return note(s,'Работа выполняется у узла зажигания.');
+      if(physicalStarterGroundWorkflow(s))return note(s,'Работа выполняется у контакта массы двигателя.');
       if(physicalGroundWorkflow(s))return note(s,'Работа выполняется у контакта массы.');
       if(physicalFuseWorkflow(s))return note(s,'Работа выполняется у F1 и разъёмов ветвей.');
       if(physicalRelayWorkflow(s))return note(s,'Работа выполняется у реле K1 или разъёма S1.');
@@ -690,7 +692,11 @@ export function reduce(s:GameState,a:Action):GameState {
     case 'finish':
       if(s.jumper)return note(s,'Перед выдачей убери перемычку и проверь штатную работу.');
       if(s.phase!=='retest')return note(s,'Заказ ещё не находится на этапе контроля после ремонта.');
-      if(physicalGeneratorUpgradeWorkflow(s)){
+      if(physicalStarterGroundWorkflow(s)){
+        if(!hasRetest(s))return note(s,'Пусковая цепь не восстановлена или не проверена под нагрузкой. Проверь контакт массы двигателя.');
+      }else if(physicalGeneratorUpgradeWorkflow(s)){
+        const r=generatorUpgradeResult(s),over=s.generatorUpgradeWork?generatorUpgradeOverage(s.generatorUpgradeWork):0;
+        if(over&&s.chargeMode==='load'&&r.net>0&&!r.lamp)return note(s,'Зарядка под нагрузкой работает, но смета превышена на +'+over+' ₽. Выбери более дешёвый совместимый компонент и пересобери комплект.');
         if(!hasRetest(s))return note(s,'Машина не готова: проверь согласованность комплекта, смету и положительный баланс АКБ под нагрузкой.');
       }else if(physicalIgnitionUpgradeWorkflow(s)){
         if(!hasRetest(s))return note(s,'Комплект не прошёл функциональный контроль или не укладывается в смету. Проверь совместимость и запуск.');
@@ -707,7 +713,7 @@ export function reduce(s:GameState,a:Action):GameState {
         if(physicalRelayWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3||s.relayWork&&!relayResolved(s.relayWork,s.variant)))return note(s,'Обе фары всё ещё не горят. Заявка не закрыта; можно начать её заново.');
         if(!s.repaired||lampVoltage(s)<12.3||isHarnessFault(s.variant)&&s.harness&&!harnessResolved(s.harness,s.variant))return note(s,lampVoltage(s)<.1?'Правая фара всё ещё не горит. Заявка не закрыта; можно начать её заново.':'Правая фара всё ещё тусклее левой. Заявка не закрыта; можно начать её заново.');
       }else if(!hasRetest(s)||retestCondition(s))return note(s,failedRetest(s));
-      return {...s,phase:'done',completed:s.practice?s.completed:[...new Set([...completedSeeds(s),s.seed])],history:[...(s.history||[]),{seed:s.seed,caseId:requireOrder(s.seed).legacyCaseId,fault:s.variant,orderUid:requireOrder(s.seed).uid,hints:s.hints,measurements:s.readings.slice(),...(s.instrumentReadings?.length?{instrumentReadings:s.instrumentReadings.slice()}:{}),...(s.mixture?.length?{mixture:s.mixture.slice()}:{}),...(s.signal?.length?{signal:s.signal.slice()}:{}),...(s.sleep?.length?{sleep:s.sleep.slice()}:{}),...(s.charge?.length?{charge:s.charge.slice()}:{}),...(s.body?.length?{body:s.body.slice()}:{}),...(s.sensor?.length?{sensor:s.sensor.slice()}:{}),...(s.harness&&harnessReady(s.harness)?{harness:s.harness}:{}),...(s.doorWork?{doorWork:s.doorWork}:{}),...(s.shortWork&&shortReady(s.shortWork,physicalFuseWorkflow(s))?{shortWork:s.shortWork}:{}),...(s.ntc?.length?{ntc:s.ntc.slice()}:{} ),...(s.timingRecords?.length?{timingRecords:s.timingRecords.slice()}:{}),...(s.trim?{trimRecords:s.trim.records.slice()}:{} ),...(s.ignitionWork?{ignitionWork:s.ignitionWork}:{}),...(s.injectorWork?{injectorWork:s.injectorWork}:{}),...(s.relayUpgradeWork?{relayUpgradeWork:s.relayUpgradeWork}:{}),...(s.ignitionUpgradeWork?{ignitionUpgradeWork:s.ignitionUpgradeWork}:{}),...(s.generatorUpgradeWork?{generatorUpgradeWork:s.generatorUpgradeWork}:{})}].slice(-128),...((isChargeCase(s.variant)||isGeneratorUpgradeCase(s.variant))?{chargeMode:'off' as const}:{}),lights:false,tool:false,lampMode:undefined,mode:'off',red:null,black:null,clampWire:null,scopeWiring:undefined,...(s.scanner?{scanner:freshScanner()}:{} ),next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':physicalGeneratorUpgradeWorkflow(s)?'Заказ закрыт: зарядка под нагрузкой восстановлена. +100 XP · 1500 ₽ (игровые).':(physicalIgnitionWorkflow(s)||physicalInjectorWorkflow(s)||physicalIgnitionUpgradeWorkflow(s))?'Заказ закрыт: двигатель работает. +100 XP · 1500 ₽ (игровые).':freePhysicalWorkflow(s)?'Заказ закрыт: фары работают. +100 XP · 1500 ₽ (игровые).':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
+      return {...s,phase:'done',completed:s.practice?s.completed:[...new Set([...completedSeeds(s),s.seed])],history:[...(s.history||[]),{seed:s.seed,caseId:requireOrder(s.seed).legacyCaseId,fault:s.variant,orderUid:requireOrder(s.seed).uid,hints:s.hints,measurements:s.readings.slice(),...(s.instrumentReadings?.length?{instrumentReadings:s.instrumentReadings.slice()}:{}),...(s.mixture?.length?{mixture:s.mixture.slice()}:{}),...(s.signal?.length?{signal:s.signal.slice()}:{}),...(s.sleep?.length?{sleep:s.sleep.slice()}:{}),...(s.charge?.length?{charge:s.charge.slice()}:{}),...(s.body?.length?{body:s.body.slice()}:{}),...(s.sensor?.length?{sensor:s.sensor.slice()}:{}),...(s.harness&&harnessReady(s.harness)?{harness:s.harness}:{}),...(s.doorWork?{doorWork:s.doorWork}:{}),...(s.shortWork&&shortReady(s.shortWork,physicalFuseWorkflow(s))?{shortWork:s.shortWork}:{}),...(s.ntc?.length?{ntc:s.ntc.slice()}:{} ),...(s.timingRecords?.length?{timingRecords:s.timingRecords.slice()}:{}),...(s.trim?{trimRecords:s.trim.records.slice()}:{} ),...(s.ignitionWork?{ignitionWork:s.ignitionWork}:{}),...(s.injectorWork?{injectorWork:s.injectorWork}:{}),...(s.relayUpgradeWork?{relayUpgradeWork:s.relayUpgradeWork}:{}),...(s.ignitionUpgradeWork?{ignitionUpgradeWork:s.ignitionUpgradeWork}:{}),...(s.generatorUpgradeWork?{generatorUpgradeWork:s.generatorUpgradeWork}:{})}].slice(-128),...((isChargeCase(s.variant)||isGeneratorUpgradeCase(s.variant))?{chargeMode:'off' as const}:{}),lights:false,tool:false,lampMode:undefined,mode:'off',red:null,black:null,clampWire:null,scopeWiring:undefined,...(s.scanner?{scanner:freshScanner()}:{} ),next:'red',xp:s.xp+(s.practice?0:100),cash:s.cash+(s.practice?0:1500),message:s.practice?'Тренировочный заказ закрыт. Основной прогресс не изменился.':physicalStarterGroundWorkflow(s)?'Заказ закрыт: пусковая цепь работает. +100 XP · 1500 ₽ (игровые).':physicalGeneratorUpgradeWorkflow(s)?'Заказ закрыт: зарядка под нагрузкой восстановлена. +100 XP · 1500 ₽ (игровые).':(physicalIgnitionWorkflow(s)||physicalInjectorWorkflow(s)||physicalIgnitionUpgradeWorkflow(s))?'Заказ закрыт: двигатель работает. +100 XP · 1500 ₽ (игровые).':freePhysicalWorkflow(s)?'Заказ закрыт: фары работают. +100 XP · 1500 ₽ (игровые).':'Заказ закрыт: причина доказана, цепь восстановлена, повторная проверка выполнена. +100 XP · 1500 ₽ (игровые).'};
     case 'hint': {
       const module=recommendMentorModule(s.seed);
       if(!module)return note(s,'Мастер: Материал пока не загружен. Самостоятельную работу можно продолжить.');
@@ -733,6 +739,10 @@ export function reduce(s:GameState,a:Action):GameState {
         const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
         const advice=s.phase==='repair'?'На обесточенном узле сними выбранную деталь, используй подходящую отдельную проверку и подбери замену.':cursor?.level===3?(s.phase==='retest'?'Если после сборки мотор не запустился или работает неровно, проверь другой элемент.':isElectronicIgnition(s.variant)?'Сравни каналы снятого модуля и целостность провода, не подменяй измерение угадыванием.':'Сравни отдельно первичную цепь, прерыватель, конденсатор и распределение искры; одно отсутствие пуска не доказывает причину.'):cursor?hintMethod(s.variant,cursor):undefined;
         return {...s,mentorHint:cursor,hints:s.hints+1,message:'Мастер: '+(advice||'Проверь штатную работу собранного распределителя.')};
+      }
+      if(physicalStarterGroundWorkflow(s)){
+        const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
+        const advice=cursor?hintMethod(s.variant,cursor):undefined;return {...s,mentorHint:cursor,hints:s.hints+1,message:'Мастер: '+(advice||'Сравни пуск под нагрузкой и состояние контакта массы двигателя.')};
       }
       if(physicalGroundWorkflow(s)){
         const cursor=s.phase==='diagnose'||s.phase==='retest'?nextHintCursor(s.mentorHint,s.phase):s.mentorHint;
@@ -806,7 +816,7 @@ export function loadSave(raw:string|null):GameState|null {
       (d.doorPosition!==undefined&&!['A','B'].includes(d.doorPosition))||(d.body!==undefined&&(!Array.isArray(d.body)||d.body.length>80||!d.body.every(x=>x&&['voltage','current','motion','guide'].includes(x.kind)&&['A','B'].includes(x.position)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.chargeMode!==undefined&&!['off','idle','load'].includes(d.chargeMode))||(d.charge!==undefined&&(!Array.isArray(d.charge)||d.charge.length>80||!d.charge.every(x=>x&&['battery','generator','ripple'].includes(x.kind)&&['off','idle','load'].includes(x.mode)&&Number.isFinite(x.value)&&typeof x.afterRepair==='boolean')))||
       (d.sleepMinutes!==undefined&&(!Number.isSafeInteger(d.sleepMinutes)||d.sleepMinutes<0||d.sleepMinutes>60))||(d.sleep!==undefined&&(!Array.isArray(d.sleep)||d.sleep.length>80||!d.sleep.every(sleepRecordValid)))||
-      (d.contactWork!==undefined&&(!isContactFault(d.variant!)||!validContactWork(d.contactWork,d.variant as import('./contactInspection').ContactFault,physicalGroundWorkflow(d as GameState))||!['repair','retest','done'].includes(d.phase||'')||((d.phase==='retest'||d.phase==='done')&&!contactReady(d.contactWork))||(physicalGroundWorkflow(d as GameState)&&(d.phase==='repair'&&d.guess!=='ground'&&contactOpen(d.contactWork)&&(!d.isolated||d.lights)||d.phase==='retest'&&d.repaired!==contactResolved(d.contactWork)||d.phase==='done'&&!contactResolved(d.contactWork)))))||
+      (d.contactWork!==undefined&&(!isContactFault(d.variant!)||!validContactWork(d.contactWork,d.variant as import('./contactInspection').ContactFault,physicalGroundWorkflow(d as GameState)||physicalStarterGroundWorkflow(d as GameState))||!['repair','retest','done'].includes(d.phase||'')||((d.phase==='retest'||d.phase==='done')&&!contactReady(d.contactWork))||((physicalGroundWorkflow(d as GameState)||physicalStarterGroundWorkflow(d as GameState))&&(d.phase==='repair'&&d.guess!==d.variant&&contactOpen(d.contactWork)&&(!d.isolated||d.lights)||d.phase==='retest'&&d.repaired!==contactResolved(d.contactWork,d.variant as import('./contactInspection').ContactFault)||d.phase==='done'&&!contactResolved(d.contactWork,d.variant as import('./contactInspection').ContactFault)))))||
       (d.scanner!==undefined&&(!d.trim||!isMixtureCase(d.variant!)||!validScanner(d.scanner)||(d.isolated&&(d.scanner.ignition||d.scanner.block!==null))||(d.lights&&!d.scanner.ignition)))||
       (d.scopeWiring!==undefined&&(!d.scopeWiring||!['A','B','ref'].includes(d.scopeWiring.selected)||!['A','B','ref'].every(k=>{const x=d.scopeWiring![k as ScopeLead];return x===null||SCOPE_NODES.includes(x);})))||
       (d.mechanicalProtocol!==undefined&&(d.mechanicalProtocol!==true||!isSignalCase(d.variant!)))||
