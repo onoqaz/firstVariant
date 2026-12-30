@@ -167,6 +167,28 @@ def validate_course(report,plan):
         raise ValueError("course browser scope/result mismatch")
     return len(plan["course"]["scenarios"])
 
+def verify_matrix(jobs, plan):
+    expected_matrix={"family-qa ("+g["name"]+")" for g in plan["families"]}|{"system-qa ("+g["name"]+")" for g in plan["systems"]}
+    # GitHub emits a literal unexpanded job when a matrix is not selected.
+    # It is not a browser scenario only if the relevant set is empty and
+    # the placeholder never received a runner or executable step.
+    skipped_placeholders={"family-qa (${{ matrix.item.name }})":not plan["families"],
+                          "system-qa (${{ matrix.item.name }})":not plan["systems"]}
+    actual_matrix=[]
+    for job in jobs:
+        name=job.get("name","")
+        if not name.startswith(("family-qa (","system-qa (")):
+            continue
+        if (skipped_placeholders.get(name) and job.get("status")=="completed"
+                and job.get("conclusion")=="skipped" and job.get("steps")==[]
+                and job.get("runner_id") is None and job.get("runner_name") is None):
+            continue
+        actual_matrix.append(name)
+    if (len(actual_matrix)!=len(expected_matrix) or set(actual_matrix)!=expected_matrix
+            or any(step.get("name")=="Typecheck and browser tests in Docker" and step.get("conclusion")=="success" for j in jobs for step in j.get("steps",[]))):
+        raise ValueError("unplanned browser matrix or archived full execution")
+
+
 def verify_current(api,repo,receipt,allow_current=False):
     from family_proof import _family_run
     from qa_equivalence import system_archive
@@ -178,10 +200,7 @@ def verify_current(api,repo,receipt,allow_current=False):
     if artifacts.get("total_count",0)>100:
         raise ValueError("too many artifacts for complete budget gate")
     artifacts=artifacts["artifacts"]
-    expected_matrix={"family-qa ("+g["name"]+")" for g in plan["families"]}|{"system-qa ("+g["name"]+")" for g in plan["systems"]}
-    actual_matrix={j["name"] for j in jobs if j.get("name","").startswith(("family-qa (","system-qa ("))}
-    if actual_matrix!=expected_matrix or any(step.get("name")=="Typecheck and browser tests in Docker" and step.get("conclusion")=="success" for j in jobs for step in j.get("steps",[])):
-        raise ValueError("unplanned browser matrix or archived full execution")
+    verify_matrix(jobs,plan)
     seen=set()
     def result(name,jobname,steps,upload):
         expected="contact-budget-"+name

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from budgeted_proof import configured_plan, validate_plan, validate_browser, validate_course, find_group
+from budgeted_proof import configured_plan, validate_plan, validate_browser, validate_course, find_group, verify_matrix
 
 class BudgetRouting(unittest.TestCase):
     def setUp(self):
@@ -41,6 +41,17 @@ class BudgetRouting(unittest.TestCase):
         with self.assertRaises(ValueError): validate_browser(bad,group,"family",False)
         bad=copy.deepcopy(r);bad["stats"]["skipped"]=1
         with self.assertRaises(ValueError): validate_browser(bad,group,"family",True)
+    def test_empty_matrix_literal_placeholder_is_not_execution(self):
+        plan={"families":[{"name":"ground"}],"systems":[]}
+        actual={"name":"family-qa (ground)"}
+        placeholder={"name":"system-qa (${{ matrix.item.name }})","status":"completed",
+                     "conclusion":"skipped","steps":[],"runner_id":None,"runner_name":None}
+        verify_matrix([actual,placeholder],plan)
+        for change in ({"steps":[{"name":"Run selected normal system browser"}]},
+                       {"runner_id":42},{"conclusion":"success"},{"name":"system-qa (save-ownership)"}):
+            with self.assertRaises(ValueError): verify_matrix([actual,{**placeholder,**change}],plan)
+        with self.assertRaises(ValueError): verify_matrix([actual,actual,placeholder],plan)
+        with self.assertRaises(ValueError): verify_matrix([actual,placeholder],{"families":[{"name":"ground"}],"systems":[{"name":"save-ownership"}]})
     def test_story_six_weight_and_course_two(self):
         from budgeted_proof import SYSTEMS
         group={"name":"story","titles":SYSTEMS["story"][0],"weight":6}
