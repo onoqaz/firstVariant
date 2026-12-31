@@ -1,11 +1,14 @@
 {
   "schema": 1,
-  "profile": "W159-resistive-harness-A10",
+  "profile": "W160-shared-switch-A11",
   "families": {},
   "systems": {
     "sandbox-lighting": [
-      "harness",
-      "harness-resistance"
+      "shared-switch",
+      "weak-source"
+    ],
+    "sandbox-charging": [
+      "regulator"
     ],
     "course-route": [
       "all"

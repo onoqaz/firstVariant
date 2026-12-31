@@ -123,13 +123,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- const m10=page.locator('.course-panel .archive-order[data-module-id="10"]');
- await m10.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-10').tap({timeout:15000});
- material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','10');
- const core10=material.getByTestId('course-source-text');await expect(core10).toContainText('Тон на соседней жиле может быть наводкой через ёмкостную связь');await expect(core10).toContainText('даже устойчивый тон не доказывает малое сопротивление проводника');
- await expect(core10).toContainText('на проводе массы — 0,2 В');await expect(core10).toContainText('вывод нагрузки не обязательно постоянно соединён с массой');
- const groundFigure=core10.locator('[data-course-figure="module_10/fig_05_power_window_circuit_trace.svg"]'),groundImage=groundFigure.locator('img');await groundImage.scrollIntoViewIfNeeded();await expect(groundImage).toBeVisible();await expect.poll(()=>groundImage.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- const svg=await groundImage.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svg).toContain('X106:1 · масса');expect(svg).toContain('G01: масса');expect(svg).not.toContain('G01: возврат');
- await testInfo.attach('m10-mass-figure',{body:await page.screenshot(),contentType:'image/png'});
+ const m06=page.locator('.course-panel .archive-order[data-module-id="06"]');
+ await m06.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-06').tap({timeout:15000});
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','06');
+ const core06=material.getByTestId('course-source-text');await expect(core06).toContainText('Не в каждой машине есть реле фар.');await expect(core06).toContainText('обрыв общего коммутируемого участка прямой цепи способен погаснуть обе фары при целых отдельных предохранителях');
  expect(errors).toEqual([]);
 });

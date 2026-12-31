@@ -341,6 +341,23 @@
         "faultUid": "fault.0002",
         "location": "harness"
       }
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.lighting.sharedSwitchOpen",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "lampSwitchFault": "open"
     }
   ],
   "nodes": {
@@ -562,6 +579,25 @@
         "labelTextUid": "text.sandbox.fuse.rightOut",
         "x": 297,
         "y": 62
+      }
+    },
+    "switchArchitecture": {
+      "uid": "sandbox.component.lightSwitch",
+      "kind": "direct",
+      "source": "https://djvu.online/file/jQHLAVTecuWlG",
+      "section": "6.8.1, рис. 150–151",
+      "diagramSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=183"
+    },
+    "switchPoints": {
+      "switchIn": {
+        "labelTextUid": "text.sandbox.switch.input",
+        "x": 45,
+        "y": 66
+      },
+      "switchOut": {
+        "labelTextUid": "text.sandbox.switch.output",
+        "x": 295,
+        "y": 66
       }
     }
   }

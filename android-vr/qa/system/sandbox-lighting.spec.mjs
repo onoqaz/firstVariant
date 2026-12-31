@@ -136,3 +136,29 @@ test('Whole vehicle lighting: continuous tone, resistive harness and wrong secti
  await pair(c,'leftFuseOut','leftLampPlus','0.00 В');await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampPlus','lampMinus','12.48 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('resistive-harness-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle lighting: common direct switch, isolated specimen and two lamp restoration',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,message}=c;
+ await debugSandboxCase(page,19,'Плохо светят фары');const normal=await playerSlots(page);
+ await meter(c);await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','off');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','off');
+ await pair(c,'batteryPlus','batteryMinus','12.60 В');await pair(c,'leftFuseIn','leftFuseOut','0.00 В');await pair(c,'rightFuseIn','batteryMinus','0.00 В');
+ await clamp(c,'lamp','0.00 А');await clamp(c,'leftLamp','0.00 А');
+ await tap('sandbox-switch-open');await pair(c,'switchIn','switchOut','12.60 В');await pair(c,'switchOut','batteryMinus','0.00 В');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('common-switch-open-drop',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-switch-remove');await message('Останови двигатель');
+ await tap('lab-mode-off');await tap('sandbox-power');await tap('sandbox-switch-remove');
+ await pair(c,'switchTestA','switchTestB','OL','ohm');await tap('sandbox-switch-bench');await expect(id('lab-meter-reading')).toHaveText('OL');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('switch-isolated-on-open',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-power');await message('Сначала установи переключатель');await tap('lab-mode-off');
+ await tap('sandbox-switch-original');await tap('sandbox-switch-install');await tap('sandbox-power');await tap('sandbox-switch-back');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','off');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','off');await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('sandbox-switch-open');await tap('sandbox-power');await tap('sandbox-switch-remove');await tap('sandbox-switch-replacement');await tap('sandbox-switch-install');
+ // The same detached specimen now has an actual conducting ON state; OFF still reads OL.
+ await tap('sandbox-switch-remove');await pair(c,'switchTestA','switchTestB','OL','ohm');await tap('sandbox-switch-bench');await expect(id('lab-meter-reading')).toHaveText('0.00 Ом');
+ await tap('lab-mode-off');await tap('sandbox-switch-replacement');await tap('sandbox-switch-install');await tap('sandbox-switch-back');await tap('sandbox-power');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftFuseIn','leftFuseOut','0.00 В');await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampPlus','lampMinus','12.48 В');
+ await tap('sandbox-switch-open');await pair(c,'switchIn','switchOut','0.00 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('switch-restored-lamps',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
