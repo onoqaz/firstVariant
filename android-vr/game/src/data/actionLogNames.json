@@ -170,6 +170,7 @@
     "relayUpgradeService": true,
     "villageExchange": true,
     "cafeAdapter": true,
-    "compatBench": true
+    "compatBench": true,
+    "purchaseVisit": true
   }
 }

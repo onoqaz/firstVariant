@@ -29,6 +29,7 @@ SYSTEMS={
  "hints":(["Mentor: actual specialist lesson, physical progressive consultation and independent proof"],1),
  "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
  "cafe":(["Cafe adapter: real conversation, wrong cable, functional recheck and one reward"],1),
+ "career-purchase":(["Normal purchase career: physical sources and independent report at the buyer"],2),
  "career-compatibility":(["Normal donor career: physical specimen, desk fitment, wrong candidate and one reward"],2),
  "course-route":(["Course route: read-only first reading, required evidence and cross-module navigation"],1),
  "visual-profiles":(["Visual profiles: four canonical cars at front, side and rear presets"],12),

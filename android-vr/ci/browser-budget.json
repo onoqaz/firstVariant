@@ -1,9 +1,12 @@
 {
   "schema": 1,
-  "profile": "W136-physical-donor-desk",
+  "profile": "W137-physical-purchase-reader",
   "families": {},
   "systems": {
-    "career-compatibility": [
+    "career-purchase": [
+      "all"
+    ],
+    "course-route": [
       "all"
     ]
   },
