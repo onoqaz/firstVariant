@@ -1,0 +1,15 @@
+{
+  "uid": "event.w135-cabin-cafe",
+  "entity": "work.game.visual",
+  "op": 2,
+  "state": "active",
+  "summary": "Полупрозрачные окна, видимый салон с сиденьями, рулём и приборной панелью, компактные A/B в кафе",
+  "reason": "W134 actual workshop-spawn и исторический profile-side показывают непрозрачный пустой салон; кафе actual label overlap",
+  "ref": "1b2e88db468c479be78b6810c80023e740c37fa5",
+  "next": "Normal smoke same camera, actual window motion and side capture, cafe A/B geometry and wrong/correct route, actual U06 M05 SVG",
+  "related": [
+    "world.object.cafeAdapter",
+    "order.0019"
+  ],
+  "at": "2026-12-31T09:34:05.318Z"
+}

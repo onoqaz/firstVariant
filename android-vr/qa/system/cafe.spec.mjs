@@ -19,6 +19,7 @@ test('Cafe adapter: real conversation, wrong cable, functional recheck and one r
  await useAdapter();const adapter=id('cafe-adapter');await expect(adapter).toBeVisible();await expect(id('cafeAdapter-caption')).toBeFocused();
  await page.setViewportSize({width:390,height:844});
  const tap=name=>id(name).tap({timeout:15000});
+ const aButton=await id('cafe-position-A').boundingBox(),bButton=await id('cafe-position-B').boundingBox();expect(Math.abs(aButton.y-bButton.y)).toBeLessThanOrEqual(1);expect(Math.min(aButton.height,bButton.height)).toBeGreaterThanOrEqual(44);
  await tap('cafe-position-B');await expect(adapter).toHaveAttribute('data-output','weak');
  await tap('lab-mode-V');await tap('lab-diagram-load');await tap('lab-diagram-gnd');await expect(id('lab-meter-reading')).toHaveText('2.10 В');
  await expect(id('cafe-part-replacement')).toHaveCount(0);

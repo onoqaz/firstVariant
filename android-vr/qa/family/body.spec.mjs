@@ -14,7 +14,7 @@ test.describe(scenarioRef('body','L1-022B').caseId,()=>{
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
   expect(normal).toEqual([null,null]);
   await expect(id('body-summary')).toBeVisible();await expect(id('guide-work')).toHaveCount(0);
-  await closePanel(page);const hud=id('hud-body');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');
+  await closePanel(page);await expect(id('workshop-canvas')).toHaveAttribute('data-window-y','1.14');const hud=id('hud-body');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');
   await openBodyInspection(page,{touch:true});await expect(id('body-caption')).toBeFocused();await expect(hud).toHaveCount(0);await expect(id('body-command-local')).toHaveAttribute('aria-pressed','true');
   await expect(id('body-checklist')).toHaveCount(0);
   await expect(button('Подтверждённое механическое препятствие')).toHaveCount(0);
@@ -37,7 +37,10 @@ test.describe(scenarioRef('body','L1-022B').caseId,()=>{
   await powered();await bagTool(page,'meter',{touch:true});await voltage('12.40');await clamp('4.00');await expect(id('body-live-status')).toContainText('Стекло движется');
   await expect(page.locator('details.journal summary')).toContainText('0 уникальных');
   await id('body-live-status').scrollIntoViewIfNeeded();const screenshot=testInfo.outputPath('door-guide-repaired.png');await page.screenshot({path:screenshot});await testInfo.attach('door-guide-repaired',{path:screenshot,contentType:'image/png'});
-  await click('Выдать автомобиль');await phase('Заказ выдан');await closeBodyInspection(page,{touch:true});await openPanel(page);
+  await closeBodyInspection(page,{touch:true});
+  await expect.poll(async()=>Number(await id('workshop-canvas').getAttribute('data-window-y'))).toBeLessThan(1.13);
+  const cabin=testInfo.outputPath('cabin-window-working.png');await page.screenshot({path:cabin});await testInfo.attach('cabin-window-working',{path:cabin,contentType:'image/png'});
+  await openBodyInspection(page,{touch:true});await click('Выдать автомобиль');await phase('Заказ выдан');await closeBodyInspection(page,{touch:true});await openPanel(page);
   await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
   const log=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
   expect(log.some(e=>e.name==='popup-open'&&e.detail?.popup==='body'&&e.detail?.anchor==='bodyService')).toBeTruthy();

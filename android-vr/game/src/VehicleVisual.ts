@@ -33,10 +33,11 @@ export function addWorkshopVehicleShell(car:T.Group){
  const bodyMaterial=paint(.58),roofMaterial=paint(.66),hoodMaterial=paint(.52);
  const trim=material('#293638'),rubber=material('#20272a'),steel=material('#9aa4a3',.56);
  const moulding=material('#35423f',.88),sidewall=material('#343c3c',.94);
- const glass=new T.MeshStandardMaterial({color:'#354d58',roughness:.29,side:T.DoubleSide});
+ const glass=new T.MeshStandardMaterial({color:'#4c666e',roughness:.37,side:T.DoubleSide,transparent:true,opacity:.48,depthWrite:false});
  const frame=new T.MeshStandardMaterial({color:'#344c54',side:T.DoubleSide,roughness:.8});
  const cabinTrim=new T.MeshStandardMaterial({color:'#263236',side:T.DoubleSide});
  const rearLamp=material('#9e4d3e',.56),reverseLamp=material('#bdbb9f',.52);
+ const upholstery=material('#555b53',.94),seam=material('#777e70',.96),dashboard=material('#343b37',.88),dialFace=material('#202b2c',.62),dialRing=material('#a6aaa0',.50);
  const box=(x:number,y:number,z:number,w:number,h:number,d:number,mat:T.Material,parent:T.Object3D=car)=>add(parent,new T.BoxGeometry(w,h,d),mat,x,y,z);
  const cylinder=(x:number,y:number,z:number,r:number,d:number,mat:T.Material)=>{
   const m=add(car,new T.CylinderGeometry(r,r,d,20),mat,x,y,z);m.rotation.z=Math.PI/2;return m;
@@ -59,9 +60,36 @@ export function addWorkshopVehicleShell(car:T.Group){
  // A low trapezoidal cabin, sloped screens, separate front/rear side glass and pillars.
  const roofPaint=box(0,1.395,-.59,1.23,.07,1.10,roofMaterial);
  box(0,.89,-.54,1.31,.07,1.67,trim);
- box(-.34,.96,-.22,.42,.15,.40,cabinTrim);box(.34,.96,-.22,.42,.15,.40,cabinTrim);
- box(0,.96,-.93,1.03,.15,.38,cabinTrim);
- box(0,1.02,.27,1.22,.09,.20,cabinTrim);
+ // Visible low-poly cabin, inside the same envelope: seats, steering, dashboard
+ // and gear lever. No new interactions or claims about OEM interior trim.
+ for(const x of [-.34,.34]){
+  box(x,.96,-.20,.43,.15,.40,upholstery);
+  const back=box(x,1.12,-.42,.42,.31,.10,upholstery);back.rotation.x=-.12;
+  box(x,1.30,-.455,.25,.11,.095,upholstery);
+  for(const dx of [-.125,.125])box(x+dx,1.045,-.20,.013,.012,.31,seam);
+  box(x,1.14,-.365,.29,.013,.012,seam);
+ }
+ box(0,.96,-.93,1.03,.15,.38,upholstery);
+ box(0,1.10,-1.10,1.02,.27,.11,upholstery);
+ for(const x of [-.18,.18])box(x,1.04,-.93,.015,.012,.31,seam);
+ box(0,1.02,.27,1.22,.09,.20,dashboard);
+ box(-.34,1.09,.19,.40,.12,.13,dashboard);
+ for(const x of [-.425,-.255]){
+  const ring=add(car,new T.CylinderGeometry(.057,.057,.014,16),dialRing,x,1.095,.115);ring.rotation.x=Math.PI/2;
+  const dial=add(car,new T.CylinderGeometry(.048,.048,.014,16),dialFace,x,1.095,.102);dial.rotation.x=Math.PI/2;
+  box(x+.008,1.10,.092,.009,.031,.008,seam).rotation.z=-.55;
+ }
+ const wheel=add(car,new T.TorusGeometry(.133,.016,8,24),rubber,-.34,1.13,.015);wheel.rotation.x=-.28;
+ box(-.34,1.13,.019,.23,.025,.025,dashboard);
+ box(-.34,1.075,.036,.024,.12,.022,dashboard);
+ box(-.34,1.13,.035,.065,.052,.045,dashboard);
+ box(-.34,1.095,.10,.04,.04,.15,dashboard);
+ const shifter=add(car,new T.CylinderGeometry(.013,.017,.18,10),steel,0,1.015,-.19);shifter.rotation.z=.14;
+ add(car,new T.SphereGeometry(.037,10,7),rubber,-.012,1.108,-.19);
+ for(const sign of [-1,1]){
+  box(sign*.686,.925,-.11,.044,.075,.68,cabinTrim);
+  box(sign*.674,.956,-.17,.026,.032,.22,dashboard);
+ }
  face(car,glass,[-.665,.92,.34],[.665,.92,.34],[.585,1.36,-.05],[-.585,1.36,-.05]);
  const sidePoint=(sign:number,z:number,y:number):V3=>[sign*(.738-.125*(y-.89)/.49),y,z];
  const sideQuad=(sign:number,mat:T.Material,za:number,zb:number,ztb:number,zta:number,lo=.91,hi=1.35,parent:T.Object3D=car)=>
