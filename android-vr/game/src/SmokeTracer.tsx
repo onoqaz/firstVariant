@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
-import {SMOKE_ZONES,mixtureSmoke,type MixtureFault,type MixtureRecord} from './advancedModel';
+import {SMOKE_ZONES,mixtureSmoke,type MixtureFault,type MixtureRecord,type SmokeZone} from './advancedModel';
 import {tracerCanRecord,type TracerTarget,type TracerTool} from './tracerPuzzle';
 import type {SmokeSession} from './smokeWorld';
 import './SmokeTracer.css';
@@ -25,19 +25,23 @@ const caption:Record<string,{x:number;y:number;anchor:'middle'|'end'}>={
 const tools:{id:TracerTool;label:string;x:number}[]=[{id:'hose',label:'Шланг',x:49},{id:'plug',label:'Заглушка',x:163},{id:'lens',label:'Лупа',x:277}];
 type Props={fault:MixtureFault;repaired:boolean;session:SmokeSession;rows:MixtureRecord[]};
 export default function SmokeTracer({fault,repaired,session,rows}:Props){
+ const verified=SMOKE_ZONES.filter(zone=>rows.some(r=>r.kind==='smoke'&&r.target===zone&&r.afterRepair===repaired)).length;
+ return <TracerStation session={session} plumeAt={zone=>mixtureSmoke(fault,repaired,zone)===1} verified={verified}/>;
+}
+// A read-only observation port, shared by old and whole-car intake fixtures.
+export function TracerStation({session,plumeAt,verified}:{session:SmokeSession;plumeAt:(zone:SmokeZone)=>boolean;verified?:number}){
  const {state:s,safe,send,record}=session;
  const svg=useRef<SVGSVGElement>(null),drag=useRef<{pointer:number;tool:TracerTool}|null>(null);
  const [tip,setTip]=useState<{x:number;y:number}|null>(null);
  useEffect(()=>{if(!safe){drag.current=null;setTip(null);}},[safe]);
  const recordable=tracerCanRecord(s,safe);
  const selected=targets.find(t=>s.observed===t.id);
- const plume=!!selected&&recordable&&mixtureSmoke(fault,repaired,s.observed!)===1;
- const verified=SMOKE_ZONES.filter(zone=>rows.some(r=>r.kind==='smoke'&&r.target===zone&&r.afterRepair===repaired)).length;
+ const plume=!!selected&&recordable&&plumeAt(s.observed!);
  const key=(e:KeyboardEvent,fn:()=>void)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};
  const moveTip=(e:PointerEvent)=>{const element=svg.current;if(!element)return;const p=element.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=element.getScreenCTM();if(m){const q=p.matrixTransform(m.inverse());setTip({x:q.x,y:q.y});}};
  const begin=(e:PointerEvent,tool:TracerTool)=>{if(!safe)return;e.preventDefault();send({type:'tool',tool});drag.current={pointer:e.pointerId,tool};moveTip(e);svg.current?.setPointerCapture(e.pointerId);};
  const end=(e:PointerEvent)=>{if(drag.current?.pointer!==e.pointerId)return;const tool=drag.current.tool,hit=targets.find(t=>{const r=svg.current?.querySelector('[data-testid="tracer-target-'+t.test+'"]')?.getBoundingClientRect();return r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});if(hit){send({type:'tool',tool});send({type:'target',target:hit.id});}drag.current=null;setTip(null);};
- return <section className="tracer-station" data-testid="tracer-station"><header><h4>Дымогенератор · осмотр впуска</h4><span>Записано {verified}/3</span></header>
+ return <section className="tracer-station" data-testid="tracer-station"><header><h4>Дымогенератор · осмотр впуска</h4>{verified!==undefined&&<span>Записано {verified}/3</span>}</header>
  <p className="tracer-notice">Виртуальный трассер без газа и давления. При смене режима стенд безопасно отключается, а записи сохраняются.</p>
  <svg ref={svg} className="tracer-scene" viewBox="0 0 340 225" role="group" aria-label="Перспективная схема поста трассера" onPointerMove={e=>{if(drag.current?.pointer===e.pointerId)moveTip(e);}} onPointerUp={end} onPointerCancel={()=>{drag.current=null;setTip(null);}}>
  <defs><linearGradient id="smokeBench" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#344a4d"/><stop offset="1" stopColor="#162b32"/></linearGradient><linearGradient id="smokeMetal"><stop stopColor="#688181"/><stop offset=".6" stopColor="#3c545a"/><stop offset="1" stopColor="#263e47"/></linearGradient></defs>

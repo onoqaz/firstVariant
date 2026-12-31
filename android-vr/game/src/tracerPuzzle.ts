@@ -21,3 +21,10 @@ export function tracerMove(s:TracerState,a:TracerAction,safe:boolean):TracerStat
  return {...s,note:'Лупа осматривает участки контура только при работающем трассере.'};
 }
 export const tracerCanRecord=(s:TracerState,safe:boolean)=>safe&&s.running&&s.hose&&s.sealed&&s.observed!==null;
+
+// Shared safe-off and optional persisted-fixture checks.
+export const tracerConnected=(s:TracerState)=>s.hose||s.sealed||s.running;
+export function validTracer(s:unknown):s is TracerState{
+ if(!s||typeof s!=='object')return false;const v=s as TracerState;
+ return typeof v.hose==='boolean'&&typeof v.sealed==='boolean'&&typeof v.running==='boolean'&&['hose','plug','lens'].includes(v.tool)&&(v.observed===null||isZone(v.observed))&&typeof v.note==='string'&&v.note.length<400&&(!v.running||v.hose&&v.sealed)&&(!v.observed||v.running);
+}

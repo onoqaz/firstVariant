@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "profile": "W147-combustion-conditions-direct-fixtures",
-  "families": {},
+  "profile": "W148-intake-mixture-shared-tracer",
+  "families": {
+    "mixture": [
+      "order.0010"
+    ]
+  },
   "systems": {
-    "sandbox-focused": [
-      "all"
-    ],
-    "course-route": [
+    "sandbox-intake": [
       "all"
     ]
   },

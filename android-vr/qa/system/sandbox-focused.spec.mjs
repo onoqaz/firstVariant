@@ -1,22 +1,8 @@
 import {test,expect} from '@playwright/test';
 import {watchErrors,playerSlots} from '../family/support.mjs';
 import {acceptFirstOrder} from '../family/spatial.mjs';
-import {openCar} from './sandboxSupport.mjs';
+import {openCar,sandboxReady as ready,debugSandboxCase as debugCase,sandboxControls as controls} from './sandboxSupport.mjs';
 test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
-async function ready(page,debug=false){
- await page.goto(debug?'/?debug=1':'/');await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
-}
-async function debugCase(page,index){
- await ready(page,true);await expect(page.getByTestId('debug-session')).toBeVisible();
- await expect.poll(()=>page.evaluate(()=>typeof window.contactDebug)).toBe('object');
- await page.evaluate(index=>window.contactDebug.loadSandbox(index),index);
- await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:index,sandboxDone:false,xp:0,cash:0,ephemeral:true});
- await openCar(page,true,'Мотор троит');
-}
-const controls=page=>{
- const id=n=>page.getByTestId(n),tap=n=>id(n).tap({timeout:15000}),state=x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x),message=x=>expect(id('sandbox-message')).toContainText(x);
- return {id,tap,state,message};
-};
 test('Whole vehicle focused: genuine normal award and isolated mechanical diagnosis',async({page},testInfo)=>{
  test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),{id,tap,state,message}=controls(page);
  // One genuine early order, rather than reopening all six previous cases.
@@ -42,7 +28,7 @@ test('Whole vehicle focused: genuine normal award and isolated mechanical diagno
  await testInfo.attach('mechanical-gauge-actual-touch',{body:await page.screenshot(),contentType:'image/png'});
  await tap('sandbox-valve-cover');await message('Сначала вынь щуп');await tap('sandbox-valve-insert');await message('Щуп вынут');await tap('sandbox-valve-cover');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-compression-cylinder-4');await message('100%');
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:6,sandboxDone:true,xp:0,cash:0});
- await expect(id('sandbox-next')).toHaveCount(0);expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+ await expect(id('sandbox-next')).toBeVisible();expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
 test('Whole vehicle focused: separate spark, air, fuel and compression',async({page},testInfo)=>{
  test.setTimeout(100000);page.setDefaultTimeout(15000);const errors=watchErrors(page),{id,tap,state,message}=controls(page);

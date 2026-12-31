@@ -4,11 +4,14 @@ import LabMeter,{LabTerminal} from './LabMeter';
 import {labMeterInitial} from './labMeter';
 import {ContactWorkView} from './ContactInspection';
 import {contactOpen} from './contactInspection';
+import {TracerStation} from './SmokeTracer';
+import {tracerConnected} from './tracerPuzzle';
+import {INTAKE_ZONES} from './intakeWork';
 import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air';
@@ -22,7 +25,7 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
  </svg>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;debug?:boolean}){
- const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s);
+ const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s);
  // Render a distinct core color as well as power, avoiding saturation of dim lamps.
  const lampPower=model.lamp.mainRelative,lightLevel=Math.min(1,lampPower),lightColor=lightLevel<=0?'#425354':`rgb(${Math.round(92+163*lightLevel)},${Math.round(83+157*lightLevel)},${Math.round(63+134*lightLevel)})`;
  const lampStatus=lampPower<=0?'off':lampPower<.6?'dim':'on';
@@ -33,6 +36,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
  const pump=(action:Extract<SandboxAction,{type:'pump'}>['action'])=>go({type:'pump',action});
  const meter=(action:Extract<SandboxAction,{type:'meter'}>['action'])=>go({type:'meter',action});
  const workSecondary=(action:Extract<SandboxAction,{type:'secondary'}>['action'])=>go({type:'secondary',action});
+ const intakeAction=(action:Extract<SandboxAction,{type:'intake'}>['action'])=>go({type:'intake',action});
  const valveAction=(action:Extract<SandboxAction,{type:'valve'}>['action'])=>go({type:'valve',action});
  const select=(v:View)=>{setView(v);};
  return <section className="card sandbox-vehicle" data-testid="sandbox-vehicle">
@@ -99,7 +103,16 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
     {p.stage==='removed'&&<><button data-testid="sandbox-pump-inspect" onClick={()=>pump({type:'inspect'})}>Осмотреть снятый узел</button><div className="control-grid"><button data-testid="sandbox-pump-original" aria-pressed={p.candidate==='original'} className={p.candidate==='original'?'active-control':''} onClick={()=>pump({type:'select',part:'original'})}>Прежний узел</button><button data-testid="sandbox-pump-replacement" aria-pressed={p.candidate==='replacement'} className={p.candidate==='replacement'?'active-control':''} onClick={()=>pump({type:'select',part:'replacement'})}>Совместимый новый узел</button></div></>}
     <p className="tiny">{text('text.sandbox.pumpGuard')}</p>
    </section>}
-   {view==='air'&&<section className="card"><h3>{text('text.sandbox.air.title')}</h3><button data-testid="sandbox-air" onClick={()=>go({type:'air'})}>Наблюдать поток воздуха</button><CylinderTargets prefix="sandbox-air-cylinder-" label="Проверить наполнение воздухом" onSelect={cylinder=>go({type:'observeAir',cylinder})}/><p className="tiny">Относительное наполнение в модели, не измерение реального расхода воздуха.</p></section>}
+   {view==='air'&&<section className="card" data-testid="sandbox-air-service"><h3>{text('text.sandbox.air.title')}</h3><button data-testid="sandbox-air" onClick={()=>go({type:'air'})}>Наблюдать поток воздуха</button><CylinderTargets prefix="sandbox-air-cylinder-" label="Проверить наполнение воздухом" onSelect={cylinder=>go({type:'observeAir',cylinder})}/><p className="tiny">Относительное наполнение в модели, не измерение реального расхода воздуха. {text('text.sandbox.intake.note')}</p>
+    {s.tracerHeld?<TracerStation session={{state:tracer,safe:sandboxTracerSafe(s),send:action=>go({type:'tracer',action}),record:()=>go({type:'recordTracer'})}} plumeAt={zone=>sandboxLeakAt(s,zone)}/>:<p className="tiny">Для проверки герметичности можно взять дымогенератор в сумке.</p>}
+    {!tracerConnected(tracer)&&<><h3>{text('text.sandbox.intake.title')}</h3>
+     <svg className="sandbox-map scope-plot" viewBox="0 0 340 126" role="group" aria-label="Соединения впускного тракта">
+      <rect x="4" y="4" width="332" height="118" rx="7" fill="#253b40" stroke="#617a7a"/><path d="M48 49H164V85H283" fill="none" stroke="#728c80" strokeWidth="14" strokeLinejoin="round"/>
+      {INTAKE_ZONES.map((zone,i)=>{const x=59+i*112,y=i===2?76:40,removed=intake.removed===zone;return <Hit key={zone} id={'sandbox-intake-'+(['filter','joint','vacuum'][i])} label={'Разъединить: '+zone} onClick={()=>intakeAction({type:'remove',zone})}><rect x={x-49} y={y-24} width="98" height="48" rx="5" fill={removed?'#22363b':'#53665f'} stroke={removed?'#d7b36d':'#8aab9c'} strokeDasharray={removed?'5 3':undefined}/>{!removed&&<path d={`M${x-30} ${y}H${x+30}`} stroke="#bba57e" strokeWidth="7" strokeLinecap="round"/>}<text x={x} y={y-7} textAnchor="middle">{removed?'Снято':i===0?'Фильтр':i===1?'Стык впуска':'Вакуум'}</text></Hit>})}
+     </svg>
+     {intake.removed&&<section className="task" data-testid="sandbox-intake-work"><b>{intake.removed}</b><button data-testid="sandbox-intake-inspect" onClick={()=>intakeAction({type:'inspect'})}>Осмотреть уплотнение</button><div className="control-grid"><button data-testid="sandbox-intake-original" onClick={()=>intakeAction({type:'reinstall'})}>Установить прежнее</button><button data-testid="sandbox-intake-replacement" onClick={()=>intakeAction({type:'replace'})}>Установить совместимое новое</button></div></section>}
+    </>}
+   </section>}
    {view==='mechanical'&&<section className="card" data-testid="sandbox-mechanical"><h3>Компрессия</h3><button data-testid="sandbox-compression" onClick={()=>go({type:'compression'})}>Сравнить компрессию</button><CylinderTargets prefix="sandbox-compression-cylinder-" label="Проверить относительное сжатие" onSelect={cylinder=>go({type:'observeCompression',cylinder})}/><p className="tiny">Относительное сжатие, не давление в барах. Виртуальное отдельное наблюдение.</p>
     <h3>{text('text.sandbox.valve.title')}</h3>
     <button data-testid="sandbox-valve-cover" onClick={()=>valveAction({type:'cover'})}>{valve.coverOpen?'Установить крышку':'Снять крышку клапанного механизма'}</button>

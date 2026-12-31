@@ -17,6 +17,7 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
+ "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak"],2),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression"],3),
  "sandbox-drive":(["Whole vehicle: four no-start and two rough-running cases, physical repairs and persistence"],6),
  "pages-subpath":(["Built Pages project prefix: real JS/CSS/WebGL, normal order and reload, root paths refused"],1),

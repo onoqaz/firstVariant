@@ -11,7 +11,8 @@
       "starterSupplyHigh": false,
       "complaint": "noStart",
       "secondaryFault": null,
-      "valveFault": null
+      "valveFault": null,
+      "intakeFault": null
     },
     {
       "uid": "sandbox.noStart.coil",
@@ -21,7 +22,8 @@
       "starterSupplyHigh": false,
       "complaint": "noStart",
       "secondaryFault": null,
-      "valveFault": null
+      "valveFault": null,
+      "intakeFault": null
     },
     {
       "uid": "sandbox.noStart.pump",
@@ -31,7 +33,8 @@
       "starterSupplyHigh": false,
       "complaint": "noStart",
       "secondaryFault": null,
-      "valveFault": null
+      "valveFault": null,
+      "intakeFault": null
     },
     {
       "uid": "sandbox.noStart.starterSupply",
@@ -41,7 +44,8 @@
       "starterSupplyHigh": true,
       "complaint": "noStart",
       "secondaryFault": null,
-      "valveFault": null
+      "valveFault": null,
+      "intakeFault": null
     },
     {
       "uid": "sandbox.rough.lead",
@@ -54,7 +58,8 @@
         "cylinder": 2,
         "part": "lead"
       },
-      "valveFault": null
+      "valveFault": null,
+      "intakeFault": null
     },
     {
       "uid": "sandbox.rough.plug",
@@ -67,7 +72,8 @@
         "cylinder": 3,
         "part": "plug"
       },
-      "valveFault": null
+      "valveFault": null,
+      "intakeFault": null
     },
     {
       "uid": "sandbox.rough.valve",
@@ -80,6 +86,22 @@
       "valveFault": {
         "cylinder": 4,
         "gap": 0
+      },
+      "intakeFault": null
+    },
+    {
+      "uid": "sandbox.rough.intake",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": {
+        "cylinder": 1,
+        "zone": "впускной стык",
+        "extraAir": 50
       }
     }
   ],
@@ -186,5 +208,16 @@
     "compressionMinimum": 70,
     "airAtExcessiveGap": 55,
     "airMinimum": 70
+  },
+  "intake": {
+    "zones": [
+      "корпус фильтра",
+      "впускной стык",
+      "вакуумная ветвь"
+    ],
+    "nominalFuel": 100,
+    "nominalAirMax": 125,
+    "mixtureMin": 0.75,
+    "mixtureMax": 1.25
   }
 }

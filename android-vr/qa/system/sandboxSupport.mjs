@@ -14,3 +14,18 @@ export async function openCar(page,touch=false,complaint='Не заводитс�
  const zones=['starting','ignition','fuel','mechanical','charging','lighting','air'];
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
+
+export async function sandboxReady(page,debug=false){
+ await page.goto(debug?'/?debug=1':'/');await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
+}
+export async function debugSandboxCase(page,index,complaint='Мотор троит'){
+ await sandboxReady(page,true);await expect(page.getByTestId('debug-session')).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>typeof window.contactDebug)).toBe('object');
+ await page.evaluate(index=>window.contactDebug.loadSandbox(index),index);
+ await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:index,sandboxDone:false,xp:0,cash:0,ephemeral:true});
+ await openCar(page,true,complaint);
+}
+export const sandboxControls=page=>{
+ const id=n=>page.getByTestId(n),tap=n=>id(n).tap({timeout:15000}),state=x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x),message=x=>expect(id('sandbox-message')).toContainText(x);
+ return {id,tap,state,message};
+};
