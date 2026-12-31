@@ -171,6 +171,7 @@
     "villageExchange": true,
     "cafeAdapter": true,
     "compatBench": true,
-    "purchaseVisit": true
+    "purchaseVisit": true,
+    "tuningDesk": true
   }
 }

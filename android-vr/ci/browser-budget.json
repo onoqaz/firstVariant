@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W137-physical-purchase-reader",
+  "profile": "W138-physical-calibration-reader",
   "families": {},
   "systems": {
-    "career-purchase": [
+    "career-tuning": [
       "all"
     ],
     "course-route": [

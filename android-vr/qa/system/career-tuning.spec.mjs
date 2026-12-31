@@ -1,7 +1,11 @@
 import {test,expect} from '@playwright/test';
-import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
+import {controls,openPanel,closePanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaign} from './historicalCampaign.mjs';
 import {earnTuningCredential} from './labActions.mjs';
+import {aimAndUseFast,walkToFast} from '../family/spatial.mjs';
+import {readFileSync} from 'node:fs';
+const read=path=>JSON.parse(readFileSync(new URL('../../game/src/data/'+path,import.meta.url),'utf8'));
+const desk=read('entities/worldObjects.json')['world.object.tuningDesk'],dict=read('text/ru.world.json'),arkady=read('entities/npcs.json')['npc.arkady'];
 
 const modes=['Низкая нагрузка','Средняя нагрузка','Высокая нагрузка'];
 const norm=s=>{const {saveRevision,...rest}=s;return rest;};
@@ -11,8 +15,8 @@ const ready=async page=>{
  await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
  await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
 };
-test('Normal tuning career: genuine completed campaign, earned lab admission, two real contracts and honest referral',async({page},testInfo)=>{
- test.setTimeout(150000);
+test('Normal tuning career: physical desk, earned lab admission, two contracts and honest referral',async({page},testInfo)=>{
+ test.setTimeout(360000);page.setDefaultTimeout(15000);
  const source=await loadHistoricalCampaign('career-25'),start=source.state,errors=watchErrors(page),{click,button}=controls(page);
  testInfo.annotations.push({type:'historical-fixture',description:source.row.handle+'@'+source.source.sha},
   {type:'historical-source-run',description:source.source.runId+'/'+source.source.attempt},
@@ -28,18 +32,24 @@ test('Normal tuning career: genuine completed campaign, earned lab admission, tw
  const imported=()=>expect.poll(async()=>{const state=await current(page);return state?norm(state):null;}).toEqual(norm(start));
  await imported();await page.reload();await ready(page);await imported();
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',source.row.orderUid);
- const openCareer=async()=>{await click('Стенд');await click('Калибровка');await expect(page.locator('.tuning-career')).toBeVisible();};
+ const panel=page.getByTestId('diagnostic-panel');
+ await click('Стенд');await expect(button('Калибровка')).toHaveCount(0);await expect(page.locator('.tuning-career')).toHaveCount(0);await closePanel(page);
+ const route=async points=>{for(const [x,z] of points)await walkToFast(page,x,z);};
+ const fromSpawn=()=>route([[1.9,2.8],[2.25,.82]]);
+ const openCareer=async()=>{const a=desk.fixedAnchor;await aimAndUseFast(page,a.x,a.y,a.z,dict[desk.sceneTextUid]);await expect(page.getByTestId('tuningDesk-caption')).toBeFocused();await expect(page.locator('.tuning-career')).toBeVisible();};
+ const leaveCareer=async()=>{await page.getByTestId('tuning-desk-close').click();await expect(panel).toBeHidden();};
+ await fromSpawn();await aimAndUseFast(page,arkady.visual.x,1.83,arkady.visual.z,dict[arkady.sceneTextUid]);await expect(page.locator('.world-dialog')).toContainText('900 XP');await expect(panel).toBeHidden();await page.getByRole('button',{name:'Закрыть реплику'}).click();
  await openCareer();await expect(page.locator('.tuning-career')).toContainText('Пока ученик');
  await expect(button('Согласовать цель заказа')).toHaveCount(0);
  // XP alone is insufficient. Actually earn the independent model-lab badge,
  // without using a DEBUG session or writing to a save.
- await click('Лаборатория');await click('Чип-тюнинг');
+ await leaveCareer();await route([[2.0,-1.7]]);await aimAndUseFast(page,3.42,1.48,-2.75,'Диагностическая лаборатория');await click('Чип-тюнинг');
  await earnTuningCredential(page,click);
  await expect.poll(async()=>((await current(page))?.advancedBadges??[]).includes('tuning')).toBe(true);
  let xp=start.xp,cash=start.cash;
  const economics=count=>expect.poll(async()=>{const s=await current(page);return s?{xp:s.xp,cash:s.cash,completed:s.completed,history:s.history,reports:s.tuningCareer?.reports.length??0}:null;}).toEqual({xp,cash,completed:start.completed,history:start.history,reports:count});
  await economics(0);
- await page.reload();await ready(page);await openCareer();
+ await page.reload();await ready(page);await closePanel(page);await fromSpawn();await openCareer();
  await expect(page.locator('.tuning-career')).not.toContainText('Пока ученик');await expect(button('Согласовать цель заказа')).toBeVisible();
  await click('Согласовать цель заказа');await click('Проверить исходное состояние');
  for(const mode of modes)await click('Эталон: '+mode);
@@ -57,7 +67,7 @@ test('Normal tuning career: genuine completed campaign, earned lab admission, tw
  expect(Object.keys(first.baseline).sort()).toEqual(['0','1','2']);expect(Object.keys(first.candidate).sort()).toEqual(['0','1','2']);
  expect(Object.values(first.baseline).map(x=>x.response)).toEqual([100,100,100]);
  expect(Object.values(first.candidate).map(x=>x.response)).toEqual([100,104,100]);expect(Object.values(first.candidate).every(x=>x.safe)).toBe(true);
- await expect(button(submit)).toHaveCount(0);await click('Заказ');await openCareer();await economics(1);
+ await expect(button(submit)).toHaveCount(0);await leaveCareer();await openCareer();await economics(1);
  await click('Следующий заказ калибровки');await click('Согласовать цель заказа');
  await expect(button('Отказать в тюнинге, направить на диагностику')).toHaveCount(0);
  await click('Проверить исходное состояние');await expect(careerMsg).toContainText('Первичный дефект');
@@ -68,11 +78,13 @@ test('Normal tuning career: genuine completed campaign, earned lab admission, tw
  expect(second).toEqual({job:'fault',result:'referred',map:[100,100,100],baseline:{},candidate:{}});
  expect((await current(page)).tuningCareer.reports[0]).toEqual(first);
  await expect(button('Отказать в тюнинге, направить на диагностику')).toHaveCount(0);
- await page.reload();await ready(page);await openCareer();await expect(page.getByTestId('tuning-career-complete')).toBeVisible();await economics(2);
+ await page.reload();await ready(page);await closePanel(page);await fromSpawn();await openCareer();await expect(page.getByTestId('tuning-career-complete')).toBeVisible();await economics(2);
  expect((await current(page)).tuningCareer.reports).toEqual([first,second]);
  await expect(page.locator('.tuning-career')).toContainText('Отчёты · 2/2');
  await expect(page.locator('.tuning-career')).toContainText('Карта осталась штатной');
  await expect(button(submit)).toHaveCount(0);await expect(button('Отказать в тюнинге, направить на диагностику')).toHaveCount(0);
+ const log=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+ expect(log.some(e=>e.name==='popup-open'&&e.detail?.anchor==='tuningDesk')).toBeTruthy();
  await testInfo.attach('tuning-career-reports',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

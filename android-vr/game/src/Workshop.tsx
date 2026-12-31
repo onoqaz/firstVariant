@@ -21,7 +21,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harness
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,donorAnchors} from './data/worldCatalog';
+import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,tuningDeskAnchor,donorAnchors} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor,vehicleModelUidFor,vehicleVisualStyleFor} from './data/orderCatalog';
 import {generatorUpgradeResult} from './generatorUpgrade';
@@ -311,7 +311,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   box(-4.58,2.82,0,.055,.06,9,'#697572');for(let z=-4.6;z<=4.6;z+=1.15)box(-4.55,2.82,z,.065,.12,.045,'#b7b8ac');
   txt('12 В · V⎓',.65,.23,-4.52,1.48,-3.35,Math.PI/2,'#e9e1c9','#555c51');
   // Separate calibration desk near the right wall.
-  box(4.0,.72,-.46,.80,1.02,.88,'#536b72');box(4.0,1.30,-.46,.47,.32,.19,'#303b41');box(3.75,1.30,-.46,.025,.23,.29,'#809f98');txt('КАЛИБРОВКА',1.18,.24,4.43,2.0,-.45,-Math.PI/2,'#e4d8a7','#405558');
+  box(4.0,.72,-.46,.80,1.02,.88,'#536b72');const tuningScreen=box(4.0,1.30,-.46,.47,.32,.19,'#303b41');const tuningFace=box(3.75,1.30,-.46,.025,.23,.29,'#809f98');const tuningLabel=worldObjectLabel('tuningDesk','scene');register(tuningScreen,'tuningDesk',tuningLabel);register(tuningFace,'tuningDesk',tuningLabel);marker(tuningDeskAnchor.x,tuningDeskAnchor.y,tuningDeskAnchor.z,'tuningDesk',tuningLabel,'#d3bf8d',.76,.16);txt('КАЛИБРОВКА',1.18,.24,4.43,2.0,-.45,-Math.PI/2,'#e4d8a7','#405558');
   // Station for specialist bench experiments: a scope case, scanner and chart.
   box(3.88,1.15,-2.77,.65,.30,.40,'#40595a');box(3.88,1.20,-2.55,.49,.17,.025,'#97b2a5');txt('ЛАБОРАТОРИЯ',1.1,.28,4.43,2.27,-2.8,-Math.PI/2,'#e2d6a6','#3d5357');marker(3.42,1.48,-2.75,'advancedLab','Диагностическая лаборатория');
   // Drawer cabinet, old parts, shelves and notice board.

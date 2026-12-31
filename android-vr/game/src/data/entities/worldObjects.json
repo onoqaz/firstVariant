@@ -133,5 +133,15 @@
       "y": 1.35,
       "z": 11.32
     }
+  },
+  "world.object.tuningDesk": {
+    "placeUid": "place.box",
+    "dialogueTextUid": "text.world.object.tuningDesk.label",
+    "sceneTextUid": "text.world.object.tuningDesk.scene",
+    "fixedAnchor": {
+      "x": 3.78,
+      "y": 1.57,
+      "z": -0.24
+    }
   }
 }
