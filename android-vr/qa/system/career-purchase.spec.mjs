@@ -48,7 +48,7 @@ test('Normal purchase career: genuine four-order threshold, three real independe
  // Preserve the unique actual world buyer interaction in old marker 74.
  await walkTo(page,-2.8,7.35);await walkTo(page,-4.8,7.35);await walkTo(page,-4.8,8.18);
  const canvas=page.getByTestId('workshop-canvas');await aimAt(page,-5.0,1.51,9.45);await canvas.click();
- await openPanel(page);await expect(page.locator('.purchase-panel')).toBeVisible();await expect(page.locator('.world-dialog')).toContainText('Валерий');
+ await openPanel(page);await expect(page.locator('.purchase-panel')).toBeVisible();await expect(page.getByTestId('message')).toContainText('Валерий');
  await click('Согласовать независимый осмотр');await phase('Сбор и выводы');
  await aimAt(page,-7.2,1.36,8.05);await canvas.click();
  await expect(page.getByTestId('purchase-source-condition')).toContainText('✓');

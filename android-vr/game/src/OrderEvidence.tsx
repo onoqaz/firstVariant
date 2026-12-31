@@ -27,4 +27,4 @@ export function OrderFeedback({state:s,dialog}:{state:GameState;dialog?:string})
 }
 
 /** The panel informs; a mentor consultation is an interaction with the NPC. */
-export function MentorGuidance({state:s}:{state?:GameState}={}){return <><p className="tiny" data-testid="mentor-guidance">Нужен совет? Подойди к мастеру в боксе. Он назовёт материал КПК, а после прочтения поможет выбрать проверку.</p>{s&&<span className="tiny" data-testid="mentor-hint-state" data-hint-level={hintLevel(s.mentorHint,s.phase)} aria-live="polite">{hintProgressText(s.mentorHint,s.phase)}</span>}</>;}
+export function MentorGuidance({state:s}:{state?:GameState}={}){return <p className="tiny" data-testid="mentor-guidance">{s?<span data-testid="mentor-hint-state" data-hint-level={hintLevel(s.mentorHint,s.phase)} aria-live="polite">{hintProgressText(s.mentorHint,s.phase)}</span>:hintProgressText(undefined,'diagnose')}</p>;}

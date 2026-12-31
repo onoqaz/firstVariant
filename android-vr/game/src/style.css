@@ -230,3 +230,5 @@
 .hud-settings-toggle>span,.hud-rail-toggle>span{font-size:18px;line-height:1;color:inherit}
 
 .course-reference{min-width:0;border:1px solid #4c6569;border-radius:6px;padding:8px;background:#16282d}.course-reference summary{cursor:pointer;font-size:13px;color:#e3c684;padding:4px}.course-reference[open]>.course-source-text{margin-top:6px}.course-source-text a{font:inherit!important;text-decoration:underline}.course-panel>.active-control{margin:5px 0}
+
+.panel-dialog{display:flex;gap:8px;align-items:center;justify-content:space-between}.panel-dialog>span{min-width:0;overflow-wrap:anywhere}.panel-dialog>button{flex:none;min-width:44px;min-height:44px;font-size:18px;padding:5px}

@@ -94,7 +94,7 @@ test('Normal donor career: actual 19→20 threshold, genuine K01–05 reports an
  await expect(page.getByTestId('world-zone')).toContainText('Вторая жизнь');
  const canvas=page.getByTestId('workshop-canvas');await aimAt(page,26.6,1.32,10.50);await canvas.click();await openPanel(page);
  await expect(page.getByTestId('donor-record')).toContainText('VZ-008');
- await walkTo(page,30.9,8.2);await aimAt(page,32.4,1.51,8.9);await canvas.click();await expect(page.locator('.world-dialog')).toContainText('Павел');
+ await walkTo(page,30.9,8.2);await aimAt(page,32.4,1.51,8.9);await canvas.click();await expect(page.getByTestId('message')).toContainText('Павел');
  await click('S-28 · VZ-021');await expect(button('Взять карточку в текущий заказ')).toBeDisabled();
  await click('S-17 · VZ-014');await expect(page.getByTestId('donor-record')).toContainText('Ревизия: B');
  await click('S-17U · VZ-008');await expect(page.getByTestId('donor-record')).toContainText('История нагрузки неизвестна');

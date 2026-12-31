@@ -61,23 +61,23 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await click('Сумка');await expect(page.locator('.inventory')).toContainText('Каталог пока закрыт');await click('Вернуться к заказу');
  await route(page,[[-2.8,7.5],[9.9,7.5]]);await expect(page.getByTestId('world-zone')).toHaveText('Улица Мира');
  await route(page,[[17.85,7.5],[17.85,12.0]]);await expect(page.getByTestId('world-zone')).toContainText('Радиатор');
- await interact(page,19.27,1.51,13.88);await expect(page.locator('.world-dialog')).toContainText('Сергей');
+ await interact(page,19.27,1.51,13.88);await expect(page.getByTestId('message')).toContainText('Сергей');await expect(page.locator('.world-dialog')).toHaveCount(0);
  await expect(page.locator('.inventory')).toBeVisible();await click('Купить контрольную лампу · 450 ₽');
- await expect(page.getByTestId('lamp-owned')).toContainText('В твоём наборе');await expect(button('Уже куплена')).toBeDisabled();
+ await expect(page.getByTestId('lamp-owned')).toHaveText('Куплена');await expect(button('Уже куплена')).toHaveCount(0);await expect(button('Купить контрольную лампу · 450 ₽')).toHaveCount(0);
  await economy(100,1050);expect((await current(page)).ownedLamp).toBe(true);expect((await current(page)).shopKnown).toBe(true);
  await frame(page,testInfo,'physical-shop-lamp');
 
  // Actual continuous shop-to-café passage and NPC interaction (markers11/12).
  await route(page,[[17.85,7.5],[13.7,7.5],[13.7,11.65]]);
  await expect(page.getByTestId('world-zone')).toContainText('Кафе');
- await interact(page,12.52,1.51,12.55);await expect(page.locator('.world-dialog')).toContainText('Лена');
+ await interact(page,12.52,1.51,12.55);await expect(page.getByTestId('message')).toContainText('Лена');
  await expect(page.locator('.cafe-quest')).toBeVisible();await expect(button('Помочь Лене')).toBeVisible();
  const [cafeX,,cafeZ]=(await canvas.getAttribute('data-position')).split(',').map(Number);
  expect(Math.hypot(cafeX-12.52,cafeZ-12.55)).toBeGreaterThanOrEqual(.64);
  await economy(100,1050);expect((await current(page)).cafeQuest.phase).toBe('offered');
  await frame(page,testInfo,'physical-cafe-lena');
  await page.reload();await ready(page);await openPanel(page);await phase('Заказ выдан');
- await click('Сумка');await expect(page.getByTestId('lamp-owned')).toContainText('В твоём наборе');await expect(button('Уже куплена')).toBeDisabled();
+ await click('Сумка');await expect(page.getByTestId('lamp-owned')).toHaveText('Куплена');await expect(button('Уже куплена')).toHaveCount(0);await expect(button('Купить контрольную лампу · 450 ₽')).toHaveCount(0);
  await economy(100,1050);expect((await current(page)).cafeQuest.phase).toBe('offered');await click('Вернуться к заказу');
 
  // Preserve an actual UI-exported normal save for a short alternate next-order route.

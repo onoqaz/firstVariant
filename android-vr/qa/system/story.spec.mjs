@@ -86,7 +86,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
   // Notebook derives a distinct ending without another progression mutation.
   if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();
   await expect(page.getByTestId('story-notebook-line')).toContainText(choice.endsWith('hybrid')?'рядом схема':'На столе договор');
-  await expect(page.locator('.world-dialog')).toContainText('Добро пожаловать');
+  await expect(page.getByTestId('message')).toContainText('Добро пожаловать');
   await expect.poll(async()=>(await primary())?.storyEnding).toEqual({choiceUid:choice,caseUid:'order.0014'});
   const after=await primary();expect(after.xp).toBe(before.xp);expect(after.cash).toBe(before.cash);expect(after.history).toEqual(before.history);
   await page.reload();await saveReady();await story(true);await expect(page.getByTestId('story-complete')).toContainText(title);
