@@ -133,6 +133,16 @@ try{
   await page.locator('article a[href="/course/'+id+'"]').first().waitFor({state:'visible'});
  }
  mark('M16/M25 five actual native collapsed references with 7+6+3 table rows, 5 answers, J1979 scope and safety; representative preserved cross-module links visible');
+ // C02: back-reference is navigable only through the existing, already-unlocked reader.
+ // No early-reader bypass, no separate assessment and no new browser scenario.
+ const m33=await data('/data/modules/33.json');
+ await openChapter(m33,'(/course/05)');
+ const batteryBackref=page.locator('article a[href="/course/05"]').filter({hasText:'М05'});
+ await batteryBackref.waitFor({state:'visible'});assert.equal(await batteryBackref.count(),1);
+ await batteryBackref.click();await page.waitForURL(url=>url.pathname.endsWith('/course/05'));
+ await page.locator('article').first().waitFor({state:'visible'});
+ await visible('Модуль 05 ·');
+ mark('C02 M33 actual chapter back-reference to M05, normal unlocked-reader navigation; no progress bypass');
  await checkReference(m40,'Открыть справочник: девять семейств деталей','tbody tr',9,'обязательные световые приборы — отдельная категория');
  await checkReference(m40,'Открыть бланк: карточка найденной детали','tbody tr',9,'не доказано / отклонено');
  await checkReference(m41,'Открыть практику: пять полных сценариев адаптации','h3',5,'Неподтверждённый переходник');
