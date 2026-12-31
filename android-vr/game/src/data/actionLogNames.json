@@ -168,6 +168,7 @@
     "ignitionService": true,
     "injectorService": true,
     "relayUpgradeService": true,
-    "villageExchange": true
+    "villageExchange": true,
+    "cafeAdapter": true
   }
 }

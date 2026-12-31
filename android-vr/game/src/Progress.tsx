@@ -26,7 +26,7 @@ const npcNames=(presentation?:PresentationPort)=>{const {npcLabel}=createWorldPr
 export function completedCount(s:GameState){return completedSeeds(s).length;}
 export {SKILLS as skills} from './progressModel';
 import {careerOverview} from './progressModel';
-export default function Progress({state:s,onPractice,onReference,onCafe,onCourse,onCompat,onPurchase,presentation,storyEnabled,onStoryEnding}:{state:GameState;presentation?:PresentationPort;onPractice:(seed:number)=>void;onReference:()=>void;onCafe:()=>void;onCourse:()=>void;onCompat:()=>void;onPurchase:()=>void;storyEnabled?:boolean;onStoryEnding?:(choice:StoryEndingUid)=>void}){
+export default function Progress({state:s,onPractice,onReference,onCourse,onCompat,onPurchase,presentation,storyEnabled,onStoryEnding}:{state:GameState;presentation?:PresentationPort;onPractice:(seed:number)=>void;onReference:()=>void;onCourse:()=>void;onCompat:()=>void;onPurchase:()=>void;storyEnabled?:boolean;onStoryEnding?:(choice:StoryEndingUid)=>void}){
  const [expanded,setExpanded]=useState<number|null>(null);
  const overview=careerOverview(s),done=overview.done,complete=overview.count,known=new Set(s.knownNPCs||[]);
  if(s.shopKnown)known.add('shopkeeper');if(s.seed>0||s.phase!=='intro')known.add('master');
@@ -50,7 +50,7 @@ export default function Progress({state:s,onPractice,onReference,onCafe,onCourse
   <h3>Колхозим по уму · {s.compatCareer?.reports.length||0}/{COMPAT_JOBS.length}</h3><p>{compatUnlocked(s)?'Допуск мастер-эксперта открыт. В каталоге сохраняются результаты.' :'Допуск после 20 основных заказов и 2000 XP.'}</p><button className="secondary" onClick={onCompat}>Донорский каталог</button><button className="primary" data-testid="course-map-open" onClick={onCourse}>Карта исходного курса · {COURSE_MODULES.length} модуля</button>
   <h3>Осмотр перед покупкой · {s.purchaseCareer?.reports.length||0}/{PURCHASE_JOBS.length}</h3><p>{purchaseUnlocked(s)?'Площадка во дворе СТО доступна; рядом с машиной клиент и документы. Независимое заключение, не ремонт.':'Открывается после 4 основных заказов и 400 XP.'}</p><button className="secondary" onClick={onPurchase}>Площадка осмотра · М37/42</button>
   <h3>Знакомства · {known.size}/{NPC_IDS.length}</h3><ul className="known-list">{Object.entries(npcNames(presentation)).map(([id,name])=><li key={id} className={known.has(id as NpcId)?'known':''}>{known.has(id as NpcId)?'✓':'○'} {name}</li>)}</ul>
-  <h3>Необязательное дело</h3>{s.cafeQuest?<button className="secondary" onClick={onCafe}>{s.cafeQuest.phase==='done'?'Задача Лены завершена':'Задача Лены · пропадает питание'}</button>:<p>Познакомься с Леной в кафе «У поворота».</p>}
+  <h3>Необязательное дело</h3>{s.cafeQuest?<p>{s.cafeQuest.phase==='done'?'Задача Лены завершена':'Задача Лены · адаптер на столике в кафе'}</p>:<p>Познакомься с Леной в кафе «У поворота».</p>}
   <h3>Карта доступного района</h3><svg className="district-map" viewBox="0 0 310 140" role="img" aria-label="Карта: СТО, двор, улица, магазин, остановка">
     <path d="M44 30V104H115V74H265" stroke="#b5afa2" strokeWidth="19" fill="none" strokeLinecap="round"/>
     <g fill="#425f61" stroke="#8ba4a0"><rect x="16" y="7" width="57" height="44" rx="4"/><rect x="82" y="83" width="65" height="42" rx="4"/><rect x="219" y="14" width="76" height="43" rx="4"/><rect x="153" y="15" width="60" height="42" rx="4"/></g>

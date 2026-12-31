@@ -1,29 +1,33 @@
 import {careerMessage} from './careerCopy';
 import {useReducer} from 'react';
-import {cafeInitial,cafeFixture,type CafeAction} from './cafeQuest';
+import {cafeInitial,cafeFixture,cafeConnected,cafeOutput,cafeTested,cafeReady,cafeAdapter,type CafeAction,type CafePart} from './cafeQuest';
 import {labMeterInitial,labMeterReduce} from './labMeter';
 import LabMeter,{LabTerminal} from './LabMeter';
 import type {GameState} from './model';
-const labels={source:'Источник',inspect:'Внешний осмотр',rest:'Нагрузка A',move:'Нагрузка B'};
-const points={source:'1 · плюс источника',load:'2 · плюс нагрузки',gnd:'3 · общая опора'};
-export default function CafeQuest({state,onAction}:{state:GameState;onAction:(a:CafeAction)=>void}){
- const s=state.cafeQuest||cafeInitial(),[meter,dispatch]=useReducer(labMeterReduce,undefined,labMeterInitial);
- return <div className="card cafe-quest"><span className="kicker">ЛЕНА · КАФЕ «У ПОВОРОТА»</span><h2>Пропадает питание</h2><p>Лена попросила проверить USB-адаптер: питание пропадает при движении кабеля. Это отдельная цепь 5 В.</p>
- {s.phase==='offered'&&<button className="primary" onClick={()=>onAction('accept')}>Помочь Лене</button>}
- {(s.phase==='diagnose'||s.phase==='retest')&&<>
-  <div className="control-grid"><button onClick={()=>onAction('inspect')}>Осмотреть кабель</button><button className={(s.position||'A')==='A'?'active-control':''} onClick={()=>onAction({type:'position',position:'A'})}>Положение кабеля A</button><button className={s.position==='B'?'active-control':''} onClick={()=>onAction({type:'position',position:'B'})}>Положение кабеля B</button></div>
-  <svg className="bench-diagram lab-wiring" viewBox="0 0 310 140" aria-label="Вымышленный источник и кабель с нагрузкой">
-   <path d="M30 36H100 Q155 10 210 36H280V65M280 98V111H30V77M30 36V57"/><line x1="15" y1="57" x2="45" y2="57"/><line x1="20" y1="77" x2="40" y2="77"/>
-   <rect x="271" y="65" width="18" height="33" rx="3" fill="#527b7b"/><text x="10" y="17">5 В</text><text x="105" y="53">Кабель · {s.position||'A'}</text><text x="209" y="82">Нагрузка</text>
-   {([['source','1',65,36],['load','2',245,36],['gnd','3',155,111]] as const).map(([id,label,x,y])=><LabTerminal key={id} {...{id,label,x,y}} state={meter} dispatch={dispatch}/>)}
-  </svg>
-  <LabMeter caption="ПРОВЕРКА КАБЕЛЯ" state={meter} dispatch={dispatch} fixture={cafeFixture(s)} pointLabels={points} records={s.observations||[]} modes={['V','off']} onRecord={(_,m)=>onAction({type:'meter',meter:m})}/>
+import {text,type TextUid} from './data/texts';
+const read=(uid:TextUid)=>text(uid);
+const points={source:read('text.cafe.adapter.point.source'),load:read('text.cafe.adapter.point.load'),gnd:read('text.cafe.adapter.point.gnd')};
+export default function CafeQuest({state,onAction,close}:{state:GameState;onAction:(a:CafeAction)=>void;close:()=>void}){
+ const s=state.cafeQuest||cafeInitial(),[meter,dispatch]=useReducer(labMeterReduce,undefined,labMeterInitial),power=cafeConnected(s),output=cafeOutput(s),done=s.phase==='done',ready=cafeReady(s);
+ const clear=()=>dispatch({type:'clear'});
+ return <div className="card cafe-quest" data-testid="cafe-adapter" data-output={output} data-connected={String(power)} data-ready-return={String(ready)}>
+ <p>{read('text.cafe.adapter.story')}</p>
+ <svg className="bench-diagram lab-wiring" viewBox="0 0 310 140" aria-label={read('text.world.object.cafeAdapter.label')}>
+  <path d="M30 36H66M245 36H280V65M280 98V111H30V77M30 36V57"/><line x1="15" y1="57" x2="45" y2="57"/><line x1="20" y1="77" x2="40" y2="77"/>
+  <path d={s.position==='B'?'M82 36Q155 95 228 36':'M82 36Q155 10 228 36'} fill="none" stroke={s.repaired?'#75a1a0':'#c0aa87'} strokeWidth="5"/>
+  <rect x={power?66:75} y="29" width="16" height="14" rx="2" fill="#bfb39a"/><rect x={power?228:220} y="29" width="17" height="14" rx="2" fill="#bfb39a"/>
+  <rect x="271" y="65" width="18" height="33" rx="3" fill={output==='on'?'#94d2a3':output==='weak'?'#d5a55d':'#52645f'}/><text x="10" y="17">{cafeAdapter.voltage} В</text><text x="105" y="75">{read('text.cafe.adapter.position')} · {s.position||'A'}</text><text x="209" y="82">Нагрузка</text>
+  {([['source','1',65,36],['load','2',245,36],['gnd','3',155,111]] as const).map(([id,label,x,y])=><LabTerminal key={id} {...{id,label,x,y}} state={meter} dispatch={dispatch} hitRadius={23}/>)}
+ </svg>
+ <p data-testid="cafe-output" role="status">{read(('text.cafe.adapter.output.'+output) as TextUid)}</p>
+ {!done&&<><div className="control-grid"><button data-testid="cafe-power" onClick={()=>{clear();onAction(power?'disconnect':'connect')}}>{read(power?'text.cafe.adapter.disconnect':'text.cafe.adapter.connect')}</button>
+ {(['A','B'] as const).map(position=><button key={position} data-testid={'cafe-position-'+position} aria-pressed={(s.position||'A')===position} onClick={()=>onAction({type:'position',position})}>{read('text.cafe.adapter.position')} {position}</button>)}</div>
+ {!power&&<div className="control-grid">{cafeAdapter.parts.map(part=><button key={part.id} data-testid={'cafe-part-'+part.id} onClick={()=>{clear();onAction({type:'replace',part:part.id as CafePart})}}>{read('text.cafe.adapter.replace')}: {read(part.textUid as TextUid)}</button>)}</div>}
+ <LabMeter caption="АДАПТЕР" state={meter} dispatch={dispatch} fixture={cafeFixture(s)} pointLabels={points} records={s.observations||[]} modes={['V','off']} showPoints={false} onRecord={(_,m)=>onAction({type:'meter',meter:m})}/>
+ {s.repaired&&<p data-testid="cafe-tested">{read('text.cafe.adapter.tested')}: {cafeTested(s).join(', ')||'—'}</p>}
  </>}
- {s.phase==='diagnose'&&<button className="primary" onClick={()=>{dispatch({type:'clear'});onAction('conclude')}}>Обосновать дефект кабеля</button>}
- {s.phase==='repair'&&<button className="primary" onClick={()=>onAction('repair')}>Заменить кабель</button>}
- {s.phase==='retest'&&<button className="primary" onClick={()=>onAction('finish')}>Закрыть задачу Лены</button>}
- {s.phase==='done'&&<div className="success" data-testid="cafe-complete"><b>✓ Задача закрыта</b><span>Не обязательная для сюжетной кампании.</span></div>}
+ {done&&<div className="success" data-testid="cafe-complete">{read('text.cafe.adapter.closed')}</div>}
  <div className="message" data-testid="cafe-message">{careerMessage(s.message)}</div>
- <div className="journal"><h3>Записи</h3><ol>{s.records.map((r,i)=><li key={i}><span>{labels[r.kind]} · {r.value===null?'осмотр':r.value.toFixed(2)+' В'}</span><small>{r.afterRepair?'после':'до'} замены</small></li>)}</ol></div>
+ <button className="secondary" data-testid="cafe-close" onClick={close}>{read('text.cafe.adapter.return')}</button>
  </div>;
 }

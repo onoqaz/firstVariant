@@ -73,5 +73,15 @@
       "y": 1.8,
       "z": 1.4
     }
+  },
+  "world.object.cafeAdapter": {
+    "placeUid": "place.cafe",
+    "dialogueTextUid": "text.world.object.cafeAdapter.label",
+    "sceneTextUid": "text.world.object.cafeAdapter.scene",
+    "fixedAnchor": {
+      "x": 11.78,
+      "y": 1.06,
+      "z": 12.08
+    }
   }
 }

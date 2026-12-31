@@ -1,0 +1,16 @@
+{
+  "uid": "activity.cafe.adapter",
+  "worldObjectUid": "world.object.cafeAdapter",
+  "voltage": 5,
+  "intermittentVoltage": 2.1,
+  "parts": [
+    {
+      "id": "old",
+      "textUid": "text.cafe.adapter.part.old"
+    },
+    {
+      "id": "replacement",
+      "textUid": "text.cafe.adapter.part.replacement"
+    }
+  ]
+}

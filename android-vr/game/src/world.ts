@@ -7,7 +7,7 @@ import {villageContains,villageCanWalk} from './villageAccess';
 import {PURCHASE_JOBS,purchaseInitial,PURCHASE_LABELS,type PurchaseSource} from './purchaseCareer';
 import {purchaseUnlocked} from './model';
 import {complaint,isStarterCase,compatUnlocked,type GameState} from './model';
-export type WorldInteract='villageMap'|'villageLamp'|'villageExchange'|'homeJournal'|'reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision'|'buyer'|'seller'|'purchaseHistory'|'purchaseScan'|'purchaseCondition'|'purchaseCost';
+export type WorldInteract='villageMap'|'villageLamp'|'villageExchange'|'homeJournal'|'reception'|'mechanic'|'client'|'yardBoard'|'cabinet'|'kettle'|'newspaper'|'testWall'|'shopkeeper'|'busStop'|'streetNotice'|'cafeMenu'|'cafeAdapter'|'arkady'|'tamara'|'lena'|'pavel'|'salvageBoard'|'donorNew'|'donorUsed'|'donor24'|'donorRevision'|'buyer'|'seller'|'purchaseHistory'|'purchaseScan'|'purchaseCondition'|'purchaseCost';
 export type Zone=string;
 export function zoneUid(z:number,x=0):PlaceUid{return z<5.70&&homeContains(x,z)?'place.home':z<5.70&&villageContains(x,z)?'place.square':x< -4.5&&z>=8.0&&z<13.3?'place.inspection':x>24.5?'place.salvage':x>9.1?(x>15.4&&x<20.45&&z>10.55?'place.shop':x>10.1&&x<14.55&&z>10.55?'place.cafe':'place.street'):z>5.45?'place.yard':'place.box';}
 export function zone(z:number,x=0):Zone{return placeLabel(zoneUid(z,x));}
@@ -92,6 +92,7 @@ export function worldLine(id:WorldInteract,s:GameState,presentation?:Presentatio
   case 'shopkeeper':return {name:npcLabel('shopkeeper','dialogue'),line:compatUnlocked(s)?text('text.npc.shopkeeper.line.expert'):s.ownedLamp?text('text.npc.shopkeeper.line.ownedLamp'):text('text.npc.shopkeeper.line.intro')};
   case 'busStop':return {name:worldObjectLabel('busStop','dialogue'),line:text('text.world.object.busStop.line.read')};
   case 'streetNotice':return {name:worldObjectLabel('streetNotice','dialogue'),line:text('text.world.object.streetNotice.line.read')};
+  case 'cafeAdapter':return {name:worldObjectLabel('cafeAdapter','dialogue'),line:text('text.world.object.cafeAdapter.line.read')};
   case 'cafeMenu':return {name:worldObjectLabel('cafeMenu','dialogue'),line:text('text.world.object.cafeMenu.line.read')};
   case 'pavel':return {name:npcLabel('pavel','dialogue'),line:compatUnlocked(s)?text('text.npc.pavel.line.unlocked'):text('text.npc.pavel.line.locked')};
   case 'salvageBoard':return {name:worldObjectLabel('salvageBoard','dialogue'),line:text('text.world.object.salvageBoard.line.read')};
