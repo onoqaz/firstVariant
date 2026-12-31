@@ -66,6 +66,7 @@ LIGHTING_CASES={
  "harness":"Whole vehicle lighting: isolated harness trace, section probes and physical splice",
  "harness-resistance":"Whole vehicle lighting: continuous tone, resistive harness and wrong section recovery",
  "shared-switch":"Whole vehicle lighting: common direct switch, isolated specimen and two lamp restoration",
+ "shared-switch-resistance":"Whole vehicle lighting: resistive common switch, shared load and isolated resistance",
 }
 PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():

@@ -105,8 +105,8 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,d
     {lightSwitch.stage==='mounted'?<svg className="sandbox-map scope-plot" viewBox="0 0 340 125" role="group" aria-label={text('text.sandbox.switch.title')}>
      <rect x="5" y="5" width="330" height="115" rx="8" fill="#253b40" stroke="#657b79"/>
      <path d="M45 66H102 M238 66H295" stroke="#bca27f" strokeWidth="6" fill="none"/>
-     <circle cx="170" cy="64" r="43" fill="#2e4448" stroke="#92a69a" strokeWidth="3"/><circle cx="170" cy="64" r="24" fill="#405653" stroke="#7d928a"/>
-     <Hit id="sandbox-switch-remove" label={text('text.sandbox.switch.remove')} onClick={()=>switchAction({type:'remove'})}><rect x="102" y="42" width="136" height="48" rx="7" fill="#66756c" stroke="#b1bdb0"/><path d="M172 66L217 48" stroke="#b6b6a7" strokeWidth="8" strokeLinecap="round"/><rect x="209" y="37" width="27" height="17" rx="5" fill="#263837" stroke="#a0ad9f"/><text x="170" y="108" textAnchor="middle">Снять узел</text></Hit>
+     <circle cx="170" cy="64" r="33" fill="#2e4448" stroke="#92a69a" strokeWidth="3"/><circle cx="170" cy="64" r="24" fill="#405653" stroke="#7d928a"/>
+     <Hit id="sandbox-switch-remove" label={text('text.sandbox.switch.remove')} onClick={()=>switchAction({type:'remove'})}><rect x="102" y="42" width="136" height="48" rx="7" fill="#66756c" stroke="#b1bdb0"/><path d={s.lights?"M172 66L217 48":"M172 66L217 82"} stroke="#b6b6a7" strokeWidth="8" strokeLinecap="round"/><rect x="209" y={s.lights?37:74} width="27" height="17" rx="5" fill="#263837" stroke="#a0ad9f"/><text x="170" y="112" textAnchor="middle">Снять узел</text></Hit>
      {s.meterHeld&&(s.meter.mode==='V'||s.meter.mode==='ac')&&Object.entries(SANDBOX.lighting.switchPoints).map(([id,n])=><LabTerminal key={id} id={id} label={id==='switchIn'?'Вх':'Вых'} x={n.x} y={n.y} state={heldMeter} dispatch={meter} hitRadius={17}/>)}
     </svg>:<>
      <svg className="sandbox-map scope-plot" viewBox="0 0 340 125" role="group" aria-label={text('text.sandbox.switch.detached')}>

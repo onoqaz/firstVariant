@@ -1,9 +1,10 @@
 {
   "schema": 1,
-  "profile": "W160-shared-switch-A11",
+  "profile": "W161-shared-switch-resistance-A12",
   "families": {},
   "systems": {
     "sandbox-lighting": [
+      "shared-switch-resistance",
       "shared-switch",
       "weak-source"
     ],

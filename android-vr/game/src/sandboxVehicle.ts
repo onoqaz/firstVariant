@@ -58,7 +58,12 @@ const switchMessages={removed:'text.sandbox.switch.removed',inspect:'text.sandbo
 export type LampSwitchAction=PartSwapAction|{type:'benchToggle'};
 export const lampSwitchState=(s:SandboxState)=>s.lampSwitch??partSwapInitial();
 const lampSwitchOpen=(s:SandboxState)=>lampSwitchState(s).stage==='removed';
-const lampSwitchFailed=(s:SandboxState)=>caseFor(s).lampSwitchFault==='open'&&lampSwitchState(s).installed==='original';
+// Null is an open contact, not zero resistance. Only the installed part supplies this property.
+const lampSwitchResistance=(s:SandboxState):number|null=>{
+ if(lampSwitchState(s).installed==='replacement')return 0;
+ const fault=caseFor(s).lampSwitchFault;
+ return fault==='open'?null:fault==='resistive'?data.lighting.switchArchitecture.resistiveOhms:0;
+};
 
 // Installed component and transient disassembly are separate; re-opening a repaired cable cannot revive the defect.
 export type StarterFeed={replaced:boolean;work?:ContactWork};
@@ -151,7 +156,7 @@ const sandboxResistancePair=(s:SandboxState):readonly [string,string]|undefined=
 export const sandboxResistance=(s:SandboxState):LabFixture['resistance']=>{
  const pair=sandboxResistancePair(s);if(!pair)return undefined;
  const fuse=lampFuseState(s).removed;
- return {pair,value:fuse?(lampFuseFailed(s,fuse)?null:0):lampSwitchOpen(s)?(!s.switchBenchClosed||lampSwitchFailed(s)?null:0):secondaryLeadOhms(secondaryState(s),secondaryFault(s)),isolated:true};
+ return {pair,value:fuse?(lampFuseFailed(s,fuse)?null:0):lampSwitchOpen(s)?(s.switchBenchClosed?lampSwitchResistance(s):null):secondaryLeadOhms(secondaryState(s),secondaryFault(s)),isolated:true};
 };
 export const sandboxInitial=(index=0):SandboxState=>({index,done:false,isolated:false,command:false,meterHeld:false,meter:labMeterInitial(),battery:batteryInitial(),ignition:ignitionInitial(),records:[],message:text(complaintFor(index).initialTextUid as TextUid)});
 const caseFor=(s:SandboxState)=>data.cases[s.index];
@@ -160,10 +165,13 @@ export function sandboxSnapshot(s:SandboxState){
  const fault=caseFor(s).batteryWeak&&!s.battery.charged?'battery':feedDamaged(s)?'starterSupply':undefined;
  const assembled=!s.battery.detached&&!ignitionOpen(s.ignition)&&!pumpOpen(s)&&!feedOpen(s)&&!secondaryOpen(secondaryState(s))&&!valveState(s).coverOpen&&!intakeOpen(intakeState(s))&&!tracerConnected(sandboxTracerState(s))&&!oilOpen(oilState(s))&&oilLevelSafe(oilState(s))&&!coolingOpen(coolingState(s))&&!coolingHot(coolingState(s))&&!chargeOpen(s)&&!openLampContact(s)&&!lampFuseState(s).removed&&!harnessOpen(s)&&!lampSwitchOpen(s);
  const canPower=!s.isolated&&!s.battery.detached;
- const lights=canPower&&!!s.lights,closed=lights&&!lampSwitchOpen(s)&&!lampSwitchFailed(s);
+ const lights=canPower&&!!s.lights,switchResistance=lampSwitchResistance(s),closed=lights&&!lampSwitchOpen(s)&&switchResistance!==null;
  const branch=(side:LampSide,sourceVoltage:number)=>{const {condition,profile}=lampBranchCondition(s,side);return headlampSnapshot({loaded:lights,isolated:!canPower,sourceVoltage,condition},profile);};
  // A one-volt virtual source gives each linear branch's conductance before solving the common supply.
- const lightConductance=closed?LAMP_SIDES.reduce((sum,side)=>sum+branch(side,1).totalCurrent,0):0;
+ const branchConductance=closed?LAMP_SIDES.reduce((sum,side)=>sum+branch(side,1).totalCurrent,0):0;
+ // The common series contact drops voltage in proportion to the sum of the two branch currents.
+ const switchFactor=1+(switchResistance??0)*branchConductance;
+ const lightConductance=branchConductance/switchFactor;
  const trial=starterCircuit(fault,s.command&&canPower&&assembled,lightConductance);
  const canCrank=trial.starterVoltage>=9&&s.command&&canPower&&assembled;
  const spark=canCrank&&(!caseFor(s).coilOpen||s.ignition.serviced.includes('coil'));
@@ -186,7 +194,7 @@ export function sandboxSnapshot(s:SandboxState){
  const actual=starterCircuit(fault,s.command&&canPower&&assembled&&!running,lightConductance);
  const supply=canPower?(running?charging.battery:actual.batteryPlus):0;
  // The same terminal voltage supplies each parallel headlamp. With the switch off the switched terminal is at the fixture ground reference.
- const switchIn=canPower?supply:0,switchOut=closed?supply:0;
+ const switchIn=canPower?supply:0,switchOut=closed?supply/switchFactor:0;
  const lamp=branch('right',switchOut),leftLamp=branch('left',switchOut);
  const lampReady=lights&&supply>=HEADLAMP_SOURCE&&[lamp,leftLamp].every(l=>Math.abs(l.terminalVoltage-supply)<1e-8);
  // AC component of the same common charging source (only the represented output-to-ground pairs).

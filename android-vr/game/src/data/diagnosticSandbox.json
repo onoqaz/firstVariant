@@ -358,6 +358,23 @@
       "chargeFault": null,
       "lampFault": null,
       "lampSwitchFault": "open"
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.lighting.sharedSwitchResistance",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "lampSwitchFault": "resistive"
     }
   ],
   "nodes": {
@@ -586,7 +603,8 @@
       "kind": "direct",
       "source": "https://djvu.online/file/jQHLAVTecuWlG",
       "section": "6.8.1, рис. 150–151",
-      "diagramSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=183"
+      "diagramSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=183",
+      "resistiveOhms": 0.6
     },
     "switchPoints": {
       "switchIn": {
