@@ -120,5 +120,11 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
+ // A02 is a source-only clarification actually rendered through the reader.
+ await route.tap({timeout:15000});
+ const m22=page.locator('.course-panel .archive-order[data-module-id="22"]');
+ await m22.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-22').tap({timeout:15000});
+ await expect(page.getByTestId('course-material')).toHaveAttribute('data-module-id','22');
+ await expect(page.getByTestId('course-source-text')).toContainText('устойчивый разряд не доказывает воспламенение смеси в цилиндре');
  expect(errors).toEqual([]);
 });

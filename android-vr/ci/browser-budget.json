@@ -1,9 +1,12 @@
 {
   "schema": 1,
-  "profile": "W146-rough-vehicle-cylinders",
+  "profile": "W147-combustion-conditions-direct-fixtures",
   "families": {},
   "systems": {
-    "sandbox-drive": [
+    "sandbox-focused": [
+      "all"
+    ],
+    "course-route": [
       "all"
     ]
   },

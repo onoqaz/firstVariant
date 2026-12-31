@@ -1,3 +1,4 @@
+import {SANDBOX,sandboxInitial} from './sandboxVehicle';
 import {compatInitial} from './compatCareer';
 import {initialState,reduce,type GameState} from './model';
 import type {PresentationPort} from './data/presentationPort';
@@ -17,7 +18,7 @@ export interface DebugCatalogPort{
  npcs():readonly DebugNpc[];
  compatibility():readonly DebugCompatibility[];
 }
-export interface DebugSummary{uid:string;phase:GameState['phase'];xp:number;cash:number;ephemeral:true;activity?:'compatibility';job?:string}
+export interface DebugSummary{uid:string;phase:GameState['phase'];xp:number;cash:number;ephemeral:true;activity?:'compatibility'|'sandbox';job?:string;sandboxIndex?:number;sandboxDone?:boolean}
 interface DebugRuntimePort{
  replaceFixture(state:GameState):void;
  presentationChanged():void;
@@ -32,6 +33,7 @@ export interface ContactDebugApi{
  listNpcs():DebugNpc[];
  listCompatibilityJobs():DebugCompatibility[];
  loadCompatibility(uid:string):DebugSummary;
+ loadSandbox(index:number):DebugSummary;
  loadOrder(uid:string,phase?:DebugPhase,ownedLamp?:boolean):DebugSummary;
  setEntityText(uid:string,value:string):void;
  setVehicleColor(uid:string,color:string):void;
@@ -89,6 +91,11 @@ export function createDebugSession(catalog:DebugCatalogPort){
    // A legitimate starting specialist fixture, no earlier reports, XP or fabricated evidence.
    const state={...createFixture(order,'intro'),debugActivity:'compatibility' as const,compatCareer:compatInitial(job.index)};
    r.replaceFixture(state);return r.summary();
+  },
+  loadSandbox:(index:number)=>{
+   const r=port(),order=catalog.orders().find(o=>o.seed===0);
+   if(!order||!Number.isInteger(index)||index<0||index>=SANDBOX.cases.length)throw new RangeError('Номер случая полигона вне диапазона (с нуля).');
+   r.replaceFixture({...createFixture(order,'diagnose'),debugActivity:'sandbox',sandbox:sandboxInitial(index)});return r.summary();
   },
   loadOrder:(uid:string,phase:DebugPhase='intro',ownedLamp=false)=>{
    const r=port(),order=typeof uid==='string'?catalog.orders().find(x=>x.uid===uid):undefined;

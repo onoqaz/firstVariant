@@ -6,7 +6,7 @@ import {headlampSnapshot,relativeLampPower,lampEvidencePort,lampProof,lampRetest
 import {usesHintLadder,nextHintCursor,hintMethod,validMentorHint,type MentorHintCursor} from './hintLadder';
 import {STORY,storyOverview,chooseStoryEnding,validStoryEnding,type StoryEnding,type StoryEndingUid,type StoryInput} from './storyModel';
 import {text,type TextUid} from './data/texts';
-import {sandboxInitial,sandboxReduce,validSandbox,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {sandboxComplete,sandboxInitial,sandboxReduce,validSandbox,type SandboxState,type SandboxAction} from './sandboxVehicle';
 import {starterCircuit} from './starterCircuit';
 import {batteryInitial,batteryReduce,validBatteryWork,type BatteryWork,type BatteryAction} from './batteryWork';
 import {isContactFault,contactProfile,contactInitial,contactReduce,contactReady,contactResolved,contactOpen,validContactWork,type ContactWork,type ContactAction} from './contactInspection';
@@ -68,7 +68,7 @@ export interface GameState {
   isolated?:boolean; tool:boolean; mode:MeterMode; red:Point|null; black:Point|null; next:'red'|'black'; clampWire?:ClampWire|null; clampSetup?:ClampSetup; instrumentReadings?:InstrumentReading[];
   readings:Measurement[]; guess:Fault|null; hints:number; mentorHint?:MentorHintCursor; contactWork?:ContactWork; batteryWork?:BatteryWork;
   xp:number; cash:number; message:string; completed?:number[]; saveRevision?:number; recoveredIntro?:boolean;
-  knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; sandbox?:SandboxState; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; readCourseModules?:string[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; mixtureWork?:MixtureWork; signal?:SignalRecord[]; signalWork?:SignalWork; mechanicalProtocol?:true; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepWork?:SleepWork; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; chargeWork?:ChargeWork; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorWork?:SensorWork; sensorMode?:SensorMode;
+  knownNPCs?:NpcId[]; history?:OrderRecord[]; storyEnding?:StoryEnding; practice?:boolean; debugActivity?:'compatibility'|'sandbox'; tuningCareer?:CareerState; compatCareer?:CompatCareer; purchaseCareer?:PurchaseCareer; sandbox?:SandboxState; cafeQuest?:CafeState; courseBadges?:CourseLabId[]; readCourseModules?:string[]; advancedBadges?:LabId[]; mixture?:MixtureRecord[]; mixtureWork?:MixtureWork; signal?:SignalRecord[]; signalWork?:SignalWork; mechanicalProtocol?:true; scopeWiring?:ScopeWiring; sleep?:SleepRecord[]; sleepWork?:SleepWork; sleepMinutes?:number; charge?:ChargeRecord[]; chargeMode?:ChargeMode; chargeWork?:ChargeWork; body?:BodyRecord[]; doorPosition?:DoorPosition; sensor?:SensorRecord[]; sensorWork?:SensorWork; sensorMode?:SensorMode;
   ignitionWork?:IgnitionWork; injectorWork?:InjectorWork; relayUpgradeWork?:RelayUpgradeWork; ignitionUpgradeWork?:IgnitionUpgradeWork; generatorUpgradeWork?:GeneratorUpgradeWork; harness?:HarnessState; relayWork?:RelayWork; doorWork?:DoorWork; shortWork?:ShortWork; ntc?:NtcRecord[];ntcWork?:NtcWork;ntcTemp?:NtcTemp;ntcUnplugged?:boolean;timingMode?:TimingMode;timingWork?:TimingWork;timingRecords?:TimingRecord[];trim?:TrimState;scanner?:ScannerState;
   shopKnown?:boolean; ownedLamp?:boolean; lampMode?:ControlLampMode; jumper?:JumperState; lastLamp?:{voltage:number;relative:number;condition:'off'|'dim'|'bright';mainLoad:boolean};
 }
@@ -303,9 +303,10 @@ export function reduce(s:GameState,a:Action):GameState {
   }
   if(a.type==='completeCourseLab')return {...s,courseBadges:[...new Set([...(s.courseBadges||[]),a.lab])],message:'Лабораторная исходного курса выполнена.'};
   if(a.type==='sandboxWork'){
-    if(s.practice)return note(s,'Дополнительный заказ доступен в основной смене.');
+    if(s.practice&&s.debugActivity!=='sandbox')return note(s,'Дополнительный заказ доступен в основной смене.');
     if(!s.sandbox&&a.action.type!=='enter')return s;
-    const before=s.sandbox||sandboxInitial(),sandbox=sandboxReduce(before,a.action),earned=!before.done&&sandbox.done;
+    const before=s.sandbox||sandboxInitial(),next=sandboxReduce(before,a.action),earned=!before.done&&next.done&&!s.practice;
+    const sandbox=s.debugActivity==='sandbox'&&!before.done&&next.done?{...next,message:sandboxComplete(next,true)}:next;
     return {...s,sandbox,xp:s.xp+(earned?100:0),cash:s.cash+(earned?1500:0),message:sandbox.message};
   }
   if(a.type==='cafeQuest'){

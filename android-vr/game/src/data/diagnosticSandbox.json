@@ -10,7 +10,8 @@
       "pumpFailed": false,
       "starterSupplyHigh": false,
       "complaint": "noStart",
-      "secondaryFault": null
+      "secondaryFault": null,
+      "valveFault": null
     },
     {
       "uid": "sandbox.noStart.coil",
@@ -19,7 +20,8 @@
       "pumpFailed": false,
       "starterSupplyHigh": false,
       "complaint": "noStart",
-      "secondaryFault": null
+      "secondaryFault": null,
+      "valveFault": null
     },
     {
       "uid": "sandbox.noStart.pump",
@@ -28,7 +30,8 @@
       "pumpFailed": true,
       "starterSupplyHigh": false,
       "complaint": "noStart",
-      "secondaryFault": null
+      "secondaryFault": null,
+      "valveFault": null
     },
     {
       "uid": "sandbox.noStart.starterSupply",
@@ -37,7 +40,8 @@
       "pumpFailed": false,
       "starterSupplyHigh": true,
       "complaint": "noStart",
-      "secondaryFault": null
+      "secondaryFault": null,
+      "valveFault": null
     },
     {
       "uid": "sandbox.rough.lead",
@@ -49,7 +53,8 @@
       "secondaryFault": {
         "cylinder": 2,
         "part": "lead"
-      }
+      },
+      "valveFault": null
     },
     {
       "uid": "sandbox.rough.plug",
@@ -61,6 +66,20 @@
       "secondaryFault": {
         "cylinder": 3,
         "part": "plug"
+      },
+      "valveFault": null
+    },
+    {
+      "uid": "sandbox.rough.valve",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": null,
+      "valveFault": {
+        "cylinder": 4,
+        "gap": 0
       }
     }
   ],
@@ -103,12 +122,12 @@
     "lampPlus": {
       "labelTextUid": "text.sandbox.lampPlus",
       "x": 77,
-      "y": 238
+      "y": 256
     },
     "lampMinus": {
       "labelTextUid": "text.sandbox.lampMinus",
       "x": 263,
-      "y": 238
+      "y": 256
     }
   },
   "systems": [
@@ -117,7 +136,8 @@
     "fuel",
     "mechanical",
     "charging",
-    "lighting"
+    "lighting",
+    "air"
   ],
   "complaints": {
     "noStart": {
@@ -151,5 +171,20 @@
         "test": "closedChamber"
       }
     }
+  },
+  "valve": {
+    "nominalGap": 2,
+    "minGap": 0,
+    "maxGap": 4,
+    "gauges": [
+      1,
+      2,
+      3
+    ],
+    "compressionAtZero": 45,
+    "compressionPerStep": 20,
+    "compressionMinimum": 70,
+    "airAtExcessiveGap": 55,
+    "airMinimum": 70
   }
 }
