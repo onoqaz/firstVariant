@@ -1,0 +1,15 @@
+{
+  "uid": "event.w128-body-command-logs",
+  "entity": "work.game.ui",
+  "op": 2,
+  "state": "active",
+  "summary": "Команда стеклоподъёмнику в HUD; общий semantic log registry и отчёт по поверхностям",
+  "reason": "Контекстное управление без дублирования и TD12 — новая механика терялась в other",
+  "ref": "91217aa8f186983cf14edfe2c352cb1bea8ae233",
+  "next": "Native guide + normal browser, actual and synthetic report, exact release",
+  "related": [
+    "order.0018",
+    "order.0019"
+  ],
+  "at": "2026-12-31T05:31:03.570Z"
+}

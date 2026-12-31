@@ -1,12 +1,9 @@
 {
   "schema": 1,
-  "profile": "W127-vehicle-command-start",
+  "profile": "W128-vehicle-command-body-log",
   "families": {
-    "starter": [
-      "order.0006"
-    ],
-    "ignition": [
-      "order.0027"
+    "body": [
+      "order.0019"
     ]
   },
   "systems": {},

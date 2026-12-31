@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,openPanel,playerSlots,watchErrors,bagTool} from './support.mjs';
+import {controls,debugDone,openDebug,openPanel,closePanel,playerSlots,watchErrors,bagTool} from './support.mjs';
 import {openBodyInspection,closeBodyInspection} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
+import {summarizeActionLog} from '../../tools/action_log_report.mjs';
 
 
 test.describe(scenarioRef('body','L1-022B').caseId,()=>{
@@ -13,7 +14,8 @@ test.describe(scenarioRef('body','L1-022B').caseId,()=>{
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
   expect(normal).toEqual([null,null]);
   await expect(id('body-summary')).toBeVisible();await expect(id('guide-work')).toHaveCount(0);
-  await openBodyInspection(page,{touch:true});await expect(id('body-caption')).toBeFocused();
+  await closePanel(page);const hud=id('hud-body');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');
+  await openBodyInspection(page,{touch:true});await expect(id('body-caption')).toBeFocused();await expect(hud).toHaveCount(0);await expect(id('body-command-local')).toHaveAttribute('aria-pressed','true');
   await expect(id('body-checklist')).toHaveCount(0);
   await expect(button('Подтверждённое механическое препятствие')).toHaveCount(0);
   await expect(id('connector-repair')).toHaveCount(0);
@@ -22,10 +24,10 @@ test.describe(scenarioRef('body','L1-022B').caseId,()=>{
   const clamp=async expected=>{await tap(id('meter-mode-clamp'));if((await id('clamp-status').innerText()).includes('ZERO нужен'))await tap(id('clamp-zero'));await tap(id('wire-motorWire'));await expect(id('meter-reading')).toContainText(expected);await clear();};
   const isolate=async()=>{await click('Остановить привод');await click('Отключить питание цепи');};
   const powered=async()=>{await click('Подключить питание цепи');await click('Подать команду приводу');};
-  await click('Подать команду приводу');await click('Положение двери B');
+  await click('Положение двери B');
   await bagTool(page,'meter',{touch:true});await voltage('12.40');await clamp('10.00');await expect(id('body-live-status')).toContainText('не движется');
   await g('cover');await expect(id('message')).toContainText('Останови привод');await expect(id('guide-obstruction')).toHaveCount(0);
-  await isolate();await g('cover');await expect(id('guide-obstruction')).toBeVisible();
+  await isolate();await expect(id('body-command-local')).toBeDisabled();await g('cover');await expect(id('guide-obstruction')).toBeVisible();
   await click('Подключить питание цепи');await expect(id('message')).toContainText('Установи внутреннюю панель');
   await g('reseat');await expect(id('guide-state')).toContainText('верхняя опора установлена');await g('close');await phase('Контроль результата');
   await powered();await voltage('12.40');await clamp('10.00');await expect(id('body-live-status')).toContainText('не движется');
@@ -40,6 +42,13 @@ test.describe(scenarioRef('body','L1-022B').caseId,()=>{
   const log=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
   expect(log.some(e=>e.name==='popup-open'&&e.detail?.popup==='body'&&e.detail?.anchor==='bodyService')).toBeTruthy();
   expect(log.some(e=>e.name==='guideWork'&&e.detail?.origin==='popup')).toBeTruthy();
+  expect(log.some(e=>e.name==='bodyCommand'&&e.detail?.control==='hud-body'&&e.detail?.origin==='world')).toBeTruthy();
+  const envelope={schema:'contact.action-log',version:1,retention:{},build:{},events:log};
+  const actual=summarizeActionLog(envelope).sessions;expect(actual.some(s=>s.actionCounts.guideWork>0&&s.actionCounts.retryOrder>0&&s.surfaces['action:hud']>0&&s.panels['popup-open:body']>0)).toBeTruthy();
+  const fixture=['ignitionCrank','batteryWork','takeJumper','readCourseModule','PRIVATE-UNRECOGNIZED'].map((name,i)=>({session:'PRIVATE-SESSION',seq:i+1,at:'2026-01-01T00:00:00.000Z',mode:'normal',kind:'action',name,context:{orderUid:'order.0005',phase:'diagnose',meterMode:'off'},detail:{control:'PRIVATE-CONTROL',origin:'world',input:'touch'}}));
+  fixture.push({...fixture[0],seq:6,kind:'world',name:'interaction-miss'});
+  const synthetic=summarizeActionLog({...envelope,events:fixture}),group=synthetic.sessions[0];
+  expect(group.actionCounts).toEqual({ignitionCrank:1,batteryWork:1,takeJumper:1,readCourseModule:1,other:1});expect(group.world['world:interaction-miss']).toBe(1);expect(JSON.stringify(synthetic)).not.toContain('PRIVATE-');
  });
 });
 test.describe(scenarioRef('body','L1-023').caseId,()=>{

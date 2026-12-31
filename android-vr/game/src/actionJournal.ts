@@ -11,11 +11,12 @@ import {careerEvidence} from './orderEvidence';
 import {bodyChecks} from './bodyModel';
 import {chargeChecks} from './chargeModel';
 import {isBody,isCharge} from './instrument';
+import actionLogNames from './data/actionLogNames.json';
 
 export const ACTION_LOG_KEY='contact-action-log-v1';
 const VERSION=1,MAX_EVENTS=1200,MAX_BYTES=512*1024;
 type Mode='normal'|'practice'|'debug';
-type Kind='session'|'action'|'ui'|'world'|'scene'|'save'|'import'|'export';
+type Kind=keyof typeof actionLogNames.events;
 export type ActionInput='key'|'touch'|'mouse'|'unknown';
 export type ActionOrigin={origin:'world'|'panel'|'popup'|'unknown';input:ActionInput;control?:string;target?:string;tab?:string};
 type Primitive=string|number|boolean|null;
@@ -109,7 +110,7 @@ function readContext(value:unknown):Context|null{
  if(!phase||!mode)return null;
  return {orderUid:token(x.orderUid),phase,tool:x.tool===true,meterMode:mode,red:token(x.red),black:token(x.black),wire:token(x.wire),load:x.load===true,isolated:x.isolated===true};
 }
-const KINDS:readonly Kind[]=['session','action','ui','world','scene','save','import','export'];
+const KINDS=Object.keys(actionLogNames.events) as Kind[];
 const MODES:readonly Mode[]=['normal','practice','debug'];
 function parseEvents(raw:string|null):Event[]{
  if(!raw||raw.length>MAX_BYTES)return [];
@@ -157,7 +158,7 @@ export function createActionJournal(){
  // another tab's new value is parsed and merged on the next action.
  const shared=()=>{try{const raw=window.localStorage.getItem(ACTION_LOG_KEY);if(raw!==lastRaw){lastRaw=raw;lastShared=parseEvents(raw);}return lastShared;}catch{storageError=true;return [];}};
  const write=(ring:{events:Event[];raw:string})=>{try{window.localStorage.setItem(ACTION_LOG_KEY,ring.raw);lastRaw=ring.raw;lastShared=ring.events;}catch{storageError=true;}};
- const append=(mode:Mode,kind:Kind,name:string,s:GameState,detail?:Data,feedback?:string)=>{
+ const append=<K extends Kind>(mode:Mode,kind:K,name:Extract<keyof typeof actionLogNames.events[K],string>,s:GameState,detail?:Data,feedback?:string)=>{
   // Logging must never throw into a gameplay or save path.
   try{
    const n=token(name);if(!n)return;
@@ -203,7 +204,9 @@ export function createActionJournal(){
      if(record?.mechanical){const captured:Data={};record.mechanical.rows.forEach(row=>{captured['cylinder'+row.cylinder]=row.value;});detail.captured=captured;}
     }
    }
-   append(mode,'action',a.type,after,detail,feedback);
+   // A new reducer action cannot silently vanish into the offline report's other bucket.
+   const semanticName:keyof typeof actionLogNames.events.action=a.type;
+   append(mode,'action',semanticName,after,detail,feedback);
   }catch{storageError=true;}
  };
  async function exportJson(){

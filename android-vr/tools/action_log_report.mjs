@@ -2,21 +2,20 @@
 // Dependency-free, offline report for manually supplied Contact action-log exports.
 // Input contents never leave process memory; no writes, no network, no raw texts/IDs.
 import {lstat,open} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 const MAX_BYTES=1024*1024,MAX_EVENTS=1200,MAX_FILES=20;
 const phases=new Set(['intro','diagnose','repair','retest','done']);
 const modes=new Set(['normal','practice','debug']);
-const kindNames={
- session:'page-load practice-exit fixture-loaded',
- action:'start toggleLights isolate takeTool returnTool mode probe clamp clampZero clampReverse timingMode timingRecord scannerPlug scannerIgnition scannerSelect trimMode trimBank trimCapture trimFlow trimAdapt ntcTemp ntcUnplug ntcRecord sensorMode sensorRecord sensorDefer bodyPosition bodyCommand bodyRecord chargeMode chargeRecord sleepWait sleepWake sleepRecord scopeSelect scopeProbe scopeClear recordSignal scanMixture smokeMixture fuelMixture completeCourseLab cafeQuest tuningCareer purchaseCareer compatCareer completeLab practiceSetup meetNpc visitShop buyLamp testLamp clearProbes measure diagnose contactWork connector harness shortWork repair finish hint storyChoose reset nextOrder recoverIntro',
- ui:'tab panel-open panel-close smoke-action',
- world:'interact',scene:'spawn zone',save:'status',import:'requested blocked cancelled applied not-applied invalid',export:'campaign-export action-log'
-};
-const allowed=Object.fromEntries(Object.entries(kindNames).map(([k,v])=>[k,new Set(v.split(' '))]));
+const names=JSON.parse(readFileSync(new URL('../game/src/data/actionLogNames.json',import.meta.url),'utf8'));
+const allowed=Object.fromEntries(Object.entries(names.events).map(([k,v])=>[k,new Set(Object.keys(v))]));
 const meterModes=new Set(['off','V','AC','mV','ohm','clamp']);
 const outcomes=new Set(['applied','feedback-only','unchanged','not-applied']);
 const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
 const tools=new Set('tester extractor pick stripper crimper pliers inspect cutters sleeve heater transmitter lens hose plug clean replace meter scanner scope clamp multimeter'.split(' '));
-const tabs=new Set('order journal bench inventory progress side course scheme donors purchase terminals orientation contact'.split(' '));
+const tabs=new Set(Object.keys(names.tabs));
+const origins=new Set(['world','panel','popup','unknown']);
+const inputs=new Set(['key','touch','mouse','unknown']);
 const token=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v);
 const choose=(set,v)=>set.has(v)?v:'other';
 const uid=v=>typeof v==='string'&&/^order\.\d{4}$/.test(v)?v:null;
@@ -39,16 +38,23 @@ const feedbackCategory=v=>{
  if(/сохранено|записано|✓|заверш[её]н/i.test(v))return 'recorded-or-completed-message';
  return 'other-public-feedback';
 };
-const newGroup=()=>({events:0,actions:0,kinds:{},names:{},outcomes:{},feedback:{},toolSelections:{},meterSelections:{},temperatures:{},panels:{},world:{},measurements:new Map(),captures:[],repeatedRuns:[],maxGapSeconds:0,gaps:[],last:null});
+const newGroup=()=>({events:0,actions:0,kinds:{},names:{},outcomes:{},feedback:{},toolSelections:{},meterSelections:{},temperatures:{},panels:{},world:{},surfaces:{},inputModes:{},measurements:new Map(),captures:[],repeatedRuns:[],maxGapSeconds:0,gaps:[],last:null});
 function consume(g,e,previous){
- const {kind,detail={},context:c}=e,name=choose(allowed[kind],e.name);
+ const {kind,context:c}=e,detail=obj(e.detail)?e.detail:{},name=choose(allowed[kind],e.name);
+ if(kind==='action'||kind==='world'){
+  const origin=choose(origins,detail.origin);
+  // Only a fixed category is emitted; never arbitrary control/target strings.
+  const surface=origin==='world'&&typeof detail.control==='string'&&detail.control.startsWith('hud-')?'hud':origin;
+  increment(g.surfaces,kind+':'+surface);
+  increment(g.inputModes,kind+':'+choose(inputs,detail.input));
+ }
  g.events++;increment(g.kinds,kind);increment(g.names,kind+':'+name);
  const fb=feedbackCategory(e.feedback);if(fb)increment(g.feedback,fb);
  const outcome=choose(outcomes,detail.outcome);
  if(kind==='action'){
   g.actions++;increment(g.outcomes,outcome);
   if(name==='mode')increment(g.meterSelections,choose(meterModes,detail.action?.mode));
-  if(name==='takeTool'||name==='returnTool')increment(g.toolSelections,name);
+  if(['takeTool','returnTool','takeLamp','returnLamp','takeJumper','returnJumper','clearJumper'].includes(name))increment(g.toolSelections,name);
   const tool=detail.action?.action?.tool??detail.action?.tool;
   if(tool!==undefined)increment(g.toolSelections,choose(tools,tool));
   if(name==='ntcTemp'&&finite(detail.action?.temp)&&detail.action.temp>=-100&&detail.action.temp<=250)increment(g.temperatures,String(detail.action.temp));
@@ -56,6 +62,7 @@ function consume(g,e,previous){
  if(kind==='ui'){
   increment(g.panels,name);
   if(detail.tab!==undefined)increment(g.panels,'tab:'+choose(tabs,detail.tab));
+  if((name==='popup-open'||name==='popup-close')&&detail.popup!==undefined)increment(g.panels,name+':'+choose(tabs,detail.popup));
   if(name==='smoke-action'&&detail.tool!==undefined)increment(g.toolSelections,choose(tools,detail.tool));
  }
  if(kind==='world'||kind==='scene')increment(g.world,kind+':'+name);
@@ -75,7 +82,7 @@ function consume(g,e,previous){
  if(previous){const dt=(Date.parse(e.at)-Date.parse(previous.at))/1000;if(dt>=0){g.maxGapSeconds=Math.max(g.maxGapSeconds,dt);g.gaps.push({fromSeq:previous.seq,toSeq:e.seq,seconds:round(dt)});}}
 }
 function compact(g){
- return {events:g.events,actions:g.actions,kinds:g.kinds,actionCounts:Object.fromEntries(Object.entries(g.names).filter(([name])=>name.startsWith('action:')).map(([name,count])=>[name.slice(7),count])),frequentEvents:top(g.names,10),outcomes:g.outcomes,feedbackCategories:g.feedback,toolSelections:g.toolSelections,meterSelections:g.meterSelections,temperatures:g.temperatures,panels:g.panels,world:g.world,maxInterEventGapSeconds:round(g.maxGapSeconds),largestInterEventGaps:g.gaps.sort((a,b)=>b.seconds-a.seconds).slice(0,5),repeatedActions:g.repeatedRuns,observations:[...g.measurements.values()],publicSignalCaptures:g.captures,lastKnownState:g.last};
+ return {events:g.events,actions:g.actions,kinds:g.kinds,actionCounts:Object.fromEntries(Object.entries(g.names).filter(([name])=>name.startsWith('action:')).map(([name,count])=>[name.slice(7),count])),frequentEvents:top(g.names,10),outcomes:g.outcomes,feedbackCategories:g.feedback,toolSelections:g.toolSelections,meterSelections:g.meterSelections,temperatures:g.temperatures,panels:g.panels,world:g.world,surfaces:g.surfaces,inputModes:g.inputModes,maxInterEventGapSeconds:round(g.maxGapSeconds),largestInterEventGaps:g.gaps.sort((a,b)=>b.seconds-a.seconds).slice(0,5),repeatedActions:g.repeatedRuns,observations:[...g.measurements.values()],publicSignalCaptures:g.captures,lastKnownState:g.last};
 }
 function parseExport(input){
  req(obj(input)&&input.schema==='contact.action-log'&&input.version===1,'unsupported schema/version');
@@ -116,6 +123,7 @@ function parseExport(input){
  const report={events:identities.size,duplicateEventsWithinFile:duplicates,sessionCount:result.length,sequenceGaps,clockReversals,storageError:input.retention.storageError===true,retentionLimit:{events:MAX_EVENTS,bytes:512*1024},exportBuild:{pagesManifestShaAtExport:sha(input.build.sha),loadedAsset:asset(input.build.asset)},sessions:result};
  return {report,identities};
 }
+export function summarizeActionLog(input){return parseExport(input).report;}
 async function readInput(path){
  const initial=await lstat(path);req(initial.isFile()&&initial.size>0&&initial.size<=MAX_BYTES,'not a regular bounded file');
  const file=await open(path,'r');
@@ -153,4 +161,4 @@ async function main(args){
  if(aggregate)out.arithmeticTotals={events:results.reduce((s,r)=>s+r.events,0),sessions:results.reduce((s,r)=>s+r.sessionCount,0),actions:results.reduce((s,r)=>s+r.sessions.reduce((a,b)=>a+b.actions,0),0),overlapMayDoubleCount:true};
  process.stdout.write(JSON.stringify(out,null,2)+'\n');
 }
-main(process.argv.slice(2)).catch(err=>{process.stderr.write((typeof err?.message==='string'&&/^(input-\d+: |expected 1–20)/.test(err.message)?err.message:'Report failed')+'\n');process.exitCode=1;});
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).catch(err=>{process.stderr.write((typeof err?.message==='string'&&/^(input-\d+: |expected 1–20)/.test(err.message)?err.message:'Report failed')+'\n');process.exitCode=1;});

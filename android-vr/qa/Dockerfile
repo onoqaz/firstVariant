@@ -11,6 +11,7 @@ COPY ["курс по автоэлектрике/Module_*.md", "/workspace/кур
 COPY ["курс по автоэлектрике/metadata/", "/workspace/курс по автоэлектрике/metadata/"]
 COPY android-vr/qa/e2e.mjs android-vr/qa/smoke.config.mjs android-vr/qa/smoke.spec.mjs android-vr/qa/family.config.mjs ./
 COPY android-vr/qa/family/ ./family/
+COPY android-vr/tools/action_log_report.mjs /workspace/android-vr/tools/action_log_report.mjs
 COPY android-vr/qa/system.config.mjs ./
 COPY android-vr/qa/system/ ./system/
 CMD ["sh", "-c", "cd /workspace/android-vr/qa && ./node_modules/.bin/playwright test --config smoke.config.mjs"]

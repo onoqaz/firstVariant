@@ -67,6 +67,7 @@ import MixtureOrder,{recordText} from './MixtureOrder';
 import SignalOrder,{signalRecordText,SignalService,MechanicalPost} from './SignalOrder';
 import SleepOrder,{sleepRecordText,SleepService} from './SleepOrder';
 import {vehicleCommands} from './vehicleCommands';
+import type actionLogNames from './data/actionLogNames.json';
 import ChargeOrder,{ChargeSummary,chargeRecordText} from './ChargeOrder';
 import {chargeStatus,CHARGE_STATUS_TEXT} from './chargeWork';
 import {CHARGE_SERVICE,FUSE_SERVICE,GROUND_SERVICE,starterContactService} from './data/vehicleProfiles';
@@ -88,7 +89,7 @@ const CourseLabs=lazy(()=>import('./CourseLabs'));
 function DeferredPanel({children}:{children:ReactNode}){
  return <Suspense fallback={<div className="task" role="status" aria-live="polite" data-testid="panel-loading"><b>Загружаем раздел…</b><span>Другие вкладки и мастерская доступны.</span></div>}>{children}</Suspense>;
 }
-type PanelTab='orderBoard'|'order'|'journal'|'bench'|'inventory'|'progress'|'side'|'course'|'scheme'|'donors'|'purchase'|'terminals'|'orientation'|'contact'|'ntc'|'sensorService'|'sleepService'|'mixtureService'|'signalService'|'mechanicalService'|'timingService'|'timingReferenceService'|'harness'|'body'|'charge'|'portableLamp'|'relayService'|'fuseService'|'ignitionService'|'injectorService'|'relayUpgradeService';
+type PanelTab=keyof typeof actionLogNames.tabs;
 type WorldDetail='orderBoard'|'contact'|'ntc'|'sensorService'|'sleepService'|'mixtureService'|'signalService'|'mechanicalService'|'timingService'|'timingReferenceService'|'harness'|'body'|'charge'|'portableLamp'|'relayService'|'fuseService'|'ignitionService'|'injectorService'|'relayUpgradeService';
 const isWorldDetail=(tab:PanelTab):tab is WorldDetail=>tab==='orderBoard'||tab==='contact'||tab==='ntc'||tab==='sensorService'||tab==='sleepService'||tab==='mixtureService'||tab==='signalService'||tab==='mechanicalService'||tab==='timingService'||tab==='timingReferenceService'||tab==='harness'||tab==='body'||tab==='charge'||tab==='portableLamp'||tab==='relayService'||tab==='fuseService'||tab==='ignitionService'||tab==='injectorService'||tab==='relayUpgradeService';
 const actionJournal=createActionJournal();
@@ -223,7 +224,7 @@ export default function App(){
  const exportSave=()=>{if(debugMode)return;actionJournal.append('normal','export','campaign-export',campaignRef.current);const current=browserCampaign();const state=!unsavedRef.current&&(current.status==='loaded'||current.status==='recovered')?current.state:campaignRef.current;download(JSON.stringify(state,null,2),'contact-progress.json');};
  const exportOld=()=>{if(debugMode)return;try{download(JSON.stringify({primary:localStorage.getItem(PRIMARY_SAVE),backup:localStorage.getItem(BACKUP_SAVE)},null,2),'contact-unreadable-save.json');}catch{setSaveStatus('Старое хранилище недоступно.');}};
  const importSave=async(file:File)=>{
-  const mode=debugMode?'debug':'normal',report=(name:string)=>actionJournal.append(mode,'import',name,campaignRef.current);
+  const mode=debugMode?'debug':'normal',report=(name:keyof typeof actionLogNames.events.import)=>actionJournal.append(mode,'import',name,campaignRef.current);
   report('requested');
   if(debugMode){setSaveStatus(debugStatus);report('blocked');return;}
   if(writerRef.current==='waiting'){setSaveStatus('Импорт доступен только в активной вкладке.');report('blocked');return;}
