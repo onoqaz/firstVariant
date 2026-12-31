@@ -17,7 +17,7 @@ import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 export type SandboxView='lightSwitch'|'harness'|'overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
@@ -31,7 +31,7 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
  </svg>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,view,setView,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
- const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
+ const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
  const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null),harnessRef=useRef<HTMLElement>(null),switchRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});if(view==='harness')harnessRef.current?.scrollIntoView({block:'start'});if(view==='lightSwitch')switchRef.current?.scrollIntoView({block:'start'});},[view]);
  useEffect(()=>{if(view==='cooling'&&cooling.bench)coolingPartRef.current?.scrollIntoView({block:'nearest'});},[view,cooling.bench]);
@@ -125,14 +125,20 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,d
    {view==='starting'&&<section className="card" data-testid="sandbox-starting"><h3>АКБ и пусковая цепь</h3><p>Подключение АКБ: {b.detached?'отсоединена':'подключена'}</p>
     {!b.detached?<button data-testid="sandbox-battery-detach" disabled={!safe} onClick={()=>battery({type:'detach'})}>Отсоединить АКБ</button>:<><div className="meter-probes"><span className="red">Зажим +: {b.red||'снят'}</span><span className="black">Зажим −: {b.black||'снят'}</span></div>
     <div className="control-grid"><button className={b.selected==='red'?'active-control':''} onClick={()=>battery({type:'select',lead:'red'})}>Красный зажим</button><button className={b.selected==='black'?'active-control':''} onClick={()=>battery({type:'select',lead:'black'})}>Чёрный зажим</button><button data-testid="sandbox-charger-plus" onClick={()=>battery({type:'connect',terminal:'plus'})}>Вывод +</button><button data-testid="sandbox-charger-minus" onClick={()=>battery({type:'connect',terminal:'minus'})}>Вывод −</button><button data-testid="sandbox-charger-cycle" onClick={()=>battery({type:'cycle'})}>Цикл зарядного устройства</button><button data-testid="sandbox-charger-remove-red" onClick={()=>battery({type:'remove',lead:'red'})}>Снять красный зажим</button><button data-testid="sandbox-charger-remove-black" onClick={()=>battery({type:'remove',lead:'black'})}>Снять чёрный зажим</button><button data-testid="sandbox-battery-reconnect" onClick={()=>battery({type:'reconnect'})}>Подсоединить АКБ</button></div></>}
-    <h3>{text('text.sandbox.feedTitle')}</h3>
-    <svg className="sandbox-map scope-plot" viewBox="0 0 340 82" aria-label="Силовой провод между АКБ и стартером">
-     <rect x="3" y="3" width="334" height="76" rx="7" fill="#20343b" stroke="#617a7a"/>
-     <rect x="16" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="47" y="45" textAnchor="middle">АКБ +</text>
-     <rect x="261" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="292" y="45" textAnchor="middle">30</text>
-     {contactOpen(feed.work)?<><path d="M79 41H133 M207 41H261" stroke="#b7875f" strokeWidth="7"/><text x="170" y="32" textAnchor="middle">Снят</text></>:<Hit id="sandbox-feed-detach" label="Отсоединить силовой провод стартера" onClick={()=>go({type:'detachFeed'})}><rect x="80" y="12" width="180" height="58" rx="6" fill="transparent" pointerEvents="all"/><path d="M79 41H261" stroke="#b7875f" strokeWidth="7"/><circle cx="96" cy="41" r="9" fill="#bba985"/><circle cx="244" cy="41" r="9" fill="#bba985"/><text x="170" y="27" textAnchor="middle">Силовой провод</text></Hit>}
-    </svg>
-    {contactOpen(feed.work)&&feed.work&&<ContactWorkView work={feed.work} fault="starterSupply" free safe={feedSafe} damaged={feedDamaged(s)} go={action=>go({type:'feed',action})}/>}
+    <h3>{text('text.sandbox.starterContactsTitle')}</h3>
+    <p className="tiny">{text('text.sandbox.starterGroundNote')}</p>
+    {STARTER_CONTACT_PATHS.map(path=>{
+     const ground=path==='ground',feed=feedState(s,path),open=contactOpen(feed.work),color=ground?'#839b8c':'#b7875f',title=text(ground?'text.sandbox.starterGroundTitle':'text.sandbox.feedTitle');
+     return <div key={path}>
+      <svg className="sandbox-map scope-plot" viewBox="0 0 340 82" role="group" aria-label={title}>
+       <rect x="3" y="3" width="334" height="76" rx="7" fill="#20343b" stroke="#617a7a"/>
+       <rect x="16" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="47" y="45" textAnchor="middle">{ground?'АКБ −':'АКБ +'}</text>
+       <rect x="261" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="292" y="45" textAnchor="middle">{ground?'Корпус':'30'}</text>
+       {open?<><path d="M79 41H133 M207 41H261" stroke={color} strokeWidth="7"/><text x="170" y="32" textAnchor="middle">Снят</text></>:<Hit id={ground?'sandbox-ground-detach':'sandbox-feed-detach'} label={title} onClick={()=>go({type:'detachFeed',path})}><rect x="80" y="12" width="180" height="58" rx="6" fill="transparent" pointerEvents="all"/><path d="M79 41H261" stroke={color} strokeWidth="7"/><circle cx="96" cy="41" r="9" fill="#bba985"/><circle cx="244" cy="41" r="9" fill="#bba985"/><text x="170" y="27" textAnchor="middle">{ground?'Масса двигателя':'Силовой провод'}</text></Hit>}
+      </svg>
+      {open&&feed.work&&<ContactWorkView work={feed.work} fault={feedRepair(path)} free safe={feedSafe} damaged={feedDamaged(s,path)} go={action=>go({type:'feed',path,action})}/>}
+     </div>;
+    })}
    </section>}
    {view==='ignition'&&<section className="card" data-testid="sandbox-ignition"><h3>Распределитель и катушка</h3><p>{s.command&&model.engine!=='noCrank'&&model.engine!=='blocked'?(model.spark?'Искра на виртуальном индикаторе присутствует.':'Виртуальный индикатор: искры нет.'):'Индикатор искры доступен при вращении двигателя.'}</p>
     {w.stage==='idle'&&!safe&&<p className="tiny">Чтобы снять детали распределителя, останови двигатель и отключи питание.</p>}

@@ -1,15 +1,13 @@
 {
   "schema": 1,
-  "profile": "W161-shared-switch-resistance-A12",
+  "profile": "W162-starter-ground-A13",
   "families": {},
   "systems": {
-    "sandbox-lighting": [
-      "shared-switch-resistance",
-      "shared-switch",
-      "weak-source"
+    "sandbox-starting": [
+      "all"
     ],
-    "sandbox-charging": [
-      "regulator"
+    "sandbox-lighting": [
+      "weak-source"
     ],
     "course-route": [
       "all"

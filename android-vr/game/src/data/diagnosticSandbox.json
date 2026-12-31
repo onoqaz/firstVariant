@@ -375,6 +375,23 @@
       "chargeFault": null,
       "lampFault": null,
       "lampSwitchFault": "resistive"
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.noStart.starterGround",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "starterGroundHigh": true
     }
   ],
   "nodes": {

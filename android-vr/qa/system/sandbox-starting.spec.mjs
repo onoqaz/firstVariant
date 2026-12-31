@@ -1,0 +1,35 @@
+import {test,expect} from '@playwright/test';
+import {watchErrors,playerSlots} from '../family/support.mjs';
+import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
+test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+const meter=async({tap})=>{await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-V');};
+const pair=async({id,tap},a,b,value)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
+const clamp=async({id,tap},value)=>{await tap('lab-mode-clamp');await tap('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText(value);};
+const replace=async({tap,message})=>{await tap('contact-method-replace');await tap('contact-part-B');await message('Не совпадает');await tap('contact-part-A');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');};
+test('Whole vehicle starting: engine ground voltage drop and actual contact replacement',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,21,'Не заводится');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('noCrank');
+ await pair(c,'batteryPlus','batteryMinus','11.42 В');await pair(c,'starterPlus','starterMinus','7.88 В');await pair(c,'batteryPlus','starterPlus','0.00 В');await pair(c,'starterMinus','batteryMinus','3.54 В');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('starter-ground-loaded-drop',{body:await page.screenshot(),contentType:'image/png'});
+ await pair(c,'engineGround','batteryMinus','3.54 В');await clamp(c,'78.75 А');
+ await tap('sandbox-zone-starting');await tap('sandbox-ground-detach');await message('Останови двигатель');await expect(id('contact-inspection')).toHaveCount(0);
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-feed-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('sandbox-ground-detach');await message('Соедини снятые детали');await tap('contact-method-reseat');await tap('contact-assemble');
+ await tap('sandbox-ground-detach');await tap('contact-area-face');await message('Питтинг');await tap('contact-area-seat');await id('contact-inspection').scrollIntoViewIfNeeded();await testInfo.attach('starter-ground-contact',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-power');await message('Соедини снятые детали');await tap('contact-method-reseat');await tap('contact-assemble');
+ await tap('sandbox-power');await tap('sandbox-start');await state('noCrank');await pair(c,'starterMinus','batteryMinus','3.54 В');await tap('lab-mode-off');await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-ground-detach');await replace(c);
+ // Reopening and reseating the installed compatible terminal must not resurrect the fault.
+ await tap('sandbox-ground-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await pair(c,'starterMinus','batteryMinus','0.00 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('starter-ground-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+test('Whole vehicle starting: positive cable remains an independent repair',async({page})=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,3,'Не заводится');const normal=await playerSlots(page);await meter(c);await tap('sandbox-start');await state('noCrank');
+ await pair(c,'starterMinus','batteryMinus','0.00 В');await pair(c,'batteryPlus','starterPlus','3.54 В');await clamp(c,'78.75 А');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-starting');
+ await tap('sandbox-ground-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-feed-detach');await tap('contact-area-face');await message('перегрев');await replace(c);
+ await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

@@ -21,6 +21,7 @@ SYSTEMS={
  "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak"],2),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression"],3),
  "sandbox-drive":(["Whole vehicle: four no-start and two rough-running cases, physical repairs and persistence"],6),
+ "sandbox-starting":(["Whole vehicle starting: engine ground voltage drop and actual contact replacement","Whole vehicle starting: positive cable remains an independent repair"],2),
  "pages-subpath":(["Built Pages project prefix: real JS/CSS/WebGL, normal order and reload, root paths refused"],1),
  "save-compat":(["Historical normal save: actual portable 25+3, v1 without optional UIDs, invalid alias rejected and reload"],1),
  "save-ownership":(["Secure normal writer ownership: actual reset/reimport cannot be undone by stale tab; lock release transfers ownership"],1),

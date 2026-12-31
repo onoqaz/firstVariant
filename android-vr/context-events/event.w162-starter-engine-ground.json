@@ -1,0 +1,16 @@
+{
+  "uid": "event.w162.starter.engine.ground",
+  "entity": "work.game.sandbox",
+  "op": 2,
+  "state": "active",
+  "summary": "Свободная диагностика массы двигателя при жалобе «не заводится»; физическое состояние двух силовых ветвей",
+  "reason": "Плюс и масса используют общий solver и ContactWork, прежний starterFeed сохранён; корпус стартера и двигатель связаны в этой конфигурации, падение массы от тока",
+  "ref": "d265bc6f19ee03801b0c09284757e81d37d7e558",
+  "next": "Квалифицировать обе ветви, затем цепь команды пуска",
+  "related": [
+    "world.object.sandboxVehicle",
+    "vehicle.model.vaz-2101",
+    "course.M05"
+  ],
+  "at": "2026-12-31T23:03:17.411Z"
+}
