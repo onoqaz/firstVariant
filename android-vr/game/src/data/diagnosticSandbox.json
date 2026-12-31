@@ -264,6 +264,25 @@
         "side": "right",
         "faultUid": "fault.0001"
       }
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.lighting.fuse",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": {
+        "side": "left",
+        "faultUid": "fault.0003"
+      }
     }
   ],
   "nodes": {
@@ -461,5 +480,31 @@
     "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=159",
     "generator": "Г-221",
     "regulator": "РР-380"
+  },
+  "lighting": {
+    "fuseBoxSource": "https://s1.avtoclassika.com/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=158",
+    "wiringSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=183",
+    "fusePoints": {
+      "leftFuseIn": {
+        "labelTextUid": "text.sandbox.fuse.leftIn",
+        "x": 43,
+        "y": 62
+      },
+      "leftFuseOut": {
+        "labelTextUid": "text.sandbox.fuse.leftOut",
+        "x": 130,
+        "y": 62
+      },
+      "rightFuseIn": {
+        "labelTextUid": "text.sandbox.fuse.rightIn",
+        "x": 210,
+        "y": 62
+      },
+      "rightFuseOut": {
+        "labelTextUid": "text.sandbox.fuse.rightOut",
+        "x": 297,
+        "y": 62
+      }
+    }
   }
 }

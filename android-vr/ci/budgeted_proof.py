@@ -17,7 +17,6 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
- "sandbox-lighting":(["Whole vehicle lighting: local ground, two independent branches and physical restoration","Whole vehicle lighting: weak common source affects both branches"],2),
  "sandbox-oil":(["Whole vehicle oil: level, external trace, top-up and functional repair","Whole vehicle oil: healthy system stays independent of rough running","Whole vehicle oil: internal loss with normal compression and physical seal repair"],3),
  "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak"],2),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression"],3),
@@ -59,7 +58,12 @@ CHARGING_CASES={
  "healthy":"Whole vehicle charging: normal charging independent of rough running",
  "rectifier":"Whole vehicle charging: manual AC ripple and independent rectifier replacement",
 }
-PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES}
+LIGHTING_CASES={
+ "ground":"Whole vehicle lighting: local ground, two independent branches and physical restoration",
+ "weak-source":"Whole vehicle lighting: weak common source affects both branches",
+ "fuse":"Whole vehicle lighting: independent fuse, manual probes and replacement",
+}
+PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():
     SYSTEMS[name]=(list(cases.values()),len(cases))
 COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}

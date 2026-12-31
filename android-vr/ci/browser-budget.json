@@ -1,13 +1,11 @@
 {
   "schema": 1,
-  "profile": "W155-independent-headlamps-A07",
+  "profile": "W156-independent-fuse",
   "families": {},
   "systems": {
     "sandbox-lighting": [
-      "all"
-    ],
-    "course-route": [
-      "all"
+      "ground",
+      "fuse"
     ]
   },
   "smoke": true,

@@ -3,7 +3,7 @@ import {watchErrors,playerSlots} from '../family/support.mjs';
 import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
 test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
 const meter=async({tap})=>{await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-V');};
-const pair=async({id,tap},a,b,value)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
+const pair=async({id,tap},a,b,value,mode='V')=>{await tap('lab-mode-'+mode);await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
 const clamp=async({id,tap},wire,value)=>{await tap('lab-mode-clamp');await tap('sandbox-clamp-'+wire);await expect(id('lab-meter-reading')).toHaveText(value);};
 const lights=async({tap})=>{await tap('sandbox-zone-lighting');await tap('sandbox-light-switch');};
 test('Whole vehicle lighting: local ground, two independent branches and physical restoration',async({page},testInfo)=>{
@@ -35,4 +35,24 @@ test('Whole vehicle lighting: weak common source affects both branches',async({p
  await expect(id('sandbox-light-left')).toHaveAttribute('data-state','dim');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','dim');
  await expect(id('sandbox-lights')).toHaveAttribute('data-power','37');await pair(c,'lampPlus','lampMinus','7.56 В');await pair(c,'leftLampPlus','leftLampMinus','7.56 В');await pair(c,'lampMinus','batteryMinus','0.00 В');await pair(c,'leftLampMinus','batteryMinus','0.00 В');await clamp(c,'leftLamp','2.52 А');await clamp(c,'lamp','2.52 А');
  await tap('lab-mode-off');await tap('sandbox-finish');await message('Жалоба клиента осталась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle lighting: independent fuse, manual probes and replacement',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,15,'Плохо светят фары');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','off');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftLampPlus','leftLampMinus','0.00 В');await pair(c,'lampPlus','lampMinus','13.80 В');
+ await pair(c,'leftFuseIn','leftFuseOut','13.80 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('left-fuse-voltage-drop',{body:await page.screenshot(),contentType:'image/png'});
+ await pair(c,'rightFuseIn','rightFuseOut','0.00 В');await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('sandbox-fuse-remove-left');await message('Останови двигатель');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-fuse-remove-right');await pair(c,'fuseTestA','fuseTestB','0.00 Ом','ohm');await tap('lab-mode-off');await tap('sandbox-fuse-replacement');
+ await tap('sandbox-fuse-remove-left');await pair(c,'fuseTestA','fuseTestB','OL','ohm');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('removed-fuse-ohms',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-power');await message('Сначала установи предохранитель');await tap('lab-mode-off');await tap('sandbox-fuse-original');await tap('sandbox-power');await tap('sandbox-start');await lights(c);await pair(c,'leftFuseIn','leftFuseOut','13.80 В');await tap('lab-mode-off');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-fuse-remove-left');await tap('sandbox-fuse-replacement');await tap('sandbox-power');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftFuseIn','leftFuseOut','0.00 В');await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampPlus','lampMinus','12.48 В');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('fuse-restored-light',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
