@@ -26,7 +26,7 @@ const scrollGeometry=page=>page.evaluate(()=>{
 });
 
 test('desktop: real normal campaign, proof/retest and reload', async ({page},testInfo) => {
-  test.setTimeout(120000);
+  test.setTimeout(120000);page.setDefaultTimeout(15000);
   const started=Date.now(),timing=label=>console.log('Desktop smoke '+label+': '+(Date.now()-started)+' ms');
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
   await page.setViewportSize({width:1280,height:900});
@@ -117,16 +117,16 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await meterSettings.click();await expect(meterMode).toBeHidden();
   await walkToFast(page,-1.9,3.5);await walkToFast(page,-2.8,4.4);
   const loadSwitch=page.getByTestId('hud-load-switch');await expect(loadSwitch).toHaveAttribute('aria-pressed','false');await loadSwitch.click();await expect(loadSwitch).toHaveAttribute('aria-pressed','true');await expect(page.getByTestId('right-headlamp-status')).toHaveClass('dim');
-  await aimAndUseFast(page,...relaySource.jumper.extraPoint.position,relaySource.jumper.extraPoint.label);
-  await aimAndUseFast(page,...groundSource.probe.position,groundSource.probe.label);
-  await expect(page.getByTestId('hud-meter')).toContainText('9.20');
-  await canvas.focus();await page.keyboard.press('r');await expect(page.getByTestId('hud-meter-records')).toContainText('1');
   // Current from the same resistive branch as the 9.20 V measurement.
-  await canvas.focus();await page.keyboard.press('q');await meterSettings.click();await meterMode.selectOption('clamp');
+  await meterSettings.click();await meterMode.selectOption('clamp');
   await page.getByTestId('hud-clamp-zero').click();await meterSettings.click();
   await aimAndUseFast(page,.68,1.01,.80,'Провод правой фары');
   await expect(page.getByTestId('hud-meter')).toContainText('3.07');
   await canvas.focus();await page.keyboard.press('q');await meterSettings.click();await meterMode.selectOption('V');await meterSettings.click();
+  await aimAndUseFast(page,...relaySource.jumper.extraPoint.position,relaySource.jumper.extraPoint.label);
+  await aimAndUseFast(page,...groundSource.probe.position,groundSource.probe.label);
+  await expect(page.getByTestId('hud-meter')).toContainText('9.20');
+  await canvas.focus();await page.keyboard.press('r');await expect(page.getByTestId('hud-meter-records')).toContainText('1');
   await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
   // Simulate one genuine old v1 observation by removing only its new
