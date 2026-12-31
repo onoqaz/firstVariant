@@ -159,20 +159,21 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await page.reload();await ready(page);await openPanel(page);await phase('Знакомство');await acceptNormalOrderAtMaster(page,{touch:true});await phase('Диагностика');await page.setViewportSize({width:1440,height:900});
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0008');
  await closePanel(page);
- const geometry=async(touch=false)=>{
+ const geometry=async(touch=false,labels=false)=>{
   const open=id('bag-open-world');if(touch)await open.tap();else await open.click();
   const lamp=id('bag-lamp'),jumper=id('bag-jumper');
   await expect(lamp).toBeVisible();await expect(jumper).toBeVisible();await expect(lamp).toBeEnabled();await expect(jumper).toBeEnabled();
+  if(labels)for(const tool of [id('bag-meter'),lamp,jumper])await expect(tool).toHaveText('Взять');
   const a=await lamp.boundingBox(),b=await jumper.boundingBox();expect(a.y+a.height).toBeLessThan(b.y);
   await expect(id('lamp-take')).toHaveCount(0);await expect(id('jumper-take')).toHaveCount(0);
   if(touch)await id('panel-close').tap();else await id('panel-close').click();
   await expect(id('diagnostic-panel')).toBeHidden();
  };
  await geometry();
- await page.setViewportSize({width:390,height:844});await geometry(true);
+ await page.setViewportSize({width:390,height:844});await geometry(true,true);
  await id('bag-open-world').tap();await frame(page,testInfo,'relay-tool-bag-mobile');await id('panel-close').tap();
  await bagTool(page,'lamp',{touch:true,restore:false});await expect(id('hud-control-lamp')).toBeVisible();await expect(id('control-lamp-return')).toHaveCount(0);
- await bagTool(page,'lamp',{touch:true,held:false,restore:false});await geometry(true);
+ await id('bag-open-world').tap();await expect(id('bag-lamp')).toHaveText('Убрать');await bagTool(page,'lamp',{touch:true,held:false,restore:false});await geometry(true);
  // Same normal-owned lamp, attached virtual jumper and actual native physical targets.
  await expect(canvas).toHaveAttribute('data-spawn','workshop');
  if(!await id('touch-clear').isVisible())await page.getByRole('button',{name:'Мобильное управление',exact:true}).tap();
