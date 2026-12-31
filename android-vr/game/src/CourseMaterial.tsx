@@ -40,10 +40,11 @@ function readingLinks(text:string,onNavigate?:Navigate):ReactNode[]{
 function CourseFigure({alt,path,raw}:{alt:string;path:string;raw:string}){
  const [zoom,setZoom]=useState(false),[failed,setFailed]=useState(false);
  const src=import.meta.env.BASE_URL+'course-images/'+path;
+ const size=COURSE_MODULES.find(m=>path.startsWith('module_'+m.id+'/'))?.figures.find(f=>f.path===path);
  if(failed)return <span role="status">{raw}</span>;
  return <figure className="course-reading-figure" data-course-figure={path}>
   <div className={'course-figure-image-scroll'+(zoom?' zoomed':'')} tabIndex={zoom?0:undefined} aria-label={alt}>
-   <img src={src} alt={alt} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>
+   <img src={src} alt={alt} width={size?.width??1000} height={size?.height??570} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>
   </div>
   <figcaption>{alt}</figcaption>
   <button type="button" className="secondary course-figure-zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?'Уменьшить':'Увеличить'}</button>
@@ -126,7 +127,6 @@ export default function CourseMaterial({module,read,onRead,onNavigate}:{module:C
   if(content===null)return null;
   try{return splitCourseReading(content);}catch{return null;}
  },[content]);
- useEffect(()=>{if(content!==null&&onNavigate)section.current?.scrollIntoView({block:'nearest'});},[content,module.id]);
  return <section ref={section} className="course-material" data-testid="course-material" data-module-id={module.id} data-source-sha={module.sourceSha}>
   <h3>М{module.id} · {module.name}</h3>
   {!content&&!failed&&<p role="status">Загружаем исходный материал…</p>}
