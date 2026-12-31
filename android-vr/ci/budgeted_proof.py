@@ -39,9 +39,10 @@ MOBILE_CASES={
  "m43":"genuine M43 checkpoint: touch two scope cursors and record angle",
 }
 SYSTEMS["mobile-restore"]=(list(MOBILE_CASES.values()),len(MOBILE_CASES))
-COURSE={"none":[],"m52":["m52-list","m52-reader-model"]}
+COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}
 COURSE_MARKS=("Actual course list all four levels:", "M52 actual click-activated self-contained WebGL course model")
 STRUCTURAL_MARK="Actual course reader precondition:"
+BACKREF_MARK="C02 M33 actual chapter back-reference to M05, normal unlocked-reader navigation; no progress bypass"
 
 def configured_plan(path=ROOT/"browser-budget.json"):
     from family_proof import projects
@@ -167,15 +168,19 @@ def validate_browser(report, group, kind, actual):
     return group["weight"]
 
 def validate_course(report,plan):
-    if plan["course"]["scope"]!="m52":
+    scope=plan["course"]["scope"]
+    if scope not in ("m52","backref"):
         raise ValueError("no selected course browser")
     marks=report.get("marks")
+    prefixes=COURSE_MARKS if scope=="m52" else (BACKREF_MARK,)
     if (report.get("passed") is not True or report.get("errors")!=[]
-            or report.get("scope")!=plan["course"]["scope"]
+            or report.get("scope")!=scope
             or report.get("browserScenarios")!=plan["course"]["scenarios"]
-            or not isinstance(marks,list) or len(marks)!=3
+            or not isinstance(marks,list) or len(marks)!=1+len(prefixes)
+            or not all(isinstance(mark,str) for mark in marks)
             or not marks[0].startswith(STRUCTURAL_MARK)
-            or not all(marks[i+1].startswith(prefix) for i,prefix in enumerate(COURSE_MARKS))):
+            or not all(marks[i+1].startswith(prefix) for i,prefix in enumerate(prefixes))
+            or (scope=="backref" and marks[1]!=BACKREF_MARK)):
         raise ValueError("course browser scope/result mismatch")
     return len(plan["course"]["scenarios"])
 

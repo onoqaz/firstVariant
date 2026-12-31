@@ -6,7 +6,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 const courseScope=process.env.CONTACT_COURSE_SCOPE;
-if(!['legacy','m52'].includes(courseScope))throw Error('Unknown course browser scope');
+if(!['legacy','m52','backref'].includes(courseScope))throw Error('Unknown course browser scope');
 const base=process.env.BASE_URL||'http://web/';
 const out=process.env.ARTIFACTS||'../artifacts/course-reading';
 await mkdir(out,{recursive:true});
@@ -28,6 +28,31 @@ const actualField=async value=>{
  await page.waitForFunction(p=>document.body.innerText.replace(/\s+/g,' ').includes(p),prefix);
 };
 try{
+ if(courseScope==='backref'){
+  const [index,m33,m05]=await Promise.all([data('/data/course-index.json'),data('/data/modules/33.json'),data('/data/modules/05.json')]);
+  assert.equal(index.length,52);assert.equal(new Set(index.map(m=>m.id)).size,52);
+  assert.equal(m33.id,'33');assert.equal(m05.id,'05');
+  const ordered=[...index].sort((a,b)=>(a.order??999)-(b.order??999)||a.level-b.level||a.id.localeCompare(b.id,undefined,{numeric:true}));
+  const pos=ordered.findIndex(m=>m.id==='33');assert.ok(pos>0);
+  const completedModules=ordered.slice(0,pos).map(m=>m.id);assert.ok(completedModules.includes('05'));
+  const ch=m33.subchapters.findIndex(c=>c.content.includes('(/course/05)'));assert.ok(ch>=0,'actual generated M33 back-reference chapter');
+  const chosen=m33.subchapters[ch];assert.ok(chosen.id&&chosen.title);
+  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules,completedChapters:{'33':m33.subchapters.slice(0,ch).map(c=>c.id)},
+   questionStats:{},gameResults:{},solvedCases:{},completedLabs:[],completedMissions:[],checklists:{}};
+  await context.route('**/api/progress',route=>route.fulfill({json:route.request().method()==='GET'?{exists:true,state:fixture}:{ok:true}}));
+  mark('Actual course reader precondition: generated M33/M05, prerequisite modules and preceding chapter fixture');
+  await goto('/course/33');
+  await page.getByRole('button',{name:chosen.index+'. '+chosen.title,exact:true}).click();
+  const link=page.locator('article a[href="/course/05"]').filter({hasText:'М05'});
+  await link.waitFor({state:'visible'});assert.equal(await link.count(),1);
+  await link.click();await page.waitForURL(url=>url.pathname.endsWith('/course/05'));
+  await page.locator('article').first().waitFor({state:'visible'});
+  await page.getByText('Модуль 05',{exact:true}).waitFor({state:'visible'});
+  await snap('m33-backref-m05');
+  mark('C02 M33 actual chapter back-reference to M05, normal unlocked-reader navigation; no progress bypass');
+  assert.deepEqual(errors,[]);
+  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,scope:courseScope,browserScenarios:['m33-backref-m05'],marks,errors},null,2));
+ }else{
  const groups=[['27','42',20],['14','15',20],['16','25',16],['40','41',18,15],['38','39',12]];
  const ids=courseScope==='legacy'?groups.flatMap(g=>g.slice(0,2)):[];
  const [index,cases,...modules]=await Promise.all([
@@ -35,7 +60,6 @@ try{
   ...ids.map(async id=>[id,await data('/data/modules/'+id+'.json'),await data('/data/quizzes/'+id+'.json')])
  ]);
  const byId=Object.fromEntries(modules.map(([id,m])=>[id,m]));
- const m33=courseScope==='legacy'?await data('/data/modules/33.json'):null;
  const m52=await data('/data/modules/52.json');assert.equal(m52.id,'52');
  const lpgChapterIdx=m52.subchapters.findIndex(c=>c.content.includes('fig_02_lpg_diagnostics.svg'));
  assert.ok(lpgChapterIdx>=0,'actual generated LPG chapter');
@@ -72,7 +96,6 @@ try{
  // grades/XP/diagnostic evidence claimed, and no PUT reaches a real progress DB.
  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules:index.map(m=>m.id),
   completedChapters:{...Object.fromEntries(Object.values(byId).map(m=>[m.id,m.subchapters.map(c=>c.id)])),
-   ...(m33?{'33':m33.subchapters.map(c=>c.id)}:{}),
    '52':m52.subchapters.slice(0,lpgChapterIdx).map(c=>c.id)},
   questionStats:{},gameResults:{},solvedCases:{},completedLabs:[],completedMissions:[],checklists:{}};
  await context.route('**/api/progress',route=>route.fulfill({json:route.request().method()==='GET'?{exists:true,state:fixture}:{ok:true}}));
@@ -135,16 +158,6 @@ try{
   await page.locator('article a[href="/course/'+id+'"]').first().waitFor({state:'visible'});
  }
  mark('M16/M25 five actual native collapsed references with 7+6+3 table rows, 5 answers, J1979 scope and safety; representative preserved cross-module links visible');
- // C02: back-reference is navigable only through the existing, already-unlocked reader.
- // No early-reader bypass, no separate assessment and no new browser scenario.
- assert.ok(m33,'actual M33 source fixture');
- await openChapter(m33,'(/course/05)');
- const batteryBackref=page.locator('article a[href="/course/05"]').filter({hasText:'М05'});
- await batteryBackref.waitFor({state:'visible'});assert.equal(await batteryBackref.count(),1);
- await batteryBackref.click();await page.waitForURL(url=>url.pathname.endsWith('/course/05'));
- await page.locator('article').first().waitFor({state:'visible'});
- await page.getByText('Модуль 05',{exact:true}).waitFor({state:'visible'});
- mark('C02 M33 actual chapter back-reference to M05, normal unlocked-reader navigation; no progress bypass');
  await checkReference(m40,'Открыть справочник: девять семейств деталей','tbody tr',9,'обязательные световые приборы — отдельная категория');
  await checkReference(m40,'Открыть бланк: карточка найденной детали','tbody tr',9,'не доказано / отклонено');
  await checkReference(m41,'Открыть практику: пять полных сценариев адаптации','h3',5,'Неподтверждённый переходник');
@@ -238,6 +251,7 @@ try{
  mark('M52 actual click-activated self-contained WebGL course model, layer selector 1→4, distinct virtual presets, archived LTFT -20 retained and incomparable conditions marked, SVG fallback and offline CSP/license marker');
  assert.deepEqual(errors,[]);
  await writeFile(path.join(out,'course-reading-result.json'),JSON.stringify({passed:true,scope:courseScope,browserScenarios:courseScope==='m52'?['m52-list','m52-reader-model']:[],marks,errors},null,2));
+ }
 }catch(error){
  console.error('[course browser collected errors]',JSON.stringify(errors));
  console.error('[course browser actual buttons]',(await page.getByRole('button').allTextContents().catch(()=>[])).slice(0,25));
