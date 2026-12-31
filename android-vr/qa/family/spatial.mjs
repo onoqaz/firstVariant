@@ -188,6 +188,21 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
 }
 export async function openMixtureInspection(page,options={}){await openPhysicalInspection(page,options,mixtureService.position,mixtureService.label,mixtureService.dialog);}
 export async function closeMixtureInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:mixtureService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
+async function settlePhysicalPose(canvas){
+ // Movement released at the preceding published sample; the renderer can
+ // still publish its final physical position a frame later. Wait for two
+ // unchanged position publications, not a guessed sleep or hidden camera.
+ await canvas.evaluate(el=>new Promise((resolve,reject)=>{
+   let previous=el.getAttribute('data-position'),stable=0;
+   const observer=new MutationObserver(()=>{
+    const current=el.getAttribute('data-position');
+    stable=current===previous?stable+1:0;previous=current;
+    if(stable>=2){clearTimeout(timeout);observer.disconnect();resolve();}
+   });
+   const timeout=setTimeout(()=>{observer.disconnect();reject(Error('Physical camera position did not settle after approaching the work area'));},10000);
+   observer.observe(el,{attributes:true,attributeFilter:['data-position']});
+  }));
+}
 async function openBreakoutInspection(page,options,service){
  const popup=page.getByRole('dialog',{name:service.dialog});if(await popup.isVisible())return;
  const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
@@ -198,29 +213,29 @@ async function openBreakoutInspection(page,options,service){
  // Walk along the free aisle in front of the car before sighting the board.
  if(Math.hypot(x-service.position[0],z-service.position[2])>5.5){
   if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);
-  // Movement released at the preceding published sample; the renderer can
-  // still publish its final physical position a frame later. Wait for two
-  // unchanged position publications, not a guessed sleep or hidden camera.
-  await canvas.evaluate(el=>new Promise((resolve,reject)=>{
-   let previous=el.getAttribute('data-position'),stable=0;
-   const observer=new MutationObserver(()=>{
-    const current=el.getAttribute('data-position');
-    stable=current===previous?stable+1:0;previous=current;
-    if(stable>=2){clearTimeout(timeout);observer.disconnect();resolve();}
-   });
-   const timeout=setTimeout(()=>{observer.disconnect();reject(Error('Physical camera position did not settle after approaching the board'));},10000);
-   observer.observe(el,{attributes:true,attributeFilter:['data-position']});
-  }));
+  await settlePhysicalPose(canvas);
  }
  await openPhysicalInspection(page,options,service.position,service.label,service.dialog);
 }
 export async function openSleepInspection(page,options={}){await openBreakoutInspection(page,options,sleepService);}
 export async function openTimingInspection(page,options={}){await openBreakoutInspection(page,options,timingService);}
-export async function openTimingReferenceInspection(page,options={}){await openPhysicalInspection(page,options,timingReferenceService.position,timingReferenceService.label,timingReferenceService.dialog);}
+async function openProfessionalInspection(page,options,service){
+ const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
+ const canvas=page.getByTestId('workshop-canvas');await expect(canvas).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-position',/^-?\d/);
+ const [x,,z]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+ // The east side of the breakout board can finish outside the post's 6m range.
+ // Approach via the free aisle ahead of the vehicle, then aim at the actual post.
+ if(Math.hypot(x-service.position[0],z-service.position[2])>5){
+  if(options.touch)await walkToTouch(page,1,2.8);else await walkTo(page,1,2.8);
+  await settlePhysicalPose(canvas);
+ }
+ await openPhysicalInspection(page,options,service.position,service.label,service.dialog);
+}
+export async function openTimingReferenceInspection(page,options={}){await openProfessionalInspection(page,options,timingReferenceService);}
 export async function closeTimingInspection(page,options={}){await closeSignalPopup(page,options,timingService);}
 export async function closeTimingReferenceInspection(page,options={}){await closeSignalPopup(page,options,timingReferenceService);}
 export async function openSignalInspection(page,options={}){await openBreakoutInspection(page,options,signalService);}
-export async function openMechanicalInspection(page,options={}){await openPhysicalInspection(page,options,mechanicalService.position,mechanicalService.label,mechanicalService.dialog);}
+export async function openMechanicalInspection(page,options={}){await openProfessionalInspection(page,options,mechanicalService);}
 async function closeSignalPopup(page,options,service){const popup=page.getByRole('dialog',{name:service.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(options.touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function closeSignalInspection(page,options={}){await closeSignalPopup(page,options,signalService);}
 export async function closeMechanicalInspection(page,options={}){await closeSignalPopup(page,options,mechanicalService);}
