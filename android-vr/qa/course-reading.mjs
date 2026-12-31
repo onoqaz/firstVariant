@@ -35,6 +35,7 @@ try{
   ...ids.map(async id=>[id,await data('/data/modules/'+id+'.json'),await data('/data/quizzes/'+id+'.json')])
  ]);
  const byId=Object.fromEntries(modules.map(([id,m])=>[id,m]));
+ const m33=courseScope==='legacy'?await data('/data/modules/33.json'):null;
  const m52=await data('/data/modules/52.json');assert.equal(m52.id,'52');
  const lpgChapterIdx=m52.subchapters.findIndex(c=>c.content.includes('fig_02_lpg_diagnostics.svg'));
  assert.ok(lpgChapterIdx>=0,'actual generated LPG chapter');
@@ -71,6 +72,7 @@ try{
  // grades/XP/diagnostic evidence claimed, and no PUT reaches a real progress DB.
  const fixture={theme:'dark',xp:0,garageBalance:50000,completedModules:index.map(m=>m.id),
   completedChapters:{...Object.fromEntries(Object.values(byId).map(m=>[m.id,m.subchapters.map(c=>c.id)])),
+   ...(m33?{'33':m33.subchapters.map(c=>c.id)}:{}),
    '52':m52.subchapters.slice(0,lpgChapterIdx).map(c=>c.id)},
   questionStats:{},gameResults:{},solvedCases:{},completedLabs:[],completedMissions:[],checklists:{}};
  await context.route('**/api/progress',route=>route.fulfill({json:route.request().method()==='GET'?{exists:true,state:fixture}:{ok:true}}));
@@ -135,13 +137,13 @@ try{
  mark('M16/M25 five actual native collapsed references with 7+6+3 table rows, 5 answers, J1979 scope and safety; representative preserved cross-module links visible');
  // C02: back-reference is navigable only through the existing, already-unlocked reader.
  // No early-reader bypass, no separate assessment and no new browser scenario.
- const m33=await data('/data/modules/33.json');
+ assert.ok(m33,'actual M33 source fixture');
  await openChapter(m33,'(/course/05)');
  const batteryBackref=page.locator('article a[href="/course/05"]').filter({hasText:'М05'});
  await batteryBackref.waitFor({state:'visible'});assert.equal(await batteryBackref.count(),1);
  await batteryBackref.click();await page.waitForURL(url=>url.pathname.endsWith('/course/05'));
  await page.locator('article').first().waitFor({state:'visible'});
- await visible('Модуль 05 ·');
+ await page.getByText('Модуль 05',{exact:true}).waitFor({state:'visible'});
  mark('C02 M33 actual chapter back-reference to M05, normal unlocked-reader navigation; no progress bypass');
  await checkReference(m40,'Открыть справочник: девять семейств деталей','tbody tr',9,'обязательные световые приборы — отдельная категория');
  await checkReference(m40,'Открыть бланк: карточка найденной детали','tbody tr',9,'не доказано / отклонено');
