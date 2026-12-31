@@ -1,0 +1,15 @@
+{
+  "uid": "event.a13.starter.ground.reference",
+  "entity": "work.course.editorial",
+  "op": 2,
+  "state": "active",
+  "summary": "М05: назначение 30/50, опора показаний стартера и отдельная масса корпуса",
+  "reason": "Входное напряжение не доказывает питание электродвигателя; точное условие Q11, первичные DENSO/HELLA, три SVG-подписи",
+  "ref": "81b6419f30f5754776913744ae0dbfa589784c3b",
+  "next": "Включить source в общий выпуск с реальным чтением М05",
+  "related": [
+    "course.M05",
+    "world.object.sandboxVehicle"
+  ],
+  "at": "2026-12-31T22:47:13.272Z"
+}
