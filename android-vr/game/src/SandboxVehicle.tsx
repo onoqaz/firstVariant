@@ -38,7 +38,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,d
  useEffect(()=>{if(view==='oil'&&oil.dipOut)dipRef.current?.scrollIntoView({block:'nearest'});},[view,oil.dipOut]);
  // Render a distinct core color as well as power, avoiding saturation of dim lamps.
  const lampPower=model.lamp.mainRelative,peakPower=Math.max(lampPower,model.leftLamp.mainRelative);
- const lampVisual=(power:number)=>{const level=Math.min(1,power);return {status:power<=0?'off':power<.6||power<.78*peakPower?'dim':'on',color:level<=0?'#425354':`rgb(${Math.round(92+163*level)},${Math.round(83+157*level)},${Math.round(63+134*level)})`};};
+ const lampVisual=(power:number)=>{const level=Math.min(1,power);return {status:power<=0?'off':power<.78||power<.78*peakPower?'dim':'on',color:level<=0?'#425354':`rgb(${Math.round(92+163*level)},${Math.round(83+157*level)},${Math.round(63+134*level)})`};};
  const lampStatus=lampVisual(lampPower).status;
  const lampLabels:Record<LampSide,string>={left:text('text.sandbox.lighting.left'),right:text('text.sandbox.lighting.right')};
  const fuseLabels:Record<LampSide,string>={left:text('text.sandbox.fuse.left'),right:text('text.sandbox.fuse.right')};
