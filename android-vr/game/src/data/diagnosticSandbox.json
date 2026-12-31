@@ -4,6 +4,7 @@
   "complaintTextUid": "text.sandbox.noStart.complaint",
   "cases": [
     {
+      "coolingFault": null,
       "uid": "sandbox.noStart.battery",
       "batteryWeak": true,
       "coilOpen": false,
@@ -17,6 +18,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.noStart.coil",
       "batteryWeak": false,
       "coilOpen": true,
@@ -30,6 +32,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.noStart.pump",
       "batteryWeak": false,
       "coilOpen": false,
@@ -43,6 +46,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.noStart.starterSupply",
       "batteryWeak": false,
       "coilOpen": false,
@@ -56,6 +60,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.rough.lead",
       "batteryWeak": false,
       "coilOpen": false,
@@ -72,6 +77,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.rough.plug",
       "batteryWeak": false,
       "coilOpen": false,
@@ -88,6 +94,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.rough.valve",
       "batteryWeak": false,
       "coilOpen": false,
@@ -104,6 +111,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.rough.intake",
       "batteryWeak": false,
       "coilOpen": false,
@@ -121,6 +129,7 @@
       "oilInitialLevel": 80
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.oil.coverSeal",
       "batteryWeak": false,
       "coilOpen": false,
@@ -137,6 +146,7 @@
       "oilInitialLevel": 60
     },
     {
+      "coolingFault": null,
       "uid": "sandbox.oil.valveSeal",
       "batteryWeak": false,
       "coilOpen": false,
@@ -151,6 +161,20 @@
         "loss": 15
       },
       "oilInitialLevel": 60
+    },
+    {
+      "coolingFault": "thermostat",
+      "uid": "sandbox.overheat.thermostat",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "overheat",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     }
   ],
   "nodes": {
@@ -208,7 +232,8 @@
     "charging",
     "lighting",
     "air",
-    "oil"
+    "oil",
+    "cooling"
   ],
   "complaints": {
     "noStart": {
@@ -228,6 +253,12 @@
       "initialTextUid": "text.sandbox.oil.initial",
       "completeTextUid": "text.sandbox.oil.complete",
       "notReadyTextUid": "text.sandbox.oil.notReady"
+    },
+    "overheat": {
+      "titleTextUid": "text.sandbox.cooling.complaint",
+      "initialTextUid": "text.sandbox.cooling.initial",
+      "completeTextUid": "text.sandbox.cooling.complete",
+      "notReadyTextUid": "text.sandbox.cooling.notReady"
     }
   },
   "secondary": {
@@ -294,5 +325,23 @@
         "architectureSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=61"
       }
     }
+  },
+  "cooling": {
+    "ambient": 20,
+    "openingStart": 40,
+    "openingFull": 60,
+    "heatInput": 20,
+    "radiatorRemoval": 20,
+    "limit": 100,
+    "coolStep": 40,
+    "parts": {
+      "thermostat": {
+        "labelTextUid": "text.sandbox.cooling.thermostat"
+      },
+      "radiator": {
+        "labelTextUid": "text.sandbox.cooling.radiator"
+      }
+    },
+    "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55"
   }
 }

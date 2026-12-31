@@ -120,12 +120,12 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
- // A03 is rendered through the actual reader: level, pressure and loss.
+ // A04: normal gas sealing does not exclude oil consumption.
  await route.tap({timeout:15000});
- const m14=page.locator('.course-panel .archive-order[data-module-id="14"]');
- await m14.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-14').tap({timeout:15000});
- await expect(page.getByTestId('course-material')).toHaveAttribute('data-module-id','14');
- await expect(page.getByTestId('course-source-text')).toContainText('Долив восстанавливает уровень, но не устраняет причину');
- await expect(page.getByTestId('course-source-text')).toContainText('Щуп показывает уровень, а не давление');
+ const m51=page.locator('.course-panel .archive-order[data-module-id="51"]');
+ await m51.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-51').tap({timeout:15000});
+ await expect(page.getByTestId('course-material')).toHaveAttribute('data-module-id','51');
+ await expect(page.getByTestId('course-source-text')).toContainText('нормальные результаты не исключают расход масла');
+ await expect(page.getByTestId('course-source-text')).toContainText('Сизый выхлоп сам по себе не доказывает');
  expect(errors).toEqual([]);
 });

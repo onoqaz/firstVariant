@@ -11,7 +11,7 @@ export async function openCar(page,touch=false,complaint='Не заводитс�
  await aim(page,data.x,data.y,data.z,title);
  await expect(id('sandboxDrive-caption')).toBeFocused();
  await expect(id('sandbox-complaint')).toHaveText(complaint);
- const zones=['starting','ignition','fuel','mechanical','charging','lighting','air','oil'];
+ const zones=['starting','ignition','fuel','mechanical','charging','lighting','air','oil','cooling'];
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
 

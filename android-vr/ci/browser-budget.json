@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W150-internal-oil-and-course-A03",
+  "profile": "W151-cooling-and-course-A04",
   "families": {},
   "systems": {
-    "sandbox-oil": [
+    "sandbox-cooling": [
       "all"
     ],
     "course-route": [

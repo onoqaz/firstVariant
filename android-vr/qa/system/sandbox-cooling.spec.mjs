@@ -1,0 +1,32 @@
+import {test,expect} from '@playwright/test';
+import {watchErrors,playerSlots} from '../family/support.mjs';
+import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
+test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+const heat=async({id},n)=>expect(id('sandbox-cooling-heat')).toHaveText(n+' дел.');
+const cycle=async({tap},n)=>{for(let i=0;i<n;i++)await tap('sandbox-cooling-cycle');};
+test('Whole vehicle cooling: overheating, thermal observations and thermostat replacement',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,10,'Мотор греется');const normal=await playerSlots(page);
+ await tap('sandbox-zone-cooling');await heat(c,20);await tap('sandbox-cooling-inlet');await expect(id('sandbox-cooling-reading')).toHaveText('Верх радиатора: 20 дел.');
+ await tap('sandbox-start');await state('running');await tap('sandbox-finish');await message('Мотор ещё не держит');
+ await cycle(c,3);await heat(c,80);await tap('sandbox-cooling-head');await expect(id('sandbox-cooling-reading')).toHaveText('Головка блока: 80 дел.');
+ await tap('sandbox-cooling-inlet');await expect(id('sandbox-cooling-reading')).toHaveText('Верх радиатора: 20 дел.');
+ await id('sandbox-cooling-gauge').scrollIntoViewIfNeeded();await testInfo.attach('thermal-observation',{body:await page.screenshot(),contentType:'image/png'});
+ await cycle(c,1);await heat(c,100);await state('stopped');await message('перегрев');
+ await tap('sandbox-start');await state('stopped');await tap('sandbox-power');await tap('sandbox-cooling-thermostat');await tap('sandbox-cooling-remove');await message('должна остыть');
+ await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await heat(c,20);
+ await tap('sandbox-cooling-radiator');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-replacement');
+ await tap('sandbox-cooling-thermostat');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-bench');await message('ход клапана не меняется');
+ await id('sandbox-cooling-valve').scrollIntoViewIfNeeded();await testInfo.attach('closed-thermostat',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-power');await message('Собери контур');await tap('sandbox-cooling-original');await tap('sandbox-power');
+ await tap('sandbox-start');await cycle(c,4);await state('stopped');await heat(c,100);
+ await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await tap('sandbox-power');await tap('sandbox-cooling-thermostat');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-replacement');await tap('sandbox-power');
+ await tap('sandbox-start');await state('running');await cycle(c,2);await heat(c,60);await tap('sandbox-finish');await message('Мотор ещё не держит');await cycle(c,1);await heat(c,60);await message('Температура стабилизировалась');
+ await tap('sandbox-cooling-inlet');await expect(id('sandbox-cooling-reading')).toHaveText('Верх радиатора: 60 дел.');await tap('sandbox-cooling-outlet');await expect(id('sandbox-cooling-reading')).toHaveText('Низ радиатора: 42 дел.');
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');await expect(id('sandbox-done')).toContainText('без награды');
+ expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+test('Whole vehicle cooling: healthy circulation remains independent of rough running',async({page})=>{
+ test.setTimeout(90000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,4);const normal=await playerSlots(page);await tap('sandbox-zone-cooling');await tap('sandbox-start');await state('rough');await cycle(c,3);await heat(c,60);await message('Температура стабилизировалась');await tap('sandbox-cooling-outlet');await expect(id('sandbox-cooling-reading')).toHaveText('Низ радиатора: 42 дел.');await tap('sandbox-finish');await message('Жалоба клиента осталась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
