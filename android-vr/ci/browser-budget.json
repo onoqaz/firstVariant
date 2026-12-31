@@ -1,12 +1,9 @@
 {
   "schema": 1,
-  "profile": "W141-whole-vehicle-no-start-hit-target",
+  "profile": "W142-whole-vehicle-fuel-causality",
   "families": {},
   "systems": {
     "sandbox-drive": [
-      "all"
-    ],
-    "course-route": [
       "all"
     ]
   },

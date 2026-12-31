@@ -4,7 +4,7 @@ import LabMeter,{LabTerminal} from './LabMeter';
 import {labMeterInitial} from './labMeter';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,type SandboxState,type SandboxAction} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',running:'Двигатель работает'};
 type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging';
@@ -13,18 +13,19 @@ function Hit({id,label,children,onClick}:{id:string;label:string;children:ReactN
  return <g role="button" tabIndex={0} aria-label={label} data-testid={id} className="lab-terminal" onClick={onClick} onKeyDown={(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onClick();}}}>{children}</g>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void}){
- const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition;
+ const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s);
  const safe=s.isolated&&!s.command,heldMeter=s.meterHeld?s.meter:labMeterInitial();
  const ignitionReading={conducting:'Проводит',open:'OL · разрыв',unconnected:'— —','pair-missing':'Нет сигнала','pair-ok':'Сигнал есть'}[model.ignitionReading];
  const battery=(action:Extract<SandboxAction,{type:'battery'}>['action'])=>go({type:'battery',action});
  const ignition=(action:Extract<SandboxAction,{type:'ignition'}>['action'])=>go({type:'ignition',action});
+ const pump=(action:Extract<SandboxAction,{type:'pump'}>['action'])=>go({type:'pump',action});
  const meter=(action:Extract<SandboxAction,{type:'meter'}>['action'])=>go({type:'meter',action});
  const select=(v:View)=>{setView(v);};
  return <section className="card sandbox-vehicle" data-testid="sandbox-vehicle">
   <span className="kicker">ЗАКАЗ КЛИЕНТА · {sandboxVehicleName()}</span>
   <h2 data-testid="sandbox-complaint">{text('text.sandbox.noStart.complaint')}</h2>
   <div className="task" role="status" data-testid="sandbox-engine" data-state={model.engine}><b>{outputLabels[model.engine]}</b></div>
-  {s.done?<div className="success" data-testid="sandbox-done"><strong>{text('text.sandbox.complete')}</strong>{s.index+1<SANDBOX.cases.length?<button data-testid="sandbox-next" onClick={()=>{go({type:'next'});select('overview');}}>Следующий автомобиль</button>:<span>Оба заказа закрыты. Следующие случаи появятся в следующих версиях.</span>}</div>:<>
+  {s.done?<div className="success" data-testid="sandbox-done"><strong>{text('text.sandbox.complete')}</strong>{s.index+1<SANDBOX.cases.length?<button data-testid="sandbox-next" onClick={()=>{go({type:'next'});select('overview');}}>Следующий автомобиль</button>:<span>{text('text.sandbox.allDone')}</span>}</div>:<>
    <div className="control-grid sandbox-commands"><button data-testid="sandbox-start" aria-pressed={s.command} onClick={()=>go({type:'start'})}>{s.command?'Остановить':'Повернуть ключ: пуск'}</button><button data-testid="sandbox-power" aria-pressed={s.isolated} onClick={()=>go({type:'power'})}>{s.isolated?'Подключить питание':'Отключить питание'}</button></div>
    <svg className="sandbox-map scope-plot" viewBox="0 0 340 230" role="img" aria-label="Подкапотное пространство ВАЗ-2101, все зоны диагностики">
     <rect x="8" y="5" width="324" height="218" rx="13" fill="#293b3d" stroke="#7f9b97"/><rect x="21" y="18" width="298" height="192" rx="8" fill="#18282b" stroke="#516664"/>
@@ -46,7 +47,15 @@ export default function SandboxVehicle({state:s,onAction:go,close}:{state:Sandbo
     {w.stage==='idle'&&<><button data-testid="sandbox-ignition-cap" disabled={!safe} onClick={()=>ignition({type:'cap'})}>{w.capOpen?'Установить крышку':'Снять крышку распределителя'}</button><div className="control-grid">{ignitionTargets.map(t=><button key={t} data-testid={'sandbox-ignition-remove-'+t} disabled={!safe||!w.capOpen&&t!=='coil'} onClick={()=>ignition({type:'remove',target:t})}>Снять: {IGNITION_COMPONENTS[t].label}</button>)}</div></>}
     {w.target&&<><b>{IGNITION_COMPONENTS[w.target].label}</b>{w.stage==='removed'?<><button onClick={()=>ignition({type:'inspect'})}>Осмотреть</button>{s.meterHeld&&<div className="meter"><div className="meter-top">Проверка снятой детали · Ω</div><div className="lcd" data-testid="sandbox-ignition-reading">{ignitionReading}</div><div className="control-grid"><button data-testid="sandbox-ignition-probe-a" onClick={()=>ignition({type:'probe',point:'a'})}>Вывод 1</button><button data-testid="sandbox-ignition-probe-b" onClick={()=>ignition({type:'probe',point:'b'})}>Вывод 2</button><button data-testid="sandbox-ignition-clear" onClick={()=>ignition({type:'clear'})}>Снять щупы</button></div>{w.target==='breaker'&&<button onClick={()=>ignition({type:'cam',mode:w.cam==='closed'?'open':'closed'})}>Изменить положение контактов</button>}</div>}<div className="control-grid"><button data-testid="sandbox-ignition-original" onClick={()=>ignition({type:'fit',part:'original'})}>Прежняя деталь</button><button data-testid="sandbox-ignition-replacement" onClick={()=>ignition({type:'fit',part:'replacement'})}>Совместимая новая деталь</button></div></>:<button data-testid="sandbox-ignition-install" onClick={()=>ignition({type:'install'})}>Установить деталь</button>}</>}
    </section>}
-   {view==='fuel'&&<section className="card"><h3>Топливоподача</h3><p>Карбюратор, механический насос. Доступна модельная проба подачи в режиме прокрутки.</p><button data-testid="sandbox-fuel" onClick={()=>go({type:'fuel'})}>Наблюдать подачу</button></section>}
+   {view==='fuel'&&<section className="card" data-testid="sandbox-fuel-service"><h3>{text('text.sandbox.pumpTitle')}</h3>
+    <button data-testid="sandbox-fuel" onClick={()=>go({type:'fuel'})}>Наблюдать подачу</button>
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 128" aria-label="Закрытый модельный узел бензонасоса">
+     <rect x="10" y="8" width="320" height="110" rx="8" fill="#253b40" stroke="#577173"/><rect x="24" y="24" width="124" height="76" rx="7" fill="#385255" stroke="#819692"/><text x="86" y="111" textAnchor="middle">Посадочное место</text>
+     {p.stage==='mounted'?<Hit id="sandbox-pump-remove" label="Снять модельный насос" onClick={()=>pump({type:'remove'})}><rect x="47" y="31" width="80" height="52" rx="12" fill="#81948d" stroke="#aebbb4" strokeWidth="2"/><circle cx="87" cy="57" r="17" fill="#53665f" stroke="#c2c9b7"/><text x="87" y="61" textAnchor="middle" fill="#e8ecdf">Насос</text></Hit>:<><rect x="47" y="31" width="80" height="52" rx="12" fill="none" stroke="#839d93" strokeDasharray="5 4"/><text x="87" y="61" textAnchor="middle">Снят</text>{p.candidate&&<Hit id="sandbox-pump-install" label="Установить выбранный модельный насос" onClick={()=>pump({type:'install'})}><rect x="190" y="31" width="116" height="55" rx="9" fill="#526e64" stroke="#b1c5b8"/><text x="248" y="54" textAnchor="middle">Установить</text><text x="248" y="71" textAnchor="middle">узел</text></Hit>}</>}
+    </svg>
+    {p.stage==='removed'&&<><button data-testid="sandbox-pump-inspect" onClick={()=>pump({type:'inspect'})}>Осмотреть снятый узел</button><div className="control-grid"><button data-testid="sandbox-pump-original" aria-pressed={p.candidate==='original'} className={p.candidate==='original'?'active-control':''} onClick={()=>pump({type:'select',part:'original'})}>Прежний узел</button><button data-testid="sandbox-pump-replacement" aria-pressed={p.candidate==='replacement'} className={p.candidate==='replacement'?'active-control':''} onClick={()=>pump({type:'select',part:'replacement'})}>Совместимый новый узел</button></div></>}
+    <p className="tiny">{text('text.sandbox.pumpGuard')}</p>
+   </section>}
    {view==='mechanical'&&<section className="card"><h3>Механика двигателя</h3><p>В пилоте доступно сравнение условных импульсов компрессии при прокрутке.</p><button data-testid="sandbox-compression" onClick={()=>go({type:'compression'})}>Наблюдать компрессию</button></section>}
    {view==='charging'&&<section className="card"><h3>Генератор</h3><p>Измерь напряжение B+ и АКБ в выбранном режиме. Зарядка возможна при работающем двигателе.</p></section>}
    <div className="control-grid"><button data-testid="sandbox-retry" onClick={()=>{go({type:'retry'});select('overview');}}>Повторить заказ</button><button data-testid="sandbox-finish" className="primary" onClick={()=>go({type:'finish'})}>Выдать автомобиль</button></div>

@@ -6,12 +6,20 @@
     {
       "uid": "sandbox.noStart.battery",
       "batteryWeak": true,
-      "coilOpen": false
+      "coilOpen": false,
+      "pumpFailed": false
     },
     {
       "uid": "sandbox.noStart.coil",
       "batteryWeak": false,
-      "coilOpen": true
+      "coilOpen": true,
+      "pumpFailed": false
+    },
+    {
+      "uid": "sandbox.noStart.pump",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": true
     }
   ],
   "nodes": {

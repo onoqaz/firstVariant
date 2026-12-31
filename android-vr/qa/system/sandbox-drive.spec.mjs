@@ -16,7 +16,7 @@ async function openCar(page,touch=false){
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
 test.use({hasTouch:true});
-test('Whole vehicle no-start: two hidden cases, physical entry, wrong repair, real function and persistence',async({page},testInfo)=>{
+test('Whole vehicle no-start: three hidden cases, physical entry, wrong repair, real function and persistence',async({page},testInfo)=>{
  test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
  const slots=async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s?{xp:s.xp,history:s.history.length,sandbox:s.sandbox?{done:s.sandbox.done,index:s.sandbox.index}:null}:null});
  await page.goto('/');await acceptFirstOrder(page);await openCar(page);
@@ -51,5 +51,20 @@ test('Whole vehicle no-start: two hidden cases, physical entry, wrong repair, re
  await id('sandbox-zone-ignition').tap();await id('sandbox-ignition-remove-coil').tap();await id('sandbox-ignition-replacement').tap();await id('sandbox-ignition-install').tap();await id('sandbox-power').tap();await id('sandbox-start').tap();await state('running');
  await testInfo.attach('whole-vehicle-mobile-repaired',{body:await page.screenshot(),contentType:'image/png'});
  await id('sandbox-finish').tap();await expect(id('sandbox-done')).toBeVisible();await expect.poll(slots).toEqual({xp:200,history:0,sandbox:{done:true,index:1}});
+ // Third complaint is identical; starter, spark and compression remain healthy.
+ await id('sandbox-next').tap();await state('stopped');await expect(id('sandbox-complaint')).toHaveText('Не заводится');await id('sandbox-start').tap();await state('cranking');
+ await id('sandbox-zone-ignition').tap();await expect(id('sandbox-ignition')).toContainText('Искра на виртуальном индикаторе присутствует');
+ await id('sandbox-zone-mechanical').tap();await id('sandbox-compression').tap();await expect(id('sandbox-message')).toContainText('четырёх цилиндров');
+ await id('sandbox-zone-fuel').tap();await id('sandbox-fuel').tap();await expect(id('sandbox-message')).toContainText('подача топлива отсутствует');await id('sandbox-finish').tap();await expect(id('sandbox-message')).toContainText('Жалоба клиента осталась');
+ // The closed virtual fuel component can be manipulated only after stop/isolation.
+ await id('sandbox-pump-remove').tap();await expect(id('sandbox-message')).toContainText('Останови двигатель');await expect(id('sandbox-pump-original')).toHaveCount(0);
+ await id('sandbox-start').tap();await id('sandbox-power').tap();await id('sandbox-pump-remove').tap();
+ await id('sandbox-pump-inspect').tap();await expect(id('sandbox-message')).toContainText('По внешнему виду подачу не определить');
+ await id('sandbox-pump-original').tap();await id('sandbox-pump-install').tap();await id('sandbox-power').tap();await id('sandbox-start').tap();await state('cranking');
+ await id('sandbox-fuel').tap();await expect(id('sandbox-message')).toContainText('подача топлива отсутствует');
+ await id('sandbox-start').tap();await id('sandbox-power').tap();await id('sandbox-pump-remove').tap();await id('sandbox-pump-replacement').tap();await id('sandbox-pump-install').tap();await id('sandbox-power').tap();await id('sandbox-start').tap();await state('running');
+ await id('sandbox-fuel').tap();await expect(id('sandbox-message')).toContainText('подача топлива присутствует');
+ await testInfo.attach('whole-vehicle-fuel-repaired',{body:await page.screenshot(),contentType:'image/png'});
+ await id('sandbox-finish').tap();await expect(id('sandbox-done')).toBeVisible();await expect(id('sandbox-next')).toHaveCount(0);await expect.poll(slots).toEqual({xp:300,history:0,sandbox:{done:true,index:2}});
  expect(errors).toEqual([]);
 });

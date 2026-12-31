@@ -11,27 +11,36 @@ export const sandboxVehicleName=()=>text(models[data.vehicleModelUid as keyof ty
 export const sandboxPointLabels=Object.fromEntries(Object.entries(data.nodes).map(([id,row])=>[id,text(row.labelTextUid as TextUid)]));
 export const sandboxWireLabels={starter:text('text.sandbox.starterWire')};
 type EngineState='stopped'|'blocked'|'noCrank'|'cranking'|'running';
-export type SandboxState={index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;battery:BatteryWork;ignition:IgnitionWork;records:string[];message:string};
-export type SandboxAction={type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'takeMeter'|'returnMeter'|'record'|'fuel'|'compression'}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction};
+// Closed virtual component; no real fluid or service procedure. The old
+// specimen retains its own properties even after fitting a replacement.
+export type PumpPart='original'|'replacement';
+export type PumpWork={stage:'mounted'|'removed';installed:PumpPart;candidate:PumpPart|null};
+export type PumpAction={type:'remove'|'inspect'|'install'}|{type:'select';part:PumpPart};
+export const pumpInitial=():PumpWork=>({stage:'mounted',installed:'original',candidate:null});
+export const pumpState=(s:SandboxState)=>s.pump||pumpInitial();
+const pumpOpen=(s:SandboxState)=>pumpState(s).stage!=='mounted';
+const validPump=(p:PumpWork)=>['mounted','removed'].includes(p.stage)&&['original','replacement'].includes(p.installed)&&(p.candidate===null||['original','replacement'].includes(p.candidate))&&(p.stage==='removed'||p.candidate===null);
+export type SandboxState={index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;battery:BatteryWork;ignition:IgnitionWork;pump?:PumpWork;records:string[];message:string};
+export type SandboxAction={type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'takeMeter'|'returnMeter'|'record'|'fuel'|'compression'}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction}|{type:'pump';action:PumpAction};
 export const sandboxInitial=(index=0):SandboxState=>({index,done:false,isolated:false,command:false,meterHeld:false,meter:labMeterInitial(),battery:batteryInitial(),ignition:ignitionInitial(),records:[],message:text('text.sandbox.initial')});
 const caseFor=(s:SandboxState)=>data.cases[s.index];
 const ignitionFault=(s:SandboxState)=>caseFor(s).coilOpen?'ignitionCoil' as const:undefined;
 export function sandboxSnapshot(s:SandboxState){
  const fault=caseFor(s).batteryWeak&&!s.battery.charged?'battery':undefined;
- const assembled=!s.battery.detached&&!ignitionOpen(s.ignition);
+ const assembled=!s.battery.detached&&!ignitionOpen(s.ignition)&&!pumpOpen(s);
  const canPower=!s.isolated&&!s.battery.detached;
  const trial=starterCircuit(fault,s.command&&canPower&&assembled);
  const canCrank=trial.starterVoltage>=9&&s.command&&canPower&&assembled;
  const spark=canCrank&&(!caseFor(s).coilOpen||s.ignition.serviced.includes('coil'));
- // The pilot has healthy fuel/mechanical subsystems in both cases. Real
- // vehicle specifications and a universal starter limit are not inferred.
- const fuel=canCrank,compression=canCrank;
+ // The mechanical pump can feed the model only when driven and installed.
+ // Compression still has a healthy modeled response in all three cases.
+ const pump=pumpState(s),fuel=canCrank&&pump.stage==='mounted'&&(!caseFor(s).pumpFailed||pump.installed==='replacement'),compression=canCrank;
  const engine:EngineState=!s.command?'stopped':!canPower||!assembled?'blocked':!canCrank?'noCrank':spark&&fuel&&compression?'running':'cranking';
  const running=engine==='running',charging=chargeFixture('chargeControl',true,'idle');
  const actual=starterCircuit(fault,s.command&&canPower&&assembled&&!running);
  const supply=canPower?(running?charging.battery:actual.batteryPlus):0;
  const fixture={points:{batteryPlus:canPower?supply:actual.emf,batteryMinus:0,starterPlus:canPower?(running?supply:actual.starterPlus):0,starterMinus:canPower?actual.starterMinus:0,coilFeed:canPower&&s.command?supply:0,engineGround:0,generatorPlus:canPower?(running?charging.generator:supply):0},wires:{starter:canPower?actual.current:0}};
- return {engine,spark,fuel,compression,fixture,ignitionReading:ignitionContinuity(s.ignition,ignitionFault(s))};
+ return {engine,canCrank,spark,fuel,compression,fixture,ignitionReading:ignitionContinuity(s.ignition,ignitionFault(s))};
 }
 const probeFree=(s:SandboxState)=>!s.meter.red&&!s.meter.black&&!s.meter.wire&&!s.ignition.first&&!s.ignition.second;
 export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
@@ -53,10 +62,10 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   const tag=s.meter.mode==='clamp'?sandboxWireLabels.starter:sandboxPointLabels[s.meter.red||'']+' → '+sandboxPointLabels[s.meter.black||''];
   return {...s,records:[...s.records,tag+' · '+labValueText(v)].slice(-24)};
  }
- if(a.type==='start')return s.command?{...s,command:false,message:text('text.sandbox.stopped')}:s.isolated||s.battery.detached||ignitionOpen(s.ignition)?say(text('text.sandbox.assemble')):{...s,command:true,message:text('text.sandbox.key')};
+ if(a.type==='start')return s.command?{...s,command:false,message:text('text.sandbox.stopped')}:s.isolated||s.battery.detached||ignitionOpen(s.ignition)||pumpOpen(s)?say(text('text.sandbox.assemble')):{...s,command:true,message:text('text.sandbox.key')};
  if(a.type==='power'){
   if(s.command||!probeFree(s))return say(text('text.sandbox.safe'));
-  if(s.isolated&&(s.battery.detached||ignitionOpen(s.ignition)))return say(text('text.sandbox.assemble'));
+  if(s.isolated&&(s.battery.detached||ignitionOpen(s.ignition)||pumpOpen(s)))return say(text('text.sandbox.assemble'));
   return {...s,isolated:!s.isolated,message:text('text.sandbox.powerChanged')};
  }
  if(a.type==='battery'){
@@ -68,7 +77,16 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   const r=ignitionReduce(s.ignition,a.action,ignitionFault(s),s.isolated&&!s.command&&!s.meter.red&&!s.meter.black&&!s.meter.wire);
   return {...s,ignition:r.state,message:r.message};
  }
- if(a.type==='fuel')return say(text(model.fuel?'text.sandbox.fuelYes':'text.sandbox.needCrank'));
+ if(a.type==='pump'){
+  if(!s.isolated||s.command||!probeFree(s))return say(text('text.sandbox.safe'));
+  const p=pumpState(s),act=a.action;
+  if(act.type==='remove'&&p.stage==='mounted')return {...s,pump:{...p,stage:'removed',candidate:null},message:text('text.sandbox.pumpRemoved')};
+  if(act.type==='inspect'&&p.stage==='removed')return say(text('text.sandbox.pumpInspect'));
+  if(act.type==='select'&&p.stage==='removed'&&['original','replacement'].includes(act.part))return {...s,pump:{...p,candidate:act.part},message:text(act.part==='original'?'text.sandbox.pumpSelectedOld':'text.sandbox.pumpSelectedNew')};
+  if(act.type==='install'&&p.stage==='removed'&&p.candidate)return {...s,pump:{stage:'mounted',installed:p.candidate,candidate:null},message:text('text.sandbox.pumpInstalled')};
+  return s;
+ }
+ if(a.type==='fuel')return say(text(!model.canCrank?'text.sandbox.needCrank':model.fuel?'text.sandbox.fuelYes':'text.sandbox.fuelNo'));
  if(a.type==='compression')return say(text(model.compression?'text.sandbox.compressionYes':'text.sandbox.needCrank'));
  if(a.type==='finish'){
   if(model.engine!=='running')return say(text('text.sandbox.notReady'));
@@ -80,5 +98,5 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
 export function validSandbox(raw:unknown):raw is SandboxState{
  if(!raw||typeof raw!=='object')return false;
  const s=raw as SandboxState;
- return Number.isInteger(s.index)&&s.index>=0&&s.index<data.cases.length&&typeof s.done==='boolean'&&typeof s.isolated==='boolean'&&typeof s.command==='boolean'&&typeof s.meterHeld==='boolean'&&!!s.meter&&['off','V','clamp','ohm'].includes(s.meter.mode)&&['red','black'].includes(s.meter.next)&&[s.meter.red,s.meter.black].every(x=>x===null||Object.hasOwn(data.nodes,x))&&(s.meter.wire===null||s.meter.wire==='starter')&&validBatteryWork(s.battery)&&validIgnitionWork(s.ignition,ignitionFault(s))&&Array.isArray(s.records)&&s.records.length<=24&&s.records.every(x=>typeof x==='string'&&x.length<200)&&typeof s.message==='string'&&s.message.length<400;
+ return Number.isInteger(s.index)&&s.index>=0&&s.index<data.cases.length&&typeof s.done==='boolean'&&typeof s.isolated==='boolean'&&typeof s.command==='boolean'&&typeof s.meterHeld==='boolean'&&!!s.meter&&['off','V','clamp','ohm'].includes(s.meter.mode)&&['red','black'].includes(s.meter.next)&&[s.meter.red,s.meter.black].every(x=>x===null||Object.hasOwn(data.nodes,x))&&(s.meter.wire===null||s.meter.wire==='starter')&&validBatteryWork(s.battery)&&validIgnitionWork(s.ignition,ignitionFault(s))&&(s.pump===undefined||!!s.pump&&validPump(s.pump))&&Array.isArray(s.records)&&s.records.length<=24&&s.records.every(x=>typeof x==='string'&&x.length<200)&&typeof s.message==='string'&&s.message.length<400;
 }
