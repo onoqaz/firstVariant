@@ -1,7 +1,12 @@
 // Build-generated source registry joined with separately authored gameplay links.
 import generated from './data/generatedCourse.json';
+import firstReadingIds from '../../../shared/course-first-reading.json';
 export interface CourseModule{id:string;name:string;level:number|null;concepts:string;cases:string[];labs:string[];courseLabs:string[];specializations:string[];editorialReviewed:boolean;reviewStatus:string;next:string;file:string;sourceSha:string;question:string;questionSha:string;questionCount:number}
 export const COURSE_MODULES:readonly CourseModule[]=generated;
+if(new Set(firstReadingIds).size!==firstReadingIds.length)throw Error('Duplicate first-reading module');
+export const FIRST_READING_MODULES:readonly CourseModule[]=firstReadingIds.map(id=>{
+ const module=COURSE_MODULES.find(m=>m.id===id);if(!module)throw Error('Unknown first-reading module '+id);return module;
+});
 export type CourseLabId='divider'|'pullup'|'pwm'|'reverse'|'schemeDe'|'schemeAsia'|'schemeUs';
 export const COURSE_LAB_IDS:CourseLabId[]=['divider','pullup','pwm','reverse','schemeDe','schemeAsia','schemeUs'];
 export function dividerVoltage(source:number,topOhms:number,bottomOhms:number):number{
