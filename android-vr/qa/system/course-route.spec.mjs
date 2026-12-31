@@ -121,7 +121,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  // A04: normal gas sealing does not exclude oil consumption.
- await route.tap({timeout:15000});
+ await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
  const m51=page.locator('.course-panel .archive-order[data-module-id="51"]');
  await m51.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-51').tap({timeout:15000});
  await expect(page.getByTestId('course-material')).toHaveAttribute('data-module-id','51');
