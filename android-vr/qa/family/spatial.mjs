@@ -192,10 +192,26 @@ async function openBreakoutInspection(page,options,service){
  const popup=page.getByRole('dialog',{name:service.dialog});if(await popup.isVisible())return;
  const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
  const canvas=page.getByTestId('workshop-canvas');await expect(canvas).toHaveAttribute('data-ready','true');
+ await expect(canvas).toHaveAttribute('data-position',/^-?\d/);
  const [x,,z]=(await canvas.getAttribute('data-position')).split(',').map(Number);
  // The board is beyond the real 6m interaction range from the workshop spawn.
  // Walk along the free aisle in front of the car before sighting the board.
- if(Math.hypot(x-service.position[0],z-service.position[2])>5.5){if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);}
+ if(Math.hypot(x-service.position[0],z-service.position[2])>5.5){
+  if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);
+  // Movement released at the preceding published sample; the renderer can
+  // still publish its final physical position a frame later. Wait for two
+  // unchanged position publications, not a guessed sleep or hidden camera.
+  await canvas.evaluate(el=>new Promise((resolve,reject)=>{
+   let previous=el.getAttribute('data-position'),stable=0;
+   const observer=new MutationObserver(()=>{
+    const current=el.getAttribute('data-position');
+    stable=current===previous?stable+1:0;previous=current;
+    if(stable>=2){clearTimeout(timeout);observer.disconnect();resolve();}
+   });
+   const timeout=setTimeout(()=>{observer.disconnect();reject(Error('Physical camera position did not settle after approaching the board'));},10000);
+   observer.observe(el,{attributes:true,attributeFilter:['data-position']});
+  }));
+ }
  await openPhysicalInspection(page,options,service.position,service.label,service.dialog);
 }
 export async function openSleepInspection(page,options={}){await openBreakoutInspection(page,options,sleepService);}
