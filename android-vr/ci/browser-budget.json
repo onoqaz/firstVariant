@@ -1,7 +1,14 @@
 {
   "schema": 1,
-  "profile": "W126-meter-bag-only",
-  "families": {},
+  "profile": "W127-vehicle-command-start",
+  "families": {
+    "starter": [
+      "order.0006"
+    ],
+    "ignition": [
+      "order.0027"
+    ]
+  },
   "systems": {},
   "smoke": true,
   "course": "none"

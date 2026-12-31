@@ -1,8 +1,9 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {headlampLoadControl,physicalChargeWorkflow} from './orderWorkflow';
+import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow} from './orderWorkflow';
+import {ignitionOpen} from './ignitionWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
@@ -10,8 +11,18 @@ const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холосто
 export function chargeCommands(s:GameState):VehicleCommand[]{
  return (Object.keys(CHARGE_LABELS) as ChargeMode[]).map(mode=>({id:'charge-'+mode,label:CHARGE_LABELS[mode],short:chargeShort[mode],pressed:mode===(s.chargeMode||'off'),disabled:!!s.isolated||(s.phase==='repair'&&mode!=='off'),action:{type:'chargeMode',mode}}));
 }
+export function starterCommand(s:GameState):VehicleCommand{
+ return {id:'starter',label:s.lights?'Остановить пуск':'Включить пусковую нагрузку',short:s.lights?'Стоп':'Пуск',pressed:s.lights,disabled:!!s.isolated,action:{type:'toggleLights'}};
+}
+export function ignitionCommand(s:GameState):VehicleCommand{
+ return {id:'ignition',label:s.lights?'Остановить двигатель':'Запустить двигатель',short:s.lights?'Стоп':'Пуск',pressed:s.lights,disabled:!!s.isolated||!s.ignitionWork||ignitionOpen(s.ignitionWork),action:{type:'ignitionCrank'}};
+}
 export function vehicleCommands(s:GameState):VehicleCommand[]{
  if(headlampLoadControl(s))return [{id:'load-switch',label:s.lights?'Выключить нагрузку фар':'Включить нагрузку фар',short:'Нагрузка',pressed:s.lights,disabled:!!s.isolated,action:{type:'toggleLights'}}];
- if(physicalChargeWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase))return chargeCommands(s);
+ if(['diagnose','repair','retest'].includes(s.phase)){
+  if(physicalChargeWorkflow(s))return chargeCommands(s);
+  if(physicalStarterWorkflow(s))return [starterCommand(s)];
+  if(physicalIgnitionWorkflow(s))return [ignitionCommand(s)];
+ }
  return [];
 }

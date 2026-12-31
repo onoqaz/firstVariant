@@ -1,0 +1,22 @@
+{
+  "uid": "event.w127-vehicle-start-hud",
+  "entity": "work.game.ui",
+  "op": 2,
+  "state": "active",
+  "summary": "Пусковая нагрузка и команда запуска/остановки зажигания в HUD, общий профиль с крупным планом",
+  "reason": "Продолжение согласованного управления автомобилем; запуск не равен успешной работе двигателя",
+  "ref": "c777d0ea921051dbb3439f5878e2146d4c7ae707",
+  "next": "Native starter/ignition + normal browser and exact release",
+  "related": [
+    "order.0005",
+    "order.0006",
+    "order.0007",
+    "order.0026",
+    "order.0027",
+    "order.0028",
+    "order.0029",
+    "order.0030",
+    "order.0031"
+  ],
+  "at": "2026-12-31T05:02:14.817Z"
+}

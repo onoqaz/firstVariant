@@ -15,10 +15,11 @@ for(const sc of scenarios)test.describe(sc.caseId,()=>{
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
  await expect(page.getByTestId('ignition-world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
- await closePanel(page);await (sc.touch?aimAndUseTouch:aimAndUseFast)(page,...service.position,service.label);
- const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();
- await use('crank');await result('cranking');await use(sc.target==='coil'?'remove-coil':'cap');await expect(message).toContainText('отключи питание');
- await use('crank');await use('power');await use('cap');await phase('Ремонт');
+ await closePanel(page);const hud=page.getByTestId('hud-ignition');await expect(hud).toHaveAttribute('aria-pressed','false');await (sc.touch?hud.tap():hud.click());await expect(hud).toHaveAttribute('aria-pressed','true');await expect(canvas).toHaveAttribute('data-ignition-engine','cranking');
+ await (sc.touch?aimAndUseTouch:aimAndUseFast)(page,...service.position,service.label);
+ const popup=page.getByRole('dialog',{name:service.dialog});await expect(popup).toBeVisible();await expect(hud).toHaveCount(0);await expect(id('crank')).toHaveAttribute('aria-pressed','true');
+ await result('cranking');await use(sc.target==='coil'?'remove-coil':'cap');await expect(message).toContainText('отключи питание');
+ await use('crank');await use('power');await expect(id('crank')).toBeDisabled();await use('cap');await phase('Ремонт');
  if(!sc.touch){
   await use('remove-condenser');await use('fit-new');await use('install');await use('cap');await phase('Контроль результата');
   await use('power');await use('crank');await result('cranking');await use('finish');await expect(message).toContainText('не работает');await frame('wrong-part-no-start');

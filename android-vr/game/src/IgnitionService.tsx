@@ -1,5 +1,6 @@
 import type {KeyboardEvent,SVGProps} from 'react';
 import type {GameState,Action} from './model';
+import {ignitionCommand} from './vehicleCommands';
 import {IGNITION_SERVICE,ELECTRONIC_IGNITION,IGNITION_COMPONENTS,isElectronicIgnition,ignitionPairs,ignitionResult,ignitionResultText,ignitionOpen,ignitionContinuity,type IgnitionAction,type IgnitionTarget,type IgnitionProbe} from './ignitionWork';
 export function ElectronicIgnitionView({state:s,activate}:{state?:GameState;activate?:(target:IgnitionTarget|'cap',label:string)=>SVGProps<SVGGElement>&{'data-testid'?:string}}){
  const w=s?.ignitionWork,can=!!activate&&s?.phase!=='done',open=w?.capOpen,select=(target:IgnitionTarget|'cap',label:string)=>can&&activate?activate(target,label):{};
@@ -12,6 +13,7 @@ export function ElectronicIgnitionView({state:s,activate}:{state?:GameState;acti
 export function IgnitionService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const w=s.ignitionWork;if(!w)return null;
  const active=s.phase!=='done',electronic=isElectronicIgnition(s.variant),engine=ignitionResult(s),reading=ignitionContinuity(w,s.variant);
+ const command=ignitionCommand(s);
  const go=(a:IgnitionAction)=>run({type:'ignitionWork',action:a});
  const activate=(fn:()=>void,id:string,label:string)=>({role:'button' as const,tabIndex:0,'data-testid':id,'aria-label':label,onClick:fn,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}}});
  const remove=(target:IgnitionTarget)=>go({type:'remove',target});
@@ -19,7 +21,7 @@ export function IgnitionService({state:s,run}:{state:GameState;run:(a:Action)=>v
  return <section className="card" data-testid="ignition-service">
  <h3>{electronic?'ВАЗ-21073 · электронное зажигание':'ВАЗ-2101 · контактное зажигание'}</h3>
  <div className="task" data-testid="ignition-output" data-state={engine}><b>{ignitionResultText[engine]}</b>{electronic&&<div className="control-grid" aria-label="Работа пар цилиндров">{ignitionPairs(s).map(pair=><span key={pair.id} data-testid={'ignition-pair-'+pair.id} data-state={pair.state}>{pair.label}: {pair.state==='spark'?'искра есть':pair.state==='missing'?'искры нет':'остановлены'}</span>)}</div>}</div>
- {active&&<div className="control-grid"><button data-testid="ignition-crank" disabled={!!s.isolated||ignitionOpen(w)} onClick={()=>run({type:'ignitionCrank'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button data-testid="ignition-power" disabled={s.lights||ignitionOpen(w)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>}
+ {active&&<div className="control-grid"><button data-testid="ignition-crank" disabled={command.disabled} aria-pressed={command.pressed} onClick={()=>run(command.action)}>{command.label}</button><button data-testid="ignition-power" disabled={s.lights||ignitionOpen(w)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>}
  {electronic?<ElectronicIgnitionView state={s} activate={(target,label)=>activate(()=>target==='cap'?go({type:'cap'}):remove(target),target==='cap'?'ignition-cap':'ignition-remove-'+target,label)}/>:<svg className="harness-route" viewBox="0 0 340 215" aria-label="Распределитель, контактная группа, конденсатор и катушка зажигания">
  <rect x="5" y="5" width="330" height="205" rx="9" fill="#1a2c31" stroke="#5c7579"/>
  <circle cx="127" cy="107" r="75" fill="#687471" stroke="#aebdb1" strokeWidth="4"/>

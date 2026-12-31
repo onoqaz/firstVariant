@@ -3,12 +3,14 @@ import ContactInspection from './ContactInspection';
 import MeterPanel from './MeterPanel';
 import {isContactFault,contactProfile} from './contactInspection';
 import {starterVoltage,type GameState,type Action} from './model';
+import {starterCommand} from './vehicleCommands';
 export function GroundService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const battery=s.variant==='battery';if(!battery&&!isContactFault(s.variant))return null;
  const profile=isContactFault(s.variant)?contactProfile(s.variant):null,starter=battery||profile?.load==='starter',prefix=battery?'starter-battery':profile!.prefix,status=!s.lights||s.isolated?'off':starterVoltage(s)<10.8?'weak':'normal';
+ const command=starterCommand(s);
  return <section data-testid={prefix+'-service'}>
  {starter&&<div className="task" data-testid={prefix+'-output'} data-state={status}><b>{status==='off'?'Пуск остановлен':status==='weak'?'Стартер крутит вяло':'Пусковая цепь работает'}</b></div>}
- <div className="control-grid"><button data-testid={prefix+'-load'} disabled={!!s.isolated} onClick={()=>run({type:'toggleLights'})}>{starter?(s.lights?'Остановить пуск':'Включить пусковую нагрузку'):(s.lights?'Выключить фары':'Включить фары')}</button>
+ <div className="control-grid"><button data-testid={prefix+'-load'} disabled={command.disabled} aria-pressed={s.lights} onClick={()=>run(command.action)}>{starter?command.label:(s.lights?'Выключить фары':'Включить фары')}</button>
  <button data-testid={prefix+'-power'} disabled={!!(s.lights||s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
  {(s.red||s.black||s.clampWire)&&<button data-testid={prefix+'-clear'} onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}</div>
  {starter&&(s.phase==='diagnose'||s.phase==='retest')&&<MeterPanel state={s} run={run}/>}
