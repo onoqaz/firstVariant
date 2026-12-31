@@ -18,3 +18,4 @@ android-vr/game/src/data/generatedCourse.json
 android-vr/artifacts
 android-vr/qa/test-results
 android-vr/qa/playwright-report
+android-vr/game/public/course-images

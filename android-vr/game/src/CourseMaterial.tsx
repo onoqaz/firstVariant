@@ -4,7 +4,7 @@ import {COURSE_MODULES,type CourseModule} from './courseCoverage';
 import {splitCourseReading} from '../../../shared/course-reading.mjs';
 
 // Vite lazily compiles the author-owned source. The shared parser is also
-// used by the full course; this text-only view never inserts Markdown as HTML.
+// used by the full course; the reader never inserts Markdown as HTML.
 const sources=import.meta.glob<string>(['../../../курс по автоэлектрике/Module_*.md','!../../../курс по автоэлектрике/*_questions.md'],{query:'?raw',import:'default'});
 export const materialUrl=(module:CourseModule)=>'https://github.com/onoqaz/firstVariant/blob/main/'+encodeURIComponent('курс по автоэлектрике')+'/'+encodeURIComponent(module.file);
 type Navigate=(id:string)=>void;
@@ -34,7 +34,22 @@ function readingLinks(text:string,onNavigate?:Navigate):ReactNode[]{
  parts.push(text.slice(offset));
  return parts;
 }
-// Only unambiguous standalone headings, simple lists and pipe tables become
+// The authored SVG tree is materialized by the existing sync-course step.
+// Only the exact local relative pattern is accepted; SVG is an inert image,
+// not inserted markup or a directly navigable SVG document.
+function CourseFigure({alt,path,raw}:{alt:string;path:string;raw:string}){
+ const [zoom,setZoom]=useState(false),[failed,setFailed]=useState(false);
+ const src=import.meta.env.BASE_URL+'course-images/'+path;
+ if(failed)return <span role="status">{raw}</span>;
+ return <figure className="course-reading-figure" data-course-figure={path}>
+  <div className={'course-figure-image-scroll'+(zoom?' zoomed':'')} tabIndex={zoom?0:undefined} aria-label={alt}>
+   <img src={src} alt={alt} loading="lazy" decoding="async" onError={()=>setFailed(true)}/>
+  </div>
+  <figcaption>{alt}</figcaption>
+  <button type="button" className="secondary course-figure-zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?'Уменьшить':'Увеличить'}</button>
+ </figure>;
+}
+// Only unambiguous standalone headings, simple lists, authored images and pipe tables become
 // elements. Unknown syntax stays escaped text; fenced code stays literal.
 function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;testId?:string}){
  const lines=text.match(/[^\n]*\n|[^\n]+$/g)??[];
@@ -55,6 +70,10 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
   }
   const opening=body.match(/^ {0,3}(`{3,}|~{3,})/);
   if(opening){flush(i);fence=opening[1];fenced=true;buffer=line;continue;}
+  const figure=body.match(/^!\[([^\]\r\n]+)\]\((?:\.\/)?images\/(module_\d{2}\/[A-Za-z0-9_-]+\.svg)\)\s*$/);
+  if(figure&&(i===0||!bare(lines[i-1]).trim())&&(i+1===lines.length||!bare(lines[i+1]).trim())){
+   flush(i);blocks.push(<CourseFigure key={'figure-'+i+'-'+figure[2]} alt={figure[1]} path={figure[2]} raw={body}/>);continue;
+  }
   const heading=body.match(/^(#{1,6}) +([^#\s].*)$/);
   if(heading){
    flush(i);
@@ -71,10 +90,10 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
     if(rows.length&&rows.every(row=>row!==null&&row.length===header.length)&&(end===lines.length||!bare(lines[end]).trim())){
      flush(i);
      const align=separator.map(cell=>cell.endsWith(':')?cell.startsWith(':')?'center' as const:'right' as const:'left' as const);
-     blocks.push(<div className="course-reading-table-scroll" role="region" aria-label="Таблица курса" tabIndex={0} key={'table-'+i}>
+     blocks.push(<div className="course-reading-table-block" key={'table-'+i}><div className="course-reading-table-scroll" role="region" aria-label="Таблица курса, горизонтальная прокрутка" tabIndex={0}>
       <table className="course-reading-table"><thead><tr>{header.map((cell,col)=><th key={col} scope="col" style={{textAlign:align[col]}}>{readingLinks(cell,onNavigate)}</th>)}</tr></thead>
        <tbody>{rows.map((row,n)=><tr key={n}>{row!.map((cell,col)=><td key={col} style={{textAlign:align[col]}}>{readingLinks(cell,onNavigate)}</td>)}</tr>)}</tbody>
-      </table></div>);
+      </table></div><small className="course-table-scroll-hint">← Таблица прокручивается →</small></div>);
      i=end-1;continue;
     }
    }
@@ -111,7 +130,7 @@ export default function CourseMaterial({module,read,onRead,onNavigate}:{module:C
  return <section ref={section} className="course-material" data-testid="course-material" data-module-id={module.id} data-source-sha={module.sourceSha}>
   <h3>М{module.id} · {module.name}</h3>
   {!content&&!failed&&<p role="status">Загружаем исходный материал…</p>}
-  {content!==null?<><p className="tiny">Текстовый режим КПК. Иллюстрации и форматированные схемы доступны в полной версии.</p>
+  {content!==null?<><p className="tiny">Схемы можно увеличить; полная версия и исходник доступны ниже.</p>
    {reading?<><ReadingText text={reading.core} onNavigate={onNavigate} testId="course-source-text"/>
     {reading.references.map((reference,index)=><details key={reference.key??index} className="course-reference" data-reference-kind={reference.kind} data-reference-key={reference.key} open={reference.kind==='required'}>
       <summary>{reference.kind==='details'?'Справочник: ':reference.kind==='required'?'Обязательный материал: ':'Обязательная практика: '}{reference.label??'Банк задач'}</summary>

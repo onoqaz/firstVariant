@@ -52,7 +52,19 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const tableGeometry=await scrollTable.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,rect:el.getBoundingClientRect().width,viewport:innerWidth}));
  expect(tableGeometry.scroll).toBeGreaterThan(tableGeometry.width);
  expect(tableGeometry.rect).toBeLessThanOrEqual(tableGeometry.viewport);
+ expect((await batteryTable.getByRole('columnheader').first().boundingBox()).width).toBeGreaterThanOrEqual(112);
  await testInfo.attach('course-table-narrow',{body:await page.screenshot(),contentType:'image/png'});
+ const figure=core.locator('[data-course-figure="module_05/fig_01_ocv_soc_load_test.svg"]');
+ await expect(figure).toHaveCount(1);await figure.scrollIntoViewIfNeeded();
+ const illustration=figure.getByRole('img',{name:'Условные кривые OCV и реакция двух батарей',exact:true});
+ await expect(illustration).toHaveAttribute('src',/course-images\/module_05\/fig_01_ocv_soc_load_test\.svg$/);
+ await expect.poll(()=>illustration.evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);
+ const zoom=figure.getByRole('button',{name:'Увеличить',exact:true});await zoom.tap();await expect(figure.getByRole('button',{name:'Уменьшить',exact:true})).toHaveAttribute('aria-pressed','true');
+ const figureGeometry=await figure.locator('.course-figure-image-scroll').evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,rect:el.getBoundingClientRect().width,viewport:innerWidth}));
+ expect(figureGeometry.scroll).toBeGreaterThan(figureGeometry.width);expect(figureGeometry.rect).toBeLessThanOrEqual(figureGeometry.viewport);
+ await figure.locator('.course-figure-image-scroll').scrollIntoViewIfNeeded();
+ await testInfo.attach('course-figure-zoom-narrow',{body:await page.screenshot(),contentType:'image/png'});
+ await figure.getByRole('button',{name:'Уменьшить',exact:true}).tap();
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});
  const href='https://www.hella.com/resources-soe/assets/documents/2001_KI_Intelligenter_Batteriesensor_IBS_24V_FORVIA_HELLA_EN.pdf';
  await expect(sourceLink).toHaveAttribute('href',href);
@@ -72,6 +84,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(raw).toBeHidden();await rawSummary.tap({timeout:15000});
  await expect(raw).toContainText('[HELLA IBS 24 В]('+href+')');
  await expect(raw).toContainText('## Источники и границы');
+ await expect(raw).toContainText('![Условные кривые OCV и реакция двух батарей](images/module_05/fig_01_ocv_soc_load_test.svg)');
  await rawSummary.tap({timeout:15000});await expect(raw).toBeHidden();
  await material.getByTestId('course-mark-read').tap({timeout:15000});
  await expect(count).toContainText('1/30');

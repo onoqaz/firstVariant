@@ -31,4 +31,11 @@ const modules=registry.map(src=>{
   questionCount:src.questionCount};
 });
 fs.writeFileSync(out,JSON.stringify(modules,null,2)+'\n','utf8');
+// Keep canonical illustrations in the course tree. The web build receives a
+// generated static copy (not bundled JS); lazy <img> requests only what is read.
+const imageSource=new URL('../../../курс по автоэлектрике/images/',import.meta.url);
+const imageOutput=new URL('../public/course-images/',import.meta.url);
+fs.mkdirSync(new URL('../public/',import.meta.url),{recursive:true});
+fs.rmSync(imageOutput,{recursive:true,force:true});
+fs.cpSync(imageSource,imageOutput,{recursive:true});
 console.log('Course source registry:',JSON.stringify(courseSnapshot(registry)), 'game links:',authored.size);

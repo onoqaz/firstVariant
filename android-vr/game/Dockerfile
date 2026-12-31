@@ -6,6 +6,7 @@ COPY android-vr/game/ ./
 COPY shared/ /workspace/shared/
 COPY ["курс по автоэлектрике/Module_*.md", "/workspace/курс по автоэлектрике/"]
 COPY ["курс по автоэлектрике/metadata/", "/workspace/курс по автоэлектрике/metadata/"]
+COPY ["курс по автоэлектрике/images/", "/workspace/курс по автоэлектрике/images/"]
 RUN npm run build
 
 FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS web
