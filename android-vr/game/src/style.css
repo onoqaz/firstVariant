@@ -255,3 +255,6 @@
 
 /* Inline authored Markdown, kept distinct from the exact raw-source view. */
 .course-reading-text strong{font-weight:750;color:#f0e5c7}.course-reading-text em{font-style:italic}.course-reading-text code{font:inherit;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#20343b;border-radius:3px;padding:0 3px;overflow-wrap:anywhere}
+
+/* Authored quote and safety blocks; do not introduce new warning text. */
+.course-reading-quote{margin:8px 0 12px;border-left:3px solid #79938d;background:#203337;padding:10px 12px;border-radius:0 5px 5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.course-reading-quote[data-kind="safety"]{border-color:#dbb260;background:#302f26;color:#f2e8d1}.course-reading-quote[data-kind="safety"] strong{color:#f2c57d}

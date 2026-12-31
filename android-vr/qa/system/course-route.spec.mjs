@@ -46,6 +46,14 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(material).toHaveAttribute('data-module-id','05');
  await expect(material.getByTestId('course-source-text')).toContainText('Грузовые сети 24 В');
  const core=material.getByTestId('course-source-text');
+ const safety=core.locator('blockquote[data-kind="safety"]');
+ await expect(safety).toHaveCount(1);await expect(safety.locator('strong')).toHaveText('Безопасность:');
+ await expect(safety).toContainText('Повреждённую, вздутую, перегретую, протекающую или замёрзшую батарею не заряжать');
+ await expect(safety).not.toContainText('> **');
+ const practice=core.locator('ol').filter({hasText:'Прочитать этикетку по фотографии/каталогу'});
+ await expect(practice).toHaveAttribute('start','1');await expect(practice.getByRole('listitem')).toHaveCount(4);
+ await expect(practice.getByRole('listitem').last()).toContainText('До работы с реальной силовой цепью требуется допуск.');
+ await safety.scrollIntoViewIfNeeded();await testInfo.attach('course-safety-callout',{body:await page.screenshot(),contentType:'image/png'});
  await expect(core.getByRole('heading',{name:'Источники и границы',exact:true})).toBeVisible();
  await expect(core).not.toContainText('## Источники и границы');
  await expect(core.getByRole('listitem').filter({hasText:'CCA'}).first()).toBeVisible();
@@ -92,6 +100,8 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(raw).toContainText('[HELLA IBS 24 В]('+href+')');
  await expect(raw).toContainText('## Источники и границы');
  await expect(raw).toContainText('**CCA**');
+ await expect(raw).toContainText('> **Безопасность:**');
+ await expect(raw).toContainText('1. Прочитать этикетку по фотографии/каталогу');
  await expect(raw).toContainText('![Условные кривые OCV и реакция двух батарей](images/module_05/fig_01_ocv_soc_load_test.svg)');
  await rawSummary.tap({timeout:15000});await expect(raw).toBeHidden();
  await material.getByTestId('course-mark-read').tap({timeout:15000});

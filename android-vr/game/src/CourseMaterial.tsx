@@ -106,6 +106,32 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
     }
    }
   }
+  // Standalone quote paragraphs only. Do not consume nested quotes, lists,
+  // headings or continuation lines whose interpretation is ambiguous.
+  if(/^> (?![>#~-]|[0-9]+\. )\S/.test(body)&&(i===0||!bare(lines[i-1]).trim())){
+   let end=i;while(end<lines.length&&/^> (?![>#~-]|[0-9]+\. )\S/.test(bare(lines[end])))end++;
+   if(end===lines.length||!bare(lines[end]).trim()){
+    const quote=lines.slice(i,end).map(item=>bare(item).slice(2)).join('\n');
+    const safety=/^\*\*Безопасность[:.!]?\*\*/i.test(quote);
+    flush(i);blocks.push(<blockquote key={'quote-'+i} className="course-reading-quote" data-kind={safety?'safety':'quote'}>{readingInline(quote,onNavigate)}</blockquote>);
+    i=end-1;continue;
+   }
+  }
+  // Preserve explicit numbers: render only an authored contiguous sequence;
+  // repeated 1., skipped numbers, or mixed/continued blocks stay literal.
+  const numbered=body.match(/^([1-9]\d{0,5})\. (?!\[[ xX]\])(\S.*)$/);
+  if(numbered&&(i===0||!bare(lines[i-1]).trim())){
+   let end=i;const items:{number:number;content:string}[]=[];
+   while(end<lines.length){
+    const item=bare(lines[end]).match(/^([1-9]\d{0,5})\. (?!\[[ xX]\])(\S.*)$/);
+    if(!item)break;
+    items.push({number:Number(item[1]),content:item[2]});end++;
+   }
+   if(items.length>=2&&items.every((item,n)=>item.number===items[0].number+n)&&(end===lines.length||!bare(lines[end]).trim())){
+    flush(i);blocks.push(<ol start={items[0].number} className="course-reading-list" key={'ordered-'+i}>{items.map(item=><li key={item.number}>{readingInline(item.content,onNavigate)}</li>)}</ol>);
+    i=end-1;continue;
+   }
+  }
   if(bullet(line)&&(i===0||!bare(lines[i-1]).trim())){
    let end=i;while(end<lines.length&&bullet(lines[end]))end++;
    // Do not reinterpret a continuation, task list, nested list or mixed block.
