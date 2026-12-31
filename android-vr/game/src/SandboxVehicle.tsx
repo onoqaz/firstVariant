@@ -6,6 +6,7 @@ import {ContactWorkView} from './ContactInspection';
 import {contactOpen} from './contactInspection';
 import {TracerStation} from './SmokeTracer';
 import {tracerConnected} from './tracerPuzzle';
+import {CHARGE_PARTS,type ChargePart} from './chargeWork';
 import {COOLING,COOLING_PARTS,coolingLabel,coolingObservationText} from './coolingWork';
 import {OIL,oilLabel} from './oilWork';
 import {INTAKE_ZONES} from './intakeWork';
@@ -13,7 +14,7 @@ import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
@@ -27,9 +28,9 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
  </svg>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;debug?:boolean}){
- const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),radiatorFlow=sandboxRadiatorBenchFlow(s);
- const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});},[view]);
+ const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s);
+ const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null);
+ useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});},[view]);
  useEffect(()=>{if(view==='cooling'&&cooling.bench)coolingPartRef.current?.scrollIntoView({block:'nearest'});},[view,cooling.bench]);
  useEffect(()=>{if(view==='oil'&&oil.dipOut)dipRef.current?.scrollIntoView({block:'nearest'});},[view,oil.dipOut]);
  // Render a distinct core color as well as power, avoiding saturation of dim lamps.
@@ -42,6 +43,8 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
  const pump=(action:Extract<SandboxAction,{type:'pump'}>['action'])=>go({type:'pump',action});
  const meter=(action:Extract<SandboxAction,{type:'meter'}>['action'])=>go({type:'meter',action});
  const workSecondary=(action:Extract<SandboxAction,{type:'secondary'}>['action'])=>go({type:'secondary',action});
+ const chargeAction=(action:Extract<SandboxAction,{type:'charge'}>['action'])=>go({type:'charge',action});
+ const chargeLabels:Record<ChargePart,string>={regulator:text('text.sandbox.charge.regulator'),rectifier:text('text.sandbox.charge.rectifier')};
  const thermal=(action:Extract<SandboxAction,{type:'cooling'}>['action'])=>go({type:'cooling',action});
  const oilAction=(action:Extract<SandboxAction,{type:'oil'}>['action'])=>go({type:'oil',action});
  const intakeAction=(action:Extract<SandboxAction,{type:'intake'}>['action'])=>go({type:'intake',action});
@@ -193,7 +196,28 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
     {s.message&&!cooling.bench&&!(cooling.observed&&s.message===coolingObservationText(cooling,cooling.observed))&&<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>}
     <p className="tiny">{text('text.sandbox.cooling.note')}</p>
    </section>}
-   {view==='charging'&&<section className="card"><h3>Генератор</h3><p>Измерь напряжение B+ и АКБ в выбранном режиме. Зарядка возможна при работающем двигателе.</p></section>}
+   {view==='charging'&&<section ref={chargeRef} className="card" data-testid="sandbox-charging"><h3>{text('text.sandbox.charge.title')}</h3>
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 182" role="group" aria-label={text('text.sandbox.charge.title')}>
+     <rect x="4" y="4" width="332" height="174" rx="8" fill="#24383d" stroke="#80958d"/>
+     <path d="M24 34V147H310V34" fill="none" stroke="#748782" strokeWidth="4"/>
+     <path d="M93 62H159V97H219" fill="none" stroke="#a78e68" strokeWidth="4" strokeDasharray="7 4"/>
+     <Hit id="sandbox-charge-remove-regulator" label={chargeLabels.regulator} onClick={()=>chargeAction({type:'remove',part:'regulator'})}>
+      <rect x="29" y="34" width="106" height="78" rx="6" fill="#3c5354" stroke="#829a91"/>
+      {charge.removed==='regulator'?<rect x="52" y="48" width="60" height="35" rx="4" fill="none" stroke="#a0a799" strokeDasharray="5 4"/>:<><rect x="52" y="48" width="60" height="35" rx="4" fill={CHARGE_PARTS.regulator.color} stroke="#d5c4a6"/><path d="M60 57H104M60 64H104M60 71H104" stroke="#dac697" strokeWidth="2"/></>}
+      <text x="82" y="96" textAnchor="middle">{SANDBOX.charging.regulator}</text><text x="82" y="107" textAnchor="middle" style={{fontSize:9}}>Внешний</text>
+     </Hit>
+     <Hit id="sandbox-charge-remove-rectifier" label={chargeLabels.rectifier} onClick={()=>chargeAction({type:'remove',part:'rectifier'})}>
+      <rect x="185" y="26" width="125" height="109" rx="7" fill="#3c5354" stroke="#829a91"/>
+      <circle cx="246" cy="71" r="35" fill="#798b82" stroke="#c6c9b6" strokeWidth="3"/>
+      {charge.removed==='rectifier'?<circle cx="246" cy="71" r="22" fill="#253b40" stroke="#d0b68a" strokeDasharray="5 4"/>:<><circle cx="246" cy="71" r="21" fill={CHARGE_PARTS.rectifier.color} stroke="#cadaae" strokeWidth="2"/>{[0,1,2,3,4,5].map(i=><circle key={i} cx={246+15*Math.cos(i*Math.PI/3)} cy={71+15*Math.sin(i*Math.PI/3)} r="3.5" fill="#d6b275"/>)}</>}
+      <text x="246" y="119" textAnchor="middle">{SANDBOX.charging.generator}</text><text x="246" y="130" textAnchor="middle" style={{fontSize:9}}>Выпрямитель внутри</text>
+     </Hit>
+     <text x="170" y="166" textAnchor="middle" style={{fontSize:10}}>{text('text.sandbox.charge.front')}</text>
+    </svg>
+    <p className="tiny">{text('text.sandbox.charge.architecture')}</p>
+    {!charge.open?<><p>{text('text.sandbox.charge.measure')}</p><button data-testid="sandbox-charge-open" onClick={()=>chargeAction({type:'open'})}>{text('text.sandbox.charge.open')}</button></>:charge.removed?<div className="task" data-testid="sandbox-charge-part"><b>{chargeLabels[charge.removed]} · {text('text.sandbox.charge.removed').toLowerCase()}</b><button data-testid="sandbox-charge-inspect" onClick={()=>chargeAction({type:'inspect'})}>{text('text.sandbox.charge.inspect')}</button><div className="control-grid"><button data-testid="sandbox-charge-original" onClick={()=>chargeAction({type:'reinstall'})}>{text('text.sandbox.charge.original')}</button><button data-testid="sandbox-charge-replacement" onClick={()=>chargeAction({type:'replace'})}>{text('text.sandbox.charge.replacement')}</button></div></div>:<button data-testid="sandbox-charge-close" onClick={()=>chargeAction({type:'close'})}>{text('text.sandbox.charge.close')}</button>}
+    <p className="tiny">{text('text.sandbox.charge.note')}</p>
+   </section>}
    {view==='lighting'&&<section className="card" data-testid="sandbox-lighting"><h3>Освещение</h3><button data-testid="sandbox-light-switch" aria-pressed={!!s.lights} onClick={()=>go({type:'lights'})}>{s.lights?'Выключить фары':'Включить фары'}</button><p className="tiny">Фары питаются от той же сети, что и стартер. Сравни их работу и напряжение на выводах при разных нагрузках.</p></section>}
    <div className="control-grid"><button data-testid="sandbox-retry" onClick={()=>{go({type:'retry'});select('overview');}}>Повторить заказ</button><button data-testid="sandbox-finish" className="primary" onClick={()=>go({type:'finish'})}>Выдать автомобиль</button></div>
   </>}

@@ -17,6 +17,7 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
+ "sandbox-charging":(["Whole vehicle charging: manual loaded voltage and external regulator replacement","Whole vehicle charging: normal charging independent of rough running"],2),
  "sandbox-oil":(["Whole vehicle oil: level, external trace, top-up and functional repair","Whole vehicle oil: healthy system stays independent of rough running","Whole vehicle oil: internal loss with normal compression and physical seal repair"],3),
  "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak"],2),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression"],3),

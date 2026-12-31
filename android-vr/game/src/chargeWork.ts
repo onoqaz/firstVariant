@@ -9,16 +9,16 @@ export type ChargeWork={open:boolean;removed:ChargePart|null;serviced:ChargePart
 export type ChargeWorkAction={type:'open'|'inspect'|'replace'|'reinstall'|'close'}|{type:'remove';part:ChargePart};
 export const chargeWorkInitial=(fault:ChargeFault,repaired=false):ChargeWork=>({open:false,removed:null,serviced:repaired?[chargeRepairPart(fault)]:[]});
 export const chargeWorkResolved=(w:ChargeWork,fault:ChargeFault)=>!w.open&&!w.removed&&w.serviced.includes(chargeRepairPart(fault));
-export function chargeWorkReduce(w:ChargeWork,a:ChargeWorkAction,safe:boolean){
+export function chargeWorkReduce(w:ChargeWork,a:ChargeWorkAction,safe:boolean,labels?:{opened:string;closed:string}){
  const reply=(message:string,state=w)=>({state,message});
  if(!safe)return reply('Останови двигатель, сними щупы и отключи питание цепи.');
- if(a.type==='open')return w.open?reply('Узел уже открыт.'):reply('Задняя часть генератора открыта.',{...w,open:true});
+ if(a.type==='open')return w.open?reply('Узел уже открыт.'):reply(labels?.opened??'Задняя часть генератора открыта.',{...w,open:true});
  if(!w.open)return reply('Сначала открой узел.');
  if(a.type==='remove'){
   if(!parts.includes(a.part)||w.removed)return reply('Сначала установи снятую деталь.');
   return reply(CHARGE_PARTS[a.part].label+' снят с виртуального узла.',{...w,removed:a.part});
  }
- if(a.type==='close')return w.removed?reply('Установи снятую деталь перед сборкой.'):reply('Генератор собран. Проверь работу под нагрузкой.',{...w,open:false});
+ if(a.type==='close')return w.removed?reply('Установи снятую деталь перед сборкой.'):reply(labels?.closed??'Генератор собран. Проверь работу под нагрузкой.',{...w,open:false});
  if(!w.removed)return reply('Выбери и сними деталь.');
  if(a.type==='inspect')return reply('По внешнему виду электрический дефект не всегда различим.');
  if(a.type==='replace')return reply('Совместимая исправная деталь установлена.',{...w,serviced:withMember(w.serviced,w.removed),removed:null});

@@ -1,11 +1,10 @@
 {
   "schema": 1,
-  "profile": "W152-radiator-and-course-A05",
+  "profile": "W153-shared-charging-and-A06",
   "families": {},
   "systems": {
-    "sandbox-cooling": [
-      "thermostat",
-      "radiator"
+    "sandbox-charging": [
+      "all"
     ],
     "course-route": [
       "all"

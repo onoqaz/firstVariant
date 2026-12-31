@@ -48,6 +48,8 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(material).toHaveAttribute('data-module-id','05');
  await expect(material.getByTestId('course-source-text')).toContainText('Грузовые сети 24 В');
  const core=material.getByTestId('course-source-text');
+ await expect(core).toContainText('применялся внешний электромагнитный регулятор РР-380');
+ await expect(core).toContainText('Исправное напряжение на холостом ходу не доказывает достаточную отдачу под нагрузкой');
  await expect(page.getByTestId('phase')).toBeHidden();
  await expect(material.getByRole('heading',{name:'Модуль 5. Автомобильный аккумулятор, пуск и зарядка',exact:true})).toHaveCount(1);
  await expect(material.getByTestId('course-registry-title')).toHaveCount(0);
@@ -120,12 +122,5 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
- // A05: distinguish heat, flow and thermal observations.
- await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- const m14=page.locator('.course-panel .archive-order[data-module-id="14"]');
- await m14.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-14').tap({timeout:15000});
- await expect(page.getByTestId('course-material')).toHaveAttribute('data-module-id','14');
- await expect(page.getByTestId('course-source-text')).toContainText('Холодный радиатор при горячем двигателе');
- await expect(page.getByTestId('course-source-text')).toContainText('Разница температур без данных о потоке не определяет неисправную деталь');
  expect(errors).toEqual([]);
 });

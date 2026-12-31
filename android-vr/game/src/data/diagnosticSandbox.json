@@ -15,7 +15,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -29,7 +30,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -43,7 +45,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -57,7 +60,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -74,7 +78,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -91,7 +96,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -108,7 +114,8 @@
       },
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -126,7 +133,8 @@
         "extraAir": 50
       },
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -143,7 +151,8 @@
         "zone": "cover",
         "loss": 15
       },
-      "oilInitialLevel": 60
+      "oilInitialLevel": 60,
+      "chargeFault": null
     },
     {
       "coolingFault": null,
@@ -160,7 +169,8 @@
         "zone": "valveSeal",
         "loss": 15
       },
-      "oilInitialLevel": 60
+      "oilInitialLevel": 60,
+      "chargeFault": null
     },
     {
       "coolingFault": "thermostat",
@@ -174,7 +184,8 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
     },
     {
       "coolingFault": "radiator",
@@ -188,7 +199,23 @@
       "valveFault": null,
       "intakeFault": null,
       "oilFault": null,
-      "oilInitialLevel": 80
+      "oilInitialLevel": 80,
+      "chargeFault": null
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.charge.regulator",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "charge",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": "chargeControl"
     }
   ],
   "nodes": {
@@ -273,6 +300,12 @@
       "initialTextUid": "text.sandbox.cooling.initial",
       "completeTextUid": "text.sandbox.cooling.complete",
       "notReadyTextUid": "text.sandbox.cooling.notReady"
+    },
+    "charge": {
+      "titleTextUid": "text.sandbox.charge.complaint",
+      "initialTextUid": "text.sandbox.charge.initial",
+      "completeTextUid": "text.sandbox.charge.complete",
+      "notReadyTextUid": "text.sandbox.charge.notReady"
     }
   },
   "secondary": {
@@ -359,5 +392,10 @@
     "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55",
     "radiatorRestrictedFlow": 0.25,
     "radiatorOutletFraction": 0.55
+  },
+  "charging": {
+    "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=159",
+    "generator": "Г-221",
+    "regulator": "РР-380"
   }
 }
