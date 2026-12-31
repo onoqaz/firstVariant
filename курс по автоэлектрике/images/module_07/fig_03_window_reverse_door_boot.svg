@@ -5,7 +5,7 @@
 <rect width="1000" height="450" rx="18" fill="#10222b"/>
 <g font-family="DejaVu Sans, sans-serif">
 <text x="30" y="46" font-size="28" fill="#f3d4a0" font-weight="700">Стеклоподъёмник: A → B → A</text>
-<text x="30" y="78" font-size="18" fill="#9ebbc0" font-weight="500">Разделить команду, питание, ток, движение и независимый контроль</text>
+<text x="30" y="78" font-size="18" fill="#9ebbc0" font-weight="500">Одна и та же команда и направление в A/B; напряжение, ток, движение</text>
 <rect x="30" y="108" width="294" height="230" rx="12" fill="#1a2c34" stroke="#78c9b9" stroke-width="2"/>
 <text x="46" y="140" font-size="22" fill="#78c9b9" font-weight="700">Позиция A</text>
 <text x="46" y="172" font-size="18" fill="#e8f0f2" font-weight="500">12,4 В между выводами</text>
@@ -17,13 +17,13 @@
 <text x="368" y="172" font-size="18" fill="#e8f0f2" font-weight="500">0 В, 0 А</text>
 <text x="368" y="200" font-size="18" fill="#e8f0f2" font-weight="500">Движения нет</text>
 <text x="368" y="228" font-size="18" fill="#e8f0f2" font-weight="500">Направляющая свободна</text>
-<text x="368" y="256" font-size="18" fill="#e8f0f2" font-weight="500">Локализовать потерю</text>
+<text x="368" y="256" font-size="18" fill="#e8f0f2" font-weight="500">Команда? Оба вывода?</text>
 <rect x="675" y="108" width="295" height="230" rx="12" fill="#1a2c34" stroke="#f4a465" stroke-width="2"/>
 <text x="691" y="140" font-size="22" fill="#f4a465" font-weight="700">B · случай 2</text>
 <text x="691" y="172" font-size="18" fill="#e8f0f2" font-weight="500">12,4 В, ток выше A</text>
 <text x="691" y="200" font-size="18" fill="#e8f0f2" font-weight="500">Движения нет</text>
 <text x="691" y="228" font-size="18" fill="#e8f0f2" font-weight="500">Отдельный отчёт</text>
-<text x="691" y="256" font-size="18" fill="#e8f0f2" font-weight="500">Механика подтверждена</text>
+<text x="691" y="256" font-size="18" fill="#e8f0f2" font-weight="500">Препятствие подтверждено</text>
 <text x="30" y="425" font-size="17" fill="#9ebbc0" font-weight="500">Цифры синтетические. Не испытывать защемление руками или предметами.</text>
 </g>
 </svg>

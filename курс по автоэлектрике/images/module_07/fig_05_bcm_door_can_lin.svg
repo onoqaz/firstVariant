@@ -5,7 +5,7 @@
 <rect width="1000" height="450" rx="18" fill="#10222b"/>
 <g font-family="DejaVu Sans, sans-serif">
 <text x="30" y="46" font-size="28" fill="#f3d4a0" font-weight="700">BCM, сеть и нагрузка</text>
-<text x="30" y="78" font-size="18" fill="#9ebbc0" font-weight="500">Отдельные питания и возвраты; ошибка связи не диагностирует модуль</text>
+<text x="30" y="78" font-size="18" fill="#9ebbc0" font-weight="500">Питание, масса и связь — разные цепи; потеря связи не доказывает отказ блока</text>
 <rect x="30" y="105" width="255" height="208" rx="12" fill="#1a2c34" stroke="#78c9b9" stroke-width="2"/>
 <text x="46" y="137" font-size="22" fill="#78c9b9" font-weight="700">BCM</text>
 <text x="46" y="169" font-size="18" fill="#e8f0f2" font-weight="500">Вход кнопки Off/On</text>
@@ -15,7 +15,7 @@
 <rect x="345" y="105" width="265" height="208" rx="12" fill="#1a2c34" stroke="#78c9b9" stroke-width="2"/>
 <text x="361" y="137" font-size="22" fill="#78c9b9" font-weight="700">Дверной модуль</text>
 <text x="361" y="169" font-size="18" fill="#e8f0f2" font-weight="500">CAN / LIN по схеме</text>
-<text x="361" y="197" font-size="18" fill="#e8f0f2" font-weight="500">Питание, возврат</text>
+<text x="361" y="197" font-size="18" fill="#e8f0f2" font-weight="500">Питание, масса</text>
 <text x="361" y="225" font-size="18" fill="#e8f0f2" font-weight="500">Запрос и ответ</text>
 <text x="361" y="253" font-size="18" fill="#e8f0f2" font-weight="500">Позиция A / B</text>
 <rect x="670" y="105" width="300" height="208" rx="12" fill="#1a2c34" stroke="#78c9b9" stroke-width="2"/>
