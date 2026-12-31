@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "profile": "W149-oil-loss-model",
+  "profile": "W150-internal-oil-and-course-A03",
   "families": {},
   "systems": {
     "sandbox-oil": [
       "all"
     ],
-    "sandbox-intake": [
+    "course-route": [
       "all"
     ]
   },

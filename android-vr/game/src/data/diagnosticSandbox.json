@@ -135,6 +135,22 @@
         "loss": 15
       },
       "oilInitialLevel": 60
+    },
+    {
+      "uid": "sandbox.oil.valveSeal",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "oilLoss",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": {
+        "zone": "valveSeal",
+        "loss": 15
+      },
+      "oilInitialLevel": 60
     }
   ],
   "nodes": {
@@ -265,10 +281,17 @@
     "topUpStep": 20,
     "zones": {
       "cover": {
-        "labelTextUid": "text.sandbox.oil.cover"
+        "labelTextUid": "text.sandbox.oil.cover",
+        "kind": "external"
       },
       "sump": {
-        "labelTextUid": "text.sandbox.oil.sump"
+        "labelTextUid": "text.sandbox.oil.sump",
+        "kind": "external"
+      },
+      "valveSeal": {
+        "labelTextUid": "text.sandbox.oil.valveSeal",
+        "kind": "internal",
+        "architectureSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=61"
       }
     }
   }

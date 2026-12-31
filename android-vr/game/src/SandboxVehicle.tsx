@@ -1,18 +1,18 @@
 import type {KeyboardEvent,ReactNode} from 'react';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import LabMeter,{LabTerminal} from './LabMeter';
 import {labMeterInitial} from './labMeter';
 import {ContactWorkView} from './ContactInspection';
 import {contactOpen} from './contactInspection';
 import {TracerStation} from './SmokeTracer';
 import {tracerConnected} from './tracerPuzzle';
-import {OIL,OIL_ZONES,oilLabel} from './oilWork';
+import {OIL,oilLabel} from './oilWork';
 import {INTAKE_ZONES} from './intakeWork';
 import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil';
@@ -27,6 +27,9 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
 }
 export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;debug?:boolean}){
  const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s);
+ const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null);
+ useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});},[view]);
+ useEffect(()=>{if(view==='oil'&&oil.dipOut)dipRef.current?.scrollIntoView({block:'nearest'});},[view,oil.dipOut]);
  // Render a distinct core color as well as power, avoiding saturation of dim lamps.
  const lampPower=model.lamp.mainRelative,lightLevel=Math.min(1,lampPower),lightColor=lightLevel<=0?'#425354':`rgb(${Math.round(92+163*lightLevel)},${Math.round(83+157*lightLevel)},${Math.round(63+134*lightLevel)})`;
  const lampStatus=lampPower<=0?'off':lampPower<.6?'dim':'on';
@@ -47,7 +50,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
   <div className="task" role="status" data-testid="sandbox-engine" data-state={model.engine}><b>{outputLabels[model.engine]}</b></div>
   {s.done?<div className="success" data-testid="sandbox-done"><strong>{sandboxComplete(s,debug)}</strong>{s.index+1<SANDBOX.cases.length?<button data-testid="sandbox-next" onClick={()=>{go({type:'next'});select('overview');}}>Следующий автомобиль</button>:<span>{text('text.sandbox.allDone')}</span>}</div>:<>
    <div className="control-grid sandbox-commands"><button data-testid="sandbox-start" aria-pressed={s.command} onClick={()=>go({type:'start'})}>{s.command?'Остановить':'Повернуть ключ: пуск'}</button><button data-testid="sandbox-power" aria-pressed={s.isolated} onClick={()=>go({type:'power'})}>{s.isolated?'Подключить питание':'Отключить питание'}</button></div>
-   <svg className="sandbox-map scope-plot" viewBox="0 0 340 346" role="img" aria-label="Подкапотное пространство ВАЗ-2101, все зоны диагностики">
+   <svg ref={mapRef} className="sandbox-map scope-plot" viewBox="0 0 340 346" role="img" aria-label="Подкапотное пространство ВАЗ-2101, все зоны диагностики">
     <rect x="8" y="5" width="324" height="334" rx="13" fill="#293b3d" stroke="#7f9b97"/><rect x="21" y="18" width="298" height="308" rx="8" fill="#18282b" stroke="#516664"/>
     <Hit id="sandbox-zone-starting" label={systemNames.starting} onClick={()=>select('starting')}><rect x="24" y="22" width="130" height="155" rx="8" fill={view==='starting'?'#536c62':'#304748'} stroke="#9bada6"/><text x="89" y="35" textAnchor="middle">АКБ</text><rect x="36" y="64" width="107" height="36" rx="4" fill="#536262"/><text x="90" y="88" textAnchor="middle">12 В</text><rect x="37" y="115" width="103" height="22" rx="5" fill="#637574"/><text x="88" y="130" textAnchor="middle">Стартер</text><path d="M55 60V115M125 60V115" stroke="#b9a778" strokeWidth="2"/></Hit>
     <Hit id="sandbox-zone-ignition" label={systemNames.ignition} onClick={()=>select('ignition')}><rect x="173" y="22" width="139" height="76" rx="7" fill={view==='ignition'?'#536c62':'#304748'} stroke="#9bada6"/><circle cx="270" cy="58" r="20" fill="#7a5943"/><rect x="194" y="64" width="40" height="22" rx="5" fill="#667b75"/><text x="248" y="93" textAnchor="middle">Зажигание</text></Hit>
@@ -130,19 +133,30 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
      </section>}
     </>}
    </section>}
-   {view==='oil'&&<section className="card" data-testid="sandbox-oil-service"><h3>{text('text.sandbox.oil.title')}</h3>
-    <svg className="sandbox-map scope-plot" viewBox="0 0 340 198" role="group" aria-label="Масляный щуп, горловина и зоны осмотра двигателя">
-     <rect x="3" y="3" width="334" height="192" rx="7" fill="#23363b" stroke="#617a7a"/>
+   {view==='oil'&&<section ref={oilRef} className="card" data-testid="sandbox-oil-service"><div className="control-grid"><h3>{text('text.sandbox.oil.title')}</h3><button className="secondary" onClick={()=>{select('overview');mapRef.current?.scrollIntoView({block:'start'});}}>Другие узлы</button></div>
+    {s.message&&<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>}
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 94" role="group" aria-label="Масляный щуп и горловина">
+     <rect x="3" y="3" width="334" height="88" rx="7" fill="#23363b" stroke="#617a7a"/>
      <Hit id="sandbox-oil-dip" label={oil.dipOut?'Вернуть масляный щуп':'Вынуть масляный щуп'} onClick={()=>oilAction({type:'dip'})}><rect x="10" y="12" width="100" height="75" rx="6" fill="#344b4d" stroke="#8ca49a"/><circle cx="60" cy="33" r="12" stroke="#e4ba68" strokeWidth="5" fill="none"/><path d={oil.dipOut?'M60 45L83 61':'M60 45V63'} stroke="#c9b47e" strokeWidth="4"/><text x="60" y="77" textAnchor="middle">{oil.dipOut?'Вернуть щуп':'Щуп'}</text></Hit>
      <Hit id="sandbox-oil-cap" label={oil.capOpen?'Закрыть маслозаливную горловину':'Открыть маслозаливную горловину'} onClick={()=>oilAction({type:'cap'})}><rect x="118" y="12" width="100" height="75" rx="6" fill="#344b4d" stroke="#8ca49a"/><circle cx="168" cy="39" r="16" fill={oil.capOpen?'#172429':'#c1a06a'} stroke="#b1a98e" strokeWidth="3"/>{!oil.capOpen&&<path d="M156 35H180M156 43H180" stroke="#635947" strokeWidth="3"/>}<text x="168" y="77" textAnchor="middle">{oil.capOpen?'Закрыть':'Горловина'}</text></Hit>
      {oil.capOpen&&<Hit id="sandbox-oil-topup" label="Долить моторное масло" onClick={()=>oilAction({type:'topUp'})}><rect x="226" y="12" width="103" height="75" rx="6" fill="#536c62" stroke="#b5c4a4"/><path d="M243 32H285V60H243ZM254 24H272V32M285 39H310V46H285" fill="#c6a064" stroke="#c6a064" strokeWidth="3"/><text x="278" y="77" textAnchor="middle">Долить</text></Hit>}
-     <path d="M38 106H302V163L277 188H63L38 163Z" fill="#465e60" stroke="#8a9d93" strokeWidth="2"/>
-     {OIL_ZONES.map((zone,i)=>{const y=i===0?112:158,selected=oil.observed===zone,wet=selected&&oil.wet.includes(zone),removed=oil.removed===zone;return <Hit key={zone} id={'sandbox-oil-'+zone} label={'Осмотреть: '+oilLabel(zone)} onClick={()=>oilAction({type:'inspect',zone})}><rect x="45" y={y-9} width="250" height="37" rx="5" fill={selected?'#536c62':'#304748'} stroke={selected?'#e1ba77':'#9aaca1'}/><path d={`M55 ${y+3}H285`} stroke={removed?'#81938c':'#c0a779'} strokeWidth="4" strokeDasharray={removed?'5 4':undefined}/><text x="170" y={y+20} textAnchor="middle">{removed?'Снято':i===0?'Клапанная крышка':'Поддон'}</text>{wet&&<g data-testid="sandbox-oil-trace" aria-label={text('text.sandbox.oil.traceWet')}><path d={`M270 ${y+3}Q261 ${y+20} 270 ${y+25}Q279 ${y+20}270 ${y+3}`} fill="#9b6832" stroke="#edb864"/><path d={`M255 ${y+5}l-5 13 9 3`} stroke="#d59b48" strokeWidth="2" fill="none"/></g>}</Hit>})}
+
     </svg>
-    {oil.dipOut&&<svg className="sandbox-map scope-plot" viewBox="0 0 340 82" role="group" aria-label="Масляный след на щупе"><rect x="5" y="6" width="330" height="70" rx="6" fill="#253b40" stroke="#617a7a"/>
+    {oil.dipOut&&<svg ref={dipRef} className="sandbox-map scope-plot" viewBox="0 0 340 82" role="group" aria-label="Масляный след на щупе"><rect x="5" y="6" width="330" height="70" rx="6" fill="#253b40" stroke="#617a7a"/>
      <path d="M30 40H305" stroke="#d6c5a3" strokeWidth="12" strokeLinecap="round"/><path d={`M30 40H${30+275*oil.level/OIL.maximum}`} stroke="#a57439" strokeWidth="9" strokeLinecap="round"/>
      <path d={`M${30+275*OIL.minimum/OIL.maximum} 27V52M305 27V52`} stroke="#1d292b" strokeWidth="3"/><text x={30+275*OIL.minimum/OIL.maximum} y="21" textAnchor="middle">MIN</text><text x="302" y="21" textAnchor="middle">MAX</text><text data-testid="sandbox-oil-level" x="170" y="68" textAnchor="middle">{oil.level}% шкалы модели</text></svg>}
-    {oil.observed&&<div className="task" data-testid="sandbox-oil-inspection"><b>{oilLabel(oil.observed)}</b>{oil.removed?<div className="control-grid"><button data-testid="sandbox-oil-original" onClick={()=>oilAction({type:'reinstall'})}>Установить прежнее</button><button data-testid="sandbox-oil-replacement" onClick={()=>oilAction({type:'replace'})}>Установить новое</button></div>:<button data-testid="sandbox-oil-remove" onClick={()=>oilAction({type:'remove'})}>Снять уплотнение</button>}</div>}
+
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 182" role="group" aria-label="Наружные стыки двигателя, клапанный узел и выхлоп">
+     <rect x="3" y="3" width="334" height="176" rx="7" fill="#23363b" stroke="#617a7a"/>
+     <path d="M22 15H242V113L222 147H42L22 113Z" fill="#465e60" stroke="#8a9d93" strokeWidth="2"/>
+     {(['cover','valveSeal','sump'] as const).map((zone,i)=>{const y=16+i*45,selected=oil.observed===zone,wet=selected&&oil.wet.includes(zone),removed=oil.removed===zone;return <Hit key={zone} id={'sandbox-oil-'+zone} label={'Осмотреть: '+oilLabel(zone)} onClick={()=>oilAction({type:'inspect',zone})}><rect x="29" y={y} width="206" height="38" rx="5" fill={selected?'#536c62':'#304748'} stroke={selected?'#e1ba77':'#9aaca1'}/><path d={`M39 ${y+9}H225`} stroke={removed?'#81938c':'#c0a779'} strokeWidth="4" strokeDasharray={removed?'5 4':undefined}/><text x="132" y={y+30} textAnchor="middle">{removed?'Снято':zone==='cover'?'Клапанная крышка':zone==='sump'?'Поддон':text('text.sandbox.oil.head')}</text>{wet&&<g data-testid="sandbox-oil-trace" aria-label={text('text.sandbox.oil.traceWet')}><path d={`M217 ${y+7}Q208 ${y+24} 217 ${y+29}Q226 ${y+24}217 ${y+7}`} fill="#9b6832" stroke="#edb864"/><path d={`M202 ${y+9}l-5 13 9 3`} stroke="#d59b48" strokeWidth="2" fill="none"/></g>}</Hit>})}
+     <Hit id="sandbox-oil-exhaust" label="Наблюдать выхлоп" onClick={()=>oilAction({type:'inspectExhaust'})}><rect x="248" y="15" width="82" height="142" rx="6" fill="#344b4d" stroke="#8ca49a"/><path d="M245 104H267V78H300" stroke="#b6bcb2" strokeWidth="10" fill="none" strokeLinecap="round"/>{oil.exhaustObserved&&oil.exhaustOil&&<g data-testid="sandbox-oil-plume" aria-label={text('text.sandbox.oil.exhaustOil')} fill="#7194b7" fillOpacity=".85"><ellipse cx="302" cy="64" rx="10" ry="8"/><ellipse cx="307" cy="49" rx="15" ry="11"/><ellipse cx="295" cy="36" rx="16" ry="12"/></g>}<text x="289" y="145" textAnchor="middle">{text('text.sandbox.oil.exhaust')}</text></Hit>
+     <text x="170" y="170" textAnchor="middle">Зоны осмотра</text>
+    </svg>
+    {oil.observed&&<div className="task" data-testid="sandbox-oil-inspection"><b>{oilLabel(oil.observed)}</b>
+     {oil.observed==='valveSeal'&&<><svg className="sandbox-map scope-plot" viewBox="0 0 340 116" role="group" aria-label="Условный разрез направляющей клапана и колпачка"><rect x="4" y="4" width="332" height="108" rx="6" fill="#253b40" stroke="#617a7a"/><path d="M150 10V89L124 101H202L176 89V10" fill="#9cae9e" stroke="#d4d5bb" strokeWidth="2"/><rect x="136" y="49" width="54" height="37" rx="4" fill="none" stroke="#b8a788" strokeWidth="8"/>{oil.removed==='valveSeal'?<><path d="M42 33H89V68H42Z" fill="#3f5555" stroke="#b8c5b4" strokeWidth="3"/>{sandboxOilSealWorn(s)?<path data-testid="sandbox-oil-seal-damage" d="M64 33l-9 12 12 5-6 14" stroke="#e7b776" strokeWidth="4" fill="none"/>:<path d="M50 33H81" stroke="#8ac5a3" strokeWidth="3"/>}<text x="66" y="88" textAnchor="middle">Снят</text></>:<rect x="136" y="26" width="54" height="23" rx="4" fill="#52646a" stroke="#b8c5b4" strokeWidth="3"/>}<text x="253" y="40" textAnchor="middle">Колпачок</text><path d="M196 37H216" stroke="#b2bcad"/><text x="253" y="80" textAnchor="middle">Втулка</text><path d="M195 70H219" stroke="#b2bcad"/></svg>
+      {oil.removed==='valveSeal'&&<p data-testid="sandbox-oil-seal-condition">{text(sandboxOilSealWorn(s)?'text.sandbox.oil.sealWorn':'text.sandbox.oil.sealIntact')}</p>}<p className="tiny">{text('text.sandbox.oil.internalNote')}</p></>}
+     {oil.removed?<div className="control-grid"><button data-testid="sandbox-oil-original" onClick={()=>oilAction({type:'reinstall'})}>Установить прежнее</button><button data-testid="sandbox-oil-replacement" onClick={()=>oilAction({type:'replace'})}>Установить новое</button></div>:<button data-testid="sandbox-oil-remove" onClick={()=>oilAction({type:'remove'})}>{oil.observed==='valveSeal'?'Снять колпачок модели':'Снять уплотнение'}</button>}</div>}
     <button data-testid="sandbox-oil-cycle" onClick={()=>oilAction({type:'cycle'})}>{text('text.sandbox.oil.cycle')}</button>
     <p className="tiny">{text('text.sandbox.oil.note')}</p>
    </section>}
@@ -150,6 +164,6 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
    {view==='lighting'&&<section className="card" data-testid="sandbox-lighting"><h3>Освещение</h3><button data-testid="sandbox-light-switch" aria-pressed={!!s.lights} onClick={()=>go({type:'lights'})}>{s.lights?'Выключить фары':'Включить фары'}</button><p className="tiny">Фары питаются от той же сети, что и стартер. Сравни их работу и напряжение на выводах при разных нагрузках.</p></section>}
    <div className="control-grid"><button data-testid="sandbox-retry" onClick={()=>{go({type:'retry'});select('overview');}}>Повторить заказ</button><button data-testid="sandbox-finish" className="primary" onClick={()=>go({type:'finish'})}>Выдать автомобиль</button></div>
   </>}
-  {s.message&&<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>}<button className="secondary" data-testid="sandbox-close" onClick={close}>Вернуться во двор</button>
+  {s.message&&(view!=='oil'||s.done)&&<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>}<button className="secondary" data-testid="sandbox-close" onClick={close}>Вернуться во двор</button>
  </section>;
 }

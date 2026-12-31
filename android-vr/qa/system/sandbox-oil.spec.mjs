@@ -8,8 +8,8 @@ test('Whole vehicle oil: level, external trace, top-up and functional repair',as
  await debugSandboxCase(page,8,'Масло уходит');const normal=await playerSlots(page);
  await tap('sandbox-zone-oil');await level(c,60);await tap('sandbox-start');await state('running');
  await tap('sandbox-finish');await message('Потеря масла ещё не устранена');
- await tap('sandbox-oil-cycle');await message('Контрольный цикл окончен');await tap('sandbox-start');await state('stopped');
- await tap('sandbox-oil-dip');await expect(id('sandbox-oil-level')).toHaveText('45% шкалы модели');
+ await tap('sandbox-oil-cycle');await message('Контрольный цикл окончен');await tap('sandbox-oil-exhaust');await message('Сизый след в этом цикле не наблюдается');await expect(id('sandbox-oil-plume')).toHaveCount(0);await tap('sandbox-start');await state('stopped');
+ await tap('sandbox-oil-dip');await expect(id('sandbox-oil-level')).toHaveText('45% шкалы модели');await expect(id('sandbox-oil-level')).toBeInViewport();
  await testInfo.attach('oil-dipstick',{body:await page.screenshot(),contentType:'image/png'});
  await tap('sandbox-start');await message('Верни масляный щуп');await tap('sandbox-oil-dip');
  await tap('sandbox-oil-cover');await message('свежий масляный след');await expect(id('sandbox-oil-trace')).toBeVisible();
@@ -37,4 +37,31 @@ test('Whole vehicle oil: healthy system stays independent of rough running',asyn
  await tap('sandbox-start');await state('rough');await tap('sandbox-oil-cycle');await tap('sandbox-start');await level(c,80);
  await tap('sandbox-oil-cover');await message('Свежих следов масла');await tap('sandbox-oil-sump');await message('Свежих следов масла');await expect(id('sandbox-oil-trace')).toHaveCount(0);
  await tap('sandbox-start');await state('rough');await tap('sandbox-finish');await message('Жалоба клиента осталась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle oil: internal loss with normal compression and physical seal repair',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,9,'Масло уходит');const normal=await playerSlots(page);
+ await tap('sandbox-zone-oil');await level(c,60);await tap('sandbox-start');await state('running');
+ await tap('sandbox-zone-mechanical');await tap('sandbox-compression-cylinder-1');await message('100%');
+ await tap('sandbox-zone-ignition');await tap('sandbox-spark-1');await message('разряд в модели есть');
+ await tap('sandbox-zone-fuel');await tap('sandbox-fuel');await message('подача топлива присутствует');
+ await tap('sandbox-zone-oil');await tap('sandbox-oil-exhaust');await message('после контрольного цикла');
+ await tap('sandbox-oil-cycle');await tap('sandbox-oil-exhaust');await expect(id('sandbox-oil-plume')).toBeVisible();await message('не доказательство конкретной детали');
+ await testInfo.attach('oil-exhaust-trace',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-start');await tap('sandbox-oil-dip');await expect(id('sandbox-oil-level')).toHaveText('45% шкалы модели');await expect(id('sandbox-oil-level')).toBeInViewport();await tap('sandbox-oil-dip');
+ await tap('sandbox-oil-cover');await message('Свежих следов масла');await tap('sandbox-oil-sump');await message('Свежих следов масла');await expect(id('sandbox-oil-trace')).toHaveCount(0);
+ await tap('sandbox-oil-valveSeal');await message('отключи питание');await tap('sandbox-power');
+ await tap('sandbox-oil-cover');await tap('sandbox-oil-remove');await tap('sandbox-oil-replacement');
+ await tap('sandbox-oil-valveSeal');await tap('sandbox-oil-remove');await expect(id('sandbox-oil-seal-condition')).toContainText('виден разрыв');await expect(id('sandbox-oil-seal-damage')).toBeVisible();
+ await id('sandbox-oil-seal-condition').scrollIntoViewIfNeeded();await testInfo.attach('oil-worn-seal',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-oil-original');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-oil-cycle');await tap('sandbox-oil-exhaust');await expect(id('sandbox-oil-plume')).toBeVisible();await tap('sandbox-start');await level(c,30);
+ await tap('sandbox-oil-cap');await tap('sandbox-oil-topup');await tap('sandbox-oil-cap');await level(c,50);
+ await tap('sandbox-power');await tap('sandbox-oil-valveSeal');await tap('sandbox-oil-remove');await tap('sandbox-oil-replacement');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await tap('sandbox-finish');await message('Потеря масла ещё не устранена');
+ await tap('sandbox-oil-cycle');await tap('sandbox-oil-exhaust');await message('Сизый след в этом цикле не наблюдается');await expect(id('sandbox-oil-plume')).toHaveCount(0);
+ await tap('sandbox-start');await level(c,50);await tap('sandbox-oil-cover');await message('Свежих следов масла');
+ await tap('sandbox-start');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('потери за контрольный цикл нет');await expect(id('sandbox-done')).toContainText('без награды');
+ await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:9,sandboxDone:true,xp:0,cash:0});
+ expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

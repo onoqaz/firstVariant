@@ -9,7 +9,7 @@ import {batteryInitial,batteryReduce,validBatteryWork,type BatteryAction,type Ba
 import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionContinuity,validIgnitionWork,type IgnitionAction,type IgnitionWork} from './ignitionWork';
 import {CYLINDERS,secondaryInitial,secondaryOpen,secondarySpark,secondaryLeadOhms,secondaryReduce,validSecondary,type SecondaryWork,type SecondaryAction,type SecondaryFault} from './secondaryIgnition';
 import {valveInitial,VALVE,cylinderMechanics,valveReduce,validValve,type ValveAction,type ValveWork,type ValveFault} from './valveMechanics';
-import {oilInitial,oilLevelSafe,oilOpen,oilReady,oilReduce,validOil,type OilWork,type OilFault,type OilAction} from './oilWork';
+import {oilInitial,oilLevelSafe,oilOpen,oilReady,oilReduce,oilPartDamaged,validOil,type OilWork,type OilFault,type OilAction} from './oilWork';
 import {INTAKE,intakeInitial,intakeOpen,intakeLeaks,intakeMixture,intakeReduce,validIntake,type IntakeWork,type IntakeFault,type IntakeAction} from './intakeWork';
 import {tracerInitial,tracerMove,tracerCanRecord,tracerConnected,validTracer,type TracerState,type TracerAction} from './tracerPuzzle';
 import type {SmokeZone} from './advancedModel';
@@ -43,6 +43,7 @@ export const valveState=(s:SandboxState)=>s.valve??valveInitial();
 const valveFault=(s:SandboxState)=>caseFor(s).valveFault as ValveFault;
 export const oilState=(s:SandboxState)=>s.oil??oilInitial(caseFor(s).oilInitialLevel);
 const oilFault=(s:SandboxState)=>caseFor(s).oilFault as OilFault;
+export const sandboxOilSealWorn=(s:SandboxState)=>oilState(s).removed==='valveSeal'&&oilPartDamaged(oilState(s),oilFault(s),'valveSeal');
 export const intakeState=(s:SandboxState)=>s.intake??intakeInitial();
 const intakeFault=(s:SandboxState)=>caseFor(s).intakeFault as IntakeFault;
 export const sandboxTracerState=(s:SandboxState)=>s.tracer??tracerInitial();
