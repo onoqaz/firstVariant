@@ -104,7 +104,7 @@
       "z": 10.5
     }
   },
-  "world.object.donor24": {
+  "world.object.donorTwentyFour": {
     "placeUid": "place.salvage",
     "dialogueTextUid": "text.world.object.donor24.label",
     "sceneTextUid": "text.world.object.donor24.scene",

@@ -261,7 +261,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    register(group,id,label);marker(x,1.32,z-1.10,id,label);
    txt(label,1.18,.30,x,1.05,z-1.07,Math.PI,'#f4e4b4','#625747');
   };
-  for(const [id,color] of [['donorUsed','#986b51'],['donor24','#71857e']] as const){const anchor=donorAnchors[id];shell(anchor.x,anchor.z+1.10,color,id,worldObjectLabel(id,'scene'));}
+  for(const [id,color] of [['donorUsed','#986b51'],['donor24','#71857e']] as const){const anchor=donorAnchors[id];shell(anchor.x,anchor.z+1.10,color,id,worldObjectLabel(id==='donor24'?'donorTwentyFour':id,'scene'));}
   // Stock rack with removable-component bins (no real dismantling procedures).
   for(const x of [31.5,34.3])box(x,.95,11.9,.10,1.9,.70,'#485753');
   for(const y of [.35,.83,1.33]){box(32.9,y,11.9,2.9,.09,.72,'#656c5c');for(let n=0;n<4;n++)box(31.8+n*.68,y+.18,11.9,.48,.30,.42,n%2?'#a58b67':'#74847b');}

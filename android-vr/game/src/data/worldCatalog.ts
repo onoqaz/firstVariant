@@ -23,7 +23,7 @@ export const masterAnchor=npcRows['npc.master'].fixedAnchor;
 export const orderBoardAnchor=objectRows['world.object.notice'].fixedAnchor;
 export const cafeAdapterAnchor=objectRows['world.object.cafeAdapter'].fixedAnchor;
 export const compatBenchAnchor=objectRows['world.object.compatBench'].fixedAnchor;
-export const donorAnchors={donorUsed:objectRows['world.object.donorUsed'].fixedAnchor,donor24:objectRows['world.object.donor24'].fixedAnchor,donorNew:objectRows['world.object.donorNew'].fixedAnchor,donorRevision:objectRows['world.object.donorRevision'].fixedAnchor} as const;
+export const donorAnchors={donorUsed:objectRows['world.object.donorUsed'].fixedAnchor,donor24:objectRows['world.object.donorTwentyFour'].fixedAnchor,donorNew:objectRows['world.object.donorNew'].fixedAnchor,donorRevision:objectRows['world.object.donorRevision'].fixedAnchor} as const;
 export const npcUidFor=(id:NpcId)=>roles[id];
 export type NpcLabelRole='journal'|'scene'|'dialogue'|'target';
 export type TextReadPort=(uid:TextUid)=>string;

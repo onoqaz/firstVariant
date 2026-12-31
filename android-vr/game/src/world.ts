@@ -97,7 +97,7 @@ export function worldLine(id:WorldInteract,s:GameState,presentation?:Presentatio
   case 'pavel':return {name:npcLabel('pavel','dialogue'),line:compatUnlocked(s)?text('text.npc.pavel.line.unlocked'):text('text.npc.pavel.line.locked')};
   case 'salvageBoard':return {name:worldObjectLabel('salvageBoard','dialogue'),line:text('text.world.object.salvageBoard.line.read')};
   case 'compatBench':return {name:worldObjectLabel('compatBench','dialogue'),line:text('text.world.donorJournal.line')};
-  case 'donorNew':case 'donorUsed':case 'donor24':case 'donorRevision':return {name:worldObjectLabel(id,'dialogue'),line:text('text.world.donorJournal.line')};
+  case 'donorNew':case 'donorUsed':case 'donor24':case 'donorRevision':return {name:worldObjectLabel(id==='donor24'?'donorTwentyFour':id,'dialogue'),line:text('text.world.donorJournal.line')};
   case 'testWall':return {name:worldObjectLabel('testWall','dialogue'),line:s.phase==='done'?text('text.world.object.testWall.line.done'):text('text.world.object.testWall.line.pending')};
  }
 }
