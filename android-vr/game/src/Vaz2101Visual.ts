@@ -39,7 +39,8 @@ export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.
  box(0,.70,1.973,1.69,.255,.05,chrome);
  box(0,.70,2.002,1.61,.218,.022,dark);
  box(0,.70,2.019,.86,.195,.017,grille);
- for(let i=0;i<8;i++)box(-.35+i*.10,.70,2.030,.021,.166,.012,chrome);
+ for(let i=0;i<5;i++)box(0,.626+i*.037,2.032,.84,.013,.012,chrome);
+ for(let i=0;i<8;i++)box(-.35+i*.10,.70,2.024,.010,.166,.009,grille);
  for(const [x,lens] of [[-.61,lensLeft],[.61,lensRight]] as const){
   round(x,.72,2.026,.145,.028,chrome);round(x,.72,2.043,.124,.025,lens);
   box(x,.552,2.020,.19,.055,.025,amber);

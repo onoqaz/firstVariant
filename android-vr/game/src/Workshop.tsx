@@ -45,7 +45,7 @@ import {addWorkbenchProps} from './WorkbenchProps';
 import {addPegboardProps} from './PegboardProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
-import {addWorkshopVehicleShell,WORKSHOP_CAR_DIMENSIONS} from './VehicleVisual';
+import {addWorkshopVehicleShell,addEngineBayVisual,WORKSHOP_CAR_DIMENSIONS} from './VehicleVisual';
 import {addVehicleContactShadows} from './VehicleContactShadow';
 import {DEBUG_VISUAL_PRESETS,type DebugVisualPresetId,type DebugVisualRenderPort,type DebugVisualSnapshot,type DebugGeometryBounds} from './debugVisual';
 import {homeAnchors} from './homeAccess';
@@ -346,14 +346,8 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const beamR=new T.PointLight('#fff1bb',0,4,2);beamR.position.set(.61,.72,2.18);car.add(beamR);
   // Functional engine bay/anchors stay in the original metre coordinate system.
   let paintSeed=-1;
-  box(0,.88,1.03,1.5,.20,1.5,'#263338',car);
-  box(-.22,1.01,.88,.64,.31,.76,'#596367',car);
-  for(let j=0;j<4;j++)box(-.4+j*.12,1.2,1.04,.075,.065,.36,'#9aa5a2',car);
-  box(.58,1.03,1.17,.38,.25,.42,'#38464a',car);
-  box(.68,1.19,1.3,.11,.055,.11,'#c25547',car);box(.48,1.19,1.08,.11,.055,.11,'#9aaca8',car);
+  addEngineBayVisual(car,bodyPaint.material as T.Material);
   box(.54,.99,1.8,.13,.09,.15,'#c25547',car);box(.78,.99,1.8,.13,.09,.15,'#929f9d',car);
-  box(-.63,1.02,1.27,.32,.17,.32,'#292d31',car);
-  box(-.63,1.12,1.27,.23,.045,.10,'#b0764c',car);
   // Point markers in world coordinates: engine bay and front lamp. Rock-solid IDs.
   const tagNodes=[
    marker(.68,1.33,.40,'batteryPlus','АКБ + (30)','#db6757'),

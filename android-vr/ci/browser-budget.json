@@ -1,15 +1,9 @@
 {
   "schema": 1,
-  "profile": "W130-relay-signal-mixture-command",
+  "profile": "W131-engine-bay-visual",
   "families": {
     "relayupgrade": [
       "order.0033"
-    ],
-    "signal": [
-      "order.0012"
-    ],
-    "mixture": [
-      "order.0010"
     ]
   },
   "systems": {},

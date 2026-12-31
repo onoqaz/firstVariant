@@ -1,0 +1,15 @@
+{
+  "uid": "event.w131-engine-bay-visual",
+  "entity": "work.game.visual",
+  "op": 2,
+  "state": "active",
+  "summary": "Моторный отсек с утопленным поддоном, крыльями, радиатором, различимыми крышкой двигателя и АКБ; горизонтальная решётка 2101",
+  "reason": "Реальные desktop/mobile workshop-spawn кадры W130 показали высокую сплошную площадку и условные кубы вместо деталей; дизайн не меняет координаты щупов и физику",
+  "ref": "36898a40a34ee012972f74b3cf9ec33f75763b42",
+  "next": "Normal smoke desktop/mobile capture same spawn, representative relay upgrade, compare actual frames",
+  "related": [
+    "order.0001",
+    "order.0033"
+  ],
+  "at": "2026-12-31T07:03:28.843Z"
+}

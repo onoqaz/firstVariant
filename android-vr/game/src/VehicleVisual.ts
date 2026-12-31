@@ -158,3 +158,48 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
  return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin,setVisualStyle};
 }
+
+/** Static, stylised under-bonnet structure; live terminals and repair parts
+ * remain owned by Workshop and retain their original world coordinates. */
+export function addEngineBayVisual(car:T.Group,body:T.Material){
+ const g=new T.Group();g.name='vehicle-engine-bay';car.add(g);
+ const steel=material('#65716f',.64),aluminium=material('#a0aaa3',.53),dark=material('#2b3435'),rubber=material('#263033'),tray=material('#3b4848'),radiator=material('#536365',.74),battery=material('#39484a'),lid=material('#56615b'),brass=material('#b69769',.55),red=material('#b84d40');
+ const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+ const round=(x:number,y:number,z:number,r:number,h:number,m:T.Material,axis:'y'|'z'='y')=>{const mesh=add(g,new T.CylinderGeometry(r,r,h,14),m,x,y,z);if(axis==='z')mesh.rotation.x=Math.PI/2;return mesh;};
+ // Recessed tray and narrow painted fender lips instead of a raised slab.
+ box(0,.872,1.03,1.50,.052,1.50,tray);
+ for(const x of [-.805,.805]){
+  box(x,.884,1.14,.117,.072,1.40,body);
+  box(x*.90,.93,1.14,.058,.065,1.31,steel);
+ }
+ box(0,.931,.37,1.42,.10,.12,body);
+ // Radiator crossmember and inset core; leave the original lamp terminals exposed.
+ box(0,.906,1.79,1.36,.105,.11,body);
+ box(0,.99,1.70,.62,.23,.12,dark);
+ box(0,1.012,1.77,.52,.16,.018,radiator);
+ for(let i=0;i<8;i++)box(-.23+i*.065,1.012,1.783,.012,.145,.012,steel);
+ round(-.19,1.127,1.70,.042,.026,brass);
+ // Separate block, head and ribbed cover create a recognisable engine silhouette.
+ box(-.22,.984,.88,.59,.19,.72,steel);
+ box(-.22,1.10,.88,.53,.105,.70,aluminium);
+ box(-.22,1.193,.93,.34,.102,.64,steel);
+ for(let i=0;i<5;i++)box(-.22,1.251,.68+i*.121,.30,.018,.024,aluminium);
+ round(-.34,1.265,1.18,.047,.025,dark);
+ // A shaped, non-interactive hose is visibly a hose rather than a cube.
+ const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
+ add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
+ // Battery remains at the established two selectable terminal locations.
+ box(.58,.998,1.17,.38,.235,.42,battery);
+ box(.58,1.13,1.17,.405,.043,.435,lid);
+ box(.58,1.158,1.17,.045,.022,.39,steel);
+ for(const z of [1.02,1.17,1.32])box(.58,1.059,z,.391,.026,.026,lid);
+ round(.68,1.183,1.30,.055,.058,red);
+ round(.48,1.183,1.08,.055,.058,steel);
+ round(.68,1.221,1.30,.026,.035,brass);
+ round(.48,1.221,1.08,.026,.035,steel);
+ // Fuse housing with a lid lip; no claim of OEM cavity numbering.
+ box(-.63,1.02,1.27,.32,.17,.32,dark);
+ box(-.63,1.116,1.27,.34,.035,.34,lid);
+ box(-.63,1.144,1.27,.23,.019,.10,brass);
+ return g;
+}
