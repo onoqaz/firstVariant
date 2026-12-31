@@ -26,7 +26,7 @@ export const sandboxVehicleName=()=>text(models[data.vehicleModelUid as keyof ty
 export const secondaryLeadPoints=['secondaryLeadA','secondaryLeadB'] as const;
 export const fuseTestPoints=['fuseTestA','fuseTestB'] as const;
 export const switchTestPoints=['switchTestA','switchTestB'] as const;
-const electricalPoints={...data.nodes,...data.lighting.fusePoints,...data.lighting.switchPoints};
+const electricalPoints={...data.nodes,...data.lighting.fusePoints,...data.lighting.switchPoints,...data.starting.controlPoints};
 export const sandboxPointLabels:Record<string,string>={...Object.fromEntries(Object.entries(electricalPoints).map(([id,row])=>[id,text(row.labelTextUid as TextUid)])),secondaryLeadA:text('text.sandbox.secondary.leadA'),secondaryLeadB:text('text.sandbox.secondary.leadB'),fuseTestA:text('text.sandbox.fuse.testA'),fuseTestB:text('text.sandbox.fuse.testB'),switchTestA:text('text.sandbox.switch.testA'),switchTestB:text('text.sandbox.switch.testB')};
 export const sandboxWireLabels:Record<string,string>={starter:text('text.sandbox.starterWire'),lamp:text('text.sandbox.lampWire'),leftLamp:text('text.sandbox.leftLampWire')};
 type EngineState='stopped'|'blocked'|'noCrank'|'cranking'|'rough'|'running';
@@ -67,11 +67,12 @@ const lampSwitchResistance=(s:SandboxState):number|null=>{
 
 // Installed component and transient disassembly are separate; re-opening a repaired cable cannot revive the defect.
 export type StarterFeed={replaced:boolean;work?:ContactWork};
-export const STARTER_CONTACT_PATHS=['supply','ground'] as const;
+export const STARTER_CONTACT_PATHS=['supply','ground','control'] as const;
 export type StarterContactPath=typeof STARTER_CONTACT_PATHS[number];
 const feedProfiles={
  supply:{key:'starterFeed',fault:'starterSupply',caseKey:'starterSupplyHigh',opened:'text.sandbox.feedDetached'},
- ground:{key:'starterGround',fault:'starterGround',caseKey:'starterGroundHigh',opened:'text.sandbox.starterGroundDetached'}
+ ground:{key:'starterGround',fault:'starterGround',caseKey:'starterGroundHigh',opened:'text.sandbox.starterGroundDetached'},
+ control:{key:'starterControl',fault:'starterControl',caseKey:'starterControlOpen',opened:'text.sandbox.starterControlDetached'}
 } as const;
 export const feedRepair=(path:StarterContactPath)=>feedProfiles[path].fault;
 export const feedState=(s:SandboxState,path:StarterContactPath='supply'):StarterFeed=>s[feedProfiles[path].key]??{replaced:false};
@@ -144,7 +145,7 @@ const lampBranchCondition=(s:SandboxState,side:LampSide):{condition:LampConditio
  const damaged=targets.find(target=>lampContactDamaged(s,target));
  return {condition:damaged?'faulted':'healthy',profile:lampContactProfile(damaged?.path??'ground')};
 };
-export type SandboxState={index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;battery:BatteryWork;ignition:IgnitionWork;pump?:PumpWork;starterFeed?:StarterFeed;starterGround?:StarterFeed;lights?:boolean;secondary?:SecondaryWork;valve?:ValveWork;feelerHeld?:boolean;intake?:IntakeWork;tracer?:TracerState;tracerHeld?:boolean;oil?:OilWork;cooling?:CoolingWork;charge?:ChargeWork;lampGrounds?:Partial<Record<LampSide,LampContact>>;lampContacts?:LampContacts;lampFuses?:LampFuseWork;harness?:SandboxHarness;lampSwitch?:PartSwapWork;switchBenchClosed?:boolean;records:string[];message:string};
+export type SandboxState={index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;battery:BatteryWork;ignition:IgnitionWork;pump?:PumpWork;starterFeed?:StarterFeed;starterGround?:StarterFeed;starterControl?:StarterFeed;lights?:boolean;secondary?:SecondaryWork;valve?:ValveWork;feelerHeld?:boolean;intake?:IntakeWork;tracer?:TracerState;tracerHeld?:boolean;oil?:OilWork;cooling?:CoolingWork;charge?:ChargeWork;lampGrounds?:Partial<Record<LampSide,LampContact>>;lampContacts?:LampContacts;lampFuses?:LampFuseWork;harness?:SandboxHarness;lampSwitch?:PartSwapWork;switchBenchClosed?:boolean;records:string[];message:string};
 export type SandboxAction={type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'takeMeter'|'returnMeter'|'record'|'fuel'|'compression'|'lights'|'air'|'takeFeeler'|'returnFeeler'|'takeTracer'|'returnTracer'|'recordTracer'}|{type:'observeCylinder'|'observeSpark'|'observeCompression'|'observeAir';cylinder:number}|{type:'oil';action:OilAction}|{type:'cooling';action:CoolingAction}|{type:'charge';action:ChargeWorkAction}|{type:'intake';action:IntakeAction}|{type:'tracer';action:TracerAction}|{type:'valve';action:ValveAction}|{type:'secondary';action:SecondaryAction}|{type:'openHarness';side:LampSide}|{type:'returnHarnessTool'}|{type:'harness';action:HarnessAction}|{type:'detachFeed';path?:StarterContactPath}|{type:'detachLampContact';target:LampContactTarget}|{type:'fuseRemove';side:LampSide}|{type:'fuseInstall';replacement:boolean}|{type:'lampContact';target:LampContactTarget;action:ContactAction}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction}|{type:'pump';action:PumpAction}|{type:'lampSwitch';action:LampSwitchAction}|{type:'feed';path?:StarterContactPath;action:ContactAction};
 const complaintFor=(index:number)=>data.complaints[data.cases[index].complaint as keyof typeof data.complaints];
 export const sandboxComplaint=(s:SandboxState)=>text(complaintFor(s.index).titleTextUid as TextUid);
@@ -189,8 +190,9 @@ export function sandboxSnapshot(s:SandboxState){
  // The common series contact drops voltage in proportion to the sum of the two branch currents.
  const switchFactor=1+(switchResistance??0)*branchConductance;
  const lightConductance=branchConductance/switchFactor;
- const trial=starterCircuit(fault,s.command&&canPower&&assembled,lightConductance);
- const canCrank=trial.starterVoltage>=9&&s.command&&canPower&&assembled;
+ const startRequested=s.command&&canPower&&assembled,commandReachesStarter=startRequested&&!feedDamaged(s,'control');
+ const trial=starterCircuit(fault,commandReachesStarter,lightConductance);
+ const canCrank=commandReachesStarter&&trial.starterVoltage>=9;
  const spark=canCrank&&(!caseFor(s).coilOpen||s.ignition.serviced.includes('coil'));
  // Four independent prerequisites. The pump feeds the common carburetor in
  // this configuration; each cylinder has its own secondary and mechanical state.
@@ -208,7 +210,9 @@ export function sandboxSnapshot(s:SandboxState){
  const running=engine==='running'||engine==='rough',cf=chargeFault(s),charging=chargeFixture(cf??'chargeControl',!cf||chargeWorkResolved(sandboxChargeState(s),cf),running?(lightConductance>0?'load':'idle'):'off');
  const healthyCharge=chargeFixture('chargeControl',true,'load');
  const chargeReady=running&&lightConductance>0&&charging.battery===healthyCharge.battery&&charging.generator===healthyCharge.generator&&charging.ripple===healthyCharge.ripple;
- const actual=starterCircuit(fault,s.command&&canPower&&assembled&&!running,lightConductance);
+ const startActive=startRequested&&!running;
+ const controlActive=commandReachesStarter&&!running;
+ const actual=starterCircuit(fault,controlActive,lightConductance);
  const supply=canPower?(running?charging.battery:actual.batteryPlus):0;
  // The same terminal voltage supplies each parallel headlamp. With the switch off the switched terminal is at the fixture ground reference.
  const switchIn=canPower?supply:0,switchOut=closed?supply/switchFactor:0;
@@ -217,7 +221,7 @@ export function sandboxSnapshot(s:SandboxState){
  // AC component of the same common charging source (only the represented output-to-ground pairs).
  const acVoltage=['batteryPlus','generatorPlus'].flatMap(positive=>['batteryMinus','engineGround'].map(ground=>({pair:[positive,ground] as const,value:charging.ripple})));
  const resistance=sandboxResistance(s);
- const fixture:LabFixture={acVoltage,points:{...(resistance?Object.fromEntries(resistance.pair.map(id=>[id,0])):{}),switchIn,switchOut,leftFuseIn:leftLamp.nodes.fuseIn,leftFuseOut:leftLamp.nodes.fuseOut,rightFuseIn:lamp.nodes.fuseIn,rightFuseOut:lamp.nodes.fuseOut,lampPlus:lamp.nodes.lampPlus,lampMinus:lamp.nodes.lampMinus,leftLampPlus:leftLamp.nodes.lampPlus,leftLampMinus:leftLamp.nodes.lampMinus,batteryPlus:canPower?supply:actual.emf,batteryMinus:0,starterPlus:canPower?(running?supply:actual.starterPlus):0,starterMinus:canPower?actual.starterMinus:0,coilFeed:canPower&&s.command?supply:0,engineGround:canPower?actual.starterMinus:0,generatorPlus:canPower?(running?charging.generator:supply):0},wires:{starter:canPower?actual.current:0,lamp:lamp.mainCurrent,leftLamp:leftLamp.mainCurrent},...(resistance?{resistance}:{})};
+ const fixture:LabFixture={acVoltage,points:{...(resistance?Object.fromEntries(resistance.pair.map(id=>[id,0])):{}),switchIn,switchOut,leftFuseIn:leftLamp.nodes.fuseIn,leftFuseOut:leftLamp.nodes.fuseOut,rightFuseIn:lamp.nodes.fuseIn,rightFuseOut:lamp.nodes.fuseOut,lampPlus:lamp.nodes.lampPlus,lampMinus:lamp.nodes.lampMinus,leftLampPlus:leftLamp.nodes.lampPlus,leftLampMinus:leftLamp.nodes.lampMinus,batteryPlus:canPower?supply:actual.emf,batteryMinus:0,starterPlus:canPower?(running?supply:actual.starterPlus):0,starterMinus:canPower?actual.starterMinus:0,startRequest:startActive?supply:0,starterControl:controlActive?supply:0,coilFeed:canPower&&s.command?supply:0,engineGround:canPower?actual.starterMinus:0,generatorPlus:canPower?(running?charging.generator:supply):0},wires:{starter:canPower?actual.current:0,lamp:lamp.mainCurrent,leftLamp:leftLamp.mainCurrent},...(resistance?{resistance}:{})};
  return {engine,canCrank,spark,fuel,compression,air,cylinders,lamp,leftLamp,lampReady,fixture,chargeReady,ignitionReading:ignitionContinuity(s.ignition,ignitionFault(s))};
 }
 const probeFree=(s:SandboxState)=>!s.meter.red&&!s.meter.black&&!s.meter.wire&&!s.ignition.first&&!s.ignition.second;

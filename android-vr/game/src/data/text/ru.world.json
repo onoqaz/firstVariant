@@ -253,7 +253,7 @@
   "text.sandbox.pumpInspect": "Корпус осмотрен. По внешнему виду подачу не определить.",
   "text.sandbox.feedTitle": "Силовой провод стартера",
   "text.sandbox.feedDetached": "Силовой провод отсоединён. Осмотри оба наконечника.",
-  "text.sandbox.starterContactsTitle": "Силовая цепь стартера",
+  "text.sandbox.starterContactsTitle": "Силовая и управляющая цепи стартера",
   "text.sandbox.starterGroundTitle": "Масса двигателя",
   "text.sandbox.starterGroundDetached": "Контакт массы двигателя разъединён. Осмотри поверхности.",
   "text.sandbox.starterGroundNote": "Корпус стартера и двигатель в этой модели соединены; провод массы связывает двигатель с минусом АКБ.",
@@ -491,5 +491,10 @@
   "text.sandbox.switch.testOff": "Снятый узел: выключено.",
   "text.sandbox.switch.testOn": "Снятый узел: включено.",
   "text.sandbox.switch.detached": "Снятый переключатель",
-  "text.sandbox.switch.cabin": "Переключатель · салон"
+  "text.sandbox.switch.cabin": "Переключатель · салон",
+  "text.sandbox.startRequest": "Команда пуска до разъёма",
+  "text.sandbox.starterControl": "Вывод 50 стартера",
+  "text.sandbox.starterControlTitle": "Разъём управляющего провода (50)",
+  "text.sandbox.starterControlDetached": "Управляющий разъём разъединён. Осмотри клемму и колодку.",
+  "text.sandbox.starterControlNote": "50 — управляющий вывод пуска. После запуска команда на стартер снимается. Здесь показана условная схема, не заводская распиновка."
 }

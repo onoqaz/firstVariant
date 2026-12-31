@@ -9,8 +9,8 @@ const replace=async({tap,message})=>{await tap('contact-method-replace');await t
 test('Whole vehicle starting: engine ground voltage drop and actual contact replacement',async({page},testInfo)=>{
  test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
  await debugSandboxCase(page,21,'Не заводится');const normal=await playerSlots(page);
- await meter(c);await tap('sandbox-start');await state('noCrank');
- await pair(c,'batteryPlus','batteryMinus','11.42 В');await pair(c,'starterPlus','starterMinus','7.88 В');await pair(c,'batteryPlus','starterPlus','0.00 В');await pair(c,'starterMinus','batteryMinus','3.54 В');
+ await meter(c);await tap('sandbox-zone-starting');await tap('sandbox-start');await state('noCrank');
+ await pair(c,'starterControl','starterMinus','7.88 В');await pair(c,'batteryPlus','batteryMinus','11.42 В');await pair(c,'starterPlus','starterMinus','7.88 В');await pair(c,'batteryPlus','starterPlus','0.00 В');await pair(c,'starterMinus','batteryMinus','3.54 В');
  await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('starter-ground-loaded-drop',{body:await page.screenshot(),contentType:'image/png'});
  await pair(c,'engineGround','batteryMinus','3.54 В');await clamp(c,'78.75 А');
  await tap('sandbox-zone-starting');await tap('sandbox-ground-detach');await message('Останови двигатель');await expect(id('contact-inspection')).toHaveCount(0);
@@ -32,4 +32,16 @@ test('Whole vehicle starting: positive cable remains an independent repair',asyn
  await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-starting');
  await tap('sandbox-ground-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-feed-detach');await tap('contact-area-face');await message('перегрев');await replace(c);
  await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle starting: command 50 open with intact main circuit',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,22,'Не заводится');const normal=await playerSlots(page);await meter(c);await tap('sandbox-zone-starting');
+ await pair(c,'starterControl','batteryMinus','0.00 В');await tap('sandbox-start');await state('noCrank');
+ await pair(c,'batteryPlus','batteryMinus','12.60 В');await pair(c,'starterPlus','starterMinus','12.60 В');await pair(c,'startRequest','batteryMinus','12.60 В');await pair(c,'starterControl','starterMinus','0.00 В');await clamp(c,'0.00 А');
+ await id('sandbox-starting').scrollIntoViewIfNeeded();await testInfo.attach('starter-command-zone',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-feed-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');
+ await tap('sandbox-control-detach');await tap('contact-area-face');await message('Клемма деформирована');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('noCrank');await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-control-detach');await id('contact-inspection').scrollIntoViewIfNeeded();await testInfo.attach('starter-command-connector',{body:await page.screenshot(),contentType:'image/png'});await replace(c);
+ await tap('sandbox-power');await tap('sandbox-start');await state('running');await pair(c,'starterControl','batteryMinus','0.00 В');await pair(c,'startRequest','batteryMinus','0.00 В');await clamp(c,'0.00 А');await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

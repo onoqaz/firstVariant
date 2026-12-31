@@ -128,14 +128,17 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,d
     <h3>{text('text.sandbox.starterContactsTitle')}</h3>
     <p className="tiny">{text('text.sandbox.starterGroundNote')}</p>
     {STARTER_CONTACT_PATHS.map(path=>{
-     const ground=path==='ground',feed=feedState(s,path),open=contactOpen(feed.work),color=ground?'#839b8c':'#b7875f',title=text(ground?'text.sandbox.starterGroundTitle':'text.sandbox.feedTitle');
+     const ground=path==='ground',control=path==='control',feed=feedState(s,path),open=contactOpen(feed.work),color=ground?'#839b8c':control?'#9eb2c3':'#b7875f',title=text(ground?'text.sandbox.starterGroundTitle':control?'text.sandbox.starterControlTitle':'text.sandbox.feedTitle');
+     const measuring=control&&s.meterHeld&&(s.meter.mode==='V'||s.meter.mode==='ac');
      return <div key={path}>
       <svg className="sandbox-map scope-plot" viewBox="0 0 340 82" role="group" aria-label={title}>
        <rect x="3" y="3" width="334" height="76" rx="7" fill="#20343b" stroke="#617a7a"/>
-       <rect x="16" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="47" y="45" textAnchor="middle">{ground?'АКБ −':'АКБ +'}</text>
-       <rect x="261" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="292" y="45" textAnchor="middle">{ground?'Корпус':'30'}</text>
-       {open?<><path d="M79 41H133 M207 41H261" stroke={color} strokeWidth="7"/><text x="170" y="32" textAnchor="middle">Снят</text></>:<Hit id={ground?'sandbox-ground-detach':'sandbox-feed-detach'} label={title} onClick={()=>go({type:'detachFeed',path})}><rect x="80" y="12" width="180" height="58" rx="6" fill="transparent" pointerEvents="all"/><path d="M79 41H261" stroke={color} strokeWidth="7"/><circle cx="96" cy="41" r="9" fill="#bba985"/><circle cx="244" cy="41" r="9" fill="#bba985"/><text x="170" y="27" textAnchor="middle">{ground?'Масса двигателя':'Силовой провод'}</text></Hit>}
+       <rect x="16" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="47" y="45" textAnchor="middle">{measuring?'':ground?'АКБ −':control?'Ключ':'АКБ +'}</text>
+       <rect x="261" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="292" y="45" textAnchor="middle">{measuring?'':ground?'Корпус':control?'50':'30'}</text>
+       {open?<><path d="M79 41H133 M207 41H261" stroke={color} strokeWidth="7"/><text x="170" y="32" textAnchor="middle">Снят</text></>:<Hit id={ground?'sandbox-ground-detach':control?'sandbox-control-detach':'sandbox-feed-detach'} label={title} onClick={()=>go({type:'detachFeed',path})}><rect x="80" y="12" width="180" height="58" rx="6" fill="transparent" pointerEvents="all"/><path d="M79 41H261" stroke={color} strokeWidth="7"/>{control?<><rect x="150" y="28" width="38" height="26" rx="4" fill="#a5aaa3" stroke="#d5d8ca"/><path d="M169 28V54" stroke="#536264" strokeWidth="3"/></>:<><circle cx="96" cy="41" r="9" fill="#bba985"/><circle cx="244" cy="41" r="9" fill="#bba985"/></>}<text x="170" y="21" textAnchor="middle">{ground?'Масса двигателя':control?'Разъём 50':'Силовой провод'}</text></Hit>}
+       {measuring&&Object.entries(SANDBOX.starting.controlPoints).map(([id,p])=><LabTerminal key={id} id={id} label={id==='startRequest'?'Ключ':'50'} x={p.x} y={p.y} state={heldMeter} dispatch={meter} hitRadius={17}/>)}
       </svg>
+      {control&&<p className="tiny">{text('text.sandbox.starterControlNote')}</p>}
       {open&&feed.work&&<ContactWorkView work={feed.work} fault={feedRepair(path)} free safe={feedSafe} damaged={feedDamaged(s,path)} go={action=>go({type:'feed',path,action})}/>}
      </div>;
     })}

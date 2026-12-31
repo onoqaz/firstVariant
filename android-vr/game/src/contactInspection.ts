@@ -3,6 +3,7 @@ import profiles from './data/contactProfiles.json';
 export type ContactFault=keyof typeof profiles;
 export const isContactFault=(f:string):f is ContactFault=>Object.hasOwn(profiles,f);
 export const contactProfile=(f:ContactFault)=>profiles[f];
+export const contactIsConnector=(f:ContactFault)=>f==='lampSupply'||f==='starterControl';
 export type ContactArea='face'|'seat';
 export type ContactMethod='clean'|'replace'|'refer'|'reseat';
 export type ContactStage='inspect'|'selected'|'serviced'|'ready';
@@ -33,9 +34,9 @@ export function contactReduce(w:ContactWork,f:ContactFault,a:ContactAction,free=
  if(a.type==='part'&&w.stage==='selected'&&w.method==='replace')return a.part==='A'?reply('Паспорт совпадает.',{...w,part:'A'}):reply('Не совпадает класс или геометрия по паспорту модели.');
  if(a.type==='work'){
   if(w.stage!=='selected'||!w.method||w.method==='reseat'||w.method==='replace'&&!w.part)return reply('Выбери согласованный метод и совместимую деталь, если нужна.');
-  if(f==='lampSupply'&&a.area==='seat'&&!w.worked.includes('face'))return reply('Сначала закрепи клемму, затем посади её в колодку.');
+  if(contactIsConnector(f)&&a.area==='seat'&&!w.worked.includes('face'))return reply('Сначала закрепи клемму, затем посади её в колодку.');
   const worked=unique(w.worked,a.area);
-  return reply(worked.length===2?(free?(f==='lampSupply'?'Клемма закреплена и посажена. Собери разъём.':'Обе поверхности обработаны. Собери контакт.'):'Работа выполнена. Контроль поверхности и посадки.'):'Одна область обработана; проверь вторую.',{...w,worked,stage:worked.length===2?'serviced':'selected'});
+  return reply(worked.length===2?(free?(contactIsConnector(f)?'Клемма закреплена и посажена. Собери разъём.':'Обе поверхности обработаны. Собери контакт.'):'Работа выполнена. Контроль поверхности и посадки.'):'Одна область обработана; проверь вторую.',{...w,worked,stage:worked.length===2?'serviced':'selected'});
  }
  if(!free&&a.type==='check'&&w.stage==='serviced'){
   const checked=unique(w.checked,a.area);

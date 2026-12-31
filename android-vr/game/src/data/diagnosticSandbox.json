@@ -392,6 +392,23 @@
       "chargeFault": null,
       "lampFault": null,
       "starterGroundHigh": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.noStart.starterControl",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "starterControlOpen": true
     }
   ],
   "nodes": {
@@ -633,6 +650,20 @@
         "labelTextUid": "text.sandbox.switch.output",
         "x": 295,
         "y": 66
+      }
+    }
+  },
+  "starting": {
+    "controlPoints": {
+      "startRequest": {
+        "labelTextUid": "text.sandbox.startRequest",
+        "x": 47,
+        "y": 41
+      },
+      "starterControl": {
+        "labelTextUid": "text.sandbox.starterControl",
+        "x": 292,
+        "y": 41
       }
     }
   }
