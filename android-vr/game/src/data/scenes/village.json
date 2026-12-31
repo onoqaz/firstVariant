@@ -36,7 +36,7 @@
     {
       "uid": "visual.village.houseEight",
       "center": [
-        13.42,
+        13.65,
         -2.1
       ],
       "size": [
@@ -141,11 +141,11 @@
     {
       "uid": "visual.village.houseFour",
       "center": [
-        6.65,
+        6.35,
         -1.75
       ],
       "size": [
-        3.2,
+        2.8,
         2.7,
         3.7
       ],
@@ -162,7 +162,7 @@
     {
       "uid": "visual.village.houseTen",
       "center": [
-        17.35,
+        17.7,
         -3.75
       ],
       "size": [

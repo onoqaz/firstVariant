@@ -28,7 +28,8 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  await page.getByTestId('course-source-text').waitFor({state:'visible',timeout:20000});
  assert.equal(await page.getByTestId('course-material').getAttribute('data-module-id'),'01');
  const lesson=await page.getByTestId('course-source-text').textContent();
- assert.ok(lesson.includes('# Модуль 1. Основы электричества')&&lesson.includes('Закон Ома'));
+ await page.getByTestId('course-source-text').getByRole('heading',{name:'Модуль 1. Основы электричества',exact:true}).waitFor({state:'visible',timeout:15000});
+ assert.ok(lesson.includes('Закон Ома'));
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
  assert.equal((await saved()).hints,0);assert.equal((await saved()).mentorHint,undefined);
  await page.getByTestId('course-mark-read').tap({timeout:15000});
