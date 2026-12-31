@@ -6,7 +6,8 @@ import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,finishGroundContact,op
 // A single normal campaign, with actual touch input in a narrow viewport at the lamp step.
 test.use({hasTouch:true});
 const frame=async(page,testInfo,name)=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
-const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8'));
+const data=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
+const aliases=data('entities/legacy/orderAliasesV1.json'),relay=data('relayService.json'),ground=data('vehicleProfiles.json').serviceAnchors.ground;
 const current=async page=>{const [a,b]=await playerSlots(page);return a&&a===b?JSON.parse(a):null;};
 const ready=async page=>{
  await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
@@ -173,8 +174,53 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  await id('bag-open-world').tap();await frame(page,testInfo,'relay-tool-bag-mobile');await id('panel-close').tap();
  await bagTool(page,'lamp',{touch:true,restore:false});await expect(id('hud-control-lamp')).toBeVisible();await expect(id('control-lamp-return')).toHaveCount(0);
  await bagTool(page,'lamp',{touch:true,held:false,restore:false});await geometry(true);
+ // Same normal-owned lamp, attached virtual jumper and actual native physical targets.
+ await expect(canvas).toHaveAttribute('data-spawn','workshop');
+ if(!await id('touch-clear').isVisible())await page.getByRole('button',{name:'Мобильное управление',exact:true}).tap();
+ const touchAim=point=>aimAndUseTouch(page,...point.position,point.label);
+ const lampPositive=relay.jumper.extraPoint,lampNegative=ground.probe;
+ const pair=async(a,b,expected)=>{await touchAim(a);await touchAim(b);await expect(output).toHaveAttribute('data-state',expected);await expect(canvas).toHaveAttribute('data-control-lamp',expected);};
+ const jumperSettings=id('hud-settings-jumper'),lampSettings=id('hud-settings-lamp'),power=id('jumper-power'),clear=id('touch-clear'),rail=id('hud-rail-toggle');
  await bagTool(page,'jumper',{touch:true,restore:false});await expect(id('hud-jumper')).toBeVisible();await expect(id('jumper-return')).toHaveCount(0);
- await bagTool(page,'jumper',{touch:true,held:false,restore:false});await geometry(true);
+ await jumperSettings.tap();await power.tap();await expect(id('jumper-output')).toHaveText('Без питания');
+ await touchAim(relay.probes.relayIn);
+ await id('bag-open-world').tap();await expect(id('bag-lamp')).toBeDisabled();await id('panel-close').tap();
+ await touchAim(relay.probes.relayOut);await expect(canvas).toHaveAttribute('data-jumper','connected');
+ if(!await power.isVisible())await jumperSettings.tap();await power.tap();await expect(id('jumper-output')).toHaveText('Обе фары горят');
+ await expect(id('left-headlamp-status')).toHaveClass('on');await expect(id('right-headlamp-status')).toHaveClass('on');
+ await bagTool(page,'lamp',{touch:true,restore:false});await expect(canvas).toHaveAttribute('data-jumper','connected');await expect(id('hud-meter')).toHaveCount(0);
+ await expect(output).toHaveAttribute('data-state','unconnected');await expect(id('control-lamp-mode')).toBeHidden();
+ await pair(lampPositive,lampNegative,'positive');await expect(output).toHaveAttribute('data-polarity','positive');
+ await rail.tap();await expect(output).toBeHidden();await expect(canvas).toHaveAttribute('data-jumper','connected');await rail.tap();
+ await lampSettings.tap();await expect(id('control-lamp-mode')).toBeVisible();await expect(power).toBeHidden();
+ const compactGeometry=async()=>{
+  const options=id('hud-options'),row=id('touch-use');await expect(options).toBeVisible();await expect(row).toBeVisible();
+  await expect.poll(async()=>{const b=await options.boundingBox(),r=await row.boundingBox();return b&&r?b.y+b.height<=r.y+1:false;}).toBe(true);
+  await expect.poll(()=>canvas.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
+  for(const card of [id('hud-jumper'),id('hud-control-lamp')]){await expect(card).toBeVisible();const b=await card.boundingBox(),r=await row.boundingBox();expect(b.y+b.height).toBeLessThanOrEqual(r.y+1);}
+  for(const control of [id('touch-use'),id('touch-record'),clear])expect(await control.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el||el.contains(hit);})).toBe(true);
+ };
+ await compactGeometry();await jumperSettings.tap();await expect(lampSettings).toHaveAttribute('aria-expanded','false');await expect(power).toBeDisabled();await expect(id('jumper-clear')).toBeDisabled();
+ await compactGeometry();await lampSettings.tap();
+ // Normal save really restores both instrument states and the selected leads.
+ await expect.poll(async()=>{const s=await current(page);return s?[s.lampMode,s.red,s.black,s.jumper?.first,s.jumper?.second]:null;}).toEqual(['indicator','lampPlus','lampMinus','relayIn','relayOut']);
+ await page.reload();await ready(page);await expect(canvas).toHaveAttribute('data-jumper','connected');await expect(output).toHaveAttribute('data-state','positive');
+ if(!await clear.isVisible())await page.getByRole('button',{name:'Мобильное управление',exact:true}).tap();
+ await clear.tap();await expect(output).toHaveAttribute('data-state','unconnected');await expect(canvas).toHaveAttribute('data-jumper','connected');
+ await pair(lampNegative,lampPositive,'negative');await expect(output).toHaveAttribute('data-polarity','negative');
+ if(!await id('control-lamp-mode').isVisible())await lampSettings.tap();
+ await id('control-lamp-mode').selectOption('load');await pair(lampPositive,lampNegative,'bright');
+ await id('control-lamp-record').tap();await expect.poll(async()=> (await current(page))?.lastLamp).toEqual({voltage:12.4,relative:100,condition:'bright',mainLoad:true});
+ await frame(page,testInfo,'jumper-plus-control-lamp-load');await clear.tap();
+ if(!await power.isVisible())await jumperSettings.tap();await power.tap();await expect(id('jumper-output')).toHaveText('Без питания');
+ if(!await id('control-lamp-mode').isVisible())await lampSettings.tap();await id('control-lamp-mode').selectOption('indicator');await pair(lampPositive,lampNegative,'off');
+ await jumperSettings.tap();await expect(id('jumper-clear')).toBeEnabled();await id('jumper-clear').tap();await expect(canvas).toHaveAttribute('data-jumper','stowed');
+ await expect(output).toHaveAttribute('data-state','off');await expect.poll(async()=>{const s=await current(page);return s?[s.lampMode,s.red,s.black,s.jumper??null]:null;}).toEqual(['indicator','lampPlus','lampMinus',null]);
+ await clear.tap();await touchAim(relay.targets.K1);const relayPopup=page.getByRole('dialog',{name:relay.targets.K1.dialog});await relayPopup.getByTestId('relay-power').tap();await relayPopup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap();
+ await pair(lampPositive,lampNegative,'off');await expect(id('right-headlamp-status')).toHaveClass('');await expect(id('left-headlamp-status')).toHaveClass('');
+ await bagTool(page,'lamp',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-control-lamp','stowed');await geometry(true);
  expect((await current(page)).ownedLamp).toBe(true);await economy(100,1050);
+ const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+ expect(events.some(e=>e.detail?.publicAfter?.stage==='connected'&&e.detail?.publicAfter?.lamp?.stage==='positive')).toBeTruthy();
  expect(errors).toEqual([]);
 });

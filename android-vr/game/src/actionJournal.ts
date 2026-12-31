@@ -62,8 +62,10 @@ function publicChecklist(s:GameState):Data|undefined{
 }
 /** Player-visible controls and record counts only; never expected readings/fault. */
 function publicStage(s:GameState):Data|undefined{
- if(s.jumper)return {stage:s.jumper.second?'connected':s.jumper.first?'first':'empty',firstProbe:s.jumper.first,point:s.jumper.second};
- if(s.lampMode){const v=controlLampVisual(s);return {mode:s.lampMode,stage:v.status,relative:v.relative,polarity:v.polarity};}
+ const lamp=s.lampMode?controlLampVisual(s):undefined;
+ const lampStage=lamp&&s.lampMode?{mode:s.lampMode,stage:lamp.status,relative:lamp.relative,polarity:lamp.polarity}:undefined;
+ if(s.jumper)return {stage:s.jumper.second?'connected':s.jumper.first?'first':'empty',firstProbe:s.jumper.first,point:s.jumper.second,...(lampStage?{lamp:lampStage}:{})};
+ if(lampStage)return lampStage;
  if(s.relayWork)return {stage:s.relayWork.stage,target:s.relayWork.target};
  if(s.shortWork)return {stage:s.shortWork.stage,status:s.shortWork.fuse,sheet:s.shortWork.sheet,recordCount:s.shortWork.records.length,target:s.shortWork.target?.branch??null,selectedSection:s.shortWork.target?.segment??null};
  if(s.harness){const h=s.harness;return {stage:h.phase,tool:h.tool,firstProbe:h.probe,selectedSection:h.selected,sectionCount:Object.keys(h.sections).length,recordCount:Object.keys(h.tones).length,workedCount:h.worked.length,transmitter:h.transmitter,endsCount:h.ends.length};}
@@ -91,7 +93,7 @@ function viewport():Data{
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){

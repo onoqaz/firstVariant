@@ -8,10 +8,11 @@ export const jumperAvailable=(s:GameState)=>physicalRelayWorkflow(s)&&['diagnose
 export const jumperEffect=(j?:JumperState)=>j?.first&&j.second?RELAY_SERVICE.jumper.pairs.find(pair=>pair.points.includes(j.first!)&&pair.points.includes(j.second!)&&j.first!==j.second)?.effect:undefined;
 export const jumperActive=(s:Pick<GameState,'isolated'|'jumper'>)=>!s.isolated&&jumperEffect(s.jumper)==='bypass';
 export const jumperInHand=(s:Pick<GameState,'jumper'|'tool'|'lampMode'>)=>!!s.jumper&&!s.tool&&!s.lampMode;
+export const jumperAllowsHandheld=(s:Pick<GameState,'jumper'>)=>!s.jumper||!!s.jumper.second;
 export const jumperAttached=(s:Pick<GameState,'jumper'>)=>!!s.jumper?.first;
 export function validJumper(s:GameState){
  const j=s.jumper;
- return !!j&&jumperAvailable(s)&&!s.lampMode&&(s.tool?!!j.second:s.mode==='off'&&s.red===null&&s.black===null&&!s.clampWire)&&
+ return !!j&&jumperAvailable(s)&&(s.tool||s.lampMode?!!j.second:s.mode==='off'&&s.red===null&&s.black===null&&!s.clampWire)&&
  (j.first===null||jumperPoints().includes(j.first))&&(j.second===null||jumperPoints().includes(j.second))&&
  (!j.second||!!jumperEffect(j))&&(!j.first||!!j.second||!!s.isolated);
 }

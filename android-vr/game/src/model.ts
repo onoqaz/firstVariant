@@ -25,7 +25,7 @@ import {isIgnitionUpgradeCase,ignitionUpgradeInitial,ignitionUpgradeReady,igniti
 import {isRelayUpgradeCase,relayUpgradeInitial,relayUpgradeReady,relayUpgradeVoltage,relayUpgradeReduce,validRelayUpgrade,type RelayUpgradeWork,type RelayUpgradeAction} from './relayUpgrade';
 import {isInjectorCase,injectorInitial,injectorOpen,injectorResolved,injectorReduce,injectorResult,injectorResultText,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
 export {isIgnitionCase} from './ignitionWork';
-import {jumperAvailable,jumperPoints,jumperEffect,jumperActive,jumperAttached,jumperInHand,relayContinuity,validJumper,type JumperState} from './diagnosticJumper';
+import {jumperAvailable,jumperPoints,jumperEffect,jumperActive,jumperAttached,jumperInHand,jumperAllowsHandheld,relayContinuity,validJumper,type JumperState} from './diagnosticJumper';
 import {relayOpen,relayResolved,relayReduce,validRelayWork,type RelayWork,type RelayAction} from './relayWork';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,clampSetupFor,freshClamp,validClampSetup,type ClampSetup,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
@@ -178,11 +178,15 @@ export const LAMP_PRICE=450;
 // When the main 3 Ω lamp is on, both loads are in parallel. This never writes DMM evidence.
 export function controlLamp(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'|'relayUpgradeWork'>):NonNullable<GameState['lastLamp']>{
  const fault=s.repaired?null:s.variant;
- const open=s.isolated||isStarterCase(s.variant)||isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant)||isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant)||isSensorCase(s.variant)||isNtc(s.variant)||(isRelayCase(s.variant)&&(!s.lights||!s.repaired))||fault==='fuse'||fault==='wire';
- const r=s.lights?2:6, contact=(fault==='ground'||fault==='supply')?3*3.2/9.2:0;
- const v=open?0:12.4*r/(r+contact);
+ // The same modeled relay output powers the main lamps and the optional load;
+ // a connected temporary link can supply this branch without a command.
+ const relayVoltage=isRelayCase(s.variant)?Math.abs(voltage(s,'lampPlus','lampMinus')):null;
+ const mainLoad=relayVoltage!==null?relayVoltage>.1:s.lights;
+ const open=s.isolated||isStarterCase(s.variant)||isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant)||isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant)||isSensorCase(s.variant)||isNtc(s.variant)||(isRelayCase(s.variant)&&!mainLoad)||fault==='fuse'||fault==='wire';
+ const r=mainLoad?2:6, contact=(fault==='ground'||fault==='supply')?3*3.2/9.2:0;
+ const v=open?0:(relayVoltage??12.4*r/(r+contact));
  const relative=Math.round(100*(v/12.4)**2);
- return {voltage:Math.round(v*100)/100,relative,condition:relative<1?'off':relative<90?'dim':'bright',mainLoad:s.lights};
+ return {voltage:Math.round(v*100)/100,relative,condition:relative<1?'off':relative<90?'dim':'bright',mainLoad};
 }
 // The bicolor probe is a high-impedance-style indicator in this fictional
 // headlamp model only. It does not establish ability to carry working current.
@@ -546,7 +550,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(jumperAttached(s)&&!s.isolated)return note(s,'Сначала отключи питание модели.');
       return {...s,jumper:undefined,message:'Перемычка убрана.'};
     case 'takeLamp':{
-      if(s.jumper)return note(s,'Убери перемычку перед сменой прибора.');
+      if(!jumperAllowsHandheld(s))return note(s,'Подключи оба зажима или убери перемычку перед сменой прибора.');
       if(!controlLampAvailable(s))return note(s,'Контрольная лампа доступна из личного набора только на силовой цепи фар этой модели.');
       if(s.tool&&(s.red||s.black||s.clampWire))return note(s,'Сними щупы или клещи мультиметра перед сменой прибора.');
       if(s.lampMode)return s;
@@ -640,7 +644,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(s.isolated&&isHarnessFault(s.variant)&&s.harness&&s.harness.ends.length)return note(s,'Жгут разъединён. Закончи проверку и восстанови разъёмы перед подключением питания.');
       if(s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,isBodyCase(s.variant)?'Останови привод и сними щупы/клещи перед изменением питания.':isChargeCase(s.variant)?'Останови двигатель и сними щупы/клещи перед изменением питания.':isSleepCase(s.variant)?'Сними щупы и клещи перед изменением питания.':(isSensorCase(s.variant)||isNtc(s.variant))?'Останови датчики и сними щупы.':(isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant))?'Останови двигатель и сними сигнальные щупы.':isStarterCase(s.variant)?'Останови пусковую нагрузку и сними щупы.':'Выключи фары и сними щупы перед изменением питания.');
       return {...s,isolated:!s.isolated,...(s.scanner?{scanner:{...s.scanner,ignition:false,block:null}}:{}),...(isSleepCase(s.variant)?{sleepMinutes:0}:{}),message:!s.isolated?'Источник отключён. Все точки этой цепи обесточены.':'Источник подключён.'};
-    case 'takeTool': if(s.jumper&&!s.jumper.second)return note(s,'Установи оба зажима или убери перемычку перед сменой прибора.');if(s.lampMode&&(s.red||s.black))return note(s,'Сними щупы контрольной лампы перед сменой прибора.');if(isIgnitionUpgradeCase(s.variant))return note(s,'Работа с изолированным комплектом выполняется у распределителя.');if(isInjectorCase(s.variant))return note(s,'Тестер форсунок находится у топливной рампы.');if(isIgnitionCase(s.variant))return note(s,'Отдельные щупы снятой детали находятся у узла зажигания.');if(noMeter(s.variant))return note(s,'Для этой задачи используй предусмотренный сканер, осциллограф или мотортестер.');return {...s,lampMode:undefined,tool:true,mode:'V',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Мультиметр взят. Выбери режим и подключи точки.'};
+    case 'takeTool': if(!jumperAllowsHandheld(s))return note(s,'Установи оба зажима или убери перемычку перед сменой прибора.');if(s.lampMode&&(s.red||s.black))return note(s,'Сними щупы контрольной лампы перед сменой прибора.');if(isIgnitionUpgradeCase(s.variant))return note(s,'Работа с изолированным комплектом выполняется у распределителя.');if(isInjectorCase(s.variant))return note(s,'Тестер форсунок находится у топливной рампы.');if(isIgnitionCase(s.variant))return note(s,'Отдельные щупы снятой детали находятся у узла зажигания.');if(noMeter(s.variant))return note(s,'Для этой задачи используй предусмотренный сканер, осциллограф или мотортестер.');return {...s,lampMode:undefined,tool:true,mode:'V',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Мультиметр взят. Выбери режим и подключи точки.'};
     case 'returnTool': return {...s,tool:false,mode:'off',red:null,black:null,clampWire:null,clampSetup:freshClamp(),next:'red',message:'Прибор возвращён.'};
     case 'mode': if(a.mode==='ohm'&&isRelayCase(s.variant)&&!s.isolated)return note(s,'Режим Ω доступен только на отключённом модельном пути.');return s.tool&&meterModes(s.variant).includes(a.mode)?{...s,mode:a.mode,red:null,black:null,clampWire:null,clampSetup:a.mode==='off'?freshClamp():clampSetupFor(s),next:'red',message:a.mode==='clamp'?(clampSetupFor(s).zeroed?'Токовые клещи DC. Выбери один проводник.':'Токовые клещи DC. Сначала ZERO на сомкнутых губках без проводника.'):a.mode==='AC'?'Переменное напряжение. Выбери две точки.':a.mode==='mV'?'Милливольты. Выбери обе стороны участка.':a.mode==='V'?'Измерение постоянного напряжения.':a.mode==='ohm'?(isRelayCase(s.variant)?'Ω: только изолированный модельный путь реле.':'Омметр: только на обесточенном, разъединённом NTC.'):'Прибор выключен.'}:note(s,'Возьми мультиметр и выбери допустимый режим.');
     case 'probe': {
@@ -678,7 +682,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!s.tool||s.mode!=='clamp'||s.phase==='repair')return note(s,'Выбери токовые клещи DC.');
       const setup=clampSetupFor(s);return {...s,clampSetup:{...setup,direction:setup.direction===1?-1:1},message:'Клещи развёрнуты. Проверь знак тока относительно стрелки.'};
     }
-    case 'clearJumper':if(!s.jumper)return s;if(jumperAttached(s)&&!s.isolated)return note(s,'Сначала отключи питание модели.');return {...s,jumper:s.tool?undefined:{first:null,second:null},message:'Оба зажима перемычки сняты.'};
+    case 'clearJumper':if(!s.jumper)return s;if(jumperAttached(s)&&!s.isolated)return note(s,'Сначала отключи питание модели.');return {...s,jumper:s.tool||s.lampMode?undefined:{first:null,second:null},message:'Оба зажима перемычки сняты.'};
     case 'clearProbes':if(jumperInHand(s))return reduce(s,{type:'clearJumper'});return {...s,red:null,black:null,clampWire:null,next:'red',message:'Щупы и клещи сняты.'};
     case 'measure':{
       const r=meterReading(s);

@@ -1,13 +1,16 @@
 {
   "schema": 1,
-  "profile": "W118-harness-physical-targets",
+  "profile": "W119-attached-jumper-control-lamp",
   "families": {
-    "wire": [
-      "order.0002",
-      "order.0004"
+    "relay": [
+      "order.0009"
     ]
   },
-  "systems": {},
+  "systems": {
+    "world-economy": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }
