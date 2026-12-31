@@ -163,5 +163,15 @@
       "y": 1.48,
       "z": -2.75
     }
+  },
+  "world.object.sandboxVehicle": {
+    "placeUid": "place.yard",
+    "dialogueTextUid": "text.world.object.sandboxVehicle.label",
+    "sceneTextUid": "text.world.object.sandboxVehicle.label",
+    "fixedAnchor": {
+      "x": -1.6,
+      "y": 1.36,
+      "z": 8.4
+    }
   }
 }

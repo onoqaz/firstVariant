@@ -8,25 +8,25 @@ export const IGNITION_SERVICE={...data,position:data.position as [number,number,
 export const ELECTRONIC_IGNITION={...data.electronic,position:data.electronic.position as [number,number,number]};
 export const IGNITION_COMPONENTS={...data.components,...data.electronic.components};
 export const IGNITION_TARGETS=Object.keys(IGNITION_COMPONENTS) as IgnitionTarget[];
-export const isElectronicIgnition=(fault:Fault)=>Object.values(data.electronic.components).some(c=>c.fault===fault);
-export const ignitionTargets=(fault:Fault)=>Object.keys(isElectronicIgnition(fault)?data.electronic.components:data.components) as IgnitionTarget[];
+export const isElectronicIgnition=(fault:Fault|undefined)=>Object.values(data.electronic.components).some(c=>c.fault===fault);
+export const ignitionTargets=(fault:Fault|undefined)=>Object.keys(isElectronicIgnition(fault)?data.electronic.components:data.components) as IgnitionTarget[];
 export const isIgnitionCase=(fault:Fault)=>IGNITION_TARGETS.some(t=>IGNITION_COMPONENTS[t].fault===fault);
 export const ignitionInitial=():IgnitionWork=>({capOpen:false,target:null,stage:'idle',part:null,serviced:[],first:null,second:null,cam:'closed',observed:false});
 export const ignitionOpen=(w:IgnitionWork)=>w.capOpen||w.stage!=='idle';
-export const ignitionResolved=(w:IgnitionWork,fault:Fault)=>w.serviced.some(t=>IGNITION_COMPONENTS[t].fault===fault);
+export const ignitionResolved=(w:IgnitionWork,fault:Fault|undefined)=>fault===undefined||w.serviced.some(t=>IGNITION_COMPONENTS[t].fault===fault);
 export const ignitionResult=(s:Pick<GameState,'isolated'|'lights'|'ignitionWork'|'variant'>):'stopped'|'cranking'|'rough'|'running'=>!s.lights||s.isolated||!s.ignitionWork||ignitionOpen(s.ignitionWork)?'stopped':ignitionResolved(s.ignitionWork,s.variant)?'running':isElectronicIgnition(s.variant)?'rough':'cranking';
 export const ignitionResultText={stopped:'Двигатель остановлен',cranking:'Стартер крутит, искры нет',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 export function ignitionPairs(s:Pick<GameState,'isolated'|'lights'|'ignitionWork'|'variant'>){
  const engine=ignitionResult(s),failed=Object.values(data.electronic.components).find(c=>c.fault===s.variant)?.pair;
  return data.electronic.pairs.map(pair=>({...pair,state:engine==='stopped'?'stopped':engine==='rough'&&pair.label===failed?'missing':'spark'}));
 }
-export function ignitionContinuity(w:IgnitionWork,fault:Fault):'conducting'|'open'|'unconnected'|'pair-missing'|'pair-ok'{
+export function ignitionContinuity(w:IgnitionWork,fault:Fault|undefined):'conducting'|'open'|'unconnected'|'pair-missing'|'pair-ok'{
  if(w.stage!=='removed'||!w.target||!w.first||!w.second||w.first===w.second)return 'unconnected';
  const failed=!w.serviced.includes(w.target)&&IGNITION_COMPONENTS[w.target].fault===fault;
  if(w.target==='module')return failed?'pair-missing':'pair-ok';
  return (w.target==='breaker'?!failed&&w.cam==='closed':w.target==='lead'||w.target==='coil'||w.target==='rotor'?!failed:failed)?'conducting':'open';
 }
-export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault,safe:boolean):{state:IgnitionWork;message:string}{
+export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault|undefined,safe:boolean):{state:IgnitionWork;message:string}{
  const reply=(message:string,state=w)=>({message,state});
  const electronic=isElectronicIgnition(fault);
  if(!safe)return reply('Останови двигатель и отключи питание перед работой.');

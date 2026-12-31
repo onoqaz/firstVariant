@@ -100,7 +100,8 @@
       "reset": true,
       "retryOrder": true,
       "nextOrder": true,
-      "recoverIntro": true
+      "recoverIntro": true,
+      "sandboxWork": true
     },
     "ui": {
       "tab": true,
@@ -174,6 +175,7 @@
     "purchaseVisit": true,
     "tuningDesk": true,
     "benchDesk": true,
-    "advancedLab": true
+    "advancedLab": true,
+    "sandboxDrive": true
   }
 }

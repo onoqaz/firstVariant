@@ -22,6 +22,7 @@ export const npcById=(id:NpcId)=>npcs[roles[id]];
 export const masterAnchor=npcRows['npc.master'].fixedAnchor;
 export const orderBoardAnchor=objectRows['world.object.notice'].fixedAnchor;
 export const cafeAdapterAnchor=objectRows['world.object.cafeAdapter'].fixedAnchor;
+export const sandboxVehicleAnchor=objectRows['world.object.sandboxVehicle'].fixedAnchor;
 export const benchAnchor=objectRows['world.object.bench'].fixedAnchor;
 export const advancedLabAnchor=objectRows['world.object.advancedLab'].fixedAnchor;
 export const tuningDeskAnchor=objectRows['world.object.tuningDesk'].fixedAnchor;

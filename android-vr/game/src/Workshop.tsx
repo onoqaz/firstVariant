@@ -21,7 +21,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harness
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,tuningDeskAnchor,benchAnchor,advancedLabAnchor,donorAnchors} from './data/worldCatalog';
+import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,tuningDeskAnchor,benchAnchor,advancedLabAnchor,sandboxVehicleAnchor,donorAnchors} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor,vehicleModelUidFor,vehicleVisualStyleFor} from './data/orderCatalog';
 import {generatorUpgradeResult} from './generatorUpgrade';
@@ -54,7 +54,7 @@ import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,headlampPowered,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'sensorService'|'sleepService'|'mixtureService'|'signalService'|'mechanicalService'|'timingService'|'timingReferenceService'|'harnessService'|'bodyService'|'chargeService'|'relayServiceK1'|'relayServiceS1'|'fuseService'|'groundService'|'ignitionService'|'ignitionElectronicService'|'injectorService'|'relayUpgradeService'|'starterGroundService'|'starterFeedService'|'starterBatteryService';
+export type InteractId = 'master'|Point|'sandboxVehicle'|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'sensorService'|'sleepService'|'mixtureService'|'signalService'|'mechanicalService'|'timingService'|'timingReferenceService'|'harnessService'|'bodyService'|'chargeService'|'relayServiceK1'|'relayServiceS1'|'fuseService'|'groundService'|'ignitionService'|'ignitionElectronicService'|'injectorService'|'relayUpgradeService'|'starterGroundService'|'starterFeedService'|'starterBatteryService';
 interface Props {state:GameState;smoke:SmokeSession;portableFixture:PortableState;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;onLampAction:(action:LampAction)=>void;onJumperAction:(action:JumperAction)=>void;onBag:()=>void;onVehicleCommand:(id:string)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type MarkerCue={visual:T.Object3D;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;color:string};
 type Target = {mesh:T.Object3D;id:InteractId;label:string;marker?:MarkerCue};
@@ -274,6 +274,13 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   for(let n=0;n<4;n++)box(25.55,.12+n*.15,13.55,.60,.10,1.65,'#a88f69');
   for(let n=0;n<3;n++)cylinder(34.0,.26+n*.28,12.6,.37,.23,'#343b39');
   box(30,.018,9.2,8.2,.018,.07,'#b7a77e');
+  // Separate customer's 2101: one physical entry to the whole-car diagnostic close-up.
+  const sandboxCar=new T.Group(),sa=sandboxVehicleAnchor;sandboxCar.position.set(sa.x,0,sa.z+2.0);scene.add(sandboxCar);
+  const paint='#8caa96';box(0,.52,0,1.6,.43,3.88,paint,sandboxCar);box(0,.76,0,1.58,.11,3.85,paint,sandboxCar);
+  box(0,1.00,.15,1.44,.46,1.75,paint,sandboxCar);box(0,1.19,.15,1.39,.09,1.73,paint,sandboxCar);box(0,1.07,-.75,1.27,.31,.05,'#394a50',sandboxCar);box(0,1.07,1.02,1.28,.31,.05,'#394a50',sandboxCar);
+  for(const side of [-1,1]){box(side*.73,1.07,.13,.025,.27,1.54,'#384b50',sandboxCar);for(const dz of [-1.22,1.25]){const tire=cylinder(side*.79,.31,dz,.30,.215,'#282c2d',sandboxCar);tire.rotation.z=Math.PI/2;const hub=cylinder(side*.91,.31,dz,.17,.028,'#aeb3ac',sandboxCar);hub.rotation.z=Math.PI/2;}}
+  box(0,.52,-1.97,1.57,.17,.075,'#7e8a88',sandboxCar);box(0,.73,-1.95,.75,.19,.04,'#435151',sandboxCar);for(const dx of [-.54,.54]){const lamp=cylinder(dx,.73,-1.965,.145,.045,'#e1d8b0',sandboxCar);lamp.rotation.x=Math.PI/2;box(dx,.66,1.96,.26,.15,.05,'#b75c52',sandboxCar);}box(0,.52,1.97,1.60,.16,.075,'#7e8a88',sandboxCar);
+  box(0,.86,-1.36,1.42,.06,1.16,'#889f8f',sandboxCar);const sandboxLabel=worldObjectLabel('sandboxVehicle','scene');register(sandboxCar,'sandboxVehicle',sandboxLabel);marker(sa.x,sa.y,sa.z,'sandboxVehicle',sandboxLabel,'#d3bf8d',.58,.17);
   // W29: walkable customer inspection area. The parked car and report stations are read-only teaching props.
   const inspectionCar=new T.Group();inspectionCar.position.set(-7.2,0,9.3);scene.add(inspectionCar);
   const inspectionPaint=box(0,.58,0,1.65,.52,2.18,'#849395',inspectionCar);inspectionPaint.material=(inspectionPaint.material as T.MeshStandardMaterial).clone();

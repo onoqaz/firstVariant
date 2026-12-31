@@ -1,0 +1,15 @@
+{
+  "uid": "event.w141-sandbox-pilot",
+  "entity": "work.game.sandbox",
+  "op": 1,
+  "state": "active",
+  "summary": "ВАЗ-2101, отдельная физическая машина во дворе; два скрытых варианта общей жалобы, одна конфигурация, общий физический расчёт пуска",
+  "reason": "Владелец 31.12 в 17:20 запросил полигон свободной диагностики автомобиля; цель первого реального результата в час",
+  "ref": "888824a4a4fc6433704ecb0285869a3d1b6f77ed",
+  "next": "Actual browser двух заказов, wrong/retry, real start, reload, нормальный smoke, курс A01",
+  "related": [
+    "world.object.sandboxVehicle",
+    "vehicle.model.vaz-2101"
+  ],
+  "at": "2026-12-31T12:31:58.216Z"
+}

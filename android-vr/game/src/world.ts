@@ -1,4 +1,4 @@
-import {createWorldProjection,placeLabel,rotatingNpcClearance,masterAnchor,type PlaceUid} from './data/worldCatalog';
+import {createWorldProjection,placeLabel,rotatingNpcClearance,masterAnchor,sandboxVehicleAnchor,type PlaceUid} from './data/worldCatalog';
 import {text as canonicalText,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
 import {customerFor} from './orders';
@@ -25,6 +25,7 @@ const obstacles:Rect[]=[
  [3.57,4.34,-.94,.05], // physical calibration desk
  [-4.15,-3.25,8.1,9.0], // mechanic
  [4.5,5.40,8.1,9.0], // customer
+ [sandboxVehicleAnchor.x-1.1,sandboxVehicleAnchor.x+1.1,sandboxVehicleAnchor.z-.08,sandboxVehicleAnchor.z+4.2], // diagnostic customer car
  [5.7,8.3,10.0,13.2], // scrap bin and parts pallet
  [-8.65,-6.25,10.3,12.65], // bench and tyres
  [-6.75,-5.65,6.8,7.8], // rag box

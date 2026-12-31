@@ -269,3 +269,7 @@
  .immersive.scheme-open .panel-shell:is([data-tab="benchDesk"],[data-tab="advancedLab"]) :is(svg.bench-diagram,svg.scope-plot){width:100%;max-width:600px;height:auto;margin-inline:auto}
  .immersive.scheme-open .panel-shell[data-tab="benchDesk"] .bench>.primary{width:100%}
 }
+
+/* Whole-car pilot: physically anchored close-up, consistent zones for every hidden case. */
+.sandbox-map{width:100%;max-width:520px;height:auto;margin:8px auto}.sandbox-map g[role=button]{cursor:pointer}.sandbox-map g[role=button]:focus{outline:2px solid #e4b970;outline-offset:1px}.sandbox-map text{pointer-events:none}.sandbox-vehicle>.control-grid{margin:8px 0}.sandbox-vehicle .card{margin:8px 0}.sandbox-vehicle .message{margin-top:8px}.sandbox-vehicle>.secondary{margin-top:8px;width:100%}
+@media(min-width:821px){.immersive.scheme-open .panel-shell[data-tab="sandboxDrive"]{inset-inline:max(18px,calc((100vw - 780px)/2))}}

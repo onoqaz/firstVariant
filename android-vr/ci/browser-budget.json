@@ -1,12 +1,16 @@
 {
   "schema": 1,
-  "profile": "W140-compact-physical-labs-reader",
-  "families": {},
-  "systems": {
-    "bench-tools": [
-      "all"
+  "profile": "W141-whole-vehicle-no-start-pilot",
+  "families": {
+    "starter": [
+      "order.0005"
     ],
-    "course-labs": [
+    "ignition": [
+      "order.0028"
+    ]
+  },
+  "systems": {
+    "sandbox-drive": [
       "all"
     ],
     "course-route": [

@@ -1,3 +1,4 @@
+import {starterCircuit} from './starterCircuit';
 import {inFamily} from './data/orderCatalog';
 import {isTiming,trimFixture} from './engineEvidenceModel';
 // All instruments operate on fictional, labeled teaching terminals, not real pinouts.
@@ -33,7 +34,7 @@ const isGeneratorUpgrade=(f:Fault)=>inFamily(f,'generator-upgrade');
 export const isBody=(f:Fault)=>inFamily(f,'body');
 export const isSleep=(f:Fault)=>inFamily(f,'sleep');
 export const isSensor=(f:Fault)=>inFamily(f,'sensor');
-export const isStarter=(f:Fault)=>inFamily(f,'starter');
+export const isStarter=(f:Fault):f is 'battery'|'starterSupply'|'starterGround'=>inFamily(f,'starter');
 export const isRelay=(f:Fault)=>inFamily(f,'relay');
 export const isTrimCase=(f:Fault):f is 'intakeLeak'|'fuelSupply'=>inFamily(f,'mixture');
 export const isSpecialMeter=(f:Fault)=>isTrimCase(f)||isCharge(f)||isGeneratorUpgrade(f)||isBody(f)||isSleep(f)||isSensor(f)||isNtc(f);
@@ -109,8 +110,7 @@ export function clampReading(s:InstrumentCircuitState,wire:ClampWire,legacyLampV
  if(isGeneratorUpgrade(s.variant)){const f=generatorUpgradeResult(s);return {value:wire==='generatorCable'?f.output:f.net,unit:'А'};}
  if(s.variant==='doorHarness'||s.variant==='windowJam')return {value:wire==='motorPair'?0:bodyFixture(s.variant,s.repaired,s.doorPosition||'A',true).current,unit:'А'};
  if(isStarter(s.variant)){
-  const fault=s.repaired?null:s.variant,emf=fault==='battery'?12:12.6,internal=fault==='battery'?.055:.015,rp=fault==='starterSupply'?.045:0,rn=fault==='starterGround'?.045:0;
-  return {value:round(emf/(internal+rp+rn+.1),2),unit:'А'};
+  return {value:round(starterCircuit(s.repaired?undefined:s.variant,true).current,2),unit:'А'};
  }
  return {value:round(Math.abs(legacyLampVoltage||0)/3,2),unit:'А'};
 }

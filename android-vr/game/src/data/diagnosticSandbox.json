@@ -1,0 +1,61 @@
+{
+  "uid": "sandbox.noStart",
+  "vehicleModelUid": "vehicle.model.vaz-2101",
+  "complaintTextUid": "text.sandbox.noStart.complaint",
+  "cases": [
+    {
+      "uid": "sandbox.noStart.battery",
+      "batteryWeak": true,
+      "coilOpen": false
+    },
+    {
+      "uid": "sandbox.noStart.coil",
+      "batteryWeak": false,
+      "coilOpen": true
+    }
+  ],
+  "nodes": {
+    "batteryPlus": {
+      "labelTextUid": "text.sandbox.batteryPlus",
+      "x": 55,
+      "y": 50
+    },
+    "batteryMinus": {
+      "labelTextUid": "text.sandbox.batteryMinus",
+      "x": 125,
+      "y": 50
+    },
+    "starterPlus": {
+      "labelTextUid": "text.sandbox.starterPlus",
+      "x": 55,
+      "y": 143
+    },
+    "starterMinus": {
+      "labelTextUid": "text.sandbox.starterMinus",
+      "x": 125,
+      "y": 143
+    },
+    "coilFeed": {
+      "labelTextUid": "text.sandbox.coilFeed",
+      "x": 216,
+      "y": 50
+    },
+    "engineGround": {
+      "labelTextUid": "text.sandbox.engineGround",
+      "x": 284,
+      "y": 143
+    },
+    "generatorPlus": {
+      "labelTextUid": "text.sandbox.generatorPlus",
+      "x": 215,
+      "y": 143
+    }
+  },
+  "systems": [
+    "starting",
+    "ignition",
+    "fuel",
+    "mechanical",
+    "charging"
+  ]
+}

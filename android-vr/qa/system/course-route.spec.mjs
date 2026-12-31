@@ -30,6 +30,8 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.course-panel .archive-order')).toHaveCount(0);
  await expect(page.locator('.panel-tabs').getByRole('button',{name:'Заказ',exact:true})).toBeHidden();
  await expect(material.getByTestId('course-source-text')).toBeVisible();
+ await expect(material.getByTestId('course-source-text')).toContainText('записи в игровом журнале добровольны');
+ await expect(material.getByTestId('course-source-text')).toContainText('не заменяет защиту проекта');
  const required=material.locator('details[data-reference-key="39:starter-example"]');
  const optional=material.locator('details[data-reference-key="39:other-level-guides"]');
  await expect(required).toHaveAttribute('open','');
