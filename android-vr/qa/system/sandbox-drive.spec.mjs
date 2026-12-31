@@ -17,7 +17,7 @@ async function openCar(page,touch=false){
 }
 test.use({hasTouch:true});
 test('Whole vehicle no-start: two hidden cases, physical entry, wrong repair, real function and persistence',async({page},testInfo)=>{
- test.setTimeout(360000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
+ test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
  const slots=async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s?{xp:s.xp,history:s.history.length,sandbox:s.sandbox?{done:s.sandbox.done,index:s.sandbox.index}:null}:null});
  await page.goto('/');await acceptFirstOrder(page);await openCar(page);
  await click('sandbox-start');await state('noCrank');

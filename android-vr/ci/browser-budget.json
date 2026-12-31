@@ -1,14 +1,7 @@
 {
   "schema": 1,
-  "profile": "W141-whole-vehicle-no-start-pilot",
-  "families": {
-    "starter": [
-      "order.0005"
-    ],
-    "ignition": [
-      "order.0028"
-    ]
-  },
+  "profile": "W141-whole-vehicle-no-start-hit-target",
+  "families": {},
   "systems": {
     "sandbox-drive": [
       "all"
