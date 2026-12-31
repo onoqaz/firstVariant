@@ -29,3 +29,6 @@ export const physicalStarterBatteryWorkflow=(s:{seed:number})=>orderWorkflow(s).
 export const physicalStarterWorkflow=(s:{seed:number})=>physicalStarterContactWorkflow(s)||physicalStarterBatteryWorkflow(s);
 export const physicalContactWorkflow=(s:{seed:number})=>physicalGroundWorkflow(s)||physicalStarterContactWorkflow(s);
 export const freePhysicalWorkflow=(s:{seed:number;shortWork?:unknown})=>!orderWorkflow(s).recordedEvidence;
+
+/** The generic lamp command is a HUD control only for the classic lamp branches. */
+export function headlampLoadControl(s:{seed:number;phase:string}){const order=orderBySeed(s.seed);if(!order||!['diagnose','repair','retest'].includes(s.phase))return false;const family=familyFor(order.fault);return family==='voltage-drop'||family==='open'||family==='relay';}

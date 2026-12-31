@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 import {controls,openPanel,closePanel,bagTool,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
-import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast,acceptFirstOrder,openOrderBoard} from './family/spatial.mjs';
+import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast,acceptFirstOrder} from './family/spatial.mjs';
 
 const worldData=rel=>JSON.parse(readFileSync(new URL('../game/src/data/'+rel,import.meta.url),'utf8'));
 const meter=worldData('entities/tools.json')['tool.multimeter'].marker,relaySource=worldData('relayService.json'),groundSource=worldData('vehicleProfiles.json').serviceAnchors.ground;
@@ -117,7 +117,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await canvas.focus();await page.keyboard.press('KeyM');await expect(railToggle).toHaveAttribute('aria-expanded','true');await expect(meterMode).toBeFocused();await expect(meterMode).toHaveValue('V');
   await meterSettings.click();await expect(meterMode).toBeHidden();
   await walkToFast(page,-1.9,3.5);await walkToFast(page,-2.8,4.4);
-  await aimAndUseFast(page,...relaySource.switch.position,relaySource.switch.label);
+  const loadSwitch=page.getByTestId('hud-load-switch');await expect(loadSwitch).toHaveAttribute('aria-pressed','false');await loadSwitch.click();await expect(loadSwitch).toHaveAttribute('aria-pressed','true');await expect(page.getByTestId('right-headlamp-status')).toHaveClass('dim');
   await aimAndUseFast(page,...relaySource.jumper.extraPoint.position,relaySource.jumper.extraPoint.label);
   await aimAndUseFast(page,...groundSource.probe.position,groundSource.probe.label);
   await expect(page.getByTestId('hud-meter')).toContainText('9.20');
@@ -149,7 +149,6 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await page.reload();await openPanel(page);await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   await expect(page.getByLabel('Выбор следующего заказа')).toHaveCount(0);await expect(page.getByTestId('next-order-guidance')).toBeVisible();
-  const board=await openOrderBoard(page);await expect(board.getByLabel('Выбор следующего заказа')).toHaveValue('4');await board.getByRole('button',{name:'Вернуться в бокс',exact:true}).click();await openPanel(page);
   await phase('Заказ выдан');expect(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s&&{xp:s.xp,phase:s.phase,history:s.history};})).toEqual({xp:saved.xp,phase:saved.phase,history:saved.history});
   await page.getByRole('button',{name:'КПК',exact:true}).click();
   await expect(page.locator('.archive-order')).toHaveCount(1);

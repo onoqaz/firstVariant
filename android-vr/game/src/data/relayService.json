@@ -69,14 +69,6 @@
       "label": "K1/85 · масса обмотки"
     }
   },
-  "switch": {
-    "position": [
-      -1.25,
-      1.13,
-      -0.05
-    ],
-    "label": "Выключатель нагрузки"
-  },
   "jumper": {
     "extraPoint": {
       "id": "lampPlus",

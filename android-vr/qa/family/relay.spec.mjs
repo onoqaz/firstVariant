@@ -109,7 +109,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await bagTool(page,'meter',{restore:false});await expect(page.getByTestId('hud-meter')).toBeVisible();
  }
  await phase('Диагностика');
- await aim(service.switch.position,service.switch.label);await light(false);
+ const loadSwitch=page.getByTestId('hud-load-switch');await expect(loadSwitch).toHaveAttribute('aria-pressed','false');await use(loadSwitch);await expect(loadSwitch).toHaveAttribute('aria-pressed','true');await light(false);
  const pair=async(p,q,value)=>{
   await aim(service.probes[p].position,service.probes[p].label);await aim(service.probes[q].position,service.probes[q].label);
   await expect(page.getByTestId('hud-meter')).toContainText(value);
