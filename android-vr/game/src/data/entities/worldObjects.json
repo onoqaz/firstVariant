@@ -83,5 +83,55 @@
       "y": 1.06,
       "z": 12.08
     }
+  },
+  "world.object.compatBench": {
+    "placeUid": "place.salvage",
+    "dialogueTextUid": "text.world.object.compatBench.label",
+    "sceneTextUid": "text.world.object.compatBench.scene",
+    "fixedAnchor": {
+      "x": 33.4,
+      "y": 1.13,
+      "z": 6.96
+    }
+  },
+  "world.object.donorUsed": {
+    "placeUid": "place.salvage",
+    "dialogueTextUid": "text.world.object.donorUsed.label",
+    "sceneTextUid": "text.world.object.donorUsed.scene",
+    "fixedAnchor": {
+      "x": 26.6,
+      "y": 1.32,
+      "z": 10.5
+    }
+  },
+  "world.object.donor24": {
+    "placeUid": "place.salvage",
+    "dialogueTextUid": "text.world.object.donor24.label",
+    "sceneTextUid": "text.world.object.donor24.scene",
+    "fixedAnchor": {
+      "x": 29,
+      "y": 1.32,
+      "z": 10.5
+    }
+  },
+  "world.object.donorNew": {
+    "placeUid": "place.salvage",
+    "dialogueTextUid": "text.world.object.donorNew.label",
+    "sceneTextUid": "text.world.object.donorNew.scene",
+    "fixedAnchor": {
+      "x": 32.2,
+      "y": 1.35,
+      "z": 11.32
+    }
+  },
+  "world.object.donorRevision": {
+    "placeUid": "place.salvage",
+    "dialogueTextUid": "text.world.object.donorRevision.label",
+    "sceneTextUid": "text.world.object.donorRevision.scene",
+    "fixedAnchor": {
+      "x": 33.6,
+      "y": 1.35,
+      "z": 11.32
+    }
   }
 }

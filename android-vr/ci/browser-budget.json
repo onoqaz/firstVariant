@@ -1,16 +1,9 @@
 {
   "schema": 1,
-  "profile": "W135-cabin-cafe-U06-figures",
-  "families": {
-    "body": [
-      "order.0019"
-    ]
-  },
+  "profile": "W136-physical-donor-desk",
+  "families": {},
   "systems": {
-    "cafe": [
-      "all"
-    ],
-    "course-route": [
+    "career-compatibility": [
       "all"
     ]
   },

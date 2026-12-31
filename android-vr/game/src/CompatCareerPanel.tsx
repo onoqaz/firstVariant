@@ -3,7 +3,9 @@ import {gaugeText,fitLogicText} from './compatFitment';
 import {careerMessage} from './careerCopy';
 import {COMPAT_JOBS,METHOD_LABELS,SETUP_LABELS,TESTS,TEST_LABELS,compatInitial,compatCost,type CompatAction,type CompatMethod,type CompatSetup} from './compatCareer';
 import {type GameState,compatUnlocked} from './model';
-export default function CompatCareerPanel({state:s,onAction}:{state:GameState;onAction:(a:CompatAction)=>void}){
+import {yardDonorFor} from './donorYard';
+import {text} from './data/texts';
+export default function CompatCareerPanel({state:s,onAction,physical=false}:{state:GameState;onAction:(a:CompatAction)=>void;physical?:boolean}){
  const career=s.compatCareer||compatInitial(),job=COMPAT_JOBS[career.index],part=job.parts.find(x=>x.id===career.selected);
  if(!compatUnlocked(s))return <div className="card"><span className="kicker">М40 · М41 · МАСТЕР-ЭКСПЕРТ</span><h2>Колхозим по уму</h2><p>Сергей: сперва научись доказывать неисправности. Специализация откроется после 20 основных заказов и 2000 XP. В тренировке она не начисляет средства.</p><p data-testid="compat-locked">Доступ пока закрыт</p></div>;
  return <div className="card compat"><span className="kicker">М40 · М41 · РАДИАТОР / СТО</span><h2>Колхозим по уму</h2><p>Каталог доноров и испытательный стенд для некритичных функций.</p>{s.debugActivity==='compatibility'&&<p data-testid="compat-debug-note">DEBUG: отдельная карточка, без XP и изменения карьеры.</p>}
@@ -12,7 +14,10 @@ export default function CompatCareerPanel({state:s,onAction}:{state:GameState;on
  {career.stage==='work'&&job.safety&&<div className="lab-options"><button onClick={()=>onAction({type:'review'})}>Проверить допустимость работ</button><button onClick={()=>onAction({type:'refer'})}>Обосновать отказ и направить в сервис</button></div>}
  {career.stage==='work'&&!job.safety&&<>
  <div className="task"><b>Техническое задание стенда</b><span>{job.voltage} В · логика {job.logic} · разъём {job.connector} · крепление {job.mount}</span><span>Номинал / пик: {job.current}/{job.peak} А · предел {job.maxHeat} °C · покой ≤ {job.maxOff} мА · {job.minCycles} циклов. Только заданные условия.</span></div>
- <h3>Донорский каталог</h3><div className="lab-options">{job.parts.map(c=><button key={c.id} data-testid={'compat-part-'+c.id} className={part?.id===c.id?'active-control':''} onClick={()=>onAction({type:'select',id:c.id})}><b>{c.id} · {c.name}</b><br/><small>{c.voltage} В · {c.logic} · {c.connector}/{c.mount} · цена {c.part} ₽</small></button>)}</div>
+ <h3>Донорский каталог</h3><div className="lab-options">{job.parts.map(c=>{
+  const selected=part?.id===c.id,details=<><b>{c.id} · {c.name}</b><br/><small>{c.voltage} В · {c.logic} · {c.connector}/{c.mount} · цена {c.part} ₽</small></>;
+  return physical&&yardDonorFor(job.id,c.id)?<div className="task" key={c.id} data-testid={'compat-part-'+c.id} data-selected={String(selected)}>{details}<small>{selected?text('text.world.donorJournal.selected'):text('text.world.donorJournal.onYard')}</small></div>:<button key={c.id} data-testid={'compat-part-'+c.id} className={selected?'active-control':''} onClick={()=>onAction({type:'select',id:c.id})}>{details}</button>;
+ })}</div>
  {part&&<><div className="task"><b>{part.id} · {part.name}</b><span>{part.note}</span><span>Допуск {part.steady}/{part.peak} А, документы: {part.docs?'есть':'не подтверждены'}. Защита: {part.protection?'свойства заявлены':'не подтверждена'}.</span><span>Цена детали {part.part} + адаптация {part.adapter} + работа {part.labor} + проверки {part.testing} + доставка {part.delivery} = <strong data-testid="compat-total">{compatCost(part)} ₽</strong></span><small>Остаток бюджета: {job.budget-compatCost(part)} ₽. Плата за весь заказ, не только деталь.</small></div>
  <h3>Способ сопряжения</h3><div className="lab-options">{Object.entries(SETUP_LABELS).map(([id,label])=><button key={id} className={career.setup===id?'active-control':''} onClick={()=>onAction({type:'setup',value:id as CompatSetup})}>{label}</button>)}</div>
  {career.fitment&&<CompatFitmentPanel career={career} job={job} candidate={part} onAction={onAction}/>}

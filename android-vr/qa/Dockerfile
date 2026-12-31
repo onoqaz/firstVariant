@@ -9,6 +9,7 @@ COPY android-vr/game/ /workspace/android-vr/game/
 COPY shared/ /workspace/shared/
 COPY ["курс по автоэлектрике/Module_*.md", "/workspace/курс по автоэлектрике/"]
 COPY ["курс по автоэлектрике/metadata/", "/workspace/курс по автоэлектрике/metadata/"]
+COPY ["курс по автоэлектрике/images/", "/workspace/курс по автоэлектрике/images/"]
 COPY android-vr/qa/e2e.mjs android-vr/qa/smoke.config.mjs android-vr/qa/smoke.spec.mjs android-vr/qa/family.config.mjs ./
 COPY android-vr/qa/family/ ./family/
 COPY android-vr/tools/action_log_report.mjs /workspace/android-vr/tools/action_log_report.mjs

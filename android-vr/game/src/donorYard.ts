@@ -8,6 +8,7 @@ const records={
  donor24:{job:'K-01',candidate:'L-24',stock:'VZ-011',revision:'C',origin:'Ладога 240 · кузов №3',condition:'Корпус похож на S-17; читай маркировку напряжения.'},
  donorRevision:{job:'K-02',candidate:'S-28',stock:'VZ-021',revision:'A',origin:'Север 210 · ранняя партия, карточка поставки',condition:'Ранняя ревизия; сравни пределы с заданием, не только разъём.'}
 } as const;
+export const yardDonorFor=(job:string,candidate:string)=>DONOR_IDS.find(id=>records[id].job===job&&records[id].candidate===candidate);
 export function donorRecord(id:DonorId){
  const item=records[id],job=COMPAT_JOBS.find(j=>j.id===item.job)!;
  return {...item,part:job.parts.find(p=>p.id===item.candidate)!};

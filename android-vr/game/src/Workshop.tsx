@@ -21,7 +21,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harness
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor} from './data/worldCatalog';
+import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,donorAnchors} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor,vehicleModelUidFor,vehicleVisualStyleFor} from './data/orderCatalog';
 import {generatorUpgradeResult} from './generatorUpgrade';
@@ -261,15 +261,15 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    register(group,id,label);marker(x,1.32,z-1.10,id,label);
    txt(label,1.18,.30,x,1.05,z-1.07,Math.PI,'#f4e4b4','#625747');
   };
-  shell(26.6,11.6,'#986b51','donorUsed','S-17U · б/у');
-  shell(29.0,11.6,'#71857e','donor24','L-24 · маркировка');
+  for(const [id,color] of [['donorUsed','#986b51'],['donor24','#71857e']] as const){const anchor=donorAnchors[id];shell(anchor.x,anchor.z+1.10,color,id,worldObjectLabel(id,'scene'));}
   // Stock rack with removable-component bins (no real dismantling procedures).
   for(const x of [31.5,34.3])box(x,.95,11.9,.10,1.9,.70,'#485753');
   for(const y of [.35,.83,1.33]){box(32.9,y,11.9,2.9,.09,.72,'#656c5c');for(let n=0;n<4;n++)box(31.8+n*.68,y+.18,11.9,.48,.30,.42,n%2?'#a58b67':'#74847b');}
-  txt('S-17 / S-28',2.65,.30,32.9,1.82,11.45,Math.PI);marker(32.2,1.35,11.32,'donorNew','S-17 · складской экземпляр');marker(33.6,1.35,11.32,'donorRevision','S-28 · ранняя ревизия');
+  txt('S-17 / S-28',2.65,.30,32.9,1.82,11.45,Math.PI);for(const id of ['donorNew','donorRevision'] as const){const a=donorAnchors[id];marker(a.x,a.y,a.z,id,worldObjectLabel(id,'scene'));}
   surface(box(33,.86,6.58,2.65,.15,.65,'#927956'),'wood',3,1);for(const x of [31.9,34.1])box(x,.42,6.58,.10,.82,.55,'#505d57');
   box(32.1,.99,6.58,.42,.14,.31,'#5c6c6f');box(33.4,.96,6.56,.44,.04,.34,'#d7cbb1');
   txt('ПРИЁМ / ВОЗВРАТ',2.2,.31,33,1.65,6.22,Math.PI,'#e9dbb9','#58665e');
+  const {x:ex,y:ey,z:ez}=compatBenchAnchor;box(ex,.99,ez-.29,.46,.10,.32,'#394f51');box(ex-.16,1.06,ez-.29,.14,.05,.18,'#c0b38c');box(ex+.10,1.06,ez-.29,.15,.05,.12,'#63726b');txt(worldObjectLabel('compatBench','dialogue'),1.17,.19,ex,.86,ez-.01,0,'#e9dbb9','#58665e',33);marker(ex,ey,ez,'compatBench',worldObjectLabel('compatBench','scene'),'#e9bb68',.65,.20);
   box(29.55,.40,6.55,.84,.76,.65,'#977d5e');txt('КАРАНТИН',.73,.22,29.55,.60,6.9,0,'#e9c7a4','#785e4d');
   for(let n=0;n<4;n++)box(25.55,.12+n*.15,13.55,.60,.10,1.65,'#a88f69');
   for(let n=0;n<3;n++)cylinder(34.0,.26+n*.28,12.6,.37,.23,'#343b39');

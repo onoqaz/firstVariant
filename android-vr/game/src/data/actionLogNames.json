@@ -169,6 +169,7 @@
     "injectorService": true,
     "relayUpgradeService": true,
     "villageExchange": true,
-    "cafeAdapter": true
+    "cafeAdapter": true,
+    "compatBench": true
   }
 }
