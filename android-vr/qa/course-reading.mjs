@@ -42,7 +42,14 @@ try{
   await context.route('**/api/progress',route=>route.fulfill({json:route.request().method()==='GET'?{exists:true,state:fixture}:{ok:true}}));
   mark('Actual course reader precondition: generated M33/M05, prerequisite modules and preceding chapter fixture');
   await goto('/course/33');
-  await page.getByRole('button',{name:chosen.index+'. '+chosen.title,exact:true}).click();
+  const chapterHeading=page.getByRole('heading',{name:chosen.title,exact:true});
+  await page.locator('article').first().waitFor({state:'visible'});
+  if(!(await chapterHeading.isVisible())){
+   const chapterButton=page.getByRole('button').filter({has:page.getByText(chosen.index+'. '+chosen.title,{exact:true})});
+   await chapterButton.waitFor({state:'visible'});assert.equal(await chapterButton.count(),1);
+   await chapterButton.click();
+  }
+  await chapterHeading.waitFor({state:'visible'});
   const link=page.locator('article a[href="/course/05"]').filter({hasText:'М05'});
   await link.waitFor({state:'visible'});assert.equal(await link.count(),1);
   await link.click();await page.waitForURL(url=>url.pathname.endsWith('/course/05'));
