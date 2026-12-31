@@ -238,3 +238,5 @@
 
 /* Vehicle commands share the left world rail; the centre aim remains free. */
 .hud-vehicle-commands{display:flex;flex-wrap:wrap;gap:4px;max-width:100%;pointer-events:none}.hud-vehicle-commands:empty{display:none}.world-control-stack .hud-vehicle-command{pointer-events:auto;min-width:44px;min-height:44px;padding:4px 5px;background:#172628eb;color:#e7e1cd;font-size:11px;line-height:1.2;touch-action:manipulation}.hud-vehicle-command[aria-pressed=true]{background:#b9d89b;color:#243023;border-color:#c7dfa8}.hud-vehicle-command:disabled{opacity:.6}
+
+.course-material .course-reading-heading{font-size:15px;line-height:1.35;white-space:normal;margin:10px 0 6px;font-weight:750;color:#e3c684}.course-material h3.course-reading-heading{font-size:16px}.course-reading-list{padding-inline-start:1.2em;margin:6px 0;white-space:normal}.course-reading-list>li{margin:3px 0;overflow-wrap:anywhere}

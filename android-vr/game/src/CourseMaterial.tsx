@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {COURSE_MODULES,type CourseModule} from './courseCoverage';
 import {splitCourseReading} from '../../../shared/course-reading.mjs';
 
@@ -8,9 +8,9 @@ import {splitCourseReading} from '../../../shared/course-reading.mjs';
 const sources=import.meta.glob<string>(['../../../курс по автоэлектрике/Module_*.md','!../../../курс по автоэлектрике/*_questions.md'],{query:'?raw',import:'default'});
 export const materialUrl=(module:CourseModule)=>'https://github.com/onoqaz/firstVariant/blob/main/'+encodeURIComponent('курс по автоэлектрике')+'/'+encodeURIComponent(module.file);
 type Navigate=(id:string)=>void;
-function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;testId?:string}){
+function readingLinks(text:string,onNavigate?:Navigate):ReactNode[]{
  const links=[...text.matchAll(/(?<!!)\[([^\]\n]+)\]\(((?:\.\/)?Module_[^()\n]+\.md|https?:\/\/[^\s()<>"']+)\)/gi)];
- const parts=[];let offset=0;
+ const parts:ReactNode[]=[];let offset=0;
  for(const match of links){
   if(match.index===undefined)continue;
   const target=COURSE_MODULES.find(m=>m.file===match[2].replace(/^\.\//,''));
@@ -32,7 +32,46 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
   offset=match.index+match[0].length;
  }
  parts.push(text.slice(offset));
- return <pre className="course-source-text" data-testid={testId}>{parts}</pre>;
+ return parts;
+}
+// Only unambiguous standalone headings and top-level contiguous simple bullet
+// lists become elements. Unknown syntax stays escaped text; fenced code stays literal.
+function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;testId?:string}){
+ const lines=text.match(/[^\n]*\n|[^\n]+$/g)??[];
+ const blocks:ReactNode[]=[];let buffer='',fence='',fenced=false;
+ const flush=(key:number)=>{if(buffer){blocks.push(<span key={'text-'+key}>{fenced?buffer:readingLinks(buffer,onNavigate)}</span>);buffer='';}};
+ const bare=(line:string)=>line.replace(/\r?\n$/,'');
+ const bullet=(line:string)=>/^-(?: )(?!(?:\[[ xX]\]))\S.*$/.test(bare(line));
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],body=bare(line);
+  if(fence){
+   buffer+=line;
+   const closing=body.match(/^ {0,3}(`{3,}|~{3,})\s*$/);
+   if(closing&&closing[1][0]===fence[0]&&closing[1].length>=fence.length){flush(i);fence='';fenced=false;}
+   continue;
+  }
+  const opening=body.match(/^ {0,3}(`{3,}|~{3,})/);
+  if(opening){flush(i);fence=opening[1];fenced=true;buffer=line;continue;}
+  const heading=body.match(/^(#{1,6}) +([^#\s].*)$/);
+  if(heading){
+   flush(i);
+   const Heading=heading[1].length<=2?'h3':heading[1].length===3?'h4':heading[1].length===4?'h5':'h6';
+   blocks.push(<Heading key={'heading-'+i} className="course-reading-heading">{readingLinks(heading[2],onNavigate)}</Heading>);
+   continue;
+  }
+  if(bullet(line)&&(i===0||!bare(lines[i-1]).trim())){
+   let end=i;while(end<lines.length&&bullet(lines[end]))end++;
+   // Do not reinterpret a continuation, task list, nested list or mixed block.
+   if(end-i>=2&&(end===lines.length||!bare(lines[end]).trim())){
+    flush(i);
+    blocks.push(<ul className="course-reading-list" key={'list-'+i}>{lines.slice(i,end).map((item,n)=><li key={n}>{readingLinks(bare(item).slice(2),onNavigate)}</li>)}</ul>);
+    i=end-1;continue;
+   }
+  }
+  buffer+=line;
+ }
+ flush(lines.length);
+ return <div className="course-source-text course-reading-text" data-testid={testId}>{blocks}</div>;
 }
 export default function CourseMaterial({module,read,onRead,onNavigate}:{module:CourseModule;read:boolean;onRead:()=>void;onNavigate?:Navigate}){
  const [content,setContent]=useState<string|null>(null),[failed,setFailed]=useState(false),[externalOpened,setExternalOpened]=useState(false);
