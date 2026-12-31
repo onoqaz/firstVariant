@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {openPanel,closePanel,controls,playerSlots,watchErrors} from '../family/support.mjs';
-import {finishGroundContact,aimAndUseFast} from '../family/spatial.mjs';
+import {finishGroundContact,aimAndUseFast,acceptFirstOrder} from '../family/spatial.mjs';
 
 const relayService=JSON.parse(readFileSync(new URL('../../game/src/data/relayService.json',import.meta.url),'utf8')).targets;
 const starterAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors;
@@ -55,7 +55,7 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await page.goto('/');await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);await saveReady();
  expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
  await story();await expect(page.getByTestId('story-panel')).toHaveAttribute('data-stage','arrival');await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);await note('Пока нет ни одного собственного диагноза');
- await click('Заказ');await click('Принять первый заказ');await phase('Диагностика');
+ await click('Заказ');await acceptFirstOrder(page);await phase('Диагностика');
  await expect(page.getByTestId('client-card')).toContainText('Лампу уже меняла.');
  await expect(page.locator('.card.order')).not.toContainText('Клиент: «');
  await ground();

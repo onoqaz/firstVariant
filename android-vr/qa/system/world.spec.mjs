@@ -127,7 +127,7 @@ test.describe('mobile visual baseline',()=>{
    await map.getByTestId('orientation-close').tap();await expect(map).toHaveCount(0);
    await expect(page.getByTestId('phase')).toContainText('Знакомство');
    await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
-    await openPanel(page);await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveClass('secondary');await closePanel(page);
+    await openPanel(page);await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveCount(0);await expect(page.getByTestId('arrival-travel-workshop')).toHaveClass('secondary');await closePanel(page);
   },onWorkshop:async()=>{await ready(page);await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');}});
   await frame(page,testInfo,'mobile-touch-movement');expect(errors).toEqual([]);
  });

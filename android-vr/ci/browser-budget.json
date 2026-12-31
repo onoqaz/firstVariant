@@ -1,13 +1,12 @@
 {
   "schema": 1,
-  "profile": "W119-attached-jumper-control-lamp",
-  "families": {
-    "relay": [
-      "order.0009"
-    ]
-  },
+  "profile": "W120-first-order-at-master",
+  "families": {},
   "systems": {
-    "world-economy": [
+    "world": [
+      "all"
+    ],
+    "course-route": [
       "all"
     ]
   },

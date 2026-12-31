@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {acceptFirstOrder} from '../family/spatial.mjs';
 import {localhostFor} from './qaLocalOrigin.mjs';
 import {openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 
@@ -21,8 +22,7 @@ test('Built Pages project prefix: real JS/CSS/WebGL, normal order and reload, ro
   await expect(canvas).toHaveAttribute('data-ready','true',{timeout:30000});
   await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
   expect(await playerSlots(page)).toEqual([null,null]);
-  const first=page.getByRole('button',{name:'Принять первый заказ',exact:true});
-  await (await first.count()?first:page.getByRole('button',{name:'Принять заказ',exact:true})).click({timeout:15000});
+  await acceptFirstOrder(page);
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   const saved=await playerSlots(page);expect(saved[0]).not.toBeNull();expect(saved[0]).toBe(saved[1]);
   await page.reload({waitUntil:'networkidle'});await openPanel(page);

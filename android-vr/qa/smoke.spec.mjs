@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 import {controls,openPanel,closePanel,bagTool,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
-import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast} from './family/spatial.mjs';
+import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast,acceptFirstOrder} from './family/spatial.mjs';
 
 const worldData=rel=>JSON.parse(readFileSync(new URL('../game/src/data/'+rel,import.meta.url),'utf8'));
 const meter=worldData('entities/tools.json')['tool.multimeter'].marker,relaySource=worldData('relayService.json'),groundSource=worldData('vehicleProfiles.json').serviceAnchors.ground;
@@ -74,7 +74,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await testInfo.attach('desktop-immersive-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);
   await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
-  await page.getByRole('button', {name: 'Принять первый заказ', exact: true}).click();
+  await acceptFirstOrder(page,{onWorkshop:()=>captureWorkshopSpawn(page,testInfo,'desktop-vaz-2101-workshop-spawn')});
   await expect(page.getByTestId('phase')).toContainText('Диагностика');
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
   await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
@@ -85,7 +85,6 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await expect(passport).toContainText('43,2 кВт');await expect(passport).toContainText('Нет в штатной комплектации');
   await expect(passport).toContainText('не заводская схема проводки');
   await passport.locator('summary').click();
-  await captureWorkshopSpawn(page,testInfo,'desktop-vaz-2101-workshop-spawn');
   const desktop=await scrollGeometry(page);
   await testInfo.attach('desktop-scroll-before',{body:JSON.stringify(desktop,null,2),contentType:'application/json'});
   console.log('Desktop scroll before: '+JSON.stringify(desktop));
@@ -195,6 +194,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(log.events.filter(e=>e.kind==='session'&&e.name==='page-load'&&e.mode==='normal').length).toBeGreaterThanOrEqual(2);
   const ids=log.events.map(e=>e.session+':'+e.seq);expect(new Set(ids).size).toBe(ids.length);
   const seq=new Map(),invalidOrder=[];for(const event of log.events){if(!(event.seq>(seq.get(event.session)||0))||!Number.isFinite(Date.parse(event.at)))invalidOrder.push(event.session+':'+event.seq);seq.set(event.session,event.seq);}expect(invalidOrder).toEqual([]);
+  const accepted=log.events.filter(e=>e.kind==='action'&&e.name==='start'&&e.detail?.outcome==='applied');expect(accepted).toHaveLength(1);expect(accepted[0].detail).toMatchObject({origin:'world',input:'key',target:'master'});
   const rejected=log.events.find(e=>e.kind==='action'&&e.name==='groundDetach'&&e.detail?.outcome==='feedback-only'&&e.feedback?.includes('Выключи фары'));
   expect(rejected).toBeTruthy();expect(rejected.context.orderUid).toBe('order.0001');expect(rejected.context.phase).toBe('diagnose');expect(rejected.detail.origin).toBe('popup');expect(rejected.detail.input).toBe('unknown');
   const measured=log.events.find(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.observed?.value===9.2&&e.context.red==='lampPlus'&&e.context.black==='lampMinus');
@@ -304,10 +304,9 @@ test.describe('mobile', () => {
     await page.getByRole('button',{name:'Назад в КПК', exact:true}).tap();
     await page.getByRole('button',{name:'Заказ', exact:true}).tap();
     await expect(page.getByTestId('phase')).toContainText('Знакомство');
-    await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();
+    await acceptFirstOrder(page,{touch:true,onWorkshop:()=>captureWorkshopSpawn(page,testInfo,'mobile-vaz-2101-workshop-spawn',{touch:true})});
     await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
     await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
-    await captureWorkshopSpawn(page,testInfo,'mobile-vaz-2101-workshop-spawn',{touch:true});
     await expect(page.getByTestId('ground-world-info')).toBeVisible();
     const originalWidth=(await page.locator('.console').boundingBox()).width;
     await page.getByTestId('order-scheme-open').tap();

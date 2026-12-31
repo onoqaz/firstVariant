@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {acceptFirstOrder} from '../family/spatial.mjs';
 import {controls,watchErrors} from '../family/support.mjs';
 import {labActions,earnTuningCredential} from './labActions.mjs';
 
@@ -7,7 +8,7 @@ async function normalBench(page){
  await page.goto('/');
  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
  await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
- await ui.click('Принять первый заказ');
+ await acceptFirstOrder(page);
  await ui.phase('Диагностика');
  await ui.click('Стенд');
  return {errors,...ui};

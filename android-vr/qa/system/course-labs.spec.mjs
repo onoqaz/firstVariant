@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {acceptFirstOrder} from '../family/spatial.mjs';
 import {controls,watchErrors} from '../family/support.mjs';
 import {labActions} from './labActions.mjs';
 
@@ -8,7 +9,7 @@ test('CourseLabs: direct divider/Pull-Up/PWM/reverse, three schematic schools an
  await page.goto('/');
  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
  await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
- await click('Принять первый заказ');
+ await acceptFirstOrder(page);
  await click('Стенд');await click('Лабораторные курса');
  await expect(button('Делитель NTC')).toBeVisible();
  // A source reading is not the divider evidence.
@@ -80,7 +81,7 @@ test.describe('Narrow schematic surface',()=>{
   await page.goto('/');
   await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
   await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
-  await click('Принять первый заказ');await click('Стенд');await click('Лабораторные курса');
+  await acceptFirstOrder(page,{touch:true});await click('Стенд');await click('Лабораторные курса');
   await click('Чтение схем · М10–13');
   const sheet=page.getByTestId('schematic-practice-sheet');
   const schools=[

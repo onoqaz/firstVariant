@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {aimAndUseTouch} from './spatial.mjs';
+import {aimAndUseTouch,acceptFirstOrder} from './spatial.mjs';
 import {readFileSync} from 'node:fs';
 const data=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
 const mentor=data('entities/npcs.json')['npc.master'],mentorText=data('text/ru.world.json')[mentor.sceneTextUid];
@@ -16,12 +16,8 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  assert.equal(await page.getByTestId('client-card').count(),0);
  await page.waitForFunction(()=>['owner','guarded'].includes(document.querySelector('[data-testid="save-writer"]')?.dataset.mode));
  await onArrival();
- await page.getByTestId('panel-toggle').tap();
- await page.getByRole('button',{name:'Принять первый заказ',exact:true}).tap();
- await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.spawn==='workshop'&&document.querySelector('[data-testid="phase"]')?.textContent?.includes('Диагностика'));
- await page.getByTestId('panel-close').tap();
+ await acceptFirstOrder(page,{touch:true,openAfter:false,onWorkshop});
  await page.getByTestId('diagnostic-panel').waitFor({state:'hidden'});
- await onWorkshop();
 
  // W75 changed the workshop view: derive the real mentor ray from the
  // current pose and fixed world marker rather than old calibrated pixels.

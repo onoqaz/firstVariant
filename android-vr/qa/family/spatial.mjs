@@ -266,3 +266,29 @@ export async function closeChargeInspection(page,{touch=false}={}){
  const popup=page.getByRole('dialog',{name:chargeService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});
  await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);
 }
+
+// The arrival shortcut is transport, never order acceptance. The first
+// actual start is a normal master interaction; the camera is never injected.
+export async function acceptFirstOrder(page,{touch=false,openAfter=true,onWorkshop=async()=>{}}={}){
+ const canvas=page.getByTestId('workshop-canvas'),panel=page.getByTestId('diagnostic-panel'),toggle=page.getByTestId('panel-toggle'),phase=page.getByTestId('phase');
+ const act=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
+ await expect(canvas).toHaveAttribute('data-ready','true',{timeout:15000});
+ await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
+ if(!await panel.isVisible())await act(toggle);
+ await act(page.getByRole('button',{name:'Заказ',exact:true}));
+ await expect(phase).toContainText('Знакомство');await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Принять заказ',exact:true})).toHaveCount(0);
+ const slots=()=>page.evaluate(()=>['contact-save-v1','contact-save-backup-v1'].map(k=>localStorage.getItem(k))),before=await slots();
+ const travel=page.getByTestId('arrival-travel-workshop');
+ if(await travel.isVisible()){await act(travel);await expect(canvas).toHaveAttribute('data-spawn','workshop');await expect(canvas).toHaveAttribute('data-ready','true');}
+ else await act(page.getByTestId('panel-close'));
+ await expect(panel).toBeHidden();await expect(phase).toContainText('Знакомство');expect(await slots()).toEqual(before);
+ await onWorkshop();
+ if(await panel.isVisible())await act(page.getByTestId('panel-close'));
+ const mentor=JSON.parse(readFileSync(new URL('../../game/src/data/entities/npcs.json',import.meta.url),'utf8'))['npc.master'],label=JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.world.json',import.meta.url),'utf8'))[mentor.sceneTextUid];
+ const {x,markerY,z}=mentor.fixedAnchor;
+ if(touch)await aimAndUseTouch(page,x,markerY,z,label);
+ else{await aimAtFast(page,x,markerY,z);await expect(page.locator('.scene-help')).toContainText(label);await canvas.focus();await page.keyboard.press('e');}
+ await expect(phase).toContainText('Диагностика');
+ if(openAfter&&!await panel.isVisible())await act(toggle);
+ if(openAfter)await expect(panel).toBeVisible();
+}

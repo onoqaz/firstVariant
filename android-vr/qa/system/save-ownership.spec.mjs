@@ -48,7 +48,12 @@ test('Secure normal writer ownership: actual reset/reimport cannot be undone by 
   const before=await playerSlots(owner);expect(before[0]).toBeTruthy();expect(before[1]).toEqual(before[0]);
   await stale.bringToFront();await openPanel(stale);
   await expect(stale.getByTestId('save-writer')).toHaveAttribute('data-mode','waiting');
-  await stale.getByRole('button',{name:'Принять первый заказ',exact:true}).click();
+  // Same real guarded write, without requiring a rendered world in this
+  // three-tab WebGL-disabled ownership test. Reading itself is not a write.
+  await stale.getByRole('button',{name:'КПК',exact:true}).click();await stale.getByTestId('course-map-open').click();
+  await stale.locator('.archive-order[data-module-id="01"]').getByRole('button').click();await stale.getByTestId('course-read-open-01').click();
+  await expect(stale.getByTestId('course-source-text')).toBeVisible();const mark=stale.getByTestId('course-mark-read');await expect(mark).toBeEnabled();await mark.click();
+  await expect(mark).toBeEnabled();
   await expect(stale.getByTestId('save-status')).toContainText(/только чтение|Действие не выполнено/);
   expect(await playerSlots(owner)).toEqual(before);
   return before;

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {acceptFirstOrder} from '../family/spatial.mjs';
 import {fitRaw,fitAssembly} from '../family/fitmentFlow.mjs';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 
@@ -8,7 +9,7 @@ test('expert compatibility: physical connector/fitment and functional output, do
  await page.goto('/');
  await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
  expect(await page.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
- await click('Принять первый заказ');await phase('Диагностика');
+ await acceptFirstOrder(page);await phase('Диагностика');
  const normal=await playerSlots(page);expect(normal[0]).toBeTruthy();
  await page.goto('/?debug=1');
  await expect.poll(()=>page.evaluate(()=>typeof window.contactDebug)).toBe('object');
