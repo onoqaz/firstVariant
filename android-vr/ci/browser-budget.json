@@ -1,7 +1,11 @@
 {
   "schema": 1,
-  "profile": "W132-village-forecourt",
-  "families": {},
+  "profile": "W132-village-forecourt-touch-guard",
+  "families": {
+    "relayupgrade": [
+      "order.0033"
+    ]
+  },
   "systems": {
     "world": [
       "all"

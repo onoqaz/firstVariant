@@ -543,15 +543,23 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   }
   const usePicked=(target:Target|undefined,input:ActionInput,control:string)=>{if(target)actionRef.current(target.id,input,control);else missRef.current?.(input,control);};
   let touchId:number|null=null,touchX=0,touchY=0,touchDragged=false,touchDistance=0,lastTouchAt=-10000;
-  let completedTouch:{x:number;y:number;at:number}|null=null;
+  let completedTouch:{x:number;y:number}|null=null;
   // One tap commits on pointerup (including browsers that omit compatibility click).
   // Consume only its matching compatibility click, even if a new drawer was mounted.
-  // A subsequent physical pointerdown invalidates the guard before its own controls run.
-  const clearCompletedTouch=()=>{completedTouch=null;};
-  const consumeCompletedTouch=(e:MouseEvent)=>{const tap=completedTouch;completedTouch=null;if(!tap||performance.now()-tap.at>=500||e.detail===0||Math.abs(e.clientX-tap.x)>6||Math.abs(e.clientY-tap.y)>6)return;const source=(e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities;if(source?.firesTouchEvents===false&&e instanceof PointerEvent&&e.pointerType==='mouse')return;e.preventDefault();e.stopImmediatePropagation();};
+  // A subsequent independent pointerdown invalidates the guard. Never expire
+  // it by wall time: on a slow renderer the same tap's click can arrive late.
+  const fromTouch=(e:MouseEvent)=>(e instanceof PointerEvent&&e.pointerType==='touch')||(e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities?.firesTouchEvents===true;
+  const clearCompletedTouch=(e:PointerEvent)=>{if(e.pointerType!=='mouse'||!fromTouch(e))completedTouch=null;};
+  const consumeCompletedTouch=(e:MouseEvent)=>{
+   const tap=completedTouch;
+   if(!tap||e.detail===0||Math.abs(e.clientX-tap.x)>6||Math.abs(e.clientY-tap.y)>6)return;
+   const source=(e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities;
+   if(e instanceof PointerEvent&&e.pointerType==='mouse'&&source?.firesTouchEvents===false)return;
+   completedTouch=null;e.preventDefault();e.stopImmediatePropagation();
+  };
   const touchDown=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==null)return;e.preventDefault();touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;touchDragged=false;touchDistance=0;lastTouchAt=performance.now();renderer.domElement.setPointerCapture(e.pointerId);};
   const touchMove=(e:PointerEvent)=>{if(inputBlockedRef.current||e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();const dx=e.clientX-touchX,dy=e.clientY-touchY;touchDistance+=Math.abs(dx)+Math.abs(dy);if(touchDistance>2)touchDragged=true;yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.35,1.35);touchX=e.clientX;touchY=e.clientY;};
-  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();if(!inputBlockedRef.current&&!touchDragged&&e.type==='pointerup'){completedTouch={x:e.clientX,y:e.clientY,at:performance.now()};usePicked(pick(e.clientX,e.clientY),'touch','canvas-tap');}touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
+  const touchUp=(e:PointerEvent)=>{if(e.pointerType!=='touch'||touchId!==e.pointerId)return;e.preventDefault();if(!inputBlockedRef.current&&!touchDragged&&e.type==='pointerup'){completedTouch={x:e.clientX,y:e.clientY};usePicked(pick(e.clientX,e.clientY),'touch','canvas-tap');}touchId=null;lastTouchAt=performance.now();if(renderer.domElement.hasPointerCapture(e.pointerId))renderer.domElement.releasePointerCapture(e.pointerId);};
   touchUse.current=()=>{if(inputBlockedRef.current)return;usePicked(pick(),'unknown','touch-use');};
   const mouseMove=(e:MouseEvent)=>{
    if(inputBlockedRef.current){down=false;return;}
@@ -559,9 +567,9 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    else if(down){dragDistance+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);if(dragDistance>2)dragged=true;yaw-=(e.clientX-lastX)*.0032;pitch-=(e.clientY-lastY)*.0032;lastX=e.clientX;lastY=e.clientY;}
    pitch=T.MathUtils.clamp(pitch,-1.35,1.35);
   };
-  const md=(e:MouseEvent)=>{if(inputBlockedRef.current||performance.now()-lastTouchAt<500)return;renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
+  const md=(e:MouseEvent)=>{if(inputBlockedRef.current||fromTouch(e)||performance.now()-lastTouchAt<500)return;renderer.domElement.focus();down=true;dragged=false;dragDistance=0;lastX=e.clientX;lastY=e.clientY;};
   const mu=()=>{down=false;};
-  const click=(e:MouseEvent)=>{if(inputBlockedRef.current||dragged||performance.now()-lastTouchAt<500)return;usePicked(document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY),'mouse','canvas-click');};
+  const click=(e:MouseEvent)=>{if(inputBlockedRef.current||dragged||fromTouch(e)||performance.now()-lastTouchAt<500)return;usePicked(document.pointerLockElement===renderer.domElement?pick():pick(e.clientX,e.clientY),'mouse','canvas-click');};
   let focusMeterAfterUnlock=false;
   const keydown=(e:KeyboardEvent)=>{
    const focused=e.target instanceof HTMLElement?e.target:null;

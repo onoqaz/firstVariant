@@ -17,7 +17,10 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  await page.waitForFunction(()=>['owner','guarded'].includes(document.querySelector('[data-testid="save-writer"]')?.dataset.mode));
  await onArrival();
  await acceptFirstOrder(page,{touch:true,openAfter:false,onWorkshop});
- await page.getByTestId('diagnostic-panel').waitFor({state:'hidden'});
+ await page.getByTestId('diagnostic-panel').waitFor({state:'hidden',timeout:15000});
+ const firstTap=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
+ assert.equal(firstTap.filter(e=>e.name==='start').length,1,'One first master tap starts exactly one order');
+ assert.equal(firstTap.filter(e=>e.name==='hint').length,0,'The first tap must not also request a mentor hint');
 
  // W75 changed the workshop view: derive the real mentor ray from the
  // current pose and fixed world marker rather than old calibrated pixels.
