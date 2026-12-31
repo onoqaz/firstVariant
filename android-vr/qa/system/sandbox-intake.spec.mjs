@@ -20,7 +20,7 @@ test('Whole vehicle intake: independent air leak, actual trace and seal repair',
  await tap('bag-open-panel');await tap('bag-tracer');await tap('sandbox-zone-air');await tap('tracer-power');await expect(id('tracer-message')).toContainText('Останови двигатель');
  await tap('sandbox-start');await tap('sandbox-power');
  await tap('tracer-power');await expect(id('tracer-message')).toContainText('Нужны подключение');
- await connectTracer(page,c,true);await tap('tracer-record');await message('виден след трассера');
+ await connectTracer(page,c,true);await tap('tracer-record');await message('Записано');await expect(id('tracer-observation')).toContainText('виден след трассера');
  await testInfo.attach('intake-leak-trace',{body:await page.screenshot(),contentType:'image/png'});
  await tap('tracer-target-vacuum');await expect(id('tracer-plume')).toHaveCount(0);await tap('tracer-target-filter');await expect(id('tracer-plume')).toHaveCount(0);
  await tap('sandbox-power');await message('отсоедини дымогенератор');await tap('tracer-power');await tap('tracer-reset');

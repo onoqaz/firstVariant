@@ -12,7 +12,9 @@
       "complaint": "noStart",
       "secondaryFault": null,
       "valveFault": null,
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.noStart.coil",
@@ -23,7 +25,9 @@
       "complaint": "noStart",
       "secondaryFault": null,
       "valveFault": null,
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.noStart.pump",
@@ -34,7 +38,9 @@
       "complaint": "noStart",
       "secondaryFault": null,
       "valveFault": null,
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.noStart.starterSupply",
@@ -45,7 +51,9 @@
       "complaint": "noStart",
       "secondaryFault": null,
       "valveFault": null,
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.rough.lead",
@@ -59,7 +67,9 @@
         "part": "lead"
       },
       "valveFault": null,
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.rough.plug",
@@ -73,7 +83,9 @@
         "part": "plug"
       },
       "valveFault": null,
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.rough.valve",
@@ -87,7 +99,9 @@
         "cylinder": 4,
         "gap": 0
       },
-      "intakeFault": null
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     },
     {
       "uid": "sandbox.rough.intake",
@@ -102,7 +116,25 @@
         "cylinder": 1,
         "zone": "впускной стык",
         "extraAir": 50
-      }
+      },
+      "oilFault": null,
+      "oilInitialLevel": 80
+    },
+    {
+      "uid": "sandbox.oil.coverSeal",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "oilLoss",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": {
+        "zone": "cover",
+        "loss": 15
+      },
+      "oilInitialLevel": 60
     }
   ],
   "nodes": {
@@ -159,7 +191,8 @@
     "mechanical",
     "charging",
     "lighting",
-    "air"
+    "air",
+    "oil"
   ],
   "complaints": {
     "noStart": {
@@ -173,6 +206,12 @@
       "initialTextUid": "text.sandbox.rough.initial",
       "completeTextUid": "text.sandbox.rough.complete",
       "notReadyTextUid": "text.sandbox.rough.notReady"
+    },
+    "oilLoss": {
+      "titleTextUid": "text.sandbox.oil.complaint",
+      "initialTextUid": "text.sandbox.oil.initial",
+      "completeTextUid": "text.sandbox.oil.complete",
+      "notReadyTextUid": "text.sandbox.oil.notReady"
     }
   },
   "secondary": {
@@ -219,5 +258,18 @@
     "nominalAirMax": 125,
     "mixtureMin": 0.75,
     "mixtureMax": 1.25
+  },
+  "oil": {
+    "minimum": 30,
+    "maximum": 100,
+    "topUpStep": 20,
+    "zones": {
+      "cover": {
+        "labelTextUid": "text.sandbox.oil.cover"
+      },
+      "sump": {
+        "labelTextUid": "text.sandbox.oil.sump"
+      }
+    }
   }
 }

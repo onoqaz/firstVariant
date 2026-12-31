@@ -1,12 +1,11 @@
 {
   "schema": 1,
-  "profile": "W148-intake-mixture-shared-tracer",
-  "families": {
-    "mixture": [
-      "order.0010"
-    ]
-  },
+  "profile": "W149-oil-loss-model",
+  "families": {},
   "systems": {
+    "sandbox-oil": [
+      "all"
+    ],
     "sandbox-intake": [
       "all"
     ]
