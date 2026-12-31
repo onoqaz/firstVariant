@@ -132,6 +132,9 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   scene.add(new T.HemisphereLight('#ebf4f1','#4b4640',1.8));
   const sun=new T.DirectionalLight('#fff1d2',2.0);sun.position.set(-3,6,7);scene.add(sun);
   const warm=new T.PointLight('#ffe5bd',12,9,1.5);warm.position.set(-2.3,2.45,-2.3);scene.add(warm);
+  // Continuous ground below all playable surfaces; no sky-coloured holes
+  // between the private plots, roadside and the public square.
+  box(12,-.18,7,55,.16,43,'#89927b');
   // Room: open front with roll-up door fixed overhead, low-poly workshop.
   surface(box(0,-.08,0,9.5,.16,11,'#9da3a1'),'concrete',6,7);
   for(let z=-5;z<=5;z+=1.7)box(0,.005,z,9.15,.012,.018,'#545e60');

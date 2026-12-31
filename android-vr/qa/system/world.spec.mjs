@@ -64,6 +64,9 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await walkTo(page,18.35,7.5);await walkTo(page,12.55,7.5);await walkTo(page,12.55,5.0);
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.square.name']);
  await aimAt(page,12.0,1.5,3.0);await frame(page,testInfo,'village-square-houses');
+ // Walk into the open forecourt rather than activating props from the street.
+ await walkTo(page,12.55,3.7);await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.square.name']);
+ await aimAt(page,12.0,1.25,1.95);await frame(page,testInfo,'village-forecourt');
  const lamp=village.anchors.villageLamp.position;
  await expect(canvas).toHaveAttribute('data-village-lamp','off');
  await aimAndUse(page,...lamp,text['text.world.object.villageLamp.scene']);
@@ -91,13 +94,13 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await expect(fixture).toHaveAttribute('data-complete','true');
  await button('power').click();await expect(fixture).toHaveAttribute('data-lit','false');
  await button('close').click();await expect(canvas).toHaveAttribute('data-village-lamp','off');
- await aimAndUse(page,...village.anchors.villageExchange.position,text['text.world.object.villageExchange.scene']);
+ await walkTo(page,10.65,3.4);await aimAndUse(page,...village.anchors.villageExchange.position,text['text.world.object.villageExchange.scene']);
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.villageExchange.line.read']);
  await aimAndUse(page,...village.anchors.villageMap.position,text['text.world.object.villageMap.scene']);
  const villageMap=await verifyMap(page);await expect(villageMap).toContainText(text['text.scene.route.mapSquare']);
  await page.keyboard.press('Escape');await expect(villageMap).toHaveCount(0);
  await expect(canvas).toBeFocused();await expect(page.locator('.status')).toContainText('0 XP');
- await walkTo(page,12.55,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
+ await walkTo(page,12.55,3.7);await walkTo(page,12.55,7.5);await walkTo(page,10,7.5);await walkTo(page,10,8.7);
  await aimAndUse(page,10,1.4,9.56,text['text.world.object.streetNotice.scene']);
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.streetNotice.line.read']);
  await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,10,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-1.9,3.5);});

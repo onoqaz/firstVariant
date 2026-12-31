@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "profile": "W131-engine-bay-visual",
-  "families": {
-    "relayupgrade": [
-      "order.0033"
+  "profile": "W132-village-forecourt",
+  "families": {},
+  "systems": {
+    "world": [
+      "all"
     ]
   },
-  "systems": {},
   "smoke": true,
   "course": "none"
 }

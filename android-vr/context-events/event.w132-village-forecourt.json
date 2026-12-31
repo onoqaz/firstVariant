@@ -1,0 +1,17 @@
+{
+  "uid": "event.w132-village-forecourt",
+  "entity": "work.game.visual",
+  "op": 2,
+  "state": "active",
+  "summary": "Расширен сквер, перенесены существующие занятия в отдельную площадку, 3 дома и сплошное основание, настоящая карта сквера",
+  "reason": "В W120 village-square-houses пустота вместо земли, стенды тесно перед домами и карта без схемы",
+  "ref": "fa26b8425d9e620d4a380a84a8e1203f789a59d2",
+  "next": "Existing real world route with new forecourt walk and same camera, normal smoke and visual comparison",
+  "related": [
+    "place.square",
+    "world.object.villageMap",
+    "world.object.villageLamp",
+    "world.object.villageExchange"
+  ],
+  "at": "2026-12-31T07:33:55.512Z"
+}
