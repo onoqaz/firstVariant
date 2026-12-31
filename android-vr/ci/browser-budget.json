@@ -1,11 +1,12 @@
 {
   "schema": 1,
-  "profile": "W123-focused-board-lamp",
-  "families": {},
+  "profile": "W125-vehicle-command-charge",
+  "families": {
+    "charge": [
+      "order.0016"
+    ]
+  },
   "systems": {
-    "world-economy": [
-      "all"
-    ],
     "course-route": [
       "all"
     ]
