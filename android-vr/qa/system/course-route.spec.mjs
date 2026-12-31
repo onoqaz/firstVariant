@@ -26,6 +26,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await page.getByTestId('course-read-open-39').tap({timeout:15000});
  let material=page.getByTestId('course-material');
  await expect(material).toHaveAttribute('data-module-id','39');
+ await expect(page.getByTestId('course-reader-back')).toBeFocused();
+ await expect(page.locator('.course-panel .archive-order')).toHaveCount(0);
+ await expect(page.locator('.panel-tabs').getByRole('button',{name:'Заказ',exact:true})).toBeHidden();
  await expect(material.getByTestId('course-source-text')).toBeVisible();
  const required=material.locator('details[data-reference-key="39:starter-example"]');
  const optional=material.locator('details[data-reference-key="39:other-level-guides"]');
@@ -74,7 +77,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await sourceLink.scrollIntoViewIfNeeded();
  await expect(sourceLink).toBeVisible();
  const geometry=await core.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,rect:el.getBoundingClientRect().width,viewport:innerWidth}));
- expect(geometry.width).toBeGreaterThan(200);
+ expect(geometry.width).toBeGreaterThan(340);
  expect(geometry.scroll).toBeLessThanOrEqual(geometry.width+1);
  expect(geometry.rect).toBeLessThanOrEqual(geometry.viewport);
  await testInfo.attach('source-links-narrow',{body:await page.screenshot(),contentType:'image/png'});
@@ -87,6 +90,12 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(raw).toContainText('![Условные кривые OCV и реакция двух батарей](images/module_05/fig_01_ocv_soc_load_test.svg)');
  await rawSummary.tap({timeout:15000});await expect(raw).toBeHidden();
  await material.getByTestId('course-mark-read').tap({timeout:15000});
+ await expect(material.getByTestId('course-mark-read')).toBeDisabled();
+ await page.getByTestId('course-reader-back').tap({timeout:15000});
+ await expect(page.locator('.course-panel .archive-order')).toHaveCount(30);
+ await expect(route).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.panel-tabs').getByRole('button',{name:'Заказ',exact:true})).toBeVisible();
+ await expect(page.getByTestId('course-read-open-05')).toBeFocused();
  await expect(count).toContainText('1/30');
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
