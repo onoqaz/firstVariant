@@ -73,3 +73,36 @@ test('Whole vehicle lighting: positive connector voltage drop and compatible ter
  await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('supply-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle lighting: isolated harness trace, section probes and physical splice',async({page},testInfo)=>{
+ test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,17,'Плохо светят фары');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','off');
+ await pair(c,'rightFuseIn','rightFuseOut','0.00 В');await pair(c,'rightFuseOut','lampPlus','13.80 В');await pair(c,'lampMinus','batteryMinus','0.00 В');
+ await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ const tool=async name=>{await tap('bag-open-panel');await tap('bag-harness-'+name);await expect(id('sandbox-harness-work')).toBeVisible();};
+ const ends=async()=>{await tap('harness-end-F1');await tap('harness-end-L1');};
+ const two=async(a,b)=>{await tap('harness-node-'+a);await expect(id('harness-first-probe')).toHaveText(a);await tap('harness-node-'+b);};
+ // Same toolkit and healthy independent branch; no forced cut or diagnosis.
+ await tap('sandbox-harness-left');await ends();await tool('receiver');await tap('harness-transmitter');await tap('harness-node-X3');await expect(id('harness-tone-X3')).toContainText('Устойчивый тон');
+ await tap('harness-transmitter');await tool('tester');await two('X2','X3');await expect(id('harness-reading-s2')).toContainText('малое R');
+ await ends();await tap('sandbox-harness-back');await tap('sandbox-harness-right');await ends();await tap('sandbox-power');await message('Сначала собери открытый жгут');
+ await tool('receiver');await tap('harness-transmitter');await tap('harness-node-X2');await tap('harness-node-X3');await tap('harness-node-N1');
+ await expect(id('harness-tone-X2')).toContainText('Устойчивый тон');await expect(id('harness-tone-X3')).toContainText('Тона нет');await expect(id('harness-tone-N1')).toContainText('Слабая наводка');
+ await tap('harness-transmitter');await tool('tester');await tap('harness-node-X2');await tap('harness-node-N1');await expect(id('harness-first-probe')).toHaveText('X2');await tap('harness-node-X3');await expect(id('harness-reading-s2')).toContainText('OL');
+ await id('harness-node-X2').scrollIntoViewIfNeeded();await testInfo.attach('isolated-wire-trace',{body:await page.screenshot(),contentType:'image/png'});
+ await tool('cutters');const section=id('harness-segment-s2');await section.scrollIntoViewIfNeeded();const point=await section.locator('path[data-wire-hit]').evaluate(el=>{const p=el.getPointAtLength(el.getTotalLength()/2).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};});await page.touchscreen.tap(point.x,point.y);await message('удалён');
+ await tap('harness-wire-B');await message('не соответствует');await tap('harness-wire-A');
+ const joints=async()=>{await tap('harness-joint-left');await tap('harness-joint-right');};
+ await tool('stripper');await joints();await tool('sleeve');await joints();await tool('pliers');await tap('harness-joint-left');await message('Пассатижи');
+ await tool('crimper');await joints();await tool('heater');await tap('harness-joint-left');await id('harness-joint-left').scrollIntoViewIfNeeded();await testInfo.attach('wire-heat-shrink',{body:await page.screenshot(),contentType:'image/png'});await tap('harness-joint-right');
+ await tool('inspect');await joints();await tap('sandbox-power');await message('Сначала собери открытый жгут');await ends();
+ // Reopen repaired harness, measure it independently and reassemble without reviving defect.
+ await tap('sandbox-harness-reopen');await ends();await tool('tester');await two('X2','X3');await expect(id('harness-reading-s2')).toContainText('малое R');await ends();await tap('sandbox-harness-back');
+ await tap('sandbox-power');await tap('sandbox-light-switch');
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'rightFuseOut','lampPlus','0.00 В');await pair(c,'lampPlus','lampMinus','12.48 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('wire-restored-light',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

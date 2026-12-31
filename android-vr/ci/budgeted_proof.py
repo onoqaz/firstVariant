@@ -63,6 +63,7 @@ LIGHTING_CASES={
  "weak-source":"Whole vehicle lighting: weak common source affects both branches",
  "fuse":"Whole vehicle lighting: independent fuse, manual probes and replacement",
  "supply":"Whole vehicle lighting: positive connector voltage drop and compatible terminal replacement",
+ "harness":"Whole vehicle lighting: isolated harness trace, section probes and physical splice",
 }
 PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():

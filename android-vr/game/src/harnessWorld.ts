@@ -1,5 +1,5 @@
 import layout from './data/harnessScene.json';
-import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,harnessReady,harnessTone,harnessPartners,isHarnessFault,newHarness,sectionLabel,type HarnessAction,type HarnessNode,type HarnessState,type HarnessSegment,type HarnessTool,type Joint} from './harnessModel';
+import {HARNESS_NODES,HARNESS_SEGMENTS,HARNESS_TOOLS,HARNESS_WIRES,HARNESS_TOOL_LABELS,HARNESS_PHASE_LABELS,harnessReady,harnessTone,harnessPartners,isHarnessFault,newHarness,sectionLabel,type HarnessAction,type HarnessNode,type HarnessState,type HarnessSegment,type HarnessTool,type Joint,type TraceTone} from './harnessModel';
 import type {GameState} from './model';
 import {physicalHarnessWorkflow} from './orderWorkflow';
 
@@ -48,7 +48,9 @@ const repairStage=(h:HarnessState)=>h.phase!=='locate'&&h.phase!=='checked'&&h.p
 const jointsStage=(h:HarnessState)=>repairStage(h)&&h.phase!=='confirmed'&&h.selected!==null&&h.wire!==null;
 export function harnessWorldTarget(s:GameState,id:HarnessWorldId):boolean{
  if(!harnessWorldActive(s)||!harnessWorldSafe(s))return false;
- const h=harnessWorldState(s);
+ return harnessTargetAllowed(harnessWorldState(s),id);
+}
+export function harnessTargetAllowed(h:HarnessState,id:HarnessWorldId):boolean{
  if(id==='harness-end-F1'||id==='harness-end-L1'){
   const n=id==='harness-end-F1'?'F1':'L1';return h.phase==='locate'?!h.ends.includes(n):h.phase==='checked'&&h.ends.includes(n);
  }
@@ -108,6 +110,9 @@ export function harnessWorldHud(s:GameState){
  * Only a legitimate receiver action with the isolated branch can play a tone. */
 export function playHarnessObservation(s:GameState,h:HarnessState,node:HarnessNode){
  if(!isHarnessFault(s.variant)||!harnessWorldSafe(s)||h.phase!=='locate'||h.tool!=='receiver'||!h.transmitter||h.ends.length!==2)return;
- const tone=harnessTone(s.variant,node);if(tone==='silent')return;
+ playHarnessTone(harnessTone(s.variant,node));
+}
+export function playHarnessTone(tone:TraceTone){
+ if(tone==='silent')return;
  try{const audio=new AudioContext(),osc=audio.createOscillator(),gain=audio.createGain();gain.gain.value=tone==='weak' ? .018 : .07;osc.frequency.value=750;osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.16);osc.onended=()=>{void audio.close().catch(()=>{});};void audio.resume().catch(()=>{});}catch{/* The recorded visual observation remains available. */}
 }

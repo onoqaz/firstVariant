@@ -1,11 +1,14 @@
 {
   "schema": 1,
-  "profile": "W157-lamp-supply-A08",
-  "families": {},
+  "profile": "W158-harness-A09",
+  "families": {
+    "wire": [
+      "order.0002"
+    ]
+  },
   "systems": {
     "sandbox-lighting": [
-      "ground",
-      "supply"
+      "harness"
     ],
     "course-route": [
       "all"

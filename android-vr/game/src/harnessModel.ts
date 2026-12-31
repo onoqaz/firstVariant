@@ -35,7 +35,9 @@ export type HarnessAction=
  | {type:'joint';joint:Joint}
  | {type:'reconnect';node:HarnessNode};
 export const newHarness=():HarnessState=>({phase:'locate',ends:[],transmitter:false,tool:'receiver',tones:{},sections:{},probe:null,selected:null,wire:null,worked:[]});
-export const defectiveSegment=(f:HarnessFault):HarnessSegment=>f==='wire'?'s2':'s3';
+export function defectiveSegment(f:HarnessFault):HarnessSegment;
+export function defectiveSegment(f:HarnessFault|null):HarnessSegment|null;
+export function defectiveSegment(f:HarnessFault|null):HarnessSegment|null{return f===null?null:f==='wire'?'s2':'s3';}
 export const sectionLabel=(id:HarnessSegment)=>HARNESS_SEGMENTS.find(x=>x.id===id)!.label;
 export const toneLabel=(x:TraceTone)=>x==='signal'?'Устойчивый тон':x==='weak'?'Слабая наводка':'Тона нет';
 export const sectionResultLabel=(x:SectionResult)=>x==='open'?'OL · разрыв':x==='resistive'?'Повышенное сопротивление':'Непрерывность · малое R';
@@ -45,16 +47,16 @@ export const HARNESS_WIRES=[
  {id:'B',label:'Б · CCA, K1, изоляция H',description:'Другой материал жилы'},
  {id:'C',label:'В · медь, K0, изоляция H',description:'Другой класс сечения'}
 ] as const;
-export const harnessTone=(f:HarnessFault,n:HarnessNode):TraceTone=>n==='N1'?'weak':f==='wire'&&['X3','X4','L1'].includes(n)?'silent':'signal';
-export const harnessSection=(f:HarnessFault,id:HarnessSegment):SectionResult=>id===defectiveSegment(f)?f==='wire'?'open':'resistive':'intact';
+export const harnessTone=(f:HarnessFault|null,n:HarnessNode):TraceTone=>n==='N1'?'weak':f==='wire'&&['X3','X4','L1'].includes(n)?'silent':'signal';
+export const harnessSection=(f:HarnessFault|null,id:HarnessSegment):SectionResult=>id===defectiveSegment(f)?f==='wire'?'open':'resistive':'intact';
 export const harnessReady=(h?:HarnessState)=>h?.phase==='ready'&&!h.transmitter&&h.ends.length===0&&h.selected!==null&&h.selected!=='n1'&&h.wire==='A';
-export const harnessResolved=(h:HarnessState|undefined,f:HarnessFault)=>harnessReady(h)&&h?.selected===defectiveSegment(f);
+export const harnessResolved=(h:HarnessState|undefined,f:HarnessFault|null)=>f!==null&&harnessReady(h)&&h?.selected===defectiveSegment(f);
 const pair=(a:HarnessNode,b:HarnessNode)=>HARNESS_SEGMENTS.find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
 // Neutral topology only: the separately isolated neighboring conductor is not
 // a permitted pair on this branch. No fault/reading is consulted.
 export const harnessPartners=(node:HarnessNode):HarnessNode[]=>HARNESS_SEGMENTS.filter(seg=>seg.id!=='n1'&&(seg.a===node||seg.b===node)).map(seg=>seg.a===node?seg.b:seg.a);
 const both=(h:HarnessState)=>h.ends.includes('F1')&&h.ends.includes('L1');
-export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{state:HarnessState;message:string}{
+export function harnessReduce(h:HarnessState,f:HarnessFault|null,a:HarnessAction,freeInspection=false):{state:HarnessState;message:string}{
  const reply=(message:string,state=h)=>({state,message});
  if(a.type==='tool')return a.tool===h.tool?reply(h.probe?'Первый вывод '+h.probe+' сохранён. Выбери соседний вывод или сними щуп.':'Инструмент уже выбран. Примени его к нужной точке.'):reply('Выбран инструмент. Примени его к нужной точке.',{...h,tool:a.tool,probe:null});
  if(a.type==='clearProbe')return h.phase==='locate'&&h.tool==='tester'?reply('Первый щуп снят. Выбери новую пару.',{...h,probe:null}):reply('Снятие первого щупа доступно при проверке секции.');
@@ -117,13 +119,14 @@ export function harnessReduce(h:HarnessState,f:HarnessFault,a:HarnessAction):{st
   return worked.length===2?reply(step.message,{...h,phase:step.next,worked:[]}):reply('Один стык готов; повтори действие на втором.',{...h,worked});
  }
  if(a.type==='reconnect'){
+  if(freeInspection&&h.phase==='locate'&&h.ends.includes(a.node)&&!h.transmitter&&!h.probe)return reply('Разъём '+a.node+' подключён.',{...h,ends:h.ends.filter(n=>n!==a.node)});
   if(h.phase!=='checked'||!h.ends.includes(a.node)||h.transmitter)return reply('Сначала проверь оба стыка и сними приборы.');
   const ends=h.ends.filter(n=>n!==a.node);
   return reply(ends.length?'Один разъём подключён; восстанови второй.':'Жгут собран. Восстанови питание и проверь свет.',{...h,ends,phase:ends.length?'checked':'ready'});
  }
  return reply('Это действие здесь недоступно.');
 }
-export function validHarness(x:unknown,f:HarnessFault):x is HarnessState{
+export function validHarness(x:unknown,f:HarnessFault|null):x is HarnessState{
  if(!x||typeof x!=='object')return false;
  const h=x as HarnessState;
  const stage=HARNESS_PHASES.indexOf(h.phase);

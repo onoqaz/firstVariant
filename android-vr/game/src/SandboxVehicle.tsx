@@ -1,7 +1,10 @@
 import type {KeyboardEvent,ReactNode} from 'react';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef} from 'react';
 import LabMeter,{LabTerminal} from './LabMeter';
 import {labMeterInitial} from './labMeter';
+import {HarnessWorkView} from './HarnessRepair';
+import {harnessTargetAllowed,playHarnessTone} from './harnessWorld';
+import {HARNESS_PHASE_LABELS,type HarnessAction,type HarnessNode} from './harnessModel';
 import {ContactWorkView} from './ContactInspection';
 import {contactOpen} from './contactInspection';
 import {TracerStation} from './SmokeTracer';
@@ -14,10 +17,10 @@ import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
-type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
+export type SandboxView='harness'|'overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
 const systemNames={starting:'АКБ и стартер',ignition:'Зажигание',fuel:'Топливоподача',mechanical:'Механика двигателя',charging:'Генератор',lighting:'Освещение',air:'Впуск и воздух',oil:text('text.sandbox.oil.title'),cooling:text('text.sandbox.cooling.title')};
 function Hit({id,label,children,onClick}:{id:string;label:string;children:ReactNode;onClick:()=>void}){
  return <g role="button" tabIndex={0} aria-label={label} data-testid={id} className="lab-terminal" onClick={onClick} onKeyDown={(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onClick();}}}>{children}</g>;
@@ -27,10 +30,10 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
   {CYLINDERS.map((c,i)=><Hit key={c} id={prefix+c} label={label+' · цилиндр '+c} onClick={()=>onSelect(c)}><rect x={7+i*83} y="6" width="76" height="52" rx="6" fill="#394e50" stroke="#819692"/><text x={45+i*83} y="27" textAnchor="middle">Цилиндр</text><text x={45+i*83} y="45" textAnchor="middle" style={{fontSize:15}}>{c}</text></Hit>)}
  </svg>;
 }
-export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;debug?:boolean}){
- const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),resistanceAvailable=!!model.fixture.resistance;
- const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null);
- useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});},[view]);
+export default function SandboxVehicle({state:s,onAction:go,close,view,setView,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
+ const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),resistanceAvailable=!!model.fixture.resistance;
+ const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null),harnessRef=useRef<HTMLElement>(null);
+ useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});if(view==='harness')harnessRef.current?.scrollIntoView({block:'start'});},[view]);
  useEffect(()=>{if(view==='cooling'&&cooling.bench)coolingPartRef.current?.scrollIntoView({block:'nearest'});},[view,cooling.bench]);
  useEffect(()=>{if(view==='oil'&&oil.dipOut)dipRef.current?.scrollIntoView({block:'nearest'});},[view,oil.dipOut]);
  // Render a distinct core color as well as power, avoiding saturation of dim lamps.
@@ -53,7 +56,8 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
  const oilAction=(action:Extract<SandboxAction,{type:'oil'}>['action'])=>go({type:'oil',action});
  const intakeAction=(action:Extract<SandboxAction,{type:'intake'}>['action'])=>go({type:'intake',action});
  const valveAction=(action:Extract<SandboxAction,{type:'valve'}>['action'])=>go({type:'valve',action});
- const select=(v:View)=>{setView(v);};
+ const select=(v:SandboxView)=>{setView(v);};
+ const harness=s.harness,harnessAction=(action:HarnessAction)=>go({type:'harness',action}),harnessNode=(node:HarnessNode)=>{const tone=sandboxHarnessTone(s,node);if(tone)playHarnessTone(tone);harnessAction({type:'node',node});};
  return <section className="card sandbox-vehicle" data-testid="sandbox-vehicle">
   <span className="kicker">ЗАКАЗ КЛИЕНТА · {sandboxVehicleName()}</span>
   <h2 data-testid="sandbox-complaint">{sandboxComplaint(s)}</h2>
@@ -68,7 +72,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
     <Hit id="sandbox-zone-mechanical" label={systemNames.mechanical} onClick={()=>select('mechanical')}><rect x="260" y="111" width="52" height="60" rx="7" fill={view==='mechanical'?'#536c62':'#304748'} stroke="#9bada6"/>{[120,130,140,150].map(y=><rect key={y} x="271" y={y} width="30" height="6" rx="2" fill="#84948b"/>)}<text x="286" y="165" textAnchor="middle">Мотор</text></Hit>
     <Hit id="sandbox-zone-fuel" label={systemNames.fuel} onClick={()=>select('fuel')}><rect x="23" y="183" width="142" height="41" rx="5" fill={view==='fuel'?'#536c62':'#304748'} stroke="#9bada6"/><text x="94" y="200" textAnchor="middle">Карбюратор</text><text x="94" y="214" textAnchor="middle">Топливо</text></Hit>
     <Hit id="sandbox-zone-air" label={systemNames.air} onClick={()=>select('air')}><rect x="173" y="183" width="139" height="41" rx="5" fill={view==='air'?'#536c62':'#304748'} stroke="#9bada6"/><path d="M184 203H202l6 -8m-6 8l6 8" fill="none" stroke="#a7bbb0" strokeWidth="2"/><text x="249" y="207" textAnchor="middle">Впуск / воздух</text></Hit>
-    <Hit id="sandbox-zone-lighting" label={systemNames.lighting} onClick={()=>select('lighting')}><rect x="23" y="231" width="289" height="80" rx="6" fill={view==='lighting'?'#536c62':'#304748'} stroke="#9bada6"/>
+    <Hit id="sandbox-zone-lighting" label={systemNames.lighting} onClick={()=>select('lighting')}><rect x="23" y="231" width="289" height="80" rx="6" fill={view==='lighting'||view==='harness'?'#536c62':'#304748'} stroke="#9bada6"/>
      <g data-testid="sandbox-lights" data-state={lampStatus} data-power={Math.round(lampPower*100)}>
       {LAMP_SIDES.map(side=>{const cx=side==='left'?95:245,power=side==='left'?model.leftLamp.mainRelative:lampPower,visual=lampVisual(power);return <g key={side} data-testid={'sandbox-light-'+side} data-state={visual.status} data-power={Math.round(power*100)} aria-label={lampLabels[side]}><path d={`M${cx-40} 283V259H${cx-14}M${cx+14} 259H${cx+40}V283`} fill="none" stroke="#9a967b" strokeWidth="2"/><circle cx={cx} cy="259" r="13" fill={visual.color} stroke="#8b9b90"/><text x={cx} y="244" textAnchor="middle">{lampLabels[side]}</text></g>;})}
      </g><text x="170" y="302" textAnchor="middle">Фары</text>
@@ -241,18 +245,25 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
     <p className="tiny">{text('text.sandbox.charge.note')}</p>
    </section>}
    {view==='lighting'&&<section className="card" data-testid="sandbox-lighting"><h3>Освещение</h3><button data-testid="sandbox-light-switch" aria-pressed={!!s.lights} onClick={()=>go({type:'lights'})}>{s.lights?'Выключить фары':'Включить фары'}</button><p className="tiny">{text('text.sandbox.lighting.note')}</p>
-    <svg className="sandbox-map scope-plot" viewBox="0 0 340 211" role="group" aria-label={text('text.sandbox.lighting.contacts')}>
-     <rect x="4" y="4" width="332" height="203" rx="7" fill="#20343b" stroke="#617a7a"/>
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 286" role="group" aria-label={text('text.sandbox.lighting.contacts')}>
+     <rect x="4" y="4" width="332" height="278" rx="7" fill="#20343b" stroke="#617a7a"/>
      {LAMP_CONTACT_TARGETS.map(target=>{const {side,path}=target,cx=side==='left'?86:254,y=path==='supply'?10:109,removed=contactOpen(lampContactState(s,target).work);return <Hit key={side+'.'+path} id={'sandbox-lamp-'+path+'-'+side} label={contactLabel(target)} onClick={()=>go({type:'detachLampContact',target})}><rect x={cx-77} y={y} width="154" height="90" rx="6" fill="#344b4d" stroke="#8ca49a"/>
       <text x={cx} y={y+15} textAnchor="middle">{contactLabel(target)}</text>
       <path d={`M${cx-53} ${y+44}H${cx-19}`} stroke={path==='supply'?'#ab795e':'#929f8f'} strokeWidth="10" strokeLinecap="round"/>
       {path==='ground'?<><circle cx={cx} cy={y+44} r="17" fill="#b7ad82" stroke="#e1d1a0" strokeWidth="3"/><circle cx={cx} cy={y+44} r="6" fill="#253b40"/>{removed?<path d={`M${cx-16} ${y+21}l32 -10`} stroke="#cea784" strokeWidth="6"/>:<path d={`M${cx-20} ${y+44}H${cx+20}`} stroke="#c5c0a5" strokeWidth="4"/>}</>:<><rect x={cx+5} y={y+30} width="37" height="28" rx="4" fill="#697a70" stroke="#bac3ab" strokeWidth="2"/><rect x={removed?cx-24:cx-15} y={y+38} width={removed?20:32} height="12" rx="2" fill="#bca376" stroke="#ddcda2" strokeWidth="2"/></>}
       <text x={cx} y={y+78} textAnchor="middle" style={{fontSize:10}}>{text(removed?'text.sandbox.lighting.groundRemoved':'text.sandbox.lighting.groundMounted')}</text></Hit>;})}
+     {LAMP_SIDES.map(side=>{const cx=side==='left'?86:254;return <Hit key={side} id={'sandbox-harness-'+side} label={'Жгут · '+lampLabels[side]} onClick={()=>{go({type:'openHarness',side});select('harness');}}><rect x={cx-77} y="211" width="154" height="67" rx="6" fill="#344b4d" stroke="#8ca49a"/><path d={`M${cx-52} 231h32q20 0 20 10t20 10h32`} stroke="#c7a67c" strokeWidth="8" fill="none"/><path d={`M${cx-52} 239h32q20 0 20 10t20 10h32`} stroke="#728e84" strokeWidth="4" fill="none"/><text x={cx} y="271" textAnchor="middle">Жгут · {side==='left'?'левый':'правый'}</text></Hit>;})}
     </svg>
     {openContact&&lampContactState(s,openContact).work&&<div data-testid={'sandbox-lamp-'+openContact.path+'-work'}><b>{contactLabel(openContact)}</b><ContactWorkView key={openContact.side+'.'+openContact.path} work={lampContactState(s,openContact).work!} fault={lampContactRepair(openContact.path)} free safe={feedSafe} damaged={lampContactDamaged(s,openContact)} go={action=>go({type:'lampContact',target:openContact,action})}/></div>}
    </section>}
+   {view==='harness'&&harness&&<section ref={harnessRef} className="card harness-card" data-testid="sandbox-harness-work"><div className="control-grid"><h3>Жгут · {lampLabels[harness.side]}</h3><button data-testid="sandbox-harness-back" onClick={()=>select('lighting')}>К фарам</button></div>
+    <p className="tiny">Схема участка модели: медь K1, изоляция H, гильзы K1, клеевые манжеты.</p>
+    <strong data-testid="harness-stage">{HARNESS_PHASE_LABELS[harness.work.phase]}</strong>
+    {!sandboxHarnessSafe(s)?<p className="harness-warning">Останови двигатель, сними щупы и отключи питание.</p>:<HarnessWorkView h={harness.work} send={harnessAction} onNode={harnessNode} targetAllowed={id=>harness.held&&harnessTargetAllowed(harness.work,id)} feedback={<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>} free held={harness.held}/>}
+    {harness.work.phase==='ready'&&<button data-testid="sandbox-harness-reopen" onClick={()=>go({type:'openHarness',side:harness.side})}>Снова осмотреть жгут</button>}
+   </section>}
    <div className="control-grid"><button data-testid="sandbox-retry" onClick={()=>{go({type:'retry'});select('overview');}}>Повторить заказ</button><button data-testid="sandbox-finish" className="primary" onClick={()=>go({type:'finish'})}>Выдать автомобиль</button></div>
   </>}
-  {s.message&&((view!=='oil'&&view!=='cooling')||s.done)&&<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>}<button className="secondary" data-testid="sandbox-close" onClick={close}>Вернуться во двор</button>
+  {s.message&&((view!=='oil'&&view!=='cooling'&&(view!=='harness'||!sandboxHarnessSafe(s)))||s.done)&&<div className="message" role="status" data-testid="sandbox-message">{s.message}</div>}<button className="secondary" data-testid="sandbox-close" onClick={close}>Вернуться во двор</button>
  </section>;
 }

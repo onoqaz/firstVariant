@@ -123,9 +123,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- const m03=page.locator('.course-panel .archive-order[data-module-id="03"]');
- await m03.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-03').tap({timeout:15000});
- material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','03');
- const contactCore=material.getByTestId('course-source-text');await expect(contactCore).toContainText('Потерю металла, ослабление контактного усилия или оплавление очистка не устраняет');await expect(contactCore).toContainText('коррозия внутри провода или недостаточная длина могут потребовать ремонта участка жгута');
+ const m10=page.locator('.course-panel .archive-order[data-module-id="10"]');
+ await m10.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-10').tap({timeout:15000});
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','10');
+ const core10=material.getByTestId('course-source-text');await expect(core10).toContainText('Тон на соседней жиле может быть наводкой через ёмкостную связь');await expect(core10).toContainText('даже устойчивый тон не доказывает малое сопротивление проводника');
  expect(errors).toEqual([]);
 });
