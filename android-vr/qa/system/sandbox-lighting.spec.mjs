@@ -56,3 +56,20 @@ test('Whole vehicle lighting: independent fuse, manual probes and replacement',a
  await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('fuse-restored-light',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle lighting: positive connector voltage drop and compatible terminal replacement',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,16,'Плохо светят фары');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','dim');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftLampPlus','leftLampMinus','10.24 В');await pair(c,'lampPlus','lampMinus','13.80 В');await pair(c,'leftLampMinus','batteryMinus','0.00 В');await pair(c,'leftFuseOut','leftLampPlus','3.56 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('left-supply-drop',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await message('Освещение ещё не восстановлено');await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-lamp-ground-left');await tap('contact-area-face');await expect(id('contact-inspection')).toContainText('Видимых повреждений');await tap('contact-method-clean');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');
+ await tap('sandbox-lamp-supply-left');await tap('contact-area-face');await expect(id('contact-inspection')).toContainText('Питтинг, потемнение и потеря металла');await tap('sandbox-power');await message('Сначала собери разъём питания фары');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await lights(c);
+ await pair(c,'leftFuseOut','leftLampPlus','3.56 В');await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-lamp-supply-left');await tap('contact-area-face');await tap('contact-area-seat');await id('contact-inspection').scrollIntoViewIfNeeded();await testInfo.attach('damaged-terminal',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('contact-method-replace');await tap('contact-part-B');await message('Не совпадает класс или геометрия');await tap('contact-part-A');await tap('contact-area-seat');await message('Сначала закрепи клемму');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');await tap('sandbox-power');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftFuseOut','leftLampPlus','0.00 В');await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampPlus','lampMinus','12.48 В');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('supply-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

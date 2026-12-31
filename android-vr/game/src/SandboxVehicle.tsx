@@ -14,7 +14,7 @@ import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampGroundState,lampGroundDamaged,openLampGround,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction,type LampSide} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
@@ -28,7 +28,7 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
  </svg>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;debug?:boolean}){
- const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openGround=openLampGround(s),fuses=lampFuseState(s),resistanceAvailable=!!model.fixture.resistance;
+ const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),resistanceAvailable=!!model.fixture.resistance;
  const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});},[view]);
  useEffect(()=>{if(view==='cooling'&&cooling.bench)coolingPartRef.current?.scrollIntoView({block:'nearest'});},[view,cooling.bench]);
@@ -39,7 +39,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
  const lampStatus=lampVisual(lampPower).status;
  const lampLabels:Record<LampSide,string>={left:text('text.sandbox.lighting.left'),right:text('text.sandbox.lighting.right')};
  const fuseLabels:Record<LampSide,string>={left:text('text.sandbox.fuse.left'),right:text('text.sandbox.fuse.right')};
- const groundLabels:Record<LampSide,string>={left:text('text.sandbox.lighting.leftGround'),right:text('text.sandbox.lighting.rightGround')};
+ const contactLabel=({side,path}:LampContactTarget)=>text(side==='left'?(path==='ground'?'text.sandbox.lighting.leftGround':'text.sandbox.lighting.leftSupply'):(path==='ground'?'text.sandbox.lighting.rightGround':'text.sandbox.lighting.rightSupply'));
  const safe=s.isolated&&!s.command,feedSafe=safe&&!s.meter.red&&!s.meter.black&&!s.meter.wire&&!w.first&&!w.second,heldMeter=s.meterHeld?s.meter:labMeterInitial();
  const ignitionReading={conducting:'Проводит',open:'OL · разрыв',unconnected:'— —','pair-missing':'Нет сигнала','pair-ok':'Сигнал есть'}[model.ignitionReading];
  const battery=(action:Extract<SandboxAction,{type:'battery'}>['action'])=>go({type:'battery',action});
@@ -84,8 +84,8 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 120" role="group" aria-label={text('text.sandbox.fuse.box')}>
      <rect x="5" y="5" width="330" height="110" rx="8" fill="#263c40" stroke="#80948c"/>
      {LAMP_SIDES.map(side=>{const cx=side==='left'?86:254,removed=fuses.removed===side;return <Hit key={side} id={'sandbox-fuse-remove-'+side} label={text('text.sandbox.fuse.remove')+' '+fuseLabels[side]} onClick={()=>go({type:'fuseRemove',side})}><rect x={cx-76} y="11" width="152" height="98" rx="5" fill="#344a4b" stroke="#8ca49a"/>
-      <text x={cx} y="28" textAnchor="middle">{fuseLabels[side]}</text><path d={`M${cx-43} 62H${cx-29}M${cx+29} 62H${cx+43}`} stroke="#bfc5b2" strokeWidth="9" strokeLinecap="round"/>
-      {removed?<rect x={cx-29} y="49" width="58" height="26" rx="6" fill="none" stroke="#a6ada0" strokeDasharray="5 4"/>:<><rect x={cx-29} y="49" width="58" height="26" rx="6" fill="#c5b895" stroke="#e5d5aa" strokeWidth="2"/><rect x={cx-29} y="49" width="12" height="26" rx="3" fill="#909991"/><rect x={cx+17} y="49" width="12" height="26" rx="3" fill="#909991"/><rect x={cx-5} y="50" width="10" height="24" fill="#a9997a"/></>}
+      <text x={cx} y="28" textAnchor="middle">{fuseLabels[side]}</text><path d={`M${cx-43} 62H${cx-24}M${cx+24} 62H${cx+43}`} stroke="#bfc5b2" strokeWidth="9" strokeLinecap="round"/>
+      {removed?<rect x={cx-24} y="49" width="48" height="26" rx="6" fill="none" stroke="#a6ada0" strokeDasharray="5 4"/>:<><rect x={cx-24} y="49" width="48" height="26" rx="6" fill="#c5b895" stroke="#e5d5aa" strokeWidth="2"/><rect x={cx-24} y="49" width="10" height="26" rx="3" fill="#909991"/><rect x={cx+14} y="49" width="10" height="26" rx="3" fill="#909991"/><rect x={cx-5} y="50" width="10" height="24" fill="#a9997a"/></>}
      </Hit>;})}
      {s.meterHeld&&(s.meter.mode==='V'||s.meter.mode==='ac')&&Object.entries(SANDBOX.lighting.fusePoints).map(([id,node])=><LabTerminal key={id} id={id} label={id.endsWith('In')?'Вх':'Вых'} x={node.x} y={node.y} state={heldMeter} dispatch={meter}/>)}
     </svg>
@@ -241,11 +241,15 @@ export default function SandboxVehicle({state:s,onAction:go,close,debug=false}:{
     <p className="tiny">{text('text.sandbox.charge.note')}</p>
    </section>}
    {view==='lighting'&&<section className="card" data-testid="sandbox-lighting"><h3>Освещение</h3><button data-testid="sandbox-light-switch" aria-pressed={!!s.lights} onClick={()=>go({type:'lights'})}>{s.lights?'Выключить фары':'Включить фары'}</button><p className="tiny">{text('text.sandbox.lighting.note')}</p>
-    <svg className="sandbox-map scope-plot" viewBox="0 0 340 118" role="group" aria-label="Крепления массы фар">
-     <rect x="4" y="4" width="332" height="110" rx="7" fill="#20343b" stroke="#617a7a"/>
-     {LAMP_SIDES.map(side=>{const cx=side==='left'?86:254,removed=contactOpen(lampGroundState(s,side).work);return <Hit key={side} id={'sandbox-lamp-ground-'+side} label={groundLabels[side]} onClick={()=>go({type:'detachLampGround',side})}><rect x={cx-77} y="11" width="154" height="96" rx="6" fill="#344b4d" stroke="#8ca49a"/><path d={`M${cx-53} 57H${cx-19}`} stroke="#929f8f" strokeWidth="12" strokeLinecap="round"/><circle cx={cx} cy="57" r="17" fill="#b7ad82" stroke="#e1d1a0" strokeWidth="3"/><circle cx={cx} cy="57" r="6" fill="#253b40"/>{removed?<path d={`M${cx-16} 34l32 -14`} stroke="#cea784" strokeWidth="6"/>:<path d={`M${cx-20} 57H${cx+20}`} stroke="#c5c0a5" strokeWidth="4"/>}<text x={cx} y="25" textAnchor="middle">{groundLabels[side]}</text><text x={cx} y="94" textAnchor="middle" style={{fontSize:10}}>{text(removed?'text.sandbox.lighting.groundRemoved':'text.sandbox.lighting.groundMounted')}</text></Hit>;})}
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 211" role="group" aria-label={text('text.sandbox.lighting.contacts')}>
+     <rect x="4" y="4" width="332" height="203" rx="7" fill="#20343b" stroke="#617a7a"/>
+     {LAMP_CONTACT_TARGETS.map(target=>{const {side,path}=target,cx=side==='left'?86:254,y=path==='supply'?10:109,removed=contactOpen(lampContactState(s,target).work);return <Hit key={side+'.'+path} id={'sandbox-lamp-'+path+'-'+side} label={contactLabel(target)} onClick={()=>go({type:'detachLampContact',target})}><rect x={cx-77} y={y} width="154" height="90" rx="6" fill="#344b4d" stroke="#8ca49a"/>
+      <text x={cx} y={y+15} textAnchor="middle">{contactLabel(target)}</text>
+      <path d={`M${cx-53} ${y+44}H${cx-19}`} stroke={path==='supply'?'#ab795e':'#929f8f'} strokeWidth="10" strokeLinecap="round"/>
+      {path==='ground'?<><circle cx={cx} cy={y+44} r="17" fill="#b7ad82" stroke="#e1d1a0" strokeWidth="3"/><circle cx={cx} cy={y+44} r="6" fill="#253b40"/>{removed?<path d={`M${cx-16} ${y+21}l32 -10`} stroke="#cea784" strokeWidth="6"/>:<path d={`M${cx-20} ${y+44}H${cx+20}`} stroke="#c5c0a5" strokeWidth="4"/>}</>:<><rect x={cx+5} y={y+30} width="37" height="28" rx="4" fill="#697a70" stroke="#bac3ab" strokeWidth="2"/><rect x={removed?cx-24:cx-15} y={y+38} width={removed?20:32} height="12" rx="2" fill="#bca376" stroke="#ddcda2" strokeWidth="2"/></>}
+      <text x={cx} y={y+78} textAnchor="middle" style={{fontSize:10}}>{text(removed?'text.sandbox.lighting.groundRemoved':'text.sandbox.lighting.groundMounted')}</text></Hit>;})}
     </svg>
-    {openGround&&lampGroundState(s,openGround).work&&<div data-testid="sandbox-lamp-ground-work"><b>{groundLabels[openGround]}</b><ContactWorkView key={openGround} work={lampGroundState(s,openGround).work!} fault="ground" free safe={feedSafe} damaged={lampGroundDamaged(s,openGround)} go={action=>go({type:'lampGround',side:openGround,action})}/></div>}
+    {openContact&&lampContactState(s,openContact).work&&<div data-testid={'sandbox-lamp-'+openContact.path+'-work'}><b>{contactLabel(openContact)}</b><ContactWorkView key={openContact.side+'.'+openContact.path} work={lampContactState(s,openContact).work!} fault={lampContactRepair(openContact.path)} free safe={feedSafe} damaged={lampContactDamaged(s,openContact)} go={action=>go({type:'lampContact',target:openContact,action})}/></div>}
    </section>}
    <div className="control-grid"><button data-testid="sandbox-retry" onClick={()=>{go({type:'retry'});select('overview');}}>Повторить заказ</button><button data-testid="sandbox-finish" className="primary" onClick={()=>go({type:'finish'})}>Выдать автомобиль</button></div>
   </>}

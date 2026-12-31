@@ -1,11 +1,14 @@
 {
   "schema": 1,
-  "profile": "W156-independent-fuse",
+  "profile": "W157-lamp-supply-A08",
   "families": {},
   "systems": {
     "sandbox-lighting": [
       "ground",
-      "fuse"
+      "supply"
+    ],
+    "course-route": [
+      "all"
     ]
   },
   "smoke": true,

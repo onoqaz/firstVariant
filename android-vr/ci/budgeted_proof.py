@@ -62,6 +62,7 @@ LIGHTING_CASES={
  "ground":"Whole vehicle lighting: local ground, two independent branches and physical restoration",
  "weak-source":"Whole vehicle lighting: weak common source affects both branches",
  "fuse":"Whole vehicle lighting: independent fuse, manual probes and replacement",
+ "supply":"Whole vehicle lighting: positive connector voltage drop and compatible terminal replacement",
 }
 PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():

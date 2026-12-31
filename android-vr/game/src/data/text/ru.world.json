@@ -465,5 +465,10 @@
   "text.sandbox.fuse.note": "В этом случае моделируется обрыв самого элемента. Повторное перегорание в реальной машине требует поиска причины; защиту не обходят.",
   "text.sandbox.fuse.detachedSpecimen": "Снятый предохранитель",
   "text.sandbox.fuse.otherSpecimen": "Сначала установи снятую деталь и сними приборы.",
-  "text.sandbox.fuse.needIsolated": "Омметр доступен на снятом проводе или предохранителе в отключённой модели."
+  "text.sandbox.fuse.needIsolated": "Омметр доступен на снятом проводе или предохранителе в отключённой модели.",
+  "text.sandbox.lighting.leftSupply": "Питание левой фары",
+  "text.sandbox.lighting.rightSupply": "Питание правой фары",
+  "text.sandbox.lighting.supplyOpened": "Разъём питания разъединён. Осмотри клемму и посадку.",
+  "text.sandbox.lighting.supplyAssemble": "Сначала собери разъём питания фары.",
+  "text.sandbox.lighting.contacts": "Разъёмы питания и точки массы фар"
 }
