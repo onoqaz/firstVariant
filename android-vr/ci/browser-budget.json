@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "W139-physical-laboratories-reader",
+  "profile": "W140-compact-physical-labs-reader",
   "families": {},
   "systems": {
     "bench-tools": [

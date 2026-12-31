@@ -261,3 +261,11 @@
 
 /* Focused reading is not the current repair stage; keep it in the catalogue and normal order only. */
 .immersive .panel-shell:has(.course-panel[data-reader-open="true"]) .console>.phase{display:none}
+
+/* Physical laboratory work surfaces: readable diagrams without a wall-sized instrument.
+   Narrow/touch layouts retain their existing full-width hit targets. */
+@media(min-width:821px){
+ .immersive.scheme-open .panel-shell:is([data-tab="benchDesk"],[data-tab="advancedLab"]){inset-inline:max(18px,calc((100vw - 880px)/2))}
+ .immersive.scheme-open .panel-shell:is([data-tab="benchDesk"],[data-tab="advancedLab"]) :is(svg.bench-diagram,svg.scope-plot){width:100%;max-width:600px;height:auto;margin-inline:auto}
+ .immersive.scheme-open .panel-shell[data-tab="benchDesk"] .bench>.primary{width:100%}
+}

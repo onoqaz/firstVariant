@@ -1,0 +1,15 @@
+{
+  "uid": "event.w140-lab-size",
+  "entity": "work.game.laboratories",
+  "op": 2,
+  "state": "active",
+  "summary": "Компактное окно физических стендов на ПК и ограничение размера схем; мобильные точки без изменений; включён U10",
+  "reason": "Реальный кадр W139: схема 1150×575 занимала почти весь экран",
+  "ref": "945fb6ca8305f1dbe2b8966d90b0c10926bddda8",
+  "next": "Квалификация normal, bench-tools, course-labs, course-route; следующий приоритет P1 физика света",
+  "related": [
+    "world.object.bench",
+    "world.object.advancedLab"
+  ],
+  "at": "2026-12-31T12:04:00Z"
+}

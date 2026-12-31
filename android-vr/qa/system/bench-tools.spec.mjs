@@ -15,11 +15,18 @@ async function normalBench(page,kind='bench'){
  await openPhysicalLab(page,kind);
  return {errors,...ui};
 }
+async function compactDesktopLab(page,selector){
+ const panel=page.getByTestId('diagnostic-panel'),diagram=panel.locator(selector).first();
+ await expect(diagram).toBeVisible();
+ const geometry=await diagram.evaluate(el=>{const rect=el.getBoundingClientRect(),panel=el.closest('.panel-shell').getBoundingClientRect(),consoleRect=el.closest('.console').getBoundingClientRect();return {width:rect.width,height:rect.height,top:rect.top,bottom:rect.bottom,panelWidth:panel.width,panelCenter:panel.x+panel.width/2,viewport:innerWidth,consoleTop:consoleRect.top,consoleBottom:consoleRect.bottom}});
+ expect(geometry.panelWidth).toBeLessThanOrEqual(881);expect(geometry.width).toBeLessThanOrEqual(601);expect(geometry.width).toBeGreaterThan(300);expect(geometry.height).toBeLessThanOrEqual(301);expect(Math.abs(geometry.panelCenter-geometry.viewport/2)).toBeLessThanOrEqual(2);expect(geometry.top).toBeGreaterThanOrEqual(geometry.consoleTop-1);expect(geometry.bottom).toBeLessThanOrEqual(geometry.consoleBottom+1);
+}
 const attach=async(page,testInfo,name)=>testInfo.attach(name,{body:await page.screenshot(),contentType:'image/png'});
 
 test('Independent voltage and protection bench: actual signed probes, branch/pair clamp, isolation and verified F2',async({page},testInfo)=>{
  test.setTimeout(180000);
  const {errors,click}=await normalBench(page),{probe,clamp}=labActions(page);
+ await compactDesktopLab(page,'svg.bench-diagram');await attach(page,testInfo,'bench-compact-initial');
  await click('Потери');
  await expect(page.getByTestId('benchDesk-caption')).toHaveText('Учебный стенд');
  await expect(page.getByTestId('lab-record')).toBeDisabled();
@@ -51,6 +58,7 @@ test('Independent voltage and protection bench: actual signed probes, branch/pai
 test('Five specialist laboratory credentials: actual scope/motor/smoke/scan and safe calibration with persistence',async({page},testInfo)=>{
  test.setTimeout(240000);
  const {errors,click,button}=await normalBench(page,'advancedLab');
+ await compactDesktopLab(page,'svg.scope-plot');await attach(page,testInfo,'scope-compact-initial');
  await click('Запись 2');await click('Записать осциллограмму');await click('Выпадает импульс');
  await expect(page.getByTestId('scope-message')).toContainText('✓');
  await click('Запись 3');await click('Каналы A + B');await click('Записать осциллограмму');await click('Необычный сдвиг двух каналов');
