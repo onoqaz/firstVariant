@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "profile": "W116-physical-signal-family",
+  "profile": "W117-physical-timing-family",
   "families": {
-    "signal": [
-      "order.0012",
-      "order.0013"
+    "timing": [
+      "order.0024",
+      "order.0025"
     ]
   },
   "systems": {},
   "smoke": true,
-  "course": "none"
+  "course": "backref"
 }

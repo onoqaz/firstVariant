@@ -1,7 +1,7 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 const mixtureService=JSON.parse(readFileSync(new URL('../../game/src/data/smokeScene.json',import.meta.url),'utf8')).service;
-const breakoutLayout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')),sleepService=breakoutLayout.service,signalService={...breakoutLayout.signalService,position:sleepService.position},mechanicalService=breakoutLayout.mechanicalService;
+const breakoutLayout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')),sleepService=breakoutLayout.service,signalService={...breakoutLayout.signalService,position:sleepService.position},mechanicalService=breakoutLayout.mechanicalService,timingService={...breakoutLayout.timingService,position:sleepService.position},timingReferenceService={...breakoutLayout.timingReferenceService,position:mechanicalService.position};
 const sensorService=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8')).service;
 const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
 
@@ -215,6 +215,10 @@ async function openBreakoutInspection(page,options,service){
  await openPhysicalInspection(page,options,service.position,service.label,service.dialog);
 }
 export async function openSleepInspection(page,options={}){await openBreakoutInspection(page,options,sleepService);}
+export async function openTimingInspection(page,options={}){await openBreakoutInspection(page,options,timingService);}
+export async function openTimingReferenceInspection(page,options={}){await openPhysicalInspection(page,options,timingReferenceService.position,timingReferenceService.label,timingReferenceService.dialog);}
+export async function closeTimingInspection(page,options={}){await closeSignalPopup(page,options,timingService);}
+export async function closeTimingReferenceInspection(page,options={}){await closeSignalPopup(page,options,timingReferenceService);}
 export async function openSignalInspection(page,options={}){await openBreakoutInspection(page,options,signalService);}
 export async function openMechanicalInspection(page,options={}){await openPhysicalInspection(page,options,mechanicalService.position,mechanicalService.label,mechanicalService.dialog);}
 async function closeSignalPopup(page,options,service){const popup=page.getByRole('dialog',{name:service.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(options.touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}

@@ -5,3 +5,6 @@ export const sleepPositions=Object.fromEntries(Object.entries(layout.points).map
 
 export const SIGNAL_SERVICE={...layout.signalService,position:SLEEP_SERVICE.position};
 export const MECHANICAL_SERVICE={...layout.mechanicalService,position:xyz(layout.mechanicalService.position)};
+
+export const TIMING_SERVICE={...layout.timingService,position:SLEEP_SERVICE.position};
+export const TIMING_REFERENCE_SERVICE={...layout.timingReferenceService,position:MECHANICAL_SERVICE.position};
