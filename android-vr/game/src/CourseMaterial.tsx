@@ -8,28 +8,35 @@ import {splitCourseReading} from '../../../shared/course-reading.mjs';
 const sources=import.meta.glob<string>(['../../../курс по автоэлектрике/Module_*.md','!../../../курс по автоэлектрике/*_questions.md'],{query:'?raw',import:'default'});
 export const materialUrl=(module:CourseModule)=>'https://github.com/onoqaz/firstVariant/blob/main/'+encodeURIComponent('курс по автоэлектрике')+'/'+encodeURIComponent(module.file);
 type Navigate=(id:string)=>void;
-function readingLinks(text:string,onNavigate?:Navigate):ReactNode[]{
- const links=[...text.matchAll(/(?<!!)\[([^\]\n]+)\]\(((?:\.\/)?Module_[^()\n]+\.md|https?:\/\/[^\s()<>"']+)\)/gi)];
+// One conservative inline pass: recognized links retain their routing;
+// simple emphasis and code become inert React nodes, never inserted HTML.
+// Nested/unmatched delimiter runs remain literal; fenced blocks bypass it.
+function readingInline(text:string,onNavigate?:Navigate):ReactNode[]{
+ const tokens=text.matchAll(/(?<![!\\])\[(?<label>[^\]\n]+)\]\((?<destination>(?:\.\/)?Module_[^()\n]+\.md|https?:\/\/[^\s()<>"']+)\)|(?<![\\`])`(?<code>[^`\r\n]+)`(?!`)|(?<![\\*\p{L}\p{N}])\*\*(?<strong>[^\s*`\[\]\\](?:[^*`\[\]\\\r\n]*[^\s*`\[\]\\])?)\*\*(?![*\p{L}\p{N}])|(?<![\p{L}\p{N}\\*])\*(?<em>[^\s*`\[\]\\](?:[^*`\[\]\\\r\n]*[^\s*`\[\]\\])?)\*(?![\p{L}\p{N}*])/gu);
  const parts:ReactNode[]=[];let offset=0;
- for(const match of links){
-  if(match.index===undefined)continue;
-  const target=COURSE_MODULES.find(m=>m.file===match[2].replace(/^\.\//,''));
-  let external:URL|undefined;
-  if(!target){
-   try{
-    const url=new URL(match[2]);
-    if((url.protocol==='https:'||url.protocol==='http:')&&!url.username&&!url.password)external=url;
-   }catch{/* Unknown or invalid link remains literal. */}
+ for(const match of tokens){
+  if(match.index===undefined||!match.groups)continue;
+  const {label,destination,code,strong,em}=match.groups;
+  let part:ReactNode;
+  if(code!==undefined)part=<code key={match.index}>{code}</code>;
+  else if(strong!==undefined)part=<strong key={match.index}>{strong}</strong>;
+  else if(em!==undefined)part=<em key={match.index}>{em}</em>;
+  else{
+   if(!destination)continue;
+   const target=COURSE_MODULES.find(m=>m.file===destination.replace(/^\.\//,''));
+   let external:URL|undefined;
+   if(!target){
+    try{
+     const url=new URL(destination);
+     if((url.protocol==='https:'||url.protocol==='http:')&&!url.username&&!url.password)external=url;
+    }catch{/* Unknown or invalid link remains literal. */}
+   }
+   if(target)part=<a key={match.index} href={materialUrl(target)} data-course-link={target.id}
+     target={onNavigate?undefined:'_blank'} rel="noopener noreferrer" onClick={onNavigate?event=>{event.preventDefault();onNavigate(target.id);}:undefined}>{label}</a>;
+   else if(external)part=<a key={match.index} href={external.href} target="_blank" rel="noopener noreferrer" data-course-source-link>{label}</a>;
+   else continue;
   }
-  if(!target&&!external)continue;
-  parts.push(text.slice(offset,match.index));
-  if(target){
-   parts.push(<a key={match.index} href={materialUrl(target)} data-course-link={target.id}
-     target={onNavigate?undefined:'_blank'} rel="noopener noreferrer" onClick={onNavigate?event=>{event.preventDefault();onNavigate(target.id);}:undefined}>{match[1]}</a>);
-  }else if(external){
-   parts.push(<a key={match.index} href={external.href} target="_blank" rel="noopener noreferrer" data-course-source-link>{match[1]}</a>);
-  }
-  offset=match.index+match[0].length;
+  parts.push(text.slice(offset,match.index),part);offset=match.index+match[0].length;
  }
  parts.push(text.slice(offset));
  return parts;
@@ -55,7 +62,7 @@ function CourseFigure({alt,path,raw}:{alt:string;path:string;raw:string}){
 function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;testId?:string}){
  const lines=text.match(/[^\n]*\n|[^\n]+$/g)??[];
  const blocks:ReactNode[]=[];let buffer='',fence='',fenced=false;
- const flush=(key:number)=>{if(buffer){blocks.push(<span key={'text-'+key}>{fenced?buffer:readingLinks(buffer,onNavigate)}</span>);buffer='';}};
+ const flush=(key:number)=>{if(buffer){blocks.push(<span key={'text-'+key}>{fenced?buffer:readingInline(buffer,onNavigate)}</span>);buffer='';}};
  const bare=(line:string)=>line.replace(/\r?\n$/,'');
  const bullet=(line:string)=>/^-(?: )(?!(?:\[[ xX]\]))\S.*$/.test(bare(line));
  // Match only top-level rows with both outer pipes and no ambiguous escaped
@@ -79,7 +86,7 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
   if(heading){
    flush(i);
    const Heading=heading[1].length<=2?'h3':heading[1].length===3?'h4':heading[1].length===4?'h5':'h6';
-   blocks.push(<Heading key={'heading-'+i} className="course-reading-heading">{readingLinks(heading[2],onNavigate)}</Heading>);
+   blocks.push(<Heading key={'heading-'+i} className="course-reading-heading">{readingInline(heading[2],onNavigate)}</Heading>);
    continue;
   }
   if(body.startsWith('|')&&(i===0||!bare(lines[i-1]).trim())){
@@ -92,8 +99,8 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
      flush(i);
      const align=separator.map(cell=>cell.endsWith(':')?cell.startsWith(':')?'center' as const:'right' as const:'left' as const);
      blocks.push(<div className="course-reading-table-block" key={'table-'+i}><div className="course-reading-table-scroll" role="region" aria-label="Таблица курса, горизонтальная прокрутка" tabIndex={0}>
-      <table className="course-reading-table"><thead><tr>{header.map((cell,col)=><th key={col} scope="col" style={{textAlign:align[col]}}>{readingLinks(cell,onNavigate)}</th>)}</tr></thead>
-       <tbody>{rows.map((row,n)=><tr key={n}>{row!.map((cell,col)=><td key={col} style={{textAlign:align[col]}}>{readingLinks(cell,onNavigate)}</td>)}</tr>)}</tbody>
+      <table className="course-reading-table"><thead><tr>{header.map((cell,col)=><th key={col} scope="col" style={{textAlign:align[col]}}>{readingInline(cell,onNavigate)}</th>)}</tr></thead>
+       <tbody>{rows.map((row,n)=><tr key={n}>{row!.map((cell,col)=><td key={col} style={{textAlign:align[col]}}>{readingInline(cell,onNavigate)}</td>)}</tr>)}</tbody>
       </table></div><small className="course-table-scroll-hint">← Таблица прокручивается →</small></div>);
      i=end-1;continue;
     }
@@ -104,7 +111,7 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
    // Do not reinterpret a continuation, task list, nested list or mixed block.
    if(end-i>=2&&(end===lines.length||!bare(lines[end]).trim())){
     flush(i);
-    blocks.push(<ul className="course-reading-list" key={'list-'+i}>{lines.slice(i,end).map((item,n)=><li key={n}>{readingLinks(bare(item).slice(2),onNavigate)}</li>)}</ul>);
+    blocks.push(<ul className="course-reading-list" key={'list-'+i}>{lines.slice(i,end).map((item,n)=><li key={n}>{readingInline(bare(item).slice(2),onNavigate)}</li>)}</ul>);
     i=end-1;continue;
    }
   }

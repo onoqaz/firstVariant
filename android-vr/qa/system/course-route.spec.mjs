@@ -34,6 +34,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const optional=material.locator('details[data-reference-key="39:other-level-guides"]');
  await expect(required).toHaveAttribute('open','');
  await expect(required).toContainText('Само по себе не тест ёмкости');
+ await expect(required.locator('strong').filter({hasText:'10,43 В'})).toHaveCount(1);
+ await expect(required.locator('strong').filter({hasText:'0,37 В'})).toHaveCount(1);
+ await expect(required).not.toContainText('**10,43 В**');
  await expect(optional).not.toHaveAttribute('open','');
  await optional.locator('summary').tap({timeout:15000});await expect(optional).toHaveAttribute('open','');
  await optional.locator('summary').tap({timeout:15000});
@@ -46,6 +49,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(core.getByRole('heading',{name:'Источники и границы',exact:true})).toBeVisible();
  await expect(core).not.toContainText('## Источники и границы');
  await expect(core.getByRole('listitem').filter({hasText:'CCA'}).first()).toBeVisible();
+ await expect(core.getByRole('listitem').filter({hasText:'CCA'}).first().locator('strong')).toHaveText('CCA');
  const batteryTable=core.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Устройство и характер применения',exact:true})});
  await expect(batteryTable).toHaveCount(1);
  await expect(batteryTable.getByRole('columnheader')).toHaveCount(3);
@@ -87,6 +91,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(raw).toBeHidden();await rawSummary.tap({timeout:15000});
  await expect(raw).toContainText('[HELLA IBS 24 В]('+href+')');
  await expect(raw).toContainText('## Источники и границы');
+ await expect(raw).toContainText('**CCA**');
  await expect(raw).toContainText('![Условные кривые OCV и реакция двух батарей](images/module_05/fig_01_ocv_soc_load_test.svg)');
  await rawSummary.tap({timeout:15000});await expect(raw).toBeHidden();
  await material.getByTestId('course-mark-read').tap({timeout:15000});
