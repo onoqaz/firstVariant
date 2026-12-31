@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "profile": "W129-engine-command-additional",
+  "profile": "W130-relay-signal-mixture-command",
   "families": {
-    "injector": [
-      "order.0032"
+    "relayupgrade": [
+      "order.0033"
     ],
-    "ignitionupgrade": [
-      "order.0034"
+    "signal": [
+      "order.0012"
     ],
-    "generatorupgrade": [
-      "order.0035"
+    "mixture": [
+      "order.0010"
     ]
   },
   "systems": {},

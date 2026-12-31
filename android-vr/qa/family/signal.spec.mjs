@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel} from './support.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
 import {openSignalInspection,closeSignalInspection,openMechanicalInspection,closeMechanicalInspection} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
 const cases=[
@@ -13,7 +13,8 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);
   await expect(id('signal-summary')).toBeVisible();await expect(id('signal-contacts')).toHaveCount(0);await expect(id('mechanical-post')).toHaveCount(0);
-  await openSignalInspection(page,{touch:true});await expect(id('signalService-caption')).toBeFocused();await expect(id('signal-checklist')).toHaveCount(0);
+  await closePanel(page);const hud=id('hud-signal');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');
+  await openSignalInspection(page,{touch:true});await expect(hud).toHaveCount(0);await expect(button('Остановить двигатель')).toHaveAttribute('aria-pressed','true');await expect(id('signalService-caption')).toBeFocused();await expect(id('signal-checklist')).toHaveCount(0);
   const connectScope=async dropout=>{
    await tap(id('scope-lead-A'));await tap(id('scope-node-scopeSource'));await tap(id('scope-lead-B'));await tap(id('scope-node-scopeReceived'));await tap(id('scope-lead-ref'));await tap(id('scope-node-scopeGround'));
    await expect(id('scope-capture-status')).toContainText('можно записывать');
@@ -34,7 +35,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
    const peaks=[3,4,5,3],expected=[100,100,weak?64:100,100];
    for(let i=0;i<4;i++){const graph=id('mechanical-trace-'+(i+1));await graph.scrollIntoViewIfNeeded();const b=await graph.boundingBox();await graph.tap({position:{x:(30+peaks[i]*30)/300*b.width,y:b.height*.48}});await expect(id('mechanical-value-'+(i+1))).toContainText(expected[i]+' / 100');}
   };
-  await click('Запустить двигатель');await connectScope(scenario.dropout);await motor(!scenario.dropout);
+  await connectScope(scenario.dropout);await motor(!scenario.dropout);
   await tap(id('signal-contact-'+scenario.wrong));await expect(id('message')).toContainText('Останови двигатель');
   await stop();await closeSignalInspection(page,{touch:true});await openMechanicalInspection(page,{touch:true});await expect(id('mechanicalService-caption')).toBeFocused();await archive(!scenario.dropout);await closeMechanicalInspection(page,{touch:true});await openSignalInspection(page,{touch:true});
   await repair(scenario.wrong);await power();await connectScope(scenario.dropout);await motor(!scenario.dropout);

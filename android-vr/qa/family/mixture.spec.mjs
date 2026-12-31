@@ -40,7 +40,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
    await tap(id('tracer-target-vacuum'));await expect(id('tracer-plume')).toHaveCount(0);await tap(id('tracer-target-filter'));await expect(id('tracer-plume')).toHaveCount(0);await tap(id('tracer-power'));
   };
   const repair=async part=>{await tap(id('mixture-part-'+part));await phase('Ремонт');await tap(id('mixture-install-new'));await phase('Контроль результата');};
-  await connect();if(scenario.leak){await closeMixtureInspection(page,{touch:true});await openMixtureInspection(page,{touch:true});}await start();await bagTool(page,'meter',{touch:true});
+  await connect();await closeMixtureInspection(page,{touch:true});const hud=id('hud-mixture');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');await openMixtureInspection(page,{touch:true});await expect(hud).toHaveCount(0);await expect(button('Остановить двигатель')).toHaveAttribute('aria-pressed','true');await tap(engine);await bagTool(page,'meter',{touch:true});
   await tap(id('trim-mode-warmup'));await expect(loop).toContainText('OPEN LOOP');await check(false);
   await tap(id('mixture-part-'+scenario.part));await expect(id('message')).toContainText('Останови двигатель');
   await stop();await tracer(scenario.leak);await repair(scenario.wrong);

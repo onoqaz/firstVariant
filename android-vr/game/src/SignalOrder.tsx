@@ -1,3 +1,4 @@
+import {signalCommand} from './vehicleCommands';
 import {SCOPE_SCREEN,scopeSamplesPath} from './scopeDisplay';
 import {sampleBits,type SignalCaptureRecord} from './signalCapture';
 import {MentorGuidance} from './OrderEvidence';
@@ -28,11 +29,12 @@ function FrozenScope({capture:c,after}:{capture:SignalCaptureRecord;after:boolea
 export function SignalService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isSignalCase(s.variant))return null;
  if(s.phase==='done')return <div className="success"><b>✓ Заказ завершён</b><span>Двигатель работает.</span></div>;
+ const command=signalCommand(s);
  const fault=s.variant,active=s.lights&&!s.isolated,working=s.phase!=='repair';
  const wiring=s.scopeWiring||{A:null,B:null,ref:null,selected:'A' as const};
  const contribution=signalMotor(fault,s.repaired);
  return <><div className="card controls signal-order"><h3>Осциллограф и мотортестер</h3>
- <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
+ <div className="control-grid"><button aria-pressed={command.pressed} disabled={command.disabled} onClick={()=>run(command.action)}>{command.label}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
  <ScopeInstrument wiring={wiring} active={active} working={working} ready={scopeReady(s)}
  readVoltage={(node,t)=>node==='scopeGround'?0:signalTrace(fault,s.repaired,t,(node==='scopeSource'?'A':'B') as ScopeChannel)}
  onSelect={lead=>run({type:'scopeSelect',lead})} onConnect={node=>run({type:'scopeProbe',node})} onClear={()=>run({type:'scopeClear'})}
@@ -58,9 +60,10 @@ function SignalContacts({state:s,run}:{state:GameState;run:(a:Action)=>void}){
 }
 export function MechanicalPost({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isSignalCase(s.variant))return null;
+ const command=signalCommand(s);
  const mechanical=(s.signal||[]).find(r=>r.kind==='mechanical'&&r.afterRepair===s.repaired),report=s.signalWork?.mechanicalReport;
  return <div className="card controls" data-testid="mechanical-post"><h3>Независимый механический пост</h3><p>Механик проверяет цилиндры отдельным способом; работа не относится к электрическому ремонту. Передача и итог моделируются, без процедуры ремонта реального двигателя.</p>
- <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
+ <div className="control-grid"><button aria-pressed={command.pressed} disabled={command.disabled} onClick={()=>run(command.action)}>{command.label}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
  {(s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)&&<button onClick={()=>run({type:'scopeClear'})}>Снять щупы осциллографа</button>}
  <MechanicalStation key={s.seed+'-'+s.repaired} state={s} fault={s.variant} record={mechanical} run={run}/>
  <button data-testid="mechanical-dispatch" onClick={()=>run({type:'signalWork',action:{type:'dispatch'}})}>Передать механику на профильный пост</button>

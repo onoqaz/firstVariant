@@ -1,0 +1,18 @@
+{
+  "uid": "event.w130-relay-signal-mixture-command",
+  "entity": "work.game.ui",
+  "op": 2,
+  "state": "active",
+  "summary": "Штатная команда фар, пуск и остановка в сигнальных заказах и заказах топливных коррекций",
+  "reason": "Единые контекстные команды HUD и крупного плана; измерения, адаптация и архивы остаются у приборов",
+  "ref": "c1952dab53eb908e28a4da0ffede31981d7c005c",
+  "next": "Нативные relayupgrade, signal, mixture, normal smoke; затем визуальный аудит существующих кадров",
+  "related": [
+    "order.0033",
+    "order.0012",
+    "order.0013",
+    "order.0010",
+    "order.0011"
+  ],
+  "at": "2026-12-31T06:31:31.391Z"
+}

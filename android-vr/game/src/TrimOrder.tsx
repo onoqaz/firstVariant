@@ -1,3 +1,4 @@
+import {mixtureCommand} from './vehicleCommands';
 import {useState} from 'react';
 import ScannerConnection from './ScannerConnection';
 import {scannerLinked} from './scannerModel';
@@ -24,11 +25,12 @@ export default function TrimOrder({state:s,run,smoke,scannerOnly=false}:{state:G
  if(!isMixtureCase(s.variant)||!s.trim)return null;
  if(s.phase==='done')return <div className="success"><b>✓ Заказ завершён</b><span>Двигатель работает.</span></div>;
  if(scannerOnly)return <div className="card controls"><h3>Диагностический разъём в салоне</h3>{s.scanner&&<ScannerConnection state={s} run={run}/>}<p>Поток данных и работа с двигателем доступны у впуска под капотом.</p></div>;
+ const command=mixtureCommand(s);
  const {mode,bank,adaptedModes,records}=s.trim,active=s.lights&&!s.isolated,working=s.phase!=='repair',adapted=adaptedModes.includes(mode as 'idle'|'load'),f=trimFixture(s.variant,s.repaired,mode,adapted),linked=scannerLinked(s),valid=active&&linked&&f.closed&&bank==='B1';
  const fmt=(p:TrimPid,value:number)=>p==='stft'||p==='ltft'?(value>0?'+':'')+value+' %':p==='upstream'?value.toFixed(2):value+' у. е.';
  return <><section className="card controls mixture" data-testid="trim-order"><h3>Топливные коррекции · поток данных</h3>
  <p>Однобанковая MAF-модель. B1S1 — управляющая обратная связь, показана λ, а не напряжение. Знак поправки — действие ЭБУ, а не готовое объяснение причины.</p>
- <div className="control-grid"><button className={active?'active-control':''} onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
+ <div className="control-grid"><button className={active?'active-control':''} aria-pressed={command.pressed} disabled={command.disabled} onClick={()=>run(command.action)}>{command.label}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
  {working&&<>{s.scanner&&<ScannerConnection state={s} run={run}/>}<div className="engine-live" data-testid="trim-scanner"><span className="kicker">СКАНЕР · PID LIVE DATA</span><div className="control-grid">{(['warmup','idle','load'] as TrimMode[]).map(m=><button key={m} aria-pressed={mode===m} className={mode===m?'active-control':''} data-testid={'trim-mode-'+m} onClick={()=>run({type:'trimMode',mode:m})}>{m==='warmup'?'Прогрев / open loop':m==='idle'?'A · ХХ':'B · нагрузка'}</button>)}</div>
  <div className="control-grid">{(['B1','B2'] as const).map(b=><button key={b} aria-pressed={b===bank} className={b===bank?'active-control':''} data-testid={'trim-bank-'+b} onClick={()=>run({type:'trimBank',bank:b})}>{b}</button>)}</div>
  <p data-testid="trim-loop" className={'scope-capture-status'+(valid?' scope-ready':'')}>{!linked?'Связь не активна · подключи адаптер и выбери ЭБУ':!active?(s.scanner?'Связь установлена · двигатель остановлен, коррекции недоступны':'Связь не активна'):bank==='B2'?'B2 — не поддерживается этой моделью':f.closed?'CLOSED LOOP · данные актуальны':'OPEN LOOP · коррекции невалидны для сравнения'}</p>
