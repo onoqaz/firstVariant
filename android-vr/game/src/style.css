@@ -258,3 +258,6 @@
 
 /* Authored quote and safety blocks; do not introduce new warning text. */
 .course-reading-quote{margin:8px 0 12px;border-left:3px solid #79938d;background:#203337;padding:10px 12px;border-radius:0 5px 5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.course-reading-quote[data-kind="safety"]{border-color:#dbb260;background:#302f26;color:#f2e8d1}.course-reading-quote[data-kind="safety"] strong{color:#f2c57d}
+
+/* Focused reading is not the current repair stage; keep it in the catalogue and normal order only. */
+.immersive .panel-shell:has(.course-panel[data-reader-open="true"]) .console>.phase{display:none}

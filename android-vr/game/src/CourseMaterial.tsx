@@ -146,7 +146,7 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
  flush(lines.length);
  return <div className="course-source-text course-reading-text" data-testid={testId}>{blocks}</div>;
 }
-export default function CourseMaterial({module,read,onRead,onNavigate}:{module:CourseModule;read:boolean;onRead:()=>void;onNavigate?:Navigate}){
+export default function CourseMaterial({module,read,onRead,onNavigate,compactTitle=false}:{module:CourseModule;read:boolean;onRead:()=>void;onNavigate?:Navigate;compactTitle?:boolean}){
  const [content,setContent]=useState<string|null>(null),[failed,setFailed]=useState(false),[externalOpened,setExternalOpened]=useState(false);
  const section=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -160,8 +160,11 @@ export default function CourseMaterial({module,read,onRead,onNavigate}:{module:C
   if(content===null)return null;
   try{return splitCourseReading(content);}catch{return null;}
  },[content]);
- return <section ref={section} className="course-material" data-testid="course-material" data-module-id={module.id} data-source-sha={module.sourceSha}>
-  <h3>М{module.id} · {module.name}</h3>
+ // Dedicated reader already owns navigation; the authored H1 supplies its heading.
+ // Keep the registry heading while loading or whenever source lacks a parsed H1.
+ const sourceTitle=compactTitle&&reading!==null&&/^(?:[ \t]*\r?\n)*# +[^#\s]/.test(reading.core);
+ return <section ref={section} className="course-material" aria-label={'М'+module.id+' · '+module.name} data-testid="course-material" data-module-id={module.id} data-source-sha={module.sourceSha}>
+  {!sourceTitle&&<h3 data-testid="course-registry-title">М{module.id} · {module.name}</h3>}
   {!content&&!failed&&<p role="status">Загружаем исходный материал…</p>}
   {content!==null?<><p className="tiny">Схемы можно увеличить; полная версия и исходник доступны ниже.</p>
    {reading?<><ReadingText text={reading.core} onNavigate={onNavigate} testId="course-source-text"/>

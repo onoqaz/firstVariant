@@ -26,7 +26,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await page.getByTestId('course-read-open-39').tap({timeout:15000});
  let material=page.getByTestId('course-material');
  await expect(material).toHaveAttribute('data-module-id','39');
- await expect(page.getByTestId('course-reader-back')).toBeFocused();
+ await expect(page.getByTestId('course-reader-back')).toBeFocused();await expect(page.getByTestId('phase')).toBeHidden();
  await expect(page.locator('.course-panel .archive-order')).toHaveCount(0);
  await expect(page.locator('.panel-tabs').getByRole('button',{name:'Заказ',exact:true})).toBeHidden();
  await expect(material.getByTestId('course-source-text')).toBeVisible();
@@ -46,6 +46,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(material).toHaveAttribute('data-module-id','05');
  await expect(material.getByTestId('course-source-text')).toContainText('Грузовые сети 24 В');
  const core=material.getByTestId('course-source-text');
+ await expect(page.getByTestId('phase')).toBeHidden();
+ await expect(material.getByRole('heading',{name:'Модуль 5. Автомобильный аккумулятор, пуск и зарядка',exact:true})).toHaveCount(1);
+ await expect(material.getByTestId('course-registry-title')).toHaveCount(0);
  const safety=core.locator('blockquote[data-kind="safety"]');
  await expect(safety).toHaveCount(1);await expect(safety.locator('strong')).toHaveText('Безопасность:');
  await expect(safety).toContainText('Повреждённую, вздутую, перегретую, протекающую или замёрзшую батарею не заряжать');
@@ -108,7 +111,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(material.getByTestId('course-mark-read')).toBeDisabled();
  await page.getByTestId('course-reader-back').tap({timeout:15000});
  await expect(page.locator('.course-panel .archive-order')).toHaveCount(30);
- await expect(route).toHaveAttribute('aria-pressed','true');
+ await expect(route).toHaveAttribute('aria-pressed','true');await expect(page.getByTestId('phase')).toBeVisible();
  await expect(page.locator('.panel-tabs').getByRole('button',{name:'Заказ',exact:true})).toBeVisible();
  await expect(page.getByTestId('course-read-open-05')).toBeFocused();
  await expect(count).toContainText('1/30');
