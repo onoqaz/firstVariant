@@ -284,11 +284,53 @@ export async function acceptFirstOrder(page,{touch=false,openAfter=true,onWorksh
  await expect(panel).toBeHidden();await expect(phase).toContainText('Знакомство');expect(await slots()).toEqual(before);
  await onWorkshop();
  if(await panel.isVisible())await act(page.getByTestId('panel-close'));
- const mentor=JSON.parse(readFileSync(new URL('../../game/src/data/entities/npcs.json',import.meta.url),'utf8'))['npc.master'],label=JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.world.json',import.meta.url),'utf8'))[mentor.sceneTextUid];
- const {x,markerY,z}=mentor.fixedAnchor;
- if(touch)await aimAndUseTouch(page,x,markerY,z,label);
- else{await aimAtFast(page,x,markerY,z);await expect(page.locator('.scene-help')).toContainText(label);await canvas.focus();await page.keyboard.press('e');}
+ await interactMaster(page,{touch});
  await expect(phase).toContainText('Диагностика');
  if(openAfter&&!await panel.isVisible())await act(toggle);
  if(openAfter)await expect(panel).toBeVisible();
+}
+
+// Board and mentor share canonical authored physical anchors with the renderer.
+const masterRow=JSON.parse(readFileSync(new URL('../../game/src/data/entities/npcs.json',import.meta.url),'utf8'))['npc.master'];
+const boardRow=JSON.parse(readFileSync(new URL('../../game/src/data/entities/worldObjects.json',import.meta.url),'utf8'))['world.object.notice'];
+const worldText=JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.world.json',import.meta.url),'utf8'));
+async function interactMaster(page,{touch=false}={}){
+ const canvas=page.getByTestId('workshop-canvas'),{x,markerY,z}=masterRow.fixedAnchor;
+ await expect(canvas).toHaveAttribute('data-position',/^-?\d/);
+ const [cx,,cz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+ if(Math.hypot(cx-x,cz-z)>5){await (touch?walkToTouch:walkToFast)(page,1,2.8);await settlePhysicalPose(canvas);}
+ if(touch)await aimAndUseTouch(page,x,markerY,z,worldText[masterRow.sceneTextUid]);
+ else{await aimAtFast(page,x,markerY,z);await expect(page.locator('.scene-help')).toContainText(worldText[masterRow.sceneTextUid]);await canvas.focus();await page.keyboard.press('e');}
+}
+export async function openOrderBoard(page,{touch=false}={}){
+ const panel=page.getByTestId('diagnostic-panel'),canvas=page.getByTestId('workshop-canvas'),act=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
+ if(await panel.isVisible())await act(page.getByTestId('panel-close'));
+ await expect(panel).toBeHidden();await expect(canvas).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-position',/^-?\d/);
+ const {x,y,z}=boardRow.fixedAnchor,[cx,,cz]=(await canvas.getAttribute('data-position')).split(',').map(Number);
+ if(Math.hypot(cx-x,cz-z)>5.5){
+  // Cross the open aisle in front of the car, not its collision footprint.
+  if(cx<-1.3&&cz<1.8){await (touch?walkToTouch:walkToFast)(page,-1.9,3.5);await settlePhysicalPose(canvas);}
+  await (touch?walkToTouch:walkToFast)(page,1.9,2.8);await settlePhysicalPose(canvas);
+ }
+ await (touch?aimAndUseTouch:aimAndUseFast)(page,x,y,z,worldText[boardRow.sceneTextUid]);
+ const board=page.getByRole('dialog',{name:worldText[boardRow.sceneTextUid]});await expect(board).toBeVisible();await expect(board.getByTestId('orderBoard-caption')).toBeFocused();return board;
+}
+export async function acceptNormalOrderAtMaster(page,{touch=false,openAfter=true}={}){
+ const panel=page.getByTestId('diagnostic-panel'),toggle=page.getByTestId('panel-toggle'),phase=page.getByTestId('phase'),act=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
+ if(!await panel.isVisible())await act(toggle);
+ await act(page.getByRole('button',{name:'Заказ',exact:true}));await expect(phase).toContainText('Знакомство');await expect(page.getByRole('button',{name:'Принять заказ',exact:true})).toHaveCount(0);
+ await act(page.getByTestId('panel-close'));await expect(panel).toBeHidden();await interactMaster(page,{touch});await expect(phase).toContainText('Диагностика');
+ if(openAfter&&!await panel.isVisible())await act(toggle);if(openAfter)await expect(panel).toBeVisible();
+}
+export async function selectNextOrder(page,seed,{touch=false,accept=true,openAfter=true}={}){
+ const panel=page.getByTestId('diagnostic-panel'),toggle=page.getByTestId('panel-toggle'),phase=page.getByTestId('phase'),act=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
+ if(!await panel.isVisible())await act(toggle);
+ await act(page.getByRole('button',{name:'Заказ',exact:true}));await expect(phase).toContainText('Заказ выдан');
+ await expect(page.getByLabel('Выбор следующего заказа')).toHaveCount(0);await expect(page.getByTestId('next-order-guidance')).toBeVisible();
+ const board=await openOrderBoard(page,{touch}),select=board.getByLabel('Выбор следующего заказа');
+ if(seed!==undefined)await select.selectOption(String(seed));const chosen=Number(await select.inputValue());
+ await act(board.getByTestId('order-board-select'));await expect(board).toHaveCount(0);await expect(phase).toContainText('Знакомство');
+ const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8')),uid=Object.keys(aliases).find(key=>aliases[key].seed===chosen);
+ await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',uid);
+ if(accept)await acceptNormalOrderAtMaster(page,{touch,openAfter});else if(openAfter){await act(toggle);await expect(panel).toBeVisible();}
 }

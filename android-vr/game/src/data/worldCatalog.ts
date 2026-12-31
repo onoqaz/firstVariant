@@ -20,6 +20,7 @@ const npcs=npcRows as unknown as Record<NpcUid,NpcSpec>;
 const roles=npcAliases as unknown as Record<NpcId,NpcUid>;
 export const npcById=(id:NpcId)=>npcs[roles[id]];
 export const masterAnchor=npcRows['npc.master'].fixedAnchor;
+export const orderBoardAnchor=objectRows['world.object.notice'].fixedAnchor;
 export const npcUidFor=(id:NpcId)=>roles[id];
 export type NpcLabelRole='journal'|'scene'|'dialogue'|'target';
 export type TextReadPort=(uid:TextUid)=>string;

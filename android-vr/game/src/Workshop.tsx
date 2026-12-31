@@ -20,7 +20,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harness
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,multimeter,npcById,masterAnchor} from './data/worldCatalog';
+import {createWorldProjection,multimeter,npcById,masterAnchor,orderBoardAnchor} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor,vehicleModelUidFor,vehicleVisualStyleFor} from './data/orderCatalog';
 import {generatorUpgradeResult} from './generatorUpgrade';
@@ -314,7 +314,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   for(let y=.55;y<2.5;y+=.53){box(3.95,y,-3.85,1.16,.065,2.25,'#566970');for(let n=0;n<3;n++)box(3.95,y+.20,-4.5+n*.64,.77,.32,.48,n%2?'#ad9470':'#6e8184');}
   box(4.52,1.7,1.4,.075,.98,1.8,'#726751');txt('ЗАКАЗЫ / СМЕНА',1.45,.27,4.47,2.04,1.4,-Math.PI/2);
   for(let i=0;i<4;i++)box(4.45,1.52+i%2*.23,.8+(i%2)*.52,.02,.18,.33,'#e1ddd0');
-  marker(4.23,1.8,1.4,'notice','Доска заказов');
+  marker(orderBoardAnchor.x,orderBoardAnchor.y,orderBoardAnchor.z,'notice',worldObjectLabel('notice','scene'));
   // Reception desk and chair.
   surface(box(3.55,.85,3.65,1.55,.17,1.15,'#af9470'),'wood',2,2);box(3.55,.42,3.65,1.35,.78,.95,'#546c72');
   box(3.65,1.08,3.4,.55,.31,.18,'#26383d');box(3.65,1.1,3.5,.49,.22,.018,'#779c9e');

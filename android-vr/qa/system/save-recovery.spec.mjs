@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {selectNextOrder} from '../family/spatial.mjs';
 import {readFile} from 'node:fs/promises';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
 import {loadHistoricalCampaign} from './historicalCampaign.mjs';
@@ -44,7 +45,7 @@ test('Genuine four-order backup recovery: close/reopen, isolated corrupt primary
   await archive(reopened,4);expect(await playerSlots(reopened)).toEqual(['{broken',genuine[1]]);
   // An ordinary user action after recovery must write valid paired copies,
   // without changing the four recovered achievements or adding XP/records.
-  await expect(reopened.getByLabel('Выбор следующего заказа')).toHaveValue('4');await click('Следующий заказ');
+  await selectNextOrder(reopened,undefined,{accept:false});
   await phase('Знакомство');await expect(reopened.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0005');
   await expect(reopened.getByTestId('save-status')).toContainText('основная и резервная');
   const healed=await state(reopened);expect(healed).toBeTruthy();

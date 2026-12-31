@@ -157,5 +157,8 @@
   "text.village.lamp.session": "Состояние макета сохраняется при закрытии окна, но сбрасывается при перезагрузке страницы.",
   "text.village.lamp.close": "Вернуться на сквер",
   "text.village.lamp.caption": "Макет кружка · фонарь 6 В",
-  "text.village.lamp.dialog": "Настольный фонарь кружка"
+  "text.village.lamp.dialog": "Настольный фонарь кружка",
+  "text.world.object.notice.label": "Доска заказов",
+  "text.world.object.notice.next": "Следующие заявки на доске справа, у приёмки.",
+  "text.world.object.notice.selected": "Заявка выбрана. Подойди к Игорю Санычу, чтобы принять машину."
 }

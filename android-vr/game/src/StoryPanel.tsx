@@ -3,9 +3,9 @@ import {storyProgress,type GameState} from './model';
 import {storyNotebook} from './storyScenes';
 import {text,type TextUid} from './data/texts';
 
-type Props={state:GameState;onEnding:(choice:StoryEndingUid)=>void;onOrder:(seed:number)=>void};
+type Props={state:GameState;onEnding:(choice:StoryEndingUid)=>void};
 const t=(uid:string)=>text(uid as TextUid);
-export default function StoryPanel({state:s,onEnding,onOrder}:Props){
+export default function StoryPanel({state:s,onEnding}:Props){
  const view=storyProgress(s),ending=view.ending&&STORY_ENDINGS[view.ending.choiceUid];
  if(ending)return <section className="career-overview" data-testid="story-complete">
   <span className="kicker">КОНТАКТ · ЭПИЛОГ</span><h2>{t(ending.titleTextUid)}</h2>
@@ -30,7 +30,7 @@ export default function StoryPanel({state:s,onEnding,onOrder}:Props){
   </div>)}</div>
   <p className="tiny">Для финала не нужно закрывать все карточки: достаточно разных систем и одного сложного доказательного отчёта. Старый подтверждённый прогресс засчитывается.</p>
   {view.trust&&!view.report&&<div className="task" data-testid="story-final-challenge"><b>Самостоятельный заказ</b><span>{t(STORY.finalTextUid)}</span>
-   {s.phase==='done'&&view.candidates.slice(0,3).map(order=><button key={order.uid} className="secondary" data-testid={'story-final-order-'+order.uid} onClick={()=>onOrder(order.legacySeed)}>{order.legacyCaseId} · {order.complaint}</button>)}
+   {s.phase==='done'&&<><span>{text('text.world.object.notice.next')}</span>{view.candidates.slice(0,3).map(order=><span key={order.uid} data-testid={'story-final-order-'+order.uid}>{order.legacyCaseId} · {order.complaint}</span>)}</>}
    {s.phase!=='done'&&<span>Заверши или прими текущую карточку; следующую можно выбрать после выдачи.</span>}
   </div>}
   {view.report&&<p className="tiny" data-testid="story-final-report">В архиве: {view.report.caseId} · {view.report.complaint} · {view.report.observations} записей.</p>}

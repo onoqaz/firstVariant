@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {readCourseRegistry} from '../../shared/course-registry.mjs';
 
 import {controls,openPanel,closePanel,bagTool,watchErrors,captureWorkshopSpawn} from './family/support.mjs';
-import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast,acceptFirstOrder} from './family/spatial.mjs';
+import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast,acceptFirstOrder,openOrderBoard} from './family/spatial.mjs';
 
 const worldData=rel=>JSON.parse(readFileSync(new URL('../game/src/data/'+rel,import.meta.url),'utf8'));
 const meter=worldData('entities/tools.json')['tool.multimeter'].marker,relaySource=worldData('relayService.json'),groundSource=worldData('vehicleProfiles.json').serviceAnchors.ground;
@@ -148,7 +148,9 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   timing('normal repair, retest and handover');
   await page.reload();await openPanel(page);await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
-  await expect(page.getByLabel('Выбор следующего заказа')).toHaveValue('4');
+  await expect(page.getByLabel('Выбор следующего заказа')).toHaveCount(0);await expect(page.getByTestId('next-order-guidance')).toBeVisible();
+  const board=await openOrderBoard(page);await expect(board.getByLabel('Выбор следующего заказа')).toHaveValue('4');await board.getByRole('button',{name:'Вернуться в бокс',exact:true}).click();await openPanel(page);
+  await phase('Заказ выдан');expect(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s&&{xp:s.xp,phase:s.phase,history:s.history};})).toEqual({xp:saved.xp,phase:saved.phase,history:saved.history});
   await page.getByRole('button',{name:'КПК',exact:true}).click();
   await expect(page.locator('.archive-order')).toHaveCount(1);
   timing('same-tab reload and archive');

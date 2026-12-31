@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W120-first-order-at-master",
+  "profile": "W121-physical-order-board",
   "families": {},
   "systems": {
-    "world": [
+    "world-economy": [
       "all"
     ],
     "course-route": [

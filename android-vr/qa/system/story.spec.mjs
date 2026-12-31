@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {openPanel,closePanel,controls,playerSlots,watchErrors} from '../family/support.mjs';
-import {finishGroundContact,aimAndUseFast,acceptFirstOrder} from '../family/spatial.mjs';
+import {finishGroundContact,aimAndUseFast,acceptFirstOrder,selectNextOrder,acceptNormalOrderAtMaster} from '../family/spatial.mjs';
 
 const relayService=JSON.parse(readFileSync(new URL('../../game/src/data/relayService.json',import.meta.url),'utf8')).targets;
 const starterAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors;
@@ -12,11 +12,10 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  const primary=async()=>{const [raw]=await playerSlots(page);return raw?JSON.parse(raw):null;};
  const saveReady=async()=>expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
  const next=async uid=>{
-  await click('Заказ');await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases[uid].seed));
-  await click('Следующий заказ');await phase('Знакомство');await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',uid);
-  await expect(page.getByTestId('message')).toContainText('Выбран следующий заказ.');
+  await selectNextOrder(page,aliases[uid].seed,{accept:false});await phase('Знакомство');await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',uid);
+  await expect(page.getByTestId('order-acceptance-guidance')).toBeVisible();
   await expect(page.locator('.card.order h2')).not.toHaveText('Добро пожаловать');
-  await click('Принять заказ');await phase('Диагностика');
+  await acceptNormalOrderAtMaster(page);await phase('Диагностика');
  };
  const note=async value=>{if(!await page.getByTestId('story-notebook').evaluate(el=>el.open))await page.getByTestId('story-notebook').locator('summary').click();await expect(page.getByTestId('story-notebook-line')).toContainText(value);};
  const story=async(ending=false)=>{await openPanel(page);const opener=page.getByTestId('story-open');await expect(opener).toBeVisible({timeout:15000});await opener.click({timeout:15000});await expect(page.getByTestId(ending?'story-complete':'story-panel')).toBeVisible();};
@@ -66,8 +65,8 @@ test('Normal career: six real orders, four systems, trusted final report, both e
  await story();await expect(page.getByTestId('story-goal-trust')).toHaveClass(/unlocked/);await expect(page.getByTestId('story-final-challenge')).toBeVisible();await expect(page.getByTestId('story-ending-offer')).toHaveCount(0);
  await relay('order.0009','S1',500);
  // Final complicated order selected through the actual narrative invitation.
- await story();await page.getByTestId('story-final-order-order.0014').click();await phase('Знакомство');
- await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0014');await click('Принять заказ');await phase('Диагностика');
+ await story();await expect(page.getByTestId('story-final-order-order.0014')).toBeVisible();await selectNextOrder(page,aliases['order.0014'].seed,{accept:false});await phase('Знакомство');
+ await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0014');await acceptNormalOrderAtMaster(page);await phase('Диагностика');
  await clamp('420');await sleepRecords('150',['0.100','0.075','1.080']);await click('Паразитная нагрузка при спящей сети');await phase('Согласованный ремонт');
  await click('Отключить питание цепи');await click('Устранить паразитную нагрузку');await phase('Контроль результата');
  await click('Подключить питание цепи');await sleepRecords('25',['0.100','0.075','0.080']);await done(600);

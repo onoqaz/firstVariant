@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {controls,openPanel,playerSlots,watchErrors} from '../family/support.mjs';
-import {aimAt,walkTo} from '../family/spatial.mjs';
+import {aimAt,walkTo,selectNextOrder,acceptNormalOrderAtMaster} from '../family/spatial.mjs';
 import {compatFitmentFlow} from '../family/fitmentFlow.mjs';
 import {loadHistoricalCampaign} from './historicalCampaign.mjs';
 
@@ -42,9 +42,9 @@ test('Normal donor career: actual 19→20 threshold, genuine K01–05 reports an
  // career-20, edit XP, or use DEBUG to simulate crossing the threshold.
  const next=alias['order.0020'];expect(next?.caseId).toBe('L2-004');
  expect(start.completed).not.toContain(next.seed);
- await page.getByLabel('Выбор следующего заказа').selectOption(String(next.seed));await click('Следующий заказ');
+ await selectNextOrder(page,next.seed,{accept:false});
  await phase('Знакомство');await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0020');
- await click('Принять заказ');await phase('Диагностика');
+ await acceptNormalOrderAtMaster(page);await phase('Диагностика');
  const observe=async pos=>{
   await click('Положение датчиков '+pos);await click('Записать Сканер: входы A/B');await chooseMode('V');
   for(const point of nodes){await page.getByTestId('point-'+point).click();await page.getByTestId('point-batteryMinus').click();await page.getByTestId('measure').click();}

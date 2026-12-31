@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {controls,openPanel,closePanel,playerSlots,watchErrors,bagTool} from '../family/support.mjs';
-import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,finishGroundContact,openHarnessInspection,closeHarnessInspection} from '../family/spatial.mjs';
+import {aimAtFast,aimAndUseFast,aimAndUseTouch,walkToFast,finishGroundContact,openHarnessInspection,closeHarnessInspection,selectNextOrder,acceptNormalOrderAtMaster} from '../family/spatial.mjs';
 
 // A single normal campaign, with actual touch input in a narrow viewport at the lamp step.
 test.use({hasTouch:true});
@@ -86,8 +86,7 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
 
  // Unique independent control-lamp experience on the next actual normal
  // supply case. Its observation does not fabricate a meter evidence row.
- await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases['order.0002'].seed));await click('Следующий заказ');await phase('Знакомство');
- await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0002');await click('Принять заказ');await phase('Диагностика');
+ await selectNextOrder(page,aliases['order.0002'].seed);await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0002');await phase('Диагностика');
  await expect(button('Проверить контрольной лампой')).toHaveCount(0);
  await route(page,[[-1.9,3.5]]);
  const id=name=>page.getByTestId(name),output=id('control-lamp-output');
@@ -156,8 +155,8 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  page.once('dialog',dialog=>dialog.accept());
  await page.getByLabel('Загрузить сохранение').setInputFiles(ownedPath);
  await phase('Заказ выдан');await economy(100,1050);
- await page.getByLabel('Выбор следующего заказа').selectOption(String(aliases['order.0008'].seed));
- await click('Следующий заказ');await phase('Знакомство');await click('Принять заказ');await phase('Диагностика');
+ await page.setViewportSize({width:390,height:844});await selectNextOrder(page,aliases['order.0008'].seed,{touch:true,accept:false});await phase('Знакомство');await economy(100,1050);
+ await page.reload();await ready(page);await openPanel(page);await phase('Знакомство');await acceptNormalOrderAtMaster(page,{touch:true});await phase('Диагностика');await page.setViewportSize({width:1440,height:900});
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0008');
  await closePanel(page);
  const geometry=async(touch=false)=>{
@@ -222,5 +221,8 @@ test('Normal world economy: physical workshop, mechanic/customer, shop lamp purc
  expect((await current(page)).ownedLamp).toBe(true);await economy(100,1050);
  const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
  expect(events.some(e=>e.detail?.publicAfter?.stage==='connected'&&e.detail?.publicAfter?.lamp?.stage==='positive')).toBeTruthy();
+ expect(events.some(e=>e.name==='popup-open'&&e.detail?.popup==='orderBoard'&&e.detail?.anchor==='notice')).toBeTruthy();
+ const chosenEvents=events.filter(e=>e.name==='nextOrder'&&e.detail?.outcome==='applied');expect(chosenEvents).toHaveLength(2);expect(chosenEvents.every(e=>e.detail?.origin==='popup'&&e.detail?.tab==='orderBoard')).toBeTruthy();
+ expect(events.some(e=>e.name==='start'&&e.context?.orderUid==='order.0008'&&e.detail?.origin==='world'&&e.detail?.target==='master'&&e.detail?.input==='touch')).toBeTruthy();
  expect(errors).toEqual([]);
 });
