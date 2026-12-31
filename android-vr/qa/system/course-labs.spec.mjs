@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {acceptFirstOrder} from '../family/spatial.mjs';
 import {controls,watchErrors} from '../family/support.mjs';
-import {labActions} from './labActions.mjs';
+import {labActions,openPhysicalLab} from './labActions.mjs';
 
 test('CourseLabs: direct divider/Pull-Up/PWM/reverse, three schematic schools and persisted lazy badges',async({page},testInfo)=>{
  test.setTimeout(240000);
@@ -10,7 +10,7 @@ test('CourseLabs: direct divider/Pull-Up/PWM/reverse, three schematic schools an
  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
  await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
  await acceptFirstOrder(page);
- await click('Стенд');await click('Лабораторные курса');
+ await openPhysicalLab(page);await click('Лабораторные курса');
  await expect(button('Делитель NTC')).toBeVisible();
  // A source reading is not the divider evidence.
  await click('0 Ом');await expect(page.getByTestId('lab-record')).toBeDisabled();
@@ -52,7 +52,7 @@ test('CourseLabs: direct divider/Pull-Up/PWM/reverse, three schematic schools an
  await page.route('**/CourseLabs-*.js',async route=>{requests++;await gate;await route.continue();});
  try{
   await page.reload({waitUntil:'networkidle'});
-  await click('Стенд');await click('Лабораторные курса');
+  await openPhysicalLab(page);await click('Лабораторные курса');
   await expect(page.getByTestId('panel-loading')).toBeVisible();
   await expect.poll(()=>requests).toBe(1);
   release();
@@ -81,7 +81,7 @@ test.describe('Narrow schematic surface',()=>{
   await page.goto('/');
   await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
   await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
-  await acceptFirstOrder(page,{touch:true});await click('Стенд');await click('Лабораторные курса');
+  await acceptFirstOrder(page,{touch:true});await openPhysicalLab(page,'bench',{touch:true});await click('Лабораторные курса');
   await click('Чтение схем · М10–13');
   const sheet=page.getByTestId('schematic-practice-sheet');
   const schools=[
@@ -114,7 +114,7 @@ test.describe('Narrow schematic surface',()=>{
   }
   await expect(page.locator('.status')).toContainText('0 XP');
   await page.reload();
-  await click('Стенд');await click('Лабораторные курса');await click('Чтение схем · М10–13');
+  await openPhysicalLab(page,'bench',{touch:true});await click('Лабораторные курса');await click('Чтение схем · М10–13');
   for(const [name] of schools)await expect(button('✓ '+name)).toBeVisible();
   expect(errors).toEqual([]);
  });

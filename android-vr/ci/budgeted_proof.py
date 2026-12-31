@@ -27,6 +27,7 @@ SYSTEMS={
            "actual local workbench assets load in mobile renderer"],2),
  "world-economy":(["Normal board and purchased lamp: first order, physical shop, persisted next relay and simultaneous tools"],2),
  "hints":(["Mentor: actual specialist lesson, physical progressive consultation and independent proof"],1),
+ "bench-tools":(["Independent voltage and protection bench: actual signed probes, branch/pair clamp, isolation and verified F2","Five specialist laboratory credentials: actual scope/motor/smoke/scan and safe calibration with persistence"],8),
  "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
  "cafe":(["Cafe adapter: real conversation, wrong cable, functional recheck and one reward"],1),
  "career-tuning":(["Normal tuning career: physical desk, earned lab admission, two contracts and honest referral"],5),

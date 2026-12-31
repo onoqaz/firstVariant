@@ -21,7 +21,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harness
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,tuningDeskAnchor,donorAnchors} from './data/worldCatalog';
+import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor,cafeAdapterAnchor,compatBenchAnchor,tuningDeskAnchor,benchAnchor,advancedLabAnchor,donorAnchors} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor,vehicleModelUidFor,vehicleVisualStyleFor} from './data/orderCatalog';
 import {generatorUpgradeResult} from './generatorUpgrade';
@@ -304,7 +304,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   box(-4.55,1.72,-2.3,.08,1.05,2.25,'#465958');
   addPegboardProps(scene);
   const cancelWorkbenchProps=addWorkbenchProps(scene,renderer.domElement);
-  const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(-3.8,1.8,-3.25,'bench','Учебный стенд');
+  const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');const benchLabel=worldObjectLabel('bench','scene');register(stand,'bench',benchLabel);txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(benchAnchor.x,benchAnchor.y,benchAnchor.z,'bench',benchLabel);
   for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}
   // Cable rack, pegboard, wall conduit, small signs and tool shapes.
 
@@ -313,7 +313,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   // Separate calibration desk near the right wall.
   box(4.0,.72,-.46,.80,1.02,.88,'#536b72');const tuningScreen=box(4.0,1.30,-.46,.47,.32,.19,'#303b41');const tuningFace=box(3.75,1.30,-.46,.025,.23,.29,'#809f98');const tuningLabel=worldObjectLabel('tuningDesk','scene');register(tuningScreen,'tuningDesk',tuningLabel);register(tuningFace,'tuningDesk',tuningLabel);marker(tuningDeskAnchor.x,tuningDeskAnchor.y,tuningDeskAnchor.z,'tuningDesk',tuningLabel,'#d3bf8d',.76,.16);txt('КАЛИБРОВКА',1.18,.24,4.43,2.0,-.45,-Math.PI/2,'#e4d8a7','#405558');
   // Station for specialist bench experiments: a scope case, scanner and chart.
-  box(3.88,1.15,-2.77,.65,.30,.40,'#40595a');box(3.88,1.20,-2.55,.49,.17,.025,'#97b2a5');txt('ЛАБОРАТОРИЯ',1.1,.28,4.43,2.27,-2.8,-Math.PI/2,'#e2d6a6','#3d5357');marker(3.42,1.48,-2.75,'advancedLab','Диагностическая лаборатория');
+  const labCase=box(3.88,1.15,-2.77,.65,.30,.40,'#40595a');const labDisplay=box(3.88,1.20,-2.55,.49,.17,.025,'#97b2a5');const labLabel=worldObjectLabel('advancedLab','scene');register(labCase,'advancedLab',labLabel);register(labDisplay,'advancedLab',labLabel);txt('ЛАБОРАТОРИЯ',1.1,.28,4.43,2.27,-2.8,-Math.PI/2,'#e2d6a6','#3d5357');marker(advancedLabAnchor.x,advancedLabAnchor.y,advancedLabAnchor.z,'advancedLab',labLabel);
   // Drawer cabinet, old parts, shelves and notice board.
   box(-3.75,.93,.25,1.05,1.85,.82,'#426875');
   for(let i=0;i<5;i++){box(-3.75,.33+i*.32,.68,.89,.27,.055,'#63818a');box(-3.75,.37+i*.32,.72,.23,.045,.05,'#bbc6c2');}

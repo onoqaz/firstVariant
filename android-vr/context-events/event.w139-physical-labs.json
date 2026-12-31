@@ -1,0 +1,16 @@
+{
+  "uid": "event.w139-physical-labs",
+  "entity": "work.game.laboratories",
+  "op": 2,
+  "state": "active",
+  "summary": "Учебный стенд слева и диагностическая лаборатория справа открывают реальные контекстные упражнения; глобальная вкладка и КПК дают только направление",
+  "reason": "Устранение оставшихся дублирующих дистанционных операций без потери ручных щупов, учебных моделей и значков",
+  "ref": "27c2f148b753ad62a8e4f1d5a867946bce25d036",
+  "next": "Физический вход: signed probes и F2, five badges с reload, narrow course schools и reader U09",
+  "related": [
+    "world.object.bench",
+    "world.object.advancedLab",
+    "place.box"
+  ],
+  "at": "2026-12-31T11:31:15.566Z"
+}

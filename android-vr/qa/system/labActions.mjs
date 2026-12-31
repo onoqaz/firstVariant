@@ -1,4 +1,21 @@
 import {expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {aimAndUseFast,aimAndUseTouch,walkToFast,walkToTouch} from '../family/spatial.mjs';
+const read=path=>JSON.parse(readFileSync(new URL('../../game/src/data/'+path,import.meta.url),'utf8'));
+const labObjects=read('entities/worldObjects.json'),labTexts=read('text/ru.world.json');
+// Physical entries shared by the normal specialist and narrow course routes.
+// The player starts in the workshop; walking and aim are genuine input.
+export async function openPhysicalLab(page,kind='bench',{touch=false}={}){
+ const panel=page.getByTestId('diagnostic-panel');
+ if(await panel.isVisible()){const close=page.getByTestId('panel-close');if(touch)await close.tap();else await close.click();}
+ await expect(panel).toBeHidden();
+ const path=kind==='bench'?[[-1.8,3.5],[-1.8,-2.5]]:[[1.9,2.8],[2.0,-1.7]];
+ for(const [x,z] of path)await (touch?walkToTouch:walkToFast)(page,x,z);
+ const row=labObjects['world.object.'+kind],a=row.fixedAnchor;
+ await (touch?aimAndUseTouch:aimAndUseFast)(page,a.x,a.y,a.z,labTexts[row.sceneTextUid]);
+ await expect(page.getByTestId(kind==='bench'?'benchDesk-caption':'advancedLab-caption')).toBeFocused();
+}
+
 
 // Same actual meter/point controls for the independent bench and course
 // labs. No direct reducer/fixture mutation and no synthetic reading.

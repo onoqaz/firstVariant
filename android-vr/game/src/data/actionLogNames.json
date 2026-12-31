@@ -172,6 +172,8 @@
     "cafeAdapter": true,
     "compatBench": true,
     "purchaseVisit": true,
-    "tuningDesk": true
+    "tuningDesk": true,
+    "benchDesk": true,
+    "advancedLab": true
   }
 }

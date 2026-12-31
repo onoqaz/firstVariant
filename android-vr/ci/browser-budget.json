@@ -1,9 +1,12 @@
 {
   "schema": 1,
-  "profile": "W138-physical-calibration-reader",
+  "profile": "W139-physical-laboratories-reader",
   "families": {},
   "systems": {
-    "career-tuning": [
+    "bench-tools": [
+      "all"
+    ],
+    "course-labs": [
       "all"
     ],
     "course-route": [

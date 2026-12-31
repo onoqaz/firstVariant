@@ -1,16 +1,18 @@
 import {test,expect} from '@playwright/test';
 import {acceptFirstOrder} from '../family/spatial.mjs';
 import {controls,watchErrors} from '../family/support.mjs';
-import {labActions,earnTuningCredential} from './labActions.mjs';
+import {labActions,earnTuningCredential,openPhysicalLab} from './labActions.mjs';
 
-async function normalBench(page){
+async function normalBench(page,kind='bench'){
  const errors=watchErrors(page),ui=controls(page);
  await page.goto('/');
  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
  await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
  await acceptFirstOrder(page);
  await ui.phase('Диагностика');
- await ui.click('Стенд');
+ await ui.click('Стенд');await expect(page.getByTestId('bench-guide')).toBeVisible();
+ for(const name of ['Падение напряжения','Защита F2','Лаборатория','Лабораторные курса'])await expect(ui.button(name)).toHaveCount(0);
+ await openPhysicalLab(page,kind);
  return {errors,...ui};
 }
 const attach=async(page,testInfo,name)=>testInfo.attach(name,{body:await page.screenshot(),contentType:'image/png'});
@@ -19,7 +21,7 @@ test('Independent voltage and protection bench: actual signed probes, branch/pai
  test.setTimeout(180000);
  const {errors,click}=await normalBench(page),{probe,clamp}=labActions(page);
  await click('Потери');
- await expect(page.locator('.console')).toContainText('УЧЕБНЫЙ СТЕНД');
+ await expect(page.getByTestId('benchDesk-caption')).toHaveText('Учебный стенд');
  await expect(page.getByTestId('lab-record')).toBeDisabled();
  await probe('V','output','gnd','12.00',{diagram:true});
  await click('Подключить нагрузку');
@@ -48,8 +50,8 @@ test('Independent voltage and protection bench: actual signed probes, branch/pai
 
 test('Five specialist laboratory credentials: actual scope/motor/smoke/scan and safe calibration with persistence',async({page},testInfo)=>{
  test.setTimeout(240000);
- const {errors,click,button}=await normalBench(page);
- await click('Лаборатория');await click('Запись 2');await click('Записать осциллограмму');await click('Выпадает импульс');
+ const {errors,click,button}=await normalBench(page,'advancedLab');
+ await click('Запись 2');await click('Записать осциллограмму');await click('Выпадает импульс');
  await expect(page.getByTestId('scope-message')).toContainText('✓');
  await click('Запись 3');await click('Каналы A + B');await click('Записать осциллограмму');await click('Необычный сдвиг двух каналов');
  await expect(page.getByTestId('scope-message')).toContainText('✓');
@@ -63,7 +65,7 @@ test('Five specialist laboratory credentials: actual scope/motor/smoke/scan and 
  await expect(page.getByTestId('scanner-message')).toContainText('✓');
  await click('Чип-тюнинг');await earnTuningCredential(page,click,{keyboardCheck:true});
  await attach(page,testInfo,'accepted-specialist-calibration');
- await click('КПК');await expect(page.locator('.progress-book')).toContainText('Специализация · 5/5');
+ await page.getByTestId('advanced-lab-close').click();await click('КПК');await expect(page.locator('.progress-book')).toContainText('Специализация · 5/5');
  await expect(page.locator('.status')).toContainText('0 XP');
  await page.reload({waitUntil:'networkidle'});await click('КПК');await expect(page.locator('.progress-book')).toContainText('Специализация · 5/5');
  await expect(page.locator('.status')).toContainText('0 XP');

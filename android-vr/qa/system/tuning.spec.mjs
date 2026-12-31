@@ -1,9 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {controls,watchErrors} from '../family/support.mjs';
+import {acceptFirstOrder} from '../family/spatial.mjs';
+import {openPhysicalLab} from './labActions.mjs';
 test('normalized calibration graph: real drag, recorded comparison and reversible restore',async({page},testInfo)=>{
  const errors=watchErrors(page),{click}=controls(page);
  await page.goto('/');await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
- await click('Стенд');await click('Лаборатория');await click('Чип-тюнинг');
+ await acceptFirstOrder(page);await openPhysicalLab(page,'advancedLab');await click('Чип-тюнинг');
  await click('Записать штатный эталон');
  const point=page.getByTestId('tune-graph-point-0');await point.scrollIntoViewIfNeeded();
  const circle=await point.locator('circle').last().boundingBox(),plot=await page.locator('.tune-curve').boundingBox();
