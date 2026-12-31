@@ -40,6 +40,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(material).toHaveAttribute('data-module-id','05');
  await expect(material.getByTestId('course-source-text')).toContainText('Грузовые сети 24 В');
  const core=material.getByTestId('course-source-text');
+ await expect(core.getByRole('heading',{name:'Источники и границы',exact:true})).toBeVisible();
+ await expect(core).not.toContainText('## Источники и границы');
+ await expect(core.getByRole('listitem').filter({hasText:'CCA'}).first()).toBeVisible();
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});
  const href='https://www.hella.com/resources-soe/assets/documents/2001_KI_Intelligenter_Batteriesensor_IBS_24V_FORVIA_HELLA_EN.pdf';
  await expect(sourceLink).toHaveAttribute('href',href);
@@ -58,6 +61,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(rawSummary).toHaveCount(1);
  await expect(raw).toBeHidden();await rawSummary.tap({timeout:15000});
  await expect(raw).toContainText('[HELLA IBS 24 В]('+href+')');
+ await expect(raw).toContainText('## Источники и границы');
  await rawSummary.tap({timeout:15000});await expect(raw).toBeHidden();
  await material.getByTestId('course-mark-read').tap({timeout:15000});
  await expect(count).toContainText('1/30');
