@@ -27,7 +27,7 @@ export const feedState=(s:SandboxState):StarterFeed=>s.starterFeed??{replaced:fa
 const feedOpen=(s:SandboxState)=>contactOpen(feedState(s).work);
 export const feedDamaged=(s:SandboxState)=>caseFor(s).starterSupplyHigh&&!feedState(s).replaced;
 export type SandboxState={index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;battery:BatteryWork;ignition:IgnitionWork;pump?:PumpWork;starterFeed?:StarterFeed;records:string[];message:string};
-export type SandboxAction={type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'takeMeter'|'returnMeter'|'record'|'fuel'|'compression'|'detachFeed'}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction}|{type:'pump';action:PumpAction}|{type:'feed';action:ContactAction};
+export type SandboxAction={type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'takeMeter'|'returnMeter'|'record'|'fuel'|'compression'}|{type:'detachFeed'}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction}|{type:'pump';action:PumpAction}|{type:'feed';action:ContactAction};
 export const sandboxInitial=(index=0):SandboxState=>({index,done:false,isolated:false,command:false,meterHeld:false,meter:labMeterInitial(),battery:batteryInitial(),ignition:ignitionInitial(),records:[],message:text('text.sandbox.initial')});
 const caseFor=(s:SandboxState)=>data.cases[s.index];
 const ignitionFault=(s:SandboxState)=>caseFor(s).coilOpen?'ignitionCoil' as const:undefined;
