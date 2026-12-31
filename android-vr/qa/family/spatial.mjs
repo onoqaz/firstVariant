@@ -1,7 +1,7 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 const mixtureService=JSON.parse(readFileSync(new URL('../../game/src/data/smokeScene.json',import.meta.url),'utf8')).service;
-const sleepService=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')).service;
+const breakoutLayout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')),sleepService=breakoutLayout.service,signalService={...breakoutLayout.signalService,position:sleepService.position},mechanicalService=breakoutLayout.mechanicalService;
 const sensorService=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8')).service;
 const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
 
@@ -188,16 +188,22 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
 }
 export async function openMixtureInspection(page,options={}){await openPhysicalInspection(page,options,mixtureService.position,mixtureService.label,mixtureService.dialog);}
 export async function closeMixtureInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:mixtureService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
-export async function openSleepInspection(page,options={}){
- const popup=page.getByRole('dialog',{name:sleepService.dialog});if(await popup.isVisible())return;
+async function openBreakoutInspection(page,options,service){
+ const popup=page.getByRole('dialog',{name:service.dialog});if(await popup.isVisible())return;
  const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
  const canvas=page.getByTestId('workshop-canvas');await expect(canvas).toHaveAttribute('data-ready','true');
  const [x,,z]=(await canvas.getAttribute('data-position')).split(',').map(Number);
  // The board is beyond the real 6m interaction range from the workshop spawn.
  // Walk along the free aisle in front of the car before sighting the board.
- if(Math.hypot(x-sleepService.position[0],z-sleepService.position[2])>5.5){if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);}
- await openPhysicalInspection(page,options,sleepService.position,sleepService.label,sleepService.dialog);
+ if(Math.hypot(x-service.position[0],z-service.position[2])>5.5){if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);}
+ await openPhysicalInspection(page,options,service.position,service.label,service.dialog);
 }
+export async function openSleepInspection(page,options={}){await openBreakoutInspection(page,options,sleepService);}
+export async function openSignalInspection(page,options={}){await openBreakoutInspection(page,options,signalService);}
+export async function openMechanicalInspection(page,options={}){await openPhysicalInspection(page,options,mechanicalService.position,mechanicalService.label,mechanicalService.dialog);}
+async function closeSignalPopup(page,options,service){const popup=page.getByRole('dialog',{name:service.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(options.touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
+export async function closeSignalInspection(page,options={}){await closeSignalPopup(page,options,signalService);}
+export async function closeMechanicalInspection(page,options={}){await closeSignalPopup(page,options,mechanicalService);}
 export async function closeSleepInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sleepService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function openSensorInspection(page,options={}){await openPhysicalInspection(page,options,sensorService.position,sensorService.label,sensorService.dialog);}
 export async function closeSensorInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:sensorService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}

@@ -1,11 +1,14 @@
 import {SCOPE_SCREEN,scopeSamplesPath} from './scopeDisplay';
 import {sampleBits,type SignalCaptureRecord} from './signalCapture';
-import {OrderEvidence,MentorGuidance} from './OrderEvidence';
+import {MentorGuidance} from './OrderEvidence';
 import ScopeInstrument from './ScopeInstrument';
 import MechanicalStation from './MechanicalStation';
 import MotorTester from './MotorTester';
 import {signalTrace,signalMotor,type SignalRecord,type ScopeChannel} from './advancedModel';
-import {isSignalCase,scopeReady,type GameState,type Action} from './model';
+import {isSignalCase,scopeReady,hasRetest,type GameState,type Action} from './model';
+import type {ReactNode} from 'react';
+import {SIGNAL_CONTACTS,type SignalContact,type SignalWorkAction} from './signalWork';
+import {mechanicalReady} from './mechanicalEvidence';
 export const signalRecordText=(r:SignalRecord)=>r.kind==='scope'?'Двухканальная запись · '+(r.capture?'источник '+r.capture.sourcePulses+' имп. · пропущено '+r.capture.missingPulses:r.value?'в полученном сигнале отсутствует импульс':'формы сигналов совпадают'):r.kind==='motor'?'Мотортестер · минимальный относительный вклад '+r.value:'Независимый механический контроль · '+(r.mechanical?'цилиндры '+r.mechanical.rows.map(row=>row.value).join(' / ')+'; минимум ':'индекс ')+r.value+'/100';
 function FrozenScope({capture:c,after}:{capture:SignalCaptureRecord;after:boolean}){
  const g=SCOPE_SCREEN,settings=c.settings,point=(p:string)=>p==='scopeSource'?'До соединения':'После соединения';
@@ -22,24 +25,49 @@ function FrozenScope({capture:c,after}:{capture:SignalCaptureRecord;after:boolea
   <small>A · {point(c.A)} · B · {point(c.B)} · опора — масса · {c.sourcePulses} полных импульсов источника, {c.missingPulses} без ответа.</small>
  </details>;
 }
-export default function SignalOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+export function SignalService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isSignalCase(s.variant))return null;
+ if(s.phase==='done')return <div className="success"><b>✓ Заказ завершён</b><span>Двигатель работает.</span></div>;
  const fault=s.variant,active=s.lights&&!s.isolated,working=s.phase!=='repair';
  const wiring=s.scopeWiring||{A:null,B:null,ref:null,selected:'A' as const};
- const contribution=signalMotor(fault,s.repaired),mechanical=(s.signal||[]).find(r=>r.kind==='mechanical'&&r.afterRepair===s.repaired);
+ const contribution=signalMotor(fault,s.repaired);
  return <><div className="card controls signal-order"><h3>Осциллограф и мотортестер</h3>
  <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
  <ScopeInstrument wiring={wiring} active={active} working={working} ready={scopeReady(s)}
  readVoltage={(node,t)=>node==='scopeGround'?0:signalTrace(fault,s.repaired,t,(node==='scopeSource'?'A':'B') as ScopeChannel)}
  onSelect={lead=>run({type:'scopeSelect',lead})} onConnect={node=>run({type:'scopeProbe',node})} onClear={()=>run({type:'scopeClear'})}
  onRecord={settings=>run({type:'recordSignal',kind:'scope',settings})}/>
- <OrderEvidence state={s} testId="signal-checklist"/>
- {working&&<><MotorTester key={s.seed+'-'+s.repaired} active={active} values={contribution} onRecord={()=>run({type:'recordSignal',kind:'motor'})}/>
- {s.mechanicalProtocol?<MechanicalStation key={s.seed+'-'+s.repaired} state={s} fault={fault} record={mechanical} run={run}/>:<section className="scope-secondary"><h4>Независимый механический контроль</h4><p>Отдельный модельный тест состояния цилиндра, не вывод по осциллограмме. Сопоставь результат с относительным вкладом и сигналом.</p><div className="scope-mechanical-value" data-testid="mechanical-control-value">{mechanical?'Записанный индекс: '+mechanical.value+'/100':'Пока нет записи независимой проверки'}</div><button onClick={()=>run({type:'recordSignal',kind:'mechanical'})}>Получить независимый контроль</button></section>}</>}
+ <p className="tiny">Записи по желанию. Независимый механический архив доступен у профильного поста.</p>
+ {working&&<MotorTester key={s.seed+'-'+s.repaired} active={active} values={contribution} onRecord={()=>run({type:'recordSignal',kind:'motor'})}/>}
  {(s.signal||[]).length>0&&<div className="journal"><h3>Сравнительные записи</h3><ol>{s.signal?.map((r,i)=><li key={i}><span>{signalRecordText(r)}</span><small>{r.afterRepair?'после':'до'} устранения причины</small>{r.capture&&<FrozenScope capture={r.capture} after={r.afterRepair}/>}</li>)}</ol></div>}
  </div>
- {s.phase==='diagnose'&&<div className="card decision"><h3>Вывод</h3><div className="lab-options"><button onClick={()=>run({type:'diagnose',fault:'signalDropout'})}>Непостоянный контакт сигнальной цепи</button><button onClick={()=>run({type:'diagnose',fault:'cylinderWeak'})}>Подтверждено отклонение цилиндра, нужна механическая часть</button></div></div>}
- {s.phase==='repair'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'repair',fault:s.guess!})}>{s.guess==='signalDropout'?'Восстановить сигнальный контакт':'Передать механику и принять результат'}</button></div>}
- {s.phase==='retest'&&<div className="card decision"><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}
+ <SignalContacts state={s} run={run}/>
+ {s.phase==='retest'&&<div className="card decision"><p data-testid="signal-issue-readiness">{hasRetest(s)?'Сигналы и работа двигателя восстановлены. Можно выдать автомобиль.':'Проверь сигнал и вклад цилиндров при работающем двигателе.'}</p><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button><button className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button></div>}
  <MentorGuidance/></>;
+}
+
+function SignalContacts({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+ const removed=s.signalWork?.removed,act=(action:SignalWorkAction)=>run({type:'signalWork',action});
+ const node=(part:SignalContact,children:ReactNode)=><g key={part} role="button" tabIndex={0} aria-label={'Снять '+SIGNAL_CONTACTS[part].label} data-testid={'signal-contact-'+part} onClick={()=>act({type:'remove',part})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act({type:'remove',part});}}}>{children}</g>;
+ return <div className="card harness-card" data-testid="signal-contacts"><h3>Сигнальное соединение</h3><p className="tiny">Для работы с контактами останови двигатель, сними щупы и отключи питание.</p>
+ <svg className="harness-route connector-graphic" viewBox="0 0 320 154" aria-label="Сигнальный контакт и контакт сигнальной массы">
+ <rect x="15" y="12" width="290" height="130" rx="8" fill="#2b4143" stroke="#9fb3ae"/>
+ {(['signal','ground'] as const).map((part,i)=>{const y=i?110:48;return <g key={part}><path d={'M30 '+y+'H123M180 '+y+'H290'} stroke={i?'#839e9d':'#86b4a1'} strokeWidth="6"/><text x="30" y={y-18}>{i?'Сигнальная масса':'Сигнал · до / после'}</text>{removed===part?<rect x="126" y={y-10} width="53" height="20" fill="#18282b"/>:node(part,<><rect x="123" y={y-13} width="57" height="26" rx="4" fill="#c5ae76" stroke="#ead294" strokeWidth="2"/><path d={'M132 '+y+'H171'} stroke="#596b64" strokeWidth="4"/><rect x="105" y={y-20} width="94" height="40" fill="transparent"/></>)}</g>;})}
+ </svg>
+ {removed&&<div className="control-grid"><button data-testid="signal-install-new" onClick={()=>act({type:'replace'})}>{SIGNAL_CONTACTS[removed].replacement}</button><button data-testid="signal-install-old" onClick={()=>act({type:'reinstall'})}>Установить прежнюю клемму</button></div>}</div>;
+}
+export function MechanicalPost({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+ if(!isSignalCase(s.variant))return null;
+ const mechanical=(s.signal||[]).find(r=>r.kind==='mechanical'&&r.afterRepair===s.repaired),report=s.signalWork?.mechanicalReport;
+ return <div className="card controls" data-testid="mechanical-post"><h3>Независимый механический пост</h3><p>Механик проверяет цилиндры отдельным способом; работа не относится к электрическому ремонту. Передача и итог моделируются, без процедуры ремонта реального двигателя.</p>
+ <div className="control-grid"><button onClick={()=>run({type:'toggleLights'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
+ {(s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)&&<button onClick={()=>run({type:'scopeClear'})}>Снять щупы осциллографа</button>}
+ <MechanicalStation key={s.seed+'-'+s.repaired} state={s} fault={s.variant} record={mechanical} run={run}/>
+ <button data-testid="mechanical-dispatch" onClick={()=>run({type:'signalWork',action:{type:'dispatch'}})}>Передать механику на профильный пост</button>
+ {report&&report!=='none'&&<p data-testid="mechanical-service-report" role="status">{report==='completed'?'Механический пост: профильная работа завершена. Доступен повторный архив.':'Механический пост: отклонений не обнаружено. Электрическая цепь не изменена.'}</p>}
+ <p className="tiny">{mechanicalReady(s)?'Сравни независимые записи, затем вернись к сигнальному посту для контроля двигателя.':'Для независимого архива останови двигатель, сними приборы и отключи питание.'}</p></div>;
+}
+export default function SignalOrder({state:s}:{state:GameState;run?:(a:Action)=>void}){
+ if(!isSignalCase(s.variant))return null;
+ return <div className="card controls" data-testid="signal-summary"><h3>Осциллограф и мотортестер</h3><p>Сигналы и вклад цилиндров проверяются у контрольного блока рядом с машиной. Независимый механический архив и передача механику доступны у профильного поста. Записи по желанию.</p><MentorGuidance state={s}/></div>;
 }
