@@ -122,5 +122,11 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
+ await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
+ const m06=page.locator('.course-panel .archive-order[data-module-id="06"]');
+ await m06.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-06').tap({timeout:15000});
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','06');
+ const lightCore=material.getByTestId('course-source-text');await expect(lightCore).toContainText('Лишнее сопротивление в общей части может влиять на обе');await expect(lightCore).toContainText('Три напряжения при одинаковой нагрузке');await expect(lightCore).not.toContainText('31 — обозначение возврата');
+ const lightFigure=lightCore.locator('[data-course-figure="module_06/fig_02_headlight_relay_ground_drop.svg"]');await lightFigure.scrollIntoViewIfNeeded();await expect.poll(()=>lightFigure.getByRole('img').evaluate(el=>el.complete&&el.naturalWidth>0)).toBe(true);await testInfo.attach('course-lighting-branches',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

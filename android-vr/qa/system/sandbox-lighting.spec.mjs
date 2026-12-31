@@ -1,0 +1,38 @@
+import {test,expect} from '@playwright/test';
+import {watchErrors,playerSlots} from '../family/support.mjs';
+import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
+test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+const meter=async({tap})=>{await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-V');};
+const pair=async({id,tap},a,b,value)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
+const clamp=async({id,tap},wire,value)=>{await tap('lab-mode-clamp');await tap('sandbox-clamp-'+wire);await expect(id('lab-meter-reading')).toHaveText(value);};
+const lights=async({tap})=>{await tap('sandbox-zone-lighting');await tap('sandbox-light-switch');};
+test('Whole vehicle lighting: local ground, two independent branches and physical restoration',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,14,'Плохо светят фары');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','dim');
+ await pair(c,'leftLampPlus','leftLampMinus','13.80 В');await pair(c,'lampPlus','lampMinus','10.24 В');
+ await pair(c,'lampMinus','batteryMinus','3.56 В');await pair(c,'leftLampMinus','batteryMinus','0.00 В');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('two-headlamps-drop',{body:await page.screenshot(),contentType:'image/png'});
+ await clamp(c,'leftLamp','4.60 А');await clamp(c,'lamp','3.41 А');
+ await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('sandbox-lamp-ground-right');await message('Останови двигатель');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-lamp-ground-left');await tap('contact-area-face');await expect(id('contact-inspection')).toContainText('Видимых повреждений');await tap('contact-method-clean');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');
+ await tap('sandbox-lamp-ground-right');await tap('contact-area-face');await expect(id('contact-inspection')).toContainText('Поверхностная плёнка');await tap('sandbox-power');await message('Сначала собери контакт массы фары');
+ await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await lights(c);await pair(c,'lampMinus','batteryMinus','3.56 В');await tap('lab-mode-off');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-lamp-ground-right');await tap('contact-area-face');await tap('contact-area-seat');await id('contact-inspection').scrollIntoViewIfNeeded();await testInfo.attach('right-ground-inspection',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('contact-method-clean');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');await tap('sandbox-power');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'lampPlus','lampMinus','12.48 В');await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampMinus','batteryMinus','0.00 В');
+ await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('two-headlamps-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+test('Whole vehicle lighting: weak common source affects both branches',async({page})=>{
+ test.setTimeout(90000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,0,'Не заводится');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('noCrank');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','dim');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','dim');
+ await expect(id('sandbox-lights')).toHaveAttribute('data-power','37');await pair(c,'lampPlus','lampMinus','7.56 В');await pair(c,'leftLampPlus','leftLampMinus','7.56 В');await pair(c,'lampMinus','batteryMinus','0.00 В');await pair(c,'leftLampMinus','batteryMinus','0.00 В');await clamp(c,'leftLamp','2.52 А');await clamp(c,'lamp','2.52 А');
+ await tap('lab-mode-off');await tap('sandbox-finish');await message('Жалоба клиента осталась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

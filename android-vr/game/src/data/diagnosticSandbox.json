@@ -16,7 +16,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -31,7 +32,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -46,7 +48,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -61,7 +64,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -79,7 +83,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -97,7 +102,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -115,7 +121,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -134,7 +141,8 @@
       },
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -152,7 +160,8 @@
         "loss": 15
       },
       "oilInitialLevel": 60,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -170,7 +179,8 @@
         "loss": 15
       },
       "oilInitialLevel": 60,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": "thermostat",
@@ -185,7 +195,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": "radiator",
@@ -200,7 +211,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": null
+      "chargeFault": null,
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -215,7 +227,8 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": "chargeControl"
+      "chargeFault": "chargeControl",
+      "lampFault": null
     },
     {
       "coolingFault": null,
@@ -230,7 +243,27 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80,
-      "chargeFault": "chargeRipple"
+      "chargeFault": "chargeRipple",
+      "lampFault": null
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.lighting.ground",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": {
+        "side": "right",
+        "faultUid": "fault.0001"
+      }
     }
   ],
   "nodes": {
@@ -271,13 +304,23 @@
     },
     "lampPlus": {
       "labelTextUid": "text.sandbox.lampPlus",
-      "x": 77,
-      "y": 256
+      "x": 205,
+      "y": 283
     },
     "lampMinus": {
       "labelTextUid": "text.sandbox.lampMinus",
-      "x": 263,
-      "y": 256
+      "x": 285,
+      "y": 283
+    },
+    "leftLampPlus": {
+      "labelTextUid": "text.sandbox.leftLampPlus",
+      "x": 55,
+      "y": 283
+    },
+    "leftLampMinus": {
+      "labelTextUid": "text.sandbox.leftLampMinus",
+      "x": 135,
+      "y": 283
     }
   },
   "systems": [
@@ -321,6 +364,12 @@
       "initialTextUid": "text.sandbox.charge.initial",
       "completeTextUid": "text.sandbox.charge.complete",
       "notReadyTextUid": "text.sandbox.charge.notReady"
+    },
+    "lighting": {
+      "titleTextUid": "text.sandbox.lighting.complaint",
+      "initialTextUid": "text.sandbox.lighting.initial",
+      "completeTextUid": "text.sandbox.lighting.complete",
+      "notReadyTextUid": "text.sandbox.lighting.notReady"
     }
   },
   "secondary": {

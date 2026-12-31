@@ -1,11 +1,13 @@
 {
   "schema": 1,
-  "profile": "W154-shared-manual-AC",
+  "profile": "W155-independent-headlamps-A07",
   "families": {},
   "systems": {
-    "sandbox-charging": [
-      "regulator",
-      "rectifier"
+    "sandbox-lighting": [
+      "all"
+    ],
+    "course-route": [
+      "all"
     ]
   },
   "smoke": true,
