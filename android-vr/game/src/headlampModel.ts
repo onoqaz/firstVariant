@@ -19,13 +19,13 @@ export type LampFaultProfile=Readonly<{segmentUid:LampSegmentUid;voltageDrop:num
 // Floating points retain the fixture's ideal reference convention, not a real
 // vehicle's unspecified open-circuit voltages or nonlinear filament curve.
 export type LampCondition='healthy'|'faulted'|'disconnected';
-export type LampCircuitState=Readonly<{loaded:boolean;repaired?:boolean;condition?:LampCondition;isolated?:boolean;auxiliary?:boolean}>;
+export type LampCircuitState=Readonly<{loaded:boolean;repaired?:boolean;condition?:LampCondition;isolated?:boolean;auxiliary?:boolean;sourceVoltage?:number}>;
 export const HEADLAMP_SOURCE=circuit.sourceVoltage;
 export const HEADLAMP_FILAMENT=circuit.filamentOhms;
 export const TEST_LAMP_OHMS=6;
 export const relativeLampPower=(voltage:number)=>(voltage/HEADLAMP_SOURCE)**2;
 export function headlampSnapshot(state:LampCircuitState,profile?:LampFaultProfile){
- const v=state.isolated?0:HEADLAMP_SOURCE;
+ const v=state.isolated?0:state.sourceVoltage??HEADLAMP_SOURCE;
  const condition=state.condition??(state.repaired?'healthy':'faulted');
  const segment=profile&&segments[profile.segmentUid];
  const defective=!!segment&&condition!=='healthy';

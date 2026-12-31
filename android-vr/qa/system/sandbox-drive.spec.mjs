@@ -12,7 +12,7 @@ async function openCar(page,touch=false){
  await aim(page,data.x,data.y,data.z,title);
  await expect(id('sandboxDrive-caption')).toBeFocused();
  await expect(id('sandbox-complaint')).toHaveText('Не заводится');
- const zones=['starting','ignition','fuel','mechanical','charging'];
+ const zones=['starting','ignition','fuel','mechanical','charging','lighting'];
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
 test.use({hasTouch:true});
@@ -25,8 +25,13 @@ test('Whole vehicle no-start: four hidden cases, physical entry, wrong repair, r
  await click('sandbox-finish');await expect(id('sandbox-message')).toContainText('Жалоба клиента осталась');
  await click('bag-open-panel');await click('bag-meter');await expect(id('sandbox-vehicle')).toBeVisible();
  await click('lab-mode-V');await click('lab-diagram-batteryPlus');await click('lab-diagram-batteryMinus');await expect(id('lab-meter-reading')).toHaveText('7.74 В');
+ // Actual additional load on the same weak source: existing battery probes change, then confirm at the lamp.
+ await id('sandbox-zone-lighting').tap();await id('sandbox-light-switch').tap();await expect(id('sandbox-lights')).toHaveAttribute('data-state','dim');await expect(id('sandbox-lights')).toHaveAttribute('data-power','37');await expect(id('lab-meter-reading')).toHaveText('7.56 В');
+ await id('lab-mode-V').tap();await id('lab-diagram-lampPlus').tap();await id('lab-diagram-lampMinus').tap();await expect(id('lab-meter-reading')).toHaveText('7.56 В');
+ await id('lab-mode-clamp').tap();await id('sandbox-clamp-lamp').tap();await expect(id('lab-meter-reading')).toHaveText('2.52 А');
+ await id('sandbox-light-switch').tap();await expect(id('sandbox-lights')).toHaveAttribute('data-state','off');await expect(id('lab-meter-reading')).toHaveText('0.00 А');
  await click('lab-mode-clamp');await click('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText('77.42 А');
- await click('sandbox-start');await click('lab-mode-off');await click('sandbox-power');
+ await click('sandbox-start');await click('lab-mode-off');await expect(id('lab-meter')).toHaveAttribute('data-compact','true');await expect(id('lab-meter-reading')).toHaveCount(0);await click('sandbox-power');
  // Healthy cable is accessible on the weak-battery variant, with no false damage cue.
  await click('sandbox-zone-starting');await click('sandbox-feed-detach');await click('contact-area-face');await expect(id('sandbox-message')).toContainText('Видимых повреждений');await click('contact-method-reseat');await click('contact-assemble');
  // Replacing an intact coil is allowed, but it leaves the weak battery.
@@ -73,14 +78,18 @@ test('Whole vehicle no-start: four hidden cases, physical entry, wrong repair, r
  await tap('bag-open-panel');await tap('bag-meter');await expect(id('sandbox-vehicle')).toBeVisible();
  const pair=async(a,b,expected)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(expected);};
  await pair('batteryPlus','batteryMinus','11.42 В');await pair('starterPlus','starterMinus','7.88 В');await pair('batteryPlus','starterPlus','3.54 В');
- await tap('lab-mode-clamp');await tap('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText('78.75 А');await tap('lab-mode-off');
+ await tap('lab-mode-clamp');await tap('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText('78.75 А');await tap('sandbox-zone-lighting');await tap('sandbox-light-switch');
+ await expect(id('sandbox-lights')).toHaveAttribute('data-state','on');await expect(id('sandbox-lights')).toHaveAttribute('data-power','83');
+ await pair('lampPlus','lampMinus','11.32 В');await tap('lab-mode-clamp');await tap('sandbox-clamp-lamp');await expect(id('lab-meter-reading')).toHaveText('3.77 А');
+ await testInfo.attach('whole-vehicle-shared-light-load',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');
  await tap('sandbox-zone-starting');await tap('sandbox-feed-detach');await expect(id('sandbox-message')).toContainText('Останови двигатель');await expect(id('contact-inspection')).toHaveCount(0);
- await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-feed-detach');await tap('contact-area-face');await expect(id('sandbox-message')).toContainText('перегрев');
+ await tap('sandbox-start');await tap('sandbox-power');await expect(id('sandbox-lights')).toHaveAttribute('data-state','off');await expect(id('sandbox-message')).toContainText('фары выключены');await tap('sandbox-feed-detach');await tap('contact-area-face');await expect(id('sandbox-message')).toContainText('перегрев');
  await tap('sandbox-power');await expect(id('sandbox-message')).toContainText('Соедини снятые детали');
  await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('noCrank');await tap('sandbox-finish');await expect(id('sandbox-message')).toContainText('Жалоба клиента осталась');
  await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-feed-detach');await tap('contact-method-replace');await tap('contact-part-B');await expect(id('sandbox-message')).toContainText('Не совпадает');await tap('contact-part-A');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');
  // Reopening a replaced cable must not reset its installed condition.
  await tap('sandbox-feed-detach');await tap('contact-area-face');await expect(id('sandbox-message')).toContainText('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await tap('sandbox-zone-lighting');await tap('sandbox-light-switch');await expect(id('sandbox-lights')).toHaveAttribute('data-state','on');await pair('lampPlus','lampMinus','13.80 В');await tap('lab-mode-off');
  await testInfo.attach('whole-vehicle-starter-feed-repaired',{body:await page.screenshot(),contentType:'image/png'});await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();await expect(id('sandbox-next')).toHaveCount(0);await expect.poll(slots).toEqual({xp:400,history:0,sandbox:{done:true,index:3}});
  expect(errors).toEqual([]);
 });

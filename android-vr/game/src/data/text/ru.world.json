@@ -253,5 +253,12 @@
   "text.sandbox.pumpInspect": "Корпус осмотрен. По внешнему виду подачу не определить.",
   "text.sandbox.feedTitle": "Силовой провод стартера",
   "text.sandbox.feedDetached": "Силовой провод отсоединён. Осмотри оба наконечника.",
+  "text.sandbox.lampPlus": "Плюс фары",
+  "text.sandbox.lampMinus": "Масса фары (31)",
+  "text.sandbox.lampWire": "Один провод фары",
+  "text.sandbox.lightsPower": "Сначала подключи питание автомобиля.",
+  "text.sandbox.lightsOn": "Фары включены.",
+  "text.sandbox.lightsOff": "Фары выключены.",
+  "text.sandbox.powerLightsOff": "Питание отключено; фары выключены.",
   "text.sandbox.allDone": "Все доступные заявки закрыты."
 }

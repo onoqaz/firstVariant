@@ -67,6 +67,16 @@
       "labelTextUid": "text.sandbox.generatorPlus",
       "x": 241,
       "y": 155
+    },
+    "lampPlus": {
+      "labelTextUid": "text.sandbox.lampPlus",
+      "x": 77,
+      "y": 238
+    },
+    "lampMinus": {
+      "labelTextUid": "text.sandbox.lampMinus",
+      "x": 263,
+      "y": 238
     }
   },
   "systems": [
@@ -74,6 +84,7 @@
     "ignition",
     "fuel",
     "mechanical",
-    "charging"
+    "charging",
+    "lighting"
   ]
 }

@@ -1,8 +1,12 @@
 {
   "schema": 1,
-  "profile": "W144-sandbox-starter-supply",
+  "profile": "W145-shared-vehicle-lighting-load",
   "families": {
+    "ground": [
+      "order.0001"
+    ],
     "starter": [
+      "order.0005",
       "order.0006"
     ]
   },
