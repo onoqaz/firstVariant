@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "profile": "W117-physical-timing-family",
+  "profile": "W118-harness-physical-targets",
   "families": {
-    "timing": [
-      "order.0024",
-      "order.0025"
+    "wire": [
+      "order.0002",
+      "order.0004"
     ]
   },
   "systems": {},
   "smoke": true,
-  "course": "backref"
+  "course": "none"
 }

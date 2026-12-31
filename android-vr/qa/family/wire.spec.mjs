@@ -45,7 +45,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await phase('Ремонт');await expect(canvas).toHaveAttribute('data-harness-gap','true');
    await hc('wire-B');await expect(feedback).toContainText('не соответствует');
    await hc('wire-A');await expect(canvas).toHaveAttribute('data-harness-insert','true');
-   await hc('tool-stripper');await hc('joint-left');await hc('joint-right');await expect(stage).toContainText('термоусадку');
+   await hc('tool-stripper');await expect(popup.getByRole('button',{name:'Обработать левый стык',exact:true})).toHaveCount(0);await hc('joint-left');await hc('joint-right');await expect(stage).toContainText('термоусадку');
    await hc('tool-crimper');await hc('joint-left');await expect(stage).toContainText('термоусадку');
    await hc('tool-sleeve');await hc('joint-left');await hc('joint-right');
    await hc('tool-pliers');await hc('joint-left');await expect(feedback).toContainText('Пассатижи');
@@ -76,12 +76,19 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await hc('transmitter');await expect(h('node-N1')).toHaveAttribute('role','button');await expect(h('segment-'+scenario.section)).toHaveAttribute('role','img');await hc('node-N1');await hc('node-'+scenario.a);await hc('node-'+scenario.b);
    await expect(h('tone-N1')).toContainText('Слабая наводка');await expect(h('tone-'+scenario.b)).toContainText('Тона нет');
    await hc('transmitter');await hc('tool-tester');
-   await hc('node-'+scenario.a);await hc('node-N1');await expect(h('first-probe')).toHaveText(scenario.a);
-   await hc('node-'+scenario.b);await expect(h('reading-'+scenario.section)).toContainText('OL');
+   await hc('node-'+scenario.a);await expect(h('node-'+scenario.a)).toHaveAttribute('data-probe-role','first');await expect(h('node-'+scenario.b)).toHaveAttribute('data-probe-role','partner');await hc('node-N1');await expect(h('first-probe')).toHaveText(scenario.a);await expect(h('node-'+scenario.a)).toHaveAttribute('aria-pressed','true');
+   await hc('node-'+scenario.b);await expect(h('reading-'+scenario.section)).toContainText('OL');await expect(h('first-probe')).toHaveText('не выбран');await expect(h('node-'+scenario.a)).toHaveAttribute('aria-pressed','false');
    await frame('optional-touch-trace');
   }
   await hc('tool-cutters');
-  if(touch){await hc('segment-'+scenario.section);}else{await world(scenario.a,scenario.b,scenario.a+' — '+scenario.b);}
+  const segment=h('segment-'+scenario.section);await expect(segment).toHaveAttribute('role','button');await expect(segment).toHaveAttribute('tabindex','0');
+  await expect(h('select-'+scenario.section)).toHaveCount(0);await expect(popup.getByText('Альтернативное управление точками и секциями')).toHaveCount(0);
+  if(touch){
+   // Tap the actual visible wire, not its label or a detached selection button.
+   await segment.scrollIntoViewIfNeeded();const target=segment.locator('path[data-wire-hit]');
+   const p=await target.evaluate(el=>{const point=el.getPointAtLength(el.getTotalLength()/2),screen=point.matrixTransform(el.getScreenCTM());return {x:screen.x,y:screen.y};});
+   await page.touchscreen.tap(p.x,p.y);
+  }else{await segment.focus();await expect(segment).toBeFocused();await segment.press('Enter');}
   await expect(feedback).toContainText('удалён');await splice();
   await expect(page.getByTestId('right-headlamp-status')).toHaveClass('on');
   await hc('finish');await phase('Заказ выдан');
