@@ -269,7 +269,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   surface(box(33,.86,6.58,2.65,.15,.65,'#927956'),'wood',3,1);for(const x of [31.9,34.1])box(x,.42,6.58,.10,.82,.55,'#505d57');
   box(32.1,.99,6.58,.42,.14,.31,'#5c6c6f');box(33.4,.96,6.56,.44,.04,.34,'#d7cbb1');
   txt('ПРИЁМ / ВОЗВРАТ',2.2,.31,33,1.65,6.22,Math.PI,'#e9dbb9','#58665e');
-  const {x:ex,y:ey,z:ez}=compatBenchAnchor;box(ex,.99,ez-.29,.46,.10,.32,'#394f51');box(ex-.16,1.06,ez-.29,.14,.05,.18,'#c0b38c');box(ex+.10,1.06,ez-.29,.15,.05,.12,'#63726b');txt(worldObjectLabel('compatBench','dialogue'),1.17,.19,ex,.86,ez-.01,0,'#e9dbb9','#58665e',33);marker(ex,ey,ez,'compatBench',worldObjectLabel('compatBench','scene'),'#e9bb68',.65,.20);
+  const {x:expertX,y:expertY,z:expertZ}=compatBenchAnchor;box(expertX,.99,expertZ-.29,.46,.10,.32,'#394f51');box(expertX-.16,1.06,expertZ-.29,.14,.05,.18,'#c0b38c');box(expertX+.10,1.06,expertZ-.29,.15,.05,.12,'#63726b');txt(worldObjectLabel('compatBench','dialogue'),1.17,.19,expertX,.86,expertZ-.01,0,'#e9dbb9','#58665e',33);marker(expertX,expertY,expertZ,'compatBench',worldObjectLabel('compatBench','scene'),'#e9bb68',.65,.20);
   box(29.55,.40,6.55,.84,.76,.65,'#977d5e');txt('КАРАНТИН',.73,.22,29.55,.60,6.9,0,'#e9c7a4','#785e4d');
   for(let n=0;n<4;n++)box(25.55,.12+n*.15,13.55,.60,.10,1.65,'#a88f69');
   for(let n=0;n<3;n++)cylinder(34.0,.26+n*.28,12.6,.37,.23,'#343b39');
