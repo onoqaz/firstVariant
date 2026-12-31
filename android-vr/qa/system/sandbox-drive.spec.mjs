@@ -16,7 +16,7 @@ async function openCar(page,touch=false){
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
 test.use({hasTouch:true});
-test('Whole vehicle no-start: three hidden cases, physical entry, wrong repair, real function and persistence',async({page},testInfo)=>{
+test('Whole vehicle no-start: four hidden cases, physical entry, wrong repair, real function and persistence',async({page},testInfo)=>{
  test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
  const slots=async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s?{xp:s.xp,history:s.history.length,sandbox:s.sandbox?{done:s.sandbox.done,index:s.sandbox.index}:null}:null});
  await page.goto('/');await acceptFirstOrder(page);await openCar(page);
@@ -27,6 +27,8 @@ test('Whole vehicle no-start: three hidden cases, physical entry, wrong repair, 
  await click('lab-mode-V');await click('lab-diagram-batteryPlus');await click('lab-diagram-batteryMinus');await expect(id('lab-meter-reading')).toHaveText('7.74 В');
  await click('lab-mode-clamp');await click('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText('77.42 А');
  await click('sandbox-start');await click('lab-mode-off');await click('sandbox-power');
+ // Healthy cable is accessible on the weak-battery variant, with no false damage cue.
+ await click('sandbox-zone-starting');await click('sandbox-feed-detach');await click('contact-area-face');await expect(id('sandbox-message')).toContainText('Видимых повреждений');await click('contact-method-reseat');await click('contact-assemble');
  // Replacing an intact coil is allowed, but it leaves the weak battery.
  await click('sandbox-zone-ignition');await click('sandbox-ignition-remove-coil');await click('sandbox-ignition-replacement');await click('sandbox-ignition-install');
  await click('sandbox-power');await click('sandbox-start');await state('noCrank');
@@ -65,6 +67,20 @@ test('Whole vehicle no-start: three hidden cases, physical entry, wrong repair, 
  await id('sandbox-start').tap();await id('sandbox-power').tap();await id('sandbox-pump-remove').tap();await id('sandbox-pump-replacement').tap();await id('sandbox-pump-install').tap();await id('sandbox-power').tap();await id('sandbox-start').tap();await state('running');
  await id('sandbox-fuel').tap();await expect(id('sandbox-message')).toContainText('подача топлива присутствует');
  await testInfo.attach('whole-vehicle-fuel-repaired',{body:await page.screenshot(),contentType:'image/png'});
- await id('sandbox-finish').tap();await expect(id('sandbox-done')).toBeVisible();await expect(id('sandbox-next')).toHaveCount(0);await expect.poll(slots).toEqual({xp:300,history:0,sandbox:{done:true,index:2}});
+ await id('sandbox-finish').tap();await expect(id('sandbox-done')).toBeVisible();await expect.poll(slots).toEqual({xp:300,history:0,sandbox:{done:true,index:2}});
+ // Fourth complaint: nearly healthy battery under load, but voltage lost in the cable.
+ const tap=n=>id(n).tap({timeout:15000});await tap('sandbox-next');await state('stopped');await expect(id('sandbox-complaint')).toHaveText('Не заводится');await tap('sandbox-start');await state('noCrank');
+ await tap('bag-open-panel');await tap('bag-meter');await expect(id('sandbox-vehicle')).toBeVisible();
+ const pair=async(a,b,expected)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(expected);};
+ await pair('batteryPlus','batteryMinus','11.42 В');await pair('starterPlus','starterMinus','7.88 В');await pair('batteryPlus','starterPlus','3.54 В');
+ await tap('lab-mode-clamp');await tap('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText('78.75 А');await tap('lab-mode-off');
+ await tap('sandbox-zone-starting');await tap('sandbox-feed-detach');await expect(id('sandbox-message')).toContainText('Останови двигатель');await expect(id('contact-inspection')).toHaveCount(0);
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-feed-detach');await tap('contact-area-face');await expect(id('sandbox-message')).toContainText('перегрев');
+ await tap('sandbox-power');await expect(id('sandbox-message')).toContainText('Соедини снятые детали');
+ await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('noCrank');await tap('sandbox-finish');await expect(id('sandbox-message')).toContainText('Жалоба клиента осталась');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-feed-detach');await tap('contact-method-replace');await tap('contact-part-B');await expect(id('sandbox-message')).toContainText('Не совпадает');await tap('contact-part-A');await tap('contact-area-face');await tap('contact-area-seat');await tap('contact-assemble');
+ // Reopening a replaced cable must not reset its installed condition.
+ await tap('sandbox-feed-detach');await tap('contact-area-face');await expect(id('sandbox-message')).toContainText('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await testInfo.attach('whole-vehicle-starter-feed-repaired',{body:await page.screenshot(),contentType:'image/png'});await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();await expect(id('sandbox-next')).toHaveCount(0);await expect.poll(slots).toEqual({xp:400,history:0,sandbox:{done:true,index:3}});
  expect(errors).toEqual([]);
 });

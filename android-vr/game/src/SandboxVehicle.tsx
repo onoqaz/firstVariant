@@ -2,9 +2,11 @@ import type {KeyboardEvent,ReactNode} from 'react';
 import {useState} from 'react';
 import LabMeter,{LabTerminal} from './LabMeter';
 import {labMeterInitial} from './labMeter';
+import {ContactWorkView} from './ContactInspection';
+import {contactOpen} from './contactInspection';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,type SandboxState,type SandboxAction} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',running:'Двигатель работает'};
 type View='overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging';
@@ -13,8 +15,8 @@ function Hit({id,label,children,onClick}:{id:string;label:string;children:ReactN
  return <g role="button" tabIndex={0} aria-label={label} data-testid={id} className="lab-terminal" onClick={onClick} onKeyDown={(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onClick();}}}>{children}</g>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void}){
- const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s);
- const safe=s.isolated&&!s.command,heldMeter=s.meterHeld?s.meter:labMeterInitial();
+ const [view,setView]=useState<View>('overview'),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),feed=feedState(s);
+ const safe=s.isolated&&!s.command,feedSafe=safe&&!s.meter.red&&!s.meter.black&&!s.meter.wire&&!w.first&&!w.second,heldMeter=s.meterHeld?s.meter:labMeterInitial();
  const ignitionReading={conducting:'Проводит',open:'OL · разрыв',unconnected:'— —','pair-missing':'Нет сигнала','pair-ok':'Сигнал есть'}[model.ignitionReading];
  const battery=(action:Extract<SandboxAction,{type:'battery'}>['action'])=>go({type:'battery',action});
  const ignition=(action:Extract<SandboxAction,{type:'ignition'}>['action'])=>go({type:'ignition',action});
@@ -42,8 +44,16 @@ export default function SandboxVehicle({state:s,onAction:go,close}:{state:Sandbo
    {view==='starting'&&<section className="card" data-testid="sandbox-starting"><h3>АКБ и пусковая цепь</h3><p>Подключение АКБ: {b.detached?'отсоединена':'подключена'}</p>
     {!b.detached?<button data-testid="sandbox-battery-detach" disabled={!safe} onClick={()=>battery({type:'detach'})}>Отсоединить АКБ</button>:<><div className="meter-probes"><span className="red">Зажим +: {b.red||'снят'}</span><span className="black">Зажим −: {b.black||'снят'}</span></div>
     <div className="control-grid"><button className={b.selected==='red'?'active-control':''} onClick={()=>battery({type:'select',lead:'red'})}>Красный зажим</button><button className={b.selected==='black'?'active-control':''} onClick={()=>battery({type:'select',lead:'black'})}>Чёрный зажим</button><button data-testid="sandbox-charger-plus" onClick={()=>battery({type:'connect',terminal:'plus'})}>Вывод +</button><button data-testid="sandbox-charger-minus" onClick={()=>battery({type:'connect',terminal:'minus'})}>Вывод −</button><button data-testid="sandbox-charger-cycle" onClick={()=>battery({type:'cycle'})}>Цикл зарядного устройства</button><button data-testid="sandbox-charger-remove-red" onClick={()=>battery({type:'remove',lead:'red'})}>Снять красный зажим</button><button data-testid="sandbox-charger-remove-black" onClick={()=>battery({type:'remove',lead:'black'})}>Снять чёрный зажим</button><button data-testid="sandbox-battery-reconnect" onClick={()=>battery({type:'reconnect'})}>Подсоединить АКБ</button></div></>}
+    <h3>{text('text.sandbox.feedTitle')}</h3>
+    <svg className="sandbox-map scope-plot" viewBox="0 0 340 82" aria-label="Силовой провод между АКБ и стартером">
+     <rect x="3" y="3" width="334" height="76" rx="7" fill="#20343b" stroke="#617a7a"/>
+     <rect x="16" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="47" y="45" textAnchor="middle">АКБ +</text>
+     <rect x="261" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="292" y="45" textAnchor="middle">30</text>
+     {contactOpen(feed.work)?<><path d="M79 41H133 M207 41H261" stroke="#b7875f" strokeWidth="7"/><text x="170" y="32" textAnchor="middle">Снят</text></>:<Hit id="sandbox-feed-detach" label="Отсоединить силовой провод стартера" onClick={()=>go({type:'detachFeed'})}><rect x="80" y="12" width="180" height="58" rx="6" fill="transparent" pointerEvents="all"/><path d="M79 41H261" stroke="#b7875f" strokeWidth="7"/><circle cx="96" cy="41" r="9" fill="#bba985"/><circle cx="244" cy="41" r="9" fill="#bba985"/><text x="170" y="27" textAnchor="middle">Силовой провод</text></Hit>}
+    </svg>
+    {contactOpen(feed.work)&&feed.work&&<ContactWorkView work={feed.work} fault="starterSupply" free safe={feedSafe} damaged={feedDamaged(s)} go={action=>go({type:'feed',action})}/>}
    </section>}
-   {view==='ignition'&&<section className="card" data-testid="sandbox-ignition"><h3>Распределитель и катушка</h3><p>{s.command&&model.engine!=='noCrank'&&model.engine!=='blocked'?(model.spark?'Искра на виртуальном индикаторе присутствует.':'Виртуальный индикатор: искры нет.'):'Индикатор искры доступен при прокрутке.'}</p>
+   {view==='ignition'&&<section className="card" data-testid="sandbox-ignition"><h3>Распределитель и катушка</h3><p>{s.command&&model.engine!=='noCrank'&&model.engine!=='blocked'?(model.spark?'Искра на виртуальном индикаторе присутствует.':'Виртуальный индикатор: искры нет.'):'Индикатор искры доступен при вращении двигателя.'}</p>
     {w.stage==='idle'&&<><button data-testid="sandbox-ignition-cap" disabled={!safe} onClick={()=>ignition({type:'cap'})}>{w.capOpen?'Установить крышку':'Снять крышку распределителя'}</button><div className="control-grid">{ignitionTargets.map(t=><button key={t} data-testid={'sandbox-ignition-remove-'+t} disabled={!safe||!w.capOpen&&t!=='coil'} onClick={()=>ignition({type:'remove',target:t})}>Снять: {IGNITION_COMPONENTS[t].label}</button>)}</div></>}
     {w.target&&<><b>{IGNITION_COMPONENTS[w.target].label}</b>{w.stage==='removed'?<><button onClick={()=>ignition({type:'inspect'})}>Осмотреть</button>{s.meterHeld&&<div className="meter"><div className="meter-top">Проверка снятой детали · Ω</div><div className="lcd" data-testid="sandbox-ignition-reading">{ignitionReading}</div><div className="control-grid"><button data-testid="sandbox-ignition-probe-a" onClick={()=>ignition({type:'probe',point:'a'})}>Вывод 1</button><button data-testid="sandbox-ignition-probe-b" onClick={()=>ignition({type:'probe',point:'b'})}>Вывод 2</button><button data-testid="sandbox-ignition-clear" onClick={()=>ignition({type:'clear'})}>Снять щупы</button></div>{w.target==='breaker'&&<button onClick={()=>ignition({type:'cam',mode:w.cam==='closed'?'open':'closed'})}>Изменить положение контактов</button>}</div>}<div className="control-grid"><button data-testid="sandbox-ignition-original" onClick={()=>ignition({type:'fit',part:'original'})}>Прежняя деталь</button><button data-testid="sandbox-ignition-replacement" onClick={()=>ignition({type:'fit',part:'replacement'})}>Совместимая новая деталь</button></div></>:<button data-testid="sandbox-ignition-install" onClick={()=>ignition({type:'install'})}>Установить деталь</button>}</>}
    </section>}
@@ -56,7 +66,7 @@ export default function SandboxVehicle({state:s,onAction:go,close}:{state:Sandbo
     {p.stage==='removed'&&<><button data-testid="sandbox-pump-inspect" onClick={()=>pump({type:'inspect'})}>Осмотреть снятый узел</button><div className="control-grid"><button data-testid="sandbox-pump-original" aria-pressed={p.candidate==='original'} className={p.candidate==='original'?'active-control':''} onClick={()=>pump({type:'select',part:'original'})}>Прежний узел</button><button data-testid="sandbox-pump-replacement" aria-pressed={p.candidate==='replacement'} className={p.candidate==='replacement'?'active-control':''} onClick={()=>pump({type:'select',part:'replacement'})}>Совместимый новый узел</button></div></>}
     <p className="tiny">{text('text.sandbox.pumpGuard')}</p>
    </section>}
-   {view==='mechanical'&&<section className="card"><h3>Механика двигателя</h3><p>В пилоте доступно сравнение условных импульсов компрессии при прокрутке.</p><button data-testid="sandbox-compression" onClick={()=>go({type:'compression'})}>Наблюдать компрессию</button></section>}
+   {view==='mechanical'&&<section className="card"><h3>Механика двигателя</h3><p>Можно сравнить условные импульсы компрессии при вращении двигателя.</p><button data-testid="sandbox-compression" onClick={()=>go({type:'compression'})}>Наблюдать компрессию</button></section>}
    {view==='charging'&&<section className="card"><h3>Генератор</h3><p>Измерь напряжение B+ и АКБ в выбранном режиме. Зарядка возможна при работающем двигателе.</p></section>}
    <div className="control-grid"><button data-testid="sandbox-retry" onClick={()=>{go({type:'retry'});select('overview');}}>Повторить заказ</button><button data-testid="sandbox-finish" className="primary" onClick={()=>go({type:'finish'})}>Выдать автомобиль</button></div>
   </>}

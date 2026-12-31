@@ -13,13 +13,13 @@ export const contactMethod=(f:ContactFault):ContactMethod=>contactProfile(f).met
 export const contactReady=(s?:ContactWork)=>s?.stage==='ready';
 export const contactResolved=(s?:ContactWork,f:ContactFault='ground')=>contactReady(s)&&s?.method===contactMethod(f)&&s.worked.length===2&&(s.method==='clean'||s.part==='A');
 export const contactOpen=(s?:ContactWork)=>!!s&&!contactReady(s);
-export function contactObservation(f:ContactFault,a:ContactArea){
- return contactProfile(f).observation[a];
+export function contactObservation(f:ContactFault,a:ContactArea,damaged=true){
+ return damaged?contactProfile(f).observation[a]:'Видимых повреждений и следов перегрева нет. Внешний вид не заменяет проверку под нагрузкой.';
 }
 const unique=(xs:ContactArea[],a:ContactArea)=>[...new Set([...xs,a])];
-export function contactReduce(w:ContactWork,f:ContactFault,a:ContactAction,free=false):{state:ContactWork;message:string}{
+export function contactReduce(w:ContactWork,f:ContactFault,a:ContactAction,free=false,damaged=true):{state:ContactWork;message:string}{
  const reply=(message:string,state=w)=>({message,state});
- if(a.type==='observe'&&w.stage==='inspect')return reply(contactObservation(f,a.area),{...w,seen:unique(w.seen,a.area)});
+ if(a.type==='observe'&&w.stage==='inspect')return reply(contactObservation(f,a.area,damaged),{...w,seen:unique(w.seen,a.area)});
  if(free&&a.type==='assemble'){
   if(w.stage==='ready'||w.stage==='selected'&&w.method==='reseat'||w.stage==='serviced'&&w.method===contactMethod(f))return reply(contactProfile(f).load==='light'?'Контакт собран. Включи питание и оцени свет.':'Контакт собран. Подключи питание и проверь пуск.',{...w,stage:'ready'});
   return reply('Закончи выбранную работу, затем собери контакт.');

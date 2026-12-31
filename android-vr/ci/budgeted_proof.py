@@ -17,7 +17,7 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
- "sandbox-drive":(["Whole vehicle no-start: three hidden cases, physical entry, wrong repair, real function and persistence"],3),
+ "sandbox-drive":(["Whole vehicle no-start: four hidden cases, physical entry, wrong repair, real function and persistence"],4),
  "pages-subpath":(["Built Pages project prefix: real JS/CSS/WebGL, normal order and reload, root paths refused"],1),
  "save-compat":(["Historical normal save: actual portable 25+3, v1 without optional UIDs, invalid alias rejected and reload"],1),
  "save-ownership":(["Secure normal writer ownership: actual reset/reimport cannot be undone by stale tab; lock release transfers ownership"],1),

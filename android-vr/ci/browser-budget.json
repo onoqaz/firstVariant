@@ -1,23 +1,13 @@
 {
   "schema": 1,
-  "profile": "W143-headlamp-shared-circuit",
+  "profile": "W144-sandbox-starter-supply",
   "families": {
-    "ground": [
-      "order.0001"
-    ],
-    "light": [
-      "order.0003"
-    ],
-    "wire": [
-      "order.0002",
-      "order.0004"
-    ],
-    "relay": [
-      "order.0008"
+    "starter": [
+      "order.0006"
     ]
   },
   "systems": {
-    "world-economy": [
+    "sandbox-drive": [
       "all"
     ]
   },

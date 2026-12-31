@@ -7,19 +7,29 @@
       "uid": "sandbox.noStart.battery",
       "batteryWeak": true,
       "coilOpen": false,
-      "pumpFailed": false
+      "pumpFailed": false,
+      "starterSupplyHigh": false
     },
     {
       "uid": "sandbox.noStart.coil",
       "batteryWeak": false,
       "coilOpen": true,
-      "pumpFailed": false
+      "pumpFailed": false,
+      "starterSupplyHigh": false
     },
     {
       "uid": "sandbox.noStart.pump",
       "batteryWeak": false,
       "coilOpen": false,
-      "pumpFailed": true
+      "pumpFailed": true,
+      "starterSupplyHigh": false
+    },
+    {
+      "uid": "sandbox.noStart.starterSupply",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": true
     }
   ],
   "nodes": {
