@@ -1,6 +1,7 @@
 import {AssemblyPartsTray} from './AssemblyPartsTray';
 import type {KeyboardEvent,SVGProps} from 'react';
 import type {GameState,Action} from './model';
+import {ignitionUpgradeCommand} from './vehicleCommands';
 import {ignitionResultText} from './ignitionWork';
 import {IGNITION_UPGRADE,ignitionUpgradeCost,ignitionUpgradeResult,type IgnitionUpgradeAction,type UpgradeIgnitionGroup} from './ignitionUpgrade';
 const stock=(g:UpgradeIgnitionGroup)=>g==='distributor'||g==='coil';
@@ -15,10 +16,10 @@ export function IgnitionUpgradeDiagram({state:s,activate}:{state?:GameState;acti
 }
 export function IgnitionUpgradeService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const w=s.ignitionUpgradeWork;if(!w)return null;
- const active=s.phase!=='done',result=ignitionUpgradeResult(s),go=(action:IgnitionUpgradeAction)=>run({type:'ignitionUpgradeWork',action});
+ const command=ignitionUpgradeCommand(s),active=s.phase!=='done',result=ignitionUpgradeResult(s),go=(action:IgnitionUpgradeAction)=>run({type:'ignitionUpgradeWork',action});
  const activate=(a:IgnitionUpgradeAction,id:string,label:string)=>({role:'button' as const,tabIndex:0,'data-testid':'ignupgrade-'+id,'aria-label':label,onClick:()=>go(a),onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(a);}}});
  return <section className="card" data-testid="ignition-upgrade-service"><h3>ВАЗ-2101 · переход на БСЗ</h3><div className="task" data-testid="ignupgrade-output" data-state={result}><b>{ignitionResultText[result]}</b><p data-testid="ignupgrade-budget">{ignitionUpgradeCost(w)} / {IGNITION_UPGRADE.budget} ₽ · смета клиента</p></div>
- {active&&!w.open&&<div className="control-grid"><button data-testid="ignupgrade-crank" disabled={s.isolated} onClick={()=>run({type:'ignitionUpgradeCrank'})}>{s.lights?'Остановить двигатель':'Запустить двигатель'}</button><button data-testid="ignupgrade-power" disabled={s.lights} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button><button data-testid="ignupgrade-begin" onClick={()=>go({type:'begin'})}>Открыть рабочий узел</button></div>}
+ {active&&!w.open&&<div className="control-grid"><button data-testid="ignupgrade-crank" disabled={command.disabled} aria-pressed={command.pressed} onClick={()=>run(command.action)}>{command.label}</button><button data-testid="ignupgrade-power" disabled={s.lights} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button><button data-testid="ignupgrade-begin" onClick={()=>go({type:'begin'})}>Открыть рабочий узел</button></div>}
  {active&&w.open&&!w.stockDisconnected&&<button data-testid="ignupgrade-disconnect" onClick={()=>go({type:'disconnect'})}>Разъединить соединения изолированного узла</button>}
  <IgnitionUpgradeDiagram state={s} activate={active?activate:undefined}/>
  {active&&w.open&&w.stockDisconnected&&<>{w.removed.includes('distributor')&&<button data-testid="ignupgrade-inspect" onClick={()=>go({type:'inspect'})}>Осмотреть старый распределитель</button>}{w.inspected&&<div className="task"><svg viewBox="0 0 300 62" className="harness-route" aria-label="Повреждённые контакты снятого прерывателя"><rect x="10" y="8" width="280" height="46" rx="6" fill="#41524b"/><path d="M35 31H130m40 0h95" stroke="#a6a89a" strokeWidth="9"/><path d="M130 23l9 6-7 10m38-16l-7 12 7 4" fill="none" stroke="#e0a366" strokeWidth="4"/></svg><p>Контакты повреждены. Снятый узел не восстановится от одной смены катушки.</p></div>}

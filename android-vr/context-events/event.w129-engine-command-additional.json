@@ -1,0 +1,16 @@
+{
+  "uid": "event.w129-engine-command-additional",
+  "entity": "work.game.ui",
+  "op": 2,
+  "state": "active",
+  "summary": "Пуск/остановка в заказах форсунок и БСЗ, режимы двигателя при адаптации генератора",
+  "reason": "HUD команд автомобиля; физические операции остаются у узла",
+  "ref": "5d94b2518f2b7f8b15da5c6db81eec8ce8a378e9",
+  "next": "Native injector/ignition upgrade/generator adaptation and normal smoke, exact release",
+  "related": [
+    "order.0032",
+    "order.0034",
+    "order.0035"
+  ],
+  "at": "2026-12-31T06:00:27.935Z"
+}

@@ -1,21 +1,32 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow} from './orderWorkflow';
+import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow} from './orderWorkflow';
 import {ignitionOpen} from './ignitionWork';
+import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'bodyCommand'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'ignitionUpgradeCrank'|'bodyCommand'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
 /** The same command data drives the visible HUD and the isolated local close-up. */
 export function chargeCommands(s:GameState):VehicleCommand[]{
- return (Object.keys(CHARGE_LABELS) as ChargeMode[]).map(mode=>({id:'charge-'+mode,label:CHARGE_LABELS[mode],short:chargeShort[mode],pressed:mode===(s.chargeMode||'off'),disabled:!!s.isolated||(s.phase==='repair'&&mode!=='off'),action:{type:'chargeMode',mode}}));
+ return (Object.keys(CHARGE_LABELS) as ChargeMode[]).map(mode=>({id:'charge-'+mode,label:CHARGE_LABELS[mode],short:chargeShort[mode],pressed:mode===(s.chargeMode||'off'),disabled:!!s.isolated||(s.phase==='repair'&&mode!=='off')||(physicalGeneratorUpgradeWorkflow(s)&&(!s.generatorUpgradeWork||s.generatorUpgradeWork.open)),action:{type:'chargeMode',mode}}));
 }
 export function starterCommand(s:GameState):VehicleCommand{
  return {id:'starter',label:s.lights?'Остановить пуск':'Включить пусковую нагрузку',short:s.lights?'Стоп':'Пуск',pressed:s.lights,disabled:!!s.isolated,action:{type:'toggleLights'}};
 }
+type EngineCrankAction=Extract<CommandAction,{type:'ignitionCrank'|'injectorCrank'|'ignitionUpgradeCrank'}>;
+function engineCommand(s:GameState,id:string,action:EngineCrankAction,unassembled:boolean):VehicleCommand{
+ return {id,label:s.lights?'Остановить двигатель':'Запустить двигатель',short:s.lights?'Стоп':'Пуск',pressed:s.lights,disabled:!!s.isolated||unassembled,action};
+}
 export function ignitionCommand(s:GameState):VehicleCommand{
- return {id:'ignition',label:s.lights?'Остановить двигатель':'Запустить двигатель',short:s.lights?'Стоп':'Пуск',pressed:s.lights,disabled:!!s.isolated||!s.ignitionWork||ignitionOpen(s.ignitionWork),action:{type:'ignitionCrank'}};
+ return engineCommand(s,'ignition',{type:'ignitionCrank'},!s.ignitionWork||ignitionOpen(s.ignitionWork));
+}
+export function injectorCommand(s:GameState):VehicleCommand{
+ return engineCommand(s,'injector',{type:'injectorCrank'},!s.injectorWork||injectorOpen(s.injectorWork));
+}
+export function ignitionUpgradeCommand(s:GameState):VehicleCommand{
+ return engineCommand(s,'ignupgrade',{type:'ignitionUpgradeCrank'},!s.ignitionUpgradeWork||s.ignitionUpgradeWork.open);
 }
 export function bodyCommand(s:GameState):VehicleCommand{
  return {id:'body',label:s.lights?'Остановить привод':'Подать команду приводу',short:s.lights?'Стоп':'Стекло',pressed:s.lights,disabled:!!s.isolated||(s.phase==='repair'&&!s.lights),action:{type:'bodyCommand'}};
@@ -23,9 +34,11 @@ export function bodyCommand(s:GameState):VehicleCommand{
 export function vehicleCommands(s:GameState):VehicleCommand[]{
  if(headlampLoadControl(s))return [{id:'load-switch',label:s.lights?'Выключить нагрузку фар':'Включить нагрузку фар',short:'Нагрузка',pressed:s.lights,disabled:!!s.isolated,action:{type:'toggleLights'}}];
  if(['diagnose','repair','retest'].includes(s.phase)){
-  if(physicalChargeWorkflow(s))return chargeCommands(s);
+  if(physicalChargeWorkflow(s)||physicalGeneratorUpgradeWorkflow(s))return chargeCommands(s);
   if(physicalStarterWorkflow(s))return [starterCommand(s)];
   if(physicalIgnitionWorkflow(s))return [ignitionCommand(s)];
+  if(physicalInjectorWorkflow(s))return [injectorCommand(s)];
+  if(physicalIgnitionUpgradeWorkflow(s))return [ignitionUpgradeCommand(s)];
   if(physicalBodyWorkflow(s))return [bodyCommand(s)];
  }
  return [];
