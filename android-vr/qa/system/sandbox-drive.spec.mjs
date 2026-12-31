@@ -16,8 +16,8 @@ async function openCar(page,touch=false){
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
 test.use({hasTouch:true});
-test('Whole vehicle no-start: four hidden cases, physical entry, wrong repair, real function and persistence',async({page},testInfo)=>{
- test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
+test('Whole vehicle: four no-start and two rough-running cases, physical repairs and persistence',async({page},testInfo)=>{
+ test.setTimeout(300000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
  const slots=async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s?{xp:s.xp,history:s.history.length,sandbox:s.sandbox?{done:s.sandbox.done,index:s.sandbox.index}:null}:null});
  await page.goto('/');await acceptFirstOrder(page);await openCar(page);
  await click('sandbox-start');await state('noCrank');
@@ -90,6 +90,28 @@ test('Whole vehicle no-start: four hidden cases, physical entry, wrong repair, r
  // Reopening a replaced cable must not reset its installed condition.
  await tap('sandbox-feed-detach');await tap('contact-area-face');await expect(id('sandbox-message')).toContainText('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('running');
  await tap('sandbox-zone-lighting');await tap('sandbox-light-switch');await expect(id('sandbox-lights')).toHaveAttribute('data-state','on');await pair('lampPlus','lampMinus','13.80 В');await tap('lab-mode-off');
- await testInfo.attach('whole-vehicle-starter-feed-repaired',{body:await page.screenshot(),contentType:'image/png'});await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();await expect(id('sandbox-next')).toHaveCount(0);await expect.poll(slots).toEqual({xp:400,history:0,sandbox:{done:true,index:3}});
+ await testInfo.attach('whole-vehicle-starter-feed-repaired',{body:await page.screenshot(),contentType:'image/png'});await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();await expect.poll(slots).toEqual({xp:400,history:0,sandbox:{done:true,index:3}});
+ // Same full vehicle, a different public complaint. Observe, don't select a diagnosis.
+ await tap('sandbox-next');await expect(id('sandbox-complaint')).toHaveText('Мотор троит');await tap('sandbox-start');await state('rough');
+ await tap('sandbox-zone-ignition');await tap('sandbox-contribution-2');await expect(id('sandbox-message')).toContainText('Цилиндр 2: нет вклада');await tap('sandbox-contribution-1');await expect(id('sandbox-message')).toContainText('Цилиндр 1: вклад есть');
+ await tap('sandbox-zone-mechanical');await tap('sandbox-compression');await expect(id('sandbox-message')).toContainText('четырёх цилиндров');
+ await tap('sandbox-zone-fuel');await tap('sandbox-fuel');await expect(id('sandbox-message')).toContainText('подача топлива присутствует');
+ await tap('sandbox-finish');await expect(id('sandbox-message')).toContainText('Жалоба клиента осталась');await tap('sandbox-zone-ignition');await tap('sandbox-secondary-plug-2');await expect(id('sandbox-message')).toContainText('Останови двигатель');
+ // Replacing a good plug is allowed but doesn't cure the faulty lead.
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-secondary-plug-2');await tap('sandbox-plug-test');await expect(id('sandbox-message')).toContainText('разряд устойчивый');await tap('sandbox-secondary-replacement');await tap('sandbox-secondary-install');await tap('sandbox-power');await tap('sandbox-start');await state('rough');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-secondary-lead-2');
+ await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-ohm');await tap('lab-diagram-secondaryLeadA');await tap('lab-diagram-secondaryLeadB');await expect(id('lab-meter-reading')).toHaveText('OL');await tap('lab-record');await expect(id('lab-meter')).toContainText('OL');
+ await testInfo.attach('rough-lead-isolated-ohm',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-zone-ignition');await tap('sandbox-secondary-replacement');await expect(id('sandbox-message')).toContainText('Сними щупы');await tap('lab-mode-off');
+ await tap('sandbox-secondary-replacement');await tap('sandbox-secondary-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-contribution-2');await expect(id('sandbox-message')).toContainText('Цилиндр 2: вклад есть');
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();await expect.poll(slots).toEqual({xp:500,history:0,sandbox:{done:true,index:4}});
+ // The second rough case has the same symptom and systems but another cause.
+ await tap('sandbox-next');await expect(id('sandbox-complaint')).toHaveText('Мотор троит');await tap('sandbox-start');await state('rough');
+ await tap('sandbox-zone-ignition');await tap('sandbox-contribution-3');await expect(id('sandbox-message')).toContainText('Цилиндр 3: нет вклада');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-secondary-lead-3');await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-ohm');await tap('lab-diagram-secondaryLeadA');await tap('lab-diagram-secondaryLeadB');await expect(id('lab-meter-reading')).toHaveText('2500.00 Ом');await tap('lab-mode-off');
+ await tap('sandbox-zone-ignition');await tap('sandbox-secondary-original');await tap('sandbox-secondary-install');await tap('sandbox-secondary-plug-3');await tap('sandbox-plug-test');await expect(id('sandbox-message')).toContainText('устойчивого разряда нет');await tap('sandbox-secondary-original');await tap('sandbox-secondary-install');await tap('sandbox-power');await tap('sandbox-start');await state('rough');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-secondary-plug-3');await tap('sandbox-secondary-replacement');await tap('sandbox-secondary-install');await tap('sandbox-secondary-plug-3');await tap('sandbox-plug-test');await expect(id('sandbox-message')).toContainText('разряд устойчивый');await tap('sandbox-secondary-original');await tap('sandbox-secondary-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-contribution-3');await expect(id('sandbox-message')).toContainText('Цилиндр 3: вклад есть');
+ await testInfo.attach('rough-plug-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Мотор работает ровно');await expect(id('sandbox-next')).toHaveCount(0);await expect.poll(slots).toEqual({xp:600,history:0,sandbox:{done:true,index:5}});
  expect(errors).toEqual([]);
 });

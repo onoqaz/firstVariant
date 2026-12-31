@@ -8,28 +8,60 @@
       "batteryWeak": true,
       "coilOpen": false,
       "pumpFailed": false,
-      "starterSupplyHigh": false
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null
     },
     {
       "uid": "sandbox.noStart.coil",
       "batteryWeak": false,
       "coilOpen": true,
       "pumpFailed": false,
-      "starterSupplyHigh": false
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null
     },
     {
       "uid": "sandbox.noStart.pump",
       "batteryWeak": false,
       "coilOpen": false,
       "pumpFailed": true,
-      "starterSupplyHigh": false
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null
     },
     {
       "uid": "sandbox.noStart.starterSupply",
       "batteryWeak": false,
       "coilOpen": false,
       "pumpFailed": false,
-      "starterSupplyHigh": true
+      "starterSupplyHigh": true,
+      "complaint": "noStart",
+      "secondaryFault": null
+    },
+    {
+      "uid": "sandbox.rough.lead",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": {
+        "cylinder": 2,
+        "part": "lead"
+      }
+    },
+    {
+      "uid": "sandbox.rough.plug",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": {
+        "cylinder": 3,
+        "part": "plug"
+      }
     }
   ],
   "nodes": {
@@ -86,5 +118,38 @@
     "mechanical",
     "charging",
     "lighting"
-  ]
+  ],
+  "complaints": {
+    "noStart": {
+      "titleTextUid": "text.sandbox.noStart.complaint",
+      "initialTextUid": "text.sandbox.initial",
+      "completeTextUid": "text.sandbox.complete",
+      "notReadyTextUid": "text.sandbox.notReady"
+    },
+    "rough": {
+      "titleTextUid": "text.sandbox.rough.complaint",
+      "initialTextUid": "text.sandbox.rough.initial",
+      "completeTextUid": "text.sandbox.rough.complete",
+      "notReadyTextUid": "text.sandbox.rough.notReady"
+    }
+  },
+  "secondary": {
+    "cylinders": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "parts": {
+      "lead": {
+        "labelTextUid": "text.sandbox.secondary.lead",
+        "test": "ohm",
+        "healthyOhms": 2500
+      },
+      "plug": {
+        "labelTextUid": "text.sandbox.secondary.plug",
+        "test": "closedChamber"
+      }
+    }
+  }
 }

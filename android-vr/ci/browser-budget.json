@@ -1,15 +1,7 @@
 {
   "schema": 1,
-  "profile": "W145-shared-vehicle-lighting-load",
-  "families": {
-    "ground": [
-      "order.0001"
-    ],
-    "starter": [
-      "order.0005",
-      "order.0006"
-    ]
-  },
+  "profile": "W146-rough-vehicle-cylinders",
+  "families": {},
   "systems": {
     "sandbox-drive": [
       "all"
