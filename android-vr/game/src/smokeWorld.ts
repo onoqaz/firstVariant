@@ -3,6 +3,7 @@ import {mixtureSmoke,type SmokeZone} from './advancedModel';
 import {isMixtureCase,type GameState} from './model';
 import {tracerCanRecord,tracerInitial,tracerMove,type TracerAction,type TracerState,type TracerTarget} from './tracerPuzzle';
 import layout from './data/smokeScene.json';
+export const MIXTURE_SERVICE={...layout.service,position:[layout.service.position[0],layout.service.position[1],layout.service.position[2]] as [number,number,number]};
 export const SMOKE_TARGETS=['port','cap','wrong','filter','joint','vacuum','power'] as const;
 type SceneTarget=typeof SMOKE_TARGETS[number];
 export type SmokeWorldId=`smoke-${SceneTarget}`;

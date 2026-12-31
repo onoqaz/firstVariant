@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
+const mixtureService=JSON.parse(readFileSync(new URL('../../game/src/data/smokeScene.json',import.meta.url),'utf8')).service;
 const sleepService=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')).service;
 const sensorService=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8')).service;
 const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
@@ -185,6 +186,8 @@ async function openPhysicalInspection(page,{touch=false}={},position,label,dialo
  else await aimAndUseFast(page,...position,label);
  await expect(popup).toBeVisible();
 }
+export async function openMixtureInspection(page,options={}){await openPhysicalInspection(page,options,mixtureService.position,mixtureService.label,mixtureService.dialog);}
+export async function closeMixtureInspection(page,{touch=false}={}){const popup=page.getByRole('dialog',{name:mixtureService.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function openSleepInspection(page,options={}){
  const popup=page.getByRole('dialog',{name:sleepService.dialog});if(await popup.isVisible())return;
  const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}

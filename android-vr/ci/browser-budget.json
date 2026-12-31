@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W114-physical-sleep-family",
+  "profile": "W115-physical-mixture-family",
   "families": {
-    "sleep": [
-      "order.0014",
-      "order.0015"
+    "mixture": [
+      "order.0010",
+      "order.0011"
     ]
   },
   "systems": {},

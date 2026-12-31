@@ -89,7 +89,7 @@ export type TrimIndependent={kind:'flow';mode:'idle'|'load';request:number;actua
 export type TrimRecord=TrimScan|TrimIndependent;
 export type TrimNode='source'|'feed'|'ground';
 export const TRIM_NODES:TrimNode[]=['source','feed','ground'];
-export const trimNodeLabel:Record<TrimNode,string>={source:'Источник +',feed:'Вход модельной нагрузки подачи',ground:'Возврат'};
+export const trimNodeLabel:Record<TrimNode,string>={source:'Источник +',feed:'Вход модельной нагрузки подачи',ground:'Масса нагрузки'};
 export function trimVoltage(fault:TrimFault,repaired:boolean,mode:TrimMode,red:TrimNode,black:TrimNode){
  const f=trimFixture(fault,repaired,mode);
  const v={source:f.supply,feed:f.feed,ground:f.ground};
