@@ -126,6 +126,6 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const m06=page.locator('.course-panel .archive-order[data-module-id="06"]');
  await m06.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-06').tap({timeout:15000});
  material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','06');
- const core06=material.getByTestId('course-source-text');await expect(core06).toContainText('Не в каждой машине есть реле фар.');await expect(core06).toContainText('обрыв общего коммутируемого участка прямой цепи способен погаснуть обе фары при целых отдельных предохранителях');
+ const core06=material.getByTestId('course-source-text');await expect(core06).toContainText('Не в каждой машине есть реле фар.');await expect(core06).toContainText('обрыв общего коммутируемого участка прямой цепи способен погасить обе фары при целых отдельных предохранителях');
  expect(errors).toEqual([]);
 });
