@@ -34,14 +34,17 @@ function readingLinks(text:string,onNavigate?:Navigate):ReactNode[]{
  parts.push(text.slice(offset));
  return parts;
 }
-// Only unambiguous standalone headings and top-level contiguous simple bullet
-// lists become elements. Unknown syntax stays escaped text; fenced code stays literal.
+// Only unambiguous standalone headings, simple lists and pipe tables become
+// elements. Unknown syntax stays escaped text; fenced code stays literal.
 function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;testId?:string}){
  const lines=text.match(/[^\n]*\n|[^\n]+$/g)??[];
  const blocks:ReactNode[]=[];let buffer='',fence='',fenced=false;
  const flush=(key:number)=>{if(buffer){blocks.push(<span key={'text-'+key}>{fenced?buffer:readingLinks(buffer,onNavigate)}</span>);buffer='';}};
  const bare=(line:string)=>line.replace(/\r?\n$/,'');
  const bullet=(line:string)=>/^-(?: )(?!(?:\[[ xX]\]))\S.*$/.test(bare(line));
+ // Match only top-level rows with both outer pipes and no ambiguous escaped
+ // delimiters or code spans. A malformed table stays intact as raw text.
+ const pipeRow=(line:string):string[]|null=>{const content=bare(line);if(!/^\|.*\|\s*$/.test(content)||/\\\||`/.test(content))return null;return content.trimEnd().slice(1,-1).split('|').map(cell=>cell.trim());};
  for(let i=0;i<lines.length;i++){
   const line=lines[i],body=bare(line);
   if(fence){
@@ -58,6 +61,23 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
    const Heading=heading[1].length<=2?'h3':heading[1].length===3?'h4':heading[1].length===4?'h5':'h6';
    blocks.push(<Heading key={'heading-'+i} className="course-reading-heading">{readingLinks(heading[2],onNavigate)}</Heading>);
    continue;
+  }
+  if(body.startsWith('|')&&(i===0||!bare(lines[i-1]).trim())){
+   const header=pipeRow(line),separator=i+1<lines.length?pipeRow(lines[i+1]):null;
+   if(header&&header.length>=2&&header.every(Boolean)&&separator&&separator.length===header.length&&separator.every(cell=>/^:?-{3,}:?$/.test(cell))){
+    let end=i+2;
+    while(end<lines.length&&bare(lines[end]).trimStart().startsWith('|'))end++;
+    const rows=lines.slice(i+2,end).map(pipeRow);
+    if(rows.length&&rows.every(row=>row!==null&&row.length===header.length)&&(end===lines.length||!bare(lines[end]).trim())){
+     flush(i);
+     const align=separator.map(cell=>cell.endsWith(':')?cell.startsWith(':')?'center' as const:'right' as const:'left' as const);
+     blocks.push(<div className="course-reading-table-scroll" role="region" aria-label="Таблица курса" tabIndex={0} key={'table-'+i}>
+      <table className="course-reading-table"><thead><tr>{header.map((cell,col)=><th key={col} scope="col" style={{textAlign:align[col]}}>{readingLinks(cell,onNavigate)}</th>)}</tr></thead>
+       <tbody>{rows.map((row,n)=><tr key={n}>{row!.map((cell,col)=><td key={col} style={{textAlign:align[col]}}>{readingLinks(cell,onNavigate)}</td>)}</tr>)}</tbody>
+      </table></div>);
+     i=end-1;continue;
+    }
+   }
   }
   if(bullet(line)&&(i===0||!bare(lines[i-1]).trim())){
    let end=i;while(end<lines.length&&bullet(lines[end]))end++;

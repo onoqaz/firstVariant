@@ -43,6 +43,16 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(core.getByRole('heading',{name:'Источники и границы',exact:true})).toBeVisible();
  await expect(core).not.toContainText('## Источники и границы');
  await expect(core.getByRole('listitem').filter({hasText:'CCA'}).first()).toBeVisible();
+ const batteryTable=core.getByRole('table').filter({has:page.getByRole('columnheader',{name:'Устройство и характер применения',exact:true})});
+ await expect(batteryTable).toHaveCount(1);
+ await expect(batteryTable.getByRole('columnheader')).toHaveCount(3);
+ await expect(batteryTable.getByRole('row').filter({hasText:'LiFePO4'})).toContainText('не универсальная замена');
+ const scrollTable=batteryTable.locator('..');
+ await batteryTable.scrollIntoViewIfNeeded();
+ const tableGeometry=await scrollTable.evaluate(el=>({width:el.clientWidth,scroll:el.scrollWidth,rect:el.getBoundingClientRect().width,viewport:innerWidth}));
+ expect(tableGeometry.scroll).toBeGreaterThan(tableGeometry.width);
+ expect(tableGeometry.rect).toBeLessThanOrEqual(tableGeometry.viewport);
+ await testInfo.attach('course-table-narrow',{body:await page.screenshot(),contentType:'image/png'});
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});
  const href='https://www.hella.com/resources-soe/assets/documents/2001_KI_Intelligenter_Batteriesensor_IBS_24V_FORVIA_HELLA_EN.pdf';
  await expect(sourceLink).toHaveAttribute('href',href);
