@@ -9,14 +9,26 @@ const sources=import.meta.glob<string>(['../../../курс по автоэлек
 export const materialUrl=(module:CourseModule)=>'https://github.com/onoqaz/firstVariant/blob/main/'+encodeURIComponent('курс по автоэлектрике')+'/'+encodeURIComponent(module.file);
 type Navigate=(id:string)=>void;
 function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;testId?:string}){
- const links=[...text.matchAll(/(?<!!)\[([^\]\n]+)\]\((?:\.\/)?(Module_[^()\n]+\.md)\)/g)];
+ const links=[...text.matchAll(/(?<!!)\[([^\]\n]+)\]\(((?:\.\/)?Module_[^()\n]+\.md|https?:\/\/[^\s()<>"']+)\)/gi)];
  const parts=[];let offset=0;
  for(const match of links){
-  const target=COURSE_MODULES.find(m=>m.file===match[2]);
-  if(!target||match.index===undefined)continue;
+  if(match.index===undefined)continue;
+  const target=COURSE_MODULES.find(m=>m.file===match[2].replace(/^\.\//,''));
+  let external:URL|undefined;
+  if(!target){
+   try{
+    const url=new URL(match[2]);
+    if((url.protocol==='https:'||url.protocol==='http:')&&!url.username&&!url.password)external=url;
+   }catch{/* Unknown or invalid link remains literal. */}
+  }
+  if(!target&&!external)continue;
   parts.push(text.slice(offset,match.index));
-  parts.push(<a key={match.index} href={materialUrl(target)} data-course-link={target.id}
-    target={onNavigate?undefined:'_blank'} rel="noreferrer" onClick={onNavigate?event=>{event.preventDefault();onNavigate(target.id);}:undefined}>{match[1]}</a>);
+  if(target){
+   parts.push(<a key={match.index} href={materialUrl(target)} data-course-link={target.id}
+     target={onNavigate?undefined:'_blank'} rel="noopener noreferrer" onClick={onNavigate?event=>{event.preventDefault();onNavigate(target.id);}:undefined}>{match[1]}</a>);
+  }else if(external){
+   parts.push(<a key={match.index} href={external.href} target="_blank" rel="noopener noreferrer" data-course-source-link>{match[1]}</a>);
+  }
   offset=match.index+match[0].length;
  }
  parts.push(text.slice(offset));
