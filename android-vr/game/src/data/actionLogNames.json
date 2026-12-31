@@ -167,6 +167,7 @@
     "fuseService": true,
     "ignitionService": true,
     "injectorService": true,
-    "relayUpgradeService": true
+    "relayUpgradeService": true,
+    "villageExchange": true
   }
 }

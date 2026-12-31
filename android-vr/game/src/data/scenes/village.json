@@ -846,5 +846,22 @@
       1.27,
       2.34
     ]
-  }
+  },
+  "exchangeBooks": [
+    {
+      "uid": "book.village.repair",
+      "visualUid": "visual.village.exchangeBookRed",
+      "moduleId": "03"
+    },
+    {
+      "uid": "book.village.lighting",
+      "visualUid": "visual.village.exchangeBookBlue",
+      "moduleId": "06"
+    },
+    {
+      "uid": "book.village.mistakes",
+      "visualUid": "visual.village.exchangeBookGreen",
+      "moduleId": "04"
+    }
+  ]
 }

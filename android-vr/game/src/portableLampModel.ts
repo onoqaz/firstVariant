@@ -6,9 +6,9 @@ type Lead='red'|'black';
 type Stage='before'|'after';
 type Notice=keyof typeof catalog.notices;
 type Record={stage:Stage;red:PortablePoint;black:PortablePoint;value:number};
-export type PortableState={power:boolean;seated:boolean;lead:Lead;red:PortablePoint|null;black:PortablePoint|null;records:Record[];notice:Notice};
+export type PortableState={power:boolean;seated:boolean;verified:boolean;lead:Lead;red:PortablePoint|null;black:PortablePoint|null;records:Record[];notice:Notice};
 export type PortableAction={type:'power'|'clear'|'record'|'seat'}|{type:'lead';lead:Lead}|{type:'probe';point:PortablePoint};
-export function portableInitial():PortableState{return {power:false,seated:false,lead:'red',red:null,black:null,records:[],notice:'start'};}
+export function portableInitial():PortableState{return {power:false,seated:false,verified:false,lead:'red',red:null,black:null,records:[],notice:'start'};}
 export function portableLit(s:PortableState):boolean{return s.power&&s.seated;}
 export function portableVoltage(s:PortableState):number|null{
  if(!s.red||!s.black)return null;
@@ -19,11 +19,11 @@ const samePair=(a:readonly string[],b:readonly string[])=>a.length===2&&b.length
 export function portableChecks(s:PortableState,stage:Stage){
  return catalog.checks.filter(c=>c.stage===stage).map(check=>({...check,record:s.records.find(r=>r.stage===stage&&samePair([r.red,r.black],check.points)&&Math.abs(r.value)>=check.min&&Math.abs(r.value)<=check.max)}));
 }
-export const portableComplete=(s:PortableState)=>s.seated&&portableChecks(s,'after').every(c=>!!c.record);
+export const portableComplete=(s:PortableState)=>s.verified;
 export function portableReduce(s:PortableState,a:PortableAction):PortableState{
  const note=(notice:Notice)=>({...s,notice});
  switch(a.type){
-  case 'power':return {...s,power:!s.power,notice:s.power?'disconnect':'power'};
+  case 'power':return {...s,power:!s.power,verified:s.verified||(!s.power&&s.seated),notice:s.power?'disconnect':s.seated?'complete':'power'};
   case 'lead':return {...s,lead:a.lead,notice:'select'};
   case 'probe':return {...s,[s.lead]:a.point,lead:s.lead==='red'?'black':'red',notice:'select'};
   case 'clear':return {...s,red:null,black:null,lead:'red',notice:'select'};
@@ -38,7 +38,6 @@ export function portableReduce(s:PortableState,a:PortableAction):PortableState{
   case 'seat':
    if(s.seated)return note('already');
    if(s.power||s.red||s.black)return note('safe');
-   if(!portableChecks(s,'before').every(c=>!!c.record))return note('evidence');
    return {...s,seated:true,notice:'seated'};
  }
 }

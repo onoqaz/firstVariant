@@ -36,8 +36,8 @@ export default function PortableLamp({state:s,run,close}:{state:PortableState;ru
    </div>
   </div>
   <div role="status" className="message" data-testid="portable-feedback">{read(portableLamp.notices[s.notice])}</div>
-  <h3>{read(s.seated?'text.village.lamp.retest':'text.village.lamp.checks')}</h3>
-  <ul className="portable-checks">{portableChecks(s,stage).map(c=><li key={c.id}><span>{read(c.textUid)}</span><b>{c.record?'✓ '+c.record.value.toFixed(2).replace('.',',')+' В':'—'}</b></li>)}</ul>
+  <details><summary>{read(s.seated?'text.village.lamp.retest':'text.village.lamp.checks')}</summary>
+  <ul className="portable-checks">{portableChecks(s,stage).map(c=><li key={c.id}><span>{read(c.textUid)}</span><b>{c.record?'✓ '+c.record.value.toFixed(2).replace('.',',')+' В':'—'}</b></li>)}</ul></details>
   {s.records.length>0&&<details><summary>{read('text.village.lamp.archive')}</summary><ul>{s.records.map(r=><li key={r.stage+r.red+r.black}>{r.stage==='before'?'До':'После'} · {label(r.red)} / {label(r.black)}: {r.value.toFixed(2).replace('.',',')} В</li>)}</ul></details>}
   {complete&&<p className="task" data-testid="portable-complete"><strong>{read('text.village.lamp.notice.complete')}</strong> {read('text.village.lamp.noReward')}</p>}
   <button type="button" className="secondary" data-testid="portable-close" onClick={close}>{read('text.village.lamp.close')}</button>

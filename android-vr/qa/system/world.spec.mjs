@@ -81,11 +81,12 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  // retested, not solved via a hidden answer switch or a campaign mutation.
  await button('power').click();await expect(fixture).toHaveAttribute('data-lit','false');
  await button('seat').click();await expect(button('feedback')).toContainText(text['text.village.lamp.notice.safe']);
- await measure('feed','return','6,00');await measure('feed','load','6,00');
+ await measure('feed','return','6,00'); // no mandatory drop record
  await frame(page,testInfo,'village-lamp-diagnosis');
  await button('power').click();await button('clear').click();await button('seat').click();
  await expect(button('feedback')).toContainText(text['text.village.lamp.notice.seated']);
  await button('power').click();await expect(fixture).toHaveAttribute('data-lit','true');
+ await expect(fixture).toHaveAttribute('data-complete','true'); // completion precedes any after records
  await measure('load','return','6,00');await measure('feed','load','0,00');
  await expect(fixture).toHaveAttribute('data-complete','true');
  await button('close').click();await expect(dialogue).toHaveCount(0);await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await expect(canvas).toBeFocused();await expect(canvas).toHaveAttribute('data-village-lamp','on');
@@ -95,7 +96,15 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await button('power').click();await expect(fixture).toHaveAttribute('data-lit','false');
  await button('close').click();await expect(canvas).toHaveAttribute('data-village-lamp','off');
  await walkTo(page,10.65,3.4);await aimAndUse(page,...village.anchors.villageExchange.position,text['text.world.object.villageExchange.scene']);
- await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.villageExchange.line.read']);
+ const exchange=page.getByTestId('village-exchange');await expect(exchange).toBeVisible({timeout:15000});
+ await expect(exchange).toContainText(text['text.world.object.villageExchange.line.read']);
+ await expect(exchange.getByTestId('exchange-book-03')).toBeVisible();await exchange.getByTestId('exchange-book-06').click();
+ await expect(exchange.getByTestId('course-material')).toHaveAttribute('data-module-id','06');
+ await expect(exchange.getByTestId('course-source-text')).toBeVisible({timeout:15000});
+ await frame(page,testInfo,'village-exchange-book');
+ await exchange.getByTestId('course-mark-read').click();await expect(exchange.getByTestId('course-mark-read')).toBeDisabled();
+ await exchange.getByTestId('exchange-back').click();await expect(exchange.getByTestId('exchange-book-06')).toContainText(text['text.village.exchange.read']);
+ await exchange.getByTestId('exchange-close').click();await expect(exchange).toHaveCount(0);await expect(canvas).toBeFocused();
  await aimAndUse(page,...village.anchors.villageMap.position,text['text.world.object.villageMap.scene']);
  const villageMap=await verifyMap(page);await expect(villageMap).toContainText(text['text.scene.route.mapSquare']);
  await page.keyboard.press('Escape');await expect(villageMap).toHaveCount(0);
