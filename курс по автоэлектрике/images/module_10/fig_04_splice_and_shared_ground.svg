@@ -67,11 +67,11 @@
   <line x1="543" y1="250" x2="583" y2="250" stroke="#1e293b" stroke-width="3"/>
   <line x1="550" y1="257" x2="576" y2="257" stroke="#1e293b" stroke-width="2.5"/>
   <line x1="557" y1="264" x2="569" y2="264" stroke="#1e293b" stroke-width="2"/>
-  <text x="645" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Общий возврат 655</text>
+  <text x="645" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Общая масса 655</text>
   <text x="645" y="262" text-anchor="middle" font-size="10" fill="#475569">под правой фарой</text>
 
   <text x="406" y="302" font-size="11" font-weight="700" fill="#0f172a">Правило диагноста:</text>
-  <text x="406" y="320" font-size="11" fill="#334155">В примере предохранители разные, возврат общий.</text>
+  <text x="406" y="320" font-size="11" fill="#334155">В примере предохранители разные, масса общая.</text>
   <text x="406" y="336" font-size="11" fill="#334155">Сравнить падение U в условиях схемы,</text>
   <text x="406" y="352" font-size="11" fill="#166534">не выводить общий дефект до измерения.</text>
 </svg>
