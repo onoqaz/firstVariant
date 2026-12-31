@@ -42,13 +42,13 @@
     },
     "engineGround": {
       "labelTextUid": "text.sandbox.engineGround",
-      "x": 284,
-      "y": 143
+      "x": 269,
+      "y": 122
     },
     "generatorPlus": {
       "labelTextUid": "text.sandbox.generatorPlus",
-      "x": 215,
-      "y": 143
+      "x": 241,
+      "y": 155
     }
   },
   "systems": [
