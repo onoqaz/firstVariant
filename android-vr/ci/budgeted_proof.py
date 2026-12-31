@@ -64,6 +64,7 @@ LIGHTING_CASES={
  "fuse":"Whole vehicle lighting: independent fuse, manual probes and replacement",
  "supply":"Whole vehicle lighting: positive connector voltage drop and compatible terminal replacement",
  "harness":"Whole vehicle lighting: isolated harness trace, section probes and physical splice",
+ "harness-resistance":"Whole vehicle lighting: continuous tone, resistive harness and wrong section recovery",
 }
 PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():

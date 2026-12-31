@@ -321,6 +321,26 @@
         "side": "right",
         "faultUid": "fault.0004"
       }
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.lighting.wireResistance",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": {
+        "side": "left",
+        "faultUid": "fault.0002",
+        "location": "harness"
+      }
     }
   ],
   "nodes": {

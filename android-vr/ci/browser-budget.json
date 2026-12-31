@@ -1,14 +1,11 @@
 {
   "schema": 1,
-  "profile": "W158-harness-A09",
-  "families": {
-    "wire": [
-      "order.0002"
-    ]
-  },
+  "profile": "W159-resistive-harness-A10",
+  "families": {},
   "systems": {
     "sandbox-lighting": [
-      "harness"
+      "harness",
+      "harness-resistance"
     ],
     "course-route": [
       "all"

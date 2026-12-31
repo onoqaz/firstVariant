@@ -106,3 +106,33 @@ test('Whole vehicle lighting: isolated harness trace, section probes and physica
  await pair(c,'rightFuseOut','lampPlus','0.00 В');await pair(c,'lampPlus','lampMinus','12.48 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('wire-restored-light',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle lighting: continuous tone, resistive harness and wrong section recovery',async({page},testInfo)=>{
+ test.setTimeout(300000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,18,'Плохо светят фары');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','dim');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftFuseIn','leftFuseOut','0.00 В');await pair(c,'leftFuseOut','leftLampPlus','3.56 В');await pair(c,'leftLampMinus','batteryMinus','0.00 В');await pair(c,'leftLampPlus','leftLampMinus','10.24 В');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ // A healthy accessible connector is not the resistive wire hidden in the same electrical span.
+ await tap('sandbox-lamp-supply-left');await tap('contact-area-face');await expect(id('contact-inspection')).toContainText('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');
+ await tap('sandbox-harness-left');await expect(id('sandbox-harness-work')).toContainText('Жгут левой фары');
+ const tool=async name=>{await tap('bag-open-panel');await tap('bag-harness-'+name);await expect(id('sandbox-harness-work')).toBeVisible();};
+ const ends=async()=>{await tap('harness-end-F1');await tap('harness-end-L1');};
+ const joints=async()=>{await tap('harness-joint-left');await tap('harness-joint-right');};
+ const cut=async section=>{await tool('cutters');const target=id('harness-segment-'+section);await target.scrollIntoViewIfNeeded();const p=await target.locator('path[data-wire-hit]').evaluate(el=>{const v=el.getPointAtLength(el.getTotalLength()/2).matrixTransform(el.getScreenCTM());return {x:v.x,y:v.y};});await page.touchscreen.tap(p.x,p.y);await message('удалён');};
+ const splice=async(capture=false)=>{await tap('harness-wire-A');await tool('stripper');await joints();await tool('sleeve');await joints();await tool('crimper');await joints();await tool('heater');await tap('harness-joint-left');if(capture){await expect(id('harness-node-X3')).toHaveCount(0);await expect(id('harness-active-section')).toContainText('X3 — X4');await id('harness-joint-left').scrollIntoViewIfNeeded();await testInfo.attach('compact-splice',{body:await page.screenshot(),contentType:'image/png'});}await tap('harness-joint-right');await tool('inspect');await joints();await ends();};
+ await ends();await tool('receiver');await tap('harness-transmitter');await tap('harness-node-X3');await tap('harness-node-X4');
+ await expect(id('harness-tone-X3')).toContainText('Устойчивый тон');await expect(id('harness-tone-X4')).toContainText('Устойчивый тон');await tap('harness-transmitter');
+ await tool('tester');await tap('harness-node-X3');await tap('harness-node-X4');await expect(id('harness-reading-s3')).toContainText('Повышенное сопротивление');
+ await tap('harness-node-F1');await tap('harness-node-X1');await expect(id('harness-reading-s0')).toContainText('малое R');await id('harness-node-X3').scrollIntoViewIfNeeded();await testInfo.attach('resistive-harness-steady-tone',{body:await page.screenshot(),contentType:'image/png'});
+ // Wrong physical repair is permitted, but does not fix the complaint. No hidden correctness gate.
+ await cut('s0');await splice();await tap('sandbox-harness-back');await tap('sandbox-power');await tap('sandbox-start');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','dim');await pair(c,'leftFuseOut','leftLampPlus','3.56 В');await tap('lab-mode-off');await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-harness-left');await ends();await cut('s3');await splice(true);
+ await tap('sandbox-harness-back');await tap('sandbox-power');await lights(c);
+ // lights() selects the already-visible lighting zone then switches the original load on.
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'leftFuseOut','leftLampPlus','0.00 В');await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampPlus','lampMinus','12.48 В');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('resistive-harness-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

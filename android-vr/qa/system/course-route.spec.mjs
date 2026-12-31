@@ -127,5 +127,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await m10.locator(':scope > button').tap({timeout:15000});await page.getByTestId('course-read-open-10').tap({timeout:15000});
  material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','10');
  const core10=material.getByTestId('course-source-text');await expect(core10).toContainText('Тон на соседней жиле может быть наводкой через ёмкостную связь');await expect(core10).toContainText('даже устойчивый тон не доказывает малое сопротивление проводника');
+ await expect(core10).toContainText('на проводе массы — 0,2 В');await expect(core10).toContainText('вывод нагрузки не обязательно постоянно соединён с массой');
+ const groundFigure=core10.locator('[data-course-figure="module_10/fig_05_power_window_circuit_trace.svg"]'),groundImage=groundFigure.locator('img');await groundImage.scrollIntoViewIfNeeded();await expect(groundImage).toBeVisible();await expect.poll(()=>groundImage.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ const svg=await groundImage.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svg).toContain('X106:1 · масса');expect(svg).toContain('G01: масса');expect(svg).not.toContain('G01: возврат');
+ await testInfo.attach('m10-mass-figure',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

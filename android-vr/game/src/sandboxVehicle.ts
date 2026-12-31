@@ -60,7 +60,7 @@ const lampContactProfiles={
 export const lampContactRepair=(path:LampContactPath)=>lampContactProfiles[path].repair;
 const lampContactProfile=(path:LampContactPath):LampFaultProfile=>({segmentUid:lampContactProfiles[path].spec.lampSegmentUid as LampFaultProfile['segmentUid'],voltageDrop:lampContactProfiles[path].spec.voltageDrop});
 export const lampContactState=(s:SandboxState,target:LampContactTarget):LampContact=>s.lampContacts?.[lampContactKey(target)]??(target.path==='ground'?s.lampGrounds?.[target.side]:undefined)??{restored:false};
-export const lampContactDamaged=(s:SandboxState,target:LampContactTarget)=>caseFor(s).lampFault?.faultUid===lampContactProfiles[target.path].uid&&caseFor(s).lampFault?.side===target.side&&!lampContactState(s,target).restored;
+export const lampContactDamaged=(s:SandboxState,target:LampContactTarget)=>caseFor(s).lampFault?.location!=='harness'&&caseFor(s).lampFault?.faultUid===lampContactProfiles[target.path].uid&&caseFor(s).lampFault?.side===target.side&&!lampContactState(s,target).restored;
 export const openLampContact=(s:SandboxState)=>LAMP_CONTACT_TARGETS.find(target=>contactOpen(lampContactState(s,target).work));
 const writeLampContact=(s:SandboxState,target:LampContactTarget,part:LampContact):SandboxState=>{
  const lampContacts:LampContacts={...s.lampContacts};
@@ -85,7 +85,7 @@ const validLampFuses=(w: LampFuseWork)=>!!w&&(w.removed===null||LAMP_SIDES.inclu
 // One active branch on the workbench, with its original inspection state separate from installed repair.
 export type SandboxHarness={side:LampSide;work:HarnessState;held:boolean;faultAtOpen:HarnessFault|null;restored:LampSide[]};
 const lampWireProfile: LampFaultProfile={segmentUid:lampWireFault.lampSegmentUid as LampFaultProfile['segmentUid'],voltageDrop:lampWireFault.voltageDrop};
-const wireFault=(s:SandboxState,side:LampSide):HarnessFault|null=>caseFor(s).lampFault?.faultUid==='fault.0004'&&caseFor(s).lampFault?.side===side?'wire':null;
+const wireFault=(s:SandboxState,side:LampSide):HarnessFault|null=>{const fault=caseFor(s).lampFault;if(fault?.side!==side)return null;return fault.faultUid==='fault.0004'?'wire':fault.faultUid==='fault.0002'&&fault.location==='harness'?'supply':null;};
 const installedWireFault=(s:SandboxState,side:LampSide)=>s.harness?.restored.includes(side)?null:wireFault(s,side);
 const harnessOpen=(s:SandboxState)=>!!s.harness&&(s.harness.work.ends.length>0||s.harness.work.transmitter||!!s.harness.work.probe);
 export const sandboxHarnessSafe=(s:SandboxState)=>s.isolated&&!s.command&&probeFree(s);
@@ -93,7 +93,8 @@ export const sandboxHarnessTone=(s:SandboxState,node:HarnessNode)=>s.harness&&s.
 const validSandboxHarness=(s:SandboxState)=>{const h=s.harness;if(h===undefined)return true;if(!h||!LAMP_SIDES.includes(h.side)||typeof h.held!=='boolean'||!Array.isArray(h.restored)||h.restored.length>1||h.restored.some(side=>!LAMP_SIDES.includes(side)||!wireFault(s,side)))return false;if(!validHarness(h.work,h.faultAtOpen))return false;const expected=installedWireFault(s,h.side);return (h.faultAtOpen===expected||h.faultAtOpen===wireFault(s,h.side)&&h.work?.phase==='ready'&&harnessResolved(h.work,h.faultAtOpen))&&(!harnessOpen(s)||s.isolated&&!s.command);};
 const lampBranchCondition=(s:SandboxState,side:LampSide):{condition:LampCondition;profile:LampFaultProfile}=>{
  if(lampFuseState(s).removed===side||lampFuseFailed(s,side))return {condition:lampFuseState(s).removed===side?'disconnected':'faulted',profile:lampFuseProfile};
- if(s.harness?.side===side&&harnessOpen(s)||installedWireFault(s,side))return {condition:s.harness?.side===side&&harnessOpen(s)?'disconnected':'faulted',profile:lampWireProfile};
+ if(s.harness?.side===side&&harnessOpen(s))return {condition:'disconnected',profile:lampWireProfile};
+ const wire=installedWireFault(s,side);if(wire)return {condition:'faulted',profile:wire==='wire'?lampWireProfile:lampContactProfile('supply')};
  const targets=LAMP_CONTACT_TARGETS.filter(target=>target.side===side),open=targets.find(target=>contactOpen(lampContactState(s,target).work));
  if(open)return {condition:'disconnected',profile:lampContactProfile(open.path)};
  const damaged=targets.find(target=>lampContactDamaged(s,target));
@@ -190,10 +191,10 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(harnessOpen(s))return say('Сначала собери открытый жгут и сними приборы.');
   return {...s,harness:{side:a.side,work:newHarness(),held:false,faultAtOpen:installedWireFault(s,a.side),restored:h?.restored??[]}};
  }
- if(a.type==='returnHarnessTool'&&s.harness)return {...s,harness:{...s.harness,held:false,work:{...s.harness.work,probe:null}}};
+ if(a.type==='returnHarnessTool'&&s.harness)return {...s,harness:{...s.harness,held:false,work:{...s.harness.work,probe:null}},message:s.harness.work.probe?'Щуп снят, инструмент убран.':'Инструмент убран.'};
  if(a.type==='harness'){
   const h=s.harness;if(!h)return s;const action=a.action;
-  if(action.type==='tool')return {...s,harness:{...h,held:true,work:harnessReduce(h.work,h.faultAtOpen,action,true).state}};
+  if(action.type==='tool'){const r=harnessReduce(h.work,h.faultAtOpen,action,true);return {...s,harness:{...h,held:true,work:r.state},message:r.message};}
   if(!sandboxHarnessSafe(s))return say(text('text.sandbox.safe'));
   if(['node','segment','joint'].includes(action.type)&&!h.held)return say('Возьми инструмент для жгута в сумке.');
   const r=harnessReduce(h.work,h.faultAtOpen,action,true);
