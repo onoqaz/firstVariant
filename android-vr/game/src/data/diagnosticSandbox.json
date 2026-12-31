@@ -216,6 +216,21 @@
       "oilFault": null,
       "oilInitialLevel": 80,
       "chargeFault": "chargeControl"
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.charge.rectifier",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "charge",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": "chargeRipple"
     }
   ],
   "nodes": {

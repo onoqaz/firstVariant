@@ -1,13 +1,11 @@
 {
   "schema": 1,
-  "profile": "W153-shared-charging-and-A06",
+  "profile": "W154-shared-manual-AC",
   "families": {},
   "systems": {
     "sandbox-charging": [
-      "all"
-    ],
-    "course-route": [
-      "all"
+      "regulator",
+      "rectifier"
     ]
   },
   "smoke": true,
