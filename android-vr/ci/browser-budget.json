@@ -1,10 +1,11 @@
 {
   "schema": 1,
-  "profile": "W151-cooling-and-course-A04",
+  "profile": "W152-radiator-and-course-A05",
   "families": {},
   "systems": {
     "sandbox-cooling": [
-      "all"
+      "thermostat",
+      "radiator"
     ],
     "course-route": [
       "all"

@@ -17,7 +17,6 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
- "sandbox-cooling":(["Whole vehicle cooling: overheating, thermal observations and thermostat replacement","Whole vehicle cooling: healthy circulation remains independent of rough running"],2),
  "sandbox-oil":(["Whole vehicle oil: level, external trace, top-up and functional repair","Whole vehicle oil: healthy system stays independent of rough running","Whole vehicle oil: internal loss with normal compression and physical seal repair"],3),
  "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak"],2),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression"],3),
@@ -49,7 +48,14 @@ MOBILE_CASES={
  "m44":"genuine M44 checkpoint: real touch bank refusal and B1 PID record",
  "m43":"genuine M43 checkpoint: touch two scope cursors and record angle",
 }
-SYSTEMS["mobile-restore"]=(list(MOBILE_CASES.values()),len(MOBILE_CASES))
+COOLING_CASES={
+ "thermostat":"Whole vehicle cooling: overheating, thermal observations and thermostat replacement",
+ "healthy":"Whole vehicle cooling: healthy circulation remains independent of rough running",
+ "radiator":"Whole vehicle cooling: restricted radiator, independent flow and functional replacement",
+}
+PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES}
+for name,cases in PARTIAL_SYSTEMS.items():
+    SYSTEMS[name]=(list(cases.values()),len(cases))
 COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}
 COURSE_MARKS=("Actual course list all four levels:", "M52 actual click-activated self-contained WebGL course model")
 STRUCTURAL_MARK="Actual course reader precondition:"
@@ -94,8 +100,8 @@ def configured_plan(path=ROOT/"browser-budget.json"):
             raise ValueError("unknown/duplicate system case selection")
         if keys==["all"]:
             titles,weight=SYSTEMS[name]
-        elif name=="mobile-restore" and set(keys)<=MOBILE_CASES.keys():
-            titles=[MOBILE_CASES[key] for key in keys];weight=len(titles)
+        elif name in PARTIAL_SYSTEMS and set(keys)<=PARTIAL_SYSTEMS[name].keys():
+            titles=[PARTIAL_SYSTEMS[name][key] for key in keys];weight=len(titles)
         else:
             raise ValueError("unclassified partial system cases")
         grep=r"(?:^|\s)(?:"+"|".join(re.escape(title) for title in titles)+r")$"

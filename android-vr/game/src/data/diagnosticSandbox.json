@@ -175,6 +175,20 @@
       "intakeFault": null,
       "oilFault": null,
       "oilInitialLevel": 80
+    },
+    {
+      "coolingFault": "radiator",
+      "uid": "sandbox.overheat.radiator",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "overheat",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80
     }
   ],
   "nodes": {
@@ -342,6 +356,8 @@
         "labelTextUid": "text.sandbox.cooling.radiator"
       }
     },
-    "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55"
+    "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55",
+    "radiatorRestrictedFlow": 0.25,
+    "radiatorOutletFraction": 0.55
   }
 }

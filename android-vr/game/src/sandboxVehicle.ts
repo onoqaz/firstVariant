@@ -9,7 +9,7 @@ import {batteryInitial,batteryReduce,validBatteryWork,type BatteryAction,type Ba
 import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionContinuity,validIgnitionWork,type IgnitionAction,type IgnitionWork} from './ignitionWork';
 import {CYLINDERS,secondaryInitial,secondaryOpen,secondarySpark,secondaryLeadOhms,secondaryReduce,validSecondary,type SecondaryWork,type SecondaryAction,type SecondaryFault} from './secondaryIgnition';
 import {valveInitial,VALVE,cylinderMechanics,valveReduce,validValve,type ValveAction,type ValveWork,type ValveFault} from './valveMechanics';
-import {coolingInitial,coolingOpen,coolingHot,coolingReady,coolingReduce,coolingBenchMoves,validCooling,type CoolingWork,type CoolingFault,type CoolingAction} from './coolingWork';
+import {coolingInitial,coolingOpen,coolingHot,coolingReady,coolingReduce,coolingBenchMoves,radiatorCapacity,validCooling,type CoolingWork,type CoolingFault,type CoolingAction} from './coolingWork';
 import {oilInitial,oilLevelSafe,oilOpen,oilReady,oilReduce,oilPartDamaged,validOil,type OilWork,type OilFault,type OilAction} from './oilWork';
 import {INTAKE,intakeInitial,intakeOpen,intakeLeaks,intakeMixture,intakeReduce,validIntake,type IntakeWork,type IntakeFault,type IntakeAction} from './intakeWork';
 import {tracerInitial,tracerMove,tracerCanRecord,tracerConnected,validTracer,type TracerState,type TracerAction} from './tracerPuzzle';
@@ -45,6 +45,7 @@ const valveFault=(s:SandboxState)=>caseFor(s).valveFault as ValveFault;
 export const coolingState=(s:SandboxState)=>s.cooling??coolingInitial();
 const coolingFault=(s:SandboxState)=>caseFor(s).coolingFault as CoolingFault;
 export const sandboxThermostatMoves=(s:SandboxState)=>coolingBenchMoves(coolingState(s),coolingFault(s));
+export const sandboxRadiatorBenchFlow=(s:SandboxState)=>coolingState(s).bench&&coolingState(s).removed==='radiator'?radiatorCapacity(coolingState(s),coolingFault(s)):null;
 export const oilState=(s:SandboxState)=>s.oil??oilInitial(caseFor(s).oilInitialLevel);
 const oilFault=(s:SandboxState)=>caseFor(s).oilFault as OilFault;
 export const sandboxOilSealWorn=(s:SandboxState)=>oilState(s).removed==='valveSeal'&&oilPartDamaged(oilState(s),oilFault(s),'valveSeal');
