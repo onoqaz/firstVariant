@@ -83,8 +83,7 @@
       "required": [
         "placeUid",
         "nameTextUid",
-        "interactionTextUid",
-        "marker"
+        "interactionTextUid"
       ]
     },
     "circuits": {

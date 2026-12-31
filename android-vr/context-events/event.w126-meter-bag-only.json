@@ -1,0 +1,12 @@
+{
+  "uid": "event.w126-meter-bag-only",
+  "entity": "work.game.ui",
+  "op": 2,
+  "state": "active",
+  "summary": "Мультиметр только в сумке: удалены модель, маркер и взаимодействие на верстаке",
+  "reason": "Прямой отзыв владельца 09:22, исключить дублирование",
+  "ref": "7ed31b11c2e3c3ce27cbb89ae4e2779c759a87da",
+  "next": "Normal desktop/mobile browser и точный Pages",
+  "related": [],
+  "at": "2026-12-31T04:24:47.253Z"
+}

@@ -8,7 +8,7 @@ import {controls,openPanel,closePanel,bagTool,watchErrors,captureWorkshopSpawn} 
 import {groundRepairTarget,closeGroundInspection,cleanGroundContact,walkToFast,aimAndUseFast,acceptFirstOrder} from './family/spatial.mjs';
 
 const worldData=rel=>JSON.parse(readFileSync(new URL('../game/src/data/'+rel,import.meta.url),'utf8'));
-const meter=worldData('entities/tools.json')['tool.multimeter'].marker,relaySource=worldData('relayService.json'),groundSource=worldData('vehicleProfiles.json').serviceAnchors.ground;
+const relaySource=worldData('relayService.json'),groundSource=worldData('vehicleProfiles.json').serviceAnchors.ground;
 const rareChunk=/(?:^|\/)(?:CoursePanel|CourseLabs|AdvancedLab|TuningCareer|PurchasePanel|CompatCareerPanel|DonorYard)-[^/]+\.js$/;
 const browserLoad=page=>page.evaluate(()=>{
   const nav=performance.getEntriesByType('navigation')[0];
@@ -108,8 +108,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await expect(page.getByRole('button',{name:'Плохая масса',exact:true})).toHaveCount(0);
   await closePanel(page);
   // Optional actual hand-held observation; no panel/diagram measurement or proof gate.
-  await walkToFast(page,-1.9,3.5);await walkToFast(page,-1.9,-1.8);
-  await aimAndUseFast(page,meter.x,meter.y,meter.z,'Мультиметр');await bagTool(page,'meter',{restore:false});
+  await expect(page.getByTestId('bag-open-world')).toBeVisible();await bagTool(page,'meter',{restore:false});
   const meterMode=page.getByTestId('hud-meter-mode'),meterSettings=page.getByTestId('hud-settings-meter'),railToggle=page.getByTestId('hud-rail-toggle');
   await expect(meterMode).toBeHidden();await expect(meterSettings).toHaveAttribute('aria-expanded','false');
   await meterSettings.click();await expect(meterMode).toBeVisible();await expect(meterMode).toHaveValue('V');await meterSettings.click();await expect(meterMode).toBeHidden();

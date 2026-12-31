@@ -20,7 +20,7 @@ import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harness
 import './harness-world.css';
 import {text,type TextUid} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
-import {createWorldProjection,multimeter,npcById,masterAnchor,orderBoardAnchor} from './data/worldCatalog';
+import {createWorldProjection,npcById,masterAnchor,orderBoardAnchor} from './data/worldCatalog';
 import {createNpcVisualFactory} from './NpcVisual';
 import {requireOrder,vehicleBodyProfileFor,vehicleModelUidFor,vehicleVisualStyleFor} from './data/orderCatalog';
 import {generatorUpgradeResult} from './generatorUpgrade';
@@ -53,13 +53,13 @@ import {sceneSpawn,type SceneSpawnId} from './sceneSpawn';
 import {canWalk,zoneUid,type WorldInteract} from './world';
 import {isStarterCase,isRelayCase,isMixtureCase,isSignalCase,isSleepCase,isChargeCase,isBodyCase,isSensorCase,lampVoltage,headlampPowered,starterVoltage,voltage,POINTS,type GameState,type Point} from './model';
 
-export type InteractId = 'master'|'tool'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'sensorService'|'sleepService'|'mixtureService'|'signalService'|'mechanicalService'|'timingService'|'timingReferenceService'|'harnessService'|'bodyService'|'chargeService'|'relayServiceK1'|'relayServiceS1'|'fuseService'|'groundService'|'ignitionService'|'ignitionElectronicService'|'injectorService'|'relayUpgradeService'|'starterGroundService'|'starterFeedService'|'starterBatteryService';
+export type InteractId = 'master'|Point|'bench'|'notice'|'recordMeter'|'clearMeter'|'clampZero'|'clampReverse'|'repairTarget'|'advancedLab'|WorldInteract|ClampWire|HarnessWorldId|SmokeWorldId|'scannerCabin'|'ntcConnector'|'ntcService'|'sensorService'|'sleepService'|'mixtureService'|'signalService'|'mechanicalService'|'timingService'|'timingReferenceService'|'harnessService'|'bodyService'|'chargeService'|'relayServiceK1'|'relayServiceS1'|'fuseService'|'groundService'|'ignitionService'|'ignitionElectronicService'|'injectorService'|'relayUpgradeService'|'starterGroundService'|'starterFeedService'|'starterBatteryService';
 interface Props {state:GameState;smoke:SmokeSession;portableFixture:PortableState;onInteract:(id:InteractId,input?:ActionInput,control?:string)=>void;onInteractionMiss?:(input:ActionInput,control:string)=>void;onMeterMode:(mode:InstrumentMode)=>void;onLampAction:(action:LampAction)=>void;onJumperAction:(action:JumperAction)=>void;onBag:()=>void;onVehicleCommand:(id:string)=>void;allowMeterSelector:boolean;presentation?:PresentationPort;debugVisualRef?:{current:DebugVisualRenderPort|null};spawn?:SceneSpawnId;inputBlocked?:boolean;onZoneChange?:(uid:string)=>void}
 type MarkerCue={visual:T.Object3D;ring:T.Mesh<T.RingGeometry,T.MeshBasicMaterial>;color:string};
 type Target = {mesh:T.Object3D;id:InteractId;label:string;marker?:MarkerCue};
 
 export default function Workshop({state,smoke,portableFixture,onInteract,onInteractionMiss,onMeterMode,onLampAction,onJumperAction,onBag,onVehicleCommand,allowMeterSelector,presentation,debugVisualRef,spawn='workshop',inputBlocked=false,onZoneChange}:Props){
- const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel,multimeterLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
+ const {npcSceneRecords,npcLabel,clientLabel,placeLabel,worldObjectLabel}=createWorldProjection((uid:TextUid)=>text(uid,presentation));
  const zone=(z:number,x:number)=>placeLabel(zoneUid(z,x));
  const host=useRef<HTMLDivElement>(null),meterModeRef=useRef<HTMLSelectElement>(null);
  const stateRef=useRef(state), actionRef=useRef(onInteract),missRef=useRef(onInteractionMiss); stateRef.current=state;actionRef.current=onInteract;missRef.current=onInteractionMiss;
@@ -295,9 +295,6 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   for(const x of [-4.25,-3.05])for(const z of [-3.2,-1.3])box(x,.43,z,.09,.8,.09,'#35484c');
   box(-4.55,1.72,-2.3,.08,1.05,2.25,'#465958');
   addPegboardProps(scene);
-  const tool=box(-3.45,1.03,-2.0,.30,.16,.42,'#d6a549');
-  box(-3.45,1.13,-2.04,.21,.022,.15,'#202c2c');box(-3.45,1.13,-1.91,.085,.025,.085,'#514b44');
-  register(tool,'tool',multimeterLabel('interaction')); marker(multimeter.marker.x,multimeter.marker.y,multimeter.marker.z,'tool',multimeterLabel('name'));
   const cancelWorkbenchProps=addWorkbenchProps(scene,renderer.domElement);
   const stand=box(-3.8,1.28,-3.5,.85,.8,.12,'#46666b');register(stand,'bench','Учебный стенд');txt('УЧЕБНЫЙ СТЕНД',.76,.17,-3.8,1.58,-3.426);marker(-3.8,1.8,-3.25,'bench','Учебный стенд');
   for(let i=0;i<4;i++){const lamp=box(-4.10+i*.19,1.24,-3.40,.10,.12,.035,i%2?'#d4b46b':'#7d9e81');void lamp;}

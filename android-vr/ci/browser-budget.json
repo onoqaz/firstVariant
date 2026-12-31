@@ -1,16 +1,8 @@
 {
   "schema": 1,
-  "profile": "W125-vehicle-command-charge",
-  "families": {
-    "charge": [
-      "order.0016"
-    ]
-  },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "profile": "W126-meter-bag-only",
+  "families": {},
+  "systems": {},
   "smoke": true,
   "course": "none"
 }
