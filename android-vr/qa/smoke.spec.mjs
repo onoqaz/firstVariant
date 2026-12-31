@@ -121,6 +121,12 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await aimAndUseFast(page,...groundSource.probe.position,groundSource.probe.label);
   await expect(page.getByTestId('hud-meter')).toContainText('9.20');
   await canvas.focus();await page.keyboard.press('r');await expect(page.getByTestId('hud-meter-records')).toContainText('1');
+  // Current from the same resistive branch as the 9.20 V measurement.
+  await canvas.focus();await page.keyboard.press('q');await meterSettings.click();await meterMode.selectOption('clamp');
+  await page.getByTestId('hud-clamp-zero').click();await meterSettings.click();
+  await aimAndUseFast(page,.68,1.01,.80,'Провод правой фары');
+  await expect(page.getByTestId('hud-meter')).toContainText('3.07');
+  await canvas.focus();await page.keyboard.press('q');await meterSettings.click();await meterMode.selectOption('V');await meterSettings.click();
   await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
   // Simulate one genuine old v1 observation by removing only its new

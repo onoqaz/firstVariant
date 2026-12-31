@@ -27,7 +27,7 @@ export type InstrumentUnit='В'|'В AC'|'мВ'|'А'|'мА'|'Ω';
 // and two read-only simulation queries; it cannot reach XP, save or NPC state.
 export type InstrumentCircuitState=Readonly<Pick<GameState,'variant'|'repaired'|'lights'|'isolated'|'chargeMode'|'generatorUpgradeWork'|'doorPosition'|'sleepMinutes'|'sleepWork'|'ntcTemp'|'ntcUnplugged'|'sensorMode'>> & {readonly trim?:Readonly<Pick<NonNullable<GameState['trim']>,'mode'>>};
 export type MeterReadState=InstrumentCircuitState&Readonly<Pick<GameState,'tool'|'mode'|'red'|'black'|'clampWire'|'clampSetup'>>;
-export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number;relayResistance?(red:Point,black:Point):number|null}
+export interface CircuitReadPort {classicVoltage(red:Point,black:Point):number;lampVoltage():number;lampCurrent?():number|undefined;relayResistance?(red:Point,black:Point):number|null}
 export type InstrumentReading={mode:Exclude<InstrumentMode,'off'>;red:Point|null;black:Point|null;wire:ClampWire|null;value:number;unit:InstrumentUnit;context:string;afterRepair:boolean;clampDirection?:ClampDirection};
 export const isCharge=(f:Fault)=>inFamily(f,'charge');
 const isGeneratorUpgrade=(f:Fault)=>inFamily(f,'generator-upgrade');
@@ -118,7 +118,8 @@ export function readMeter(s:MeterReadState,port:Readonly<CircuitReadPort>):{valu
  if(!s.tool||s.mode==='off')return null;
  if(s.mode==='clamp'){
   const setup=clampSetupFor(s);if(!setup.zeroed||!s.clampWire)return null;
-  const reading=clampReading(s,s.clampWire,port.lampVoltage());
+  const current=s.clampWire==='lampWire'?port.lampCurrent?.():undefined;
+  const reading=current===undefined?clampReading(s,s.clampWire,port.lampVoltage()):{value:round(current,2),unit:'А' as const};
   return reading?{...reading,value:reading.value===0?0:reading.value*setup.direction}:null;
  }
  if(!s.red||!s.black||!meterPoints(s.variant).includes(s.red)||!meterPoints(s.variant).includes(s.black))return null;

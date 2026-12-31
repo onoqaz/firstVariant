@@ -54,18 +54,18 @@ export function controls(page) {
 export const playerSlots=page=>page.evaluate(()=>['contact-save-v1','contact-save-backup-v1'].map(key=>localStorage.getItem(key)));
 /** This port initializes a legitimate empty diagnostic fixture. It never writes measurements,
  * diagnosis, repair, money, badges, progress or a player save. All evidence uses UI controls. */
-export async function openDebug(page,testInfo,{uid,caseId}) {
+export async function openDebug(page,testInfo,{uid,caseId,ownedLamp=false}) {
   testInfo.annotations.push({type:'order-uid',description:uid});
   await page.goto('/?debug=1');
   await expect(page.getByTestId('debug-session')).toBeVisible();
   await expect.poll(()=>page.evaluate(()=>typeof window.contactDebug)).toBe('object');
-  const order=await page.evaluate(({uid,caseId})=>{
+  const order=await page.evaluate(({uid,caseId,ownedLamp})=>{
     const api=window.contactDebug,orders=api.listOrders();
     const entry=orders.find(x=>x.uid===uid&&x.caseId===caseId);
     if(!entry||new Set(orders.map(x=>x.uid)).size!==orders.length)throw Error('Missing/ambiguous canonical scenario UID: '+uid);
-    api.loadOrder(uid,'diagnose');
+    api.loadOrder(uid,'diagnose',ownedLamp);
     return entry;
-  },{uid,caseId});
+  },{uid,caseId,ownedLamp});
   await openPanel(page);
   const card=page.getByTestId('client-card');
   await expect(card).toHaveAttribute('data-order-uid',uid);

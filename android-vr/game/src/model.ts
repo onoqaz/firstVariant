@@ -2,7 +2,7 @@ import {ntcWorkInitial,ntcWorkReduce,ntcWorkResolved,ntcFunctional,validNtcWork,
 import {ntcConnectorProblem,ntcScanProblem,ntcResistanceProblem,ntcVoltageProblem,ntcMeterKind} from './ntcModel';
 import {mechanicalReady,observeMechanical,validMechanicalRecord,type MechanicalRequest} from './mechanicalEvidence';
 import {newShortWork,reduceShort,shortOpen,shortReady,shortResolved,shortAssembled,shortInstruction,validShortWork,type ShortWork,type ShortAction} from './shortModel';
-import {headlampVoltages,lampEvidencePort,lampProof,lampRetest} from './headlampModel';
+import {headlampSnapshot,relativeLampPower,lampEvidencePort,lampProof,lampRetest,type LampCondition} from './headlampModel';
 import {usesHintLadder,nextHintCursor,hintMethod,validMentorHint,type MentorHintCursor} from './hintLadder';
 import {STORY,storyOverview,chooseStoryEnding,validStoryEnding,type StoryEnding,type StoryEndingUid,type StoryInput} from './storyModel';
 import {text,type TextUid} from './data/texts';
@@ -104,7 +104,20 @@ export function initialState(seed=0):GameState {
     lights:false,repaired:false,isolated:false,tool:false,mode:'off',red:null,black:null,next:'red',clampWire:null,clampSetup:freshClamp(),instrumentReadings:[],
     readings:[],guess:null,hints:0,xp:0,cash:0,shopKnown:false,ownedLamp:false,knownNPCs:[],history:[],advancedBadges:[],courseBadges:[],readCourseModules:[],mixture:[],signal:[],...(isSignalCase(order.fault)?{mechanicalProtocol:true as const}:{}),sleep:[],sleepMinutes:0,charge:[],chargeMode:'off',body:[],doorPosition:'A',...(order.fault==='fuse'?{shortWork:newShortWork()}:{}),...(isIgnitionCase(order.fault)?{ignitionWork:ignitionInitial()}:{}),...(isInjectorCase(order.fault)?{injectorWork:injectorInitial()}:{}),...(isRelayUpgradeCase(order.fault)?{relayUpgradeWork:relayUpgradeInitial()}:{}),...(isIgnitionUpgradeCase(order.fault)?{ignitionUpgradeWork:ignitionUpgradeInitial()}:{}),...(isGeneratorUpgradeCase(order.fault)?{generatorUpgradeWork:generatorUpgradeInitial()}:{}),...(isBodyCase(order.fault)?{doorWork:newDoorWork()}:{}),sensor:[],sensorMode:'A',...(isNtc(order.fault)?{ntc:[],ntcTemp:20 as const,ntcUnplugged:false}:{}),...(isTiming(order.fault)?{timingMode:'idle' as const,timingRecords:[]}:{}),...(isMixtureCase(order.fault)?{trim:initialTrim(),scanner:freshScanner()}:{}),message:'Первый день на СТО. Познакомься с мастером.'};
 }
-export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'|'relayUpgradeWork'>):Record<ClassicPoint,number> {
+type ClassicCircuitState=Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'|'relayUpgradeWork'>&Partial<Pick<GameState,'contactWork'|'harness'|'shortWork'|'lampMode'|'red'|'black'>>;
+function lampCondition(s:ClassicCircuitState):LampCondition{
+ // Modern physical work is authoritative; the old flag is only a legacy save fallback.
+ if(s.variant==='ground'&&s.contactWork)return contactOpen(s.contactWork)?'disconnected':contactResolved(s.contactWork,'ground')?'healthy':'faulted';
+ if(isHarnessFault(s.variant)&&s.harness)return s.harness.ends.length?'disconnected':harnessResolved(s.harness,s.variant)?'healthy':'faulted';
+ if(s.variant==='fuse'&&s.shortWork)return s.shortWork.fuse==='removed'?'disconnected':s.shortWork.fuse==='new'&&(shortResolved(s.shortWork)||!s.lights)?'healthy':'faulted';
+ return s.repaired?'healthy':'faulted';
+}
+function classicLampSnapshot(s:ClassicCircuitState,forceAuxiliary=false){
+ const auxiliary=forceAuxiliary||s.lampMode==='load'&&pairPoints(s.red??null,s.black??null,'lampPlus','lampMinus');
+ const profile=lampFaultFor(s.variant);
+ return headlampSnapshot({loaded:s.lights,condition:lampCondition(s),isolated:s.isolated,auxiliary},profile);
+}
+export function voltages(s:ClassicCircuitState):Record<ClassicPoint,number> {
   // Classic fixture dispatch; headlamp parameters/evidence share the authored circuit profile.
   if(s.isolated)return {batteryPlus:0,batteryMinus:0,fuseIn:0,fuseOut:0,lampPlus:0,lampMinus:0,starterPlus:0,starterMinus:0,relayIn:0,relayOut:0,relayCoil:0,relayReturn:0};
   if(isRelayUpgradeCase(s.variant)){const x=relayUpgradeVoltage(s);return {batteryPlus:x.source,batteryMinus:0,fuseIn:x.source,fuseOut:x.source,lampPlus:x.plus,lampMinus:x.minus,starterPlus:x.source,starterMinus:0,relayIn:x.source,relayOut:x.plus,relayCoil:s.lights?x.source:0,relayReturn:0};}
@@ -120,17 +133,18 @@ export function voltages(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolate
     return {batteryPlus:terminal,batteryMinus:0,fuseIn:terminal,fuseOut:terminal,lampPlus:terminal,lampMinus:0,
       starterPlus:branch.starterPlus,starterMinus:branch.starterMinus,relayIn:terminal,relayOut:0,relayCoil:0,relayReturn:0};
   }
-  const lamp=headlampVoltages({loaded:s.lights,repaired:s.repaired,isolated:s.isolated},lampFaultFor(s.variant));
+  const lamp=classicLampSnapshot(s).nodes;
   return {...lamp,starterPlus:lamp.batteryPlus,starterMinus:0,relayIn:lamp.batteryPlus,relayOut:0,relayCoil:0,relayReturn:0};
 }
-export function voltage(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'|'relayUpgradeWork'>,red:Point,black:Point):number {
+export function voltage(s:ClassicCircuitState,red:Point,black:Point):number {
   const v=voltages(s); return Math.round(((v[red as ClassicPoint]??0)-(v[black as ClassicPoint]??0))*100)/100;
 }
 export function lampVoltage(s:GameState):number { return Math.abs(voltage(s,'lampPlus','lampMinus')); }
+export const headlampBrightness=(s:GameState)=>lampFaultFor(s.variant)?classicLampSnapshot(s).mainRelative:relativeLampPower(lampVoltage(s));
 export const headlampPowered=(s:GameState)=>!isIgnitionCase(s.variant)&&!isIgnitionUpgradeCase(s.variant)&&!isInjectorCase(s.variant)&&!isGeneratorUpgradeCase(s.variant)&&!s.isolated&&(isRelayCase(s.variant)?lampVoltage(s)>.1:s.lights);
 export function starterVoltage(s:GameState):number { return Math.abs(voltage(s,'starterPlus','starterMinus')); }
 export function meterReading(s:GameState):{value:number;unit:InstrumentUnit}|null{
- return readMeter(s,{classicVoltage:(red,black)=>voltage(s,red,black),lampVoltage:()=>lampVoltage(s),relayResistance:(red,black)=>relayContinuity(s,red,black)===0?0:null});
+ return readMeter(s,{classicVoltage:(red,black)=>voltage(s,red,black),lampVoltage:()=>lampVoltage(s),lampCurrent:()=>lampFaultFor(s.variant)?classicLampSnapshot(s).mainCurrent:undefined,relayResistance:(red,black)=>relayContinuity(s,red,black)===0?0:null});
 }
 export function meterText(s:GameState){const r=meterReading(s);return r?r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2):s.tool&&s.mode==='ohm'&&isRelayCase(s.variant)&&s.red&&s.black&&relayContinuity(s,s.red,s.black)==='OL'?'OL':'— —';}
 function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReading>>):GameState{
@@ -175,16 +189,15 @@ function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReadi
 export const LAMP_PRICE=450;
 // Separate momentary 6 Ω test lamp, connected only across the fictional right headlamp terminals.
 // When the main 3 Ω lamp is on, both loads are in parallel. This never writes DMM evidence.
-export function controlLamp(s:Pick<GameState,'variant'|'lights'|'repaired'|'isolated'|'jumper'|'relayUpgradeWork'>):NonNullable<GameState['lastLamp']>{
- const fault=s.repaired?null:s.variant;
- // The same modeled relay output powers the main lamps and the optional load;
- // a connected temporary link can supply this branch without a command.
+export function controlLamp(s:ClassicCircuitState):NonNullable<GameState['lastLamp']>{
  const relayVoltage=isRelayCase(s.variant)?Math.abs(voltage(s,'lampPlus','lampMinus')):null;
+ const profile=lampFaultFor(s.variant);
+ // Relay fixtures retain their independent commanded/jumper behavior. For a
+ // classic branch the load itself participates in the same circuit as the DMM.
  const mainLoad=relayVoltage!==null?relayVoltage>.1:s.lights;
- const open=s.isolated||isStarterCase(s.variant)||isMixtureCase(s.variant)||isSignalCase(s.variant)||isTiming(s.variant)||isSleepCase(s.variant)||isChargeCase(s.variant)||isBodyCase(s.variant)||isSensorCase(s.variant)||isNtc(s.variant)||(isRelayCase(s.variant)&&!mainLoad)||fault==='fuse'||fault==='wire';
- const r=mainLoad?2:6, contact=(fault==='ground'||fault==='supply')?3*3.2/9.2:0;
- const v=open?0:(relayVoltage??12.4*r/(r+contact));
- const relative=Math.round(100*(v/12.4)**2);
+ const sample=profile?classicLampSnapshot(s,true):null;
+ const v=sample?.terminalVoltage??relayVoltage??0;
+ const relative=Math.round(100*relativeLampPower(v));
  return {voltage:Math.round(v*100)/100,relative,condition:relative<1?'off':relative<90?'dim':'bright',mainLoad};
 }
 // The bicolor probe is a high-impedance-style indicator in this fictional

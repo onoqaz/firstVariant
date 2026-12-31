@@ -1,9 +1,23 @@
 {
   "schema": 1,
-  "profile": "W142-whole-vehicle-fuel-causality",
-  "families": {},
+  "profile": "W143-headlamp-shared-circuit",
+  "families": {
+    "ground": [
+      "order.0001"
+    ],
+    "light": [
+      "order.0003"
+    ],
+    "wire": [
+      "order.0002",
+      "order.0004"
+    ],
+    "relay": [
+      "order.0008"
+    ]
+  },
   "systems": {
-    "sandbox-drive": [
+    "world-economy": [
       "all"
     ]
   },

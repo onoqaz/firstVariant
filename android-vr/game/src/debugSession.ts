@@ -32,7 +32,7 @@ export interface ContactDebugApi{
  listNpcs():DebugNpc[];
  listCompatibilityJobs():DebugCompatibility[];
  loadCompatibility(uid:string):DebugSummary;
- loadOrder(uid:string,phase?:DebugPhase):DebugSummary;
+ loadOrder(uid:string,phase?:DebugPhase,ownedLamp?:boolean):DebugSummary;
  setEntityText(uid:string,value:string):void;
  setVehicleColor(uid:string,color:string):void;
  setNpcName(uid:string,name:string):void;
@@ -51,9 +51,10 @@ function plainValue(value:unknown):string{
  if(typeof value!=='string'||!value.trim()||value.length>500||/[\u0000-\u0008\u000b-\u001f\u007f]/u.test(value))throw new TypeError('Требуется непустой обычный текст до 500 символов.');
  return value;
 }
-function createFixture(order:DebugOrder,phase:DebugPhase):GameState{
+function createFixture(order:DebugOrder,phase:DebugPhase,ownedLamp=false):GameState{
+ if(typeof ownedLamp!=='boolean')throw new TypeError('Комплектация отладочного набора: true или false.');
  if(phase!=='intro'&&phase!=='diagnose')throw new RangeError('Доступные стартовые этапы: intro, diagnose. Ремонт и контроль требуют доказательства.');
- let state=reduce(initialState(order.seed),{type:'practiceSetup',seed:order.seed,ownedLamp:false,shopKnown:false});
+ let state=reduce(initialState(order.seed),{type:'practiceSetup',seed:order.seed,ownedLamp,shopKnown:ownedLamp});
  if(phase==='diagnose')state=reduce(state,{type:'start',seed:order.seed});
  if(!state.practice||state.phase!==phase||state.xp!==0||state.cash!==0)throw new Error('Не создана изолированная тренировочная карточка.');
  return state;
@@ -89,10 +90,10 @@ export function createDebugSession(catalog:DebugCatalogPort){
    const state={...createFixture(order,'intro'),debugActivity:'compatibility' as const,compatCareer:compatInitial(job.index)};
    r.replaceFixture(state);return r.summary();
   },
-  loadOrder:(uid:string,phase:DebugPhase='intro')=>{
+  loadOrder:(uid:string,phase:DebugPhase='intro',ownedLamp=false)=>{
    const r=port(),order=typeof uid==='string'?catalog.orders().find(x=>x.uid===uid):undefined;
    if(!order)throw new RangeError('Неизвестный UID заказа. Используй listOrders().');
-   const state=createFixture(order,phase);
+   const state=createFixture(order,phase,ownedLamp);
    r.replaceFixture(state);
    return r.summary();
   },

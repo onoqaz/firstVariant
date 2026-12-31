@@ -14,23 +14,38 @@ type Segment=SegmentBase&({effect:'resistive';deltaNodes:Readonly<Partial<Record
 const segments=segmentData as unknown as Readonly<Record<LampSegmentUid,Segment>>;
 const circuit=circuits['circuit.headlamp'];
 export type LampFaultProfile=Readonly<{segmentUid:LampSegmentUid;voltageDrop:number}>;
-export type LampCircuitState=Readonly<{loaded:boolean;repaired:boolean;isolated?:boolean}>;
-export function headlampVoltages(state:LampCircuitState,profile?:LampFaultProfile):Record<LampPoint,number>{
- // Baseline and open-node behavior intentionally preserve the original idealized
- // model, including referenced open branches and source voltage with load off.
- const v=state.isolated?0:circuit.sourceVoltage;
- const values=Object.fromEntries(Object.entries(circuit.nodes).map(([point,role])=>[point,role==='source'?v:0])) as Record<LampPoint,number>;
- if(state.isolated||state.repaired||!profile)return values;
- const segment=segments[profile.segmentUid];
- if(segment.effect==='open'){
-  for(const p of segment.zeroNodes)values[p]=0;
- }else if(state.loaded){
-  const load=circuit.filamentOhms,bad=load*profile.voltageDrop/(v-profile.voltageDrop);
-  const drop=v/(load+bad)*bad;
-  for(const [p,sign] of Object.entries(segment.deltaNodes))values[p as LampPoint]+=sign! * drop;
+// The authored voltage drop calibrates a single series resistance; it is not
+// a prerecorded reading. Main and auxiliary loads share the same terminal state.
+// Floating points retain the fixture's ideal reference convention, not a real
+// vehicle's unspecified open-circuit voltages or nonlinear filament curve.
+export type LampCondition='healthy'|'faulted'|'disconnected';
+export type LampCircuitState=Readonly<{loaded:boolean;repaired?:boolean;condition?:LampCondition;isolated?:boolean;auxiliary?:boolean}>;
+export const HEADLAMP_SOURCE=circuit.sourceVoltage;
+export const HEADLAMP_FILAMENT=circuit.filamentOhms;
+export const TEST_LAMP_OHMS=6;
+export const relativeLampPower=(voltage:number)=>(voltage/HEADLAMP_SOURCE)**2;
+export function headlampSnapshot(state:LampCircuitState,profile?:LampFaultProfile){
+ const v=state.isolated?0:HEADLAMP_SOURCE;
+ const condition=state.condition??(state.repaired?'healthy':'faulted');
+ const segment=profile&&segments[profile.segmentUid];
+ const defective=!!segment&&condition!=='healthy';
+ const open=defective&&(condition==='disconnected'||segment.effect==='open');
+ const resistance=defective&&segment.effect==='resistive'&&!open&&profile
+  ?HEADLAMP_FILAMENT*profile.voltageDrop/(HEADLAMP_SOURCE-profile.voltageDrop):0;
+ const conductance=(state.loaded?1/HEADLAMP_FILAMENT:0)+(state.auxiliary?1/TEST_LAMP_OHMS:0);
+ const totalCurrent=open||!v?0:v*conductance/(1+resistance*conductance);
+ const drop=totalCurrent*resistance;
+ const nodes=Object.fromEntries(Object.entries(circuit.nodes).map(([point,role])=>[point,role==='source'?v:0])) as Record<LampPoint,number>;
+ if(defective&&segment){
+  if(segment.effect==='open'){for(const p of segment.zeroNodes)nodes[p]=0;}
+  else for(const [p,sign] of Object.entries(segment.deltaNodes))nodes[p as LampPoint]+=sign!*(open?v:drop);
  }
- return values;
+ const terminalVoltage=Math.abs(nodes.lampPlus-nodes.lampMinus);
+ const mainCurrent=state.loaded?terminalVoltage/HEADLAMP_FILAMENT:0;
+ const auxiliaryCurrent=state.auxiliary?terminalVoltage/TEST_LAMP_OHMS:0;
+ return {nodes,terminalVoltage,mainCurrent,auxiliaryCurrent,totalCurrent,mainRelative:state.loaded?relativeLampPower(terminalVoltage):0,auxiliaryRelative:state.auxiliary?relativeLampPower(terminalVoltage):0};
 }
+export const headlampVoltages=(state:LampCircuitState,profile?:LampFaultProfile)=>headlampSnapshot(state,profile).nodes;
 export type LampEvidenceDefinition=Readonly<{id:string;labelTextUid:TextUid;points:LampPair}>;
 export type VoltageObservation=Readonly<{red:string;black:string;value:number;lights:boolean;afterRepair:boolean}>;
 // Only actual recorded voltage observations: no GameState, NPC, inventory,
