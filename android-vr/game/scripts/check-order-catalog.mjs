@@ -147,7 +147,8 @@ for(const [uid,n]of Object.entries(npcs))if(n.visual!==undefined){
  const v=n.visual;assert.ok(Number.isFinite(v.x)&&Number.isFinite(v.z)&&typeof v.rotatingClearance==='boolean','NPC visual component '+uid);
  assert.match(v.color,/^#[0-9a-f]{6}$/i);assert.match(v.capColor,/^#[0-9a-f]{6}$/i);
 }
-for(const [uid,t]of Object.entries(tools))assert.ok(['x','y','z'].every(axis=>Number.isFinite(t.marker?.[axis])),'tool marker '+uid);
+// Portable bag tools have no world marker. If a fixed marker is authored, validate all coordinates.
+for(const [uid,t]of Object.entries(tools))if(t.marker!==undefined)assert.ok(['x','y','z'].every(axis=>Number.isFinite(t.marker?.[axis])),'tool marker '+uid);
 // The story must be reachable by a varied subset of the existing career;
 // no fictional rewards, required all-catalog grind or dangling final skills.
 for(const [uid,story] of Object.entries(tables.stories)){
