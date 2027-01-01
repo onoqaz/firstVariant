@@ -1,0 +1,15 @@
+{
+  "uid": "event.a059-m31-nissan-cvt",
+  "entity": "course.module-31",
+  "op": 2,
+  "state": "active",
+  "summary": "Qashqai J10 MR20DE RE0F10A: различие P1777 цепи шагового привода и P1778 функционального отклика; STM STEP/GEAR RATIO, не прямое измерение хода.",
+  "reason": "Конкретный OEM пример дополняет уже существующую схему CVT без второй схемы и повторной теории; вопрос 3 уточнён без смены QID.",
+  "ref": "bad7388879c07fe41f9b6a1f299d7059ec4a1d7b",
+  "related": [
+    "work.vehicle-fleet",
+    "course.module-31"
+  ],
+  "next": "Общий релиз с игрой, мобильное чтение; Nissan Qashqai J10 после W220.",
+  "at": "2027-01-01T22:45:21.811Z"
+}
