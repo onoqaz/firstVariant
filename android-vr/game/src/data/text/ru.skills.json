@@ -30,5 +30,7 @@
   "text.skill.adaptation.name": "Инженерная адаптация",
   "text.skill.adaptation.description": "Подбор совместимых компонентов, смета, обратимость и функциональный контроль.",
   "text.skill.ke.name": "Механический впрыск KE",
-  "text.skill.ke.description": "Рабочее и остаточное давление, горячий пуск."
+  "text.skill.ke.description": "Рабочее и остаточное давление, горячий пуск.",
+  "text.skill.mapped-cooling.name": "Управляемое охлаждение",
+  "text.skill.mapped-cooling.description": "Цель ЭБУ, ток нагревателя, циркуляция и температура."
 }

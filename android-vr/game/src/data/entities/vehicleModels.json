@@ -97,5 +97,24 @@
     "noteTextUid": "text.vehicle.model.mb-w201-190e.note",
     "historySource": "https://media.mercedes-benz.com/en/article/ced8c5a0-ceee-4901-97d2-e5b1ed70fd7f",
     "transmissionUid": "gearbox.mb-w201-4mt"
+  },
+  "vehicle.model.skoda-octavia-a4-bfq": {
+    "nameTextUid": "text.vehicle.model.skoda-octavia-a4-bfq.name",
+    "engineUid": "engine.skoda-bfq",
+    "bodyProfile": "liftback",
+    "visualStyle": "octavia-a4",
+    "compatibleFamilyUids": [
+      "family.mapped-cooling"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "diagnosticsTextUid": "text.vehicle.model.skoda-octavia-a4-bfq.diagnostics",
+    "noteTextUid": "text.vehicle.model.skoda-octavia-a4-bfq.note",
+    "historySource": "https://www.skoda-storyboard.com/en/models/octavia/first-sketches-of-the-innovated-octavia-take-a-look/",
+    "transmissionUid": "gearbox.vw-01m-4at"
   }
 }

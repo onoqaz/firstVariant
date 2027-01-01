@@ -1,6 +1,7 @@
 import {generatorUpgradeCost,generatorUpgradeResult} from './generatorUpgrade';
 import {ignitionUpgradeCost,ignitionUpgradeResult} from './ignitionUpgrade';
 import {relayUpgradeCost,relayUpgradeVoltage} from './relayUpgrade';
+import {mappedCurrent,mappedReading,mappedRequest,mappedTarget,mappedStatus} from './mappedCooling';
 import {kePressure} from './keWork';
 import {injectorResult,injectorPulse} from './injectorWork';
 import {ignitionResult} from './ignitionWork';
@@ -85,6 +86,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.generatorUpgradeWork){const r=generatorUpgradeResult(s);return {open:s.generatorUpgradeWork.open,installed:s.generatorUpgradeWork.installed.length,connected:s.generatorUpgradeWork.connected.length,cost:generatorUpgradeCost(s.generatorUpgradeWork),mode:s.chargeMode||'off',output:r.output,net:r.net,lamp:r.lamp};}
  if(s.ignitionUpgradeWork)return {open:s.ignitionUpgradeWork.open,removed:s.ignitionUpgradeWork.removed.length,installed:s.ignitionUpgradeWork.installed.length,connected:s.ignitionUpgradeWork.connected.length,cost:ignitionUpgradeCost(s.ignitionUpgradeWork),status:ignitionUpgradeResult(s)};
  if(s.relayUpgradeWork)return {open:s.relayUpgradeWork.open,groundOpen:s.relayUpgradeWork.groundOpen,installed:s.relayUpgradeWork.installed,partCount:Object.keys(s.relayUpgradeWork.parts).length,connections:s.relayUpgradeWork.links.length,cost:relayUpgradeCost(s.relayUpgradeWork),lampVoltage:relayUpgradeVoltage(s).lamp};
+ if(s.mappedWork){const w=s.mappedWork;return {stage:w.removed?'removed':'assembled',target:w.removed,status:mappedStatus(w),mode:w.mode,meterHeld:w.meterHeld,...(w.scannerConnected?{temp:w.heat,value:mappedTarget(w),point:'engine',command:mappedRequest(w)}:{}),...(w.meterPoint?{observed:mappedReading(w),...(w.meterPoint==='circuit'?{relative:mappedCurrent(w)}:{})}:{})};}
  if(s.keWork)return {target:s.keWork.removed,stage:s.keWork.removed?'removed':'assembled',status:s.keWork.engine,temp:s.keWork.temperature,connected:s.keWork.connected,meterHeld:s.keWork.held,...(s.keWork.connected?{value:kePressure(s.keWork)}:{})};
  if(s.injectorWork)return {target:s.injectorWork.target,connected:s.injectorWork.connected,testerHeld:s.injectorWork.held,response:injectorPulse(s.injectorWork,s.variant),status:injectorResult(s),replacedCount:s.injectorWork.serviced.length};
  if(s.ignitionWork)return {stage:s.ignitionWork.stage,target:s.ignitionWork.target,workedCount:s.ignitionWork.serviced.length,disconnected:s.ignitionWork.capOpen,status:ignitionResult(s)};

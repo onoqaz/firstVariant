@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="22"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-22').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','22');
- const m22=material.getByTestId('course-source-text');for(const label of ['Трамблёр: кто задаёт момент искры, а кто её распределяет','Наличие трамблёра не доказывает механическую регулировку момента','Не переносите ожидаемую форму, уровень питания, рабочий фронт или распиновку Холла на индуктивный датчик'])await expect(m22).toContainText(label);
- const figure22=m22.locator('[data-course-figure="module_22/fig_06_distributor_signal_paths.svg"]');await figure22.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure22.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await figure22.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure22.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m22-distributor-paths',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="14"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-14').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','14');
+ const m14=material.getByTestId('course-source-text');for(const label of ['Термостат с электронным управлением','Это не электрическая грелка для антифриза','отказ нагревателя не равнозначен заклиниванию термостата в закрытом положении'])await expect(m14).toContainText(label);
+ const figure14=m14.locator('[data-course-figure="module_14/fig_05_mapped_thermostat.svg"]');await figure14.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure14.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await figure14.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure14.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m14-mapped-thermostat',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

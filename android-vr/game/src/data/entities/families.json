@@ -52,5 +52,8 @@
   },
   "family.ke": {
     "presentationId": "ke"
+  },
+  "family.mapped-cooling": {
+    "presentationId": "mapped-cooling"
   }
 }

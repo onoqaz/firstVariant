@@ -93,9 +93,10 @@ for(const [uid,v]of Object.entries(vehicles)){
 // This rejects a future accidental OBD/injection order for a stock 2101.
 for(const [uid,m] of Object.entries(tables.vehicleModels)){
  assert.ok(owns(visualProfiles.profiles,m.bodyProfile),'unknown model body '+uid);
- assert.ok(['generic','vaz-2101','vaz-21073','passat-b3','mercedes-w201'].includes(m.visualStyle),'unknown model visual style '+uid);
+ assert.ok(['generic','vaz-2101','vaz-21073','passat-b3','mercedes-w201','octavia-a4'].includes(m.visualStyle),'unknown model visual style '+uid);
  assert.ok(m.compatibleFamilyUids.length&&typeof m.capabilities?.onboardDiagnostics==='boolean'&&typeof m.capabilities?.engineControlUnit==='boolean'&&typeof m.capabilities?.genericObd2==='boolean','missing model diagnostic capabilities '+uid);
 }
+for(const [uid,g] of Object.entries(tables.transmissions))assert.ok(['manual','automatic'].includes(g.kind),'unknown transmission kind '+uid);
 for(const [uid,e] of Object.entries(tables.engines)){
  assert.ok([e.displacementCc,e.cylinders,e.powerKw,e.torqueNm,e.boreMm,e.strokeMm].every(n=>Number.isFinite(n)&&n>0),'invalid engine specs '+uid);
  assert.ok(typeof e.source==='string'&&e.source.startsWith('https://'),'missing source '+uid);

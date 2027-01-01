@@ -223,5 +223,14 @@
         "uid": "order.0037"
       }
     ]
+  },
+  {
+    "name": "mappedcooling",
+    "spec": "mappedcooling.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0038"
+      }
+    ]
   }
 ]

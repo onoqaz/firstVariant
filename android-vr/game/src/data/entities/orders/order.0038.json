@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0038",
+  "vehicleUid": "vehicle.0038",
+  "skillUid": "skill.mapped-cooling",
+  "faultUid": "fault.0038",
+  "complaintTextUid": "text.complaint.mappedCooling",
+  "quoteTextUid": "text.order.0038.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0022"
+  ]
+}

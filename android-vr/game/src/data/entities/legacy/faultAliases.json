@@ -35,5 +35,6 @@
   "ignitionUpgrade": "fault.0034",
   "generatorUpgrade": "fault.0035",
   "monoInjectorOpen": "fault.0036",
-  "keRetention": "fault.0037"
+  "keRetention": "fault.0037",
+  "mappedHeaterOpen": "fault.0038"
 }

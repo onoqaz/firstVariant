@@ -183,5 +183,10 @@
     "seed": 36,
     "caseId": "L2-KE-A",
     "fault": "keRetention"
+  },
+  "order.0038": {
+    "seed": 37,
+    "caseId": "L2-COOL-A",
+    "fault": "mappedHeaterOpen"
   }
 }

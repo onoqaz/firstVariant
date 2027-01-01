@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
 import {addVazClassicVisual,type ClassicVazStyle} from './Vaz2101Visual';
-import type {VehicleVisualStyle} from './data/vehicleCatalog';
+import type {VehicleVisualStyle,TransmissionKind} from './data/vehicleCatalog';
 
 /**
  * Visual shell of fictional compact workshop cars. Metres; front +Z,
@@ -85,7 +85,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(-.34,1.13,.035,.065,.052,.045,dashboard);
  box(-.34,1.095,.10,.04,.04,.15,dashboard);
  const shifter=add(car,new T.CylinderGeometry(.013,.017,.18,10),steel,0,1.015,-.19);shifter.rotation.z=.14;
- add(car,new T.SphereGeometry(.037,10,7),rubber,-.012,1.108,-.19);
+ const shiftKnob=add(car,new T.SphereGeometry(.037,10,7),rubber,-.012,1.108,-.19);
+ const autoSelector=new T.Group();car.add(autoSelector);autoSelector.visible=false;
+ box(0,.955,-.19,.16,.035,.29,trim,autoSelector);box(-.015,.976,-.19,.033,.012,.22,steel,autoSelector);box(.035,.978,-.19,.022,.01,.19,rubber,autoSelector);box(-.016,1.035,-.23,.043,.115,.046,steel,autoSelector);box(-.016,1.094,-.23,.095,.07,.06,dashboard,autoSelector);
  for(const sign of [-1,1]){
   box(sign*.686,.925,-.11,.044,.075,.68,cabinTrim);
   box(sign*.674,.956,-.17,.026,.032,.22,dashboard);
@@ -207,8 +209,27 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-1.99,1.79,.145,.135,trim,w201Trim);
  box(0,.66,-2.025,.34,.105,.018,reverseLamp,w201Trim);
+ // Octavia I facelift: central vertically slatted grille, separate
+ // swept-back lamp units, wider body-colour bumpers and liftback tail.
+ const octaviaTrim=new T.Group();octaviaTrim.name='octavia-a4-fascia';car.add(octaviaTrim);octaviaTrim.visible=false;
+ box(0,.46,1.981,1.78,.19,.13,bodyMaterial,octaviaTrim);
+ box(0,.454,2.047,.77,.093,.022,rubber,octaviaTrim);
+ box(0,.705,1.974,.61,.255,.064,steel,octaviaTrim);
+ box(0,.705,2.014,.55,.21,.025,rubber,octaviaTrim);
+ for(let i=0;i<9;i++)box(-.235+i*.059,.705,2.034,.018,.18,.015,steel,octaviaTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  box(sign*.61,.706,1.975,.54,.23,.058,trim,octaviaTrim);
+  const lens=box(sign*.60,.706,2.010,.48,.184,.036,lamp.material,octaviaTrim);lens.rotation.z=sign*.055;
+  box(sign*.80,.709,2.031,.075,.135,.015,reverseLamp,octaviaTrim);
+  box(sign*.65,.45,2.048,.21,.083,.023,rubber,octaviaTrim);
+  box(sign*.85,.52,-.03,.045,.07,1.58,moulding,octaviaTrim);
+  box(sign*.63,.69,-2.005,.45,.25,.053,rearLamp,octaviaTrim);
+  box(sign*.63,.70,-2.038,.42,.079,.014,reverseLamp,octaviaTrim);
+ }
+ box(0,.49,-1.986,1.79,.18,.12,bodyMaterial,octaviaTrim);
+ box(0,.66,-2.028,.39,.12,.016,reverseLamp,octaviaTrim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
@@ -221,7 +242,8 @@ export function addWorkshopVehicleShell(car:T.Group){
  const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
- return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin,setVisualStyle};
+ const setTransmissionKind=(kind:TransmissionKind)=>{autoSelector.visible=kind==='automatic';shifter.visible=shiftKnob.visible=!autoSelector.visible;};
+ return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin,setVisualStyle,setTransmissionKind};
 }
 
 /** Static, stylised under-bonnet structure; live terminals and repair parts
@@ -246,7 +268,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(-.19,1.127,1.70,.042,.026,brass);
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
- const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group();g.add(genericCore,rpCore,keCore);rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
+ const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore);bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
  const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
@@ -297,6 +319,29 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
   const curve=new T.CatmullRomCurve3([new T.Vector3(-.08+i*.015,1.205,1.36),new T.Vector3(-.02,1.31,1.25),new T.Vector3(-.04,1.30,z)]);
   add(keCore,new T.TubeGeometry(curve,12,.012,6,false),rubber);
  }
+ // BFQ transverse inline-four, four electric injectors with common rail,
+ // black intake runners and separate ignition module. Shared bay envelope.
+ coreBox(bfqCore,-.08,.985,.92,.76,.20,.44,steel);
+ coreBox(bfqCore,-.08,1.11,.92,.72,.10,.40,aluminium);
+ coreBox(bfqCore,-.08,1.21,.85,.65,.105,.28,dark);
+ coreBox(bfqCore,-.08,1.23,1.18,.66,.05,.075,aluminium);
+ for(let i=0;i<4;i++){
+  const x=-.33+i*.17;
+  coreBox(bfqCore,x,1.18,1.18,.038,.075,.05,brass);
+  coreBox(bfqCore,x,1.23,1.23,.05,.035,.042,rubber);
+  const curve=new T.CatmullRomCurve3([new T.Vector3(x,1.18,1.26),new T.Vector3(x,1.32,1.38),new T.Vector3(x,1.13,1.49)]);
+  add(bfqCore,new T.TubeGeometry(curve,12,.043,9,false),dark);
+ }
+ coreBox(bfqCore,-.08,1.10,1.48,.69,.13,.18,dark);
+ coreBox(bfqCore,.32,1.15,1.43,.16,.14,.16,aluminium);
+ coreBox(bfqCore,-.40,1.23,.73,.18,.10,.14,dark);
+ for(let i=0;i<4;i++){
+  const x=-.33+i*.17,curve=new T.CatmullRomCurve3([new T.Vector3(-.40+i*.027,1.29,.73),new T.Vector3(x,1.33,.76),new T.Vector3(x,1.27,.90)]);
+  add(bfqCore,new T.TubeGeometry(curve,10,.011,6,false),rubber);
+ }
+ // Thermostat housing is a distinct visual part with a connector, not an OEM placement.
+ coreRound(bfqCore,-.49,1.18,1.36,.075,.11,aluminium);
+ coreBox(bfqCore,-.49,1.26,1.36,.085,.055,.07,rubber);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -313,5 +358,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201';genericCore.visible=!rp&&!ke;rpCore.visible=rp;keCore.visible=ke;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4';genericCore.visible=!rp&&!ke&&!bfq;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;};
 }

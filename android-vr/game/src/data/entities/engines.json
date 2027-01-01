@@ -86,5 +86,28 @@
     "serviceSource": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
     "serviceSourceLabelTextUid": "text.engine.mb-m102-962.service-source",
     "ecuUid": "ecu.bosch-ke-jetronic"
+  },
+  "engine.skoda-bfq": {
+    "nameTextUid": "text.engine.skoda-bfq.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.wasted-spark-module",
+    "displacementCc": 1595,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 75,
+    "torqueNm": 148,
+    "boreMm": 81,
+    "strokeMm": 77.4,
+    "compressionRatio": 10.5,
+    "firingOrder": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_ltr./75_kw_engine_mechanical_components/technical_data/technical_data/",
+    "serviceSource": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/engine_cooling/electronically_controlled_cooling_system_engines_with_identification_characters_avu_bfq/checking_proper_operation_of_thermostat_for_map-controlled_engine_coolingf265_on_engines_with_identification_characters_avu_bfq/",
+    "serviceSourceLabelTextUid": "text.engine.skoda-bfq.service-source",
+    "ecuUid": "ecu.siemens-simos-3-3"
   }
 }

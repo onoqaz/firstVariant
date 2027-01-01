@@ -1,10 +1,17 @@
 {
   "gearbox.vw-rp-manual": {
     "nameTextUid": "text.gearbox.vw-rp-manual.name",
-    "source": "https://download.unixauto.hu/file?id=00678015&name=RUVILLE_2.pdf#page=91"
+    "source": "https://download.unixauto.hu/file?id=00678015&name=RUVILLE_2.pdf#page=91",
+    "kind": "manual"
   },
   "gearbox.mb-w201-4mt": {
     "nameTextUid": "text.gearbox.mb-w201-4mt.name",
-    "source": "https://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-190-1987-NL.pdf#page=28"
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-190-1987-NL.pdf#page=28",
+    "kind": "manual"
+  },
+  "gearbox.vw-01m-4at": {
+    "nameTextUid": "text.gearbox.vw-01m-4at.name",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_transmission/automatic_gearbox_01m/technical_data/identification_characters_aggregate_assignment_ratios_equipment/",
+    "kind": "automatic"
   }
 }

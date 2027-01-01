@@ -6,5 +6,9 @@
   "ecu.bosch-ke-jetronic": {
     "nameTextUid": "text.ecu.bosch-ke-jetronic.name",
     "source": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=9"
+  },
+  "ecu.siemens-simos-3-3": {
+    "nameTextUid": "text.ecu.siemens-simos-3-3.name",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/self_diagnosis_v.a.g_inspection_service/self-diagnosis_i/technical_data_of_self-diagnosis/equipment/"
   }
 }

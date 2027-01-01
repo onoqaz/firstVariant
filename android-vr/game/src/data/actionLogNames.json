@@ -104,7 +104,9 @@
       "recoverIntro": true,
       "sandboxWork": true,
       "keWork": true,
-      "keCrank": true
+      "keCrank": true,
+      "mappedWork": true,
+      "mappedCrank": true
     },
     "ui": {
       "tab": true,
@@ -181,7 +183,8 @@
     "benchDesk": true,
     "advancedLab": true,
     "sandboxDrive": true,
-    "keService": true
+    "keService": true,
+    "mappedService": true
   },
   "sandboxViews": [
     "overview",

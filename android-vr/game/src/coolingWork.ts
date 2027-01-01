@@ -2,6 +2,7 @@
 import data from './data/diagnosticSandbox.json';
 import {text,type TextUid} from './data/texts';
 import {withMember,uniqueSubset} from './assemblyKit';
+import {thermalStep,thermalValve} from './thermalBalance';
 export const COOLING=data.cooling;
 export type CoolingPart=keyof typeof COOLING.parts;
 export const COOLING_PARTS=Object.keys(COOLING.parts) as CoolingPart[];
@@ -19,7 +20,7 @@ const damaged=(w:CoolingWork,f:CoolingFault,p:CoolingPart)=>f===p&&!w.replaced.i
 export const coolingBenchMoves=(w:CoolingWork,f:CoolingFault)=>!damaged(w,f,'thermostat');
 export const radiatorCapacity=(w:CoolingWork,f:CoolingFault)=>damaged(w,f,'radiator')?COOLING.radiatorRestrictedFlow:1;
 export const radiatorBenchText=(capacity:number)=>text('text.sandbox.cooling.radiatorFlow')+Math.round(capacity*100)+text('text.sandbox.cooling.radiatorFlowSuffix');
-const opening=(heat:number)=>Math.max(0,Math.min(1,(heat-COOLING.openingStart)/(COOLING.openingFull-COOLING.openingStart)));
+const opening=(heat:number)=>thermalValve(heat,COOLING.openingStart,COOLING.openingFull);
 export const coolingReady=(w:CoolingWork)=>!coolingOpen(w)&&!coolingHot(w)&&w.stable&&w.flow>0;
 export const coolingReading=(w:CoolingWork,p:ThermalPoint)=>p==='head'?w.heat:w[p];
 export const coolingObservationText=(w:CoolingWork,p:ThermalPoint)=>text(('text.sandbox.cooling.'+p) as TextUid)+': '+coolingReading(w,p)+' дел.';
@@ -31,9 +32,7 @@ export function coolingReduce(w:CoolingWork,a:CoolingAction,f:CoolingFault,stopp
   if(coolingHot(w))return say('text.sandbox.cooling.hot',w,true);
   const valve=damaged(w,f,'thermostat')?0:opening(w.heat);
   const flow=valve*radiatorCapacity(w,f);
-  const heat=Math.min(COOLING.limit,w.heat+COOLING.heatInput-Math.round(COOLING.radiatorRemoval*flow));
-  const inlet=Math.round(COOLING.ambient+(heat-COOLING.ambient)*flow),outlet=Math.round(COOLING.ambient+(inlet-COOLING.ambient)*COOLING.radiatorOutletFraction);
-  const next={...w,heat,inlet,outlet,flow,stable:heat===w.heat&&flow>0,observed:null,bench:false};
+  const next={...w,...thermalStep(w.heat,flow,COOLING.heatInput,COOLING),observed:null,bench:false};
   return say(coolingHot(next)?'text.sandbox.cooling.hot':next.stable?'text.sandbox.cooling.stable':'text.sandbox.cooling.cycle',next,coolingHot(next));
  }
  if(a.type==='cool'){

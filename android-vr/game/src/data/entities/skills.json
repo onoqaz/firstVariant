@@ -62,5 +62,9 @@
   "skill.ke": {
     "nameTextUid": "text.skill.ke.name",
     "descriptionTextUid": "text.skill.ke.description"
+  },
+  "skill.mapped-cooling": {
+    "nameTextUid": "text.skill.mapped-cooling.name",
+    "descriptionTextUid": "text.skill.mapped-cooling.description"
   }
 }

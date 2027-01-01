@@ -211,7 +211,8 @@
       "uidPattern": "^gearbox\\.[a-z0-9-]+$",
       "required": [
         "nameTextUid",
-        "source"
+        "source",
+        "kind"
       ]
     }
   },

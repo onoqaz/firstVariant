@@ -60,5 +60,12 @@
   "text.engine.mb-m102-962.service-source": "Mercedes-Benz, история бензиновых двигателей, стр. 68",
   "text.fuel.ke-jetronic.name": "Bosch KE-Jetronic · непрерывный механический впрыск с электронными поправками",
   "text.ecu.bosch-ke-jetronic.name": "ЭБУ Bosch KE-Jetronic · коррекция через ЭГРД, не импульсные форсунки",
-  "text.gearbox.mb-w201-4mt.name": "4-ступенчатая МКПП, задний привод"
+  "text.gearbox.mb-w201-4mt.name": "4-ступенчатая МКПП, задний привод",
+  "text.vehicle.model.skoda-octavia-a4-bfq.name": "Škoda Octavia A4 · 1,6 BFQ",
+  "text.vehicle.model.skoda-octavia-a4-bfq.diagnostics": "Simos 3.3, электронный дроссель, два лямбда-зонда; штатная диагностика VAG. Условные значения стенда не штатные PID.",
+  "text.vehicle.model.skoda-octavia-a4-bfq.note": "Лифтбек после рестайлинга, двигатель BFQ (с 05.2002), поперечная компоновка. 4-ступенчатая АКПП 01M для семейства 1,6 л 75 кВт; код коробки конкретного автомобиля не указан. Моделируется управление охлаждением F265; движение и остальные системы пока справочные. Схемы и тепловые индексы учебные.",
+  "text.engine.skoda-bfq.name": "BFQ · 1,6 MPI",
+  "text.engine.skoda-bfq.service-source": "Škoda, руководство AVU/BFQ · F265",
+  "text.ecu.siemens-simos-3-3.name": "Simos 3.3",
+  "text.gearbox.vw-01m-4at.name": "4-ступенчатая гидромеханическая АКПП 01M, передний привод"
 }

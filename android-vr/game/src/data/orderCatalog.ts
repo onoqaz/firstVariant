@@ -11,7 +11,7 @@ import campaignOrder from './entities/campaign.json';
 import {entityRecords} from './entityTables';
 import {text,type TextUid} from './texts';
 import {DEFAULT_BODY_PROFILE,type BodyProfile} from './vehicleProfiles';
-import {modelFor,type VehicleModelUid,type VehicleVisualStyle} from './vehicleCatalog';
+import {modelFor,transmissionKind,type TransmissionKind,type VehicleModelUid,type VehicleVisualStyle} from './vehicleCatalog';
 export type Fault=keyof typeof faultAliases;
 export type OrderUid=keyof typeof legacyV1;
 type FamilyUid=keyof typeof familyRows;
@@ -77,6 +77,7 @@ export function customerFor(seed:number,presentation?:PresentationPort):readonly
 /** Visual body type is canonical vehicle metadata, independent of display text and saves. */
 export const vehicleModelUidFor=(seed:number)=>vehicles[requireOrder(seed).vehicleUid].modelUid;
 export const vehicleVisualStyleFor=(seed:number):VehicleVisualStyle=>{const uid=vehicleModelUidFor(seed);return uid?modelFor(uid).visualStyle:'generic';};
+export const vehicleTransmissionKindFor=(seed:number):TransmissionKind=>{const uid=vehicleModelUidFor(seed);return uid?transmissionKind(uid):'manual';};
 export const vehicleBodyProfileFor=(seed:number):BodyProfile=>{const vehicle=vehicles[requireOrder(seed).vehicleUid];return vehicle.modelUid?modelFor(vehicle.modelUid).bodyProfile:vehicle.bodyProfile??DEFAULT_BODY_PROFILE;};
 /** Derived presentation lists for a narrow read-only editor/test port; no duplicate authored table. */
 export function orderPresentationTextUids():readonly TextUid[]{

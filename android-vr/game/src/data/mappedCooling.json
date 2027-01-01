@@ -1,0 +1,36 @@
+{
+  "position": [
+    -0.49,
+    1.49,
+    0.5
+  ],
+  "label": "F265 · термостат и охлаждение",
+  "dialog": "Simos 3.3 · охлаждение F265",
+  "ambient": 20,
+  "limit": 100,
+  "openingStart": 78,
+  "openingFull": 98,
+  "waxBoost": 30,
+  "radiatorRemoval": 24,
+  "radiatorOutletFraction": 0.55,
+  "idle": {
+    "target": 85,
+    "input": 8
+  },
+  "load": {
+    "target": 65,
+    "input": 18
+  },
+  "tolerance": 3,
+  "cycleSteps": 16,
+  "parts": {
+    "thermostat": {
+      "label": "Термостат F265"
+    },
+    "connector": {
+      "label": "Разъём и цепь нагревателя"
+    }
+  },
+  "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/engine_cooling/electronically_controlled_cooling_system_engines_with_identification_characters_avu_bfq/checking_proper_operation_of_thermostat_for_map-controlled_engine_coolingf265_on_engines_with_identification_characters_avu_bfq/",
+  "principle": "https://www.vaglinks.com/Docs/SSP/VWUSA.COM_SSP_222_Electronically_Mapped_Cooling_System.pdf#page=19"
+}
