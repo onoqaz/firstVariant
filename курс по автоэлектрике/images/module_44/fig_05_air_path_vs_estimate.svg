@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500" font-family="DejaVu Sans,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Поток воздуха и его оценка: четыре пути</title>
+<desc id="desc">Рассматриваются фактическое ограничение до измерителя, подсос после него при разрежении, заниженный сигнал измерителя и сопротивление выпуска. Две физические причины могут дать одинаковый низкий поток без неисправности датчика.</desc>
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8fc9b7"/></marker></defs>
+<rect x="1" y="1" width="758" height="498" rx="12" fill="#10262e" stroke="#547876"/>
+<text x="22" y="32" font-size="21" font-weight="700" fill="#f7d489">Поток воздуха ≠ его оценка</text>
+<text x="22" y="55" font-size="13" fill="#b9d1cd">Примеры при сопоставимых условиях; атмосферный двигатель, без EGR.</text>
+<g data-path="inlet-restriction">
+ <rect x="20" y="72" width="352" height="178" rx="10" fill="#173842" stroke="#5f9b9c"/>
+ <text x="33" y="96" font-size="16" font-weight="700" fill="#f7d489">Ограничение перед ДМРВ</text>
+ <path d="M35 134H102" stroke="#8fc9b7" stroke-width="4" marker-end="url(#arr)"/>
+ <rect x="109" y="114" width="39" height="42" rx="5" fill="#98643f" stroke="#ebc789"/><path d="M116 121V149M125 121V149M134 121V149M142 121V149" stroke="#dfc08a" stroke-width="3"/>
+ <path d="M151 134H197" stroke="#8fc9b7" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="204" y="120" width="64" height="30" rx="5" fill="#416263" stroke="#8cadac"/><text x="236" y="139" font-size="12" fill="#e6f1e9" text-anchor="middle">ДМРВ</text>
+ <path d="M270 134H342" stroke="#8fc9b7" stroke-width="2" marker-end="url(#arr)"/>
+ <text x="33" y="179" font-size="14" fill="#e4efea">Факт ↓, исправный датчик ↓.</text>
+ <text x="33" y="200" font-size="13" fill="#b9d1cd">Проверяют перепад на участке впуска.</text>
+ <text x="33" y="225" font-size="13" fill="#f7d489">Коррекция может быть обычной.</text>
+</g>
+<g data-path="unmetered-leak">
+ <rect x="388" y="72" width="352" height="178" rx="10" fill="#173842" stroke="#5f9b9c"/>
+ <text x="401" y="96" font-size="16" font-weight="700" fill="#f7d489">Подсос после ДМРВ</text>
+ <path d="M405 135H475" stroke="#8fc9b7" stroke-width="4" marker-end="url(#arr)"/>
+ <rect x="482" y="120" width="64" height="30" rx="5" fill="#416263" stroke="#8cadac"/><text x="514" y="139" font-size="12" fill="#e6f1e9" text-anchor="middle">ДМРВ</text>
+ <path d="M548 135H710" stroke="#8fc9b7" stroke-width="4" marker-end="url(#arr)"/><path d="M610 108V132" stroke="#e1b369" stroke-width="3" marker-end="url(#arr)"/>
+ <text x="619" y="116" font-size="11" fill="#f7d489">лишний воздух</text>
+ <text x="401" y="179" font-size="14" fill="#e4efea">В цилиндрах больше, чем учтено.</text>
+ <text x="401" y="200" font-size="13" fill="#b9d1cd">Нужна локализация негерметичности.</text>
+ <text x="401" y="225" font-size="13" fill="#f7d489">Только при притоке в тракт.</text>
+</g>
+<g data-path="sensor-bias">
+ <rect x="20" y="265" width="352" height="178" rx="10" fill="#173842" stroke="#5f9b9c"/>
+ <text x="33" y="289" font-size="16" font-weight="700" fill="#f7d489">Заниженный сигнал ДМРВ</text>
+ <path d="M35 327H143" stroke="#8fc9b7" stroke-width="4" marker-end="url(#arr)"/>
+ <rect x="151" y="312" width="64" height="30" rx="5" fill="#785e42" stroke="#e6b96b"/><text x="183" y="331" font-size="12" fill="#e6f1e9" text-anchor="middle">ДМРВ</text>
+ <path d="M218 327H342" stroke="#8fc9b7" stroke-width="4" marker-end="url(#arr)"/>
+ <path d="M183 344V360" stroke="#e1b369" stroke-width="2"/><text x="191" y="360" font-size="12" fill="#f7d489">оценка ↓</text>
+ <text x="33" y="382" font-size="14" fill="#e4efea">Факт может быть достаточным.</text>
+ <text x="33" y="403" font-size="13" fill="#b9d1cd">Независимый факт потока и цепь датчика.</text>
+ <text x="33" y="426" font-size="13" fill="#f7d489">Знак коррекции не локализует причину.</text>
+</g>
+<g data-path="exhaust-restriction">
+ <rect x="388" y="265" width="352" height="178" rx="10" fill="#173842" stroke="#5f9b9c"/>
+ <text x="401" y="289" font-size="16" font-weight="700" fill="#f7d489">Ограничение выпуска</text>
+ <path d="M405 327H461" stroke="#8fc9b7" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="469" y="311" width="83" height="34" rx="5" fill="#416263" stroke="#8cadac"/><text x="510" y="332" font-size="12" fill="#e6f1e9" text-anchor="middle">Двигатель</text>
+ <path d="M555 327H612" stroke="#8fc9b7" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="619" y="310" width="61" height="34" rx="7" fill="#98643f" stroke="#ebc789"/><text x="649" y="331" font-size="12" fill="#e6f1e9" text-anchor="middle">Выпуск</text>
+ <path d="M683 327H709" stroke="#8fc9b7" stroke-width="2" marker-end="url(#arr)"/>
+ <text x="401" y="382" font-size="14" fill="#e4efea">Наполнение тоже может снижаться.</text>
+ <text x="401" y="403" font-size="13" fill="#b9d1cd">Отдельный архив давления выпуска.</text>
+ <text x="401" y="426" font-size="13" fill="#f7d489">Низкий поток не указывает участок.</text>
+</g>
+<rect x="20" y="456" width="720" height="28" rx="5" fill="#203b42" stroke="#557b80"/>
+<text x="380" y="475" font-size="14" fill="#e4efea" text-anchor="middle">Фактический поток, измерение и коррекция — разные наблюдения.</text>
+</svg>
