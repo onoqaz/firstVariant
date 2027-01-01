@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" role="img" aria-labelledby="title desc">
+<title id="title">CBAB: датчик перепада давления DPF и модель ЭБУ</title>
+<desc id="desc">Две трубки измеряют давление до и после фильтра. Электронный блок использует перепад вместе с потоком и температурой; масса сажи оценивается моделью, а не измеряется напрямую.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#c6dbd9"/></marker></defs>
+<rect width="760" height="520" rx="16" fill="#14282f"/>
+<g font-family="system-ui,sans-serif" fill="#edf2e8">
+<text x="24" y="38" font-size="25" font-weight="700">CBAB · перепад давления на DPF</text>
+<path d="M52 141H708" stroke="#627e80" stroke-width="66"/>
+<path d="M63 141H188M570 141H693" stroke="#c6dbd9" stroke-width="4" marker-end="url(#arr)"/>
+<text x="54" y="93" fill="#e5c88e" font-size="18">Выхлоп →</text><text x="554" y="93" font-size="18">После DPF</text>
+<rect x="259" y="88" width="242" height="106" rx="12" fill="#3d5353" stroke="#b8d3c9" stroke-width="2"/>
+<g stroke="#93a8a1" stroke-width="2"><path d="M280 105H480M280 121H480M280 137H480M280 153H480M280 169H480M300 105V169M340 105V169M380 105V169M420 105V169M460 105V169"/></g>
+<rect x="347" y="124" width="66" height="34" rx="5" fill="#203c42"/><text x="380" y="148" font-size="21" text-anchor="middle" font-weight="700">DPF</text>
+<g fill="none" stroke-width="4"><path d="M226 141V237H320" stroke="#d9ac71"/><path d="M534 141V237H440" stroke="#86c3d6"/></g>
+<circle cx="226" cy="141" r="7" fill="#d9ac71"/><circle cx="534" cy="141" r="7" fill="#86c3d6"/>
+<text x="33" y="227" font-size="18" fill="#d9ac71">Давление до</text><text x="553" y="227" font-size="18" fill="#a8d5e0">Давление после</text>
+<rect x="289" y="213" width="182" height="82" rx="12" fill="#334e53" stroke="#a5c4bc" stroke-width="2"/>
+<path d="M380 223V263" stroke="#a5c4bc" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="380" y="283" font-size="19" text-anchor="middle">G450 · Δp</text>
+<g fill="none" stroke="#c6dbd9" stroke-width="3" marker-end="url(#arr)"><path d="M380 295V340"/><path d="M210 356H277"/><path d="M550 356H483"/></g>
+<rect x="24" y="328" width="186" height="56" rx="8" fill="#263c42" stroke="#88a7a3"/><text x="117" y="350" text-anchor="middle" font-size="16">Температура,</text><text x="117" y="373" text-anchor="middle" font-size="16">расход воздуха</text>
+<rect x="277" y="335" width="206" height="64" rx="8" fill="#31524f" stroke="#b6ddc7"/><text x="380" y="359" text-anchor="middle" font-size="19" font-weight="700">EDC17</text><text x="380" y="383" text-anchor="middle" font-size="16">Оценка загрузки</text>
+<rect x="550" y="328" width="186" height="56" rx="8" fill="#263c42" stroke="#88a7a3"/><text x="643" y="350" text-anchor="middle" font-size="16">История работы</text><text x="643" y="373" text-anchor="middle" font-size="16">двигателя</text>
+<text x="26" y="435" font-size="18" font-weight="700" fill="#e8c488">Перепад зависит от потока, а не только от сажи.</text>
+<text x="26" y="464" font-size="16">Отличай реальное сопротивление фильтра от ошибки измерения.</text>
+<text x="26" y="494" font-size="14" fill="#becdce">Учебная схема, не распиновка и не инструкция по ремонту.</text>
+</g></svg>
