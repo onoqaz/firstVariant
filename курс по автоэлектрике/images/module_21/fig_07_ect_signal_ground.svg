@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="382" viewBox="0 0 760 382">
+ <rect x="2" y="2" width="756" height="378" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+ <g font-family="Arial,sans-serif"><text x="380" y="31" text-anchor="middle" font-size="18" font-weight="700" fill="#152e3b">Одинаковое напряжение ECT — разные причины</text><text x="380" y="53" text-anchor="middle" font-size="13" fill="#52636e">Условный делитель; все потенциалы от внутренней опоры ЭБУ</text></g>
+ <g transform="translate(18 74)" font-family="Arial,sans-serif">
+ <rect width="354" height="258" rx="10" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+ <text x="177" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#172d37">Холоднее, контакт исправен</text>
+ <g fill="none" stroke="#465e69" stroke-width="2.5"><path d="M86 47V66M86 98V119H207M86 119V139M86 171V194M86 226V239M70 239H102M75 245H97M80 251H92"/><rect x="62" y="66" width="48" height="32" rx="4"/><rect x="62" y="139" width="48" height="32" rx="4"/><path d="M86 194V226"/></g>
+ <g font-size="13" fill="#243e49"><text x="86" y="43" text-anchor="middle">5 В</text><text x="120" y="86">2 кОм · подтяжка</text><text x="120" y="160">2 кОм · NTC</text><text x="120" y="214">0 Ом · контакт</text><text x="130" y="248">Опора ЭБУ · 0 В</text></g>
+ <circle cx="86" cy="119" r="5" fill="#0f766e"/><circle cx="86" cy="194" r="4.5" fill="#0f766e"/>
+ <rect x="205" y="101" width="130" height="35" rx="6" fill="#e0f2fe" stroke="#0369a1"/><text x="270" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">Вход 2,5 В</text>
+ <text x="120" y="190" font-size="12" fill="#0f766e">Масса NTC 0 В</text>
+ <text x="243" y="176" font-size="12" fill="#0f766e">На NTC 2,5 В</text>
+ </g>
+ <g transform="translate(388 74)" font-family="Arial,sans-serif">
+ <rect width="354" height="258" rx="10" fill="#fff" stroke="#b45309" stroke-width="2"/>
+ <text x="177" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="#172d37">NTC теплее, контакт с сопротивлением</text>
+ <g fill="none" stroke="#465e69" stroke-width="2.5"><path d="M86 47V66M86 98V119H207M86 119V139M86 171V194M86 226V239M70 239H102M75 245H97M80 251H92"/><rect x="62" y="66" width="48" height="32" rx="4"/><rect x="62" y="139" width="48" height="32" rx="4"/><rect x="62" y="194" width="48" height="32" fill="#ffedd5" stroke="#b45309" rx="4"/></g>
+ <g font-size="13" fill="#243e49"><text x="86" y="43" text-anchor="middle">5 В</text><text x="120" y="86">2 кОм · подтяжка</text><text x="120" y="160">1 кОм · NTC</text><text x="120" y="214">1 кОм · контакт</text><text x="130" y="248">Опора ЭБУ · 0 В</text></g>
+ <circle cx="86" cy="119" r="5" fill="#0f766e"/><circle cx="86" cy="194" r="4.5" fill="#b45309"/>
+ <rect x="205" y="101" width="130" height="35" rx="6" fill="#e0f2fe" stroke="#0369a1"/><text x="270" y="123" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">Вход 2,5 В</text>
+ <text x="120" y="190" font-size="12" fill="#92400e">Масса NTC 1,25 В</text>
+ <text x="243" y="176" font-size="12" fill="#92400e">На NTC 1,25 В</text>
+ </g>
+ <rect x="18" y="343" width="724" height="29" rx="6" fill="#e8f0f4"/><text x="380" y="362" font-family="Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#20424e">Проверяй напряжение на датчике и на линии массы по отдельности.</text>
+ </svg>
