@@ -133,10 +133,11 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await page.getByTestId('course-read-open-12').tap();
  material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','12');
  const m12=material.getByTestId('course-source-text');
- for(const label of ['E2 — сигнальная масса датчика, E1 — масса ЭБУ','они связаны внутри ЭБУ','Это два вида одного корпуса, а не автоматическое соответствие двух разных половин разъёма','Незаполненная полость не означает обрыв'])await expect(m12).toContainText(label);
- const mirror=m12.locator('[data-course-figure="module_12/fig_03_connector_mirror_rule.svg"] img');await mirror.scrollIntoViewIfNeeded();await expect.poll(()=>mirror.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- const svg=await mirror.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svg).toContain('Один корпус: вид со стороны контактов и со стороны проводов');const positions=await page.evaluate(svg=>Array.from(new DOMParser().parseFromString(svg,'image/svg+xml').querySelectorAll('[data-empty-cavity="6"]')).map(el=>el.getAttribute('x')),svg);expect(positions).toEqual(['158','568']);
- await testInfo.attach('m12-connector-mirror',{body:await page.screenshot(),contentType:'image/png'});
- const ground=m12.locator('[data-course-figure="module_12/fig_05_asian_wire_colors.svg"] img');await ground.scrollIntoViewIfNeeded();await expect.poll(()=>ground.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);expect(await ground.evaluate(async el=>(await fetch(el.currentSrc)).text())).toContain('E2 — сигнальная масса датчика');
+ for(const label of ['Сплошные красные линии — силовой путь; пунктирные стрелки — логика управления','Выход EFI MAIN питает и ЭБУ, и вход силовой цепи C/OPN в этой модели','Команда MREL не доказывает замыкание исправного контакта','Рисунок не устанавливает фактическое положение контакта C/OPN в архиве','Разница указывает на потерю между этими точками'])await expect(m12).toContainText(label);
+ const diagram=m12.locator('[data-course-figure="module_12/fig_04_toyota_efi_copn.svg"] img');await diagram.scrollIntoViewIfNeeded();await expect.poll(()=>diagram.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ const svg=await diagram.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svg).toContain('Питание ЭБУ и реле насоса');expect(svg).toContain('падение 4,0 В');
+ const paths=await page.evaluate(svg=>{const d=new DOMParser().parseFromString(svg,'image/svg+xml');return {pump:d.querySelector('[data-power-path="efi-output-copn-input"]')?.getAttribute('d'),junction:d.querySelector('[data-junction="efi-output"]')?.getAttribute('cx'),ecm:d.querySelector('[data-power-path="efi-output-ecm"]')?.getAttribute('d'),mrel:!!d.querySelector('[data-command="MREL"]'),fc:!!d.querySelector('[data-command="FC"]')};},svg);
+ expect(paths).toEqual({pump:'M320 123H401',junction:'360',ecm:'M360 123V237',mrel:true,fc:true});
+ await testInfo.attach('m12-efi-functional',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

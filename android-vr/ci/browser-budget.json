@@ -1,15 +1,10 @@
 {
   "schema": 1,
-  "profile": "W168-ignition-meter-A19",
+  "profile": "W169-carb-float-A20",
   "families": {},
   "systems": {
-    "sandbox-ignition": [
-      "breaker",
-      "coil"
-    ],
-    "sandbox-lighting": [
-      "fuse",
-      "shared-switch"
+    "sandbox-fuel": [
+      "all"
     ],
     "sandbox-focused": [
       "all"
