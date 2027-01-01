@@ -3,7 +3,7 @@ import {driveResult} from './driveWork';
 import {fanResult} from './fanWork';
 import {idleResult} from './idleWork';
 import {vvtResult} from './vvtWork';
-import {ckpStatus,ckpSignalPresent,ckpMonitor,isNissanCkp} from './ckpWork';
+import {ckpStatus,ckpSignalPresent,ckpMonitor,ckpHasMonitor} from './ckpWork';
 import {generatorUpgradeCost,generatorUpgradeResult} from './generatorUpgrade';
 import {ignitionUpgradeCost,ignitionUpgradeResult} from './ignitionUpgrade';
 import {relayUpgradeCost,relayUpgradeVoltage} from './relayUpgrade';
@@ -97,7 +97,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.fanWork){const w=s.fanWork,r=fanResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.phase,command:r.active};}
  if(s.idleWork){const w=s.idleWork,r=idleResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.phase,command:r.requested};}
  if(s.vvtWork){const w=s.vvtWork,r=vvtResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.active?'running':'stopped',command:r.requested,phase:r.phase,value:r.torque};}
- if(s.ckpWork){const w=s.ckpWork;return {stage:w.removed?'removed':'assembled',target:w.removed,status:ckpStatus(s),...(isNissanCkp(s.variant)?{monitor:ckpMonitor(s)}:{}),mode:w.lead,point:w[w.lead],meterHeld:w.held,...(w.held&&s.lights&&!s.isolated?{...(w.A?{channelA:ckpSignalPresent(w,w.A,true,s.variant)?'signal':'flat'}:{}),...(w.B?{channelB:ckpSignalPresent(w,w.B,true,s.variant)?'signal':'flat'}:{})}:{})};}
+ if(s.ckpWork){const w=s.ckpWork;return {stage:w.removed?'removed':'assembled',target:w.removed,status:ckpStatus(s),...(ckpHasMonitor(s.variant)?{monitor:ckpMonitor(s)}:{}),mode:w.lead,point:w[w.lead],meterHeld:w.held,...(w.held&&s.lights&&!s.isolated?{...(w.A?{channelA:ckpSignalPresent(w,w.A,true,s.variant)?'signal':'flat'}:{}),...(w.B?{channelB:ckpSignalPresent(w,w.B,true,s.variant)?'signal':'flat'}:{})}:{})};}
  if(s.mappedWork){const w=s.mappedWork;return {stage:w.removed?'removed':'assembled',target:w.removed,status:mappedStatus(w),mode:w.mode,meterHeld:w.meterHeld,...(w.scannerConnected?{temp:w.heat,value:mappedTarget(w),point:'engine',command:mappedRequest(w)}:{}),...(w.meterPoint?{observed:mappedReading(w),...(w.meterPoint==='circuit'?{relative:mappedCurrent(w)}:{})}:{})};}
  if(s.keWork)return {target:s.keWork.removed,stage:s.keWork.removed?'removed':'assembled',status:s.keWork.engine,temp:s.keWork.temperature,connected:s.keWork.connected,meterHeld:s.keWork.held,...(s.keWork.connected?{value:kePressure(s.keWork)}:{})};
  if(s.injectorWork)return {target:s.injectorWork.target,connected:s.injectorWork.connected,testerHeld:s.injectorWork.held,response:injectorPulse(s.injectorWork,s.variant),status:injectorResult(s),replacedCount:s.injectorWork.serviced.length};

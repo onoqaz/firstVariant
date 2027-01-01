@@ -131,7 +131,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
  await page.locator('.course-panel .archive-order[data-module-id="31"] > button').tap({timeout:15000});
  await page.getByTestId('course-read-open-31').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','31');
- const m31=material.getByTestId('course-source-text');await expect(m31).toContainText('Great Wall Hover H3: запрос полного привода и обратная связь');
- const fig=m31.locator('[data-course-figure="module_31/fig_07_hover_drive_feedback.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m31-hover-feedback',{body:await page.screenshot(),contentType:'image/png'});
+ const m31=material.getByTestId('course-source-text');await expect(m31).toContainText('Mercedes W210: датчики частоты N2 и N3 в АКПП 722.6');
+ const fig=m31.locator('[data-course-figure="module_31/fig_08_7226_speed_feedback.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m31-7226-feedback',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

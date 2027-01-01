@@ -351,7 +351,24 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-2.01,1.78,.23,.10,trim,hoverTrim);
  box(0,.78,-2.015,.56,.12,.035,bodyMaterial,hoverTrim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{const tall=style==='hover-h3';hoverTrim.visible=tall;cabin.scale.y=tall?1.52:1;cabin.position.y=tall?-.89*.52:0;cheryTrim.visible=style==='chery-a15';
+ // W210's paired elliptical lights, slim chrome grille and broad bumper.
+ const w210Trim=new T.Group();w210Trim.name='mercedes-w210-four-eyes';car.add(w210Trim);w210Trim.visible=false;
+ box(0,.48,2.01,1.78,.22,.14,bodyMaterial,w210Trim);
+ box(0,.69,2.035,.53,.25,.045,trim,w210Trim);
+ for(const y of [.60,.65,.70,.75,.80])box(0,y,2.065,.45,.014,.020,steel,w210Trim);
+ box(0,.82,2.07,.08,.022,.021,steel,w210Trim);
+ box(0,.43,2.093,.75,.075,.026,trim,w210Trim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  for(const [x,r] of [[.46,.155],[.70,.195]] as const){
+   const frame=add(w210Trim,new T.SphereGeometry(r,20,12),trim,sign*x,.72,2.026);frame.scale.set(1,.71,.20);
+   const lens=add(w210Trim,new T.SphereGeometry(r*.89,20,12),lamp.material,sign*x,.72,2.052);lens.scale.set(1,.71,.16);
+  }
+  box(sign*.80,.52,2.07,.106,.053,.026,material('#a9925d',.45),w210Trim);
+  box(sign*.71,.70,-2.015,.36,.22,.055,rearLamp,w210Trim);box(sign*.71,.66,-2.049,.31,.050,.023,reverseLamp,w210Trim);
+ }
+ box(0,.49,-2.00,1.77,.19,.14,bodyMaterial,w210Trim);
+ box(0,.70,-2.04,.51,.07,.025,steel,w210Trim);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3';hoverTrim.visible=tall;cabin.scale.y=tall?1.52:1;cabin.position.y=tall?-.89*.52:0;cheryTrim.visible=style==='chery-a15';
   genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
@@ -574,6 +591,20 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  coreBox(hoverCore,.27,1.14,.92,.19,.12,.70,aluminium);
  for(let i=0;i<4;i++){const z=.66+i*.17;coreRound(hoverCore,.15,1.25,z,.029,.09,dark);const tube=new T.CatmullRomCurve3([new T.Vector3(.02,1.19,z),new T.Vector3(.17,1.23,z),new T.Vector3(.29,1.13,z)]);add(hoverCore,new T.TubeGeometry(tube,9,.03,7,false),rubber);}
  coreBox(hoverCore,-.43,1.09,.91,.16,.13,.52,dark);
+ // M112 V6: two cylinder banks, centrally located intake, separate dual-ignition packs.
+ const w210Core=new T.Group();w210Core.name='m112-v6-dual-ignition';g.add(w210Core);w210Core.visible=false;
+ coreBox(w210Core,0,.99,.90,.43,.23,.66,steel);
+ for(const sign of [-1,1]){
+  const bank=coreBox(w210Core,sign*.24,1.14,.92,.25,.18,.67,aluminium);bank.rotation.z=-sign*.29;
+  const cover=coreBox(w210Core,sign*.28,1.27,.92,.18,.10,.65,dark);cover.rotation.z=-sign*.29;
+  for(const z of [.68,.90,1.12]){
+   coreBox(w210Core,sign*.38,1.22,z,.11,.075,.12,dark);
+   for(const dz of [-.037,.037]){const lead=new T.CatmullRomCurve3([new T.Vector3(sign*.37,1.24,z+dz),new T.Vector3(sign*.30,1.29,z+dz),new T.Vector3(sign*.24,1.22,z+dz)]);add(w210Core,new T.TubeGeometry(lead,7,.012,6,false),rubber);}
+  }
+ }
+ coreBox(w210Core,0,1.28,.92,.29,.15,.59,aluminium);
+ for(const z of [.70,.83,.96,1.09])coreBox(w210Core,0,1.37,z,.26,.02,.035,dark);
+ coreRound(w210Core,.08,1.405,1.12,.044,.028,brass);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -590,5 +621,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3';hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
 }

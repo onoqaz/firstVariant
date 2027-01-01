@@ -249,5 +249,24 @@
     "noteTextUid": "text.vehicle.model.hover-h3-4g63s4m.note",
     "historySource": "https://download.chinamobil.ru/great-wall/ruk_hover_h5_h3.pdf#page=219",
     "diagnosticsTextUid": "text.vehicle.model.hover-h3-4g63s4m.diagnostics"
+  },
+  "vehicle.model.mercedes-w210-e320": {
+    "nameTextUid": "text.vehicle.model.mercedes-w210-e320.name",
+    "engineUid": "engine.mercedes-m112-941",
+    "transmissionUid": "gearbox.mercedes-7226",
+    "bodyProfile": "sedan",
+    "visualStyle": "mercedes-w210",
+    "compatibleFamilyUids": [
+      "family.transmission-signal"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.mercedes-w210-e320.note",
+    "historySource": "https://media.mercedes-benz.com/en/article/80c034f7-82c7-4232-8530-f6176b63405c",
+    "diagnosticsTextUid": "text.vehicle.model.mercedes-w210-e320.diagnostics"
   }
 }

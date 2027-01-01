@@ -117,5 +117,13 @@
   "text.engine.hover-4g63s4m.name": "4G63S4M · 2.0 SOHC 16V MPI",
   "text.engine.hover-4g63s4m.service-source": "GWM K5 · схема полного привода",
   "text.ecu.hover-4g63s4m.name": "Delphi MT20U · семейство 4G63 K5 (номер не установлен)",
-  "text.gearbox.hover-h3-4wd-mt.name": "МКПП с раздаточной коробкой · 4×4"
+  "text.gearbox.hover-h3-4wd-mt.name": "МКПП с раздаточной коробкой · 4×4",
+  "text.vehicle.model.mercedes-w210-e320.name": "Mercedes-Benz E320 W210 (2001)",
+  "text.vehicle.model.mercedes-w210-e320.note": "210.065 · задний привод, V6 M112.941, три клапана и две свечи на цилиндр.",
+  "text.vehicle.model.mercedes-w210-e320.diagnostics": "ME-SFI; отдельный EGS для 722.6. Точные номера блоков не установлены; универсальный сканер в этой модели не заявлен.",
+  "text.engine.mercedes-m112-941.name": "M112.941 · 3.2 V6 MPI",
+  "text.engine.mercedes-m112-941.service-source": "Mercedes-Benz · ETC 722.6",
+  "text.ecu.mercedes-me-sfi-m112.name": "Mercedes-Benz ME-SFI · M112",
+  "text.gearbox.mercedes-7226.name": "722.6 · 5-ступенчатая АКПП",
+  "text.ignition.dual-spark.name": "Две свечи на цилиндр · сдвоенные катушки"
 }

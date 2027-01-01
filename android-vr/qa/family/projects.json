@@ -289,5 +289,14 @@
         "uid": "order.0045"
       }
     ]
+  },
+  {
+    "name": "egs",
+    "spec": "egs.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0046"
+      }
+    ]
   }
 ]

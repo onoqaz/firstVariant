@@ -152,5 +152,11 @@
   "text.hint.four-drive.broad": "Команда и подтверждение положения — разные сигналы.",
   "text.hint.four-drive.method": "Сравни местный сигнал положения и вход блока в одном режиме.",
   "text.hint.four-drive.retestBroad": "Постоянная индикация — подтверждение контроллера, не измерение момента.",
-  "text.hint.four-drive.retestMethod": "Проверь, совпало ли подтверждение после сборки."
+  "text.hint.four-drive.retestMethod": "Проверь, совпало ли подтверждение после сборки.",
+  "text.hint.transmission-signal.goal": "Сравни сигналы датчиков частоты на сторонах разъёма.",
+  "text.hint.transmission-signal.retestGoal": "Убедись, что оба сигнала доходят до EGS.",
+  "text.hint.transmission-signal.broad": "Измерение у источника не гарантирует сигнал на входе блока.",
+  "text.hint.transmission-signal.method": "Сравни один канал в одинаковом окне на обоих концах.",
+  "text.hint.transmission-signal.retestBroad": "N2 и N3 наблюдают разные вращающиеся звенья.",
+  "text.hint.transmission-signal.retestMethod": "После сборки снова сопоставь сигналы и статус переключения."
 }

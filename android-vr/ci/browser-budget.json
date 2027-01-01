@@ -1,15 +1,16 @@
 {
   "schema": 1,
-  "profile": "W207-hover-h3-drive",
+  "profile": "W208-w210-egs",
   "families": {
+    "egs": [
+      "order.0046"
+    ],
+    "ckp": [
+      "order.0039",
+      "order.0040"
+    ],
     "drive": [
       "order.0045"
-    ],
-    "fan": [
-      "order.0044"
-    ],
-    "body": [
-      "order.0018"
     ]
   },
   "systems": {

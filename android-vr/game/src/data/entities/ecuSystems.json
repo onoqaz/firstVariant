@@ -38,5 +38,9 @@
   "ecu.hover-4g63s4m": {
     "nameTextUid": "text.ecu.hover-4g63s4m.name",
     "source": "https://www.hover-club.ru/index.php?app=core&attach_id=159986&module=attach&s=d7f0d4c24610f75f7e710ce59a91e736&section=attach#page=14"
+  },
+  "ecu.mercedes-me-sfi-m112": {
+    "nameTextUid": "text.ecu.mercedes-me-sfi-m112.name",
+    "source": "https://diagnostdata.com/mercedes-benz/e-class/w210s210-facelift-1999-2003/remont/electrical-system-engine-210-chassis/me-sfi-ignition-system-function-gf1512-p-0001f/me-sfi-ignition-system-function-gf1512-p-0001f/"
   }
 }

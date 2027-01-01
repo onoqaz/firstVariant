@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0046",
+  "vehicleUid": "vehicle.0046",
+  "faultUid": "fault.0046",
+  "skillUid": "skill.signal",
+  "complaintTextUid": "text.complaint.egsN2ConnectorOpen",
+  "quoteTextUid": "text.order.0046.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

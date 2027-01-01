@@ -13,5 +13,8 @@
   },
   "ignition.wasted-spark-module": {
     "nameTextUid": "text.ignition.wasted-spark-module.name"
+  },
+  "ignition.dual-spark": {
+    "nameTextUid": "text.ignition.dual-spark.name"
   }
 }

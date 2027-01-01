@@ -245,5 +245,31 @@
     "serviceSource": "https://www.hover-club.ru/index.php?app=core&attach_id=159986&module=attach&s=d7f0d4c24610f75f7e710ce59a91e736&section=attach#page=21",
     "serviceSourceLabelTextUid": "text.engine.hover-4g63s4m.service-source",
     "ecuUid": "ecu.hover-4g63s4m"
+  },
+  "engine.mercedes-m112-941": {
+    "nameTextUid": "text.engine.mercedes-m112-941.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.dual-spark",
+    "displacementCc": 3199,
+    "cylinders": 6,
+    "layout": "v",
+    "powerKw": 165,
+    "torqueNm": 315,
+    "boreMm": 89.9,
+    "strokeMm": 84,
+    "compressionRatio": 10,
+    "firingOrder": [
+      1,
+      4,
+      3,
+      6,
+      2,
+      5
+    ],
+    "source": "https://www.manualowl.com/am/Mercedes/2001-E-Class/Manual/1370?page=315",
+    "dimensionsSource": "https://www.manualowl.com/am/Mercedes/2001-E-Class/Manual/1370?page=315",
+    "serviceSource": "https://mercedes-bulgaria.com/Download/repairs/Diagnostic/Chassis%20and%20Drivetrain/Electronic%20Automatic%20Transmission%20Control-ETC/Models%20129%2C%20140%2C%20163%2C%20170%2C%20202%2C%20208%2C%20210%2C%20722.6.pdf#page=45",
+    "serviceSourceLabelTextUid": "text.engine.mercedes-m112-941.service-source",
+    "ecuUid": "ecu.mercedes-me-sfi-m112"
   }
 }

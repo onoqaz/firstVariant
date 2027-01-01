@@ -43,5 +43,6 @@
   "cediaGdiFeedContact": "fault.0042",
   "geelyIdleStuck": "fault.0043",
   "cheryFanLowContact": "fault.0044",
-  "hoverAxleFeedbackOpen": "fault.0045"
+  "hoverAxleFeedbackOpen": "fault.0045",
+  "egsN2ConnectorOpen": "fault.0046"
 }

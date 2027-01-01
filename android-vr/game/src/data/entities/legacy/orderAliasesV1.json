@@ -223,5 +223,10 @@
     "seed": 44,
     "caseId": "L2-4WD-A",
     "fault": "hoverAxleFeedbackOpen"
+  },
+  "order.0046": {
+    "seed": 45,
+    "caseId": "L2-EGS-A",
+    "fault": "egsN2ConnectorOpen"
   }
 }
