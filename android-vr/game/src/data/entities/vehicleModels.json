@@ -69,7 +69,8 @@
       "family.starter",
       "family.injector",
       "family.open",
-      "family.charge"
+      "family.charge",
+      "family.body"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -109,7 +110,12 @@
     "bodyProfile": "liftback",
     "visualStyle": "octavia-a4",
     "compatibleFamilyUids": [
-      "family.mapped-cooling"
+      "family.mapped-cooling",
+      "family.mixture",
+      "family.sleep",
+      "family.body",
+      "family.ntc",
+      "family.timing"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -128,7 +134,9 @@
     "bodyProfile": "wagon",
     "visualStyle": "vaz-2111",
     "compatibleFamilyUids": [
-      "family.ckp"
+      "family.ckp",
+      "family.signal",
+      "family.ntc"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -147,7 +155,9 @@
     "bodyProfile": "sedan",
     "visualStyle": "nissan-b14",
     "compatibleFamilyUids": [
-      "family.ckp"
+      "family.ckp",
+      "family.mixture",
+      "family.signal"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -224,7 +234,8 @@
     "bodyProfile": "liftback",
     "visualStyle": "chery-a15",
     "compatibleFamilyUids": [
-      "family.fan-speed"
+      "family.fan-speed",
+      "family.sensor"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -262,7 +273,8 @@
     "bodyProfile": "sedan",
     "visualStyle": "mercedes-w210",
     "compatibleFamilyUids": [
-      "family.transmission-signal"
+      "family.transmission-signal",
+      "family.sleep"
     ],
     "capabilities": {
       "electrical": "12v",

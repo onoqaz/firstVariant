@@ -11,7 +11,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test('native independent signal and mechanics, wrong contact, physical remedy',async({page},testInfo)=>{
   test.setTimeout(240000);
   const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap({timeout:15000}),click=name=>tap(button(name));
-  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);
+  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.dropout?'vehicle.model.vaz-2111-15':'vehicle.model.nissan-sentra-b14-ga16de');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('signal-summary')).toBeVisible();await expect(id('signal-contacts')).toHaveCount(0);await expect(id('mechanical-post')).toHaveCount(0);
   await closePanel(page);const hud=id('hud-signal');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');
   await openSignalInspection(page,{touch:true});await expect(hud).toHaveCount(0);await expect(button('Остановить двигатель')).toHaveAttribute('aria-pressed','true');await expect(id('signalService-caption')).toBeFocused();await expect(id('signal-checklist')).toHaveCount(0);

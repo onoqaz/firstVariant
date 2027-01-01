@@ -11,7 +11,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test('native angular archive, correct cursors and independent input, wrong service then restoration',async({page},testInfo)=>{
   test.setTimeout(240000);
   const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
-  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);
+  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.skoda-octavia-a4-bfq');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('timing-summary')).toBeVisible();await expect(id('timing-input-part')).toHaveCount(0);
   await openTimingInspection(page,{touch:true});await expect(id('timingService-caption')).toBeFocused();await expect(id('timing-checklist')).toHaveCount(0);
   const cursor=async(kind,ms)=>{

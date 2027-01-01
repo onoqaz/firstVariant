@@ -14,7 +14,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test('native ECT: real world probes, HUD temperature and power, local repair',async({page},testInfo)=>{
   test.setTimeout(240000);
   const errors=watchErrors(page),{phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap({timeout:15000});
-  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);
+  const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.part==='sensor'?'vehicle.model.skoda-octavia-a4-bfq':'vehicle.model.vaz-2111-15');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('ntc-order')).toBeVisible();await expect(id('ntc-service-parts')).toHaveCount(0);
   await tap(id('order-scheme-open'));const reference=page.getByRole('img',{name:'Схема датчика температуры ECT: точки измерения'});
   await expect(reference).toBeVisible();await expect(reference).toContainText(/Сигнальная\s*масса ECT/);await expect(reference.locator('[role="button"]')).toHaveCount(0);await expect(page.locator('.order-schematic')).not.toContainText(/возврат/i);

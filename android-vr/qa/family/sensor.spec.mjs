@@ -14,7 +14,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test('native analog inputs A/B: physical world probes, scheme navigation, wrong contact then repair',async({page},testInfo)=>{
   test.setTimeout(240000);
   const errors=watchErrors(page),{phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap({timeout:15000}),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
-  expect(normal).toEqual([null,null]);
+  expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.chery-a15-sqr480ed');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('sensor-summary')).toBeVisible();await expect(id('sensor-contacts')).toHaveCount(0);
   await tap(id('order-scheme-open'));const reference=page.getByRole('img',{name:'Общая опора и две независимые сигнальные ветви'});
   await expect(reference).toBeVisible();await expect(reference.locator('[role="button"]')).toHaveCount(0);await expect(id('instrument-panel')).toHaveCount(0);

@@ -21,7 +21,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const fuse=b=>act(id('sleep-fuse-'+b)),repair=async part=>{await act(id('sleep-module-'+part));await phase('Ремонт');await act(id('sleep-install-part'));await phase('Контроль результата');};
   const onWait=async()=>{await service();await close();await wait();};
   const submit=async()=>{await openPanel(page);await act(id('order-issue'));},resume=async()=>{await closePanel(page);await open();};
-  expect(normal).toEqual([null,null]);await expect(id('sleep-summary')).toBeVisible();await expect(id('sleep-parts')).toHaveCount(0);
+  expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.part==='comfort'?'vehicle.model.skoda-octavia-a4-bfq':'vehicle.model.mercedes-w210-e320');await expect(page.getByTestId('vehicle-passport')).toBeVisible();await expect(id('sleep-summary')).toBeVisible();await expect(id('sleep-parts')).toHaveCount(0);
   await act(id('order-scheme-open'));const ref=id('sleep-circuit-reference');await expect(ref).toBeVisible();await expect(ref.locator('[role="button"],[tabindex]')).toHaveCount(0);
   for(const [branch,code,value] of [['body','F-B','0.010'],['audio','F-A','0.015'],['comfort','F-C','0.008']]){const b=ref.locator('[data-branch="'+branch+'"]');await expect(b).toContainText(code);await expect(b.locator('[data-point]')).toHaveCount(2);await expect(id('sleep-reference-resistance-'+branch)).toHaveText(value+' Ом');}
   await act(id('scheme-inspect'));await expect(id('sleep-parts')).toBeVisible();await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к схеме');await expect(id('scheme-inspect')).toBeFocused();await click('Вернуться к заказу');await closePanel(page);

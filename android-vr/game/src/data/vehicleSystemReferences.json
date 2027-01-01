@@ -54,5 +54,137 @@
     "note": "Mercedes W201 M102: генератор с регулятором, выпрямительной частью и механическим приводом. Нормальное среднее напряжение не исключает пульсации; параметры учебные.",
     "source": "https://mb201-124.eu/public/random/service/w201/service_manuals/W201/w201CD1/PDF/10003.pdf#page=3",
     "label": "Mercedes-Benz · 15-600, генератор с регулятором"
+  },
+  {
+    "models": [
+      "vehicle.model.nissan-sentra-b14-ga16de"
+    ],
+    "families": [
+      "mixture"
+    ],
+    "note": "GA16DE: многоточечный впрыск, обратная связь по кислородному датчику и адаптация смеси. В учебном сканере представлены условные значения коррекций; реальные данные CONSULT и режимы проверяют по документации.",
+    "source": "https://www.nicoclub.com/service-manual?fsm_download=Sentra%2F1997%2Fidx.pdf#page=6",
+    "label": "Nissan · Sentra 1997, EC"
+  },
+  {
+    "models": [
+      "vehicle.model.skoda-octavia-a4-bfq"
+    ],
+    "families": [
+      "mixture"
+    ],
+    "note": "BFQ: электрический насос, рампа, форсунки и регулятор давления. Учебный архив позволяет сопоставить расход и напряжение цепи; не является заводским тестом топливных магистралей.",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/mixture_preparation_system_electronic_inj.gas/testing_components/testing_fuel_pressure_regulator_and_holding_pressure_engines_with_identification_characters_avu_bfq/",
+    "label": "Škoda · AVU/BFQ, подача топлива"
+  },
+  {
+    "models": [
+      "vehicle.model.vaz-2111-15"
+    ],
+    "families": [
+      "signal"
+    ],
+    "note": "ВАЗ-2111: ЭБУ получает сигналы для синхронизации зажигания и впрыска. На условном изолированном осциллографическом посту сравниваются источник и вход; форма импульса не повторяет реальную зубчатую мишень ДПКВ.",
+    "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf",
+    "label": "ИТЦ АВТО · системы впрыска"
+  },
+  {
+    "models": [
+      "vehicle.model.nissan-sentra-b14-ga16de"
+    ],
+    "families": [
+      "signal"
+    ],
+    "note": "GA16DE — рядный четырёхцилиндровый ДВС. Архив вклада цилиндров и относительной компрессии позволяет отделить электрический сбой от механической причины; индексы не заменяют норматив компрессии и не выдают допуск к реальной работе.",
+    "source": "https://usa.nissannews.com/en-US/releases/1997-nissan-sentra-press-kit?lang=en-US",
+    "label": "Nissan · Sentra 1997, двигатель"
+  },
+  {
+    "models": [
+      "vehicle.model.skoda-octavia-a4-bfq"
+    ],
+    "families": [
+      "sleep"
+    ],
+    "note": "Octavia A4 с блоком комфорта J393. В этой заявке предусмотрена дополнительная цепь комфорта с реле. F-B/F-A/F-C и минуты сна — условный учебный пост, не расположение или номиналы штатных предохранителей.",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/body/body_work/self_diagnosis_v.a.g_inspection_service/self-diagnosis_for_convenience_system/operation/sticky-snack.php",
+    "label": "Škoda · система комфорта"
+  },
+  {
+    "models": [
+      "vehicle.model.mercedes-w210-e320"
+    ],
+    "families": [
+      "sleep"
+    ],
+    "note": "W210 с опциональной аудиосистемой D2B: оптическая передача данных и отдельная электрическая линия пробуждения. Измеряются только условные низковольтные ветви; время сна, токи и номера предохранителей не заводские.",
+    "source": "https://diagnostdata.com/mercedes-benz/e-class/w210s210-1995-1999/remont/antenna-systems/electrical-system-basic-knowledge-210-chassis-1-of-2/other/",
+    "label": "Mercedes-Benz WIS · GF82.00-P-2001A, D2B (модель 210 с 06.1998)"
+  },
+  {
+    "models": [
+      "vehicle.model.vw-passat-b3-rp"
+    ],
+    "families": [
+      "body"
+    ],
+    "note": "Passat B3 в исполнении с электростеклоподъёмниками: дверной жгут, питание и управление электродвигателем. X2 и точки в игре условные, не штатные контакты.",
+    "source": "https://www.vaglinks.com/docs/vw/passat/b3/vw_passat_b3_1992_wiringdiagrams.pdf#page=11",
+    "label": "Volkswagen · стеклоподъёмники, схемы"
+  },
+  {
+    "models": [
+      "vehicle.model.skoda-octavia-a4-bfq"
+    ],
+    "families": [
+      "body"
+    ],
+    "note": "Octavia A4 с электростеклоподъёмниками: дверной контроллер и механический регулятор. На учебном приводе можно сравнить питание, ток и движение; реальный разъём и противозащемление не имитируются.",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/wiring/convenience_electric_with_front_and_rear_electrical_window_r/octavia_convenience_electric_with_front_and_rear_electrical_2/",
+    "label": "Škoda · стеклоподъёмники (с 05.2001)"
+  },
+  {
+    "models": [
+      "vehicle.model.chery-a15-sqr480ed"
+    ],
+    "families": [
+      "sensor"
+    ],
+    "note": "SQR480ED с Magneti Marelli: датчики положения дросселя и давления во впуске, опорное питание и сигнальная масса. A/B на сухом адаптере — учебные каналы, а не распиновка, заданные режимы и напряжения условны.",
+    "source": "https://s3cf792cad773e861.jimcontent.com/download/version/1612082031/module/15360507722/name/Chery%20Amulet%20SQR7160%20engine%20maintenance%20guide.pdf#page=32",
+    "label": "Chery · SQR480ED, электронный впрыск"
+  },
+  {
+    "models": [
+      "vehicle.model.skoda-octavia-a4-bfq"
+    ],
+    "families": [
+      "ntc"
+    ],
+    "note": "BFQ: G62 передаёт температуру ЭБУ, G2 обслуживает указатель приборов; в этой комплектации объединены в корпусе. Учебный адаптер показывает только пару G62, не четыре реальных контакта.",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/engine_cooling/electronically_controlled_cooling_system_engines_with_identification_characters_avu_bfq/coolant_regulator_housing_summary_of_components_for_engines_with_identification_characters_avu_bfq/",
+    "label": "Škoda · G62/G2"
+  },
+  {
+    "models": [
+      "vehicle.model.vaz-2111-15"
+    ],
+    "families": [
+      "ntc"
+    ],
+    "note": "ВАЗ-2111: ДТОЖ — терморезистор, контроллер подаёт опорное напряжение через резистор. Изолированное сопротивление и напряжение в цепи — разные наблюдения; условные значения игры не подменяют заводскую характеристику.",
+    "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=73",
+    "label": "ИТЦ АВТО · ДТОЖ, контроллеры 2111"
+  },
+  {
+    "models": [
+      "vehicle.model.skoda-octavia-a4-bfq"
+    ],
+    "families": [
+      "timing"
+    ],
+    "note": "BFQ: отдельный G163 для положения распредвала, датчик оборотов и G62 температуры. Архив УОЗ сравнивает расчёт ЭБУ, момент искры и опорную фазу; проверка механической фазы передаётся профильному посту. Никакой реальной калибровки или распиновки.",
+    "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/mixture_preparation_system_electronic_inj.gas/repairing_fuel_injection/overview_of_fitting_locations_engines_with_identification_characters_avu_bfq/",
+    "label": "Škoda · AVU/BFQ, расположение датчиков"
   }
 ]

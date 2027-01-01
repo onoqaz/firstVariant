@@ -1,4 +1,5 @@
 {
-  "nameTextUid": "text.vehicle.0011.name",
-  "color": "#46665a"
+  "nameTextUid": "text.vehicle.model.skoda-octavia-a4-bfq.name",
+  "color": "#46665a",
+  "modelUid": "vehicle.model.skoda-octavia-a4-bfq"
 }

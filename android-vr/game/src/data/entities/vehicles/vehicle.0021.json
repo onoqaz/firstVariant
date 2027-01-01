@@ -1,4 +1,5 @@
 {
-  "nameTextUid": "text.vehicle.0021.name",
-  "color": "#c2ae89"
+  "nameTextUid": "text.vehicle.model.chery-a15-sqr480ed.name",
+  "color": "#c2ae89",
+  "modelUid": "vehicle.model.chery-a15-sqr480ed"
 }

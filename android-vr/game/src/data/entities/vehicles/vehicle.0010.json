@@ -1,4 +1,5 @@
 {
-  "nameTextUid": "text.vehicle.0010.name",
-  "color": "#c6c7bd"
+  "nameTextUid": "text.vehicle.model.nissan-sentra-b14-ga16de.name",
+  "color": "#c6c7bd",
+  "modelUid": "vehicle.model.nissan-sentra-b14-ga16de"
 }

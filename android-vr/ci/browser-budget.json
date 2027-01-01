@@ -1,15 +1,37 @@
 {
   "schema": 1,
-  "profile": "W210-S-readable-world-signs",
-  "families": {},
-  "systems": {
-    "cafe": [
-      "all"
+  "profile": "W211-legacy-real-cars-remaining",
+  "families": {
+    "mixture": [
+      "order.0010",
+      "order.0011"
     ],
-    "world": [
-      "all"
+    "signal": [
+      "order.0012",
+      "order.0013"
+    ],
+    "sleep": [
+      "order.0014",
+      "order.0015"
+    ],
+    "body": [
+      "order.0018",
+      "order.0019"
+    ],
+    "sensor": [
+      "order.0020",
+      "order.0021"
+    ],
+    "ntc": [
+      "order.0022",
+      "order.0023"
+    ],
+    "timing": [
+      "order.0024",
+      "order.0025"
     ]
   },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

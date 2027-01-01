@@ -14,7 +14,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test.use({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  test('native mixture: separate scanner, actual world probes and tracer, local repair',async({page},testInfo)=>{
   test.setTimeout(300000);
-  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);
+  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.part==='intake'?'vehicle.model.nissan-sentra-b14-ga16de':'vehicle.model.skoda-octavia-a4-bfq');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   const w=worldMeter(page,points),{id,act}=w,click=name=>act(page.getByRole('button',{name,exact:true})),open=()=>openMixtureInspection(page,{touch:true}),close=()=>closeMixtureInspection(page,{touch:true});
   const service=()=>act(id('mixture-service-mode')),run=()=>act(id('hud-mixture')),engine=id('scanner-block-engine'),loop=id('trim-loop');
   const scanner=async()=>{await act(id('scheme-open-world'));await act(id('scheme-inspect-scannerCabin'));await expect(id('scanner-cabin')).toBeVisible();};

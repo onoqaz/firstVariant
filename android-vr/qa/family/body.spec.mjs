@@ -20,7 +20,7 @@ test.describe(scenarioRef('body','L1-022B').caseId,()=>{
  test('native window guide: actual world electrical readings, wrong repair and functional motion',async({page},testInfo)=>{
   test.setTimeout(240000);
   const scenario=scenarioRef('body','L1-022B'),errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
-  const b=bodyWorld(page),{id,act}=b,g=name=>act(id('guide-'+name));expect(normal).toEqual([null,null]);
+  const b=bodyWorld(page),{id,act}=b,g=name=>act(id('guide-'+name));expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.skoda-octavia-a4-bfq');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('body-summary')).toBeVisible();await closePanel(page);await expect(id('workshop-canvas')).toHaveAttribute('data-window-y','1.14');
   await bagTool(page,'meter',{touch:true,restore:false});await b.run();await b.position('B');
   await b.voltage('12.40');await b.current('10.00');await b.motion(false);
@@ -55,7 +55,7 @@ test.describe(scenarioRef('body','L1-023').caseId,()=>{
   test.setTimeout(240000);
   const scenario=scenarioRef('body','L1-023'),errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
   const b=bodyWorld(page),{id,act}=b,c=name=>act(id('connector-'+name)),equip=tool=>bagTool(page,'connector-'+tool,{touch:true});
-  expect(normal).toEqual([null,null]);await expect(id('body-summary')).toBeVisible();await closePanel(page);await bagTool(page,'meter',{touch:true,restore:false});await b.run();await b.position('B');await b.voltage('0.00');await b.motion(false);await b.position('A');await b.voltage('12.40');await b.motion(true);
+  expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vw-passat-b3-rp');await expect(page.getByTestId('vehicle-passport')).toBeVisible();await expect(id('body-summary')).toBeVisible();await closePanel(page);await bagTool(page,'meter',{touch:true,restore:false});await b.run();await b.position('B');await b.voltage('0.00');await b.motion(false);await b.position('A');await b.voltage('12.40');await b.motion(true);
   const fix=async pin=>{
    await b.open();await expect(id('instrument-panel')).toHaveCount(0);await b.isolate();await c('unplug');
    await expect(id('connector-confirm-1')).toHaveCount(0);await expect(id('connector-confirm-2')).toHaveCount(0);
