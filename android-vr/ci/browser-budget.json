@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "profile": "W176-stable-sandbox-identity-A27",
+  "profile": "W177-sandbox-public-journal-A28",
   "families": {},
   "systems": {
-    "sandbox-focused": [
+    "sandbox-journal": [
       "all"
     ],
     "course-route": [

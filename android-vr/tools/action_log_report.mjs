@@ -9,9 +9,11 @@ const phases=new Set(['intro','diagnose','repair','retest','done']);
 const modes=new Set(['normal','practice','debug']);
 const names=JSON.parse(readFileSync(new URL('../game/src/data/actionLogNames.json',import.meta.url),'utf8'));
 const allowed=Object.fromEntries(Object.entries(names.events).map(([k,v])=>[k,new Set(Object.keys(v))]));
-const meterModes=new Set(['off','V','AC','mV','ohm','clamp']);
+const meterModes=new Set(['off','V','AC','ac','mV','ohm','clamp']);
+const complaintCodes=new Set(Object.keys(JSON.parse(readFileSync(new URL('../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8')).complaints));
+const sandboxViews=new Set(names.sandboxViews),sandboxActions=new Set(names.sandboxActions);
 const outcomes=new Set(['applied','feedback-only','unchanged','not-applied']);
-const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
+const units=new Set(['В','мВ','А','мА','Ω','Ом','В AC','V','mV','A','mA']);
 const tools=new Set('tester extractor pick stripper crimper pliers inspect cutters sleeve heater transmitter lens hose plug clean replace meter scanner scope clamp multimeter'.split(' '));
 const tabs=new Set(Object.keys(names.tabs));
 const origins=new Set(['world','panel','popup','unknown']);
@@ -38,7 +40,14 @@ const feedbackCategory=v=>{
  if(/сохранено|записано|✓|заверш[её]н/i.test(v))return 'recorded-or-completed-message';
  return 'other-public-feedback';
 };
-const newGroup=()=>({events:0,actions:0,kinds:{},names:{},outcomes:{},feedback:{},toolSelections:{},meterSelections:{},temperatures:{},panels:{},world:{},surfaces:{},inputModes:{},measurements:new Map(),captures:[],repeatedRuns:[],maxGapSeconds:0,gaps:[],last:null});
+const sandboxScope=e=>{
+ const c=e.context;
+ if(c.scope==='sandbox'&&complaintCodes.has(c.complaint)&&Number.isSafeInteger(c.attempt)&&c.attempt>0)return {scope:'sandbox',complaint:c.complaint,attempt:c.attempt};
+ // Logs exported before W177 used the ordinary order context for sandbox actions.
+ if(e.kind==='action'&&e.name==='sandboxWork'||c.scope==='sandbox')return {scope:'sandbox-legacy',complaint:null,attempt:null};
+ return null;
+};
+const newGroup=()=>({sandboxOperations:{},sandboxZones:{},meterDisplays:{},events:0,actions:0,kinds:{},names:{},outcomes:{},feedback:{},toolSelections:{},meterSelections:{},temperatures:{},panels:{},world:{},surfaces:{},inputModes:{},measurements:new Map(),captures:[],repeatedRuns:[],maxGapSeconds:0,gaps:[],last:null});
 function consume(g,e,previous){
  const {kind,context:c}=e,detail=obj(e.detail)?e.detail:{},name=choose(allowed[kind],e.name);
  if(kind==='action'||kind==='world'){
@@ -54,6 +63,13 @@ function consume(g,e,previous){
  if(kind==='action'){
   g.actions++;increment(g.outcomes,outcome);
   if(name==='mode')increment(g.meterSelections,choose(meterModes,detail.action?.mode));
+  if(name==='sandboxWork'){
+   const action=detail.action?.action,operation=choose(sandboxActions,action?.type);
+   increment(g.sandboxOperations,operation);
+   if(operation==='meter'&&action?.action?.type==='mode')increment(g.meterSelections,choose(meterModes,action.action.mode));
+   if(['takeMeter','returnMeter','takeFeeler','returnFeeler','takeTracer','returnTracer','returnHarnessTool'].includes(operation))increment(g.toolSelections,operation);
+   if(detail.meterDisplay==='OL')increment(g.meterDisplays,'OL');
+  }
   if(['takeTool','returnTool','takeLamp','returnLamp','takeJumper','returnJumper','clearJumper'].includes(name))increment(g.toolSelections,name);
   const tool=detail.action?.action?.tool??detail.action?.tool;
   if(tool!==undefined)increment(g.toolSelections,choose(tools,tool));
@@ -61,6 +77,7 @@ function consume(g,e,previous){
  }
  if(kind==='ui'){
   increment(g.panels,name);
+  if(name==='sandbox-zone')increment(g.sandboxZones,choose(sandboxViews,detail.view));
   if(detail.tab!==undefined)increment(g.panels,'tab:'+choose(tabs,detail.tab));
   if((name==='popup-open'||name==='popup-close')&&detail.popup!==undefined)increment(g.panels,name+':'+choose(tabs,detail.popup));
   if(name==='smoke-action'&&detail.tool!==undefined)increment(g.toolSelections,choose(tools,detail.tool));
@@ -70,7 +87,7 @@ function consume(g,e,previous){
  // An observed measurement may have been recorded without meeting the
  // evidence checklist; do not equate a numeric sample with valid diagnosis.
  if(kind==='action'&&outcome!=='not-applied'&&obj(m)&&finite(m.value)&&units.has(m.unit)){
-  const row={action:name,value:m.value,unit:m.unit,meterMode:choose(meterModes,c.meterMode),phase:choose(phases,c.phase),load:c.load===true,outcome};
+  const row={action:name,...(name==='sandboxWork'?{operation:choose(sandboxActions,detail.action?.action?.type),recorded:detail.recorded===true}:{}),value:m.value,unit:m.unit,meterMode:choose(meterModes,c.meterMode),phase:choose(phases,c.phase),load:c.load===true,outcome};
   const key=JSON.stringify(row);const prior=g.measurements.get(key);
   if(prior)prior.count++;else g.measurements.set(key,{...row,count:1});
  }
@@ -78,11 +95,11 @@ function consume(g,e,previous){
   const publicCounts={};for(const key of ['sourcePulses','missingPulses','cylinder1','cylinder2','cylinder3','cylinder4'])if(finite(detail.captured[key]))publicCounts[key]=detail.captured[key];
   if(Object.keys(publicCounts).length)g.captures.push({phase:choose(phases,c.phase),...publicCounts});
  }
- g.last={seq:e.seq,mode:e.mode,order:uid(c.orderUid),phase:choose(phases,c.phase),toolHeld:c.tool===true,meterMode:choose(meterModes,c.meterMode),probeCount:Number(c.red!=null)+Number(c.black!=null),clampAttached:c.wire!=null,load:c.load===true,isolated:c.isolated===true};
+ const sandbox=sandboxScope(e);g.last={seq:e.seq,mode:e.mode,order:sandbox?null:uid(c.orderUid),...(sandbox||{}),phase:choose(phases,c.phase),toolHeld:c.tool===true,meterMode:choose(meterModes,c.meterMode),probeCount:Number(c.red!=null)+Number(c.black!=null),clampAttached:c.wire!=null,load:c.load===true,isolated:c.isolated===true};
  if(previous){const dt=(Date.parse(e.at)-Date.parse(previous.at))/1000;if(dt>=0){g.maxGapSeconds=Math.max(g.maxGapSeconds,dt);g.gaps.push({fromSeq:previous.seq,toSeq:e.seq,seconds:round(dt)});}}
 }
 function compact(g){
- return {events:g.events,actions:g.actions,kinds:g.kinds,actionCounts:Object.fromEntries(Object.entries(g.names).filter(([name])=>name.startsWith('action:')).map(([name,count])=>[name.slice(7),count])),frequentEvents:top(g.names,10),outcomes:g.outcomes,feedbackCategories:g.feedback,toolSelections:g.toolSelections,meterSelections:g.meterSelections,temperatures:g.temperatures,panels:g.panels,world:g.world,surfaces:g.surfaces,inputModes:g.inputModes,maxInterEventGapSeconds:round(g.maxGapSeconds),largestInterEventGaps:g.gaps.sort((a,b)=>b.seconds-a.seconds).slice(0,5),repeatedActions:g.repeatedRuns,observations:[...g.measurements.values()],publicSignalCaptures:g.captures,lastKnownState:g.last};
+ return {events:g.events,actions:g.actions,...(Object.keys(g.sandboxOperations).length?{sandboxOperations:g.sandboxOperations}:{}),...(Object.keys(g.sandboxZones).length?{sandboxZones:g.sandboxZones}:{}),...(Object.keys(g.meterDisplays).length?{meterDisplays:g.meterDisplays}:{}),kinds:g.kinds,actionCounts:Object.fromEntries(Object.entries(g.names).filter(([name])=>name.startsWith('action:')).map(([name,count])=>[name.slice(7),count])),frequentEvents:top(g.names,10),outcomes:g.outcomes,feedbackCategories:g.feedback,toolSelections:g.toolSelections,meterSelections:g.meterSelections,temperatures:g.temperatures,panels:g.panels,world:g.world,surfaces:g.surfaces,inputModes:g.inputModes,maxInterEventGapSeconds:round(g.maxGapSeconds),largestInterEventGaps:g.gaps.sort((a,b)=>b.seconds-a.seconds).slice(0,5),repeatedActions:g.repeatedRuns,observations:[...g.measurements.values()],publicSignalCaptures:g.captures,lastKnownState:g.last};
 }
 function parseExport(input){
  req(obj(input)&&input.schema==='contact.action-log'&&input.version===1,'unsupported schema/version');
@@ -101,11 +118,11 @@ function parseExport(input){
   const all=newGroup(),groups=new Map();let previous=null,run=null;
   const flush=()=>{if(run?.count>1){const row={action:run.name,count:run.count,spanSeconds:round(Math.max(0,(run.end-run.begin)/1000))};all.repeatedRuns.push(row);run.group.repeatedRuns.push(row);}run=null;};
   for(const e of rows){
-   const c=e.context,from=e.detail?.orderBefore,order=uid(from)||uid(c.orderUid),build=asset(e.buildAsset);
+   const c=e.context,from=e.detail?.orderBefore,sandbox=sandboxScope(e),order=sandbox?null:uid(from)||uid(c.orderUid),build=asset(e.buildAsset);
    // Context is post-action; orderBefore is the real action's source order.
    // Group by session+mode+order+loaded asset, never by exported Pages SHA.
-   const gkey=JSON.stringify([e.mode,order,build]);let bucket=groups.get(gkey);
-   if(!bucket){bucket={mode:e.mode,order,loadedAsset:build,value:newGroup(),previous:null};groups.set(gkey,bucket);}
+   const gkey=JSON.stringify([e.mode,order,build,sandbox]);let bucket=groups.get(gkey);
+   if(!bucket){bucket={mode:e.mode,order,loadedAsset:build,...(sandbox||{}),value:newGroup(),previous:null};groups.set(gkey,bucket);}
    if(previous){if(Date.parse(e.at)<Date.parse(previous.at))clockReversals++;if(e.seq>previous.seq+1)sequenceGaps+=e.seq-previous.seq-1;}
    consume(all,e,previous);consume(bucket.value,e,bucket.previous);bucket.previous=e;
    if(e.kind==='action'){
@@ -118,7 +135,7 @@ function parseExport(input){
    previous=e;
   }
   flush();
-  result.push({session:'session-'+(++index),...compact(all),orders:[...groups.values()].map(({mode,order,loadedAsset,value})=>({mode,order,loadedAsset,...compact(value)}))});
+  result.push({session:'session-'+(++index),...compact(all),orders:[...groups.values()].filter(g=>!g.scope).map(({mode,order,loadedAsset,value})=>({mode,order,loadedAsset,...compact(value)})),sandboxAttempts:[...groups.values()].filter(g=>!!g.scope).map(({mode,scope,complaint,attempt,loadedAsset,value})=>({mode,scope,complaint,attempt,loadedAsset,...compact(value)}))});
  }
  const report={events:identities.size,duplicateEventsWithinFile:duplicates,sessionCount:result.length,sequenceGaps,clockReversals,storageError:input.retention.storageError===true,retentionLimit:{events:MAX_EVENTS,bytes:512*1024},exportBuild:{pagesManifestShaAtExport:sha(input.build.sha),loadedAsset:asset(input.build.asset)},sessions:result};
  return {report,identities};
@@ -138,7 +155,7 @@ async function readInput(path){
 const HELP=`Usage: node android-vr/tools/action_log_report.mjs [--aggregate] FILE.json [FILE.json …]
 Offline JSON report. 1–20 files, 1 MiB/file, contact.action-log v1, ≤1200 events.
 File names, raw session IDs, feedback text and hypotheses are never shown.
-Each input has separate sessions/orders/builds; overlap is reported, not merged.
+Each input has separate sessions/orders/sandbox attempts/builds; overlap is reported, not merged.
 --aggregate adds arithmetic totals by file (may double-count overlap), not combined progress.
 Gaps/spans are timestamp intervals, NOT active gameplay time. Log can truncate or omit actions.
 Observed values are public recorded samples, NOT proof of a diagnosis. No network or file writes.
@@ -157,7 +174,7 @@ async function main(args){
    prior.push({input:i,signature});
   }
  }
- const out={schema:'contact.action-log-report',version:1,notes:['Session labels are local to each input; order context is post-action unless orderBefore is provided.','Gaps/spans are elapsed timestamp intervals, never active time. Missing/truncated actions and concurrent tabs are possible.','Observations are recorded public samples; no hidden fault or proof inference.','Feedback categories are heuristic; feedback-only does not necessarily mean rejection.','Pages manifest SHA describes export time; loaded asset identifies the actual entry script.'],inputs:results,overlap};
+ const out={schema:'contact.action-log-report',version:1,notes:['Session labels are local to each input; order context is post-action unless orderBefore is provided. Sandbox attempts are local to the session; old sandbox logs lack attempt context.','Gaps/spans are elapsed timestamp intervals, never active time. Missing/truncated actions and concurrent tabs are possible.','Observations are recorded public samples; no hidden fault or proof inference.','Feedback categories are heuristic; feedback-only does not necessarily mean rejection.','Pages manifest SHA describes export time; loaded asset identifies the actual entry script.'],inputs:results,overlap};
  if(aggregate)out.arithmeticTotals={events:results.reduce((s,r)=>s+r.events,0),sessions:results.reduce((s,r)=>s+r.sessionCount,0),actions:results.reduce((s,r)=>s+r.sessions.reduce((a,b)=>a+b.actions,0),0),overlapMayDoubleCount:true};
  process.stdout.write(JSON.stringify(out,null,2)+'\n');
 }

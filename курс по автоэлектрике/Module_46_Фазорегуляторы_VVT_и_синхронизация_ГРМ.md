@@ -44,6 +44,12 @@
 
 ![Синхронизация CKP/CMP в базовом и активном режимах VVT](images/module_46/fig_03_ckp_cmp_ocv.svg)
 
+**Не путай момент искры с фазами ГРМ.** Угол опережения зажигания показывает, когда появился разряд относительно угловой опоры коленвала (см. М43). Фазы ГРМ определяют, когда клапаны открываются и закрываются относительно движения поршня. Это разные физические события. Если искра действительно возникает в нужный момент, но клапаны открываются с общим смещением, наполнение и очистка цилиндров от отработавших газов могут отличаться от нормы. Если распределитель механически связан с тем же смещённым приводом, сбой может затронуть и зажигание; потому проверять надо фактический момент, а не предполагать, что он не изменился.
+
+В условном примере ниже искра в обеих записях возникает в один и тот же момент. Во второй записи фазы впуска и выпуска смещены относительно коленвала. Совпадение момента искры не доказывает правильность фаз ГРМ. Даже совпадение меток ДПКВ и ДПРВ с эталоном не исключает дефект отдельного привода клапана: форма кулачка, зазор или толкатель могут изменить фактическое открытие. В профессиональном архиве давления в цилиндре признаки открытия клапанов сравнивают с угловой шкалой и эталоном конкретного двигателя; это независимое наблюдение за газообменом, а не самостоятельный приговор цепи.
+
+![Одинаковый момент искры при разных фазах клапанов](images/module_46/fig_05_spark_vs_valve_timing.svg)
+
 ## 4. Диагностическое дерево и стоп-факторы
 
 | Наблюдение | Альтернативные гипотезы | Разделяющая проверка в архиве/симуляции |
@@ -84,6 +90,7 @@
 - [Ford 2016 MY OBD-II System Operation Summary, редакция 26.06.2015, стр. 150–151](https://www.fordservicecontent.com/ford_content/catalog/motorcraft/OBDSM1604.pdf#page=150) — пример корреляции у фактического упора, целевого/динамического отклонения и электрического контроля. [Pico, AGT-058](https://www.picoauto.com/library/automotive-guided-tests/ignition/variable-valve-timing/AGT-058-vvt-control-solenoid/) — запись сигнала клапана, не доказательство фактической позиции.
 - [Pico Technology AGT-151: CKP/CMP Correlation](https://www.picoauto.com/library/automotive-guided-tests/system-tests/camshaft-position-vs.-crankshaft-position/AGT-151-crankshaft-position-vs-camshaft-position/) — методика относительной фазы и необходимость известного исправного эталона.
 - [Bosch Mobility: Camshaft Position Sensors](https://www.bosch-mobility.com/en/solutions/sensors/camshaft-position-sensor/) — роль датчиков положения распредвала в управлении фазами газораспределения.
+- [Pico Technology AGT-390: CKP vs primary ignition timing](https://www.picoauto.com/library/automotive-guided-tests/system-tests/crankshaft-vs.-primary-ignition-timing/AGT-390-crankshaft-position-vs-primary-ignition/) — сопоставление угловой опоры и события зажигания. [Pico: in-cylinder pressure at idle](https://www.picoauto.com/library/automotive-guided-tests/pres/wps500x-pressure-transducer/AGT-785-in-cylinder-pressure-idle/) и [Individual cylinder valve timing errors](https://www.picoauto.com/library/case-studies/individual-cylinder-valve-timing-errors) — связь признаков давления с событиями клапанов, зависимость от конструкции и отдельные механические причины.
 
 Примеры, архивы и графики полностью вымышлены. Модуль не заменяет заводское руководство по ремонту ГРМ, замеру давления масла и проверке зазоров/стопоров; при любом риске повреждения двигателя работы прекращаются.
 

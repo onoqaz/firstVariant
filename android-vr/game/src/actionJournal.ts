@@ -12,6 +12,9 @@ import {bodyChecks} from './bodyModel';
 import {chargeChecks} from './chargeModel';
 import {isBody,isCharge} from './instrument';
 import actionLogNames from './data/actionLogNames.json';
+import sandboxData from './data/diagnosticSandbox.json';
+import {sandboxComplaintCode,sandboxSnapshot,type SandboxState} from './sandboxVehicle';
+import {labRead,labOpenCircuit,labValueText} from './labMeter';
 
 export const ACTION_LOG_KEY='contact-action-log-v1';
 const VERSION=1,MAX_EVENTS=1200,MAX_BYTES=512*1024;
@@ -26,12 +29,12 @@ export function actionSource(source?:ActionOrigin|null):Data{
  if(source?.control)result.control=source.control;if(source?.target)result.target=source.target;if(source?.tab)result.tab=source.tab;
  return result;
 }
-type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean};
+type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean;scope?:'sandbox';attempt?:number;complaint?:string};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
-const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc','terminal']);
+const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc','terminal','cylinder','path','replacement','direction','candidate']);
 const unitFields=new Set(['unit','value']);
-const units=new Set(['В','мВ','А','мА','Ω','В AC','V','mV','A','mA']);
+const units=new Set(['В','мВ','А','мА','Ω','Ом','В AC','V','mV','A','mA']);
 const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;
 const numeric=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e8?v:undefined;
 const publicText=(v:unknown)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/https?:\/\/\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[email]').slice(0,500):undefined;
@@ -45,7 +48,7 @@ function selected(v:unknown,depth=0):Data{
  const out:Data={};if(!v||typeof v!=='object'||Array.isArray(v)||depth>2)return out;
  for(const [k,value] of Object.entries(v)){
   if(k==='fault'){const hypothesis=token(value);if(hypothesis)out.selectedHypothesis=hypothesis;continue;}
-  if(k==='action'||k==='cursors'||k==='settings'){
+  if(k==='action'||k==='cursors'||k==='settings'||k==='target'&&typeof value==='object'){
    if(typeof value==='object'&&value!==null)out[k]=selected(value,depth+1);
    else {const safe=primitive(value);if(safe!==undefined)out[k]=safe;}continue;
   }
@@ -91,10 +94,19 @@ function viewport():Data{
  // Coarse UI geometry only, never exact screen or device identity.
  return {widthBucket:Math.round(window.innerWidth/100)*100,heightBucket:Math.round(window.innerHeight/100)*100,visibility:document.hidden?'background':'foreground'};
 }
+const complaintCodes=new Set(Object.keys(sandboxData.complaints));
+const sandboxViews=new Set(actionLogNames.sandboxViews);
+function sandboxContext(s:SandboxState,attempt:number):Context{
+ return {scope:'sandbox',attempt,complaint:sandboxComplaintCode(s),orderUid:null,phase:s.done?'done':'diagnose',tool:s.meterHeld,meterMode:s.meter.mode,red:s.meter.red,black:s.meter.black,wire:s.meter.wire,load:s.lights===true,isolated:s.isolated};
+}
+function sandboxStage(s:SandboxState):Data{
+ // The bag and vehicle controls, not inferred health or acceptance.
+ return {regime:s.regime??'idle',command:s.command,meterHeld:s.meterHeld,feelerHeld:!!s.feelerHeld,tracerHeld:!!s.tracerHeld,strobeHeld:!!s.timing?.held,recordCount:s.records.length};
+}
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp','command','meterHeld','feelerHeld','tracerHeld','strobeHeld','meterDisplay','recorded','view']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){
@@ -108,7 +120,8 @@ function readContext(value:unknown):Context|null{
  if(!value||typeof value!=='object'||Array.isArray(value))return null;
  const x=value as Partial<Context>,phase=token(x.phase),mode=token(x.meterMode);
  if(!phase||!mode)return null;
- return {orderUid:token(x.orderUid),phase,tool:x.tool===true,meterMode:mode,red:token(x.red),black:token(x.black),wire:token(x.wire),load:x.load===true,isolated:x.isolated===true};
+ const validScope=x.scope==='sandbox'&&typeof x.complaint==='string'&&complaintCodes.has(x.complaint)&&Number.isSafeInteger(x.attempt)&&x.attempt!>0&&x.attempt!<=MAX_EVENTS;
+ return {orderUid:validScope?null:token(x.orderUid),phase,tool:x.tool===true,meterMode:mode,red:token(x.red),black:token(x.black),wire:token(x.wire),load:x.load===true,isolated:x.isolated===true,...(validScope?{scope:'sandbox' as const,attempt:x.attempt,complaint:x.complaint}:{})};
 }
 const KINDS=Object.keys(actionLogNames.events) as Kind[];
 const MODES:readonly Mode[]=['normal','practice','debug'];
@@ -152,6 +165,10 @@ export function createActionJournal(){
  const session=(()=>{try{return crypto.randomUUID();}catch{return 'session-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);}})();
  let sequence=0,started=false,events:Event[]=[],storageError=false,lastViewport='',lastMissAt=-10000;
  let lastRaw:string|null|undefined,lastShared:Event[]=[];
+ // Attempt numbers are local to the journal session. Internal identity is
+ // used only to detect a change, never serialized or sent to the analyzer.
+ let attemptCount=0;const attempts=new Map<Mode,{uid:string;attempt:number}>();
+ const attemptFor=(mode:Mode,s:SandboxState)=>{let current=attempts.get(mode);if(!current||current.uid!==s.caseUid){current={uid:s.caseUid,attempt:++attemptCount};attempts.set(mode,current);}return current.attempt;};
  const asset=entryAsset();
  // The browser must still be read before every immediate durable append.
  // If the raw value is unchanged, reuse our already validated event array;
@@ -162,7 +179,10 @@ export function createActionJournal(){
   // Logging must never throw into a gameplay or save path.
   try{
    const n=token(name);if(!n)return;
-   const event:Event={session,seq:++sequence,at:new Date().toISOString(),mode,kind,name:n,buildAsset:asset,context:stateContext(s),detail:safeDetail(detail),feedback:publicText(feedback)};
+   if((kind==='import'&&n==='applied')||(kind==='session'&&n==='fixture-loaded')||(kind==='action'&&n==='reset'&&detail?.outcome==='applied'))attempts.delete(mode);
+   const inSandbox=!!s.sandbox&&((kind==='action'&&n==='sandboxWork')||(kind==='ui'&&(n==='sandbox-zone'||detail?.popup==='sandboxDrive'||detail?.tab==='sandboxDrive'))||(kind==='world'&&detail?.target==='sandboxVehicle'));
+   const context=inSandbox?sandboxContext(s.sandbox!,attemptFor(mode,s.sandbox!)):stateContext(s);
+   const event:Event={session,seq:++sequence,at:new Date().toISOString(),mode,kind,name:n,buildAsset:asset,context,detail:safeDetail(detail),feedback:publicText(feedback)};
    const existing=shared(),ring=bounded(existing===events?[...events,event]:merge(events,[...existing,event]));
    events=ring.events;write(ring);
   }catch{storageError=true;}
@@ -179,6 +199,26 @@ export function createActionJournal(){
  };
  const action=(mode:Mode,a:Action,before:GameState,after:GameState,outcome:'applied'|'feedback-only'|'unchanged'|'not-applied',feedback?:string,observed?:{value:number;unit:string}|null,source?:ActionOrigin)=>{
   try{
+   if(a.type==='sandboxWork'){
+    const prev=before.sandbox,next=after.sandbox;
+    if(next&&prev&&outcome!=='not-applied'){
+     const changed=Object.keys(next).some(key=>key!=='message'&&next[key as keyof SandboxState]!==prev[key as keyof SandboxState]);
+     outcome=changed?'applied':next.message!==prev.message?'feedback-only':'unchanged';
+     if(a.action.type==='retry'&&changed)attempts.delete(mode);
+    }
+    const detail:Data={action:selected(a),outcome,...actionSource(source)};
+    if(prev)detail.publicBefore=sandboxStage(prev);
+    if(next){const stage=sandboxStage(next);if(JSON.stringify(stage)!==JSON.stringify(detail.publicBefore))detail.publicAfter=stage;}
+    // Mirror the actual displayed meter value only on an explicit
+    // probe/clamp/record action. No continuous hidden simulation snapshot.
+    if(next?.meterHeld&&outcome==='applied'&&(a.action.type==='record'&&next.records!==prev?.records||a.action.type==='meter'&&['probe','clamp'].includes(a.action.action.type))){
+     const fixture=sandboxSnapshot(next).fixture,reading=labRead(next.meter,fixture);
+     if(reading){detail.observed={value:Number.parseFloat(labValueText(reading)),unit:reading.unit};}
+     else if(labOpenCircuit(next.meter,fixture))detail.meterDisplay='OL';
+     if(a.action.type==='record')detail.recorded=true;
+    }
+    append(mode,'action','sandboxWork',after,detail,feedback);return;
+   }
    const detail:Data={action:selected(a),phaseBefore:before.phase,orderBefore:token(before.orderUid)||token(orderBySeed(before.seed)?.uid),outcome,...actionSource(source)};
    const prior=publicStage(before),next=publicStage(after);
    if(prior||next){
@@ -220,5 +260,8 @@ export function createActionJournal(){
   const existing=shared(),ring=bounded(existing===events?events:merge(events,existing));events=ring.events;
   return JSON.stringify({schema:'contact.action-log',version:VERSION,exportedAt:new Date().toISOString(),build:{sha,asset,provenance},retention:{maxEvents:MAX_EVENTS,maxBytes:MAX_BYTES,storageError},events:ring.events});
  }
- return {append,start,action,environment,miss,exportJson};
+ const sandboxZone=(mode:Mode,s:GameState,view:string)=>{
+  if(s.sandbox&&sandboxViews.has(view))append(mode,'ui','sandbox-zone',s,{origin:'popup',input:'unknown',view});
+ };
+ return {append,start,action,environment,miss,exportJson,sandboxZone};
 }

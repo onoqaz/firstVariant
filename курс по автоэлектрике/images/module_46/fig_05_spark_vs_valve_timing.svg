@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="425" viewBox="0 0 760 425" role="img" aria-labelledby="title desc">
+<title id="title">Одинаковый момент искры, разные фазы клапанов</title>
+<desc id="desc">Две условные записи по одной шкале коленвала. В обеих искра в том же месте. Во второй полосы открытых клапанов смещены относительно поршня. Это не эталон конкретного двигателя.</desc>
+<rect width="760" height="425" fill="#15282e" rx="12"/>
+<g font-family="Arial,sans-serif">
+<text x="22" y="31" fill="#f7d489" font-size="22" font-weight="700">Момент искры ≠ фазы ГРМ</text>
+<text x="22" y="53" fill="#b9d1cd" font-size="13">Одна угловая опора коленвала. Полосы условные, без реальных допусков.</text>
+<g font-size="13" fill="#dce8e5" text-anchor="middle">
+ <text x="215" y="78">Рабочий ход</text><text x="355" y="78">Выпуск</text><text x="495" y="78">Впуск</text><text x="635" y="78">Сжатие</text>
+</g>
+<g stroke="#48656a" stroke-width="1" stroke-dasharray="4 4">
+ <path d="M145 85V333 M285 85V333 M425 85V333 M565 85V333 M705 85V333"/>
+</g>
+<g fill="#b9d1cd" font-size="11" text-anchor="middle"><text x="145" y="94">ВМТ</text><text x="285" y="94">НМТ</text><text x="425" y="94">ВМТ</text><text x="565" y="94">НМТ</text><text x="705" y="94">ВМТ</text></g>
+<g data-case="reference">
+ <rect x="15" y="106" width="730" height="110" rx="8" fill="#1c353a" stroke="#45656c"/>
+ <g stroke="#48656a" stroke-width="1" stroke-dasharray="3 3"><path d="M145 135v72 M285 135v72 M425 135v72 M565 135v72 M705 135v72"/></g>
+ <text x="29" y="126" fill="#d4eadf" font-size="16" font-weight="700">А · Фазы по эталону</text>
+ <g font-size="13" fill="#dce8e5"><text x="29" y="151">Выпускной</text><text x="29" y="175">Впускной</text><text x="29" y="199">Искра</text></g>
+ <g data-event="exhaust"><rect x="263" y="139" width="175" height="16" rx="4" fill="#d5a16b"/></g>
+ <g data-event="intake"><rect x="411" y="163" width="173" height="16" rx="4" fill="#78b8a7"/></g>
+ <g data-event="spark"><path d="M684 184 l-6 12 h8 l-5 12 14-17 h-9 l5-7z" fill="#f7d489"/></g>
+</g>
+<g data-case="shifted">
+ <rect x="15" y="226" width="730" height="110" rx="8" fill="#1c353a" stroke="#45656c"/>
+ <g stroke="#48656a" stroke-width="1" stroke-dasharray="3 3"><path d="M145 255v72 M285 255v72 M425 255v72 M565 255v72 M705 255v72"/></g>
+ <text x="29" y="246" fill="#f7d489" font-size="16" font-weight="700">Б · Фазы смещены</text>
+ <g font-size="13" fill="#dce8e5"><text x="29" y="271">Выпускной</text><text x="29" y="295">Впускной</text><text x="29" y="319">Искра</text></g>
+ <g data-event="exhaust"><rect x="289" y="259" width="175" height="16" rx="4" fill="#d5a16b"/><path d="M263 257v20" stroke="#d5a16b" stroke-dasharray="2 2"/><path d="M264 254h25l-5-3m5 3-5 3" stroke="#d5a16b" fill="none"/></g>
+ <g data-event="intake"><rect x="437" y="283" width="173" height="16" rx="4" fill="#78b8a7"/><path d="M411 281v20" stroke="#78b8a7" stroke-dasharray="2 2"/><path d="M412 278h25l-5-3m5 3-5 3" stroke="#78b8a7" fill="none"/></g>
+ <g data-event="spark"><path d="M684 304 l-6 12 h8 l-5 12 14-17 h-9 l5-7z" fill="#f7d489"/></g>
+</g>
+<path d="M686 211V302" stroke="#f7d489" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="15" y="349" width="730" height="55" rx="7" fill="#122228" stroke="#45656c"/>
+<text x="29" y="371" fill="#f7d489" font-size="16" font-weight="700">Искра в том же месте. Газообмен может измениться.</text>
+<text x="29" y="391" fill="#dce8e5" font-size="13">Сопоставляй отдельные записи клапанов, угловой опоры и момента искры.</text>
+</g></svg>
