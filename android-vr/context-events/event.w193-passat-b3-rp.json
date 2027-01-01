@@ -1,0 +1,16 @@
+{
+  "uid": "event.w193-passat-b3-rp",
+  "entity": "vehicle.model.vw-passat-b3-rp",
+  "op": 1,
+  "state": "active",
+  "summary": "Passat B3 RP, Mono-Jetronic/TSZ-H, паспорт, передок без решётки и поперечный двигатель с центральной форсункой; действующий заказ 0006.",
+  "reason": "Приоритет владельца 01.01 18:17. Приёмка по реальной работе стартера, без ложных generic OBD PID.",
+  "ref": "a94220e266d574776a422ba803b8df12f04358bc",
+  "next": "Интерактивная механика Mono-Jetronic, затем W201 M102 KE-Jetronic, Octavia A4 1.6 MPI, ВАЗ-2111, три японские и три китайские модели; остальные по очереди.",
+  "related": [
+    "order.0006",
+    "engine.vw-rp",
+    "fuel.central-injection"
+  ],
+  "at": "2027-01-01T13:22:00.659Z"
+}

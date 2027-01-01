@@ -1,10 +1,9 @@
 {
   "schema": 1,
-  "profile": "W192-sleep-free-repair",
+  "profile": "W193-passat-b3-rp",
   "families": {
-    "sleep": [
-      "order.0014",
-      "order.0015"
+    "starter": [
+      "order.0006"
     ]
   },
   "systems": {

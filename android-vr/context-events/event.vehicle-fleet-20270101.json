@@ -1,0 +1,14 @@
+{
+  "uid": "event.vehicle-fleet-20270101",
+  "entity": "work.vehicle-fleet",
+  "op": 1,
+  "state": "active",
+  "summary": "Приоритет: Passat B3 1.8 RP Mono-Jetronic; Mercedes 190E W201 M102 2.0 KE-Jetronic; Skoda Octavia A4 1.6 MPI; ВАЗ-2111 инжектор; Corolla E110, Sunny B14, Lancer IX; Chery Amulet, Geely CK, Hover H3.",
+  "reason": "Список владельца 01.01 18:17–18:20; W210 отдельная модель, не KE-Jetronic.",
+  "ref": "a94220e266d574776a422ba803b8df12f04358bc",
+  "next": "Один playable вертикальный пакет за раз; источник заводской комплектации, геометрия, независимая диагностика. Не подменять механический впрыск импульсным и не приписывать старым авто OBD-II.",
+  "related": [
+    "vehicle.model.vw-passat-b3-rp"
+  ],
+  "at": "2027-01-01T13:22:00.659Z"
+}

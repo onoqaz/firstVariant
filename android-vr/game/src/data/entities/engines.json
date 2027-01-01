@@ -52,5 +52,21 @@
     "source": "https://kpias.ru/Doc2/rumo/2022/Monual.pdf#page=7",
     "serviceSource": "https://www.lada.co.uk/manuals/2107.pdf#page=239",
     "serviceSourceLabelTextUid": "text.engine.vaz-21067-10.service-source"
+  },
+  "engine.vw-rp": {
+    "nameTextUid": "text.engine.vw-rp.name",
+    "fuelUid": "fuel.central-injection",
+    "ignitionUid": "ignition.electronic-distributor",
+    "displacementCc": 1781,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 66,
+    "torqueNm": 142,
+    "boreMm": 81,
+    "strokeMm": 86.4,
+    "source": "https://www.volkswagen-newsroom.com/en/engine-versions-passat-b3-profile-19542",
+    "dimensionsSource": "https://files.tech-co.net/kolben_und_komponenten_-_pistons_and_components_-_pistons_et_composants_-_pistones_y_componentes_-_porshni_i_komponenty.pdf#page=1016",
+    "serviceSource": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
+    "serviceSourceLabelTextUid": "text.engine.vw-rp.service-source"
   }
 }

@@ -170,9 +170,27 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.69,-1.992,.42,.12,.026,reverseLamp,genericTrim);
  const classicTrims=new Map<ClassicVazStyle,T.Group>();
+ // B3 is intentionally grille-less: body-colour panel and round inlet, broad
+ // flush lamps with corner indicators, rectangular rear lamp units.
+ const passatTrim=new T.Group();passatTrim.name='passat-b3-fascia';car.add(passatTrim);passatTrim.visible=false;
+ box(0,.49,1.976,1.79,.165,.14,trim,passatTrim);
+ box(0,.685,1.972,.74,.25,.067,bodyMaterial,passatTrim);
+ const inlet=add(passatTrim,new T.CylinderGeometry(.074,.074,.021,24),rubber,0,.70,2.02);inlet.rotation.x=Math.PI/2;
+ add(passatTrim,new T.TorusGeometry(.078,.008,8,24),steel,0,.70,2.034);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  box(sign*.62,.705,1.98,.49,.235,.055,trim,passatTrim);
+  box(sign*.57,.705,2.016,.38,.185,.034,lamp.material,passatTrim);
+  box(sign*.825,.705,1.998,.105,.18,.062,material('#a47849',.48),passatTrim);
+  box(sign*.62,.675,-2.018,.50,.184,.064,rearLamp,passatTrim);
+  box(sign*.73,.68,-2.056,.16,.082,.015,material('#a47849',.48),passatTrim);
+  box(sign*.49,.68,-2.056,.16,.082,.015,reverseLamp,passatTrim);
+ }
+ box(0,.48,-1.988,1.79,.17,.13,trim,passatTrim);
+ box(0,.69,-2.015,.65,.18,.045,bodyMaterial,passatTrim);
+ box(0,.65,-2.044,.32,.105,.015,reverseLamp,passatTrim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';
-  if(style!=='generic'&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';
+  if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
  // Open hood, hinged near the cowl. Tapered plan, separate underside reinforcements.
@@ -207,12 +225,32 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(0,1.012,1.77,.52,.16,.018,radiator);
  for(let i=0;i<8;i++)box(-.23+i*.065,1.012,1.783,.012,.145,.012,steel);
  round(-.19,1.127,1.70,.042,.026,brass);
- // Separate block, head and ribbed cover create a recognisable engine silhouette.
- box(-.22,.984,.88,.59,.19,.72,steel);
- box(-.22,1.10,.88,.53,.105,.70,aluminium);
- box(-.22,1.193,.93,.34,.102,.64,steel);
- for(let i=0;i<5;i++)box(-.22,1.251,.68+i*.121,.30,.018,.024,aluminium);
- round(-.34,1.265,1.18,.047,.025,dark);
+ // The longitudinal generic engine and a distinct transverse RP model
+ // are render-only groups; all service anchors remain unchanged.
+ const genericCore=new T.Group(),rpCore=new T.Group();g.add(genericCore,rpCore);rpCore.visible=false;
+ const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
+ const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
+ coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
+ coreBox(genericCore,-.22,1.10,.88,.53,.105,.70,aluminium);
+ coreBox(genericCore,-.22,1.193,.93,.34,.102,.64,steel);
+ for(let i=0;i<5;i++)coreBox(genericCore,-.22,1.251,.68+i*.121,.30,.018,.024,aluminium);
+ coreRound(genericCore,-.34,1.265,1.18,.047,.025,dark);
+ coreBox(rpCore,-.14,.984,.90,.76,.19,.43,steel);
+ coreBox(rpCore,-.14,1.10,.90,.74,.105,.39,aluminium);
+ coreBox(rpCore,-.14,1.193,.86,.69,.10,.25,steel);
+ for(let i=0;i<5;i++)coreBox(rpCore,-.42+i*.13,1.251,.86,.025,.018,.23,aluminium);
+ coreRound(rpCore,.12,1.265,.86,.043,.02,dark);
+ // A single central injector/throttle body below its intake duct,
+ // not a four-injector rail. Explicitly an illustrative placement.
+ coreBox(rpCore,-.12,1.18,1.20,.20,.16,.20,aluminium);
+ coreRound(rpCore,-.12,1.29,1.20,.066,.07,dark);
+ coreBox(rpCore,-.12,1.34,1.20,.058,.07,.07,brass);
+ coreBox(rpCore,-.035,1.33,1.20,.09,.04,.06,rubber);
+ coreBox(rpCore,-.45,1.22,1.42,.30,.12,.21,dark);
+ const duct=new T.CatmullRomCurve3([new T.Vector3(-.35,1.28,1.42),new T.Vector3(-.20,1.33,1.36),new T.Vector3(-.12,1.36,1.20)]);
+ add(rpCore,new T.TubeGeometry(duct,12,.042,10,false),rubber);
+ coreRound(rpCore,-.57,1.18,.85,.055,.10,dark);
+ 
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -229,5 +267,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return g;
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3';genericCore.visible=!rp;rpCore.visible=rp;};
 }

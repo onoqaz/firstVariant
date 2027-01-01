@@ -1,0 +1,16 @@
+{
+  "uid": "event.a041-m44-pressure-reference",
+  "entity": "course.module-44",
+  "op": 2,
+  "state": "active",
+  "summary": "MPI: различать избыточное давление рампы, абсолютное MAP/BARO и перепад на форсунке, прежде чем сравнивать FRP и манометр.",
+  "reason": "Ford MY2013 OBD summary стр.186, Bosch PFI rail. Ошибка опоры не поломка; совпадение давления не доказательство дозы.",
+  "ref": "a94220e266d574776a422ba803b8df12f04358bc",
+  "related": [
+    "order.0010",
+    "order.0011",
+    "course.module-23"
+  ],
+  "next": "W193 reader M44 fig03, source-only",
+  "at": "2027-01-01T13:15:56.610Z"
+}

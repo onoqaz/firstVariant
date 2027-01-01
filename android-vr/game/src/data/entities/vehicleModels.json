@@ -57,5 +57,23 @@
     "diagnosticsTextUid": "text.vehicle.model.vaz-21074-21.diagnostics",
     "noteTextUid": "text.vehicle.model.vaz-21074-21.note",
     "historySource": "https://www.lada.co.uk/manuals/2107.pdf#page=6"
+  },
+  "vehicle.model.vw-passat-b3-rp": {
+    "nameTextUid": "text.vehicle.model.vw-passat-b3-rp.name",
+    "engineUid": "engine.vw-rp",
+    "bodyProfile": "sedan",
+    "visualStyle": "passat-b3",
+    "compatibleFamilyUids": [
+      "family.starter"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "diagnosticsTextUid": "text.vehicle.model.vw-passat-b3-rp.diagnostics",
+    "noteTextUid": "text.vehicle.model.vw-passat-b3-rp.note",
+    "historySource": "https://www.volkswagen-newsroom.com/en/passat-b3-19881993-19540"
   }
 }

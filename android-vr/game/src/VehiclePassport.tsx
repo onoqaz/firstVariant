@@ -20,6 +20,6 @@ export default function VehiclePassport({seed,presentation}:{seed:number;present
    <dt>ЭБУ / OBD</dt><dd>{diagnostics}</dd>
   </dl>
   <small>{note}</small>
-  <p><a href={engine.source} target="_blank" rel="noreferrer">ИТЦ АвтоВАЗтехобслуживание, 2002, табл. 1</a><br/>{engine.serviceSource&&<a href={engine.serviceSource} target="_blank" rel="noreferrer">{engine.serviceSourceLabel}</a>}{historySource!==engine.serviceSource&&<><br/><a href={historySource} target="_blank" rel="noreferrer">Источник модели</a></>}</p>
+  <p><a href={engine.source} target="_blank" rel="noreferrer">Источник характеристик двигателя</a>{engine.dimensionsSource&&<><br/><a href={engine.dimensionsSource} target="_blank" rel="noreferrer">Размеры цилиндров</a></>}<br/>{engine.serviceSource&&<a href={engine.serviceSource} target="_blank" rel="noreferrer">{engine.serviceSourceLabel}</a>}{historySource!==engine.serviceSource&&<><br/><a href={historySource} target="_blank" rel="noreferrer">Источник модели</a></>}</p>
  </details>;
 }
