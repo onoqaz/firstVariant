@@ -1,1 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="DejaVu Sans, Arial, sans-serif"><defs><marker id="arrow" orient="auto" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/></marker></defs><rect x="1" y="1" width="758" height="418" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><text x="24" y="32" font-size="21" fill="#0f172a" font-weight="bold" text-anchor="start">Вакуумметр и утечка: наблюдение ≠ причина</text><text x="24" y="58" font-size="14" fill="#475569" font-weight="normal" text-anchor="start">Условные формы; одинаковые режим и опора давления обязательны</text><rect x="24" y="80" width="348" height="142" rx="12" fill="#fff" stroke="#0369a1" stroke-width="2"/><text x="38" y="107" font-size="17" fill="#0369a1" font-weight="bold" text-anchor="start">Устойчивый уровень</text><text x="38" y="133" font-size="15" fill="#1e293b" font-weight="normal" text-anchor="start">Утечка, режим, фазы — гипотезы</text><path d="M48 196 h292" stroke="#94a3b8" fill="none"/><polyline points="48,177 118,177 188,177 268,177 338,177" fill="none" stroke="#0284c7" stroke-width="3"/><rect x="388" y="80" width="348" height="142" rx="12" fill="#fff" stroke="#0369a1" stroke-width="2"/><text x="402" y="107" font-size="17" fill="#0369a1" font-weight="bold" text-anchor="start">Повторяющиеся провалы</text><text x="402" y="133" font-size="15" fill="#1e293b" font-weight="normal" text-anchor="start">Неоднородность / измерение</text><path d="M410 196 h292" stroke="#94a3b8" fill="none"/><polyline points="410,157 446,157 460,189 474,157 532,157 546,189 560,157 618,157 632,189 646,157 700,157" fill="none" stroke="#c2410c" stroke-width="3"/><rect x="24" y="238" width="712" height="142" rx="12" fill="#fff" stroke="#0369a1" stroke-width="2"/><text x="38" y="265" font-size="17" fill="#0369a1" font-weight="bold" text-anchor="start">Почему дым может не обнаружить утечку</text><text x="38" y="291" font-size="15" fill="#1e293b" font-weight="normal" text-anchor="start">Маршрут закрыт клапаном; иной знак перепада; другая температура.</text><text x="38" y="314" font-size="15" fill="#1e293b" font-weight="normal" text-anchor="start">Не доказана герметичность всей системы.</text><text x="38" y="337" font-size="15" fill="#1e293b" font-weight="normal" text-anchor="start">Среда, давление и процедура: только OEM и инструкция прибора.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" font-family="DejaVu Sans, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Пульсация: две шкалы одного давления</title>
+<desc id="desc">При постоянном атмосферном давлении провал модуля разрежения соответствует подъёму абсолютного давления. Условные графики синхронны. Дымовая проверка имеет ограничения.</desc>
+<rect x="1" y="1" width="758" height="458" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="24" y="32" font-size="21" fill="#0f172a" font-weight="bold">Пульсация: две шкалы одного давления</text>
+<text x="24" y="58" font-size="14" fill="#475569">Одна точка, одно событие, неизменный BARO. Условные формы, без норм.</text>
+<g data-scale="vacuum-magnitude">
+ <rect x="24" y="80" width="348" height="206" rx="12" fill="#fff" stroke="#0369a1" stroke-width="2"/>
+ <text x="38" y="105" font-size="17" fill="#0369a1" font-weight="bold">Модуль разрежения</text>
+ <text x="38" y="127" font-size="13" fill="#475569">Pатм − Pабс, больше ↑</text>
+ <path d="M55 149 V245 H345" stroke="#64748b" stroke-width="1.7" fill="none"/>
+ <path d="M55 245 H345" stroke="#94a3b8" fill="none" stroke-dasharray="4 3"/>
+ <text x="43" y="249" font-size="12" text-anchor="middle" fill="#475569">0</text>
+ <path d="M65 169 H115 L128 212 L141 169 H203 L216 212 L229 169 H291 L304 212 L317 169 H337" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" data-trace="dip"/>
+ <path d="M128 141 V245 M216 141 V245 M304 141 V245" stroke="#94a3b8" stroke-dasharray="3 4" fill="none"/>
+ <text x="344" y="261" text-anchor="end" font-size="12" fill="#475569">время →</text>
+ <text x="38" y="278" font-size="14" fill="#1e293b">Провал = разрежение меньше</text>
+</g>
+<g data-scale="absolute">
+ <rect x="388" y="80" width="348" height="206" rx="12" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+ <text x="402" y="105" font-size="17" fill="#c2410c" font-weight="bold">Абсолютное давление (MAP)</text>
+ <text x="402" y="127" font-size="13" fill="#475569">Pабс, больше ↑</text>
+ <path d="M419 149 V245 H709" stroke="#64748b" stroke-width="1.7" fill="none"/>
+ <path d="M419 149 H709" stroke="#94a3b8" fill="none" stroke-dasharray="4 3"/>
+ <text x="710" y="144" font-size="12" text-anchor="end" fill="#475569">BARO</text>
+ <path d="M429 225 H479 L492 182 L505 225 H567 L580 182 L593 225 H655 L668 182 L681 225 H701" stroke="#c2410c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" data-trace="rise"/>
+ <path d="M492 141 V245 M580 141 V245 M668 141 V245" stroke="#94a3b8" stroke-dasharray="3 4" fill="none"/>
+ <text x="708" y="261" text-anchor="end" font-size="12" fill="#475569">время →</text>
+ <text x="402" y="278" font-size="14" fill="#1e293b">Подъём = давление выше</text>
+</g>
+<rect x="24" y="302" width="712" height="134" rx="12" fill="#fff" stroke="#0369a1" stroke-width="2"/>
+<text x="38" y="328" font-size="17" fill="#0369a1" font-weight="bold">Почему дым может не обнаружить утечку</text>
+<text x="38" y="353" font-size="15" fill="#1e293b">Закрытый клапан, иной знак перепада или другая температура.</text>
+<text x="38" y="378" font-size="15" fill="#1e293b">Не доказана герметичность всей системы. Форма графика ≠ диагноз.</text>
+<text x="38" y="403" font-size="15" fill="#1e293b">Среда, давление и процедура: только OEM и инструкция прибора.</text>
+</svg>
