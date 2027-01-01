@@ -25,7 +25,7 @@ import {assemblyPhase} from './assemblyKit';
 import {isGeneratorUpgradeCase,generatorUpgradeInitial,generatorUpgradeReady,generatorUpgradeOverage,generatorUpgradeResult,generatorUpgradeReduce,validGeneratorUpgrade,type GeneratorUpgradeWork,type GeneratorUpgradeAction} from './generatorUpgrade';
 import {isIgnitionUpgradeCase,ignitionUpgradeInitial,ignitionUpgradeReady,ignitionUpgradeResult,ignitionUpgradeReduce,validIgnitionUpgrade,type IgnitionUpgradeWork,type IgnitionUpgradeAction} from './ignitionUpgrade';
 import {isRelayUpgradeCase,relayUpgradeInitial,relayUpgradeReady,relayUpgradeVoltage,relayUpgradeReduce,validRelayUpgrade,type RelayUpgradeWork,type RelayUpgradeAction} from './relayUpgrade';
-import {isMappedCase,mappedInitial,mappedCrank,mappedReduce,mappedReady,mappedResolved,validMappedWork,type MappedWork,type MappedAction} from './mappedCooling';
+import {MAPPED,isMappedCase,mappedInitial,mappedCrank,mappedReduce,mappedReady,mappedResolved,validMappedWork,type MappedWork,type MappedAction} from './mappedCooling';
 import {isKeCase,keInitial,keCrank,keReduce,keResolved,keReady,validKeWork,type KeAction,type KeWork} from './keWork';
 import {isInjectorCase,isCentralInjector,injectorInitial,injectorOpen,injectorResolved,injectorReduce,injectorResult,injectorResultText,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
 export {isIgnitionCase} from './ignitionWork';
@@ -689,7 +689,18 @@ export function reduce(s:GameState,a:Action):GameState {
       if(s.isolated&&s.generatorUpgradeWork?.open)return note(s,'Восстанови привод и соединения перед включением питания.');
       if(s.isolated&&s.ignitionUpgradeWork?.open)return note(s,'Собери комплект и восстанови соединения перед включением питания.');
       if(s.isolated&&s.relayUpgradeWork?.open)return note(s,'Собери защищённый комплект перед восстановлением питания.');
-      if(s.mappedWork&&(s.mappedWork.engine||s.mappedWork.meterPoint||s.mappedWork.scannerConnected||s.mappedWork.removed))return note(s,'Останови двигатель, сними приборы и собери сухой макет.');
+      if(s.mappedWork&&physicalMappedWorkflow(s)){
+        const w=s.mappedWork;
+        if(w.engine||w.removed)return note(s,'Останови двигатель и собери сухой макет.');
+        if(!s.isolated){
+          if(w.heat!==MAPPED.ambient)return note(s,'Дай модели остыть до сервисного состояния.');
+          // In the dry simulator, one deliberate service transition stows
+          // both attached adapters before isolation; no live-fluid procedure.
+          return {...s,isolated:true,mappedWork:{...w,meterPoint:null,scannerConnected:false},message:'Приборы сняты, сухой макет переведён в сервисный режим.'};
+        }
+        if(w.meterPoint||w.scannerConnected)return note(s,'Сними приборы с макета перед восстановлением питания.');
+        return {...s,isolated:false,message:'Рабочий режим восстановлен.'};
+      }
       if(s.keWork&&(s.keWork.engine==='running'||s.keWork.connected||s.keWork.removed))return note(s,'Останови двигатель, сними манометр и собери сухой стенд.');
       if(s.isolated&&s.injectorWork&&injectorOpen(s.injectorWork))return note(s,'Отсоедини тестер и восстанови штатный разъём.');
       if(s.isolated&&s.ignitionWork&&ignitionOpen(s.ignitionWork))return note(s,'Установи снятые детали и восстанови соединения.');
