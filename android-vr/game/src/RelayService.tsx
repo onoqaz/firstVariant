@@ -35,7 +35,7 @@ function ComponentMeter({state:s,target,run}:{state:GameState;target:RelayTarget
   </svg>
   {target==='K1'&&<button data-testid="relay-component-bench" aria-pressed={bench} disabled={!contactLeads||!bench&&(!s.tool||!selected)} onClick={()=>run({type:'relayWork',action:{type:'bench',target}})}>{bench?'Снять команду стенда':'Подать команду стенда'}</button>}
   {s.tool&&(s.red||s.black)&&<div className="control-grid"><button data-testid="relay-component-record" disabled={!selected} onClick={()=>run({type:'measure'})}>Записать</button><button data-testid="relay-component-clear" onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>}
-  {target==='K1'&&<small>Изолированный учебный стенд. Обмотка измеряется без команды; силовой контакт проверяется при её снятии и подаче.</small>}
+  {target==='K1'&&<small>Учебная модель OL/0. Обмотку измеряют без команды; переключение сухого контакта здесь условное. Исправность реального контакта проверяют под нагрузкой по паспорту.</small>}
  </div>;
 }
 export function RelayService({state:s,target,run,feedback}:{state:GameState;target:RelayTarget;run:(a:Action)=>void;feedback:ReactNode}){

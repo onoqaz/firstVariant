@@ -129,10 +129,10 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="27"] > button').tap();
- await page.getByTestId('course-read-open-27').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','27');
- const m27=material.getByTestId('course-source-text');for(const label of ['а не по обязательному порядку номеров','У нагрузки с ключом по минусу','У реверсивного двигателя с Н-мостом оба вывода управляемые','при изменении направления полярность между ними меняется'])await expect(m27).toContainText(label);
- const figure27=m27.locator('[data-course-figure="module_27/fig_01_algo1_known_fault.svg"]');await figure27.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure27.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- await figure27.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure27.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m27-current-paths',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="02"] > button').tap();
+ await page.getByTestId('course-read-open-02').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','02');
+ const m02=material.getByTestId('course-source-text');for(const label of ['Одинаковое сопротивление обмоток не гарантирует одинаковое срабатывание','малый измерительный ток омметра может дать ложный вывод о контактах','испытание по паспорту с предусмотренным током'])await expect(m02).toContainText(label);
+ const figure02=m02.locator('[data-course-figure="module_02/fig_04_relay_reverse_lab.svg"]');await figure02.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure02.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await figure02.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure02.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m02-relay-load-test',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

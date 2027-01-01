@@ -64,7 +64,7 @@ export function clampWires(f:Fault):ClampWire[]{
 export const clampHead=(f:Fault)=>isSleep(f)?'DC · малые токи (мА)':'DC · ток нагрузки (А)';
 export function meterModes(f:Fault):InstrumentMode[]{
  if(noMeter(f))return ['off'];
- return ['V',...((isNtc(f)||isRelay(f))?['ohm' as const]:[]),...(isCharge(f)?['AC' as const]:[]),...(isSleep(f)?['mV' as const]:[]),...(clampWires(f).length?['clamp' as const]:[]),'off'];
+ return ['V',...((isNtc(f)||isRelay(f)||f==='fuse')?['ohm' as const]:[]),...(isCharge(f)?['AC' as const]:[]),...(isSleep(f)?['mV' as const]:[]),...(clampWires(f).length?['clamp' as const]:[]),'off'];
 }
 export const pairPoints=(red:Point|null,black:Point|null,a:Point,b:Point)=>red===a&&black===b||red===b&&black===a;
 const round=(n:number,d:number)=>Math.round(n*10**d)/10**d;
