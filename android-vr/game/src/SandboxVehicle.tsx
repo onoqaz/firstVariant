@@ -16,8 +16,9 @@ import {INTAKE,INTAKE_ZONES} from './intakeWork';
 import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget,type IgnitionWork,type IgnitionAction} from './ignitionWork';
-import {text} from './data/texts';
-import {SANDBOX,ignitionBenchPoints,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,carbNeedleState,carbMeteringState,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type VehicleContactPath,type LampSide,type LampContactTarget} from './sandboxVehicle';
+import {CLASSIC_TIMING,classicTimingLabel,type ClassicTimingState,type ClassicTimingAction,type TimingObservation} from './classicTiming';
+import {text,type TextUid} from './data/texts';
+import {SANDBOX,ignitionBenchPoints,sandboxVehicleName,sandboxSnapshot,sandboxTimingState,sandboxTimingDisplacement,sandboxPointLabels,sandboxWireLabels,pumpState,carbNeedleState,carbMeteringState,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type VehicleContactPath,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 export type SandboxView='lightSwitch'|'harness'|'overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
@@ -65,6 +66,42 @@ type FuelPartAction=Extract<SandboxAction,{type:'pump'}>['action'];
 function FuelPartChoices({prefix,work,send}:{prefix:string;work:ReturnType<typeof pumpState>;send:(a:FuelPartAction)=>void}){
  if(work.stage!=='removed')return null;
  return <><button data-testid={prefix+'-inspect'} onClick={()=>send({type:'inspect'})}>Осмотреть снятый узел</button><div className="control-grid"><button data-testid={prefix+'-original'} aria-pressed={work.candidate===work.installed} className={work.candidate===work.installed?'active-control':''} onClick={()=>send({type:'select',part:'original'})}>Прежний узел</button><button data-testid={prefix+'-replacement'} aria-pressed={work.candidate==='replacement'&&work.installed==='original'} className={work.candidate==='replacement'&&work.installed==='original'?'active-control':''} onClick={()=>send({type:'select',part:'replacement'})}>Совместимый новый узел</button></div></>;
+}
+function ClassicTimingView({work,displacement,observation,send}:{work:ClassicTimingState;displacement:number;observation:TimingObservation;send:(a:ClassicTimingAction)=>void}){
+ const readout=observation.kind==='angle'?classicTimingLabel(observation.angle):text(('text.sandbox.timing.'+observation.kind) as TextUid);
+ const markX=(angle:number)=>170-angle*3.6;
+ return <section className="task" data-testid="sandbox-classic-timing">
+  <h3>{text('text.sandbox.timing.title')}</h3>
+  <p className="tiny">Паспорт модели: {classicTimingLabel(CLASSIC_TIMING.nominal)}. {text('text.sandbox.timing.note')}</p>
+  {work.held&&<>
+   <svg className="sandbox-map scope-plot" viewBox="0 0 340 186" role="group" aria-label="Стробоскоп: виртуальный датчик и метка коленвала">
+    <rect x="4" y="4" width="332" height="178" rx="8" fill="#253b40" stroke="#617a7a"/>
+    <text x="16" y="19">Датчик на проводе</text>
+    {CYLINDERS.map((c,i)=>{const x=46+i*83,selected=work.pickup===c;return <Hit key={c} id={'sandbox-strobe-lead-'+c} label={'Датчик на провод цилиндра '+c} onClick={()=>send({type:'pickup',cylinder:c})}><rect x={x-34} y="25" width="68" height="44" rx="5" fill={selected?'#526e64':'#34484a'} stroke={selected?'#e0be77':'#758e87'}/><path d={'M'+(x-20)+' 46 Q'+x+' 27 '+(x+20)+' 46'} stroke="#b38f60" strokeWidth="6" fill="none" strokeLinecap="round"/>{selected&&<rect x={x-8} y="32" width="16" height="20" rx="3" fill="#d4b474" stroke="#ead6a4"/>}<text x={x} y="63" textAnchor="middle">{c}</text></Hit>})}
+    <Hit id="sandbox-strobe-aim" label="Навести стробоскоп на метку коленвала" onClick={()=>send({type:'aim'})}>
+     <rect x="14" y="78" width="312" height="96" rx="6" fill="#192f37" stroke="#73918e"/>
+     <text x="170" y="93" textAnchor="middle">Метка коленвала</text>
+     <path d="M41 133H299" stroke="#b0c3b9" strokeWidth="2.5"/>
+     {[30,15,0,-15,-30].map(a=><g key={a}><path d={'M'+markX(a)+' 126V140'} stroke="#9eada4" strokeWidth="2"/><text x={markX(a)} y="154" textAnchor="middle" style={{fontSize:11}}>{a===0?'0':a>0?'+'+a:'−'+Math.abs(a)}</text></g>)}
+     <path d="M170 112V140" stroke="#f2ddb3" strokeWidth="2"/>
+     {observation.kind==='angle'&&<><path d={'M'+markX(observation.angle)+' 107V140'} stroke="#f5bb6e" strokeWidth="4"/><circle cx={markX(observation.angle)} cy="133" r="5" fill="#f5bb6e" stroke="#fbe4b5"/></>}
+     <text x="35" y="168" style={{fontSize:10}}>до ВМТ</text><text x="305" y="168" textAnchor="end" style={{fontSize:10}}>после ВМТ</text>
+    </Hit>
+   </svg>
+   <div className="control-grid"><span data-testid="sandbox-strobe-reading" data-status={observation.kind} className="meter-value" aria-live="polite">{readout}</span><button data-testid="sandbox-strobe-clear" onClick={()=>send({type:'clear'})} disabled={work.pickup===null}>Снять датчик</button></div>
+   <p className="tiny">Условный кадр вспышки, без мигания. Сам импульс не доказывает горение.</p>
+  </>}
+  <svg className="sandbox-map scope-plot" viewBox="0 0 340 138" role="group" aria-label="Корпус распределителя, виртуальное крепление">
+   <rect x="4" y="4" width="332" height="130" rx="8" fill="#253b40" stroke="#617a7a"/>
+   <path d="M170 21V27" stroke="#e3d2aa" strokeWidth="3"/>
+   <circle cx="170" cy="60" r="36" fill="#455a56" stroke="#8ca39a" strokeWidth="2"/>
+   <g transform={'rotate('+(-displacement/2)+' 170 60)'} aria-hidden="true" pointerEvents="none"><circle cx="170" cy="60" r="27" fill="#66766c" stroke="#a9b09a"/><path d="M170 33V46" stroke="#e2bd76" strokeWidth="5"/><circle cx="170" cy="60" r="9" fill="#c19b64"/></g>
+   <Hit id="sandbox-timing-mount" label={work.unlocked?'Зафиксировать корпус':'Освободить крепление корпуса'} onClick={()=>send({type:work.unlocked?'lock':'unlock'})}><rect x="119" y="96" width="102" height="34" rx="5" fill={work.unlocked?'#936d43':'#536c62'} stroke="#bba978"/><text x="170" y="117" textAnchor="middle" style={{fontSize:11}}>{work.unlocked?'Зафиксировать':'Крепление'}</text></Hit>
+   {work.unlocked&&<><Hit id="sandbox-timing-advance" label="Повернуть виртуальный корпус в сторону ранней искры" onClick={()=>send({type:'shift',direction:'advance'})}><rect x="15" y="38" width="99" height="49" rx="6" fill="#526e64" stroke="#aab7ab"/><text x="64" y="58" textAnchor="middle">Раньше</text><text x="64" y="73" textAnchor="middle">↶</text></Hit><Hit id="sandbox-timing-retard" label="Повернуть виртуальный корпус в сторону поздней искры" onClick={()=>send({type:'shift',direction:'retard'})}><rect x="226" y="38" width="99" height="49" rx="6" fill="#526e64" stroke="#aab7ab"/><text x="275" y="58" textAnchor="middle">Позже</text><text x="275" y="73" textAnchor="middle">↷</text></Hit></>}
+   <text x="170" y="15" textAnchor="middle" style={{fontSize:10}}>Корпус распределителя</text>
+  </svg>
+  {work.unlocked&&<span className="tiny" data-testid="sandbox-timing-relative" data-relative={displacement}>Изменение в модели: {displacement>0?'+':''}{displacement}° коленвала.</span>}
+ </section>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,view,setView,meterDock,debug=false}:{state:SandboxState;meterDock?:HTMLDivElement|null;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
  const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),needle=carbNeedleState(s),metering=carbMeteringState(s),solenoid=solenoidState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
@@ -199,6 +236,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
     {w.stage==='idle'&&!safe&&<p className="tiny">Чтобы снять детали распределителя, останови двигатель и отключи питание.</p>}
     {w.stage==='idle'&&safe&&<><button data-testid="sandbox-ignition-cap" disabled={!safe} onClick={()=>ignition({type:'cap'})}>{w.capOpen?'Установить крышку':'Снять крышку распределителя'}</button><div className="control-grid">{ignitionTargets.map(t=><button key={t} data-testid={'sandbox-ignition-remove-'+t} disabled={!safe||!w.capOpen&&t!=='coil'} onClick={()=>ignition({type:'remove',target:t})}>Снять: {IGNITION_COMPONENTS[t].label}</button>)}</div></>}
     {w.target&&<><b>{IGNITION_COMPONENTS[w.target].label}</b>{w.stage==='removed'?<><button onClick={()=>ignition({type:'inspect'})}>Осмотреть</button><IgnitionSpecimen work={w} state={heldMeter} dispatch={meter} action={ignition}/><div className="control-grid"><button data-testid="sandbox-ignition-original" onClick={()=>ignition({type:'fit',part:'original'})}>Прежняя деталь</button><button data-testid="sandbox-ignition-replacement" onClick={()=>ignition({type:'fit',part:'replacement'})}>Совместимая новая деталь</button></div></>:<button data-testid="sandbox-ignition-install" onClick={()=>ignition({type:'install'})}>Установить деталь</button>}</>}
+    <ClassicTimingView work={sandboxTimingState(s)} displacement={sandboxTimingDisplacement(s)} observation={model.timingObservation} send={action=>go({type:'timing',action})}/>
     <h3>Цилиндры и вторичная цепь</h3>
     <p className="tiny">Коснись номера цилиндра для отдельной виртуальной проверки искры. Она не доказывает воспламенение смеси.</p>
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 186" role="group" aria-label="Четыре цилиндра, провода и свечи">

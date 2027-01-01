@@ -1,15 +1,16 @@
 {
   "schema": 1,
-  "profile": "W170-carb-metering-A21",
+  "profile": "W171-classic-timing-A22",
   "families": {},
   "systems": {
+    "sandbox-timing": [
+      "all"
+    ],
+    "sandbox-ignition": [
+      "breaker",
+      "coil"
+    ],
     "sandbox-fuel": [
-      "all"
-    ],
-    "sandbox-focused": [
-      "all"
-    ],
-    "sandbox-intake": [
       "all"
     ],
     "course-route": [

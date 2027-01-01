@@ -1,0 +1,35 @@
+import {test,expect} from '@playwright/test';
+import {watchErrors,playerSlots} from '../family/support.mjs';
+import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
+test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+const take=async({tap})=>{await tap('bag-open-panel');await tap('bag-strobe');};
+const attach=async({tap})=>{await tap('sandbox-strobe-lead-1');await tap('sandbox-strobe-aim');};
+const read=async({id},value)=>{await expect(id('sandbox-strobe-reading')).toHaveAttribute('data-status','angle');await expect(id('sandbox-strobe-reading')).toHaveText(value);};
+const stopClearIsolate=async({tap})=>{await tap('sandbox-start');await tap('sandbox-strobe-clear');await tap('sandbox-power');};
+const powerStart=async({tap})=>{await tap('sandbox-power');await tap('sandbox-start');};
+test('Whole vehicle timing: spark present but late crank angle, physical distributor correction',async({page},testInfo)=>{
+ test.setTimeout(200000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,28,'Не заводится');const normal=await playerSlots(page);await tap('sandbox-zone-ignition');await expect(id('sandbox-strobe-reading')).toHaveCount(0);
+ await take(c);await expect(id('sandbox-strobe-reading')).toHaveAttribute('data-status','unattached');
+ await tap('sandbox-strobe-lead-2');await tap('sandbox-strobe-aim');await expect(id('sandbox-strobe-reading')).toHaveAttribute('data-status','wrongReference');await message('опорный цилиндр');
+ await attach(c);await expect(id('sandbox-strobe-reading')).toHaveAttribute('data-status','stopped');
+ await tap('sandbox-start');await state('cranking');await read(c,'−25° · после ВМТ');await tap('sandbox-spark-1');await message('разряд в модели есть');
+ await id('sandbox-strobe-aim').scrollIntoViewIfNeeded();await testInfo.attach('strobe-late-spark',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-strobe-lead-3');await message('Останови двигатель');await read(c,'−25° · после ВМТ');
+ await tap('sandbox-zone-fuel');await tap('sandbox-fuel');await message('подача топлива присутствует');await tap('sandbox-metering-observe');await expect(id('sandbox-metering-value')).toHaveAttribute('data-dose','100');
+ await tap('sandbox-zone-air');await tap('sandbox-air');await message('воздух поступает ко всем');await tap('sandbox-zone-mechanical');await tap('sandbox-compression');await message('четырёх цилиндров');
+ await tap('sandbox-zone-ignition');await tap('sandbox-timing-mount');await message('Останови двигатель');
+ await stopClearIsolate(c);await tap('sandbox-ignition-remove-coil');await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');await tap('sandbox-power');await attach(c);await tap('sandbox-start');await state('cranking');await read(c,'−25° · после ВМТ');
+ await stopClearIsolate(c);await tap('sandbox-timing-mount');await tap('sandbox-timing-advance');await expect(id('sandbox-timing-relative')).toHaveAttribute('data-relative','10');await tap('sandbox-power');await message('Зафиксируй корпус');await tap('sandbox-timing-mount');
+ await tap('sandbox-power');await attach(c);await tap('sandbox-start');await state('cranking');await read(c,'−15° · после ВМТ');await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await stopClearIsolate(c);await tap('sandbox-timing-mount');await tap('sandbox-timing-advance');await tap('sandbox-timing-advance');await expect(id('sandbox-timing-relative')).toHaveAttribute('data-relative','30');await tap('sandbox-timing-mount');
+ await tap('sandbox-power');await attach(c);await tap('sandbox-start');await state('running');await read(c,'+5° · до ВМТ');await id('sandbox-strobe-aim').scrollIntoViewIfNeeded();await testInfo.attach('strobe-after-correction',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await message('сними датчик стробоскопа');await tap('sandbox-start');await tap('sandbox-strobe-clear');await take(c);await expect(id('sandbox-strobe-reading')).toHaveCount(0);await tap('sandbox-start');await state('running');
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+test('Whole vehicle timing: missing spark is not a zero-degree reading',async({page})=>{
+ test.setTimeout(140000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,1,'Не заводится');const normal=await playerSlots(page);await tap('sandbox-zone-ignition');await take(c);await attach(c);await tap('sandbox-start');await state('cranking');await expect(id('sandbox-strobe-reading')).toHaveAttribute('data-status','noPulse');await expect(id('sandbox-strobe-reading')).toHaveText('На выбранном канале вспышки нет.');
+ await stopClearIsolate(c);await tap('sandbox-ignition-remove-coil');await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');await tap('sandbox-power');await attach(c);await tap('sandbox-start');await state('running');await read(c,'+5° · до ВМТ');
+ await tap('sandbox-start');await tap('sandbox-strobe-clear');await tap('sandbox-start');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

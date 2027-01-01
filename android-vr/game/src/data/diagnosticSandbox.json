@@ -495,6 +495,24 @@
       "lampFault": null,
       "carbNeedleClosed": false,
       "carbMeteringRestricted": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.noStart.timingOffset",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "breakerOpen": false,
+      "crankTimingOffset": -30
     }
   ],
   "nodes": {
@@ -769,6 +787,17 @@
       "x": 292,
       "y": 41
     },
-    "referenceSource": "https://www.hella.com/partnerworld/assets/documents/B_1053_Ignition_Coils_Brochure.pdf#page=4"
+    "referenceSource": "https://www.hella.com/partnerworld/assets/documents/B_1053_Ignition_Coils_Brochure.pdf#page=4",
+    "timing": {
+      "nominal": 5,
+      "step": 10,
+      "min": -35,
+      "max": 35,
+      "usableMin": -5,
+      "usableMax": 15,
+      "referenceCylinder": 1,
+      "source": "https://csr.innova.com/Content/Manual/Innova/Manual_3555.pdf#page=7",
+      "scope": "Условные градусы коленвала относительно ВМТ сжатия, фиксированный режим модели. Не настройка реального автомобиля."
+    }
   }
 }
