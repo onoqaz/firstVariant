@@ -50,7 +50,7 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await expect(map).toHaveCount(0);
  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
  await expect(canvas).toBeFocused();
- await expect(page.getByTestId('phase')).toContainText('Знакомство');
+ await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','intro');
  // Optional lodging; this is an actual continuous walk, not a teleport or fake save.
  await walkTo(page,21.85,7.5);await walkTo(page,18.35,7.5);
  for(const key of ['street','entry','room']){const [x,,z]=home.anchors[key].position;await walkTo(page,x,z);}
@@ -114,10 +114,10 @@ test('Arrival: actual bus map, continuous street/home route and first conversati
  await expect(page.locator('.world-dialog')).toContainText(text['text.world.object.streetNotice.line.read']);
  await profileMovement(page,testInfo,'workshop-moving',async()=>{await walkTo(page,10,7.5);await walkTo(page,-2.8,7.5);await walkTo(page,-1.9,3.5);});
  await expect(page.getByTestId('world-zone')).toHaveText(text['text.place.box.name']);
- await expect(page.getByTestId('phase')).toContainText('Знакомство');
+ await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','intro');
  await aimAt(page,master.x,master.focusY,master.z);await frame(page,testInfo,'master-wardrobe-before-dialogue');
  await aimAndUse(page,master.x,master.markerY,master.z,text['text.npc.master.scene']);
- await expect(page.getByTestId('phase')).toContainText('Диагностика');
+ await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid','order.0001');
  await expect(page.locator('.world-dialog')).toContainText('Снимай куртку');
  await expect(canvas).toHaveAttribute('data-spawn','arrival'); // still the same camera/continuous route.
@@ -137,7 +137,7 @@ test.describe('mobile visual baseline',()=>{
    await expect(map.getByRole('heading',{name:text['text.world.orientation.open']})).toBeInViewport({ratio:.9});
    await frame(page,testInfo,'mobile-orientation-panel');
    await map.getByTestId('orientation-close').tap();await expect(map).toHaveCount(0);
-   await expect(page.getByTestId('phase')).toContainText('Знакомство');
+   await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','intro');
    await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await openPanel(page);await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveCount(0);await expect(page.getByTestId('arrival-travel-workshop')).toHaveClass('secondary');await closePanel(page);
   },onWorkshop:async()=>{await ready(page);await frame(page,testInfo,'mobile-workbench');await profileIdle(page,testInfo,'mobile-initial');}});

@@ -34,7 +34,7 @@ export async function bagTool(page,key,{touch=false,held=true,restore=true}={}){
 export function controls(page) {
   const button=name=>page.getByRole('button',{name,exact:true});
   const click=async name=>{await openPanel(page);await button(name).click();};
-  const phase=async name=>expect(page.getByTestId('phase')).toContainText(name);
+  const phase=async name=>{const value={"Диагностика":"diagnose","Согласованный ремонт":"repair","Ремонт":"repair","Контроль результата":"retest","Заказ выдан":"done","Знакомство":"intro"}[name];return value?expect(page.getByTestId('phase')).toHaveAttribute('data-phase',value):expect(page.getByTestId('phase')).toContainText(name);};
   const chooseMode=async mode=> {
     await openPanel(page);
     await bagTool(page,'meter');
@@ -80,12 +80,12 @@ export async function openDebug(page,testInfo,{uid,caseId,ownedLamp=false}) {
   await expect(page.locator('.card.order h2')).toContainText(value(row.complaintTextUid));
   await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-color',vehicle.color);
  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-body-profile',vehicle.bodyProfile??read('vehicleProfiles.json').default);
-  await expect(page.getByTestId('phase')).toContainText('Диагностика');
+  await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');
   expect(await page.evaluate(()=>window.contactDebug.status())).toEqual({uid,phase:'diagnose',xp:0,cash:0,ephemeral:true});
   return order;
 }
 export async function debugDone(page,uid,normalSlots) {
-  await expect(page.getByTestId('phase')).toContainText('Заказ выдан');
+  await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','done');
   await expect(page.getByTestId('debug-complete')).toBeVisible();
   expect(await page.evaluate(()=>window.contactDebug.status())).toEqual({uid,phase:'done',xp:0,cash:0,ephemeral:true});
   await expect(page.getByRole('button',{name:'Скачать сохранение'})).toHaveCount(0);

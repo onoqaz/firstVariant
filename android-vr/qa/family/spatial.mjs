@@ -276,16 +276,16 @@ export async function acceptFirstOrder(page,{touch=false,openAfter=true,onWorksh
  await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
  if(!await panel.isVisible())await act(toggle);
  await act(page.getByRole('button',{name:'Заказ',exact:true}));
- await expect(phase).toContainText('Знакомство');await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Принять заказ',exact:true})).toHaveCount(0);
+ await expect(phase).toHaveAttribute('data-phase','intro');await expect(page.getByRole('button',{name:'Принять первый заказ',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Принять заказ',exact:true})).toHaveCount(0);
  const slots=()=>page.evaluate(()=>['contact-save-v1','contact-save-backup-v1'].map(k=>localStorage.getItem(k))),before=await slots();
  const travel=page.getByTestId('arrival-travel-workshop');
  if(await travel.isVisible()){await act(travel);await expect(canvas).toHaveAttribute('data-spawn','workshop');await expect(canvas).toHaveAttribute('data-ready','true');}
  else await act(page.getByTestId('panel-close'));
- await expect(panel).toBeHidden();await expect(phase).toContainText('Знакомство');expect(await slots()).toEqual(before);
+ await expect(panel).toBeHidden();await expect(phase).toHaveAttribute('data-phase','intro');expect(await slots()).toEqual(before);
  await onWorkshop();
  if(await panel.isVisible())await act(page.getByTestId('panel-close'));
  await interactMaster(page,{touch});
- await expect(phase).toContainText('Диагностика');
+ await expect(phase).toHaveAttribute('data-phase','diagnose');
  if(openAfter&&!await panel.isVisible())await act(toggle);
  if(openAfter)await expect(panel).toBeVisible();
 }
@@ -318,18 +318,18 @@ export async function openOrderBoard(page,{touch=false}={}){
 export async function acceptNormalOrderAtMaster(page,{touch=false,openAfter=true}={}){
  const panel=page.getByTestId('diagnostic-panel'),toggle=page.getByTestId('panel-toggle'),phase=page.getByTestId('phase'),act=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
  if(!await panel.isVisible())await act(toggle);
- await act(page.getByRole('button',{name:'Заказ',exact:true}));await expect(phase).toContainText('Знакомство');await expect(page.getByRole('button',{name:'Принять заказ',exact:true})).toHaveCount(0);
- await act(page.getByTestId('panel-close'));await expect(panel).toBeHidden();await interactMaster(page,{touch});await expect(phase).toContainText('Диагностика');
+ await act(page.getByRole('button',{name:'Заказ',exact:true}));await expect(phase).toHaveAttribute('data-phase','intro');await expect(page.getByRole('button',{name:'Принять заказ',exact:true})).toHaveCount(0);
+ await act(page.getByTestId('panel-close'));await expect(panel).toBeHidden();await interactMaster(page,{touch});await expect(phase).toHaveAttribute('data-phase','diagnose');
  if(openAfter&&!await panel.isVisible())await act(toggle);if(openAfter)await expect(panel).toBeVisible();
 }
 export async function selectNextOrder(page,seed,{touch=false,accept=true,openAfter=true}={}){
  const panel=page.getByTestId('diagnostic-panel'),toggle=page.getByTestId('panel-toggle'),phase=page.getByTestId('phase'),act=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
  if(!await panel.isVisible())await act(toggle);
- await act(page.getByRole('button',{name:'Заказ',exact:true}));await expect(phase).toContainText('Заказ выдан');
+ await act(page.getByRole('button',{name:'Заказ',exact:true}));await expect(phase).toHaveAttribute('data-phase','done');
  await expect(page.getByLabel('Выбор следующего заказа')).toHaveCount(0);await expect(page.getByTestId('next-order-guidance')).toBeVisible();
  const board=await openOrderBoard(page,{touch}),select=board.getByLabel('Выбор следующего заказа');
  if(seed!==undefined)await select.selectOption(String(seed));const chosen=Number(await select.inputValue());
- await act(board.getByTestId('order-board-select'));await expect(board).toHaveCount(0);await expect(phase).toContainText('Знакомство');
+ await act(board.getByTestId('order-board-select'));await expect(board).toHaveCount(0);await expect(phase).toHaveAttribute('data-phase','intro');
  const aliases=JSON.parse(readFileSync(new URL('../../game/src/data/entities/legacy/orderAliasesV1.json',import.meta.url),'utf8')),uid=Object.keys(aliases).find(key=>aliases[key].seed===chosen);
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',uid);
  if(accept)await acceptNormalOrderAtMaster(page,{touch,openAfter});else if(openAfter){await act(toggle);await expect(panel).toBeVisible();}

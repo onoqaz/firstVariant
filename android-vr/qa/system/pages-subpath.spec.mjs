@@ -23,11 +23,11 @@ test('Built Pages project prefix: real JS/CSS/WebGL, normal order and reload, ro
   await expect(page.getByTestId('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
   expect(await playerSlots(page)).toEqual([null,null]);
   await acceptFirstOrder(page);
-  await expect(page.getByTestId('phase')).toContainText('Диагностика');
+  await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');
   const saved=await playerSlots(page);expect(saved[0]).not.toBeNull();expect(saved[0]).toBe(saved[1]);
   await page.reload({waitUntil:'networkidle'});await openPanel(page);
   await expect(canvas).toHaveAttribute('data-ready','true',{timeout:30000});
-  await expect(page.getByTestId('phase')).toContainText('Диагностика');
+  await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');
   expect(await playerSlots(page)).toEqual(saved);
   const assets=await page.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(p=>p.includes('/assets/')&&(p.endsWith('.js')||p.endsWith('.css'))));
   expect(assets.some(p=>p.endsWith('.js'))).toBe(true);

@@ -1,10 +1,19 @@
 {
   "schema": 1,
-  "profile": "W182-relay-world-resume-A32",
+  "profile": "W183-free-order-handover-relay-physical-progress",
   "families": {
     "relay": [
       "order.0008",
       "order.0009"
+    ],
+    "sleep": [
+      "order.0014"
+    ],
+    "ntc": [
+      "order.0023"
+    ],
+    "starter": [
+      "order.0005"
     ]
   },
   "systems": {

@@ -24,7 +24,7 @@ test('Historical normal save: actual portable 25+3, v1 without optional UIDs, in
   const readSlots=async()=>{const [a,b]=await playerSlots(page);return a&&b===a?JSON.parse(a):null;};
   const checkState=async(expected)=>{
    await expect(page.locator('.status')).toContainText('4520 XP');
-   await expect(page.getByTestId('phase')).toContainText('Заказ выдан');
+   await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','done');
    // Normal import increments only revision; all evidence, economy and IDs
    // must stay the exact genuine history, not generated fixture progress.
    await expect.poll(async()=>{const current=await readSlots();return current?normalize(current):null;}).toEqual(normalize(expected));

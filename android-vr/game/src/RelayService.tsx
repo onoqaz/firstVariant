@@ -1,8 +1,8 @@
 import type {ReactNode,KeyboardEvent} from 'react';
 import {RELAY_SERVICE,relayServiceBlockers,type RelayTarget} from './relayWork';
-import {relayRetestStatus,type GameState,type Action} from './model';
+import type {GameState,Action} from './model';
 export function RelayOrderControls({state:s,run,resume,onResume}:{state:GameState;run:(a:Action)=>void;resume?:RelayTarget;onResume?:()=>void}){
- const blockers=relayServiceBlockers(s),canResume=s.phase==='retest'||blockers.length===0,retest=relayRetestStatus(s);
+ const blockers=relayServiceBlockers(s),canResume=blockers.length===0;
  return <section className="card" data-testid="relay-world-info">
   <h3>Управление цепью фар</h3>
   <div className="control-grid" data-testid="relay-order-controls">
@@ -13,26 +13,22 @@ export function RelayOrderControls({state:s,run,resume,onResume}:{state:GameStat
   <p className="tiny" data-testid="relay-location-guide">Под капотом найди бирюзовую табличку «Реле K1» или «Разъём команды S1». Коснись названия или метки, чтобы открыть саму деталь.</p>
   <p className="tiny" data-testid="relay-power-status">{s.isolated?'Питание отключено':'Питание подключено'} · команда фар {s.lights?'вкл.':'выкл.'}</p>
   {resume&&onResume&&<><button className="primary" data-testid="relay-resume-part" disabled={!canResume} onClick={onResume}>Вернуться к детали · {RELAY_SERVICE.targets[resume].dialog}</button>{!canResume&&<ul className="tiny" data-testid="relay-order-blockers">{blockers.map(b=><li key={b}>{b}</li>)}</ul>}</>}
-  {s.phase==='retest'&&<div className="task" data-testid="relay-retest-status" data-state={retest}>
-   <b>{retest==='lit'?'Фары горят':retest==='dark'?'Фары не горят после ремонта':'Проверь работу после сборки'}</b>
-   {retest==='lit'?<button data-testid="relay-finish" className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>:retest==='dark'?<><p>Эта замена не устранила неисправность. Продолжай поиск.</p><button data-testid="relay-continue" className="primary" onClick={()=>run({type:'relayContinue'})}>Продолжить диагностику</button></>:<span>{retest==='jumper'?'Убери перемычку для проверки штатной цепи.':retest==='powerOff'?'Подключи питание и включи фары.':'Включи фары.'}</span>}
-  </div>}
   <button data-testid="relay-retry" className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button>
  </section>;
 }
 export function RelayService({state:s,target,run,feedback}:{state:GameState;target:RelayTarget;run:(a:Action)=>void;feedback:ReactNode}){
- const spec=RELAY_SERVICE.targets[target],work=s.relayWork,stage=work?.stage,blockers=relayServiceBlockers(s),locked=blockers.length>0,other=work&&work.target!==target,same=!other;
+ const spec=RELAY_SERVICE.targets[target],work=s.relayWork,openWork=work&&work.stage!=='ready'?work:undefined,stage=openWork?.stage,blockers=relayServiceBlockers(s),locked=blockers.length>0,other=openWork&&openWork.target!==target,same=!other;
  const send=(type:'detach'|'inspect'|'connect')=>run({type:'relayWork',action:{type,target}});
  const fit=(part:'compatible'|'other')=>run({type:'relayWork',action:{type:'fit',target,part}});
- const working=same&&['diagnose','repair'].includes(s.phase),physicalStep=!locked&&working?(!work?'detach':stage==='detached'?'inspect':stage==='fitted'?'connect':null):null;
+ const working=same&&['diagnose','repair','retest'].includes(s.phase),physicalStep=!locked&&working?(!openWork?'detach':stage==='detached'?'inspect':stage==='fitted'?'connect':null):null;
  const physicalLabel=physicalStep?spec[physicalStep]:'';
- const step=!work?1:stage==='detached'?2:stage==='inspected'?3:4;
+ const step=!openWork?1:stage==='detached'?2:stage==='inspected'?3:4;
  const stepName=step===1?'Снятие':step===2?'Осмотр':step===3?'Подбор детали':'Сборка';
  const activate=()=>{if(physicalStep)send(physicalStep);};
  const physicalProps=physicalStep?{role:'button' as const,tabIndex:0,'aria-label':physicalLabel,'data-testid':'relay-'+physicalStep,onClick:activate,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}}}:{};
  const removed=same&&stage&&stage!=='ready',fitted=same&&(stage==='fitted'||stage==='ready');
  return <section className="card" data-testid="relay-service" aria-label={spec.dialog}>
-  {working&&!locked&&<div data-testid="relay-service-step" data-step={step}><h3>Шаг {step} из 4 · {stepName}</h3>{physicalStep?<p data-testid="relay-physical-action">Нажми на выделенную деталь: {physicalLabel}.</p>:<p>Сравни снятую деталь с паспортом и выбери подходящую.</p>}</div>}
+  {working&&!locked&&<div data-testid="relay-service-step" data-step={step}><h3>{work?.stage==='ready'&&work.target===target?'Узел собран · повторный осмотр':stepName}</h3>{physicalStep?<p data-testid="relay-physical-action">Нажми на выделенную деталь: {physicalLabel}.</p>:<p>Сравни снятую деталь с паспортом и выбери подходящую.</p>}</div>}
   {working&&locked&&<div className="message" role="status" data-testid="relay-live-blockers"><b>Ремонт пока недоступен:</b><ul>{blockers.map(b=><li key={b}>{b}</li>)}</ul><p>Нажми «К заказу», устрани перечисленное и вернись сюда.</p></div>}
   <svg className="harness-route" viewBox={physicalStep?'0 0 340 210':'0 0 340 176'} aria-label={target==='K1'?'Реле K1 в гнезде':'Фишка S1 и сменная клемма'}>
    <rect x="6" y="6" width="328" height={physicalStep?198:164} rx="9" fill="#172a30" stroke="#657e82"/>
@@ -53,7 +49,7 @@ export function RelayService({state:s,target,run,feedback}:{state:GameState;targ
     {physicalStep&&<><rect x="17" y="167" width="306" height="30" rx="6" fill="#e9bb68"/><text x="170" y="186" textAnchor="middle" fill="#16252b" fontSize="12" fontWeight="700">{physicalLabel}</text></>}
    </g>
   </svg>
-  {s.phase==='done'?<p>Заказ выдан.</p>:s.phase==='retest'?<><h3>Узел собран</h3><p>В заказе восстанови питание и проверь свет.</p>{feedback}</>:locked?null:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
+  {s.phase==='done'?<p>Заказ выдан.</p>:locked?null:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
    <p>Паспорт этой машины: {spec.part}.</p>
    {stage==='inspected'&&<><p>{spec.observation}</p><div className="control-grid"><button data-testid="relay-fit-other" onClick={()=>fit('other')}>{spec.wrong}</button><button data-testid="relay-fit-compatible" onClick={()=>fit('compatible')}>{spec.part}</button></div></>}
    {feedback}

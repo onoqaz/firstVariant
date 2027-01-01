@@ -129,11 +129,10 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="43"] > button').tap();
- await page.getByTestId('course-read-open-43').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','43');
- const m43=material.getByTestId('course-source-text');
- for(const label of ['Почему стробоскоп не проверяет фазы ГРМ на ВАЗ-2101','отдельный вал вспомогательных агрегатов','измеренная искра может остаться в ожидаемом угле','могут сместиться оба события'])await expect(m43).toContainText(label);
- const strobe=m43.locator('[data-course-figure="module_43/fig_05_strobe_reference.svg"]');await strobe.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>strobe.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- await strobe.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(strobe.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m43-independent-valve-and-spark-phase',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="25"] > button').tap();
+ await page.getByTestId('course-read-open-25').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','25');
+ const m25=material.getByTestId('course-source-text');for(const label of ['Эти шаги — задачи поиска','Не начинай весь поиск с нуля','новое реле не может само восстановить отсутствующее напряжение управления','Повторный результат под теми же условиями проверяет функцию машины'])await expect(m25).toContainText(label);
+ const figure25=m25.locator('[data-course-figure="module_25/fig_06_six_step_diagnostics.svg"]');await figure25.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure25.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await figure25.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure25.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m25-free-diagnostic-loop',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

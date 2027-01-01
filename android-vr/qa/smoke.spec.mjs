@@ -77,7 +77,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await openPanel(page);
   await expect.poll(async()=>['owner','guarded'].includes(await page.getByTestId('save-writer').getAttribute('data-mode'))).toBe(true);
   await acceptFirstOrder(page,{onWorkshop:()=>captureWorkshopSpawn(page,testInfo,'desktop-vaz-2101-workshop-spawn')});
-  await expect(page.getByTestId('phase')).toContainText('Диагностика');
+  await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');await expect(page.getByTestId('phase')).toContainText('Заказ в работе');await expect(page.locator('.phase .steps')).toHaveCount(0);await expect(page.getByTestId('order-issue')).toBeVisible();
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
   await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
   await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
@@ -311,7 +311,7 @@ test.describe('mobile', () => {
     console.log('axe-core baseline: '+result.violations.map(v => v.id+' ('+v.nodes.length+')').join(', '));
     await page.getByRole('button',{name:'Назад в КПК', exact:true}).tap();
     await page.getByRole('button',{name:'Заказ', exact:true}).tap();
-    await expect(page.getByTestId('phase')).toContainText('Знакомство');
+    await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','intro');
     await acceptFirstOrder(page,{touch:true,onWorkshop:()=>captureWorkshopSpawn(page,testInfo,'mobile-vaz-2101-workshop-spawn',{touch:true})});
     await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
     await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
@@ -335,7 +335,7 @@ test.describe('mobile', () => {
     await expect(page.getByTestId('schematic-meter')).toHaveCount(0);
     await page.getByRole('button',{name:'Вернуться к заказу',exact:true}).tap();
     await expect(sheet).toHaveCount(0);await expect(page.getByTestId('ground-world-info')).toBeVisible();
-    await expect(page.getByTestId('phase')).toContainText('Диагностика');await expect(page.getByTestId('export-action-log')).toBeVisible();
+    await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');await expect(page.getByTestId('export-action-log')).toBeVisible();
     await page.getByTestId('panel-close').tap();
     await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
     await expect(page.locator('.world')).not.toHaveAttribute('inert','');

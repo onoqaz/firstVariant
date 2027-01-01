@@ -19,7 +19,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const light=async on=>{const canvas=page.getByTestId('workshop-canvas');for(const side of ['left','right']){await expect(page.getByTestId(side+'-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-'+side+'-headlamp',on?'on':'off');}};
- await expect(page.getByTestId('relay-world-info')).toBeVisible();await expect(page.getByTestId('relay-location-guide')).toContainText('Разъём команды S1');
+ await expect(page.getByTestId('relay-world-info')).toBeVisible();await expect(page.getByTestId('phase')).toContainText('Заказ в работе');await expect(page.locator('.phase .steps')).toHaveCount(0);const issue=page.getByTestId('order-issue');await expect(issue).toBeVisible();await use(issue);await phase('Диагностика');await expect(page.getByTestId('message')).toContainText('включи фары');await expect(page.getByTestId('relay-location-guide')).toContainText('Разъём команды S1');
  const socket=page.getByTestId('relay-socket-reference');await expect(socket).toHaveCount(0);
  await expect(r('power')).toBeVisible();await expect(r('load')).toBeVisible();await expect(page.getByTestId('hud-load-switch')).toHaveCount(0);
  await page.getByTestId('relay-world-info').scrollIntoViewIfNeeded();await frame('relay-order-power-only');
@@ -145,12 +145,12 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await orderControls();await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
    await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();await use(r('inspect'));await expect(r('service-step')).toHaveAttribute('data-step','3');await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');await expect(r('service-step')).toHaveAttribute('data-step','3');
-   await use(r('fit-compatible'));await expect(r('service-step')).toHaveAttribute('data-step','4');await expect(r('connect')).toContainText(service.targets[target].connect);await frame('relay-visible-connect-action');await use(r('connect'));await phase('Контроль результата');await expect(r('service-step')).toHaveCount(0);
-   await orderControls();await expect(r('finish')).toHaveCount(0);await expect(r('retest-status')).toHaveAttribute('data-state','powerOff');await expect(r('retest-status')).toContainText('Подключи питание и включи фары');
-   await use(r('power'));await expect(r('finish')).toHaveCount(0);await use(r('load'));
+   await use(r('fit-compatible'));await expect(r('service-step')).toHaveAttribute('data-step','4');await expect(r('connect')).toContainText(service.targets[target].connect);await frame('relay-visible-connect-action');await use(r('connect'));await phase('Контроль результата');await expect(r('service-step')).toContainText('Узел собран');
+   await orderControls();await expect(issue).toBeVisible();await use(issue);await phase('Контроль результата');await expect(page.getByTestId('message')).toContainText('включи фары');
+   await use(r('power'));await use(r('load'));
  };
- if(scenario.touch){await repair('K1');await light(false);await expect(r('retest-status')).toHaveAttribute('data-state','dark');await expect(r('finish')).toHaveCount(0);await expect(r('continue')).toBeVisible();await frame('relay-wrong-part-continue');await use(r('continue'));await phase('Диагностика');await expect(page.getByTestId('message')).toContainText('предыдущие измерения сохранены');await expect(r('resume-part')).toHaveCount(0);await closePanel(page);}
- await repair(scenario.target);await light(true);await expect(r('retest-status')).toHaveAttribute('data-state','lit');
- await use(r('finish'));await phase('Заказ выдан');await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ if(scenario.touch){await repair('K1');await light(false);await use(issue);await phase('Контроль результата');await expect(page.getByTestId('message')).toContainText('фары');await expect(r('continue')).toHaveCount(0);await frame('relay-failed-delivery-no-phase-gate');await closePanel(page);}
+ await repair(scenario.target);await light(true);await expect(issue).toBeVisible();
+ await use(issue);await phase('Заказ выдан');await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  });
 });

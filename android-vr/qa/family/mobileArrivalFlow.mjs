@@ -44,7 +44,7 @@ export async function mobileArrivalFlow(page,{onArrival=async()=>{},onWorkshop=a
  await aimAndUseTouch(page,x,markerY,z,mentorText);
  await page.waitForFunction(()=>document.querySelector('[data-testid="mentor-hint-state"]')?.dataset.hintLevel==='1',undefined,{timeout:15000});
  assert.ok((await page.locator('.world-dialog').textContent()).includes('где энергия теряется'));
- assert.ok((await page.getByTestId('phase').textContent()).includes('Диагностика'));
+ assert.equal(await page.getByTestId('phase').getAttribute('data-phase'),'diagnose');
 
  // Real reload retains the explicit reading and allows the second physical
  // consultation without asking the player to read the same module again.

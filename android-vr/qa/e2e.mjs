@@ -931,7 +931,7 @@ try{
   const first=pp.getByRole('button',{name:'Принять первый заказ',exact:true});await (await first.count()?first:pp.getByRole('button',{name:'Принять заказ',exact:true})).click();
   await pp.waitForFunction(()=>document.querySelector('[data-testid="phase"]')?.textContent.includes('Диагностика'));
   await pp.reload({waitUntil:'networkidle'});await openPanel(pp);await pp.locator('canvas[data-ready="true"]').waitFor({timeout:30000});
-  assert.ok((await pp.getByTestId('phase').textContent()).includes('Диагностика'));
+  assert.equal(await pp.getByTestId('phase').getAttribute('data-phase'),'diagnose');
   const deployedAssets=await pp.evaluate(()=>performance.getEntriesByType('resource').map(x=>new URL(x.name).pathname).filter(p=>p.includes('/assets/')&&(p.endsWith('.js')||p.endsWith('.css'))));
   assert.ok(deployedAssets.some(p=>p.endsWith('.js'))&&deployedAssets.some(p=>p.endsWith('.css')), 'Build JS and CSS loaded at project subpath');
   assert.ok(deployedAssets.every(p=>p.startsWith(projectPrefix+'assets/')),'No absolute-root build asset paths');

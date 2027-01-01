@@ -14,7 +14,6 @@ let fixtures;
 test.beforeAll(async()=>{fixtures=await loadHistoricalCampaigns(handles);});
 const normalize=s=>{const {saveRevision,...rest}=s;return rest;};
 const readState=async page=>{const [primary,backup]=await playerSlots(page);return primary&&primary===backup?JSON.parse(primary):null;};
-const phaseText={diagnose:'Диагностика',repair:'Согласованный ремонт'};
 const ready=async page=>{
  await openPanel(page);
  await expect(page.locator('canvas[data-ready="true"]')).toHaveCount(1);
@@ -37,7 +36,7 @@ async function restore(page,testInfo,handle,panel){
  const check=()=>expect.poll(async()=>{const state=await readState(page);return state?normalize(state):null;}).toEqual(normalize(source.state));
  await check();await page.reload();await ready(page);await check();
  await expect(page.getByTestId('client-card')).toHaveAttribute('data-order-uid',source.row.orderUid);
- await expect(page.getByTestId('phase')).toContainText(phaseText[source.row.phase]);
+ await expect(page.getByTestId('phase')).toHaveAttribute('data-phase',source.row.phase);
  await expect(page.getByTestId(panel)).toBeVisible();
  return source;
 }
@@ -45,7 +44,7 @@ const fit=page=>expect.poll(()=>page.evaluate(()=>document.documentElement.scrol
 const tap=(page,id)=>page.getByTestId(id).tap();
 const screenshot=async(page,testInfo,label)=>{await testInfo.attach(label,{body:await page.screenshot(),contentType:'image/png'});};
 async function unchangedCareer(page,source){
- await expect(page.getByTestId('phase')).toContainText(phaseText[source.row.phase]);
+ await expect(page.getByTestId('phase')).toHaveAttribute('data-phase',source.row.phase);
  await expect.poll(async()=>{const s=await readState(page);return s?{xp:s.xp,cash:s.cash,completed:s.completed,history:s.history,purchases:s.purchaseCareer}:null;})
   .toEqual({xp:source.state.xp,cash:source.state.cash,completed:source.state.completed,history:source.state.history,purchases:source.state.purchaseCareer});
 }
@@ -63,13 +62,13 @@ async function reopenCurrent(page,source,workKey,panel){
  await resumed.goto('/');await ready(resumed);
  await expect.poll(async()=>{const state=await readState(resumed);return state?normalize(state):null;}).toEqual(normalize(before));
  await expect(resumed.getByTestId('client-card')).toHaveAttribute('data-order-uid',source.row.orderUid);
- await expect(resumed.getByTestId('phase')).toContainText('Согласованный ремонт');
+ await expect(resumed.getByTestId('phase')).toHaveAttribute('data-phase','repair');
  await expect(resumed.getByTestId(panel)).toBeVisible();
  expect(await resumed.evaluate(()=>typeof window.contactDebug)).toBe('undefined');
  return {resumed,errors};
 }
 async function completedOnce(page,source,workKey){
- await expect(page.getByTestId('phase')).toContainText('Заказ выдан');
+ await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','done');
  await expect.poll(async()=>{
   const state=await readState(page);return state?{xp:state.xp,cash:state.cash,completed:state.completed,prior:state.history.slice(0,-1),uid:state.history.at(-1)?.orderUid,work:!!state.history.at(-1)?.[workKey]}:null;
  }).toEqual({xp:source.state.xp+100,cash:source.state.cash+1500,completed:[...source.state.completed,source.state.seed],prior:source.state.history,uid:source.row.orderUid,work:true});

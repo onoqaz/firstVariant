@@ -6,7 +6,7 @@ export async function shortFlow(page,{checkpoint}={}){
  const id=x=>page.getByTestId('short-'+x);
  const press=async x=>id(x).click();
  const message=async pattern=>assert.match(await page.getByTestId('message').innerText(),pattern);
- const phase=()=>page.getByTestId('phase').innerText();
+ const phase=()=>page.getByTestId('phase').getAttribute('data-phase');
  const read=async(pin,value)=>{
   await press('probe-'+pin);await press('probe-ground');
   assert.ok((await id('reading').innerText()).includes(value));
@@ -57,5 +57,5 @@ export async function shortFlow(page,{checkpoint}={}){
  await press('fuse-larger');await message(/Нельзя повышать/);
  await press('fuse-specified');
  assert.match(await id('progress').innerText(),/завершены/);
- assert.match(await phase(),/Согласованный ремонт/);
+ assert.equal(await phase(),'repair');
 }
