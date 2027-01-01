@@ -844,7 +844,9 @@ export function reduce(s:GameState,a:Action):GameState {
       }else if(physicalTimingWorkflow(s)){
         if(!hasRetest(s))return note(s,'Архив не прошёл функциональный контроль цели, события искры, температуры и фазовой опоры. Можно начать заявку заново.');
       }else if(physicalSignalWorkflow(s)){
-        if(!hasRetest(s))return note(s,'Двигатель не прошёл функциональный контроль сигнала и вклада цилиндров. Можно начать заявку заново.');
+        if(s.signalWork?.removed||s.isolated||!s.lights)return note(s,'Собери сигнальный узел и запусти двигатель.');
+        if(s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref||s.red||s.black||s.clampWire)return note(s,'Сними щупы перед выдачей автомобиля.');
+        if(!hasRetest(s))return note(s,'Двигатель не работает в штатном режиме. Продолжай поиск.');
       }else if(physicalMixtureWorkflow(s)){
         if(!hasRetest(s))return note(s,'Двигатель не прошёл функциональный контроль: проверь герметичность и подачу в рабочих режимах. Можно начать заявку заново.');
       }else if(physicalSleepWorkflow(s)){

@@ -1,13 +1,17 @@
 {
   "schema": 1,
-  "profile": "W190-sensor-contact-free-repair",
+  "profile": "W191-signal-free-mechanical-peaks",
   "families": {
-    "sensor": [
-      "order.0020",
-      "order.0021"
+    "signal": [
+      "order.0012",
+      "order.0013"
     ]
   },
-  "systems": {},
+  "systems": {
+    "course-route": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }
