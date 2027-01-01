@@ -106,7 +106,9 @@
       "keWork": true,
       "keCrank": true,
       "mappedWork": true,
-      "mappedCrank": true
+      "mappedCrank": true,
+      "ckpWork": true,
+      "ckpCrank": true
     },
     "ui": {
       "tab": true,

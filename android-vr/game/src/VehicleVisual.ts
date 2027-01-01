@@ -228,8 +228,28 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-1.986,1.79,.18,.12,bodyMaterial,octaviaTrim);
  box(0,.66,-2.028,.39,.12,.016,reverseLamp,octaviaTrim);
+ // VAZ-2111: the 110-family narrow swept lamps, small split grille and
+ // rectangular wagon tail lamps. The wagon cabin uses the shared body profile.
+ const vaz2111Trim=new T.Group();vaz2111Trim.name='vaz-2111-wagon-fascia';car.add(vaz2111Trim);vaz2111Trim.visible=false;
+ box(0,.46,1.982,1.78,.20,.14,bodyMaterial,vaz2111Trim);
+ box(0,.47,2.060,.80,.082,.021,rubber,vaz2111Trim);
+ box(0,.69,1.987,.53,.16,.064,bodyMaterial,vaz2111Trim);
+ box(0,.705,2.022,.40,.10,.02,rubber,vaz2111Trim);
+ box(0,.705,2.035,.035,.10,.018,steel,vaz2111Trim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  box(sign*.58,.715,1.984,.57,.195,.06,trim,vaz2111Trim);
+  const lens=box(sign*.55,.715,2.020,.47,.15,.033,lamp.material,vaz2111Trim);lens.rotation.z=sign*.036;
+  box(sign*.815,.715,2.018,.085,.15,.032,material('#ad7845',.45),vaz2111Trim);
+  box(sign*.89,.55,-.20,.020,.057,2.20,moulding,vaz2111Trim);
+  box(sign*.645,.72,-2.006,.39,.32,.055,rearLamp,vaz2111Trim);
+  box(sign*.645,.76,-2.040,.36,.078,.018,reverseLamp,vaz2111Trim);
+  box(sign*.645,.62,-2.040,.36,.064,.018,material('#ac7844',.45),vaz2111Trim);
+ }
+ box(0,.47,-2.006,1.78,.18,.12,bodyMaterial,vaz2111Trim);
+ box(0,.65,-2.022,.43,.105,.022,reverseLamp,vaz2111Trim);
+ for(const x of [-.53,.53])box(x,1.392,-.79,.046,.075,1.49,trim,vaz2111Trim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
@@ -268,7 +288,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(-.19,1.127,1.70,.042,.026,brass);
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
- const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore);bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
+ const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore);vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
  const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
@@ -342,6 +362,32 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  // Thermostat housing is a distinct visual part with a connector, not an OEM placement.
  coreRound(bfqCore,-.49,1.18,1.36,.075,.11,aluminium);
  coreBox(bfqCore,-.49,1.26,1.36,.085,.055,.07,rubber);
+ // 2111 transverse 8-valve: narrow metal valve cover, distinct inlet
+ // manifold and fuel rail, four wires to paired-module ignition.
+ coreBox(vazCore,-.08,.986,.93,.74,.21,.43,steel);
+ coreBox(vazCore,-.08,1.11,.93,.71,.105,.38,aluminium);
+ coreBox(vazCore,-.08,1.22,.91,.66,.115,.20,steel);
+ coreRound(vazCore,-.29,1.296,.91,.042,.024,dark);
+ coreBox(vazCore,-.10,1.20,1.20,.66,.055,.062,aluminium);
+ for(let i=0;i<4;i++){
+  const x=-.35+i*.17;
+  coreRound(vazCore,x,1.19,1.22,.019,.085,brass);
+  coreBox(vazCore,x,1.23,1.24,.046,.033,.041,rubber);
+  const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.16,1.28),new T.Vector3(x,1.30,1.38),new T.Vector3(x,1.15,1.47)]);
+  add(vazCore,new T.TubeGeometry(runner,12,.039,8,false),aluminium);
+  const lead=new T.CatmullRomCurve3([new T.Vector3(-.41+i*.03,1.30,.70),new T.Vector3(x,1.34,.76),new T.Vector3(x,1.27,.95)]);
+  add(vazCore,new T.TubeGeometry(lead,12,.010,6,false),rubber);
+ }
+ coreBox(vazCore,-.38,1.25,.70,.20,.10,.14,dark);
+ coreBox(vazCore,-.08,1.105,1.46,.66,.12,.15,aluminium);
+ // Crank sensor near the toothed pulley, visible service connector above;
+ // conceptual geometry, no exact OEM dimensions or pinout.
+ const pulley=coreRound(vazCore,.35,1.035,1.15,.12,.045,dark);pulley.rotation.z=Math.PI/2;
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;const tooth=coreBox(vazCore,.35,1.035+Math.sin(a)*.125,1.15+Math.cos(a)*.125,.05,.022,.024,steel);tooth.rotation.x=-a;}
+ coreBox(vazCore,.36,1.085,1.30,.055,.065,.085,aluminium);
+ const wire=new T.CatmullRomCurve3([new T.Vector3(.36,1.12,1.31),new T.Vector3(.34,1.24,1.35),new T.Vector3(.31,1.31,1.40)]);
+ add(vazCore,new T.TubeGeometry(wire,10,.013,6,false),rubber);
+ coreBox(vazCore,.31,1.31,1.40,.095,.043,.065,dark);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -358,5 +404,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4';genericCore.visible=!rp&&!ke&&!bfq;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111';genericCore.visible=!rp&&!ke&&!bfq&&!vaz;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;};
 }

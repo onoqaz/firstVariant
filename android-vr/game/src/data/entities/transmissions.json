@@ -13,5 +13,10 @@
     "nameTextUid": "text.gearbox.vw-01m-4at.name",
     "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_transmission/automatic_gearbox_01m/technical_data/identification_characters_aggregate_assignment_ratios_equipment/",
     "kind": "automatic"
+  },
+  "gearbox.vaz-2111-5mt": {
+    "nameTextUid": "text.gearbox.vaz-2111-5mt.name",
+    "source": "https://zsiguli.hu/img/articles/253/cikk253_2004_szerelesi_utmutato.pdf#page=5",
+    "kind": "manual"
   }
 }

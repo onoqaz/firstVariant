@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0039",
+  "vehicleUid": "vehicle.0039",
+  "skillUid": "skill.signal",
+  "faultUid": "fault.0039",
+  "complaintTextUid": "text.complaint.ckpHarnessOpen",
+  "quoteTextUid": "text.order.0039.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

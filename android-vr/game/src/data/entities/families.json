@@ -55,5 +55,8 @@
   },
   "family.mapped-cooling": {
     "presentationId": "mapped-cooling"
+  },
+  "family.ckp": {
+    "presentationId": "ckp"
   }
 }

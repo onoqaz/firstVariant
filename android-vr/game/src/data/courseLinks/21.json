@@ -6,7 +6,8 @@
     "L2-004",
     "L2-005",
     "L2-NTC-A",
-    "L2-NTC-B"
+    "L2-NTC-B",
+    "L2-CKP-A"
   ],
   "advancedLabs": [
     "scope"

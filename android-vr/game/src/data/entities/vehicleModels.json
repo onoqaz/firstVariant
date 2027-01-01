@@ -116,5 +116,24 @@
     "noteTextUid": "text.vehicle.model.skoda-octavia-a4-bfq.note",
     "historySource": "https://www.skoda-storyboard.com/en/models/octavia/first-sketches-of-the-innovated-octavia-take-a-look/",
     "transmissionUid": "gearbox.vw-01m-4at"
+  },
+  "vehicle.model.vaz-2111-15": {
+    "nameTextUid": "text.vehicle.model.vaz-2111-15.name",
+    "engineUid": "engine.vaz-2111",
+    "bodyProfile": "wagon",
+    "visualStyle": "vaz-2111",
+    "compatibleFamilyUids": [
+      "family.ckp"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "diagnosticsTextUid": "text.vehicle.model.vaz-2111-15.diagnostics",
+    "noteTextUid": "text.vehicle.model.vaz-2111-15.note",
+    "historySource": "https://zsiguli.hu/img/articles/253/cikk253_2004_szerelesi_utmutato.pdf#page=4",
+    "transmissionUid": "gearbox.vaz-2111-5mt"
   }
 }

@@ -1,20 +1,17 @@
 {
   "schema": 1,
-  "profile": "W197-bfq-mapped-cooling",
+  "profile": "W198-vaz-2111-ckp",
   "families": {
+    "ckp": [
+      "order.0039"
+    ],
     "mappedcooling": [
       "order.0038"
-    ],
-    "ke": [
-      "order.0037"
     ]
   },
   "systems": {
     "course-route": [
       "all"
-    ],
-    "sandbox-cooling": [
-      "thermostat"
     ]
   },
   "smoke": true,

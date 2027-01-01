@@ -36,5 +36,6 @@
   "generatorUpgrade": "fault.0035",
   "monoInjectorOpen": "fault.0036",
   "keRetention": "fault.0037",
-  "mappedHeaterOpen": "fault.0038"
+  "mappedHeaterOpen": "fault.0038",
+  "ckpHarnessOpen": "fault.0039"
 }

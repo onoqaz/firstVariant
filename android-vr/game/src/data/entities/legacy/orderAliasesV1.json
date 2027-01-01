@@ -188,5 +188,10 @@
     "seed": 37,
     "caseId": "L2-COOL-A",
     "fault": "mappedHeaterOpen"
+  },
+  "order.0039": {
+    "seed": 38,
+    "caseId": "L2-CKP-A",
+    "fault": "ckpHarnessOpen"
   }
 }

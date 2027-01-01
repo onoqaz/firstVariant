@@ -232,5 +232,14 @@
         "uid": "order.0038"
       }
     ]
+  },
+  {
+    "name": "ckp",
+    "spec": "ckp.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0039"
+      }
+    ]
   }
 ]

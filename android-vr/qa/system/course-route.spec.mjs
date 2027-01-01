@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="14"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-14').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','14');
- const m14=material.getByTestId('course-source-text');for(const label of ['Термостат с электронным управлением','Это не электрическая грелка для антифриза','отказ нагревателя не равнозначен заклиниванию термостата в закрытом положении'])await expect(m14).toContainText(label);
- const figure14=m14.locator('[data-course-figure="module_14/fig_05_mapped_thermostat.svg"]');await figure14.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure14.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await figure14.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure14.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m14-mapped-thermostat',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-23').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','23');
+ const m23=material.getByTestId('course-source-text');for(const label of ['Четыре форсунки — не обязательно фазированный впрыск','Группы форсунок не следует путать с парами катушек зажигания','2111-1411020-61'])await expect(m23).toContainText(label);
+ const figure23=m23.locator('[data-course-figure="module_23/fig_11_injection_patterns.svg"]');await figure23.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure23.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await figure23.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure23.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m23-injection-strategies',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

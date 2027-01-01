@@ -9,7 +9,7 @@ import {text,type TextUid} from './texts';
 import type {PresentationPort} from './presentationPort';
 
 export type VehicleModelUid=keyof typeof modelRows;
-export type VehicleVisualStyle='generic'|'vaz-2101'|'vaz-21073'|'passat-b3'|'mercedes-w201'|'octavia-a4';
+export type VehicleVisualStyle='generic'|'vaz-2101'|'vaz-21073'|'passat-b3'|'mercedes-w201'|'octavia-a4'|'vaz-2111';
 export type TransmissionKind='manual'|'automatic';
 type EngineUid=keyof typeof engineRows;
 type ModelSpec={nameTextUid:TextUid;engineUid:EngineUid;transmissionUid?:keyof typeof transmissionRows;bodyProfile:BodyProfile;visualStyle:VehicleVisualStyle;compatibleFamilyUids:string[];capabilities:{electrical:string;onboardDiagnostics:boolean;engineControlUnit:boolean;genericObd2:boolean};diagnosticsTextUid:TextUid;noteTextUid:TextUid;historySource:string};

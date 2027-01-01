@@ -109,5 +109,29 @@
     "serviceSource": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/engine_cooling/electronically_controlled_cooling_system_engines_with_identification_characters_avu_bfq/checking_proper_operation_of_thermostat_for_map-controlled_engine_coolingf265_on_engines_with_identification_characters_avu_bfq/",
     "serviceSourceLabelTextUid": "text.engine.skoda-bfq.service-source",
     "ecuUid": "ecu.siemens-simos-3-3"
+  },
+  "engine.vaz-2111": {
+    "nameTextUid": "text.engine.vaz-2111.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.wasted-spark-module",
+    "displacementCc": 1500,
+    "displacementNominal": true,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 56,
+    "torqueNm": 115.7,
+    "boreMm": 82,
+    "strokeMm": 71,
+    "compressionRatio": 9.9,
+    "firingOrder": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "source": "https://zsiguli.hu/img/articles/253/cikk253_2004_szerelesi_utmutato.pdf#page=4",
+    "serviceSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=8",
+    "serviceSourceLabelTextUid": "text.engine.vaz-2111.service-source",
+    "ecuUid": "ecu.january-5-1-61"
   }
 }
