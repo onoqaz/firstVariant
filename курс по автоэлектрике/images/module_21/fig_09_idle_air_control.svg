@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+<title id="title">РХХ — отдельный канал воздуха</title><desc id="desc">Тросовый дроссель механически поворачивает заслонку, TPS сообщает положение. ЭБУ командует отдельным шаговым регулятором обводного воздуха; команда не измеряет ход штока.</desc>
+<defs><marker id="air" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L7 3L0 6Z" fill="#9ccbc0"/></marker><marker id="command" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L7 3L0 6Z" fill="#e4bb72"/></marker></defs>
+<rect width="720" height="360" rx="14" fill="#142930"/><g font-family="system-ui,sans-serif" fill="#edf0e8">
+<text x="20" y="36" font-size="23" font-weight="700">Холостой ход · команда не равна потоку</text>
+<rect x="26" y="89" width="668" height="112" rx="15" fill="#354b4b" stroke="#88a69e"/>
+<path d="M40 145H314M406 145H667" stroke="#9ccbc0" stroke-width="5" marker-end="url(#air)" fill="none"/>
+<circle cx="360" cy="145" r="11" fill="#b7c6b4"/><path d="M342 94L378 196" stroke="#d2ddcc" stroke-width="12" stroke-linecap="round"/>
+<text x="43" y="118" font-size="14">Воздух</text><text x="605" y="118" font-size="14">Впуск</text><text x="360" y="224" text-anchor="middle" font-size="14">Заслонка</text>
+<path d="M160 145V66H560V145" stroke="#9ccbc0" stroke-width="4" marker-end="url(#air)" fill="none"/><rect x="308" y="49" width="104" height="35" rx="7" fill="#66553e" stroke="#dfbc7b"/><text x="360" y="72" text-anchor="middle" font-size="15">РХХ</text>
+<text x="427" y="54" font-size="13">Обводной канал</text>
+<rect x="35" y="247" width="170" height="67" rx="8" fill="#304748" stroke="#a9c7bb"/><text x="120" y="272" text-anchor="middle" font-size="15">TPS</text><text x="120" y="291" text-anchor="middle" font-size="12">Положение заслонки</text>
+<rect x="277" y="247" width="166" height="67" rx="8" fill="#304748" stroke="#a9c7bb"/><text x="360" y="272" text-anchor="middle" font-size="15">ЭБУ</text><text x="360" y="291" text-anchor="middle" font-size="12">Запрос шагов</text>
+<rect x="515" y="247" width="170" height="67" rx="8" fill="#304748" stroke="#a9c7bb"/><text x="600" y="272" text-anchor="middle" font-size="15">Обороты</text><text x="600" y="291" text-anchor="middle" font-size="12">Наблюдаемый отклик</text>
+<path d="M205 280H277M515 280H443" stroke="#9ccbc0" stroke-width="3" marker-end="url(#air)" fill="none"/><path d="M393 247V208H480V67H412" stroke="#e4bb72" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#command)" fill="none"/>
+<text x="24" y="343" font-size="14" fill="#b6c9c6">Условная архитектура. Не распиновка, не нормативы или процедура питания привода.</text>
+</g></svg>
