@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" role="img" aria-labelledby="title desc">
+<title id="title">Hover H3: две цепи исполнения и обратная связь</title>
+<desc id="desc">Условная блок-схема. Запрос передаётся контроллеру раздатки. Мотор и энкодер положения различаются. Отдельный привод подключения передней оси и его обратная связь связаны с BCM. Индикация не равна фактической передаче момента.</desc>
+<defs>
+ <marker id="cmd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#e8d09a"/></marker>
+ <marker id="fb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#9bd8bf"/></marker>
+</defs>
+<rect width="760" height="450" rx="14" fill="#142930"/>
+<g font-family="system-ui,sans-serif" fill="#eef1e6">
+<text x="22" y="34" font-size="23" font-weight="700">Hover H3 · запрос и подтверждение</text>
+<rect x="22" y="55" width="145" height="57" rx="8" fill="#314b4d" stroke="#aac6bb"/>
+<text x="94" y="78" text-anchor="middle" font-size="15">Выбор режима</text><text x="94" y="98" text-anchor="middle" font-size="14">2H / 4H / 4L</text>
+<rect x="230" y="55" width="220" height="57" rx="8" fill="#314b4d" stroke="#aac6bb"/>
+<text x="340" y="78" text-anchor="middle" font-size="15">Блок раздатки</text><text x="340" y="97" text-anchor="middle" font-size="13">Запрос, разрешение, питание</text>
+<rect x="518" y="55" width="220" height="57" rx="8" fill="#37474b" stroke="#aac6bb"/>
+<text x="628" y="78" text-anchor="middle" font-size="15">BCM</text><text x="628" y="97" text-anchor="middle" font-size="13">Отдельная функция оси</text>
+<path d="M167 83H230M450 83H518" fill="none" stroke="#e8d09a" stroke-width="2.5" marker-end="url(#cmd)"/>
+<rect x="22" y="160" width="145" height="84" rx="8" fill="#3d493f" stroke="#b8bfa5"/>
+<text x="94" y="180" text-anchor="middle" font-size="15">Индикация 4WD</text><circle cx="94" cy="200" r="10" fill="#d8b45e"/><text x="94" y="225" text-anchor="middle" font-size="12">состояние системы</text>
+<path d="M230 95H192V202H167" fill="none" stroke="#9bd8bf" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fb)"/>
+<rect x="230" y="160" width="220" height="84" rx="8" fill="#304747" stroke="#9dbab0"/>
+<text x="340" y="183" text-anchor="middle" font-size="16">Мотор раздатки</text><text x="340" y="203" text-anchor="middle" font-size="13">Перемещение механизма</text>
+<path d="M310 217H371" stroke="#d9c18d" stroke-width="5"/><circle cx="340" cy="217" r="10" fill="#879b92"/>
+<rect x="518" y="160" width="220" height="84" rx="8" fill="#304747" stroke="#9dbab0"/>
+<text x="628" y="183" text-anchor="middle" font-size="16">Привод передней оси</text><text x="628" y="203" text-anchor="middle" font-size="13">Подключение оси</text>
+<path d="M590 219H666M620 210V228M636 210V228" stroke="#d9c18d" stroke-width="4"/>
+<path d="M340 112V160M628 112V160" stroke="#e8d09a" stroke-width="3" marker-end="url(#cmd)"/>
+<rect x="230" y="274" width="220" height="53" rx="8" fill="#1c4444" stroke="#9bd8bf"/>
+<text x="340" y="295" text-anchor="middle" font-size="15">Энкодер положения</text><text x="340" y="313" text-anchor="middle" font-size="12">Фактический сигнал</text>
+<rect x="518" y="274" width="220" height="53" rx="8" fill="#1c4444" stroke="#9bd8bf"/>
+<text x="628" y="295" text-anchor="middle" font-size="15">Обратная связь оси</text><text x="628" y="313" text-anchor="middle" font-size="12">Фактический сигнал</text>
+<path d="M340 244V274M628 244V274" stroke="#c9d4c8" stroke-width="2" stroke-dasharray="2 5"/>
+<path d="M230 300H203V122H270V112M518 300H487V128H570V112" fill="none" stroke="#9bd8bf" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#fb)"/>
+<path d="M24 354H65" stroke="#e8d09a" stroke-width="3" marker-end="url(#cmd)"/><text x="75" y="359" font-size="14">Управление</text><path d="M234 354H275" stroke="#9bd8bf" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#fb)"/><text x="287" y="359" font-size="14">Обратная связь</text><path d="M496 354H537" stroke="#c9d4c8" stroke-width="2" stroke-dasharray="2 5"/><text x="548" y="359" font-size="14">Механика</text>
+<text x="24" y="393" font-size="17" font-weight="600">Положение узла не доказывает момент на колёсах.</text>
+<text x="24" y="422" font-size="13" fill="#b5c7c6">Условная архитектура, не распиновка. Сверять конкретное исполнение с OEM.</text>
+</g></svg>
