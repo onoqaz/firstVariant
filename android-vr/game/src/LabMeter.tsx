@@ -24,7 +24,7 @@ export default function LabMeter({state,dispatch,fixture,pointLabels,wireLabels=
  </>;
  const panel=<div className={'instrument-panel lab-meter'+(dockTarget?' lab-meter-docked':'')} data-testid="lab-meter" data-compact={compact?'true':undefined}>
  {dockTarget?<><button type="button" ref={toggleRef} className="sandbox-meter-toggle" data-testid="lab-meter-toggle" aria-label={`Настройки мультиметра: ${labels[state.mode]}, ${compact?'выключен':reading}`} aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>
-   <span className="sandbox-meter-symbol" aria-hidden="true">{labels[state.mode]}</span>{compact?<span className="sandbox-meter-value">Выкл.</span>:<span className="sandbox-meter-value" data-testid="lab-meter-reading">{reading}</span>}
+   <span className="sandbox-meter-symbol" aria-hidden="true">{compact?'Мультиметр':labels[state.mode]}</span>{compact?<span className="sandbox-meter-value">Выкл.</span>:<span className="sandbox-meter-value" data-testid="lab-meter-reading">{reading}</span>}
    {!compact&&!isClamp&&<span className="sandbox-meter-leads" aria-hidden="true"><i data-attached={!!state.red}/><i data-attached={!!state.black}/></span>}<span className="sandbox-meter-chevron" aria-hidden="true">{expanded?'▴':'▾'}</span>
   </button><div className="sandbox-meter-options" hidden={!expanded}>{!compact&&attached}{controls}</div></>:<>{compact?<b className="tiny">Мультиметр выключен</b>:<div className="meter"><div className="meter-top"><span>{isClamp?'ТОКОВЫЕ КЛЕЩИ':'МУЛЬТИМЕТР'} · {labels[state.mode]}</span><span>{caption}</span></div><div className="lcd" data-testid="lab-meter-reading">{reading}</div>{attached}</div>}{controls}</>}
  </div>;

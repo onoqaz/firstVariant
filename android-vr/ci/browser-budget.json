@@ -1,14 +1,13 @@
 {
   "schema": 1,
-  "profile": "W165-docked-meter-A16",
+  "profile": "W166-ignition-feed-A17",
   "families": {},
   "systems": {
-    "sandbox-starting": [
-      "ground",
-      "solenoid"
+    "sandbox-ignition": [
+      "all"
     ],
-    "sandbox-lighting": [
-      "fuse"
+    "sandbox-starting": [
+      "command"
     ],
     "sandbox-charging": [
       "rectifier"

@@ -129,14 +129,12 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="08"] > button').tap();
- await page.getByTestId('course-read-open-08').tap();
- material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','08');
- const m08=material.getByTestId('course-source-text');
- await expect(m08).toContainText("ток питания драйвера не всегда равен току обмотки");
- await expect(m08).toContainText("Среднее показание клещей на питающем проводе не заменяет токограмму обмотки");
- await expect(m08).toContainText("по высоте пиков нельзя вычислять ток");
- for(const [name,...labels] of [["fig_02_pmdc_cutaway_and_wear.svg","питание показано для одного направления вращения","− в этом режиме"],["fig_05_motor_diag_flowchart.svg","на одном проводнике","Токи обмотки / входа","могут различаться (3)"],["fig_03_current_ripple_diagnostics.svg","Условные формы без шкал","matrix(1 0 0 .55 0 162.5)"]]){const img=m08.locator('[data-course-figure="module_08/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
- await testInfo.attach('m08-motor-current',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="22"] > button').tap();
+ await page.getByTestId('course-read-open-22').tap();
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','22');
+ const m22=material.getByTestId('course-source-text');
+ for(const label of ["15 — питание первичной цепи от замка зажигания","Вывод 1 не является постоянной массой","Наличие напряжения на 15 само по себе не доказывает накопление энергии","Команда на включение ключа не доказывает рост тока"])await expect(m22).toContainText(label);
+ for(const [name,...labels] of [["fig_03_ignition_waveform_good.svg","Полка разряда","Команда задаёт dwell; ток показывает накопление"],["fig_04_ignition_waveform_faults.svg","Короткий разряд, мало колебаний"]]){const img=m22.locator('[data-course-figure="module_22/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
+ await testInfo.attach('m22-ignition-supply',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

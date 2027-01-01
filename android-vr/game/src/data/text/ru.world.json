@@ -505,5 +505,9 @@
   "text.sandbox.solenoid.inspectHealthy": "На снятом узле в виртуальной проверке силовые контакты замыкаются.",
   "text.sandbox.solenoid.selectedOld": "Выбран снятый узел.",
   "text.sandbox.solenoid.selectedNew": "Выбран совместимый узел по паспорту модели.",
-  "text.sandbox.solenoid.installed": "Втягивающее реле установлено. Проверь работу стартера."
+  "text.sandbox.solenoid.installed": "Втягивающее реле установлено. Проверь работу стартера.",
+  "text.sandbox.ignitionSupplyIn": "Питание до разъёма 15",
+  "text.sandbox.ignitionSupplyTitle": "Разъём питания катушки (15)",
+  "text.sandbox.ignitionSupplyDetached": "Разъём питания катушки разъединён. Осмотри клемму и колодку.",
+  "text.sandbox.ignitionSupplyNote": "15 — питание катушки. В условной модели напряжение после разрыва показано относительно массы как 0 В при запросе пуска; первичный ток и высоковольтная цепь здесь не моделируются."
 }

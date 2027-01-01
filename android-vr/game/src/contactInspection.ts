@@ -3,7 +3,7 @@ import profiles from './data/contactProfiles.json';
 export type ContactFault=keyof typeof profiles;
 export const isContactFault=(f:string):f is ContactFault=>Object.hasOwn(profiles,f);
 export const contactProfile=(f:ContactFault)=>profiles[f];
-export const contactIsConnector=(f:ContactFault)=>f==='lampSupply'||f==='starterControl';
+export const contactIsConnector=(f:ContactFault)=>f==='lampSupply'||f==='starterControl'||f==='ignitionSupply';
 export type ContactArea='face'|'seat';
 export type ContactMethod='clean'|'replace'|'refer'|'reseat';
 export type ContactStage='inspect'|'selected'|'serviced'|'ready';

@@ -426,6 +426,23 @@
       "chargeFault": null,
       "lampFault": null,
       "starterMainContactOpen": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.noStart.ignitionSupply",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "ignitionSupplyOpen": true
     }
   ],
   "nodes": {
@@ -688,5 +705,17 @@
       "x": 292,
       "y": 41
     }
+  },
+  "ignition": {
+    "supplyPoint": {
+      "labelTextUid": "text.sandbox.ignitionSupplyIn",
+      "x": 47,
+      "y": 41
+    },
+    "coilPoint": {
+      "x": 292,
+      "y": 41
+    },
+    "referenceSource": "https://www.hella.com/partnerworld/assets/documents/B_1053_Ignition_Coils_Brochure.pdf#page=4"
   }
 }
