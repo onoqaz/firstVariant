@@ -113,5 +113,12 @@
   "text.ecu.vw-edc17-cbab.name": "Bosch EDC17 · CBAB",
   "text.gearbox.vw-02e-dsg.name": "02E · 6-ступенчатая DSG",
   "text.ignition.compression.name": "Воспламенение от сжатия · свечи накаливания",
-  "text.fuel.diesel-common-rail.name": "Дизельный Common Rail · пьезофорсунки"
+  "text.fuel.diesel-common-rail.name": "Дизельный Common Rail · пьезофорсунки",
+  "text.vehicle.model.toyota-prius-nhw20.name": "Toyota Prius NHW20 1.5 HSD",
+  "text.vehicle.model.toyota-prius-nhw20.note": "Японская конфигурация второго поколения: 1NZ-FXE, электромотор MG2, планетарное разделение мощности P112.",
+  "text.vehicle.model.toyota-prius-nhw20.diagnostics": "Гибридный READY и работа ДВС — разные состояния. Только сухой учебный архив внешних низковольтных сигналов; никаких работ с автомобильным HV или тормозами.",
+  "text.engine.toyota-1nz-fxe.name": "1NZ-FXE · 1.5 Atkinson",
+  "text.ecu.toyota-nhw20-hsd.name": "ECM и Hybrid Vehicle Control ECU · NHW20",
+  "text.gearbox.toyota-p112.name": "P112 · e-CVT, планетарный делитель мощности",
+  "text.engine.toyota-1nz-fxe.service-source": "Toyota · HSD, NHW20"
 }

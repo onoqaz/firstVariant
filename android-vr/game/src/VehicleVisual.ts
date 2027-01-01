@@ -385,7 +385,19 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.50,-2.01,1.78,.22,.12,bodyMaterial,b6Trim);
  box(0,.69,-2.04,.56,.075,.025,steel,b6Trim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3';hoverTrim.visible=tall;cabin.scale.y=tall?1.52:1;cabin.position.y=tall?-.89*.52:0;cheryTrim.visible=style==='chery-a15';
+ // NHW20: wedge-shaped front lamps, narrow intake, tall rear lamp strips.
+ const priusTrim=new T.Group();priusTrim.name='prius-nhw20-wedge';car.add(priusTrim);priusTrim.visible=false;
+ box(0,.48,2.01,1.77,.23,.14,bodyMaterial,priusTrim);
+ box(0,.49,2.086,1.03,.10,.025,trim,priusTrim);
+ box(0,.72,2.073,.44,.06,.028,trim,priusTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const head=add(priusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.24,-.075).lineTo(.22,-.075).lineTo(.16,.17).lineTo(-.24,.04).closePath()),lamp.material,sign*.60,.73,2.063);
+  head.scale.x=sign;
+  box(sign*.75,.91,-1.88,.17,.45,.10,rearLamp,priusTrim);box(sign*.75,.96,-1.945,.12,.13,.03,reverseLamp,priusTrim);
+ }
+ box(0,.51,-2.01,1.77,.18,.13,bodyMaterial,priusTrim);
+ box(0,.94,-1.92,1.34,.07,.20,trim,priusTrim);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{priusTrim.visible=style==='prius-nhw20';b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3';hoverTrim.visible=tall;cabin.scale.y=tall?1.52:1;cabin.position.y=tall?-.89*.52:0;cheryTrim.visible=style==='chery-a15';
   genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
@@ -634,10 +646,20 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  const chargeAir=new T.CatmullRomCurve3([new T.Vector3(-.39,1.16,1.05),new T.Vector3(-.45,1.12,1.43),new T.Vector3(-.22,1.08,1.57),new T.Vector3(.05,1.08,1.57)]);
  add(b6Core,new T.TubeGeometry(chargeAir,12,.056,9,false),rubber);
  coreRound(b6Core,.22,1.36,.79,.046,.026,brass);
+ // NHW20 engine and sealed inverter enclosure; no exposed HV terminals.
+ const priusCore=new T.Group();priusCore.name='1nz-fxe-sealed-inverter';g.add(priusCore);priusCore.visible=false;
+ coreBox(priusCore,-.31,1.00,.91,.63,.23,.52,steel);
+ coreBox(priusCore,-.31,1.19,.91,.62,.15,.49,aluminium);
+ coreBox(priusCore,-.31,1.28,.91,.58,.055,.43,lid);
+ for(const x of [-.52,-.38,-.24,-.10])coreBox(priusCore,x,1.32,.90,.045,.025,.27,dark);
+ coreBox(priusCore,.34,1.10,1.02,.55,.27,.59,aluminium);
+ coreBox(priusCore,.34,1.26,1.02,.57,.045,.61,lid);
+ for(const z of [.80,.91,1.02,1.13,1.24])coreBox(priusCore,.34,1.28,z,.42,.018,.045,steel);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
  // Battery remains at the established two selectable terminal locations.
+ const batteryStart=g.children.length;
  box(.58,.998,1.17,.38,.235,.42,battery);
  box(.58,1.13,1.17,.405,.043,.435,lid);
  box(.58,1.158,1.17,.045,.022,.39,steel);
@@ -646,9 +668,10 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(.48,1.183,1.08,.055,.058,steel);
  round(.68,1.221,1.30,.026,.035,brass);
  round(.48,1.221,1.08,.026,.035,steel);
+ const batteryParts=g.children.slice(batteryStart);
  // Fuse housing with a lid lip; no claim of OEM cavity numbering.
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';const b6=style==='passat-b6';b6Core.visible=b6;w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!b6&&!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';const prius=style==='prius-nhw20',b6=style==='passat-b6';priusCore.visible=prius;for(const part of batteryParts)part.visible=!prius;b6Core.visible=b6;w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!prius&&!b6&&!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
 }

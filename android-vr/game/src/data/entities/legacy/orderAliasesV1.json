@@ -233,5 +233,10 @@
     "seed": 46,
     "caseId": "L2-DPF-A",
     "fault": "cbabDpfOffset"
+  },
+  "order.0048": {
+    "seed": 47,
+    "caseId": "L2-HEV-A",
+    "fault": "priusReadyBrakeSignal"
   }
 }

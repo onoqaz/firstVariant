@@ -58,5 +58,10 @@
     "nameTextUid": "text.gearbox.vw-02e-dsg.name",
     "kind": "automatic",
     "source": "https://autocatalogarchive.com/wp-content/uploads/2019/06/VW-Passat-Variant-2009-UK.pdf#page=17"
+  },
+  "gearbox.toyota-p112": {
+    "nameTextUid": "text.gearbox.toyota-p112.name",
+    "kind": "automatic",
+    "source": "https://global.toyota/pages/global_toyota/mobility/technology/toyota-technical-review/TTR_Vol54-1_E.pdf#page=23"
   }
 }

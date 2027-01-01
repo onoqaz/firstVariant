@@ -40,6 +40,7 @@ export const worldPanels={
  mappedService:{dialog:'Охлаждение'},
  relayUpgradeService:{dialog:'Реле',captionId:'relayUpgrade-caption'},
  gdiService:{dialog:'Система питания'},
+ readyService:{dialog:'Сигналы перед READY · архив'},
  driveService:{dialog:'Привод'},
  fanService:{dialog:'Вентилятор'},
  idleService:{dialog:'Холостой ход'},

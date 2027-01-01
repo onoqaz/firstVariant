@@ -1,0 +1,25 @@
+import {test,expect} from '@playwright/test';
+import {scenarioRef} from './projectRegistry.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel,bagTool} from './support.mjs';
+import {aimAndUseTouch} from './spatial.mjs';
+import {worldMeter} from './world-meter.mjs';
+test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+const points={readyLamp:[1.04,.91,.78,'Адаптер · лампа'],readyInput:[1.04,.91,.50,'Адаптер · вход'],readyReference:[1.04,.91,.22,'Адаптер · опора']};
+test('L2-HEV-A: Prius dry archive lamp branch vs controller request and contact replacement',async({page},testInfo)=>{
+ test.setTimeout(240000);
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenarioRef('ready','L2-HEV-A')),normal=await playerSlots(page);
+ const w=worldMeter(page,points),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
+ const click=name=>act(page.getByRole('button',{name,exact:true}));
+ const open=async()=>{await aimAndUseTouch(page,1.04,1.23,.58,'Учебный адаптер READY');await expect(id('readyService-caption')).toBeVisible();};
+ const close=()=>click('Вернуться к машине'),service=()=>act(id('ready-service-mode')),run=mode=>act(id('hud-ready-'+mode));
+ const state=async(p,t)=>{await expect(canvas).toHaveAttribute('data-ready-status',p);await expect(id('ready-world-status')).toContainText(t);};
+ const repair=async part=>{await act(id('ready-part-'+part));await phase('Ремонт');await act(id('ready-install-new'));await phase('Контроль результата');};
+ expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.toyota-prius-nhw20');await expect(canvas).toHaveAttribute('data-car-visual-style','prius-nhw20');
+ const passport=id('vehicle-passport');await act(passport.locator('summary'));for(const label of ['1NZ-FXE','57 кВт','P112',/1\s*496/])await expect(passport).toContainText(label);await act(passport.locator('summary'));
+ await act(id('order-scheme-open'));const diagram=page.getByRole('img',{name:'Два независимых сигнала педали и условия READY'});await expect(diagram).toBeVisible();await expect(diagram.locator('[role=button]')).toHaveCount(0);await act(id('scheme-inspect'));await expect(id('ready-service')).toBeVisible();await click('Вернуться к схеме');await click('Вернуться к заказу');await closePanel(page);
+ await bagTool(page,'meter',{touch:true,restore:false});await w.mode('V');await run('brake');await state('not-ready','СТОП горят');await w.sample('readyLamp','readyReference','5.00 В');await w.sample('readyInput','readyReference','0.00 В');
+ await run('power');await state('not-ready','Нет READY');await open();await expect(id('ready-part-contact')).toBeDisabled();await service();await repair('switch');await service();await close();await run('power');await state('not-ready','Нет READY');
+ await openPanel(page);await act(id('order-issue'));await expect(message).toContainText('READY в архиве не подтверждён');await closePanel(page);
+ await open();await service();await repair('contact');await service();await close();await run('brake');await w.sample('readyInput','readyReference','5.00 В');await run('power');await state('ready','ДВС не работает');await testInfo.attach('prius-ready-confirmed',{body:await page.screenshot(),contentType:'image/png'});
+ await openPanel(page);await act(id('order-issue'));await phase('Заказ выдан');await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

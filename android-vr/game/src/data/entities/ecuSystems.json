@@ -46,5 +46,9 @@
   "ecu.vw-edc17-cbab": {
     "nameTextUid": "text.ecu.vw-edc17-cbab.name",
     "source": "https://alflash.com.ua/avtovideo/library_wv/pdf/403_cr_tdi_2_0.pdf#page=5"
+  },
+  "ecu.toyota-nhw20-hsd": {
+    "nameTextUid": "text.ecu.toyota-nhw20-hsd.name",
+    "source": "https://manualzz.com/doc/60429708/toyota-prius-hsd-2006-manual"
   }
 }

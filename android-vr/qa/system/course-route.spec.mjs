@@ -121,7 +121,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(material.getByTestId('course-mark-read')).toBeDisabled();
  await page.getByTestId('course-reader-back').tap({timeout:15000});
  await expect(page.locator('.course-panel .archive-order')).toHaveCount(30);
- await expect(route).toHaveAttribute('aria-pressed','true');await expect(page.getByTestId('phase')).toBeVisible();
+ await expect(route).toHaveAttribute('aria-pressed','true');await expect(page.getByTestId('phase')).toBeHidden();
  await expect(page.locator('.panel-tabs').getByRole('button',{name:'Заказ',exact:true})).toBeVisible();
  await expect(page.getByTestId('course-read-open-05')).toBeFocused();
  await expect(count).toContainText('1/30');
@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-23').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','23');
- const m23=material.getByTestId('course-source-text');await expect(m23).toContainText('Volkswagen Passat B6 CBAB: перепад давления на DPF');
- const fig=m23.locator('[data-course-figure="module_23/fig_13_dpf_g450.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m23-dpf-g450',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="32"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-32').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','32');
+ const m23=material.getByTestId('course-source-text');await expect(m23).toContainText('Toyota Prius NHW20: READY и работа ДВС — разные состояния');
+ const fig=m23.locator('[data-course-figure="module_32/fig_07_prius_ready_paths.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m32-prius-ready',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

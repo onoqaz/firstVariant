@@ -1,8 +1,19 @@
 {
   "schema": 1,
-  "profile": "W215-tool-template-fixture-fix",
-  "families": {},
-  "systems": {"inventory-template": ["all"]},
+  "profile": "W216-prius-dry-ready-assembly",
+  "families": {
+    "ready": [
+      "order.0048"
+    ],
+    "drive": [
+      "order.0045"
+    ]
+  },
+  "systems": {
+    "course-route": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }

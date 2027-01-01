@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" role="img" aria-labelledby="title desc">
+<title id="title">Prius NHW20: сигнал тормоза и разрешение READY</title>
+<desc id="desc">Стоп-сигналы и вход блока управления — разные ветви наблюдения. Сигнал тормоза, положение P и запрос включения участвуют в логике READY. Работа двигателя не равна готовности гибридного привода.</desc>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#d6dfd4"/></marker></defs>
+<rect width="760" height="430" rx="16" fill="#14282f"/>
+<g font-family="system-ui,sans-serif" fill="#eff3e9">
+<text x="24" y="38" font-size="25" font-weight="700">NHW20 · команда и готовность</text>
+<g stroke="#9abdb3" fill="#2c4547" stroke-width="2"><rect x="24" y="68" width="200" height="77" rx="10"/><rect x="280" y="68" width="188" height="77" rx="10"/><rect x="522" y="68" width="214" height="77" rx="10"/><rect x="24" y="200" width="200" height="58" rx="10"/><rect x="24" y="280" width="200" height="58" rx="10"/><rect x="280" y="190" width="188" height="126" rx="10"/><rect x="522" y="220" width="214" height="72" rx="10" fill="#354d3f"/></g>
+<g text-anchor="middle"><text x="124" y="96" font-size="19">Педаль</text><text x="124" y="122" font-size="17">выключатель</text>
+<text x="374" y="96" font-size="18">Стоп-сигналы</text><text x="374" y="121" font-size="16">видимый свет</text>
+<text x="629" y="95" font-size="18">Вход тормоза</text><text x="629" y="120" font-size="16">блок питания</text>
+<text x="124" y="235" font-size="18">Положение P</text><text x="124" y="315" font-size="18">Запрос POWER</text>
+<text x="374" y="227" font-size="17">Логика</text><text x="374" y="251" font-size="17">разрешения</text><text x="374" y="275" font-size="15">и другие условия</text>
+<text x="629" y="250" font-size="21" font-weight="bold" fill="#b9e4c0">READY</text><text x="629" y="275" font-size="15">ДВС может стоять</text></g>
+<g stroke="#d6dfd4" stroke-width="3" fill="none" marker-end="url(#a)"><path d="M224 106H276"/><path d="M224 83V55H629V65"/><path d="M629 145V173H374V186"/><path d="M224 229H276"/><path d="M224 309H276"/><path d="M468 254H518"/></g>
+<text x="26" y="371" font-size="18" fill="#dfc185">Свет стоп-сигналов ≠ подтверждение входа блока.</text>
+<text x="26" y="402" font-size="14" fill="#bacdd0">Логическая схема · не распиновка и не процедура ремонта.</text>
+</g></svg>

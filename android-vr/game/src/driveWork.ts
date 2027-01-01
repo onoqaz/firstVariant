@@ -1,5 +1,5 @@
 import type {GameState,Fault,Point} from './model';
-import {withMember,uniqueSubset} from './assemblyKit';
+import {dryAssembly,type DryAssemblyAction,type DryAssemblyState} from './dryAssembly';
 
 // Stationary, dry didactic fixture, not a real connector or a service procedure.
 // The actual transfer and front axle movement can be observed locally;
@@ -9,12 +9,13 @@ export const DRIVE_PARTS={feedback:{label:'Контакт обратной св�
 export type DrivePart=keyof typeof DRIVE_PARTS;
 const parts=Object.keys(DRIVE_PARTS) as DrivePart[];
 export type DriveMode='off'|'two'|'four';
-export type DriveWork={mode:DriveMode;unplugged:boolean;removed:DrivePart|null;serviced:DrivePart[]};
-export type DriveAction={type:'connector'|'replace'|'reinstall'}|{type:'remove';part:DrivePart}|{type:'mode';mode:DriveMode};
+export type DriveWork=DryAssemblyState<DrivePart,DriveMode>;
+export type DriveAction=DryAssemblyAction<DrivePart,DriveMode>;
+const assembly=dryAssembly<DrivePart,DriveMode>({parts,modes:{off:'Стенд остановлен.',two:'Запрос 2H.',four:'Запрос 4H.'},initial:'off',messages:{unsafe:'Останови стенд, сними щупы и отключи питание.',connected:'Разъём соединён.',disconnected:'Разъём отделён от цепи.',needDisconnect:'Сначала отдели узел от цепи.',removed:'Деталь снята.',needRemoved:'Сначала сними деталь.',replaced:'Совместимая деталь установлена.',reinstalled:'Прежняя деталь установлена.'}});
 export const isDriveCase=(f:Fault|undefined)=>f==='hoverAxleFeedbackOpen';
 export const isDrivePoint=(p:string)=>Object.hasOwn(DRIVE.points,p);
 export const drivePointExposed=(s:GameState,p:string)=>isDrivePoint(p)&&!!s.driveWork&&!s.driveWork.removed&&!s.driveWork.unplugged&&!s.isolated&&s.mode==='V';
-export const driveInitial=():DriveWork=>({mode:'off',unplugged:false,removed:null,serviced:[]});
+export const driveInitial=assembly.initial;
 export const driveResolved=(w:DriveWork)=>!w.removed&&!w.unplugged&&w.serviced.includes('feedback');
 export function driveResult(w:DriveWork,isolated:boolean){
  const active=!isolated&&!w.removed&&!w.unplugged&&w.mode!=='off';
@@ -30,21 +31,6 @@ export function driveVoltage(s:Pick<GameState,'driveWork'|'isolated'>,red:Point,
  const r=driveResult(w,false),p:Partial<Record<Point,number>>={driveFeedback:r.local,driveInput:r.input,driveGround:0};
  return p[red]===undefined||p[black]===undefined?null:Math.round((p[red]-p[black])*100)/100;
 }
-export function driveReduce(w:DriveWork,a:DriveAction,safe:boolean,isolated:boolean){
- const reply=(message:string,state=w)=>({message,state});
- if(a.type==='mode'){
-  if(isolated||w.removed||w.unplugged)return reply('Собери узел и подключи питание.');
-  return reply(a.mode==='off'?'Стенд остановлен.':a.mode==='two'?'Запрос 2H.':'Запрос 4H.',{...w,mode:a.mode});
- }
- if(!safe)return reply('Останови стенд, сними щупы и отключи питание.');
- if(a.type==='connector')return w.removed?reply('Установи снятую деталь.'):reply(w.unplugged?'Разъём соединён.':'Разъём отделён от цепи.',{...w,unplugged:!w.unplugged});
- if(!w.unplugged)return reply('Сначала отдели узел от цепи.');
- if(a.type==='remove')return w.removed?reply('Установи снятую деталь.'):!parts.includes(a.part)?reply('Деталь не относится к узлу.'):reply('Деталь снята.',{...w,removed:a.part});
- if(!w.removed)return reply('Сначала сними деталь.');
- return reply(a.type==='replace'?'Совместимая деталь установлена.':'Прежняя деталь установлена.',{...w,removed:null,serviced:a.type==='replace'?withMember(w.serviced,w.removed):w.serviced});
-}
-export function validDriveWork(w:unknown):w is DriveWork{
- if(!w||typeof w!=='object')return false;const x=w as DriveWork;
- return ['off','two','four'].includes(x.mode)&&typeof x.unplugged==='boolean'&&(x.removed===null||x.unplugged&&parts.includes(x.removed))&&uniqueSubset(x.serviced,parts);
-}
+export const driveReduce=assembly.reduce;
+export const validDriveWork=assembly.valid;
 export const driveReady=(s:GameState)=>!!s.driveWork&&driveResolved(s.driveWork)&&!s.isolated&&!s.red&&!s.black&&!s.clampWire&&driveResult({...s.driveWork,mode:'two'},false).confirmed&&driveResult({...s.driveWork,mode:'four'},false).confirmed;

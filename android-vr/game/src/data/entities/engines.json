@@ -289,5 +289,23 @@
     "serviceSource": "https://alflash.com.ua/avtovideo/library_wv/pdf/403_cr_tdi_2_0.pdf#page=54",
     "serviceSourceLabelTextUid": "text.engine.vw-cbab.service-source",
     "ecuUid": "ecu.vw-edc17-cbab"
+  },
+  "engine.toyota-1nz-fxe": {
+    "nameTextUid": "text.engine.toyota-1nz-fxe.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.coil-on-plug",
+    "displacementCc": 1496,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 57,
+    "torqueNm": 115,
+    "boreMm": 75,
+    "strokeMm": 84.7,
+    "compressionRatio": 13,
+    "source": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012399/index.html",
+    "dimensionsSource": "https://media.toyota.co.uk/toyota-prius-paves-the-way-ahead/",
+    "serviceSource": "https://manualzz.com/doc/60429708/toyota-prius-hsd-2006-manual",
+    "serviceSourceLabelTextUid": "text.engine.toyota-1nz-fxe.service-source",
+    "ecuUid": "ecu.toyota-nhw20-hsd"
   }
 }

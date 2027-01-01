@@ -164,5 +164,11 @@
   "text.hint.dpf.broad": "Датчик перепада не измеряет массу сажи непосредственно.",
   "text.hint.dpf.method": "Сопоставь независимый дифманометр, показание G450 и сигнал при отсутствии потока.",
   "text.hint.dpf.retestBroad": "Новый фильтр не устраняет ошибку измерительного тракта.",
-  "text.hint.dpf.retestMethod": "Повтори рабочую точку после сборки."
+  "text.hint.dpf.retestMethod": "Повтори рабочую точку после сборки.",
+  "text.hint.hybrid-ready.goal": "Сравни состояние ламп и отдельный вход блока на учебном адаптере.",
+  "text.hint.hybrid-ready.retestGoal": "Подтверди READY при заданном запросе в архиве.",
+  "text.hint.hybrid-ready.broad": "Горящие стоп-сигналы не подтверждают отдельный вход блока.",
+  "text.hint.hybrid-ready.method": "На сухом адаптере сравни две точки относительно общей опоры.",
+  "text.hint.hybrid-ready.retestBroad": "Совпадение сигналов ещё не означает работу ДВС.",
+  "text.hint.hybrid-ready.retestMethod": "Повтори запрос POWER в архиве после сборки, проверь READY."
 }

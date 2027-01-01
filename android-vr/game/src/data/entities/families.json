@@ -79,5 +79,8 @@
   },
   "family.dpf": {
     "presentationId": "dpf"
+  },
+  "family.hybrid-ready": {
+    "presentationId": "hybrid-ready"
   }
 }

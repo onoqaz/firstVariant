@@ -1,0 +1,14 @@
+{
+  "uid": "event.9a3d84f8b75741e48ed74e4d1c7da504",
+  "entity": "course.module-32",
+  "op": 2,
+  "at": "2027-01-01T20:07:15.277802+00:00",
+  "state": "active",
+  "summary": "A55: Prius NHW20, P112 THS II и логика READY; раздельные ветви стоп-сигналов и входа блока питания.",
+  "reason": "Toyota Technical Review и NHW20 RM07X0U/EWD: READY не равен работе ДВС; условие сигнала тормоза не доказывает безопасность HV. Вопрос 2 дополнен.",
+  "ref": "5bf16d645e55b80f09a2030b1e21cc0bf1071f8b",
+  "next": "Включить в W210 после зелёного W209; мобильный заголовок и увеличение fig_07.",
+  "related": [
+    "work.vehicle-fleet"
+  ]
+}

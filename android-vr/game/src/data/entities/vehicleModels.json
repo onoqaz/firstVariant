@@ -304,5 +304,24 @@
     "noteTextUid": "text.vehicle.model.vw-passat-b6-cbab.note",
     "historySource": "https://www.volkswagen-newsroom.com/en/engine-versions-passat-b6-profile-19551",
     "diagnosticsTextUid": "text.vehicle.model.vw-passat-b6-cbab.diagnostics"
+  },
+  "vehicle.model.toyota-prius-nhw20": {
+    "nameTextUid": "text.vehicle.model.toyota-prius-nhw20.name",
+    "engineUid": "engine.toyota-1nz-fxe",
+    "transmissionUid": "gearbox.toyota-p112",
+    "bodyProfile": "liftback",
+    "visualStyle": "prius-nhw20",
+    "compatibleFamilyUids": [
+      "family.hybrid-ready"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.toyota-prius-nhw20.note",
+    "historySource": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012399/index.html",
+    "diagnosticsTextUid": "text.vehicle.model.toyota-prius-nhw20.diagnostics"
   }
 }

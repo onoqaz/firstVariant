@@ -21,6 +21,16 @@ BEV использует тяговую батарею и электромото
 
 ![Условная архитектура EV/HEV](images/module_32/fig_01_ev_hybrid_architecture.svg)
 
+### Toyota Prius NHW20: READY и работа ДВС — разные состояния
+
+В Prius второго поколения THS II соединяет бензиновый 1NZ-FXE, MG1 и MG2 через планетарное разделение мощности P112. Это не ременной вариатор. MG1 участвует в пуске ДВС и регулировании режима передачи; MG2 участвует в тяге и рекуперации. ДВС может стоять при разрешённом движении, а включённая приборная панель ещё не означает READY.
+
+В диагностическом архиве NHW20 сравниваем положение P, запрос включения и полученный контроллером сигнал нажатия тормоза. В штатной схеме сигнал выключателя стоп-сигналов участвует в разрешении READY. Например: педаль нажата, стоп-сигналы светят, но статус на входе блока управления питанием остаётся «отпущена». Это повод исследовать отдельную ветвь сигнала и достоверность данных, а не обвинять тяговую АКБ, двигатель или менять весь выключатель по одному признаку. Отсутствие READY имеет и другие причины.
+
+![NHW20 — команда включения и разрешение READY](images/module_32/fig_07_prius_ready_paths.svg)
+
+Схема объясняет логику, а не распиновку. В игре работаем на изолированном учебном адаптере, не на реальном выключателе, тормозной или тяговой системе. Состояние READY не является разрешением на вмешательство; любую неисправность тормозной или высоковольтной системы передаём квалифицированному специалисту.
+
 ### Строгая HV-безопасность и Service Disconnect
 
 Напряжение опасно в зависимости от условий, энергии источника, контакта и окружающей среды. В некоторых автомобильных стандартах границы HV — выше 60 В DC или 30 В AC RMS, но это классификация, а не безопасное разрешение ниже неё. Даже 12/24 В способны вызвать дугу, ожог и пожар. Оранжевая маркировка помогает распознавать HV, отсутствие маркировки не доказывает её отсутствия.
@@ -128,3 +138,5 @@ EPB использует мотор-редуктор на суппорте ил�
 ## Источники и границы
 
 Сверено 28.12.2026: [NHTSA EV/HV](https://www.nhtsa.gov/equipment/electric-and-hybrid-vehicles), [DOE AFDC — EV architecture](https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work), [AFDC — зарядные станции](https://afdc.energy.gov/fuels/electricity-stations), [NHTSA driving automation](https://www.nhtsa.gov/vehicle-safety/automated-vehicle-safety), [Tesla SRS](https://service.tesla.com/docs/ModelY/ServiceManual/en-us/GUID-67209E79-6F6A-4B3C-B920-C6E74EAE9DF5.html), [HELLA ABS](https://www.hella.com/techworld/en/technical/sensors-and-actuators/check-and-change-abs-and-wheel-speed-sensors/), [HELLA EPB](https://www.hella.com/techworld/en/technical/brakes/electric-parking-brake/). Нормативные редакции и применимость стандартов зависят от рынка и типа автомобиля. Реальные HV/SRS тесты, спецификации, мишени, значения BMS и процедуры допуска требуют официальной документации и натурной профессиональной валидации.
+
+Дополнение о NHW20 02.01.2027: [Toyota Technical Review, Vol. 54 No. 1, таблица 3](https://global.toyota/pages/global_toyota/mobility/technology/toyota-technical-review/TTR_Vol54-1_E.pdf#page=23), [Toyota NHW20, руководство по системе включения питания, 2008 RM07X0U](https://www.jdmfsm.info/Auto/Japan/Toyota/Prius/XW20%20Prius%20%282003-2009%29/2008%20Prius%20NHW20%20Service%20Manual%20USA%20%28RM07X0U%29/rm07x0u/repair2/html/contents/rm000001tea003x.html), [Toyota, EWD NHW20 2006, Power Source Control](https://manualzz.com/doc/24053417/toyota-nhw20-prius-car-wiring-diagram-manual). Ссылки объясняют архитектуру; не переносят реальные измерительные процедуры в задания стажёра.

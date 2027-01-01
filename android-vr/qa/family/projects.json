@@ -307,5 +307,14 @@
         "uid": "order.0047"
       }
     ]
+  },
+  {
+    "name": "ready",
+    "spec": "ready.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0048"
+      }
+    ]
   }
 ]

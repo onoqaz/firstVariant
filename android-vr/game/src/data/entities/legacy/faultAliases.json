@@ -45,5 +45,6 @@
   "cheryFanLowContact": "fault.0044",
   "hoverAxleFeedbackOpen": "fault.0045",
   "egsN2ConnectorOpen": "fault.0046",
-  "cbabDpfOffset": "fault.0047"
+  "cbabDpfOffset": "fault.0047",
+  "priusReadyBrakeSignal": "fault.0048"
 }

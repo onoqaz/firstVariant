@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0048",
+  "vehicleUid": "vehicle.0048",
+  "faultUid": "fault.0048",
+  "skillUid": "skill.sensor",
+  "complaintTextUid": "text.complaint.priusReadyBrakeSignal",
+  "quoteTextUid": "text.order.0048.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}
