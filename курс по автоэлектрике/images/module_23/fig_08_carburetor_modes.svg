@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="title desc">
+<title id="title">Карбюратор: запас топлива и дозирование по режимам</title>
+<desc id="desc">От подачи топлива к уровню в камере и дозированию. Режимы имеют разные функции, но каналы могут быть общими. Функциональная схема, не устройство конкретного карбюратора.</desc>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#475569"/></marker>
+ <style>
+  text{font-family:Segoe UI,Arial,sans-serif;font-size:14px;fill:#0f172a}
+  .title{font-size:21px;font-weight:700}.section{font-size:16px;font-weight:700}
+  .note{font-size:13px;fill:#475569}.white{fill:#fff}
+  .arrow{fill:none;stroke:#475569;stroke-width:2;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect x="2" y="2" width="636" height="436" rx="13" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text class="title" x="320" y="31" text-anchor="middle">Карбюратор: три разных условия</text>
+<text class="note" x="320" y="51" text-anchor="middle">Функции, а не схема каналов конкретной модели</text>
+<g data-condition="delivery">
+ <rect x="17" y="66" width="184" height="71" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+ <text class="section" x="109" y="88" text-anchor="middle">Подача к входу</text>
+ <text x="109" y="109" text-anchor="middle">насос + магистраль</text>
+ <text class="note" x="109" y="125" text-anchor="middle">бензин поступает?</text>
+</g>
+<path class="arrow" d="M202 101H226"/>
+<g data-condition="level">
+ <rect x="228" y="66" width="184" height="71" rx="9" fill="#fef3c7" stroke="#ca8a04" stroke-width="1.5"/>
+ <text class="section" x="320" y="88" text-anchor="middle">Уровень в камере</text>
+ <text x="320" y="109" text-anchor="middle">игла + поплавок</text>
+ <text class="note" x="320" y="125" text-anchor="middle">запас достаточен?</text>
+</g>
+<path class="arrow" d="M413 101H437"/>
+<g data-condition="metering">
+ <rect x="439" y="66" width="184" height="71" rx="9" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+ <text class="section" x="531" y="88" text-anchor="middle">Дозирование</text>
+ <text x="531" y="109" text-anchor="middle">каналы + воздух</text>
+ <text class="note" x="531" y="125" text-anchor="middle">смесь подходит?</text>
+</g>
+<text class="section" x="17" y="166">Какая функция важна в данном режиме?</text>
+<g data-regime="cold">
+ <rect x="17" y="176" width="606" height="47" rx="7" fill="#e2e8f0"/>
+ <rect x="17" y="176" width="166" height="47" rx="7" fill="#334155"/>
+ <text class="white" x="30" y="195" font-weight="700">Холодный пуск</text><text class="white" x="30" y="213" style="font-size:12px">прокрутка</text>
+ <text x="195" y="195">Пусковое обогащение смеси</text><text class="note" x="195" y="213">Воздушная заслонка и зависимые пути топлива</text>
+</g>
+<g data-regime="idle">
+ <rect x="17" y="229" width="606" height="47" rx="7" fill="#e2e8f0"/>
+ <rect x="17" y="229" width="166" height="47" rx="7" fill="#334155"/>
+ <text class="white" x="30" y="248" font-weight="700">Холостой ход</text><text class="white" x="30" y="266" style="font-size:12px">малое открытие</text>
+ <text x="195" y="248">Система холостого хода</text><text class="note" x="195" y="266">При переходе подключаются переходные каналы</text>
+</g>
+<g data-regime="main">
+ <rect x="17" y="282" width="606" height="47" rx="7" fill="#e2e8f0"/>
+ <rect x="17" y="282" width="166" height="47" rx="7" fill="#334155"/>
+ <text class="white" x="30" y="301" font-weight="700">Больше воздуха</text><text class="white" x="30" y="319" style="font-size:12px">установившийся режим</text>
+ <text x="195" y="301">Вклад главной дозирующей системы растёт</text><text class="note" x="195" y="319">Границы работы систем перекрываются</text>
+</g>
+<g data-regime="transient">
+ <rect x="17" y="335" width="606" height="47" rx="7" fill="#e2e8f0"/>
+ <rect x="17" y="335" width="166" height="47" rx="7" fill="#334155"/>
+ <text class="white" x="30" y="354" font-weight="700">Резкое открытие</text><text class="white" x="30" y="372" style="font-size:12px">переходный режим</text>
+ <text x="195" y="354">Краткая добавка ускорительным насосом</text><text class="note" x="195" y="372">Не путать с бензонасосом подачи из бака</text>
+</g>
+<rect x="17" y="391" width="606" height="35" rx="7" fill="#fff7ed" stroke="#ea580c"/>
+<text x="320" y="406" text-anchor="middle" font-weight="700">Общие каналы возможны. Уровень не доказывает дозирование.</text>
+<text class="note" x="320" y="421" text-anchor="middle">Без универсальных жиклёров, настроек и рецептов ремонта.</text>
+</svg>
