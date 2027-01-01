@@ -605,7 +605,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const clearCompletedTouch=(e:PointerEvent)=>{if(e.pointerType!=='mouse'||!fromTouch(e))completedTouch=null;};
   const consumeCompletedTouch=(e:MouseEvent)=>{
    const tap=completedTouch;
-   if(!tap||e.detail===0||Math.abs(e.clientX-tap.x)>6||Math.abs(e.clientY-tap.y)>6)return;
+   if(!tap||Math.abs(e.clientX-tap.x)>6||Math.abs(e.clientY-tap.y)>6||e.detail===0&&!fromTouch(e))return;
    const source=(e as MouseEvent&{sourceCapabilities?:{firesTouchEvents?:boolean}}).sourceCapabilities;
    if(e instanceof PointerEvent&&e.pointerType==='mouse'&&source?.firesTouchEvents===false)return;
    completedTouch=null;e.preventDefault();e.stopImmediatePropagation();
