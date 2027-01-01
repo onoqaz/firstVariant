@@ -1,3 +1,4 @@
+import {readableLabelGeometry} from './readableLabelGeometry';
 import type {ActionInput} from './actionJournal';
 import {cafeInitial,cafeOutput} from './cafeQuest';
 import {portableLit,type PortableState} from './portableLampModel';
@@ -123,7 +124,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
     const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d')!;
     ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+fontPx+'px sans-serif';ctx.fillText(message,256,64,490);
     const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
-    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
+    const m=new T.Mesh(readableLabelGeometry(w,h),new T.MeshBasicMaterial({map:texture,side:T.FrontSide}));m.position.set(x,y,z);m.rotation.y=rot;scene.add(m);return m;
   };
   const marker=(x:number,y:number,z:number,id:InteractId,label:string,color='#e9bb68',visualScale=1,hitRadius=.23)=>{
     const precision=id in POINTS||id in WIRES;

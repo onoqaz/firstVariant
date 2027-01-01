@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {watchErrors,playerSlots} from '../family/support.mjs';
-import {walkToFast,aimAndUseFast} from '../family/spatial.mjs';
+import {walkToFast,aimAtFast,aimAndUseFast} from '../family/spatial.mjs';
 const source=p=>JSON.parse(readFileSync(new URL('../../game/src/data/'+p,import.meta.url),'utf8'));
 const lena=source('entities/npcs.json')['npc.lena'],anchor=source('entities/worldObjects.json')['world.object.cafeAdapter'].fixedAnchor,worldText=source('text/ru.world.json');
 test.use({hasTouch:true});
@@ -10,7 +10,9 @@ test('Cafe adapter: real conversation, wrong cable, functional recheck and one r
  const errors=watchErrors(page),id=x=>page.getByTestId(x),canvas=id('workshop-canvas');
  await page.goto('/');await expect(canvas).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-spawn','arrival');
  await expect(id('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
- for(const [x,z] of [[21.85,7.5],[13.7,7.5],[13.7,11.55],[12.45,11.5]])await walkToFast(page,x,z);
+ for(const [x,z] of [[21.85,7.5],[13.7,7.5]])await walkToFast(page,x,z);
+ await aimAtFast(page,12.35,2.63,10.39);await testInfo.attach('cafe-facade-sign',{body:await page.screenshot(),contentType:'image/png'});
+ for(const [x,z] of [[13.7,11.55],[12.45,11.5]])await walkToFast(page,x,z);
  await expect(id('world-zone')).toHaveText(worldText['text.place.cafe.name']);
  const useLena=()=>aimAndUseFast(page,lena.visual.x,1.83,lena.visual.z,worldText[lena.sceneTextUid]);
  const useAdapter=()=>aimAndUseFast(page,anchor.x,anchor.y,anchor.z,worldText['text.world.object.cafeAdapter.scene']);

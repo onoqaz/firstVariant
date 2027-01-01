@@ -1,24 +1,15 @@
 {
   "schema": 1,
-  "profile": "W210-legacy-real-cars-light-charge",
-  "families": {
-    "wire": [
-      "order.0002",
-      "order.0004"
+  "profile": "W210-S-readable-world-signs",
+  "families": {},
+  "systems": {
+    "cafe": [
+      "all"
     ],
-    "light": [
-      "order.0003"
-    ],
-    "relay": [
-      "order.0008",
-      "order.0009"
-    ],
-    "charge": [
-      "order.0016",
-      "order.0017"
+    "world": [
+      "all"
     ]
   },
-  "systems": {},
   "smoke": true,
   "course": "none"
 }

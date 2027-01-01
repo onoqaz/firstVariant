@@ -1,3 +1,4 @@
+import {readableLabelGeometry} from './readableLabelGeometry';
 import * as T from 'three';
 import route from './data/scenes/route.json';
 import village from './data/scenes/village.json';
@@ -34,7 +35,7 @@ function mapSign(scene:T.Scene,readText:ReadText,location:{uid:string;center:num
     }
   }
   const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
-  const mesh=new T.Mesh(new T.PlaneGeometry(location.size[0],location.size[1]),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));
+  const mesh=new T.Mesh(readableLabelGeometry(location.size[0],location.size[1]),new T.MeshBasicMaterial({map:texture,side:T.FrontSide}));
   mesh.name=location.uid;mesh.position.set(location.center[0],location.center[1],location.center[2]);mesh.rotation.y=location.yaw;
   mesh.userData={visualOnly:true,mapNodeUids:spec.nodes.map(n=>n.uid)};scene.add(mesh);
 }
