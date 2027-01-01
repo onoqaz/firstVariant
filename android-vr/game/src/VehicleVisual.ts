@@ -383,7 +383,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  // Crank sensor near the toothed pulley, visible service connector above;
  // conceptual geometry, no exact OEM dimensions or pinout.
  const pulley=coreRound(vazCore,.35,1.035,1.15,.12,.045,dark);pulley.rotation.z=Math.PI/2;
- for(let i=0;i<24;i++){const a=i*Math.PI/12;const tooth=coreBox(vazCore,.35,1.035+Math.sin(a)*.125,1.15+Math.cos(a)*.125,.05,.022,.024,steel);tooth.rotation.x=-a;}
+ for(let i=0;i<58;i++){const a=i*Math.PI/30;const tooth=coreBox(vazCore,.35,1.035+Math.sin(a)*.125,1.15+Math.cos(a)*.125,.048,.011,.010,steel);tooth.rotation.x=-a;}
  coreBox(vazCore,.36,1.085,1.30,.055,.065,.085,aluminium);
  const wire=new T.CatmullRomCurve3([new T.Vector3(.36,1.12,1.31),new T.Vector3(.34,1.24,1.35),new T.Vector3(.31,1.31,1.40)]);
  add(vazCore,new T.TubeGeometry(wire,10,.013,6,false),rubber);

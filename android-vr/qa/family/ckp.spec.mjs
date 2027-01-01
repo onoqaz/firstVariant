@@ -20,7 +20,7 @@ test('L2-CKP-A: compare inductive source to ECU, wrong sensor then harness repai
  await closePanel(page);await frame('vaz-2111-wagon');await tap(page.getByTestId('hud-ckp'));
  await aimAndUseTouch(page,.31,1.42,1.40,'ДПКВ · датчик и жгут');await expect(page.getByRole('dialog',{name:'Датчик положения коленвала'})).toBeVisible();
  await status('cranking');await expect(id('scope')).toHaveCount(0);await bagTool(page,'ckp-scope',{touch:true});await attach();
- await expect(id('trace-A')).toBeVisible();await expect(id('trace-B')).toBeVisible();const a=await id('trace-A').getAttribute('d'),b=await id('trace-B').getAttribute('d');expect(a).not.toEqual(b);await expect(id('actuators')).toContainText('нет');await frame('ckp-source-vs-ecu');
+ await expect(id('trace-A')).toBeVisible();await expect(id('trace-B')).toHaveCount(1);const a=await id('trace-A').getAttribute('d'),b=await id('trace-B').getAttribute('d');expect(a).not.toEqual(b);const heights=[...b.matchAll(/(?:M|L)[\d.]+ ([\d.]+)/g)].map(x=>x[1]);expect(heights).toHaveLength(401);expect(new Set(heights).size).toBe(1);await expect(id('trace-B')).toHaveAttribute('stroke','#f0cb79');await expect(id('actuators')).toContainText('нет');await frame('ckp-source-vs-ecu');
  await use('remove-harness');await expect(message).toContainText('Останови');
  await stopService();await use('remove-sensor');await phase('Ремонт');await use('replace');await phase('Контроль результата');await use('power');await use('crank');await status('cranking');await submit();await expect(message).toContainText('Продолжай поиск');
  await reopen();await stopService();await use('remove-harness');await phase('Ремонт');await use('replace');await use('power');await use('crank');await status('running');await attach();
