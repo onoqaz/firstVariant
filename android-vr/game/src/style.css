@@ -173,7 +173,7 @@
  display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 10px;
  border-right:0;border-bottom:1px solid var(--line);overflow:visible;
 }
-.immersive.scheme-open .panel-tabs button:not(.panel-close):not(.bag-open-panel){display:none}
+.immersive.scheme-open .panel-tabs > button:not(.panel-close):not(.bag-open-panel){display:none}
 .immersive.scheme-open .panel-tabs .panel-close{
  flex:0 0 44px;width:44px;min-height:44px;margin:0;padding:0;font-size:27px;
 }
@@ -273,3 +273,25 @@
 /* Whole-car pilot: physically anchored close-up, consistent zones for every hidden case. */
 .sandbox-map{width:100%;max-width:520px;height:auto;margin:8px auto}.sandbox-map g[role=button]{cursor:pointer}.sandbox-map g[role=button]:focus{outline:2px solid #e4b970;outline-offset:1px}.sandbox-map text{pointer-events:none}.sandbox-vehicle>.control-grid{margin:8px 0}.sandbox-vehicle .card{margin:8px 0}.sandbox-vehicle .message{margin-top:8px}.sandbox-vehicle>.secondary{margin-top:8px;width:100%}
 @media(min-width:821px){.immersive.scheme-open .panel-shell[data-tab="sandboxDrive"]{inset-inline:max(18px,calc((100vw - 780px)/2))}}
+
+/* W165: one instrument face and one settings surface in the non-scrolling car header. */
+.immersive.scheme-open .panel-shell[data-tab="sandboxDrive"] .panel-tabs.tabs{flex-wrap:wrap;gap:5px 8px}
+.immersive.scheme-open .panel-shell[data-tab="sandboxDrive"] .scheme-caption{flex:1 1 0;min-width:0}
+.sandbox-meter-dock{flex:1 0 100%;min-width:0}
+.sandbox-meter-dock:empty{display:none}
+.sandbox-meter-dock .lab-meter-docked{padding:0;gap:4px}
+.immersive.scheme-open .sandbox-meter-dock .sandbox-meter-toggle{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 10px;border:1px solid #a98d54;background:#24363a;border-radius:6px;color:#f0dfae;text-align:left;white-space:nowrap}
+.immersive.scheme-open .sandbox-meter-dock .sandbox-meter-symbol{color:#e2c68a;font-size:14px;line-height:1;flex:0 0 auto}
+.sandbox-meter-value{flex:1;text-align:center;font-family:ui-monospace,monospace;font-size:22px;line-height:1.1;font-weight:700;letter-spacing:.01em;color:#d8efb7}
+.sandbox-meter-chevron{flex:0 0 auto;color:#cdd3b8;font-size:16px}
+.sandbox-meter-leads{display:flex;gap:5px;flex:0 0 auto}
+.sandbox-meter-leads i{width:8px;height:8px;border-radius:50%;border:1px solid #e08d77;background:transparent}
+.sandbox-meter-leads i+i{border-color:#b2d0d2}
+.sandbox-meter-leads i[data-attached=true]{background:#e08d77}
+.sandbox-meter-leads i+i[data-attached=true]{background:#b2d0d2}
+.sandbox-meter-options{display:grid;gap:6px;padding:4px 2px;max-height:min(42dvh,250px);overflow:auto;overscroll-behavior:contain}
+.sandbox-meter-options[hidden]{display:none!important}
+.sandbox-meter-options .meter-mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+.sandbox-meter-options .meter-mode-grid button,.sandbox-meter-options .control-grid button{min-height:40px;font-size:12px}
+.sandbox-meter-options .meter-probes{font-size:12px;flex-wrap:wrap}
+.sandbox-meter-options .instrument-history{max-height:100px}

@@ -25,7 +25,12 @@ export async function debugSandboxCase(page,index,complaint='Мотор трои
  await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:index,sandboxDone:false,xp:0,cash:0,ephemeral:true});
  await openCar(page,true,complaint);
 }
+export async function sandboxTap(page,n,touch=true){
+ const target=page.getByTestId(n),perform=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
+ if((n.startsWith('lab-mode-')||n==='lab-record')&&!(await target.isVisible()))await perform(page.getByTestId('lab-meter-toggle'));
+ await perform(target);
+}
 export const sandboxControls=page=>{
- const id=n=>page.getByTestId(n),tap=n=>id(n).tap({timeout:15000}),state=x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x),message=x=>expect(id('sandbox-message')).toContainText(x);
+ const id=n=>page.getByTestId(n),tap=n=>sandboxTap(page,n),state=x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x),message=x=>expect(id('sandbox-message')).toContainText(x);
  return {id,tap,state,message};
 };

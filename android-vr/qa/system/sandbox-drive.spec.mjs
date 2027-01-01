@@ -1,10 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {watchErrors} from '../family/support.mjs';
 import {acceptFirstOrder} from '../family/spatial.mjs';
-import {openCar} from './sandboxSupport.mjs';
+import {openCar,sandboxTap} from './sandboxSupport.mjs';
 test.use({hasTouch:true});
 test('Whole vehicle: four no-start and two rough-running cases, physical repairs and persistence',async({page},testInfo)=>{
- test.setTimeout(300000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>id(n).click(),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
+ test.setTimeout(300000);page.setDefaultTimeout(15000);const errors=watchErrors(page),id=n=>page.getByTestId(n),click=async n=>sandboxTap(page,n,false),state=async x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x);
  const slots=async()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('contact-save-v1')||'null');return s?{xp:s.xp,history:s.history.length,sandbox:s.sandbox?{done:s.sandbox.done,index:s.sandbox.index}:null}:null});
  await page.goto('/');await acceptFirstOrder(page);await openCar(page);
  await click('sandbox-start');await state('noCrank');
@@ -14,8 +14,8 @@ test('Whole vehicle: four no-start and two rough-running cases, physical repairs
  await click('lab-mode-V');await click('lab-diagram-batteryPlus');await click('lab-diagram-batteryMinus');await expect(id('lab-meter-reading')).toHaveText('7.74 В');
  // Actual additional load on the same weak source: existing battery probes change, then confirm at the lamp.
  await id('sandbox-zone-lighting').tap();await id('sandbox-light-switch').tap();await expect(id('sandbox-lights')).toHaveAttribute('data-state','dim');await expect(id('sandbox-lights')).toHaveAttribute('data-power','37');await expect(id('lab-meter-reading')).toHaveText('7.56 В');
- await id('lab-mode-V').tap();await id('lab-diagram-lampPlus').tap();await id('lab-diagram-lampMinus').tap();await expect(id('lab-meter-reading')).toHaveText('7.56 В');
- await id('lab-mode-clamp').tap();await id('sandbox-clamp-lamp').tap();await expect(id('lab-meter-reading')).toHaveText('2.52 А');
+ await sandboxTap(page,'lab-mode-V');await id('lab-diagram-lampPlus').tap();await id('lab-diagram-lampMinus').tap();await expect(id('lab-meter-reading')).toHaveText('7.56 В');
+ await sandboxTap(page,'lab-mode-clamp');await id('sandbox-clamp-lamp').tap();await expect(id('lab-meter-reading')).toHaveText('2.52 А');
  await id('sandbox-light-switch').tap();await expect(id('sandbox-lights')).toHaveAttribute('data-state','off');await expect(id('lab-meter-reading')).toHaveText('0.00 А');
  await click('lab-mode-clamp');await click('sandbox-clamp-starter');await expect(id('lab-meter-reading')).toHaveText('77.42 А');
  await click('sandbox-start');await click('lab-mode-off');await expect(id('lab-meter')).toHaveAttribute('data-compact','true');await expect(id('lab-meter-reading')).toHaveCount(0);await click('sandbox-power');
@@ -61,7 +61,7 @@ test('Whole vehicle: four no-start and two rough-running cases, physical repairs
  await testInfo.attach('whole-vehicle-fuel-repaired',{body:await page.screenshot(),contentType:'image/png'});
  await id('sandbox-finish').tap();await expect(id('sandbox-done')).toBeVisible();await expect.poll(slots).toEqual({xp:300,history:0,sandbox:{done:true,index:2}});
  // Fourth complaint: nearly healthy battery under load, but voltage lost in the cable.
- const tap=n=>id(n).tap({timeout:15000});await tap('sandbox-next');await state('stopped');await expect(id('sandbox-complaint')).toHaveText('Не заводится');await tap('sandbox-start');await state('noCrank');
+ const tap=n=>sandboxTap(page,n);await tap('sandbox-next');await state('stopped');await expect(id('sandbox-complaint')).toHaveText('Не заводится');await tap('sandbox-start');await state('noCrank');
  await tap('bag-open-panel');await tap('bag-meter');await expect(id('sandbox-vehicle')).toBeVisible();
  const pair=async(a,b,expected)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(expected);};
  await pair('batteryPlus','batteryMinus','11.42 В');await pair('starterPlus','starterMinus','7.88 В');await pair('batteryPlus','starterPlus','3.54 В');

@@ -69,7 +69,8 @@ LIGHTING_CASES={
  "shared-switch":"Whole vehicle lighting: common direct switch, isolated specimen and two lamp restoration",
  "shared-switch-resistance":"Whole vehicle lighting: resistive common switch, shared load and isolated resistance",
 }
-PARTIAL_SYSTEMS={"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
+STARTING_CASES={"ground":"Whole vehicle starting: engine ground voltage drop and actual contact replacement","supply":"Whole vehicle starting: positive cable remains an independent repair","command":"Whole vehicle starting: command 50 open with intact main circuit","solenoid":"Whole vehicle starting: main solenoid contacts separate from command 50"}
+PARTIAL_SYSTEMS={"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():
     SYSTEMS[name]=(list(cases.values()),len(cases))
 COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}

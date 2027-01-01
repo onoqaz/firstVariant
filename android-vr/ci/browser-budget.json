@@ -1,13 +1,17 @@
 {
   "schema": 1,
-  "profile": "W164-solenoid-A15",
+  "profile": "W165-docked-meter-A16",
   "families": {},
   "systems": {
     "sandbox-starting": [
-      "all"
+      "ground",
+      "solenoid"
     ],
     "sandbox-lighting": [
-      "weak-source"
+      "fuse"
+    ],
+    "sandbox-charging": [
+      "rectifier"
     ],
     "course-route": [
       "all"

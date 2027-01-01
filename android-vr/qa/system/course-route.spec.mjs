@@ -129,14 +129,14 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="07"] > button').tap();
- await page.getByTestId('course-read-open-07').tap();
- material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','07');
- const m07=material.getByTestId('course-source-text');
- await expect(m07).toContainText("ни один из двух выводов мотора нельзя заранее считать постоянной массой");
- await expect(m07).toContainText("Если потенциалы обоих выводов одинаковы, напряжение между ними равно нулю");
- await expect(m07).toContainText("Нулевой ток не подтверждает исправность соединения");
- for(const [name,...labels] of [["fig_03_window_reverse_door_boot.svg","Команда? Оба вывода?","Одна и та же команда и направление в A/B"],["fig_05_bcm_door_can_lin.svg","Питание, масса и связь — разные цепи","Питание, масса"]]){const img=m07.locator('[data-course-figure="module_07/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
- await testInfo.attach('m07-reversible-drive',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="08"] > button').tap();
+ await page.getByTestId('course-read-open-08').tap();
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','08');
+ const m08=material.getByTestId('course-source-text');
+ await expect(m08).toContainText("ток питания драйвера не всегда равен току обмотки");
+ await expect(m08).toContainText("Среднее показание клещей на питающем проводе не заменяет токограмму обмотки");
+ await expect(m08).toContainText("по высоте пиков нельзя вычислять ток");
+ for(const [name,...labels] of [["fig_02_pmdc_cutaway_and_wear.svg","питание показано для одного направления вращения","− в этом режиме"],["fig_05_motor_diag_flowchart.svg","на одном проводнике","Токи обмотки / входа","могут различаться (3)"],["fig_03_current_ripple_diagnostics.svg","Условные формы без шкал","matrix(1 0 0 .55 0 162.5)"]]){const img=m08.locator('[data-course-figure="module_08/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
+ await testInfo.attach('m08-motor-current',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });
