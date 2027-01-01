@@ -573,6 +573,28 @@
       "centrifugalSeized": false,
       "carbFilterRestricted": false,
       "airFilterRestricted": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.weakPull.exhaust",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "weakPull",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "breakerOpen": false,
+      "crankTimingOffset": 0,
+      "centrifugalSeized": false,
+      "carbFilterRestricted": false,
+      "airFilterRestricted": false,
+      "exhaustRestricted": true
     }
   ],
   "nodes": {
@@ -739,7 +761,16 @@
       "restrictedCapacity": 60,
       "referenceSource": "https://www.donaldson.com/en/resources/technical-articles/servicing-by-restriction/",
       "configurationSource": "https://www.mann-filter.com/ru-ru/catalog/search-results/product.html/c2443/1_mann-filter.html",
-      "scope": "Условный поток через воздушный фильтр в выбранном режиме, не реальный расход или допустимый перепад."
+      "scope": "Условный поток через впуск и выпуск, независимые сопротивления. Условные потери по квадрату модельного потока, не реальные давления или нормы ВАЗ.",
+      "exhaustCapacity": 120,
+      "exhaustRestrictedCapacity": 60,
+      "filterLoss": 10,
+      "filterRestrictedLoss": 100,
+      "exhaustLoss": 10,
+      "exhaustRestrictedLoss": 100,
+      "exhaustReference": "https://www.picoauto.com/library/automotive-guided-tests/pressure-transducers/wps500x-pressure-transducer/AGT-892-in-cylinder-pressure-snap/",
+      "exhaustLocalizationSource": "https://www.walkerexhaust.com/support/tech-tips/simple-diagnostic-testing.html",
+      "exhaustConfigurationSource": "https://utas.org.ru/our-products/vypusknye-sistemy-na-legkovye-avtomo/vaz/2101-2/1-2"
     }
   },
   "oil": {

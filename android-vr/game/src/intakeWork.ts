@@ -1,4 +1,4 @@
-// Pressure-free virtual intake fixture, normalized airflow and fuel units.
+// Closed virtual intake/exhaust fixture, normalized airflow and relative pressure units.
 // Fuel metering is an input; a downstream leak adds air without
 // matching fuel in the affected runner. These ratios are not real thresholds.
 import data from './data/diagnosticSandbox.json';
@@ -12,10 +12,16 @@ export const INTAKE=data.intake;
 export const INTAKE_ZONES=INTAKE.zones as SmokeZone[];
 // The upstream element limits metered air; this is not a downstream leak.
 // Normalized steady-state demand, no real MAF reading or pressure threshold.
-export function intakeFlow(rotating:boolean,regime:'idle'|'raised',restricted:boolean){
- const demand=regime==='raised'?INTAKE.flow.raisedDemand:INTAKE.flow.idleDemand;
- const delivered=rotating?Math.min(demand,restricted?INTAKE.flow.restrictedCapacity:INTAKE.flow.unrestrictedCapacity):0;
- return {demand,delivered,fraction:delivered/demand};
+export function intakeFlow(rotating:boolean,regime:'idle'|'raised',restricted:boolean,exhaustRestricted=false){
+ const p=INTAKE.flow,demand=regime==='raised'?p.raisedDemand:p.idleDemand;
+ const filterCapacity=restricted?p.restrictedCapacity:p.unrestrictedCapacity,exhaustCapacity=exhaustRestricted?p.exhaustRestrictedCapacity:p.exhaustCapacity;
+ const delivered=rotating?Math.min(demand,filterCapacity,exhaustCapacity):0;
+ // Relative loss rises with actual flow in this fictional comparison.
+ // Upstream intake element and downstream exhaust are separate resistances.
+ const loss=(coefficient:number)=>Math.round(coefficient*(delivered/p.raisedDemand)**2*10)/10;
+ const filterDrop=rotating?loss(restricted?p.filterRestrictedLoss:p.filterLoss):null;
+ const exhaustPressure=rotating?loss(exhaustRestricted?p.exhaustRestrictedLoss:p.exhaustLoss):null;
+ return {demand,delivered,fraction:delivered/demand,filterDrop,exhaustPressure,filterBaseline:rotating?loss(p.filterLoss):null,exhaustBaseline:rotating?loss(p.exhaustLoss):null};
 }
 export const intakeInitial=():IntakeWork=>({removed:null,replaced:[]});
 export const intakeOpen=(w:IntakeWork)=>w.removed!==null;

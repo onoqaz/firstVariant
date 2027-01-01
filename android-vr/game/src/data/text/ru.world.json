@@ -326,7 +326,7 @@
   "text.sandbox.secondary.contributionYes": "вклад есть",
   "text.sandbox.secondary.contributionNo": "нет вклада",
   "text.sandbox.secondary.needRunning": "Для сравнительной оценки вклада нужен работающий двигатель.",
-  "text.sandbox.air.title": "Впуск и воздух",
+  "text.sandbox.air.title": "Впуск и выпуск",
   "text.sandbox.air.good": "В модельном впуске воздух поступает ко всем цилиндрам.",
   "text.sandbox.air.low": "Подача воздуха различается; сравни цилиндры.",
   "text.sandbox.air.cylinder": "относительное наполнение воздухом",
@@ -582,5 +582,18 @@
   "text.sandbox.airFilter.old": "Выбран снятый элемент.",
   "text.sandbox.airFilter.new": "Выбран совместимый новый элемент.",
   "text.sandbox.airFilter.installed": "Элемент установлен. Сравни отклик в обоих режимах.",
-  "text.sandbox.airFilter.note": "Условный поток в модели; это не показание ДМРВ. Ограничение входа и подсос после него различаются."
+  "text.sandbox.airFilter.note": "Условный поток в модели; это не показание ДМРВ. Ограничение входа и подсос после него различаются.",
+  "text.sandbox.exhaust.title": "Основной глушитель",
+  "text.sandbox.exhaust.removed": "Снят закрытый условный узел выпуска; место соединения пустое.",
+  "text.sandbox.exhaust.inspect": "На снятом образце видно смещение внутренней перегородки, проход сужен.",
+  "text.sandbox.exhaust.inspectClean": "Явного повреждения перегородок снятого образца не видно; сравни давление при потоке.",
+  "text.sandbox.exhaust.old": "Выбран снятый основной глушитель.",
+  "text.sandbox.exhaust.new": "Выбран совместимый основной глушитель.",
+  "text.sandbox.exhaust.installed": "Глушитель установлен; сравни отклик и давление в том же режиме.",
+  "text.sandbox.exhaust.note": "Закрытая модель глушителя, не реальная работа с горячим выпуском. Без обхода или удаления элементов.",
+  "text.sandbox.airPressure.title": "Стенд давления в двух точках",
+  "text.sandbox.airPressure.filter": "Перепад на фильтре",
+  "text.sandbox.airPressure.exhaust": "Перед глушителем",
+  "text.sandbox.airPressure.note": "Условные единицы, сравнивай при известном потоке и режиме. Это не давление в барах и не заводской допуск.",
+  "text.sandbox.airPressure.wait": "Выбери точку и режим в модели."
 }

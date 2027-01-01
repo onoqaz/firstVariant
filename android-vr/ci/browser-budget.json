@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "W174-air-capacity-A25",
+  "profile": "W175-exhaust-restriction-A26-TD",
   "families": {},
   "systems": {
     "sandbox-timing": [
