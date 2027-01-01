@@ -1,11 +1,8 @@
 {
   "schema": 1,
-  "profile": "W215-tool-template-contract",
+  "profile": "W215-tool-template-fixture-fix",
   "families": {},
-  "systems": {
-    "inventory-template": ["all"],
-    "world-economy": ["all"]
-  },
+  "systems": {"inventory-template": ["all"]},
   "smoke": true,
   "course": "none"
 }

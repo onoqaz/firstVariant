@@ -7,7 +7,7 @@ test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{wi
 // are declared in the budget (not disguised as one scenario).
 const contexts=[
  ['order.0002',['harness-tester']],
- ['order.0019',['connector-extractor']],
+ ['order.0018',['connector-extractor']],
  ['order.0036',['injector']],
  ['order.0037',['ke']],
  ['order.0038',['meter','mapped-scanner']],
