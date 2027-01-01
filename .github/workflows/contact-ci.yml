@@ -4,7 +4,7 @@ on:
     branches:
       - main
       - contact/web-first-mvp
-      - contact/course-editorial
+      # Source-only editorial/debt commits qualify with the combined game SHA.
       - contact/ci-optimization
       - 'contact/draft/**'
   pull_request:

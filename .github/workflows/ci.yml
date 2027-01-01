@@ -1,7 +1,14 @@
 name: CI
 on:
   push:
+    # Source-only editorial/debt commits qualify with the ordinary game packet.
+    branches-ignore:
+      - contact/course-editorial
+      - contact/tech-debt
+    tags:
+      - '**'
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
