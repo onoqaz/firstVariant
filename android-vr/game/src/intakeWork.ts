@@ -10,6 +10,13 @@ export type IntakeWork={removed:SmokeZone|null;replaced:SmokeZone[]};
 export type IntakeAction={type:'remove';zone:SmokeZone}|{type:'inspect'|'reinstall'|'replace'};
 export const INTAKE=data.intake;
 export const INTAKE_ZONES=INTAKE.zones as SmokeZone[];
+// The upstream element limits metered air; this is not a downstream leak.
+// Normalized steady-state demand, no real MAF reading or pressure threshold.
+export function intakeFlow(rotating:boolean,regime:'idle'|'raised',restricted:boolean){
+ const demand=regime==='raised'?INTAKE.flow.raisedDemand:INTAKE.flow.idleDemand;
+ const delivered=rotating?Math.min(demand,restricted?INTAKE.flow.restrictedCapacity:INTAKE.flow.unrestrictedCapacity):0;
+ return {demand,delivered,fraction:delivered/demand};
+}
 export const intakeInitial=():IntakeWork=>({removed:null,replaced:[]});
 export const intakeOpen=(w:IntakeWork)=>w.removed!==null;
 export const intakeLeaks=(w:IntakeWork,f:IntakeFault,zone:SmokeZone)=>!!f&&f.zone===zone&&!w.replaced.includes(zone);

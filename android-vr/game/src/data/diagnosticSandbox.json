@@ -552,6 +552,27 @@
       "crankTimingOffset": 0,
       "centrifugalSeized": false,
       "carbFilterRestricted": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.weakPull.airFilter",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "weakPull",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "breakerOpen": false,
+      "crankTimingOffset": 0,
+      "centrifugalSeized": false,
+      "carbFilterRestricted": false,
+      "airFilterRestricted": true
     }
   ],
   "nodes": {
@@ -710,7 +731,16 @@
     "nominalAirMax": 125,
     "mixtureMin": 0.75,
     "mixtureMax": 1.25,
-    "restrictedFuel": 25
+    "restrictedFuel": 25,
+    "flow": {
+      "idleDemand": 40,
+      "raisedDemand": 100,
+      "unrestrictedCapacity": 120,
+      "restrictedCapacity": 60,
+      "referenceSource": "https://www.donaldson.com/en/resources/technical-articles/servicing-by-restriction/",
+      "configurationSource": "https://www.mann-filter.com/ru-ru/catalog/search-results/product.html/c2443/1_mann-filter.html",
+      "scope": "Условный поток через воздушный фильтр в выбранном режиме, не реальный расход или допустимый перепад."
+    }
   },
   "oil": {
     "minimum": 30,

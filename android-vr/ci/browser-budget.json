@@ -1,19 +1,18 @@
 {
   "schema": 1,
-  "profile": "W173-demand-and-fuel-supply-A24",
+  "profile": "W174-air-capacity-A25",
   "families": {},
   "systems": {
     "sandbox-timing": [
       "all"
     ],
-    "sandbox-ignition": [
-      "breaker",
-      "coil"
-    ],
     "sandbox-fuel": [
       "all"
     ],
     "course-route": [
+      "all"
+    ],
+    "sandbox-intake": [
       "all"
     ]
   },

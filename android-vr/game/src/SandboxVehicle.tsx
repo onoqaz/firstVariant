@@ -18,7 +18,7 @@ import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './sec
 import {IGNITION_COMPONENTS,type IgnitionTarget,type IgnitionWork,type IgnitionAction} from './ignitionWork';
 import {CLASSIC_TIMING,classicTimingLabel,type ClassicTimingState,type ClassicTimingAction,type TimingObservation} from './classicTiming';
 import {text,type TextUid} from './data/texts';
-import {SANDBOX,ignitionBenchPoints,sandboxVehicleName,sandboxSnapshot,sandboxTimingState,sandboxTimingDisplacement,centrifugalState,centrifugalBenchSpread,sandboxPointLabels,sandboxWireLabels,pumpState,carbNeedleState,carbMeteringState,carbFilterState,carbFilterDirty,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type VehicleContactPath,type LampSide,type LampContactTarget} from './sandboxVehicle';
+import {SANDBOX,ignitionBenchPoints,sandboxVehicleName,sandboxSnapshot,sandboxTimingState,sandboxTimingDisplacement,centrifugalState,centrifugalBenchSpread,sandboxPointLabels,sandboxWireLabels,pumpState,carbNeedleState,carbMeteringState,carbFilterState,carbFilterDirty,airFilterState,airFilterDirty,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type VehicleContactPath,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 export type SandboxView='lightSwitch'|'harness'|'overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
@@ -63,7 +63,7 @@ function IgnitionSpecimen({work,state,dispatch,action}:{work:IgnitionWork;state:
 }
 // Shared specimen selection; the physical install target remains in each cutaway.
 type FuelPartAction=Extract<SandboxAction,{type:'pump'}>['action'];
-function FuelPartChoices({prefix,work,send}:{prefix:string;work:ReturnType<typeof pumpState>;send:(a:FuelPartAction)=>void}){
+function SupplyPartChoices({prefix,work,send}:{prefix:string;work:ReturnType<typeof pumpState>;send:(a:FuelPartAction)=>void}){
  if(work.stage!=='removed')return null;
  return <><button data-testid={prefix+'-inspect'} onClick={()=>send({type:'inspect'})}>Осмотреть снятый узел</button><div className="control-grid"><button data-testid={prefix+'-original'} aria-pressed={work.candidate===work.installed} className={work.candidate===work.installed?'active-control':''} onClick={()=>send({type:'select',part:'original'})}>Прежний узел</button><button data-testid={prefix+'-replacement'} aria-pressed={work.candidate==='replacement'&&work.installed==='original'} className={work.candidate==='replacement'&&work.installed==='original'?'active-control':''} onClick={()=>send({type:'select',part:'replacement'})}>Совместимый новый узел</button></div></>;
 }
@@ -104,7 +104,7 @@ function ClassicTimingView({work,displacement,observation,send}:{work:ClassicTim
  </section>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,view,setView,meterDock,debug=false}:{state:SandboxState;meterDock?:HTMLDivElement|null;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
- const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,advanceUnit=centrifugalState(s),advanceSpread=centrifugalBenchSpread(s),p=pumpState(s),filter=carbFilterState(s),needle=carbNeedleState(s),metering=carbMeteringState(s),solenoid=solenoidState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
+ const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,advanceUnit=centrifugalState(s),advanceSpread=centrifugalBenchSpread(s),p=pumpState(s),filter=carbFilterState(s),airFilter=airFilterState(s),needle=carbNeedleState(s),metering=carbMeteringState(s),solenoid=solenoidState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
  const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null),harnessRef=useRef<HTMLElement>(null),switchRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});if(view==='harness')harnessRef.current?.scrollIntoView({block:'start'});if(view==='lightSwitch')switchRef.current?.scrollIntoView({block:'start'});},[view]);
  useEffect(()=>{if(view==='cooling'&&cooling.bench)coolingPartRef.current?.scrollIntoView({block:'nearest'});},[view,cooling.bench]);
@@ -120,6 +120,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
  const battery=(action:Extract<SandboxAction,{type:'battery'}>['action'])=>go({type:'battery',action});
  const floatY=model.chamberLevel==='normal'?109:model.chamberLevel==='low'?125:model.chamberLevel==='empty'?137:95,relativeDose=model.canCrank?Math.round(model.meteredFuel/INTAKE.nominalFuel*100):null;
  const ignition=(action:Extract<SandboxAction,{type:'ignition'}>['action'])=>go({type:'ignition',action});
+ const airFilterAction=(action:FuelPartAction)=>go({type:'airFilter',action});
  const carbFilter=(action:FuelPartAction)=>go({type:'carbFilter',action});
  const carbMetering=(action:FuelPartAction)=>go({type:'carbMetering',action});
  const carbNeedle=(action:Extract<SandboxAction,{type:'carbNeedle'}>['action'])=>go({type:'carbNeedle',action});
@@ -271,7 +272,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
      <rect x="10" y="8" width="320" height="110" rx="8" fill="#253b40" stroke="#577173"/><rect x="24" y="24" width="124" height="76" rx="7" fill="#385255" stroke="#819692"/><text x="86" y="111" textAnchor="middle">Посадочное место</text>
      {p.stage==='mounted'?<Hit id="sandbox-pump-remove" label="Снять модельный насос" onClick={()=>pump({type:'remove'})}><rect x="47" y="31" width="80" height="52" rx="12" fill="#81948d" stroke="#aebbb4" strokeWidth="2"/><circle cx="87" cy="57" r="17" fill="#53665f" stroke="#c2c9b7"/><text x="87" y="61" textAnchor="middle" fill="#e8ecdf">Насос</text></Hit>:<><rect x="47" y="31" width="80" height="52" rx="12" fill="none" stroke="#839d93" strokeDasharray="5 4"/><text x="87" y="61" textAnchor="middle">Снят</text>{p.candidate&&<Hit id="sandbox-pump-install" label="Установить выбранный модельный насос" onClick={()=>pump({type:'install'})}><rect x="190" y="31" width="116" height="55" rx="9" fill="#526e64" stroke="#b1c5b8"/><text x="248" y="54" textAnchor="middle">Установить</text><text x="248" y="71" textAnchor="middle">узел</text></Hit>}</>}
     </svg>
-    <FuelPartChoices prefix="sandbox-pump" work={p} send={pump}/>
+    <SupplyPartChoices prefix="sandbox-pump" work={p} send={pump}/>
     <h3>{text('text.sandbox.filter.title')}</h3>
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 112" role="group" aria-label="Сетка между входом карбюратора и игольчатым узлом">
      <rect x="7" y="5" width="326" height="102" rx="8" fill="#253b40" stroke="#577173"/>
@@ -283,7 +284,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
       {filter.candidate&&<Hit id="sandbox-carb-filter-install" label="Установить выбранную сетку" onClick={()=>carbFilter({type:'install'})}><rect x="200" y="72" width="121" height="28" rx="6" fill="#526e64" stroke="#b1c5b8"/><text x="260" y="90" textAnchor="middle">Установить</text></Hit>}
      </>}
     </svg>
-    <FuelPartChoices prefix="sandbox-carb-filter" work={filter} send={carbFilter}/>
+    <SupplyPartChoices prefix="sandbox-carb-filter" work={filter} send={carbFilter}/>
     <h3>{text('text.sandbox.carb.title')}</h3>
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 182" role="group" aria-label="Разрез карбюратора: вход, игольчатый узел и поплавковая камера">
      <rect x="7" y="5" width="326" height="171" rx="8" fill="#253b40" stroke="#577173"/>
@@ -308,7 +309,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
      <text x="166" y="171" textAnchor="middle" style={{fontSize:11,fill:'#edf3ec'}} data-testid="sandbox-chamber-level" data-level={model.chamberLevel??'unknown'}>{model.chamberLevel==='normal'?'Уровень нормальный':model.chamberLevel==='low'?'Уровень ниже отметки':model.chamberLevel==='empty'?'Камера пуста':'Уровень не оценён'}</text>
     </svg>
     <div className="tiny" data-testid="sandbox-replenishment" data-flow={model.canCrank?model.replenished:'unknown'} data-demand={model.canCrank?model.demand:'unknown'}>{model.canCrank?'Пополнение / запрос: '+model.replenished+' / '+model.demand+' усл. ед.':'Пополнение / запрос: —'}</div>
-    <FuelPartChoices prefix="sandbox-carb-needle" work={needle} send={carbNeedle}/>
+    <SupplyPartChoices prefix="sandbox-carb-needle" work={needle} send={carbNeedle}/>
     <p className="tiny">{text('text.sandbox.carb.note')}</p>
     <h3>{text('text.sandbox.metering.title')}</h3>
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 157" role="group" aria-label="Условный дозирующий канал и относительное количество топлива">
@@ -318,18 +319,37 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
      {metering.stage==='mounted'?<Hit id="sandbox-carb-meter-remove" label="Снять дозирующий узел модели" onClick={()=>carbMetering({type:'remove'})}><rect x="106" y="33" width="128" height="39" rx="6" fill="#526e64" stroke="#b1c5b8"/><path d="M121 52H137L145 44L153 60L161 52H172" stroke="#d7ccb0" strokeWidth="3" fill="none"/><text x="202" y="56" textAnchor="middle">Узел</text></Hit>:<><rect x="106" y="33" width="128" height="39" rx="6" fill="#233c43" stroke="#819692" strokeDasharray="5 4"/>{metering.candidate?<Hit id="sandbox-carb-meter-install" label="Установить выбранный дозирующий узел" onClick={()=>carbMetering({type:'install'})}><rect x="106" y="33" width="128" height="39" rx="6" fill="#526e64" stroke="#b1c5b8"/><text x="170" y="56" textAnchor="middle">Установить узел</text></Hit>:<text x="170" y="56" textAnchor="middle">Снят</text>}</>}
      <Hit id="sandbox-metering-observe" label="Наблюдать относительную дозу топлива" onClick={()=>go({type:'metering'})}>
       <rect x="22" y="83" width="296" height="58" rx="6" fill="#1b3138" stroke="#637e7a"/>
-      <text x="32" y="99">Доза топлива · модель</text>
+      <text x="32" y="99">Доза / потребность · модель</text>
       <rect x="32" y="107" width="276" height="15" rx="4" fill="#354b50" stroke="#718b87"/>
       {relativeDose!==null&&relativeDose>0&&<rect x="32" y="107" width={276*relativeDose/100} height="15" rx="4" fill="#d5b66c"/>}
-      <text x="170" y="136" textAnchor="middle" style={{fontSize:11,fill:'#edf3ec'}} data-testid="sandbox-metering-value" data-dose={relativeDose??'unknown'}>{relativeDose===null?'—':relativeDose+'% от эталона'}</text>
+      <text x="170" y="136" textAnchor="middle" style={{fontSize:11,fill:'#edf3ec'}} data-testid="sandbox-metering-value" data-dose={relativeDose??'unknown'}>{relativeDose===null?'—':relativeDose+'% от потребности'}</text>
      </Hit>
     </svg>
-    <FuelPartChoices prefix="sandbox-carb-meter" work={metering} send={carbMetering}/>
+    <SupplyPartChoices prefix="sandbox-carb-meter" work={metering} send={carbMetering}/>
     <p className="tiny">{text('text.sandbox.metering.note')} {text('text.sandbox.pumpGuard')}</p>
    </section>}
-   {view==='air'&&<section className="card" data-testid="sandbox-air-service"><h3>{text('text.sandbox.air.title')}</h3><button data-testid="sandbox-air" onClick={()=>go({type:'air'})}>Наблюдать поток воздуха</button><CylinderTargets prefix="sandbox-air-cylinder-" label="Проверить наполнение воздухом" onSelect={cylinder=>go({type:'observeAir',cylinder})}/><p className="tiny">Относительное наполнение в модели, не измерение реального расхода воздуха. {text('text.sandbox.intake.note')}</p>
+   {view==='air'&&<section className="card" data-testid="sandbox-air-service"><h3>{text('text.sandbox.air.title')}</h3><svg className="sandbox-map scope-plot" viewBox="0 0 340 100" role="group" aria-label="Поток воздуха к двигателю">
+     <rect x="5" y="5" width="330" height="90" rx="8" fill="#253b40" stroke="#617a7a"/>
+     <Hit id="sandbox-air" label="Наблюдать поток воздуха" onClick={()=>go({type:'air'})}><rect x="16" y="12" width="308" height="75" rx="6" fill="#1b3138" stroke="#637e7a"/>
+      <text x="27" y="30">Поток / запрос · модель</text><rect x="27" y="42" width="286" height="20" rx="4" fill="#354b50" stroke="#718b87"/>{model.canCrank&&<rect x="27" y="42" width={286*model.airDelivered/model.airDemand} height="20" rx="4" fill="#9dbbb4"/>}
+      <text x="170" y="78" textAnchor="middle" data-testid="sandbox-air-flow" data-flow={model.canCrank?model.airDelivered:'unknown'} data-demand={model.canCrank?model.airDemand:'unknown'}>{model.canCrank?model.airDelivered+' / '+model.airDemand+' усл. ед.':'—'}</text>
+     </Hit>
+    </svg><CylinderTargets prefix="sandbox-air-cylinder-" label="Проверить наполнение воздухом" onSelect={cylinder=>go({type:'observeAir',cylinder})}/><p className="tiny">Относительное наполнение в модели, не измерение реального расхода воздуха. {text('text.sandbox.intake.note')}</p>
     {s.tracerHeld?<TracerStation session={{state:tracer,safe:sandboxTracerSafe(s),send:action=>go({type:'tracer',action}),record:()=>go({type:'recordTracer'})}} plumeAt={zone=>sandboxLeakAt(s,zone)}/>:<p className="tiny">Для проверки герметичности можно взять дымогенератор в сумке.</p>}
-    {!tracerConnected(tracer)&&<><h3>{text('text.sandbox.intake.title')}</h3>
+    {!tracerConnected(tracer)&&<><h3>{text('text.sandbox.airFilter.title')}</h3>
+     <svg className="sandbox-map scope-plot" viewBox="0 0 340 152" role="group" aria-label="Круглый воздушный фильтр и корпус">
+      <rect x="5" y="5" width="330" height="142" rx="8" fill="#253b40" stroke="#617a7a"/>
+      <path d="M30 52H102" stroke="#839793" strokeWidth="12" strokeLinecap="round"/><text x="25" y="28">Вход воздуха</text>
+      <ellipse cx="170" cy="67" rx="67" ry="47" fill="#394f50" stroke="#94a9a2" strokeWidth="2"/>
+      {airFilter.stage==='mounted'?<Hit id="sandbox-air-filter-remove" label="Снять фильтрующий элемент" onClick={()=>airFilterAction({type:'remove'})}><ellipse cx="170" cy="64" rx="58" ry="39" fill="#687a74" stroke="#b0c0b1"/><ellipse cx="170" cy="64" rx="22" ry="17" fill="#405654" stroke="#9aafa5"/><circle cx="170" cy="62" r="4" fill="#e2c78b"/><rect x="96" y="111" width="148" height="29" rx="5" fill="#526e64" stroke="#b1c5b8"/><text x="170" y="130" textAnchor="middle">Снять элемент</text></Hit>:<>
+       <ellipse cx="170" cy="65" rx="43" ry="29" fill="#1b3138" stroke="#91a5a0" strokeDasharray="5 4"/>
+       <g data-testid="sandbox-air-filter-specimen" aria-label="Снятый складчатый элемент"><ellipse cx="73" cy="111" rx="51" ry="24" fill="#b6a06b" stroke="#ded0a3" strokeWidth="2"/><ellipse cx="73" cy="111" rx="30" ry="13" fill="#253b40" stroke="#d9c78c"/>{Array.from({length:20},(_,i)=>{const a=i*Math.PI/10;return <path key={i} d={`M${73+31*Math.cos(a)} ${111+13*Math.sin(a)} L${73+49*Math.cos(a)} ${111+22*Math.sin(a)}`} stroke={airFilterDirty(s)&&i%3!==1?'#694c35':'#e0c98c'} strokeWidth={airFilterDirty(s)?4:2}/>})}</g>
+       {airFilter.candidate&&<Hit id="sandbox-air-filter-install" label="Установить выбранный фильтр" onClick={()=>airFilterAction({type:'install'})}><rect x="201" y="109" width="122" height="31" rx="5" fill="#526e64" stroke="#b1c5b8"/><text x="262" y="129" textAnchor="middle">Установить</text></Hit>}
+      </>}
+     </svg>
+     <SupplyPartChoices prefix="sandbox-air-filter" work={airFilter} send={airFilterAction}/>
+     <p className="tiny">{text('text.sandbox.airFilter.note')}</p>
+     <h3>{text('text.sandbox.intake.title')}</h3>
      <svg className="sandbox-map scope-plot" viewBox="0 0 340 126" role="group" aria-label="Соединения впускного тракта">
       <rect x="4" y="4" width="332" height="118" rx="7" fill="#253b40" stroke="#617a7a"/><path d="M48 49H164V85H283" fill="none" stroke="#728c80" strokeWidth="14" strokeLinejoin="round"/>
       {INTAKE_ZONES.map((zone,i)=>{const x=59+i*112,y=i===2?76:40,removed=intake.removed===zone;return <Hit key={zone} id={'sandbox-intake-'+(['filter','joint','vacuum'][i])} label={'Разъединить: '+zone} onClick={()=>intakeAction({type:'remove',zone})}><rect x={x-49} y={y-24} width="98" height="48" rx="5" fill={removed?'#22363b':'#53665f'} stroke={removed?'#d7b36d':'#8aab9c'} strokeDasharray={removed?'5 3':undefined}/>{!removed&&<path d={`M${x-30} ${y}H${x+30}`} stroke="#bba57e" strokeWidth="7" strokeLinecap="round"/>}<text x={x} y={y-7} textAnchor="middle">{removed?'Снято':i===0?'Фильтр':i===1?'Стык впуска':'Вакуум'}</text></Hit>})}
