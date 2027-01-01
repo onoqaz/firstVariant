@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W191-signal-free-mechanical-peaks",
+  "profile": "W192-sleep-free-repair",
   "families": {
-    "signal": [
-      "order.0012",
-      "order.0013"
+    "sleep": [
+      "order.0014",
+      "order.0015"
     ]
   },
   "systems": {

@@ -22,7 +22,7 @@ export function sleepWorkReduce(w:SleepWork,a:SleepWorkAction,safe:boolean){
   return reply(SLEEP_PARTS[a.part].label+': разъединён.',{...w,disconnected:a.part});
  }
  if(!w.disconnected)return reply('Сначала разъедини выбранный контакт.');
- if(a.type==='replace')return reply('Совместимая деталь установлена. Восстанови соединение.',{...w,serviced:withMember(w.serviced,w.disconnected)});
+ if(a.type==='replace')return reply('Деталь установлена, разъём соединён.',{...w,serviced:withMember(w.serviced,w.disconnected),disconnected:null});
  return reply('Узел собран. Восстанови питание и дождись сна сети.',{...w,disconnected:null});
 }
 export const validSleepWork=(w:SleepWork)=>!!w&&(w.disconnected===null||parts.includes(w.disconnected))&&uniqueSubset(w.fusesOut,SLEEP_BRANCHES)&&uniqueSubset(w.serviced,parts);

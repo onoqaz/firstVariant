@@ -93,6 +93,8 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await figure.locator('.course-figure-image-scroll').scrollIntoViewIfNeeded();
  await testInfo.attach('course-figure-zoom-narrow',{body:await page.screenshot(),contentType:'image/png'});
  await figure.getByRole('button',{name:'Уменьшить',exact:true}).tap();
+ await expect(core).toContainText('Где потребление, а где причина?');await expect(core).toContainText('Нормальный ток с вынутым предохранителем');
+ const fuseFigure=core.locator('[data-course-figure="module_05/fig_06_fuse_mv_leak_test.svg"]');await fuseFigure.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fuseFigure.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fuseFigure.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fuseFigure.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m05-fuse-current',{body:await page.screenshot(),contentType:'image/png'});
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});
  const href='https://www.hella.com/resources-soe/assets/documents/2001_KI_Intelligenter_Batteriesensor_IBS_24V_FORVIA_HELLA_EN.pdf';
  await expect(sourceLink).toHaveAttribute('href',href);
@@ -128,11 +130,5 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
- await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="27"] > button').tap();
- await page.getByTestId('course-read-open-27').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','27');
- const m27=material.getByTestId('course-source-text');for(const label of ['Общая опора или отдельный сигнал?','Нулевое падение при малом токе не доказывает исправность контакта'])await expect(m27).toContainText(label);
- const figure27=m27.locator('[data-course-figure="module_27/fig_03_algo3_multisystem_failure.svg"]');await figure27.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure27.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- await figure27.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure27.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m27-reference-signal',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

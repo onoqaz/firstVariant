@@ -696,7 +696,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!s.tool||!['V','AC','mV','ohm'].includes(s.mode)||s.phase==='repair'&&!component)return note(s,'Возьми прибор и выбери режим измерения.');
       if(!meterPoints(s.variant).includes(a.point))return note(s,'Эта точка не входит в текущую цепь.');
       if(s.mode==='ohm'&&isRelayCase(s.variant)&&!s.isolated)return note(s,'Омметр не подключается к запитанной модели.');
-      if(isSensorCase(s.variant)&&s.next==='black'&&s.red===a.point)return note(s,'Выбери вторую точку. Первый щуп остаётся на месте.');
+      if((isSensorCase(s.variant)||isSleepCase(s.variant))&&s.next==='black'&&s.red===a.point)return note(s,'Выбери вторую точку. Первый щуп остаётся на месте.');
       if(isNtc(s.variant)){
         const pin=a.point==='ntcPin1'||a.point==='ntcPin2';
         if(pin&&!s.ntcUnplugged)return note(s,'Сначала разъедини X3.');
@@ -850,7 +850,8 @@ export function reduce(s:GameState,a:Action):GameState {
       }else if(physicalMixtureWorkflow(s)){
         if(!hasRetest(s))return note(s,'Двигатель не прошёл функциональный контроль: проверь герметичность и подачу в рабочих режимах. Можно начать заявку заново.');
       }else if(physicalSleepWorkflow(s)){
-        if(!hasRetest(s))return note(s,s.sleepWork?.fusesOut.length?'Установи все предохранители, проверь штатную работу и дождись сна.':s.isolated?'Подключи питание и дождись сна.':(s.sleepMinutes||0)<20?'Подожди 20 минут после пробуждения.':'Сеть не перешла в нормальный сон или ток остаётся высоким. Можно начать заявку заново.');
+        if(s.red||s.black||s.clampWire)return note(s,'Сними щупы и клещи перед выдачей.');
+        if(!hasRetest(s))return note(s,s.sleepWork?.fusesOut.length?'Установи все предохранители, проверь штатную работу и дождись сна.':s.isolated?'Подключи питание и дождись сна.':(s.sleepMinutes||0)<20?'Подожди 20 минут после пробуждения.':'Сеть не перешла в нормальный сон или ток остаётся высоким. Продолжай поиск.');
       }else if(physicalSensorWorkflow(s)){
         if(s.sensorWork?.disconnected||s.isolated||!s.lights)return note(s,'Собери контакты и включи питание датчиков.');
         if(s.red||s.black||s.clampWire)return note(s,'Сними щупы перед выдачей.');
