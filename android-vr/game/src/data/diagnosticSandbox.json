@@ -513,6 +513,25 @@
       "lampFault": null,
       "breakerOpen": false,
       "crankTimingOffset": -30
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.weakPull.centrifugal",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "weakPull",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "breakerOpen": false,
+      "crankTimingOffset": 0,
+      "centrifugalSeized": true
     }
   ],
   "nodes": {
@@ -619,6 +638,12 @@
       "initialTextUid": "text.sandbox.lighting.initial",
       "completeTextUid": "text.sandbox.lighting.complete",
       "notReadyTextUid": "text.sandbox.lighting.notReady"
+    },
+    "weakPull": {
+      "titleTextUid": "text.sandbox.weakPull.complaint",
+      "initialTextUid": "text.sandbox.weakPull.initial",
+      "completeTextUid": "text.sandbox.weakPull.complete",
+      "notReadyTextUid": "text.sandbox.weakPull.notReady"
     }
   },
   "secondary": {
@@ -797,7 +822,10 @@
       "usableMax": 15,
       "referenceCylinder": 1,
       "source": "https://csr.innova.com/Content/Manual/Innova/Manual_3555.pdf#page=7",
-      "scope": "Условные градусы коленвала относительно ВМТ сжатия, фиксированный режим модели. Не настройка реального автомобиля."
+      "scope": "Условные градусы коленвала относительно ВМТ сжатия; отдельно базовый угол и прирост при повышенных оборотах. Разрежение фиксировано, не заводская характеристика ВАЗ.",
+      "raisedAdvance": 20,
+      "responseTolerance": 5,
+      "responseLossPerDegree": 4
     }
   }
 }
