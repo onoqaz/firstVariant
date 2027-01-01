@@ -21,6 +21,7 @@ const route=async(page,points)=>{
  await closePanel(page);for(const [x,z] of points)await walkToFast(page,x,z);
  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();
 };
+async function tapSchemeRelay(page,dialog){await page.getByTestId('scheme-open-world').tap({timeout:15000});await expect(page.getByRole('dialog',{name:'Схема текущего заказа'})).toBeVisible();await page.getByRole('button',{name:'Осмотр реле K1',exact:true}).tap({timeout:15000});await expect(page.getByRole('dialog',{name:dialog})).toBeVisible();await page.getByRole('button',{name:'Вернуться к схеме',exact:true}).tap({timeout:15000});await expect(page.getByRole('dialog',{name:'Схема текущего заказа'})).toBeVisible();await page.getByRole('button',{name:'Осмотр реле K1',exact:true}).tap({timeout:15000});await expect(page.getByRole('dialog',{name:dialog})).toBeVisible();}
 test('Normal board and purchased lamp: first order, physical shop, persisted next relay and simultaneous tools',async({page},testInfo)=>{
  test.setTimeout(360000);
  const started=Date.now(),timing=label=>console.log('Focused world economy '+label+': '+(Date.now()-started)+' ms');
@@ -101,7 +102,7 @@ test('Normal board and purchased lamp: first order, physical shop, persisted nex
  if(!await id('control-lamp-mode').isVisible())await lampSettings.tap();await id('control-lamp-mode').selectOption('indicator');await pair(lampPositive,lampNegative,'off');
  await jumperSettings.tap();await expect(id('jumper-clear')).toBeEnabled();await id('jumper-clear').tap();await expect(canvas).toHaveAttribute('data-jumper','stowed');
  await expect(output).toHaveAttribute('data-state','off');await expect.poll(async()=>{const s=await current(page);return s?[s.lampMode,s.red,s.black,s.jumper??null]:null;}).toEqual(['indicator','lampPlus','lampMinus',null]);
- await clear.tap();await touchAim(relay.targets.K1);const relayPopup=page.getByRole('dialog',{name:relay.targets.K1.dialog});await expect(loadSwitch).toHaveCount(0);await relayPopup.getByTestId('relay-power').tap();await relayPopup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap();
+ await clear.tap();await tapSchemeRelay(page,relay.targets.K1.dialog);await expect(loadSwitch).toHaveCount(0);const relayPopup=page.getByRole('dialog',{name:relay.targets.K1.dialog});await expect(relayPopup.getByTestId('relay-power')).toHaveCount(0);await relayPopup.getByTestId('relay-back-order').tap({timeout:15000});await expect(id('relay-power')).toBeEnabled();await id('relay-power').tap({timeout:15000});await closePanel(page);
  await pair(lampPositive,lampNegative,'off');await expect(id('right-headlamp-status')).toHaveClass('');await expect(id('left-headlamp-status')).toHaveClass('');
  await id('panel-toggle').tap();await id('bag-open-panel').tap();await expect(id('bag-lamp')).toHaveText('Убрать');await bagTool(page,'lamp',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
  expect((await current(page)).ownedLamp).toBe(true);await economy(100,1050);

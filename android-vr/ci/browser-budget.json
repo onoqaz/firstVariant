@@ -1,13 +1,14 @@
 {
   "schema": 1,
-  "profile": "W199-nissan-ckp-and-scheme",
+  "profile": "W199-nissan-ckp-world-scheme",
   "families": {
     "ckp": [
       "order.0039",
       "order.0040"
     ],
     "sensor": [
-      "order.0020"
+      "order.0020",
+      "order.0021"
     ]
   },
   "systems": {

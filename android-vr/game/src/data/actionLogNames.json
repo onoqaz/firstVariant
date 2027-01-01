@@ -108,7 +108,8 @@
       "mappedWork": true,
       "mappedCrank": true,
       "ckpWork": true,
-      "ckpCrank": true
+      "ckpCrank": true,
+      "sensorServiceMode": true
     },
     "ui": {
       "tab": true,

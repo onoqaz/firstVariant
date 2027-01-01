@@ -1,11 +1,11 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow} from './orderWorkflow';
+import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow} from './orderWorkflow';
 import {ckpStatus} from './ckpWork';
 import {ignitionOpen} from './ignitionWork';
 import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
@@ -41,6 +41,10 @@ export function signalCommand(s:GameState):VehicleCommand{
 export function mixtureCommand(s:GameState):VehicleCommand{
  return engineCommand(s,'mixture',{type:'toggleLights'},!!s.mixtureWork?.removed);
 }
+export function sensorCommands(s:GameState):VehicleCommand[]{
+ const mode=s.sensorMode||'A',open=!!s.sensorWork?.disconnected;
+ return [{id:'sensor-command',label:s.lights?'Остановить датчики':'Включить датчики',short:'Датчики',pressed:s.lights,disabled:!!s.isolated||open,action:{type:'toggleLights'}},{id:'sensor-position',label:'Положение '+(mode==='A'?'B':'A'),short:'Положение '+mode,pressed:mode==='B',disabled:open,action:{type:'sensorMode',mode:mode==='A'?'B':'A'}},{id:'sensor-record',label:'Записать входы сканера A/B',short:'Зап. A/B',pressed:false,disabled:!!s.isolated||!s.lights||open,action:{type:'sensorRecord',kind:'scan'}}];
+}
 export function bodyCommand(s:GameState):VehicleCommand{
  return {id:'body',label:s.lights?'Остановить привод':'Подать команду приводу',short:s.lights?'Стоп':'Стекло',pressed:s.lights,disabled:!!s.isolated||(s.phase==='repair'&&!s.lights),action:{type:'bodyCommand'}};
 }
@@ -57,6 +61,7 @@ export function vehicleCommands(s:GameState):VehicleCommand[]{
   if(physicalIgnitionUpgradeWorkflow(s))return [ignitionUpgradeCommand(s)];
   if(physicalRelayUpgradeWorkflow(s))return [relayUpgradeCommand(s)];
   if(physicalSignalWorkflow(s))return [signalCommand(s)];
+  if(physicalSensorWorkflow(s))return sensorCommands(s);
   if(physicalMixtureWorkflow(s))return [mixtureCommand(s)];
   if(physicalBodyWorkflow(s))return [bodyCommand(s)];
  }
