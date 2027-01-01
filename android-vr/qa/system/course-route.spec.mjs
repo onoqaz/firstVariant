@@ -129,13 +129,14 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="04"] > button').tap();
- await page.getByTestId('course-read-open-04').tap();
- material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','04');
- const m04=material.getByTestId('course-source-text');
- await expect(m04).toContainText("Сигнал зуммера не означает нулевое сопротивление");
- await expect(m04).toContainText("Это риск, а не неизбежный исход каждого короткого замыкания");
- for(const [name,...labels] of [["fig_02_painted_ground_bolt.svg","Зуммер не доказывает 0 Ом","При заданных 10 А:"],["fig_04_can_swap_and_oversized_fuse.svg","Перестановка CAN-H/L и завышенный предохранитель","возможны повреждение жгута, дым и пожар."]]){const img=m04.locator('[data-course-figure="module_04/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
- await testInfo.attach('m04-ground-diagram',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="07"] > button').tap();
+ await page.getByTestId('course-read-open-07').tap();
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','07');
+ const m07=material.getByTestId('course-source-text');
+ await expect(m07).toContainText("ни один из двух выводов мотора нельзя заранее считать постоянной массой");
+ await expect(m07).toContainText("Если потенциалы обоих выводов одинаковы, напряжение между ними равно нулю");
+ await expect(m07).toContainText("Нулевой ток не подтверждает исправность соединения");
+ for(const [name,...labels] of [["fig_03_window_reverse_door_boot.svg","Команда? Оба вывода?","Одна и та же команда и направление в A/B"],["fig_05_bcm_door_can_lin.svg","Питание, масса и связь — разные цепи","Питание, масса"]]){const img=m07.locator('[data-course-figure="module_07/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
+ await testInfo.attach('m07-reversible-drive',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

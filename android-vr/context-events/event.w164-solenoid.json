@@ -1,0 +1,17 @@
+{
+  "uid": "event.w164.starter.solenoid",
+  "entity": "work.game.sandbox",
+  "op": 2,
+  "state": "active",
+  "summary": "Пуск: питание 30, команда 50 и силовые контакты втягивающего независимы",
+  "reason": "Состояние установленного узла определяет силовую ветвь, M отдельно от 30, ток обмоток условно не моделируется; DENSO starter troubleshooting и Bosch starter poster",
+  "ref": "78eb84e2fab24ff3210a12145148d39105a61757",
+  "next": "Квалифицировать и перейти к независимым неисправностям зажигания и питания",
+  "related": [
+    "world.object.sandboxVehicle",
+    "vehicle.model.vaz-2101",
+    "course.M05",
+    "course.M07"
+  ],
+  "at": "2027-01-01T00:02:19.585Z"
+}

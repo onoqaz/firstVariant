@@ -10,7 +10,7 @@ test('Whole vehicle starting: engine ground voltage drop and actual contact repl
  test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
  await debugSandboxCase(page,21,'Не заводится');const normal=await playerSlots(page);
  await meter(c);await tap('sandbox-zone-starting');await tap('sandbox-start');await state('noCrank');
- await pair(c,'starterControl','starterMinus','7.88 В');await pair(c,'batteryPlus','batteryMinus','11.42 В');await pair(c,'starterPlus','starterMinus','7.88 В');await pair(c,'batteryPlus','starterPlus','0.00 В');await pair(c,'starterMinus','batteryMinus','3.54 В');
+ await pair(c,'starterControl','starterMinus','7.88 В');await pair(c,'starterMotor','starterMinus','7.88 В');await pair(c,'batteryPlus','batteryMinus','11.42 В');await pair(c,'starterPlus','starterMinus','7.88 В');await pair(c,'batteryPlus','starterPlus','0.00 В');await pair(c,'starterMinus','batteryMinus','3.54 В');
  await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('starter-ground-loaded-drop',{body:await page.screenshot(),contentType:'image/png'});
  await pair(c,'engineGround','batteryMinus','3.54 В');await clamp(c,'78.75 А');
  await tap('sandbox-zone-starting');await tap('sandbox-ground-detach');await message('Останови двигатель');await expect(id('contact-inspection')).toHaveCount(0);
@@ -44,4 +44,19 @@ test('Whole vehicle starting: command 50 open with intact main circuit',async({p
  await tap('sandbox-control-detach');await tap('contact-area-face');await message('Клемма деформирована');await tap('contact-method-reseat');await tap('contact-assemble');await tap('sandbox-power');await tap('sandbox-start');await state('noCrank');await tap('sandbox-finish');await message('Жалоба клиента осталась');
  await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-control-detach');await id('contact-inspection').scrollIntoViewIfNeeded();await testInfo.attach('starter-command-connector',{body:await page.screenshot(),contentType:'image/png'});await replace(c);
  await tap('sandbox-power');await tap('sandbox-start');await state('running');await pair(c,'starterControl','batteryMinus','0.00 В');await pair(c,'startRequest','batteryMinus','0.00 В');await clamp(c,'0.00 А');await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle starting: main solenoid contacts separate from command 50',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,23,'Не заводится');const normal=await playerSlots(page);await meter(c);await tap('sandbox-zone-starting');await tap('sandbox-start');await state('noCrank');
+ await pair(c,'starterControl','starterMinus','12.60 В');await pair(c,'starterPlus','starterMinus','12.60 В');await pair(c,'starterMotor','starterMinus','0.00 В');await pair(c,'starterPlus','starterMotor','12.60 В');await clamp(c,'0.00 А');
+ await tap('lab-mode-V');await tap('lab-diagram-starterMotor');await id('sandbox-solenoid').scrollIntoViewIfNeeded();await testInfo.attach('solenoid-terminal-local',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-solenoid-remove');await message('Останови двигатель');await expect(id('sandbox-solenoid-inspect')).toHaveCount(0);
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-control-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');
+ await tap('sandbox-solenoid-remove');await tap('sandbox-solenoid-inspect');await message('силовые контакты не замыкаются');await id('sandbox-solenoid').scrollIntoViewIfNeeded();await testInfo.attach('solenoid-removed',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-power');await message('Соедини снятые детали');await tap('sandbox-solenoid-original');await tap('sandbox-solenoid-install');await tap('sandbox-power');await tap('sandbox-start');await state('noCrank');await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-solenoid-remove');await tap('sandbox-solenoid-replacement');await tap('sandbox-solenoid-install');await tap('sandbox-solenoid-remove');await tap('sandbox-solenoid-inspect');await message('силовые контакты замыкаются');await tap('sandbox-solenoid-original');await tap('sandbox-solenoid-install');
+ // Refitting the removed, now healthy, assembly must retain its identity.
+ await tap('sandbox-power');await tap('sandbox-start');await state('running');await pair(c,'starterMotor','starterMinus','0.00 В');await pair(c,'starterControl','starterMinus','0.00 В');await clamp(c,'0.00 А');await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

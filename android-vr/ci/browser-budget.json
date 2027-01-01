@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "W163-starter-control-A14",
+  "profile": "W164-solenoid-A15",
   "families": {},
   "systems": {
     "sandbox-starting": [

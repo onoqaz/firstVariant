@@ -496,5 +496,14 @@
   "text.sandbox.starterControl": "Вывод 50 стартера",
   "text.sandbox.starterControlTitle": "Разъём управляющего провода (50)",
   "text.sandbox.starterControlDetached": "Управляющий разъём разъединён. Осмотри клемму и колодку.",
-  "text.sandbox.starterControlNote": "50 — управляющий вывод пуска. После запуска команда на стартер снимается. Здесь показана условная схема, не заводская распиновка."
+  "text.sandbox.starterControlNote": "50 — управляющий вывод пуска. После запуска команда на стартер снимается. Здесь показана условная схема, не заводская распиновка.",
+  "text.sandbox.starterMotorTerminal": "Вывод M на электродвигатель",
+  "text.sandbox.solenoid.title": "Втягивающее реле",
+  "text.sandbox.solenoid.note": "30 — вход силового питания; M — вывод к электродвигателю в этой схеме. Ток обмоток втягивающего здесь не моделируется; клещи показывают ток силовой ветви мотора.",
+  "text.sandbox.solenoid.removed": "Втягивающее реле снято в изолированной модели.",
+  "text.sandbox.solenoid.inspectFault": "На снятом узле в виртуальной проверке силовые контакты не замыкаются.",
+  "text.sandbox.solenoid.inspectHealthy": "На снятом узле в виртуальной проверке силовые контакты замыкаются.",
+  "text.sandbox.solenoid.selectedOld": "Выбран снятый узел.",
+  "text.sandbox.solenoid.selectedNew": "Выбран совместимый узел по паспорту модели.",
+  "text.sandbox.solenoid.installed": "Втягивающее реле установлено. Проверь работу стартера."
 }

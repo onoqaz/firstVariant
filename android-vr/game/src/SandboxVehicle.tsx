@@ -17,7 +17,7 @@ import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
 import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
 import {text} from './data/texts';
-import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
+import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
 export type SandboxView='lightSwitch'|'harness'|'overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
@@ -31,7 +31,7 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
  </svg>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,view,setView,debug=false}:{state:SandboxState;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
- const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
+ const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),solenoid=solenoidState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
  const mapRef=useRef<SVGSVGElement>(null),oilRef=useRef<HTMLElement>(null),dipRef=useRef<SVGSVGElement>(null),coolingRef=useRef<HTMLElement>(null),coolingPartRef=useRef<HTMLDivElement>(null),chargeRef=useRef<HTMLElement>(null),harnessRef=useRef<HTMLElement>(null),switchRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(view==='oil')oilRef.current?.scrollIntoView({block:'start'});if(view==='cooling')coolingRef.current?.scrollIntoView({block:'start'});if(view==='charging')chargeRef.current?.scrollIntoView({block:'nearest'});if(view==='harness')harnessRef.current?.scrollIntoView({block:'start'});if(view==='lightSwitch')switchRef.current?.scrollIntoView({block:'start'});},[view]);
  useEffect(()=>{if(view==='cooling'&&cooling.bench)coolingPartRef.current?.scrollIntoView({block:'nearest'});},[view,cooling.bench]);
@@ -48,6 +48,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,d
  const battery=(action:Extract<SandboxAction,{type:'battery'}>['action'])=>go({type:'battery',action});
  const ignition=(action:Extract<SandboxAction,{type:'ignition'}>['action'])=>go({type:'ignition',action});
  const pump=(action:Extract<SandboxAction,{type:'pump'}>['action'])=>go({type:'pump',action});
+ const solenoidAction=(action:Extract<SandboxAction,{type:'solenoid'}>['action'])=>go({type:'solenoid',action});
  const switchAction=(action:Extract<SandboxAction,{type:'lampSwitch'}>['action'])=>go({type:'lampSwitch',action});
  const meter=(action:Extract<SandboxAction,{type:'meter'}>['action'])=>go({type:'meter',action});
  const workSecondary=(action:Extract<SandboxAction,{type:'secondary'}>['action'])=>go({type:'secondary',action});
@@ -142,6 +143,17 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,d
       {open&&feed.work&&<ContactWorkView work={feed.work} fault={feedRepair(path)} free safe={feedSafe} damaged={feedDamaged(s,path)} go={action=>go({type:'feed',path,action})}/>}
      </div>;
     })}
+    <div data-testid="sandbox-solenoid" className="sandbox-solenoid">
+     <svg className="sandbox-map scope-plot" viewBox="0 0 340 82" role="group" aria-label={text('text.sandbox.solenoid.title')}>
+      <rect x="3" y="3" width="334" height="76" rx="7" fill="#20343b" stroke="#617a7a"/>
+      <rect x="16" y="21" width="63" height="40" rx="4" fill="#476269"/><text x="47" y="45" textAnchor="middle">30</text>
+      <rect x="261" y="21" width="63" height="40" rx="4" fill="#476269"/>{!(s.meterHeld&&(s.meter.mode==='V'||s.meter.mode==='ac'))&&<text x="292" y="45" textAnchor="middle">M</text>}
+      {solenoid.stage==='mounted'?<Hit id="sandbox-solenoid-remove" label="Снять втягивающее реле" onClick={()=>solenoidAction({type:'remove'})}><rect x="80" y="12" width="180" height="58" rx="6" fill="transparent" pointerEvents="all"/><path d="M79 41H120M220 41H261" stroke="#b7875f" strokeWidth="7"/><rect x="120" y="29" width="100" height="27" rx="8" fill="#89948d" stroke="#bac3b6"/><rect x="125" y="29" width="18" height="27" rx="3" fill="#b5a47d"/><path d="M155 31V54M160 31V54M165 31V54M170 31V54M175 31V54M180 31V54" stroke="#5c6a65" strokeWidth="2"/><text x="170" y="21" textAnchor="middle">{text('text.sandbox.solenoid.title')}</text></Hit>:<><path d="M79 41H120M220 41H261" stroke="#b7875f" strokeWidth="7"/><rect x="120" y="29" width="100" height="27" rx="8" fill="none" stroke="#839b8c" strokeDasharray="4 3"/><text x="170" y="21" textAnchor="middle">Снято</text></>}
+      {s.meterHeld&&(s.meter.mode==='V'||s.meter.mode==='ac')&&<LabTerminal id="starterMotor" label="M" x={SANDBOX.starting.motorPoint.x} y={SANDBOX.starting.motorPoint.y} state={heldMeter} dispatch={meter} hitRadius={17}/>}
+     </svg>
+     <p className="tiny">{text('text.sandbox.solenoid.note')}</p>
+     {solenoid.stage==='removed'&&<><button data-testid="sandbox-solenoid-inspect" onClick={()=>solenoidAction({type:'inspect'})}>Проверить снятый узел</button><div className="control-grid"><button data-testid="sandbox-solenoid-original" aria-pressed={solenoid.candidate===solenoid.installed} className={solenoid.candidate===solenoid.installed?'active-control':''} onClick={()=>solenoidAction({type:'select',part:'original'})}>Снятый узел</button>{solenoid.installed==='original'&&<button data-testid="sandbox-solenoid-replacement" aria-pressed={solenoid.candidate==='replacement'} className={solenoid.candidate==='replacement'?'active-control':''} onClick={()=>solenoidAction({type:'select',part:'replacement'})}>Совместимый новый</button>}</div>{solenoid.candidate&&<button data-testid="sandbox-solenoid-install" className="primary" onClick={()=>solenoidAction({type:'install'})}>Установить выбранный</button>}</>}
+    </div>
    </section>}
    {view==='ignition'&&<section className="card" data-testid="sandbox-ignition"><h3>Распределитель и катушка</h3><p>{s.command&&model.engine!=='noCrank'&&model.engine!=='blocked'?(model.spark?'Искра на виртуальном индикаторе присутствует.':'Виртуальный индикатор: искры нет.'):'Индикатор искры доступен при вращении двигателя.'}</p>
     {w.stage==='idle'&&!safe&&<p className="tiny">Чтобы снять детали распределителя, останови двигатель и отключи питание.</p>}
