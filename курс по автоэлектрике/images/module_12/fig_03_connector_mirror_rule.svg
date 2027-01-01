@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400">
   <rect x="2" y="2" width="756" height="396" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Правило зеркальности: вид со стороны пинов vs со стороны проводов</text>
+  <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Один корпус: вид со стороны контактов и со стороны проводов</text>
   <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Вид зеркален лишь при заданной ориентации ключа; сверять документ</text>
 
   <!-- Left: Terminal / Pin Side -->
   <rect x="35" y="72" width="330" height="238" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
-  <text x="200" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">Terminal Side (вид на ПИНЫ спереди)</text>
+  <text x="200" y="96" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">Mating Side (со стороны сопряжения)</text>
   <text x="200" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Пример вида в условной схеме</text>
 
   <!-- Latch on top -->
@@ -27,7 +27,7 @@
   <!-- Row 2: 5 6 7 8 -->
   <rect x="108" y="204" width="34" height="28" rx="4" fill="#ffffff" stroke="#334155"/>
   <text x="125" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">5</text>
-  <rect x="158" y="204" width="34" height="28" rx="4" fill="#ffffff" stroke="#334155"/>
+  <rect x="158" y="204" width="34" height="28" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" data-empty-cavity="6"/>
   <text x="175" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">6</text>
   <rect x="208" y="204" width="34" height="28" rx="4" fill="#ffffff" stroke="#334155"/>
   <text x="225" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">7</text>
@@ -36,6 +36,8 @@
 
   <text x="200" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Полость 1 слева (условно)</text>
   <text x="200" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Полость 4 справа</text>
+
+  <text x="200" y="302" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Пунктир — полость без контакта</text>
 
   <!-- Right: Wire Harness Side (Mirror!) -->
   <rect x="395" y="72" width="330" height="238" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
@@ -63,13 +65,15 @@
   <text x="485" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">8</text>
   <rect x="518" y="204" width="34" height="28" rx="4" fill="#ffffff" stroke="#334155"/>
   <text x="535" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">7</text>
-  <rect x="568" y="204" width="34" height="28" rx="4" fill="#ffffff" stroke="#334155"/>
+  <rect x="568" y="204" width="34" height="28" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" data-empty-cavity="6"/>
   <text x="585" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">6</text>
   <rect x="618" y="204" width="34" height="28" rx="4" fill="#ffffff" stroke="#334155"/>
   <text x="635" y="223" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">5</text>
 
   <text x="560" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#1e293b">Полость 4 теперь слева</text>
   <text x="560" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#dc2626">Полость 1 теперь справа</text>
+
+  <text x="560" y="302" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#475569">Пунктир — полость без контакта</text>
 
   <!-- Rule Banner -->
   <rect x="35" y="324" width="690" height="58" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
