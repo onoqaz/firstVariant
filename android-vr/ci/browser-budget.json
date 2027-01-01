@@ -1,11 +1,13 @@
 {
   "schema": 1,
-  "profile": "W177-sandbox-public-journal-A28",
-  "families": {},
+  "profile": "W178-relay-order-controls-A29-reader",
+  "families": {
+    "relay": [
+      "order.0008",
+      "order.0009"
+    ]
+  },
   "systems": {
-    "sandbox-journal": [
-      "all"
-    ],
     "course-route": [
       "all"
     ]

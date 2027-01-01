@@ -23,6 +23,14 @@
 
 ![Физика объёмной эффективности и формула расчёта VE](images/module_47/fig_01_ve_physics.svg)
 
+**Расход в секунду и наполнение за цикл — не одно и то же.** При установившемся режиме, без заметного изменения запаса воздуха во впуске или других потоков, среднюю оценку массы свежего воздуха на один полный цикл двигателя можно выразить как `m_цикл ≈ 120 × MAF / RPM` [г]. Для средней оценки на один цилиндр результат делят на число цилиндров. Это оценка по суммарному расходу, а не измерение заряда конкретного цилиндра.
+
+Пример для такого же условного четырёхтактного мотора: при `MAF = 36 г/с` и `1800 об/мин` расчёт даёт `2,4 г` за цикл двигателя, а при том же расходе и `3600 об/мин` — только `1,2 г`. При одинаковой опорной плотности `1,20 г/л` и рабочем объёме `2,0 л` индекс VE составит соответственно `100%` и `50%`. Это не нормы для двигателя: сравнение иллюстрирует, почему одинаковый расход в г/с при разных оборотах не означает одинаковое наполнение.
+
+Суммарный расход не показывает распределение воздуха по цилиндрам. Даже совпадающий с эталоном расход в сопоставимом режиме не исключает локальное нарушение наполнения. На схеме два вымышленных распределения с общей массой 100 условных единиц за цикл; во втором цилиндры получают неодинаковое количество воздуха. Это арифметический контрпример, а не предположение, что исправные цилиндры всегда компенсируют дефект. Чтобы проверить локальную гипотезу, сопоставляют независимые наблюдения: пульсации давления во впуске с угловой опорой и, при необходимости, отчёт о давлении в цилиндре и фазах клапанов. Амплитуда отдельной пульсации сама по себе не измеряет массу воздуха в цилиндре.
+
+![Одинаковый суммарный расход при разном наполнении цилиндров](images/module_47/fig_05_flow_vs_cylinder_charge.svg)
+
 ## 2. Calculated Load vs Absolute Load и границы формулы VE
 
 В стандарте `SAE J1979` важно не путать два близких параметра нагрузки:
@@ -89,6 +97,7 @@
 - [Ford 2013 MY OBD-II System Operation Summary](https://www.fordservicecontent.com/ford_content/catalog/motorcraft/OBDSM1300.pdf) — роль расчёта воздушного заряда, `MAF/MAP`, `Calculated Load` и условий мониторинга.
 - [Ford 2016 MY OBD-II System Operation Summary](https://www.fordservicecontent.com/ford_content/catalog/motorcraft/OBDSM1604.pdf) — пример взаимодействия оценки наполнения, `BARO`, `IAT` и адаптаций.
 - [Bosch Mobility: Hot-film Air-Mass Meter](https://www.bosch-mobility.com/en/solutions/sensors/hotfilm-airflow-sensor/) — принцип измерения массового расхода воздуха и чувствительность к потоку.
+- [Pico Technology AGT-900: Intake manifold pressure pulsations during running](https://www.picoauto.com/library/automotive-guided-tests/pres/firstlook%E2%84%A2-pressure-sensor/AGT-900-intake-vs-ignition-idling/) — сравнительные пульсации, связанные с впускными событиями отдельных цилиндров; [AGT-427: Intake manifold pressure during idle](https://www.picoauto.com/library/automotive-guided-tests/pres/wps500x-pressure-transducer/AGT-427-intake-manifold-pressure-running/) — влияние оборотов, дросселя и газообмена на давление.
 - [Pico Technology: In-Cylinder Pressure / Exhaust Restriction](https://www.picoauto.com/library/picoscope-automotive-training/training/compression-testing-by-pico-technology) — сравнение механических наблюдений; [Pico WPS500X, типы измерений](https://www.picoauto.com/products/pressure-sensors/wps500x/typical-tests) отдельно указывает оценку противодавления. Только профильный отчёт.
 
 [SAE J1979-DA, открытое описание](https://saemobilus.sae.org/standards/j1979da_202104-j1979-da-digital-annex-e-e-diagnostic-test-modes) — реестр идентификаторов, полные таблицы не использовались; [CARB, attachment A, стр. 43](https://ww2.arb.ca.gov/sites/default/files/classic/msprog/obdprog/msc0110attacha.pdf#page=46) — иллюстрация различия полей.

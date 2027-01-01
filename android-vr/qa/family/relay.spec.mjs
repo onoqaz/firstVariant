@@ -20,6 +20,11 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const light=async on=>{const canvas=page.getByTestId('workshop-canvas');for(const side of ['left','right']){await expect(page.getByTestId(side+'-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-'+side+'-headlamp',on?'on':'off');}};
  await expect(page.getByTestId('relay-world-info')).toBeVisible();
+ const socket=page.getByTestId('relay-socket-reference');await expect(socket).toBeVisible();
+ for(const probe of Object.keys(service.probes)){await expect(socket.locator('[data-terminal="'+probe+'"]')).toContainText(service.probes[probe].label);}
+ await expect(socket.locator('[role="button"]')).toHaveCount(0);
+ await expect(r('power')).toBeVisible();await expect(r('load')).toBeVisible();await expect(page.getByTestId('hud-load-switch')).toHaveCount(0);
+ await page.getByTestId('relay-world-info').scrollIntoViewIfNeeded();await frame('relay-order-power-and-socket');
  await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await expect(button('Взять мультиметр')).toHaveCount(0);
  await expect(button('Не замыкается контакт K1')).toHaveCount(0);
@@ -102,7 +107,9 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await bagTool(page,'jumper',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');await expect(canvas).toHaveAttribute('data-handheld','true');
   await expect(hud).toContainText('OL');await clearMeter();await mode.selectOption('V');
   await aim(service.targets[scenario.target].position,service.targets[scenario.target].label);
-  const panel=page.getByRole('dialog',{name:service.targets[scenario.target].dialog});await expect(panel).toBeVisible();await use(panel.getByTestId('relay-power'));await use(panel.getByRole('button',{name:'Вернуться к машине',exact:true}));await light(false);
+  const panel=page.getByRole('dialog',{name:service.targets[scenario.target].dialog});await expect(panel).toBeVisible();
+  await expect(r('power')).toHaveCount(0);await expect(r('load')).toHaveCount(0);await expect(socket).toHaveCount(0);
+  await use(r('back-order'));await expect(r('power')).toBeVisible();await use(r('power'));await closePanel(page);await light(false);
  }else{
   await use(j('power'));await light(false);await canvas.focus();await page.keyboard.press('q');
   await expect(canvas).toHaveAttribute('data-jumper','empty');await use(j('power'));await light(false);await bagTool(page,'jumper',{held:false,restore:false});await expect(canvas).toHaveAttribute('data-jumper','stowed');
@@ -118,20 +125,25 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  if(scenario.touch){if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else await page.keyboard.press('q');
  await pair('relayCoil','relayReturn',scenario.coil);await frame('relay-world-86-85');
  await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
- const open=async target=>{await aim(service.targets[target].position,service.targets[target].label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();};
- const close=async()=>{await use(button('Вернуться к машине'));await expect(page.getByTestId('diagnostic-panel')).toBeHidden();};
- const repair=async()=>{
+ const open=async target=>{await aim(service.targets[target].position,service.targets[target].label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();for(const action of ['power','load','clear','finish','retry'])await expect(r(action)).toHaveCount(0);await expect(socket).toHaveCount(0);};
+ const orderControls=async()=>{await use(r('back-order'));await expect(r('power')).toBeVisible();await expect(socket).toBeVisible();};
+ const repair=async target=>{
+   await open(target);await frame('local-relay-without-global-controls');
+   await orderControls();
    if(await r('clear').count())await use(r('clear'));
    if(await r('load').innerText()==='Выключить фары')await use(r('load'));
-   await use(r('power'));await use(r('detach'));await phase('Ремонт');
-   await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
-   await use(r('inspect'));await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');
+   if(await r('power').getAttribute('aria-pressed')==='true')await use(r('power'));
+   await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
+   await closePanel(page);await open(target);await use(r('detach'));await phase('Ремонт');
+   await orderControls();await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
+   await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
+   await closePanel(page);await open(target);await use(r('inspect'));await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');
    await use(r('fit-compatible'));await use(r('connect'));await phase('Контроль результата');
-   await use(r('finish'));await expect(page.getByTestId('message')).toContainText('включи фары');
+   await orderControls();await use(r('finish'));await expect(page.getByTestId('message')).toContainText('включи фары');
    await use(r('power'));await use(r('load'));
  };
- if(!scenario.touch){await open('S1');await repair();await light(false);await use(r('finish'));await expect(page.getByTestId('message')).toContainText('не горят');await phase('Контроль результата');await use(r('retry'));await phase('Диагностика');await close();}
- await open(scenario.target);await repair();await light(true);
- await use(r('finish'));await phase('Заказ выдан');await close();await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ if(!scenario.touch){await repair('S1');await light(false);await use(r('finish'));await expect(page.getByTestId('message')).toContainText('не горят');await phase('Контроль результата');await use(r('retry'));await phase('Диагностика');await closePanel(page);}
+ await repair(scenario.target);await light(true);
+ await use(r('finish'));await phase('Заказ выдан');await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  });
 });

@@ -65,9 +65,14 @@ function ReadingText({text,onNavigate,testId}:{text:string;onNavigate?:Navigate;
  const flush=(key:number)=>{if(buffer){blocks.push(<span key={'text-'+key}>{fenced?buffer:readingInline(buffer,onNavigate)}</span>);buffer='';}};
  const bare=(line:string)=>line.replace(/\r?\n$/,'');
  const bullet=(line:string)=>/^-(?: )(?!(?:\[[ xX]\]))\S.*$/.test(bare(line));
- // Match only top-level rows with both outer pipes and no ambiguous escaped
- // delimiters or code spans. A malformed table stays intact as raw text.
- const pipeRow=(line:string):string[]|null=>{const content=bare(line);if(!/^\|.*\|\s*$/.test(content)||/\\\||`/.test(content))return null;return content.trimEnd().slice(1,-1).split('|').map(cell=>cell.trim());};
+ // Ordinary single-backtick code inside a cell is inert inline text.
+ // Ambiguous escaped pipes, unmatched/multiple delimiters or a pipe
+ // inside code remain raw, never split into misleading columns.
+ const pipeRow=(line:string):string[]|null=>{
+  const content=bare(line);if(!/^\|.*\|\s*$/.test(content)||/\\[|`]|``/.test(content))return null;
+  let code=false;for(const char of content){if(char==='`')code=!code;else if(char==='|'&&code)return null;}if(code)return null;
+  return content.trimEnd().slice(1,-1).split('|').map(cell=>cell.trim());
+ };
  for(let i=0;i<lines.length;i++){
   const line=lines[i],body=bare(line);
   if(fence){
