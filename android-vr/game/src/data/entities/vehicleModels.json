@@ -192,5 +192,24 @@
     "noteTextUid": "text.vehicle.model.mitsubishi-cedia-cs5w.note",
     "historySource": "https://www.mitsubishi-motors.com/en/corporate/social/pdf/2001e_all.pdf#page=23",
     "diagnosticsTextUid": "text.vehicle.model.mitsubishi-cedia-cs5w.diagnostics"
+  },
+  "vehicle.model.geely-ck-mr479qa": {
+    "nameTextUid": "text.vehicle.model.geely-ck-mr479qa.name",
+    "engineUid": "engine.geely-mr479qa",
+    "transmissionUid": "gearbox.geely-ck-5mt",
+    "bodyProfile": "sedan",
+    "visualStyle": "geely-ck",
+    "compatibleFamilyUids": [
+      "family.idle"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.geely-ck-mr479qa.note",
+    "historySource": "https://www.carmanualsonline.info/geely-ck-2008-workshop-manual/10",
+    "diagnosticsTextUid": "text.vehicle.model.geely-ck-mr479qa.diagnostics"
   }
 }

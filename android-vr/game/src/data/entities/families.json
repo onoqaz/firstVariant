@@ -64,5 +64,8 @@
   },
   "family.gdi": {
     "presentationId": "gdi"
+  },
+  "family.idle": {
+    "presentationId": "idle"
   }
 }

@@ -40,5 +40,6 @@
   "ckpHarnessOpen": "fault.0039",
   "nissanObdCkpOpen": "fault.0040",
   "toyotaVvtCoilOpen": "fault.0041",
-  "cediaGdiFeedContact": "fault.0042"
+  "cediaGdiFeedContact": "fault.0042",
+  "geelyIdleStuck": "fault.0043"
 }

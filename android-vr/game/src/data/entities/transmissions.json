@@ -33,5 +33,10 @@
     "nameTextUid": "text.gearbox.mitsubishi-cs5w-cvt.name",
     "source": "https://www.mitsubishi-motors.com/en/corporate/social/pdf/2001e_all.pdf#page=23",
     "kind": "cvt"
+  },
+  "gearbox.geely-ck-5mt": {
+    "nameTextUid": "text.gearbox.geely-ck-5mt.name",
+    "source": "https://www.carmanualsonline.info/geely-ck-2008-workshop-manual/10",
+    "kind": "manual"
   }
 }

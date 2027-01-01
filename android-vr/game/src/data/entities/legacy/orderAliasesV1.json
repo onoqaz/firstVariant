@@ -208,5 +208,10 @@
     "seed": 41,
     "caseId": "L2-GDI-A",
     "fault": "cediaGdiFeedContact"
+  },
+  "order.0043": {
+    "seed": 42,
+    "caseId": "L2-IDLE-A",
+    "fault": "geelyIdleStuck"
   }
 }

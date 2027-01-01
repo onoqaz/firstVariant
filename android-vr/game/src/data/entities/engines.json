@@ -191,5 +191,23 @@
     "serviceSource": "https://tech.mirage-performance.com/Manuals/Lancer/Lancer_1996-99_AU_FSM/tim/1/1p115.pdf#page=37",
     "serviceSourceLabelTextUid": "text.engine.mitsubishi-4g93-gdi.service-source",
     "ecuUid": "ecu.mitsubishi-4g93-gdi"
+  },
+  "engine.geely-mr479qa": {
+    "nameTextUid": "text.engine.geely-mr479qa.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.distributorless",
+    "displacementCc": 1498,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 69,
+    "torqueNm": 128,
+    "boreMm": 78.7,
+    "strokeMm": 77,
+    "compressionRatio": 9.8,
+    "source": "https://www.manualslib.com/manual/1217000/Geely-Mr479q.html?page=16",
+    "dimensionsSource": "https://www.manualslib.com/manual/1217000/Geely-Mr479q.html?page=16",
+    "serviceSource": "https://www.manualslib.com/manual/1217000/Geely-Mr479q.html?page=190",
+    "serviceSourceLabelTextUid": "text.engine.geely-mr479qa.service-source",
+    "ecuUid": "ecu.geely-mr479qa"
   }
 }

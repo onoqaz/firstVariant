@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0043",
+  "vehicleUid": "vehicle.0043",
+  "faultUid": "fault.0043",
+  "skillUid": "skill.sensor",
+  "complaintTextUid": "text.complaint.geelyIdleStuck",
+  "quoteTextUid": "text.order.0043.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

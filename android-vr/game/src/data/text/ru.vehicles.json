@@ -96,5 +96,12 @@
   "text.engine.mitsubishi-4g93-gdi.service-source": "Mitsubishi 4G93-GDI · архитектура двух ступеней (другая комплектация)",
   "text.ecu.mitsubishi-4g93-gdi.name": "Mitsubishi · управление 4G93 GDI (номер блока не установлен)",
   "text.gearbox.mitsubishi-cs5w-cvt.name": "CVT · передний привод",
-  "text.fuel.direct-injection.name": "Непосредственный впрыск бензина (GDI)"
+  "text.fuel.direct-injection.name": "Непосредственный впрыск бензина (GDI)",
+  "text.vehicle.model.geely-ck-mr479qa.name": "Geely CK (2008)",
+  "text.vehicle.model.geely-ck-mr479qa.note": "Седан 1.5 MR479QA, передний привод, механическая дроссельная заслонка и отдельный РХХ.",
+  "text.vehicle.model.geely-ck-mr479qa.diagnostics": "Многоточечный впрыск; шаговый регулятор обходного воздуха. Номер установленного блока не определён; универсальный OBD-II не заявлен.",
+  "text.engine.geely-mr479qa.name": "MR479QA · 1.5 DOHC 16V MPI",
+  "text.engine.geely-mr479qa.service-source": "Geely MR479QA · шаговый регулятор холостого хода",
+  "text.ecu.geely-mr479qa.name": "Geely · управление MPI (семейство M7.9.7, номер не установлен)",
+  "text.gearbox.geely-ck-5mt.name": "5-ступенчатая МКПП · передний привод"
 }

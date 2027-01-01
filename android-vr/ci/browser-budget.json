@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "profile": "W204-cedia-gdi-cvt",
+  "profile": "W205-geely-ck-idle",
   "families": {
+    "idle": [
+      "order.0043"
+    ],
     "gdi": [
       "order.0042"
     ],
     "vvt": [
       "order.0041"
-    ],
-    "injector": [
-      "order.0036"
     ]
   },
   "systems": {

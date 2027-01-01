@@ -113,6 +113,7 @@
       "servicePower": true,
       "ntcSnapshot": true,
       "vvtWork": true,
+      "idleWork": true,
       "gdiWork": true
     },
     "ui": {
@@ -193,6 +194,8 @@
     "keService": true,
     "mappedService": true,
     "vvtService": true,
+    "idleService": true,
+    "idleConnector": true,
     "gdiService": true,
     "gdiGauge": true
   },

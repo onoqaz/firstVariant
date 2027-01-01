@@ -26,5 +26,9 @@
   "ecu.mitsubishi-4g93-gdi": {
     "nameTextUid": "text.ecu.mitsubishi-4g93-gdi.name",
     "source": "https://tech.mirage-performance.com/Manuals/Lancer/Lancer_1996-99_AU_FSM/tim/1/1p115.pdf#page=37"
+  },
+  "ecu.geely-mr479qa": {
+    "nameTextUid": "text.ecu.geely-mr479qa.name",
+    "source": "https://www.manualslib.com/manual/1217000/Geely-Mr479q.html?page=188"
   }
 }

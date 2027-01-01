@@ -262,5 +262,14 @@
         "uid": "order.0042"
       }
     ]
+  },
+  {
+    "name": "idle",
+    "spec": "idle.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0043"
+      }
+    ]
   }
 ]

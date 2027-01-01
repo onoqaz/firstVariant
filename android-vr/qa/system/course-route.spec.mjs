@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="31"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-31').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','31');
- const m31=material.getByTestId('course-source-text');for(const label of ['CVT: отношение шкивов и проскальзывание','n первичного / n вторичного','не причинный диагноз'])await expect(m31).toContainText(label);
- const fig=m31.locator('[data-course-figure="module_31/fig_06_cvt_ratio_channels.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m31-cvt-ratio-channels',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="21"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-21').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','21');
+ const m21=material.getByTestId('course-source-text');for(const label of ['Тросовый дроссель и регулятор холостого хода','РХХ — исполнительный механизм','команда не измеряет ход'])await expect(m21).toContainText(label);
+ const fig=m21.locator('[data-course-figure="module_21/fig_09_idle_air_control.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m21-idle-air-control',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });
