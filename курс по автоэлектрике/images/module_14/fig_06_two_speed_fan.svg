@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="title desc">
+<title id="title">Две ступени электровентилятора: команда, питание и поток</title>
+<desc id="desc">Функциональная схема: два отдельных силовых тракта, низкая и высокая ступени, общий результат — поток воздуха через радиатор. Не распиновка.</desc>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a6c9c4"/></marker></defs>
+<rect width="800" height="430" rx="18" fill="#172b30"/>
+<g font-family="Arial,sans-serif" fill="#edf3e9" text-anchor="middle">
+<text x="400" y="36" font-size="23" font-weight="bold">Chery A15 · две ступени охлаждения</text>
+<rect x="40" y="62" width="720" height="49" rx="10" fill="#354e50" stroke="#92b4ae"/>
+<text x="400" y="93" font-size="18">Условия работы → запрос соответствующей ступени</text>
+<g stroke="#a6c9c4" stroke-width="3" fill="none" marker-end="url(#arr)"><path d="M210 111V139"/><path d="M590 111V139"/><path d="M210 203V235H314"/><path d="M590 203V235H486"/><path d="M400 289V318"/></g>
+<rect x="48" y="139" width="324" height="64" rx="10" fill="#284b46" stroke="#8ec7a8"/>
+<text x="210" y="164" font-size="19" font-weight="bold">Малая скорость · J70</text><text x="210" y="187" font-size="15">Защита и силовая ветвь</text>
+<rect x="428" y="139" width="324" height="64" rx="10" fill="#4a4433" stroke="#dcc183"/>
+<text x="590" y="164" font-size="19" font-weight="bold">Высокая скорость · J69</text><text x="590" y="187" font-size="15">Защита и силовая ветвь</text>
+<rect x="314" y="214" width="172" height="75" rx="12" fill="#354e50" stroke="#a6c9c4"/><circle cx="350" cy="251" r="22" fill="#172b30" stroke="#92b4ae"/><path d="M350 251Q329 226 350 233Q361 237 350 251Q375 241 369 257Q364 268 350 251Q346 279 335 263Q331 254 350 251" fill="#a6c9c4"/><text x="422" y="247" font-size="16">Мотор</text><text x="422" y="266" font-size="15">и обдув</text>
+<rect x="160" y="318" width="480" height="49" rx="10" fill="#294448" stroke="#8dbeb3"/><text x="400" y="348" font-size="19">Фактический поток через радиатор</text>
+<text x="400" y="391" font-size="15" fill="#d4b978">Работа высокой ступени не доказывает работу низкой.</text>
+<text x="400" y="413" font-size="13" fill="#b4c9c4">Принцип, не распиновка: конкретную схему сверять по комплектации.</text>
+</g></svg>
