@@ -1,0 +1,31 @@
+name: Contact W213 post-release exploratory play
+on:
+  push:
+    branches: [contact/explore-w213]
+permissions:
+  contents: read
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: android-vr/qa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Play published W213, capture console and voluntary export
+        env:
+          EXPLORE_OUT: /tmp/contact-explore-results
+        run: node explore-w213.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w213-exploratory-observations
+          path: /tmp/contact-explore-results/
+          retention-days: 3
