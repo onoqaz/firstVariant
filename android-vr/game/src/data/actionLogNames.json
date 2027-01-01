@@ -130,7 +130,8 @@
       "sandbox-zone": true,
       "panel-ready": true,
       "panel-error": true,
-      "panel-wait": true
+      "panel-wait": true,
+      "runtime-observation": true
     },
     "world": {
       "interact": true,

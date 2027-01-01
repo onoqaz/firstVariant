@@ -30,6 +30,7 @@ type Mode='normal'|'practice'|'debug';
 type Kind=keyof typeof actionLogNames.events;
 export type ActionInput='key'|'touch'|'mouse'|'unknown';
 export type ActionOrigin={origin:'world'|'panel'|'popup'|'unknown';input:ActionInput;control?:string;target?:string;tab?:string};
+export type WorldObservation={pose:{x:number;y:number;z:number;yaw:number;pitch:number};zoneUid:string;targetDistance?:number};
 type Primitive=string|number|boolean|null;
 interface Data {[key:string]:Primitive|Data}
 export function actionSource(source?:ActionOrigin|null):Data{
@@ -122,7 +123,7 @@ function sandboxStage(s:SandboxState):Data{
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp','command','meterHeld','feelerHeld','tracerHeld','strobeHeld','meterDisplay','recorded','view']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp','command','meterHeld','feelerHeld','tracerHeld','strobeHeld','meterDisplay','recorded','view','pose','x','y','z','yaw','pitch','targetDistance','panelOpen','delayMs','durationMs']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){
@@ -209,9 +210,9 @@ export function createActionJournal(){
  const environment=(mode:Mode,s:GameState)=>{
   try{const view=viewport(),key=JSON.stringify(view);if(key!==lastViewport){lastViewport=key;append(mode,'ui','environment',s,{viewport:view});}}catch{/* no game impact */}
  };
- const miss=(mode:Mode,s:GameState,source:ActionOrigin)=>{
+ const miss=(mode:Mode,s:GameState,source:ActionOrigin,observation?:WorldObservation)=>{
   const now=performance.now();if(now-lastMissAt<750)return;lastMissAt=now;
-  append(mode,'world','interaction-miss',s,{...actionSource(source),outcome:'not-applied',reason:'no-target'});
+  append(mode,'world','interaction-miss',s,{...actionSource(source),...observation,outcome:'not-applied',reason:'no-target'});
  };
  const action=(mode:Mode,a:Action,before:GameState,after:GameState,outcome:'applied'|'feedback-only'|'unchanged'|'not-applied',feedback?:string,observed?:{value:number;unit:string}|null,source?:ActionOrigin)=>{
   try{

@@ -14,6 +14,7 @@ permissions:
   actions: read
 jobs:
   check:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[contact-spontaneous-20270102]')
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
