@@ -1,16 +1,15 @@
 {
   "schema": 1,
-  "profile": "W208-w210-egs",
+  "profile": "W209-passat-b6-dpf",
   "families": {
+    "dpf": [
+      "order.0047"
+    ],
+    "gdi": [
+      "order.0042"
+    ],
     "egs": [
       "order.0046"
-    ],
-    "ckp": [
-      "order.0039",
-      "order.0040"
-    ],
-    "drive": [
-      "order.0045"
     ]
   },
   "systems": {

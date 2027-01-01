@@ -158,5 +158,11 @@
   "text.hint.transmission-signal.broad": "Измерение у источника не гарантирует сигнал на входе блока.",
   "text.hint.transmission-signal.method": "Сравни один канал в одинаковом окне на обоих концах.",
   "text.hint.transmission-signal.retestBroad": "N2 и N3 наблюдают разные вращающиеся звенья.",
-  "text.hint.transmission-signal.retestMethod": "После сборки снова сопоставь сигналы и статус переключения."
+  "text.hint.transmission-signal.retestMethod": "После сборки снова сопоставь сигналы и статус переключения.",
+  "text.hint.dpf.goal": "Сравни перепад и показание G450 при одинаковом потоке.",
+  "text.hint.dpf.retestGoal": "Проверь тягу и совпадение двух показаний.",
+  "text.hint.dpf.broad": "Датчик перепада не измеряет массу сажи непосредственно.",
+  "text.hint.dpf.method": "Сопоставь независимый дифманометр, показание G450 и сигнал при отсутствии потока.",
+  "text.hint.dpf.retestBroad": "Новый фильтр не устраняет ошибку измерительного тракта.",
+  "text.hint.dpf.retestMethod": "Повтори рабочую точку после сборки."
 }

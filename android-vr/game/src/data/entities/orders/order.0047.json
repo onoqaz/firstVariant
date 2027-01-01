@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0047",
+  "vehicleUid": "vehicle.0047",
+  "faultUid": "fault.0047",
+  "skillUid": "skill.sensor",
+  "complaintTextUid": "text.complaint.cbabDpfOffset",
+  "quoteTextUid": "text.order.0047.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

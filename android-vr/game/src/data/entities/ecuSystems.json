@@ -42,5 +42,9 @@
   "ecu.mercedes-me-sfi-m112": {
     "nameTextUid": "text.ecu.mercedes-me-sfi-m112.name",
     "source": "https://diagnostdata.com/mercedes-benz/e-class/w210s210-facelift-1999-2003/remont/electrical-system-engine-210-chassis/me-sfi-ignition-system-function-gf1512-p-0001f/me-sfi-ignition-system-function-gf1512-p-0001f/"
+  },
+  "ecu.vw-edc17-cbab": {
+    "nameTextUid": "text.ecu.vw-edc17-cbab.name",
+    "source": "https://alflash.com.ua/avtovideo/library_wv/pdf/403_cr_tdi_2_0.pdf#page=5"
   }
 }

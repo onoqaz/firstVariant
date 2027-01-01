@@ -271,5 +271,23 @@
     "serviceSource": "https://mercedes-bulgaria.com/Download/repairs/Diagnostic/Chassis%20and%20Drivetrain/Electronic%20Automatic%20Transmission%20Control-ETC/Models%20129%2C%20140%2C%20163%2C%20170%2C%20202%2C%20208%2C%20210%2C%20722.6.pdf#page=45",
     "serviceSourceLabelTextUid": "text.engine.mercedes-m112-941.service-source",
     "ecuUid": "ecu.mercedes-me-sfi-m112"
+  },
+  "engine.vw-cbab": {
+    "nameTextUid": "text.engine.vw-cbab.name",
+    "fuelUid": "fuel.diesel-common-rail",
+    "ignitionUid": "ignition.compression",
+    "displacementCc": 1968,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 103,
+    "torqueNm": 320,
+    "boreMm": 81,
+    "strokeMm": 95.5,
+    "compressionRatio": 16.5,
+    "source": "https://www.volkswagen-newsroom.com/en/engine-versions-passat-b6-profile-19551",
+    "dimensionsSource": "https://alflash.com.ua/avtovideo/library_wv/pdf/403_cr_tdi_2_0.pdf#page=5",
+    "serviceSource": "https://alflash.com.ua/avtovideo/library_wv/pdf/403_cr_tdi_2_0.pdf#page=54",
+    "serviceSourceLabelTextUid": "text.engine.vw-cbab.service-source",
+    "ecuUid": "ecu.vw-edc17-cbab"
   }
 }

@@ -125,5 +125,14 @@
   "text.engine.mercedes-m112-941.service-source": "Mercedes-Benz · ETC 722.6",
   "text.ecu.mercedes-me-sfi-m112.name": "Mercedes-Benz ME-SFI · M112",
   "text.gearbox.mercedes-7226.name": "722.6 · 5-ступенчатая АКПП",
-  "text.ignition.dual-spark.name": "Две свечи на цилиндр · сдвоенные катушки"
+  "text.ignition.dual-spark.name": "Две свечи на цилиндр · сдвоенные катушки",
+  "text.vehicle.model.vw-passat-b6-cbab.name": "Volkswagen Passat B6 Variant 2.0 TDI (2009)",
+  "text.vehicle.model.vw-passat-b6-cbab.note": "CBAB · 103 кВт, передний привод, DSG 02E, сажевый фильтр. Дизель; нет свечей искрового зажигания.",
+  "text.vehicle.model.vw-passat-b6-cbab.diagnostics": "EDC17 · Common Rail с пьезофорсунками, G450 и DPF. Архив сухой, без действий с реальным высоким давлением или выпуском.",
+  "text.engine.vw-cbab.name": "CBAB · 2.0 TDI Common Rail",
+  "text.engine.vw-cbab.service-source": "Volkswagen · SSP 403, G450 и DPF",
+  "text.ecu.vw-edc17-cbab.name": "Bosch EDC17 · CBAB",
+  "text.gearbox.vw-02e-dsg.name": "02E · 6-ступенчатая DSG",
+  "text.ignition.compression.name": "Воспламенение от сжатия · свечи накаливания",
+  "text.fuel.diesel-common-rail.name": "Дизельный Common Rail · пьезофорсунки"
 }

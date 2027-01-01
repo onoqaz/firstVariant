@@ -268,5 +268,24 @@
     "noteTextUid": "text.vehicle.model.mercedes-w210-e320.note",
     "historySource": "https://media.mercedes-benz.com/en/article/80c034f7-82c7-4232-8530-f6176b63405c",
     "diagnosticsTextUid": "text.vehicle.model.mercedes-w210-e320.diagnostics"
+  },
+  "vehicle.model.vw-passat-b6-cbab": {
+    "nameTextUid": "text.vehicle.model.vw-passat-b6-cbab.name",
+    "engineUid": "engine.vw-cbab",
+    "transmissionUid": "gearbox.vw-02e-dsg",
+    "bodyProfile": "wagon",
+    "visualStyle": "passat-b6",
+    "compatibleFamilyUids": [
+      "family.dpf"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.vw-passat-b6-cbab.note",
+    "historySource": "https://www.volkswagen-newsroom.com/en/engine-versions-passat-b6-profile-19551",
+    "diagnosticsTextUid": "text.vehicle.model.vw-passat-b6-cbab.diagnostics"
   }
 }

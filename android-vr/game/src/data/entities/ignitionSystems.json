@@ -16,5 +16,8 @@
   },
   "ignition.dual-spark": {
     "nameTextUid": "text.ignition.dual-spark.name"
+  },
+  "ignition.compression": {
+    "nameTextUid": "text.ignition.compression.name"
   }
 }

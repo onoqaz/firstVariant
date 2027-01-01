@@ -13,5 +13,8 @@
   },
   "fuel.direct-injection": {
     "nameTextUid": "text.fuel.direct-injection.name"
+  },
+  "fuel.diesel-common-rail": {
+    "nameTextUid": "text.fuel.diesel-common-rail.name"
   }
 }

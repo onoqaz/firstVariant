@@ -53,5 +53,10 @@
     "nameTextUid": "text.gearbox.mercedes-7226.name",
     "source": "https://mercedes-bulgaria.com/Download/repairs/Diagnostic/Chassis%20and%20Drivetrain/Electronic%20Automatic%20Transmission%20Control-ETC/Models%20129%2C%20140%2C%20163%2C%20170%2C%20202%2C%20208%2C%20210%2C%20722.6.pdf#page=45",
     "kind": "automatic"
+  },
+  "gearbox.vw-02e-dsg": {
+    "nameTextUid": "text.gearbox.vw-02e-dsg.name",
+    "kind": "automatic",
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2019/06/VW-Passat-Variant-2009-UK.pdf#page=17"
   }
 }
