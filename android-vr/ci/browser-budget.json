@@ -1,12 +1,15 @@
 {
   "schema": 1,
-  "profile": "W169-carb-float-A20",
+  "profile": "W170-carb-metering-A21",
   "families": {},
   "systems": {
     "sandbox-fuel": [
       "all"
     ],
     "sandbox-focused": [
+      "all"
+    ],
+    "sandbox-intake": [
       "all"
     ],
     "course-route": [

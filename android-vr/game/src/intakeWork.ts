@@ -1,5 +1,5 @@
 // Pressure-free virtual intake fixture, normalized airflow and fuel units.
-// The carburetor meters nominal air/fuel; a downstream leak adds air without
+// Fuel metering is an input; a downstream leak adds air without
 // matching fuel in the affected runner. These ratios are not real thresholds.
 import data from './data/diagnosticSandbox.json';
 import {withMember,uniqueSubset} from './assemblyKit';
@@ -13,9 +13,9 @@ export const INTAKE_ZONES=INTAKE.zones as SmokeZone[];
 export const intakeInitial=():IntakeWork=>({removed:null,replaced:[]});
 export const intakeOpen=(w:IntakeWork)=>w.removed!==null;
 export const intakeLeaks=(w:IntakeWork,f:IntakeFault,zone:SmokeZone)=>!!f&&f.zone===zone&&!w.replaced.includes(zone);
-export function intakeMixture(w:IntakeWork,f:IntakeFault,cylinder:number,meteredAir:number,fuelPresent:boolean){
+export function intakeMixture(w:IntakeWork,f:IntakeFault,cylinder:number,meteredAir:number,meteredFuel:number){
  const unmeteredAir=f?.cylinder===cylinder&&meteredAir>0&&intakeLeaks(w,f,f.zone)?f.extraAir:0;
- const air=meteredAir+unmeteredAir,fuel=fuelPresent?INTAKE.nominalFuel:0;
+ const air=meteredAir+unmeteredAir,fuel=meteredFuel;
  const ratio=fuel>0?air/fuel:null;
  return {air,meteredAir,unmeteredAir,fuel,ratio,mixtureOK:ratio!==null&&ratio>=INTAKE.mixtureMin&&ratio<=INTAKE.mixtureMax};
 }

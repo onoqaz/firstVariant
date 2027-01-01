@@ -477,6 +477,24 @@
       "chargeFault": null,
       "lampFault": null,
       "carbNeedleClosed": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.noStart.carbMetering",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "carbNeedleClosed": false,
+      "carbMeteringRestricted": true
     }
   ],
   "nodes": {
@@ -628,7 +646,8 @@
     "nominalFuel": 100,
     "nominalAirMax": 125,
     "mixtureMin": 0.75,
-    "mixtureMax": 1.25
+    "mixtureMax": 1.25,
+    "restrictedFuel": 25
   },
   "oil": {
     "minimum": 30,
