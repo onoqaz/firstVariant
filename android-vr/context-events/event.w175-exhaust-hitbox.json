@@ -1,0 +1,14 @@
+{
+  "uid": "event.w175-exhaust-hitbox",
+  "entity": "work.game.sandbox",
+  "op": 2,
+  "state": "active",
+  "summary": "Непрерывная прозрачная область касания закрытого узла глушителя.",
+  "reason": "Actual tap попадал между двумя нарисованными частями группы, фон перехватывал pointer events; не менять механику и не форсировать тест.",
+  "ref": "d2e70da7c2b5a283ec857187dde14cf366508061",
+  "next": "Повторить normal2, intake4, reader1; предыдущие fuel/timing прошли на первом пакете.",
+  "related": [
+    "work.game.sandbox"
+  ],
+  "at": "2027-01-01T05:38:03.288Z"
+}

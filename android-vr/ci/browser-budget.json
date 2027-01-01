@@ -1,14 +1,8 @@
 {
   "schema": 1,
-  "profile": "W175-exhaust-restriction-A26-TD",
+  "profile": "W175-exhaust-hitbox-A26-TD",
   "families": {},
   "systems": {
-    "sandbox-timing": [
-      "all"
-    ],
-    "sandbox-fuel": [
-      "all"
-    ],
     "course-route": [
       "all"
     ],
