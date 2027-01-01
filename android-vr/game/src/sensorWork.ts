@@ -17,7 +17,7 @@ export function sensorWorkReduce(w:SensorWork,a:SensorWorkAction,safe:boolean){
   return reply(SENSOR_CONTACTS[a.part].label+': разъединён.',{...w,disconnected:a.part});
  }
  if(!w.disconnected)return reply('Сначала разъедини выбранный контакт.');
- if(a.type==='replace')return reply('Совместимая клемма установлена. Соедини контакт.',{...w,serviced:withMember(w.serviced,w.disconnected)});
+ if(a.type==='replace')return reply('Совместимая клемма установлена, соединение собрано.',{...w,serviced:withMember(w.serviced,w.disconnected),disconnected:null});
  return reply('Соединение собрано. Включи питание и проверь сигналы A/B.',{...w,disconnected:null});
 }
 export const validSensorWork=(w:SensorWork)=>!!w&&(w.disconnected===null||parts.includes(w.disconnected))&&uniqueSubset(w.serviced,parts);

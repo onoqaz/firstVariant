@@ -1,17 +1,13 @@
 {
   "schema": 1,
-  "profile": "W189-ect-free-reopen-instrument",
+  "profile": "W190-sensor-contact-free-repair",
   "families": {
-    "ntc": [
-      "order.0022",
-      "order.0023"
+    "sensor": [
+      "order.0020",
+      "order.0021"
     ]
   },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }
