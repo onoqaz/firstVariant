@@ -127,7 +127,10 @@
       "popup-open": true,
       "popup-close": true,
       "village-lamp-action": true,
-      "sandbox-zone": true
+      "sandbox-zone": true,
+      "panel-ready": true,
+      "panel-error": true,
+      "panel-wait": true
     },
     "world": {
       "interact": true,

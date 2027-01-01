@@ -40,6 +40,7 @@ SYSTEMS={
  "course-labs":(["CourseLabs: three schematic schools on narrow touch and keyboard"],3),
  "cafe":(["Cafe adapter: real conversation, wrong cable, functional recheck and one reward"],1),
  "career-tuning":(["Normal tuning career: physical desk, earned lab admission, two contracts and honest referral"],5),
+ "panel-resilience":(["Lazy panel recovery: actual E interaction, unavailable chunk, preserved career and reopening"],2),
  "career-purchase":(["Normal purchase career: physical sources and independent report at the buyer"],2),
  "career-compatibility":(["Normal donor career: physical specimen, desk fitment, wrong candidate and one reward"],2),
  "course-route":(["Course route: read-only first reading, required evidence and cross-module navigation"],1),

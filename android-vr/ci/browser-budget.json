@@ -1,13 +1,18 @@
 {
   "schema": 1,
-  "profile": "W211-L-mixture-layout-requalification",
-  "families": {
-    "mixture": [
-      "order.0010",
-      "order.0011"
+  "profile": "W212-panel-resilience",
+  "families": {},
+  "systems": {
+    "panel-resilience": [
+      "all"
+    ],
+    "career-compatibility": [
+      "all"
+    ],
+    "course-route": [
+      "all"
     ]
   },
-  "systems": {},
   "smoke": true,
   "course": "none"
 }
