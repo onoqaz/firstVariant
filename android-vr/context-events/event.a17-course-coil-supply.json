@@ -1,0 +1,15 @@
+{
+  "uid": "event.a17.course.coil.supply",
+  "entity": "work.course.editorial",
+  "op": 2,
+  "state": "active",
+  "summary": "М22: 15 питание, 1 коммутируемая сторона, первичный ток и искровой разряд",
+  "reason": "Отличить отсутствие питания от дефекта катушки и команду от фактической энергии; HELLA, Pico AGT-399/162; Q/A и две SVG согласованы",
+  "ref": "658e4b79d4ab7c0a8521da08f121f313255fc667",
+  "next": "Квалифицировать М22 и обе SVG в общем game release",
+  "related": [
+    "course.M22",
+    "course.M05"
+  ],
+  "at": "2027-01-01T00:46:00.239Z"
+}
