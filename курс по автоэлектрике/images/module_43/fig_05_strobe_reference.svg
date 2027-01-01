@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="350" viewBox="0 0 720 350" role="img" aria-labelledby="title desc">
+<title id="title">Стробоскоп: импульс и момент искры</title>
+<desc id="desc">Синхронная вспышка по событию выбранного цилиндра показывает положение метки коленвала относительно указателя. Кинематически вал распределителя вращается вдвое медленнее. Не инструкция подключения или регулировки.</desc>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#94bcc5"/></marker>
+ <style>
+ text{font-family:DejaVu Sans,Arial,sans-serif;fill:#e8f2f0;font-size:15px}
+ .title{font-size:22px;font-weight:700;fill:#f7d489}.heading{font-size:16px;font-weight:700}
+ .note{font-size:13px;fill:#afc8c9}.link{fill:none;stroke:#94bcc5;stroke-width:2;stroke-dasharray:5 3;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="720" height="350" rx="12" fill="#10262e"/>
+<text class="title" x="360" y="32" text-anchor="middle">Стробоскоп: импульс и момент искры</text>
+<text class="note" x="360" y="52" text-anchor="middle">Условный принцип наблюдения, не схема подключения</text>
+<g data-stage="pickup">
+ <rect x="18" y="69" width="200" height="107" rx="9" fill="#183842" stroke="#81aaa9"/>
+ <text class="heading" x="118" y="91" text-anchor="middle">Выбранный цилиндр</text>
+ <path d="M36 126H76L85 110L96 145L110 126H200" fill="none" stroke="#81c6b8" stroke-width="3"/>
+ <text class="note" x="118" y="160" text-anchor="middle">обнаружен импульс</text>
+</g>
+<path class="link" d="M220 123H252"/>
+<g data-stage="flash">
+ <rect x="254" y="69" width="145" height="107" rx="9" fill="#183842" stroke="#81aaa9"/>
+ <text class="heading" x="326.5" y="91" text-anchor="middle">Вспышка</text>
+ <path d="M327 99L309 128H324L317 149L348 117H332Z" fill="#f7d489"/>
+ <text class="note" x="326.5" y="160" text-anchor="middle">в момент импульса</text>
+</g>
+<path class="link" d="M401 123H433"/>
+<g data-stage="reference">
+ <rect x="435" y="69" width="267" height="107" rx="9" fill="#183842" stroke="#81aaa9"/>
+ <text class="heading" x="568.5" y="91" text-anchor="middle">Метка коленвала</text>
+ <path d="M453 125H684 M568 107V139" fill="none" stroke="#94bcc5" stroke-width="2.5"/>
+ <path d="M513 117V134" stroke="#f7d489" stroke-width="4"/>
+ <circle cx="513" cy="125" r="5" fill="#f7d489"/>
+ <text class="note" x="453" y="152">до ВМТ +</text><text class="note" x="568" y="152" text-anchor="middle">0°</text><text class="note" x="684" y="152" text-anchor="end">после ВМТ −</text>
+ <text class="note" x="568" y="166" text-anchor="middle">шкала проверена</text>
+</g>
+<rect x="18" y="188" width="684" height="39" rx="7" fill="#25464e" stroke="#91aaa5"/>
+<text x="360" y="204" font-weight="700" text-anchor="middle">Вспышка ≠ доказательство воспламенения смеси</text>
+<text class="note" x="360" y="219" text-anchor="middle">Нужны правильный цилиндр, фазовая опора и режим.</text>
+<text class="heading" x="18" y="251">Четырёхтактный цикл · два разных угла</text>
+<g data-shaft="crank">
+ <text x="18" y="275" font-weight="700">Коленвал</text>
+ <rect x="155" y="263" width="450" height="17" rx="4" fill="#81c6b8"/>
+ <path d="M380 263V280" stroke="#10262e" stroke-width="2"/>
+ <text x="615" y="277" font-weight="700">720°</text>
+</g>
+<g data-shaft="distributor">
+ <text x="18" y="306" font-weight="700">Трамблёр</text>
+ <rect x="155" y="294" width="225" height="17" rx="4" fill="#f7d489"/>
+ <text x="390" y="308" font-weight="700">360°</text>
+</g>
+<text class="note" x="18" y="334">10° вала распределителя = 20° коленвала. УЗСК — интервал, не УОЗ.</text>
+</svg>
