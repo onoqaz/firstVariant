@@ -16,6 +16,13 @@ export const ignitionOpen=(w:IgnitionWork)=>w.capOpen||w.stage!=='idle';
 const ignitionPartFailed=(w:IgnitionWork,target:IgnitionTarget,fault:Fault|undefined)=>IGNITION_COMPONENTS[target].fault===fault&&!w.serviced.includes(target);
 // The same two mechanical positions are used on the isolated specimen and in the virtual primary cycle.
 const breakerConducts=(w:IgnitionWork,fault:Fault|undefined,cam:IgnitionWork['cam'])=>cam==='closed'&&!ignitionPartFailed(w,'breaker',fault);
+// Only the isolated classic specimen; numbers belong to the fictional model.
+export function ignitionSpecimenResistance(w:IgnitionWork,fault:Fault|undefined):number|null{
+ if(w.stage!=='removed'||!w.target||w.target==='module'||w.target==='lead')return null;
+ const profile=data.bench[w.target];
+ if(w.target==='breaker')return breakerConducts(w,fault,w.cam)?profile.healthyOhms:null;
+ return ignitionPartFailed(w,w.target,fault)?profile.failedOhms:profile.healthyOhms;
+}
 export function ignitionPrimaryCycle(w:IgnitionWork,fault:Fault|undefined,supplied:boolean){
  const winding=!ignitionPartFailed(w,'coil',fault),accumulated=supplied&&winding&&breakerConducts(w,fault,'closed');
  return accumulated&&!breakerConducts(w,fault,'open');

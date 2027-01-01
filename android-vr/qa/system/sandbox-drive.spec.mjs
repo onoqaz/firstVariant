@@ -36,8 +36,8 @@ test('Whole vehicle: four no-start and two rough-running cases, physical repairs
  await click('sandbox-zone-mechanical');await click('sandbox-compression');await expect(id('sandbox-message')).toContainText('четырёх цилиндров');
  await click('bag-open-panel');await click('bag-meter');await click('lab-mode-V');await click('lab-diagram-starterPlus');await click('lab-diagram-starterMinus');await expect(id('lab-meter-reading')).toHaveText('10.96 В');
  await click('lab-mode-off');await click('sandbox-start');await click('sandbox-power');
- await click('sandbox-zone-ignition');await click('sandbox-ignition-remove-coil');await click('sandbox-ignition-probe-a');await click('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-reading')).toContainText('OL');
- await click('sandbox-ignition-clear');await click('sandbox-ignition-original');await click('sandbox-ignition-install');await click('sandbox-power');await click('sandbox-start');await state('cranking');
+ await click('sandbox-zone-ignition');await click('sandbox-ignition-remove-coil');await click('lab-mode-ohm');await click('lab-diagram-ignitionBenchA');await click('lab-diagram-ignitionBenchB');await expect(id('lab-meter-reading')).toContainText('OL');
+ await click('lab-mode-off');await click('sandbox-ignition-original');await click('sandbox-ignition-install');await click('sandbox-power');await click('sandbox-start');await state('cranking');
  // Persist the same hidden case across reload and use real mobile input to reopen.
  await click('sandbox-start');await click('sandbox-close');await page.reload();await expect(id('workshop-canvas')).toHaveAttribute('data-ready','true');await expect(id('save-writer')).toHaveAttribute('data-mode',/owner|guarded/);
  await page.setViewportSize({width:390,height:844});await openCar(page,true);

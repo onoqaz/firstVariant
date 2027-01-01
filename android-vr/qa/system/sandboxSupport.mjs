@@ -27,7 +27,7 @@ export async function debugSandboxCase(page,index,complaint='Мотор трои
 }
 export async function sandboxTap(page,n,touch=true){
  const target=page.getByTestId(n),perform=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});
- if((n.startsWith('lab-mode-')||n==='lab-record')&&!(await target.isVisible()))await perform(page.getByTestId('lab-meter-toggle'));
+ if((n.startsWith('lab-mode-')||n==='lab-record'||n==='lab-clear')&&!(await target.isVisible()))await perform(page.getByTestId('lab-meter-toggle'));
  await perform(target);
 }
 export const sandboxControls=page=>{

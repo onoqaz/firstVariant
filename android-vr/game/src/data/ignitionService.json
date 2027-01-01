@@ -24,6 +24,13 @@
       "fault": "ignitionRotor"
     }
   },
+  "bench": {
+    "breaker": {"healthyOhms": 0.10, "failedOhms": null},
+    "coil": {"healthyOhms": 3.20, "failedOhms": null},
+    "rotor": {"healthyOhms": 0.10, "failedOhms": null},
+    "condenser": {"healthyOhms": null, "failedOhms": 0.10},
+    "scope": "Условные сопротивления только игровых снятых деталей; конденсатор — установившийся DC, не проверка ёмкости, изоляции или работы под напряжением."
+  },
   "source": {
     "engine": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=5",
     "distributor": "https://ride-classic.com/sites/default/files/books/2020-07/instrukciya-po-ekspl-vaz-2101.pdf#page=22",

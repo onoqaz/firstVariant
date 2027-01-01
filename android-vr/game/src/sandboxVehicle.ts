@@ -12,7 +12,7 @@ import {contactInitial,contactOpen,contactResolved,contactReduce,validContactWor
 import {chargeFixture,type ChargeFault} from './chargeModel';
 import {chargeWorkInitial,chargeWorkResolved,chargeWorkReduce,validChargeWork,type ChargeWork,type ChargeWorkAction} from './chargeWork';
 import {batteryInitial,batteryReduce,validBatteryWork,type BatteryAction,type BatteryWork} from './batteryWork';
-import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionContinuity,ignitionPrimaryCycle,validIgnitionWork,type IgnitionAction,type IgnitionWork} from './ignitionWork';
+import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionSpecimenResistance,ignitionPrimaryCycle,validIgnitionWork,type IgnitionAction,type IgnitionWork} from './ignitionWork';
 import {CYLINDERS,secondaryInitial,secondaryOpen,secondarySpark,secondaryLeadOhms,secondaryReduce,validSecondary,type SecondaryWork,type SecondaryAction,type SecondaryFault} from './secondaryIgnition';
 import {valveInitial,VALVE,cylinderMechanics,valveReduce,validValve,type ValveAction,type ValveWork,type ValveFault} from './valveMechanics';
 import {coolingInitial,coolingOpen,coolingHot,coolingReady,coolingReduce,coolingBenchMoves,radiatorCapacity,validCooling,type CoolingWork,type CoolingFault,type CoolingAction} from './coolingWork';
@@ -25,9 +25,10 @@ export const SANDBOX=data;
 export const sandboxVehicleName=()=>text(models[data.vehicleModelUid as keyof typeof models].nameTextUid as TextUid);
 export const secondaryLeadPoints=['secondaryLeadA','secondaryLeadB'] as const;
 export const fuseTestPoints=['fuseTestA','fuseTestB'] as const;
+export const ignitionBenchPoints=['ignitionBenchA','ignitionBenchB'] as const;
 export const switchTestPoints=['switchTestA','switchTestB'] as const;
 const electricalPoints={...data.nodes,...data.lighting.fusePoints,...data.lighting.switchPoints,...data.starting.controlPoints,starterMotor:data.starting.motorPoint,ignitionSupplyIn:data.ignition.supplyPoint};
-export const sandboxPointLabels:Record<string,string>={...Object.fromEntries(Object.entries(electricalPoints).map(([id,row])=>[id,text(row.labelTextUid as TextUid)])),secondaryLeadA:text('text.sandbox.secondary.leadA'),secondaryLeadB:text('text.sandbox.secondary.leadB'),fuseTestA:text('text.sandbox.fuse.testA'),fuseTestB:text('text.sandbox.fuse.testB'),switchTestA:text('text.sandbox.switch.testA'),switchTestB:text('text.sandbox.switch.testB')};
+export const sandboxPointLabels:Record<string,string>={...Object.fromEntries(Object.entries(electricalPoints).map(([id,row])=>[id,text(row.labelTextUid as TextUid)])),ignitionBenchA:text('text.sandbox.ignition.benchA'),ignitionBenchB:text('text.sandbox.ignition.benchB'),secondaryLeadA:text('text.sandbox.secondary.leadA'),secondaryLeadB:text('text.sandbox.secondary.leadB'),fuseTestA:text('text.sandbox.fuse.testA'),fuseTestB:text('text.sandbox.fuse.testB'),switchTestA:text('text.sandbox.switch.testA'),switchTestB:text('text.sandbox.switch.testB')};
 export const sandboxWireLabels:Record<string,string>={starter:text('text.sandbox.starterWire'),lamp:text('text.sandbox.lampWire'),leftLamp:text('text.sandbox.leftLampWire')};
 type EngineState='stopped'|'blocked'|'noCrank'|'cranking'|'rough'|'running';
 // Closed virtual component; no real fluid or service procedure. The old
@@ -177,11 +178,11 @@ export const sandboxLeakAt=(s:SandboxState,zone:SmokeZone)=>intakeLeaks(intakeSt
 export const secondaryState=(s:SandboxState)=>s.secondary??secondaryInitial();
 const secondaryFault=(s:SandboxState)=>caseFor(s).secondaryFault as SecondaryFault;
 export const secondaryLeadAvailable=(s:SandboxState)=>s.isolated&&!s.command&&secondaryState(s).removed?.part==='lead';
-const sandboxResistancePair=(s:SandboxState):readonly [string,string]|undefined=>!s.isolated||s.command?undefined:lampFuseState(s).removed?fuseTestPoints:lampSwitchOpen(s)?switchTestPoints:secondaryLeadAvailable(s)?secondaryLeadPoints:undefined;
+const sandboxResistancePair=(s:SandboxState):readonly [string,string]|undefined=>!s.isolated||s.command?undefined:lampFuseState(s).removed?fuseTestPoints:lampSwitchOpen(s)?switchTestPoints:secondaryLeadAvailable(s)?secondaryLeadPoints:s.ignition.stage==='removed'?ignitionBenchPoints:undefined;
 export const sandboxResistance=(s:SandboxState):LabFixture['resistance']=>{
  const pair=sandboxResistancePair(s);if(!pair)return undefined;
  const fuse=lampFuseState(s).removed;
- return {pair,value:fuse?(lampFuseFailed(s,fuse)?null:0):lampSwitchOpen(s)?(s.switchBenchClosed?lampSwitchResistance(s):null):secondaryLeadOhms(secondaryState(s),secondaryFault(s)),isolated:true};
+ return {pair,value:fuse?(lampFuseFailed(s,fuse)?null:0):lampSwitchOpen(s)?(s.switchBenchClosed?lampSwitchResistance(s):null):pair===ignitionBenchPoints?ignitionSpecimenResistance(s.ignition,ignitionFault(s)):secondaryLeadOhms(secondaryState(s),secondaryFault(s)),isolated:true};
 };
 export const sandboxInitial=(index=0):SandboxState=>({index,done:false,isolated:false,command:false,meterHeld:false,meter:labMeterInitial(),battery:batteryInitial(),ignition:ignitionInitial(),records:[],message:text(complaintFor(index).initialTextUid as TextUid)});
 const caseFor=(s:SandboxState)=>data.cases[s.index];
@@ -232,7 +233,7 @@ export function sandboxSnapshot(s:SandboxState){
  const acVoltage=['batteryPlus','generatorPlus'].flatMap(positive=>['batteryMinus','engineGround'].map(ground=>({pair:[positive,ground] as const,value:charging.ripple})));
  const resistance=sandboxResistance(s);
  const fixture:LabFixture={acVoltage,points:{...(resistance?Object.fromEntries(resistance.pair.map(id=>[id,0])):{}),switchIn,switchOut,leftFuseIn:leftLamp.nodes.fuseIn,leftFuseOut:leftLamp.nodes.fuseOut,rightFuseIn:lamp.nodes.fuseIn,rightFuseOut:lamp.nodes.fuseOut,lampPlus:lamp.nodes.lampPlus,lampMinus:lamp.nodes.lampMinus,leftLampPlus:leftLamp.nodes.lampPlus,leftLampMinus:leftLamp.nodes.lampMinus,batteryPlus:canPower?supply:actual.emf,batteryMinus:0,starterPlus:canPower?(running?supply:actual.starterPlus):0,starterMinus:canPower?actual.starterMinus:0,startRequest:startActive?supply:0,starterControl:controlActive?supply:0,starterMotor:canPower?(motorPowered?actual.starterPlus:actual.starterMinus):0,ignitionSupplyIn:startRequested?supply:0,coilFeed:ignitionSupplied?supply:0,engineGround:canPower?actual.starterMinus:0,generatorPlus:canPower?(running?charging.generator:supply):0},wires:{starter:canPower?actual.current:0,lamp:lamp.mainCurrent,leftLamp:leftLamp.mainCurrent},...(resistance?{resistance}:{})};
- return {engine,canCrank,spark,fuel,compression,air,cylinders,lamp,leftLamp,lampReady,fixture,chargeReady,ignitionReading:ignitionContinuity(s.ignition,ignitionFault(s))};
+ return {engine,canCrank,spark,fuel,compression,air,cylinders,lamp,leftLamp,lampReady,fixture,chargeReady};
 }
 const probeFree=(s:SandboxState)=>!s.meter.red&&!s.meter.black&&!s.meter.wire&&!s.ignition.first&&!s.ignition.second;
 export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
@@ -240,7 +241,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
  if(a.type==='enter')return s;
  if(a.type==='next')return s.done&&s.index+1<data.cases.length?sandboxInitial(s.index+1):s;
  if(a.type==='retry')return s.done?s:sandboxInitial(s.index);
- if(a.type==='takeMeter')return {...s,meterHeld:true,meter:{...labMeterInitial(),mode:'V'}};
+ if(a.type==='takeMeter')return {...s,meterHeld:true,meter:{...labMeterInitial(),mode:'V'},ignition:{...s.ignition,first:null,second:null}};
  if(a.type==='returnMeter')return {...s,meterHeld:false,meter:labMeterInitial(),ignition:{...s.ignition,first:null,second:null}};
  if(a.type==='takeFeeler')return {...s,feelerHeld:true};
  if(a.type==='returnFeeler')return {...s,feelerHeld:false,valve:{...valveState(s),gauge:null,inserted:false}};
@@ -268,7 +269,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(a.action.type==='mode'&&a.action.mode==='ohm'&&!sandboxResistancePair(s))return say(text('text.sandbox.fuse.needIsolated'));
   if(a.action.type==='probe'&&!(s.meter.mode==='ohm'?sandboxResistancePair(s)?.includes(a.action.point):Object.hasOwn(electricalPoints,a.action.point)))return s;
   if(a.action.type==='clamp'&&!Object.hasOwn(sandboxWireLabels,a.action.wire))return s;
-  return {...s,meter:labMeterReduce(s.meter,a.action)};
+  return {...s,meter:labMeterReduce(s.meter,a.action),...((a.action.type==='mode'||a.action.type==='clear')?{ignition:{...s.ignition,first:null,second:null}}:{})};
  }
  if(a.type==='record'){
   const v=labRead(s.meter,model.fixture),open=labOpenCircuit(s.meter,model.fixture);if(!s.meterHeld||!v&&!open)return s;
@@ -306,7 +307,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   const w=lampFuseState(s);
   if(a.type==='fuseRemove'){
    if(!LAMP_SIDES.includes(a.side))return s;
-   if(w.removed||secondaryOpen(secondaryState(s))||lampSwitchOpen(s))return say(text('text.sandbox.fuse.otherSpecimen'));
+   if(w.removed||secondaryOpen(secondaryState(s))||lampSwitchOpen(s)||s.ignition.stage!=='idle')return say(text('text.sandbox.fuse.otherSpecimen'));
    return {...s,lampFuses:{...w,removed:a.side},message:text('text.sandbox.fuse.removed')};
   }
   if(!w.removed)return s;
@@ -343,9 +344,13 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
  }
  if(a.type==='ignition'){
   if(openFeed(s)==='ignition')return say(text('text.sandbox.assemble'));
-  if(a.action.type==='probe'&&(!s.meterHeld||s.meter.red||s.meter.black||s.meter.wire))return say(text('text.sandbox.needMeter'));
-  const r=ignitionReduce(s.ignition,a.action,ignitionFault(s),s.isolated&&!s.command&&!s.meter.red&&!s.meter.black&&!s.meter.wire);
-  return {...s,ignition:r.state,message:r.message};
+  if(a.action.type==='probe')return say(text('text.sandbox.needMeter'));
+  if(a.action.type==='remove'&&(lampFuseState(s).removed||lampSwitchOpen(s)||secondaryOpen(secondaryState(s))))return say(text('text.sandbox.fuse.otherSpecimen'));
+  // A mechanically moving isolated contact may be observed with the same ohmmeter attached.
+  const camWithProbes=a.action.type==='cam'&&s.ignition.target==='breaker'&&sandboxResistancePair(s)===ignitionBenchPoints&&s.meter.mode==='ohm'&&[s.meter.red,s.meter.black].every(p=>p===null||ignitionBenchPoints.some(id=>id===p))&&!s.meter.wire;
+  if(a.action.type==='fit'&&!probeFree(s))return say('Сними щупы перед установкой.');
+  const r=ignitionReduce(s.ignition,a.action,ignitionFault(s),s.isolated&&!s.command&&(camWithProbes||!s.meter.red&&!s.meter.black&&!s.meter.wire));
+  return {...s,ignition:r.state,...(s.ignition.stage==='removed'&&r.state.stage!=='removed'&&s.meter.mode==='ohm'?{meter:labMeterInitial()}:{}),message:r.message};
  }
  if(a.type==='observeCylinder'||a.type==='observeSpark'||a.type==='observeCompression'||a.type==='observeAir'){
   const c=model.cylinders.find(c=>c.cylinder===a.cylinder);if(!c)return s;
@@ -391,7 +396,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   return {...s,valve:r.state,message:r.message};
  }
  if(a.type==='secondary'){
-  if(lampFuseState(s).removed||lampSwitchOpen(s))return say(text('text.sandbox.fuse.otherSpecimen'));
+  if(lampFuseState(s).removed||lampSwitchOpen(s)||s.ignition.stage!=='idle')return say(text('text.sandbox.fuse.otherSpecimen'));
   const w=secondaryState(s),r=secondaryReduce(w,a.action,secondaryFault(s),s.isolated&&!s.command,probeFree(s));
   return {...s,secondary:r.state,...(!secondaryOpen(r.state)&&s.meter.mode==='ohm'?{meter:labMeterInitial()}:{}),message:r.message};
  }
@@ -413,7 +418,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
    return {...s,switchBenchClosed:!s.switchBenchClosed,message:text(s.switchBenchClosed?'text.sandbox.switch.testOff':'text.sandbox.switch.testOn')};
   }
   if(!probeFree(s))return say(text('text.sandbox.safe'));
-  if(a.action.type==='remove'&&(lampFuseState(s).removed||secondaryOpen(secondaryState(s))))return say(text('text.sandbox.fuse.otherSpecimen'));
+  if(a.action.type==='remove'&&(lampFuseState(s).removed||secondaryOpen(secondaryState(s))||s.ignition.stage!=='idle'))return say(text('text.sandbox.fuse.otherSpecimen'));
   const r=partSwap(lampSwitchState(s),a.action);if(!r)return s;
   return {...s,lampSwitch:r.state,...(r.event==='removed'||r.event==='installed'?{switchBenchClosed:false}:{}),...(r.event==='installed'&&s.meter.mode==='ohm'?{meter:labMeterInitial()}:{}),message:text(switchMessages[r.event])};
  }

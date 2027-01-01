@@ -1,14 +1,18 @@
 {
   "schema": 1,
-  "profile": "W167-breaker-A18",
+  "profile": "W168-ignition-meter-A19",
   "families": {},
   "systems": {
     "sandbox-ignition": [
       "breaker",
       "coil"
     ],
-    "sandbox-starting": [
-      "command"
+    "sandbox-lighting": [
+      "fuse",
+      "shared-switch"
+    ],
+    "sandbox-focused": [
+      "all"
     ],
     "course-route": [
       "all"
