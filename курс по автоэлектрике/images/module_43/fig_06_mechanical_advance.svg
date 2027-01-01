@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="title desc">
+<title id="title">Два механических регулятора — разные аргументы</title>
+<desc id="desc">Две условные зависимости дополнительного угла. Центробежная от частоты вращения вала, вакуумная от разрежения в определённой точке; обе могут иметь участок роста и предел. Никаких количественных характеристик.</desc>
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#91babd"/></marker>
+ <style>
+ text{font-family:DejaVu Sans,Arial,sans-serif;fill:#e5f1ef;font-size:15px}
+ .title{font-size:22px;font-weight:700;fill:#f7d489}.note{font-size:13px;fill:#acc8c6}.section{font-size:18px;font-weight:700}
+ .axis{stroke:#91babd;stroke-width:2;fill:none;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="720" height="360" rx="12" fill="#10262e"/>
+<text class="title" x="360" y="31" text-anchor="middle">Два регулятора — разные причины изменения УОЗ</text>
+<text class="note" x="360" y="52" text-anchor="middle">Условные формы · угол коленвала · без численных норм</text>
+<g data-regulator="centrifugal">
+ <rect x="18" y="67" width="332" height="220" rx="10" fill="#183842" stroke="#547c83"/>
+ <text class="section" x="184" y="93" text-anchor="middle">Центробежный</text>
+ <text class="note" x="30" y="116">Дополнительный угол</text>
+ <path class="axis" d="M50 235V126 M50 235H327"/>
+ <path data-curve="speed" d="M51 227H94Q113 226 123 208L200 152Q212 144 229 144H315" fill="none" stroke="#f7d489" stroke-width="4" stroke-linejoin="round"/>
+ <text class="note" x="315" y="136" text-anchor="end">Предел механизма</text>
+ <text x="185" y="260" text-anchor="middle" font-weight="700">Частота вращения вала</text>
+ <text class="note" x="185" y="278" text-anchor="middle">Грузики и пружины</text>
+</g>
+<g data-regulator="vacuum">
+ <rect x="370" y="67" width="332" height="220" rx="10" fill="#183842" stroke="#547c83"/>
+ <text class="section" x="536" y="93" text-anchor="middle">Вакуумный</text>
+ <text class="note" x="382" y="116">Дополнительный угол</text>
+ <path class="axis" d="M402 235V126 M402 235H679"/>
+ <path data-curve="pressure" d="M403 227H467L542 159Q552 150 569 150H667" fill="none" stroke="#81c6b8" stroke-width="4" stroke-linejoin="round"/>
+ <text class="note" x="667" y="142" text-anchor="end">Предел хода</text>
+ <text x="537" y="260" text-anchor="middle" font-weight="700">Модуль разрежения в отводе</text>
+ <text class="note" x="537" y="278" text-anchor="middle">Диафрагма и тяга</text>
+</g>
+<rect x="18" y="301" width="684" height="45" rx="8" fill="#25464e" stroke="#91aaa5"/>
+<text x="360" y="320" font-weight="700" text-anchor="middle">Нормальный угол на ХХ не доказывает обе зависимости.</text>
+<text class="note" x="360" y="338" text-anchor="middle">Разрежение в отводе и MAP во впускном коллекторе — не одно и то же измерение.</text>
+</svg>
