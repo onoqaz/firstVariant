@@ -40,7 +40,7 @@ export function toolGroups(s:GameState,c:Context):ToolGroup[]{
  const core:ToolDescriptor[]=[
   {id:'meter',icon:'V⎓',label:meterName(c.presentation),held:q=>c.physicalMapped?!!q.mappedWork?.meterHeld:q.tool,
    accessible:['Взять мультиметр','Убрать мультиметр'],disabled:c.physicalMapped?!!s.mappedWork?.meterPoint||s.phase==='done':!s.tool&&(noMeter(s.variant)||!jumperAllowsHandheld(s)||!!(s.lampMode&&(s.red||s.black))||!!s.injectorWork||c.physicalIgnition||c.physicalIgnitionUpgrade||!active(s)),
-   action:h=>c.physicalMapped?{type:'mappedWork',action:{type:h?'return':'take',tool:'meter'}}:{type:h?'returnTool':'takeTool'}},
+   action:h=>c.physicalMapped?{type:'mappedWork',action:{type:h?'return':'take',tool:'meter'}}:h?{type:'returnTool'}:{type:'takeTool'}},
   {id:'lamp',icon:'◉',iconClass:'lamp-icon',label:'Контрольная лампа 12 В',held:q=>!!q.lampMode,accessible:['Взять контрольную лампу','Убрать контрольку'],note:s.ownedLamp?'Куплена':'Не куплена',noteId:'lamp-owned',
    disabled:!s.lampMode&&(!controlLampAvailable(s)||!jumperAllowsHandheld(s)||!!(s.tool&&(s.red||s.black||s.clampWire))),action:h=>({type:h?'returnLamp':'takeLamp'})},
   {id:'jumper',icon:'⌁',label:'Защищённая перемычка',held:q=>!!q.jumper,accessible:['Взять перемычку','Убрать перемычку'],note:s.jumper?.first?(s.jumper.second?'Подключена к цепи':'1 зажим подключён'):undefined,
