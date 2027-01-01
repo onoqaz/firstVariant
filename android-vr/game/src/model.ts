@@ -28,7 +28,7 @@ import {isRelayUpgradeCase,relayUpgradeInitial,relayUpgradeReady,relayUpgradeVol
 import {isInjectorCase,injectorInitial,injectorOpen,injectorResolved,injectorReduce,injectorResult,injectorResultText,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
 export {isIgnitionCase} from './ignitionWork';
 import {jumperAvailable,jumperPoints,jumperEffect,jumperActive,jumperAttached,jumperInHand,jumperAllowsHandheld,relayContinuity,validJumper,type JumperState} from './diagnosticJumper';
-import {relayOpen,relayResolved,relayReduce,validRelayWork,type RelayWork,type RelayAction} from './relayWork';
+import {relayOpen,relayResolved,relayReduce,validRelayWork,relayComponentResistance,relayComponentExposed,isRelayComponentPoint,type RelayWork,type RelayAction} from './relayWork';
 import {failedEvidence,failedRetest,mentorEvidence,retestCondition} from './orderEvidence';
 import {EXTRA_POINTS,WIRES,meterPoints,meterModes,clampWires,isSpecialMeter,noMeter,readMeter,instrumentContext,instrumentLatest,validInstrumentRecord,pairPoints,sensorPartialValues,SENSOR_POINTS,sleepBranchPair,clampSetupFor,freshClamp,validClampSetup,type ClampSetup,type ExtraPoint,type ClampWire,type InstrumentMode,type InstrumentReading,type InstrumentUnit} from './instrument';
 import {PURCHASE_JOBS,purchaseInitial,purchaseReduce,validPurchase,type PurchaseCareer,type PurchaseAction} from './purchaseCareer';
@@ -151,13 +151,14 @@ export function relayRetestStatus(s:GameState){
 export const headlampBrightness=(s:GameState)=>lampFaultFor(s.variant)?classicLampSnapshot(s).mainRelative:relativeLampPower(lampVoltage(s));
 export const headlampPowered=(s:GameState)=>!isIgnitionCase(s.variant)&&!isIgnitionUpgradeCase(s.variant)&&!isInjectorCase(s.variant)&&!isGeneratorUpgradeCase(s.variant)&&!s.isolated&&(isRelayCase(s.variant)?lampVoltage(s)>.1:s.lights);
 export function starterVoltage(s:GameState):number { return Math.abs(voltage(s,'starterPlus','starterMinus')); }
+function relayResistance(s:GameState,red:Point,black:Point){return isRelayComponentPoint(red)||isRelayComponentPoint(black)?relayComponentResistance(s,red,black):relayContinuity(s,red,black);}
 export function meterReading(s:GameState):{value:number;unit:InstrumentUnit}|null{
- return readMeter(s,{classicVoltage:(red,black)=>voltage(s,red,black),lampVoltage:()=>lampVoltage(s),lampCurrent:()=>lampFaultFor(s.variant)?classicLampSnapshot(s).mainCurrent:undefined,relayResistance:(red,black)=>relayContinuity(s,red,black)===0?0:null});
+ return readMeter(s,{classicVoltage:(red,black)=>voltage(s,red,black),lampVoltage:()=>lampVoltage(s),lampCurrent:()=>lampFaultFor(s.variant)?classicLampSnapshot(s).mainCurrent:undefined,relayResistance:(red,black)=>{const v=relayResistance(s,red,black);return typeof v==='number'?v:null;}});
 }
-export function meterText(s:GameState){const r=meterReading(s);return r?r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2):s.tool&&s.mode==='ohm'&&isRelayCase(s.variant)&&s.red&&s.black&&relayContinuity(s,s.red,s.black)==='OL'?'OL':'— —';}
+export function meterText(s:GameState){const r=meterReading(s);return r?r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2):s.tool&&s.mode==='ohm'&&isRelayCase(s.variant)&&s.red&&s.black&&relayResistance(s,s.red,s.black)==='OL'?'OL':'— —';}
 function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReading>>):GameState{
  if(s.mode==='off')return note(s,'Выбери режим и подключи прибор.');
- const entry:InstrumentReading={mode:s.mode,red:s.mode==='clamp'?null:s.red,black:s.mode==='clamp'?null:s.black,wire:s.mode==='clamp'?s.clampWire||null:null,value:r.value,unit:r.unit,context:instrumentContext(s)+(s.isolated?':isolated':'')+(s.jumper?.second?':jumper':''),afterRepair:s.repaired,...(s.mode==='clamp'?{clampDirection:clampSetupFor(s).direction}:{})};
+ const entry:InstrumentReading={mode:s.mode,red:s.mode==='clamp'?null:s.red,black:s.mode==='clamp'?null:s.black,wire:s.mode==='clamp'?s.clampWire||null:null,value:r.value,unit:r.unit,context:instrumentContext(s)+(s.isolated?':isolated':'')+(s.jumper?.second?':jumper':'')+(s.red&&isRelayComponentPoint(s.red)?':component'+(s.relayWork?.benchOn?':bench-on':':bench-off'):''),afterRepair:s.repaired,...(s.mode==='clamp'?{clampDirection:clampSetupFor(s).direction}:{})};
  const instrumentReadings=instrumentLatest([...(s.instrumentReadings||[]),entry]);
  const recorded={...s,instrumentReadings,message:'Записано: '+r.value.toFixed(r.unit==='мВ'?3:r.unit==='мА'?0:2)+' '+r.unit+'.'};
  if(isMixtureCase(s.variant)&&s.trim&&s.mode==='V'&&s.lights&&!s.isolated&&TRIM_MODES.includes(s.trim.mode as 'idle'|'load')&&isTrimPoint(entry.red)&&isTrimPoint(entry.black)&&entry.red!==entry.black){const r:TrimRecord={kind:'feed',mode:s.trim.mode as 'idle'|'load',red:TRIM_POINT_MAP[entry.red],black:TRIM_POINT_MAP[entry.black],value:entry.value,afterRepair:s.repaired};return {...recorded,trim:{...s.trim,records:trimLatest(s.trim.records,r)},message:'Записано: '+trimRecordText(r)};}
@@ -689,7 +690,9 @@ export function reduce(s:GameState,a:Action):GameState {
         if(s.lampMode==='load'&&s.next==='black'&&s.red===a.point)return note(s,'Для нагрузки 6 Ом выбери вторую клемму правой фары.');
         return s.next==='red'?{...s,red:a.point,black:null,next:'black',message:'Красный щуп контрольной лампы: '+POINTS[a.point]+'. Выбери чёрный.'}:{...s,black:a.point,next:'red',message:'Чёрный щуп контрольной лампы: '+POINTS[a.point]+'. Смотри индикатор.'};
       }
-      if(!s.tool||!['V','AC','mV','ohm'].includes(s.mode)||s.phase==='repair')return note(s,'Возьми прибор и выбери режим напряжения.');
+      const component=isRelayComponentPoint(a.point);
+      if(component&&(!relayComponentExposed(s,a.point)||s.mode!=='ohm'))return note(s,'Выбери Ω и точки снятого компонента.');
+      if(!s.tool||!['V','AC','mV','ohm'].includes(s.mode)||s.phase==='repair'&&!component)return note(s,'Возьми прибор и выбери режим измерения.');
       if(!meterPoints(s.variant).includes(a.point))return note(s,'Эта точка не входит в текущую цепь.');
       if(s.mode==='ohm'&&isRelayCase(s.variant)&&!s.isolated)return note(s,'Омметр не подключается к запитанной модели.');
       return s.next==='red'?{...s,red:a.point,next:'black',message:'Красный щуп: '+POINTS[a.point]+'. Теперь чёрный.'}:
@@ -712,10 +715,10 @@ export function reduce(s:GameState,a:Action):GameState {
     case 'clearJumper':if(!s.jumper)return s;if(jumperAttached(s)&&!s.isolated)return note(s,'Сначала отключи питание модели.');return {...s,jumper:s.tool||s.lampMode?undefined:{first:null,second:null},message:'Оба зажима перемычки сняты.'};
     case 'clearProbes':if(jumperInHand(s))return reduce(s,{type:'clearJumper'});return {...s,red:null,black:null,clampWire:null,next:'red',message:'Щупы и клещи сняты.'};
     case 'measure':{
-      const r=meterReading(s);
-      if(!r&&isRelayCase(s.variant)&&s.mode==='ohm')return note(s,!s.isolated?'Ω только при отключённой модели.':s.red&&s.black&&relayContinuity(s,s.red,s.black)==='OL'?'OL — разрыв модельного пути; числовое сопротивление не записано.':'Выбери две точки изолированного модельного пути.');
+      const r=meterReading(s),component=relayComponentExposed(s,s.red)&&relayComponentExposed(s,s.black)&&s.mode==='ohm';
+      if(!r&&isRelayCase(s.variant)&&s.mode==='ohm')return note(s,!s.isolated?'Ω только при отключённой модели.':s.red&&s.black&&relayResistance(s,s.red,s.black)==='OL'?'OL — разрыв модельного пути; числовое сопротивление не записано.':'Выбери две точки изолированного модельного пути.');
       if(!r&&isNtc(s.variant)&&s.mode==='ohm'){const issue=ntcResistanceProblem(s);if(issue)return note(s,issue);}
-      if(!r||s.phase==='repair')return note(s,s.mode==='clamp'&&!clampSetupFor(s).zeroed?'Сними клещи с проводника и выполни ZERO перед записью.':'Выбери режим и две точки напряжения либо один проводник для клещей.');
+      if(!r||s.phase==='repair'&&!component)return note(s,s.mode==='clamp'&&!clampSetupFor(s).zeroed?'Сними клещи с проводника и выполни ZERO перед записью.':'Выбери режим и две точки напряжения либо один проводник для клещей.');
       if(isSpecialMeter(s.variant)||s.mode==='clamp'||s.mode==='ohm'||!!s.jumper?.second)return recordInstrument(s,r);
       if(s.mode!=='V'||!s.red||!s.black)return note(s,'Нужен режим V⎓ и две точки.');
       const entry:Measurement={red:s.red,black:s.black,value:r.value,lights:s.lights,afterRepair:s.repaired};
@@ -789,7 +792,9 @@ export function reduce(s:GameState,a:Action):GameState {
     case 'relayWork':{
       if(s.jumper)return note(s,'Убери перемычку перед работой с узлом.');
       if(!physicalRelayWorkflow(s)||!isRelayCase(s.variant))return note(s,'Работа с этим узлом недоступна в данном заказе.');
-      if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,'Выключи фары, сними приборы и отключи питание цепи.');
+      const bench=a.action.type==='bench',contactLeads=[s.red,s.black].every(p=>p===null||p==='relayPart30'||p==='relayPart87');
+      if(!s.isolated||s.lights||s.clampWire||((s.red||s.black)&&!(bench&&contactLeads)))return note(s,'Выключи фары, сними приборы и отключи питание цепи.');
+      if(!bench&&s.relayWork?.benchOn)return note(s,'Сними команду стенда перед сборкой.');
       const result=relayReduce(s.relayWork,a.action);
       if(result.state?.stage==='ready')return {...s,relayWork:result.state,repaired:!!relayResolved(result.state,s.variant),phase:'retest',message:result.message};
       return {...s,relayWork:result.state,...(result.state?{phase:'repair' as const,guess:null}:{}),message:result.message};
@@ -957,7 +962,7 @@ export function loadSave(raw:string|null):GameState|null {
       !['intro','diagnose','repair','retest','done'].includes(d.phase||'')||
       typeof d.repaired!=='boolean'||(d.isolated!==undefined&&typeof d.isolated!=='boolean')||typeof d.lights!=='boolean'||typeof d.tool!=='boolean'||
       !['V','AC','mV','clamp','ohm','off'].includes(d.mode||'')||!['red','black'].includes(d.next||'')||
-      (d.red!==null&&!isPoint(d.red))||(d.black!==null&&!isPoint(d.black))||
+      (d.red!==null&&!isPoint(d.red))||(d.black!==null&&!isPoint(d.black))||([d.red,d.black].some(isRelayComponentPoint)&&(!d.tool||d.mode!=='ohm'||[d.red,d.black].some(p=>p!==null&&!relayComponentExposed(d as GameState,p))))||
       (d.clampWire!==undefined&&d.clampWire!==null&&!Object.hasOwn(WIRES,d.clampWire))||(d.clampSetup!==undefined&&!validClampSetup(d.clampSetup))||(d.instrumentReadings!==undefined&&(!Array.isArray(d.instrumentReadings)||d.instrumentReadings.length>160||!d.instrumentReadings.every(x=>validInstrumentRecord(x)&&(x.mode==='clamp'||isPoint(x.red)&&isPoint(x.black)))))||
       (d.guess!==null&&!FAULTS.includes(d.guess as Fault))||
       !Array.isArray(d.readings)||d.readings.length>80||!d.readings.every(m=>m&&isPoint(m.red)&&isPoint(m.black)&&Number.isFinite(m.value)&&typeof m.lights==='boolean'&&typeof m.afterRepair==='boolean')||

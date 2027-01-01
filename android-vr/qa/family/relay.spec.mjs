@@ -12,7 +12,7 @@ const SCENARIOS=[
 for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  if(scenario.touch)test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
  test('K1/30–87 and 86–85, physical component work, functional result',async({page},testInfo)=>{
- test.setTimeout(240000);page.setDefaultTimeout(15000);
+ test.setTimeout(300000);page.setDefaultTimeout(15000);
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
  const use=async l=>{if(scenario.touch)await l.tap();else await l.click();};
@@ -142,11 +142,21 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    if(await r('load').innerText()==='Выключить фары')await use(r('load'));
    if(await r('power').getAttribute('aria-pressed')==='true')await use(r('power'));
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
-   await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();await expect(r('live-blockers')).toHaveCount(0);await expect(r('physical-action')).toContainText(service.targets[target].detach);await expect(r('service-step')).toHaveAttribute('data-step','1');await expect(r('detach')).toContainText(service.targets[target].detach);await frame('relay-visible-detach-action');await use(r('detach'));await phase('Ремонт');await expect(r('service-step')).toHaveAttribute('data-step','2');await expect(r('inspect')).toContainText(service.targets[target].inspect);await frame('relay-visible-inspect-action');
+   await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();await expect(r('live-blockers')).toHaveCount(0);await expect(r('physical-action')).toContainText(service.targets[target].detach);await expect(r('service-step')).toHaveAttribute('data-step','1');await expect(r('detach')).toContainText(service.targets[target].detach);await frame('relay-visible-detach-action');await use(r('detach'));await phase('Ремонт');await expect(r('service-step')).toHaveAttribute('data-step','2');await expect(r('component-test')).toBeVisible();await expect(r('inspect')).toHaveCount(0);
    await orderControls();await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
-   await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();await use(r('inspect'));await expect(r('service-step')).toHaveAttribute('data-step','3');await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');await expect(r('service-step')).toHaveAttribute('data-step','3');
-   await use(r('fit-compatible'));await expect(r('service-step')).toHaveAttribute('data-step','4');await expect(r('connect')).toContainText(service.targets[target].connect);await frame('relay-visible-connect-action');await use(r('connect'));await phase('Контроль результата');await expect(r('service-step')).toContainText('Узел собран');
+   await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();
+   const read=r('component-reading'),pin=point=>use(r('pin-'+point)),clear=()=>use(r('component-clear'));
+   await use(r('component-ohm'));await expect(r('component-ohm')).toHaveAttribute('aria-pressed','true');
+   if(target==='K1'){
+    await pin('relayPart85');await pin('relayPart86');await expect(read).toContainText('80.00');await expect(r('component-bench')).toBeDisabled();await use(r('component-record'));await clear();
+    await pin('relayPart30');await pin('relayPart87');await expect(read).toContainText('OL');await use(r('component-bench'));await expect(read).toContainText(scenario.target==='K1'?'OL':'0.00');await expect(r('fit-compatible')).toBeDisabled();await frame('isolated-relay-contact-meter');await use(r('component-bench'));await clear();
+   }else{
+    await pin('relayS1Wire');await pin('relayS1Contact');await expect(read).toContainText('OL');await frame('s1-terminal-meter');await clear();
+   }
+   await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');await expect(r('service-step')).toHaveAttribute('data-step','2');
+   if(target==='K1'&&!scenario.touch){await use(r('reinstall'));await phase('Контроль результата');await use(r('detach'));await phase('Ремонт');}
+   await use(r('fit-compatible'));await phase('Контроль результата');await expect(r('service-step')).toContainText('Узел собран');await expect(r('connect')).toHaveCount(0);await frame('relay-single-install-action');
    await orderControls();await expect(issue).toBeVisible();await use(issue);await phase('Контроль результата');await expect(page.getByTestId('message')).toContainText('включи фары');
    await use(r('power'));await use(r('load'));
  };

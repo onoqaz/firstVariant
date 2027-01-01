@@ -107,5 +107,34 @@
         "effect": "same-node"
       }
     ]
+  },
+  "componentPoints": {
+    "relayPart30": "Снятое K1/30",
+    "relayPart87": "Снятое K1/87",
+    "relayPart85": "Снятое K1/85",
+    "relayPart86": "Снятое K1/86",
+    "relayS1Wire": "Жила снятой клеммы S1",
+    "relayS1Contact": "Контакт снятой клеммы S1"
+  },
+  "componentTests": {
+    "K1": {
+      "coil": [
+        "relayPart85",
+        "relayPart86"
+      ],
+      "contact": [
+        "relayPart30",
+        "relayPart87"
+      ],
+      "coilOhm": 80,
+      "closedOhm": 0
+    },
+    "S1": {
+      "contact": [
+        "relayS1Wire",
+        "relayS1Contact"
+      ],
+      "closedOhm": 0
+    }
   }
 }

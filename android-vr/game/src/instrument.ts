@@ -9,8 +9,9 @@ import {bodyFixture} from './bodyModel';
 import {SLEEP_BRANCHES,sleepFixture,sleepValue,type SleepBranch} from './sleepModel';
 import {isNtc,ntcFixture,ntcMeterKind} from './ntcModel';
 import {sensorFixture,type SensorKind} from './sensorModel';
+import {RELAY_COMPONENT_POINTS} from './relayWork';
 import type {GameState,Fault,Point} from './model';
-export const EXTRA_POINTS={generatorPlus:'Генератор B+',generatorCase:'Корпус генератора (31)',doorFeed:'Питание до жгута',doorMotorPlus:'Привод +',doorMotorMinus:'Привод −',sleepBodyIn:'F-B вход',sleepBodyOut:'F-B выход',sleepAudioIn:'F-A вход',sleepAudioOut:'F-A выход',sleepComfortIn:'F-C вход',sleepComfortOut:'F-C выход',sensorRefSource:'Источник опоры',sensorRefA:'Опора A',sensorRefB:'Опора B',sensorGndA:'Масса A',sensorGndB:'Масса B',sensorASignal:'Сигнал A у датчика',sensorAInput:'Вход A',sensorBSignal:'Сигнал B у датчика',sensorBInput:'Вход B',ntcSupply:'Источник опоры ECT',ntcInput:'Вход ECT',ntcReturn:'Сигнальная масса ECT',ntcGround:'Опорная масса ЭБУ',ntcPin1:'Вывод 1 NTC',ntcPin2:'Вывод 2 NTC',scopeSource:'Источник сигнала',scopeReceived:'Сигнал после соединения',scopeGround:'Опорная масса',trimSource:'Источник 12 В',trimFeed:'Вход нагрузки подачи',trimGround:'Масса нагрузки подачи',timingTdc:'Адаптер ВМТ сжатия',timingSpark:'Адаптер события искры',timingGround:'Опорная масса архива'} as const;
+export const EXTRA_POINTS={...RELAY_COMPONENT_POINTS,generatorPlus:'Генератор B+',generatorCase:'Корпус генератора (31)',doorFeed:'Питание до жгута',doorMotorPlus:'Привод +',doorMotorMinus:'Привод −',sleepBodyIn:'F-B вход',sleepBodyOut:'F-B выход',sleepAudioIn:'F-A вход',sleepAudioOut:'F-A выход',sleepComfortIn:'F-C вход',sleepComfortOut:'F-C выход',sensorRefSource:'Источник опоры',sensorRefA:'Опора A',sensorRefB:'Опора B',sensorGndA:'Масса A',sensorGndB:'Масса B',sensorASignal:'Сигнал A у датчика',sensorAInput:'Вход A',sensorBSignal:'Сигнал B у датчика',sensorBInput:'Вход B',ntcSupply:'Источник опоры ECT',ntcInput:'Вход ECT',ntcReturn:'Сигнальная масса ECT',ntcGround:'Опорная масса ЭБУ',ntcPin1:'Вывод 1 NTC',ntcPin2:'Вывод 2 NTC',scopeSource:'Источник сигнала',scopeReceived:'Сигнал после соединения',scopeGround:'Опорная масса',trimSource:'Источник 12 В',trimFeed:'Вход нагрузки подачи',trimGround:'Масса нагрузки подачи',timingTdc:'Адаптер ВМТ сжатия',timingSpark:'Адаптер события искры',timingGround:'Опорная масса архива'} as const;
 export type ExtraPoint=keyof typeof EXTRA_POINTS;
 export const WIRES={starterCable:'Силовой провод стартера',lampWire:'Провод правой фары',motorWire:'Отдельный провод привода',motorPair:'Оба провода привода',batteryCable:'Один провод АКБ',generatorCable:'Выходной провод генератора',sleepBodyWire:'Ветвь кузова',sleepAudioWire:'Ветвь аудио',sleepComfortWire:'Ветвь комфорта'} as const;
 export type ClampWire=keyof typeof WIRES;
@@ -50,7 +51,7 @@ export function meterPoints(f:Fault):Point[]{
  if(isNtc(f))return ['ntcSupply','ntcInput','ntcReturn','ntcGround','ntcPin1','ntcPin2'];
  if(isSensor(f))return ['batteryMinus',...Object.values(SENSOR_POINTS).flat()];
  if(isStarter(f))return ['batteryPlus','batteryMinus','starterPlus','starterMinus'];
- if(isRelay(f))return ['batteryPlus','batteryMinus','fuseIn','fuseOut','lampPlus','lampMinus','relayIn','relayOut','relayCoil','relayReturn'];
+ if(isRelay(f))return ['batteryPlus','batteryMinus','fuseIn','fuseOut','lampPlus','lampMinus','relayIn','relayOut','relayCoil','relayReturn',...Object.keys(RELAY_COMPONENT_POINTS) as (keyof typeof RELAY_COMPONENT_POINTS)[]];
  return ['batteryPlus','batteryMinus','fuseIn','fuseOut','lampPlus','lampMinus'];
 }
 export function clampWires(f:Fault):ClampWire[]{

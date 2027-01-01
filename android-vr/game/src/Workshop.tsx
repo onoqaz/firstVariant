@@ -15,7 +15,7 @@ import {addNtcScene} from './NtcScene';
 import {ntcPositions,ntcConnectorPosition,ntcWorldActive,ntcPointExposed,isNtcPoint} from './ntcWorld';
 import JumperHud from './JumperHud';
 import {jumperPoints,jumperInHand,type JumperAction} from './diagnosticJumper';
-import {RELAY_SERVICE,RELAY_TARGETS,relayPosition,relayServiceAvailable} from './relayWork';
+import {RELAY_SERVICE,RELAY_TARGETS,relayPosition,relayServiceAvailable,type RelayComponentPoint} from './relayWork';
 import {addHarnessScene} from './HarnessScene';
 import {HARNESS_TRAY_POSITION,harnessWorldActive,harnessServiceAvailable,harnessWorldToolHeld,harnessWorldHud,harnessWorldTarget,isHarnessWorldId,type HarnessWorldId} from './harnessWorld';
 import './harness-world.css';
@@ -385,7 +385,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const terminalMarkers:[Point,string][]=[['batteryPlus','30'],['batteryMinus','31'],['lampMinus','31'],['starterPlus','30'],['starterMinus','31'],['relayIn','K1/30'],['relayOut','K1/87'],['relayCoil','K1/86'],['relayReturn','K1/85']];
   const terminalLabels=terminalMarkers.map(([point,label])=>{const pos=pointPositions.get(point)!;const dy=point==='relayIn'||point==='relayOut'?-.115:.115;const mesh=txt(label,.25,.095,pos.x,pos.y+dy,pos.z+.015,0,'#f1e2af','#24363c',100);mesh.visible=false;return {point,label,mesh};});
   // All additional measuring points are physical, labeled teaching terminals; positions are not OEM pinouts.
-  const extraPositions:Record<ExtraPoint,[number,number,number]>={
+  const extraPositions:Record<Exclude<ExtraPoint,RelayComponentPoint>,[number,number,number]>={
    generatorPlus:[-.26,1.35,.67],generatorCase:[-.81,1.35,.67],
    doorFeed:[-.99,1.05,-1.68],doorMotorPlus:[-.99,1.05,-1.13],doorMotorMinus:[-.99,1.05,-.58],
    ...sleepPositions,

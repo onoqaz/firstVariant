@@ -1,21 +1,13 @@
 {
   "schema": 1,
-  "profile": "W184-free-contact-reopen",
+  "profile": "W185-relay-component-meter-less-actions",
   "families": {
-    "ground": [
-      "order.0001"
-    ],
-    "starter": [
-      "order.0005",
-      "order.0006",
-      "order.0007"
+    "relay": [
+      "order.0008",
+      "order.0009"
     ]
   },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }
