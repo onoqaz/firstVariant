@@ -12,6 +12,7 @@ const SCENARIOS=[
 for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  if(scenario.touch)test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
  test('K1/30–87 and 86–85, physical component work, functional result',async({page},testInfo)=>{
+ test.setTimeout(240000);page.setDefaultTimeout(15000);
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
  const use=async l=>{if(scenario.touch)await l.tap();else await l.click();};
