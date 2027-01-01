@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="424" viewBox="0 0 760 424" role="img" aria-labelledby="title desc">
+<title id="title">Суммарный расход не показывает распределение воздуха</title>
+<desc id="desc">Два условных распределения: 25, 25, 25, 25 и 30, 30, 30, 10. Сумма одинакова. Это не данные двигателя и не измерение пульсаций.</desc>
+<rect width="760" height="424" rx="12" fill="#15282e"/>
+<g font-family="Arial,sans-serif">
+ <text x="22" y="32" fill="#f7d489" font-size="21" font-weight="700">Один суммарный расход — разные цилиндры</text>
+ <text x="22" y="55" fill="#b9d1cd" font-size="13">Условная масса за цикл при одинаковых оборотах и опорной плотности.</text>
+ <g data-case="balanced"><rect x="15" y="76" width="355" height="264" rx="9" fill="#1c353a" stroke="#45656c"/>
+ <text x="192" y="103" fill="#dce8e5" font-size="17" font-weight="bold" text-anchor="middle">А · Сумма 100</text>
+ <path d="M42 290H343" stroke="#b9d1cd"/><path d="M42 140H343 M42 190H343 M42 240H343" stroke="#48656a" stroke-dasharray="4 4"/>
+ <g data-cylinder="1" data-mass="25"><rect x="59" y="165" width="51" height="125" rx="4" fill="#78b8a7"/><text x="84.5" y="157" fill="#edf3ec" font-size="17" text-anchor="middle">25</text></g>
+ <g data-cylinder="2" data-mass="25"><rect x="130" y="165" width="51" height="125" rx="4" fill="#78b8a7"/><text x="155.5" y="157" fill="#edf3ec" font-size="17" text-anchor="middle">25</text></g>
+ <g data-cylinder="3" data-mass="25"><rect x="201" y="165" width="51" height="125" rx="4" fill="#78b8a7"/><text x="226.5" y="157" fill="#edf3ec" font-size="17" text-anchor="middle">25</text></g>
+ <g data-cylinder="4" data-mass="25"><rect x="272" y="165" width="51" height="125" rx="4" fill="#78b8a7"/><text x="297.5" y="157" fill="#edf3ec" font-size="17" text-anchor="middle">25</text></g>
+ <g fill="#dce8e5" font-size="13" text-anchor="middle"><text x="84.5" y="308">1</text><text x="155.5" y="308">2</text><text x="226.5" y="308">3</text><text x="297.5" y="308">4</text><text x="192" y="329">Цилиндры</text></g></g>
+ <g data-case="uneven"><rect x="390" y="76" width="355" height="264" rx="9" fill="#1c353a" stroke="#45656c"/>
+ <text x="567" y="103" fill="#dce8e5" font-size="17" font-weight="bold" text-anchor="middle">Б · Сумма 100</text>
+ <path d="M417 290H718" stroke="#b9d1cd"/><path d="M417 140H718 M417 190H718 M417 240H718" stroke="#48656a" stroke-dasharray="4 4"/>
+ <g data-cylinder="1" data-mass="30"><rect x="434" y="140" width="51" height="150" rx="4" fill="#78b8a7"/><text x="459.5" y="132" fill="#edf3ec" font-size="17" text-anchor="middle">30</text></g>
+ <g data-cylinder="2" data-mass="30"><rect x="505" y="140" width="51" height="150" rx="4" fill="#78b8a7"/><text x="530.5" y="132" fill="#edf3ec" font-size="17" text-anchor="middle">30</text></g>
+ <g data-cylinder="3" data-mass="30"><rect x="576" y="140" width="51" height="150" rx="4" fill="#78b8a7"/><text x="601.5" y="132" fill="#edf3ec" font-size="17" text-anchor="middle">30</text></g>
+ <g data-cylinder="4" data-mass="10"><rect x="647" y="240" width="51" height="50" rx="4" fill="#d5a16b"/><text x="672.5" y="232" fill="#f7d489" font-size="17" text-anchor="middle">10</text></g>
+ <g fill="#dce8e5" font-size="13" text-anchor="middle"><text x="459.5" y="308">1</text><text x="530.5" y="308">2</text><text x="601.5" y="308">3</text><text x="672.5" y="308">4</text><text x="567" y="329">Цилиндры</text></g></g>
+ <rect x="15" y="351" width="730" height="53" rx="8" fill="#122228" stroke="#45656c"/>
+ <text x="28" y="374" fill="#f7d489" font-size="16" font-weight="700">Сумма совпала. Распределение не совпало.</text>
+ <text x="28" y="393" fill="#dce8e5" font-size="13">Числа вымышлены; пульсации давления не измеряют массу напрямую.</text>
+</g></svg>
