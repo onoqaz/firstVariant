@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {HARNESS_PHASES,HARNESS_SEGMENTS,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
+import {HARNESS_PHASES,HARNESS_SEGMENTS,harnessServiced,type HarnessNode,type HarnessSegment,type Joint} from './harnessModel';
 import {HARNESS_SCENE_IDS,harnessSceneVisible,harnessSegmentPoint,harnessWorldActive,harnessWorldAnchor,harnessWorldLabel,harnessWorldLayout,harnessWorldState,harnessWorldTarget,harnessWorldToolHeld,type HarnessSceneId,type HarnessWorldId} from './harnessWorld';
 import type {GameState} from './model';
 
@@ -91,7 +91,7 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
   const h=harnessWorldState(s),index=HARNESS_PHASES.indexOf(h.phase),locating=h.phase==='locate',confirmed=h.phase==='confirmed',selected=h.selected;
   for(const item of items){
    const {id,base,lamp,label,plug}=item,end=id==='harness-end-F1'||id==='harness-end-L1',node=id.startsWith('harness-node-')?id.slice('harness-node-'.length) as HarnessNode:null;
-   base.visible=end||!!node||locating;label.visible=base.visible&&active&&(node?harnessWorldTarget(s,id):locating||end&&h.phase==='checked');
+   base.visible=end||!!node||locating&&!id.startsWith('harness-tool-');label.visible=base.visible&&active&&(node?harnessWorldTarget(s,id):locating||end&&['checked','ready','sealed'].includes(h.phase));
    const tone=locating&&node?h.tones[node]:undefined;
    if(node)lamp.material.color.set(locating&&h.probe===node?'#f0c46d':tone?colors[tone]:colors.neutral);
    else if(end){const disconnected=h.ends.includes(id==='harness-end-F1'?'F1':'L1');if(plug)plug.position.x=disconnected ? .19 : .055;lamp.material.color.set(disconnected?'#e3b861':'#75d5a5');}
@@ -99,7 +99,7 @@ export function addHarnessScene(scene:T.Scene,camera:T.Camera,register:Register)
    else lamp.material.color.set(h.tool===(id==='harness-tool-receiver'?'receiver':'tester')?'#e3b861':colors.neutral);
    label.material.opacity=harnessWorldTarget(s,id)?1:.68;
   }
-  for(const [id,mesh] of segmentWires){mesh.visible=!(id===selected&&index>=2);mesh.material.color.set((confirmed||locating)&&id===selected?'#e3b861':id==='n1'?'#677879':'#343d3d');}
+  for(const [id,mesh] of segmentWires){mesh.visible=!(id===selected&&index>=2);mesh.material.color.set((confirmed||locating)&&id===selected?'#e3b861':id==='n1'?'#677879':harnessServiced(h).includes(id)?'#63978b':'#343d3d');}
   for(const cut of cuts)cut.sprite.visible=active&&harnessWorldTarget(s,cut.id);
   const changed=!!selected&&index>=2;
   stubA.visible=stubB.visible=changed;insert.visible=changed&&!!h.wire;

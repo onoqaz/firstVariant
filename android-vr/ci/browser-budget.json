@@ -1,12 +1,10 @@
 {
   "schema": 1,
-  "profile": "W186-fuse-free-reopen-held-meter",
+  "profile": "W187-harness-free-reopen-instrument",
   "families": {
-    "light": [
-      "order.0003"
-    ],
-    "relay": [
-      "order.0008"
+    "wire": [
+      "order.0002",
+      "order.0004"
     ]
   },
   "systems": {

@@ -52,10 +52,9 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await hc('tool-crimper');await hc('joint-left');await hc('joint-right');
    await hc('tool-heater');await hc('joint-left');await hc('joint-right');
    await expect(canvas).toHaveAttribute('data-harness-shrunk','left,right');
-   await hc('tool-inspect');await hc('joint-left');await hc('joint-right');await expect(stage).toContainText('разъёма');
+   await expect(stage).toContainText('разъёма');await expect(h('tool-inspect')).toHaveCount(0);
    await hc('power');await expect(feedback).toContainText('Жгут разъединён');
    await hc('end-F1');await hc('end-L1');await phase('Контроль результата');
-   await hc('finish');await expect(feedback).toContainText('включи фары');
    await hc('power');await hc('load');
   };
   await open();await expect(popup).toBeVisible();await expect(canvas).toHaveAttribute('data-harness-world','active');
@@ -66,18 +65,21 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    await hc('tool-cutters');await expect(h('node-X1')).toHaveAttribute('role','img');await expect(h('segment-s0')).toHaveAttribute('role','button');await world('F1','X1','F1 — X1');await expect(feedback).toContainText('удалён');
    await frame('wrong-section-real-gap');
    await splice();await expect(page.getByTestId('right-headlamp-status')).toHaveClass('dim');
-   await hc('finish');await phase('Контроль результата');await expect(feedback).toContainText('тусклее');
+   await hc('back-order');await page.getByTestId('order-issue').click();await phase('Контроль результата');await expect(feedback).toContainText('тусклее');
    expect(await page.evaluate(()=>window.contactDebug.status())).toMatchObject({uid:order.uid,phase:'retest',xp:0,cash:0});
-   await hc('retry');await phase('Диагностика');await expect(canvas).toHaveAttribute('data-harness-gap','false');
-   await disconnect();
+   await closePanel(page);await open();await hc('load');await disconnect();
+   // The wrong repair remains installed; testing again needs the actual held tester.
+   await hc('tool-tester');await hc('node-F1');await hc('node-X1');await expect(h('meter-display')).toContainText('0.00 Ω');
+   await hc('node-'+scenario.a);await hc('node-'+scenario.b);await expect(h('meter-display')).toContainText('Ω');await expect(h('meter-display')).not.toContainText('0.00 Ω');
+   await hc('tool-tester');await expect(h('node-'+scenario.a)).toHaveAttribute('role','img');
   }else{
    // Optional trace and two-point measurement stay useful on actual touch
    // input, with no required record on another branch.
-   await hc('transmitter');await expect(h('node-N1')).toHaveAttribute('role','button');await expect(h('segment-'+scenario.section)).toHaveAttribute('role','img');await hc('node-N1');await hc('node-'+scenario.a);await hc('node-'+scenario.b);
+   await hc('transmitter');await expect(h('node-N1')).toHaveAttribute('role','img');await hc('tool-receiver');await expect(h('node-N1')).toHaveAttribute('role','button');await expect(h('segment-'+scenario.section)).toHaveAttribute('role','img');await hc('node-N1');await hc('node-'+scenario.a);await hc('node-'+scenario.b);
    await expect(h('tone-N1')).toContainText('Слабая наводка');await expect(h('tone-'+scenario.b)).toContainText('Тона нет');
    await hc('transmitter');await hc('tool-tester');
    await hc('node-'+scenario.a);await expect(h('node-'+scenario.a)).toHaveAttribute('data-probe-role','first');await expect(h('node-'+scenario.b)).toHaveAttribute('data-probe-role','partner');await hc('node-N1');await expect(h('first-probe')).toHaveText(scenario.a);await expect(h('node-'+scenario.a)).toHaveAttribute('aria-pressed','true');
-   await hc('node-'+scenario.b);await expect(h('reading-'+scenario.section)).toContainText('OL');await expect(h('first-probe')).toHaveText('не выбран');await expect(h('node-'+scenario.a)).toHaveAttribute('aria-pressed','false');
+   await hc('node-'+scenario.b);await expect(h('reading-'+scenario.section)).toContainText('OL');await expect(h('meter-display')).toContainText('OL');await expect(h('first-probe')).toHaveText('не выбран');await expect(h('node-'+scenario.a)).toHaveAttribute('aria-pressed','false');
    await frame('optional-touch-trace');
   }
   await hc('tool-cutters');
@@ -91,7 +93,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   }else{await segment.focus();await expect(segment).toBeFocused();await segment.press('Enter');}
   await expect(feedback).toContainText('удалён');await splice();
   await expect(page.getByTestId('right-headlamp-status')).toHaveClass('on');
-  await hc('finish');await phase('Заказ выдан');
-  await close();await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+  await hc('back-order');await schemeAction(page.getByTestId('order-issue'));await phase('Заказ выдан');
+  await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  });
 });

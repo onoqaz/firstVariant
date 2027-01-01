@@ -24,6 +24,7 @@ export const HEADLAMP_SOURCE=circuit.sourceVoltage;
 export const HEADLAMP_FILAMENT=circuit.filamentOhms;
 export const TEST_LAMP_OHMS=6;
 export const relativeLampPower=(voltage:number)=>(voltage/HEADLAMP_SOURCE)**2;
+export const headlampFaultResistance=(profile:LampFaultProfile)=>HEADLAMP_FILAMENT*profile.voltageDrop/(HEADLAMP_SOURCE-profile.voltageDrop);
 export function headlampSnapshot(state:LampCircuitState,profile?:LampFaultProfile){
  const v=state.isolated?0:state.sourceVoltage??HEADLAMP_SOURCE;
  const condition=state.condition??(state.repaired?'healthy':'faulted');
@@ -31,7 +32,7 @@ export function headlampSnapshot(state:LampCircuitState,profile?:LampFaultProfil
  const defective=!!segment&&condition!=='healthy';
  const open=defective&&(condition==='disconnected'||segment.effect==='open');
  const resistance=defective&&segment.effect==='resistive'&&!open&&profile
-  ?HEADLAMP_FILAMENT*profile.voltageDrop/(HEADLAMP_SOURCE-profile.voltageDrop):0;
+  ?headlampFaultResistance(profile):0;
  const conductance=(state.loaded?1/HEADLAMP_FILAMENT:0)+(state.auxiliary?1/TEST_LAMP_OHMS:0);
  const totalCurrent=open||!v?0:v*conductance/(1+resistance*conductance);
  const drop=totalCurrent*resistance;
