@@ -1,8 +1,11 @@
 {
   "schema": 1,
-  "profile": "W214-exploratory-followup",
+  "profile": "W215-tool-template-contract",
   "families": {},
-  "systems": {"panel-resilience": ["all"]},
+  "systems": {
+    "inventory-template": ["all"],
+    "world-economy": ["all"]
+  },
   "smoke": true,
   "course": "none"
 }
