@@ -86,6 +86,7 @@
       "ignitionWork": true,
       "ignitionCrank": true,
       "relayWork": true,
+      "relayContinue": true,
       "batteryWork": true,
       "groundDetach": true,
       "contactDetach": true,

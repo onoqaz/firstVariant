@@ -380,7 +380,7 @@ export default function App(){
  },[debugSession]);
  const run=(a:Action)=>{setDialog('');dispatch(a);};
  const panelSource=(control:string):ActionOrigin=>({origin:contextDrawer||schemeDrawer?'popup':'panel',input:'unknown',tab,control});
- const panelRun=(a:Action)=>withSource(panelSource(a.type),()=>run(a));
+ const panelRun=(a:Action)=>{if(a.type==='relayContinue')setRelayResume(null);return withSource(panelSource(a.type),()=>run(a));};
  const bagEquip=(a:Action)=>{panelRun(a);const after=logState();const selected=a.type==='takeTool'?after.tool:a.type==='returnTool'?!after.tool:a.type==='takeLamp'?!!after.lampMode:a.type==='returnLamp'?!after.lampMode:a.type==='takeJumper'?!!after.jumper:a.type==='returnJumper'?!after.jumper:a.type==='injectorWork'?(a.action.type==='take'?after.injectorWork?.held:a.action.type==='return'&&!after.injectorWork?.held):a.type==='harness'&&a.action.type==='tool'?after.harness?.tool===a.action.tool:a.type==='connector'&&a.action.type==='tool'?after.doorWork?.connector.tool===a.action.tool:false;if(selected)leaveBag();};
  const portableRun=(action:PortableAction)=>{const before=portableRef.current,next=portableReduce(before,action);portableRef.current=next;setPortableFixture(next);const volts=portableVoltage(next);actionJournal.append(logMode,'ui','village-lamp-action',logState(),{...actionSource(panelSource(action.type)),type:action.type,target:'world.object.villageLamp',...(action.type==='probe'?{point:action.point}:{}),...(action.type==='record'&&next.records!==before.records&&volts!==null?{observed:{value:volts,unit:'В'}}:{})});};
  const worldSource=(control:string):ActionOrigin=>({origin:'world',input:'unknown',control});
