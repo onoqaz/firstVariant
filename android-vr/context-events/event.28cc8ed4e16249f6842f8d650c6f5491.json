@@ -1,0 +1,14 @@
+{
+  "uid": "event.28cc8ed4e16249f6842f8d650c6f5491",
+  "entity": "course.module-22",
+  "op": 2,
+  "at": "2027-01-01T21:41:12.606023+00:00",
+  "state": "active",
+  "summary": "A56 Honda Fit L13A i-DSI: два события одного цилиндра отличаются от wasted spark.",
+  "reason": "Honda Fact Book 2001 и Honda R&D 2002: dual sequential ignition, режимозависимый интервал, один канал не доказывает второй. Q2 дополнен; без реальных ВВ действий.",
+  "ref": "710e2b2398e6fa0b4213e858ca24984cf8c959c1",
+  "next": "Включить при W217 (Honda Fit) после W216/A55; мобильный заголовок и fig07.",
+  "related": [
+    "work.vehicle-fleet"
+  ]
+}
