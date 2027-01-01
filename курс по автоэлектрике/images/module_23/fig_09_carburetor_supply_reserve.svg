@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" font-family="DejaVu Sans, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Карбюратор: не только давление, но и запас</title>
+<desc id="desc">Две синхронные качественные диаграммы. При росте потребности выше доступной пропускной способности пополнение отстаёт. Запас уменьшается. При уменьшении потребности пополнение может восстановить запас.</desc>
+<rect x="1" y="1" width="758" height="438" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="24" y="30" font-size="21" font-weight="bold" fill="#0f172a">Карбюратор: потребность, пополнение и запас</text>
+<text x="24" y="53" font-size="14" fill="#475569">Условный архив. Не реальная характеристика насоса или время до отказа.</text>
+<rect x="24" y="68" width="712" height="182" rx="10" fill="#fff" stroke="#94a3b8"/>
+<text x="36" y="89" font-size="15" font-weight="bold" fill="#0f172a">Количество топлива за единицу времени ↑</text>
+<g data-phase="idle"><rect x="91" y="98" width="159" height="124" fill="#e0f2fe" opacity=".38"/><text x="170" y="113" font-size="13" fill="#334155" text-anchor="middle">Малая потребность</text></g>
+<g data-phase="load"><rect x="250" y="98" width="200" height="124" fill="#ffedd5" opacity=".6"/><text x="350" y="113" font-size="13" fill="#9a3412" text-anchor="middle">Потребность растёт</text></g>
+<g data-phase="recover"><rect x="450" y="98" width="247" height="124" fill="#dcfce7" opacity=".55"/><text x="573" y="113" font-size="13" fill="#166534" text-anchor="middle">Возврат к малой потребности</text></g>
+<path d="M91 120V222H713" stroke="#64748b" stroke-width="1.5" fill="none"/>
+<path d="M91 166H697" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5" fill="none" data-trace="capacity"/>
+<path d="M91 199H250V133H450V199H697" stroke="#0369a1" stroke-width="3.5" fill="none" stroke-linejoin="round" data-trace="demand"/>
+<path d="M91 199H250V166H650V199H697" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="4 3" fill="none" stroke-linejoin="round" data-trace="replenishment"/>
+<path d="M250 120V222M450 120V222M650 120V222" stroke="#94a3b8" stroke-dasharray="3 4" fill="none"/>
+<text x="706" y="238" font-size="12" fill="#475569" text-anchor="end">время →</text>
+<g font-size="12" fill="#334155"><path d="M40 238H60" stroke="#0369a1" stroke-width="3"/><text x="64" y="242">Потребность</text><path d="M166 238H186" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="4 3"/><text x="191" y="242">Пополнение</text><path d="M295 238H315" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/><text x="320" y="242">Предел ограниченной ветви</text></g>
+<rect x="24" y="260" width="712" height="143" rx="10" fill="#fff" stroke="#94a3b8"/>
+<text x="36" y="281" font-size="15" font-weight="bold" fill="#0f172a">Запас в поплавковой камере ↑</text>
+<path d="M91 290V374H713" stroke="#64748b" stroke-width="1.5" fill="none"/>
+<path d="M91 304H697" stroke="#94a3b8" stroke-dasharray="3 4" fill="none"/>
+<text x="706" y="299" font-size="12" text-anchor="end" fill="#475569">рабочий запас</text>
+<path d="M91 304H250L450 354L650 304H697" stroke="#15803d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none" data-trace="reserve"/>
+<path d="M250 291V374M450 291V374M650 291V374" stroke="#94a3b8" stroke-dasharray="3 4" fill="none"/>
+<text x="350" y="367" font-size="13" fill="#9a3412" text-anchor="middle">Расход больше пополнения</text><text x="560" y="367" font-size="13" fill="#166534" text-anchor="middle">Запас восстанавливается</text>
+<text x="706" y="391" text-anchor="end" font-size="12" fill="#475569">время →</text>
+<text x="380" y="426" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Давление на ХХ не доказывает расход под нагрузкой.</text>
+</svg>
