@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W188-door-free-reopen-held-tester",
+  "profile": "W189-ect-free-reopen-instrument",
   "families": {
-    "body": [
-      "order.0018",
-      "order.0019"
+    "ntc": [
+      "order.0022",
+      "order.0023"
     ]
   },
   "systems": {

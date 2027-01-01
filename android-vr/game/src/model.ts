@@ -696,6 +696,12 @@ export function reduce(s:GameState,a:Action):GameState {
       if(!s.tool||!['V','AC','mV','ohm'].includes(s.mode)||s.phase==='repair'&&!component)return note(s,'Возьми прибор и выбери режим измерения.');
       if(!meterPoints(s.variant).includes(a.point))return note(s,'Эта точка не входит в текущую цепь.');
       if(s.mode==='ohm'&&isRelayCase(s.variant)&&!s.isolated)return note(s,'Омметр не подключается к запитанной модели.');
+      if(isNtc(s.variant)){
+        const pin=a.point==='ntcPin1'||a.point==='ntcPin2';
+        if(pin&&!s.ntcUnplugged)return note(s,'Сначала разъедини X3.');
+        if(s.mode==='ohm'&&(!pin||!s.isolated||s.lights||!s.ntcUnplugged))return note(s,'Ω: обесточь, разъедини X3 и выбери выводы NTC.');
+        if(s.mode==='ohm'&&s.next==='black'&&s.red===a.point)return note(s,'Выбери второй вывод NTC. Первый щуп остаётся на месте.');
+      }
       return s.next==='red'?{...s,red:a.point,next:'black',message:'Красный щуп: '+POINTS[a.point]+'. Теперь чёрный.'}:
         {...s,black:a.point,next:'red',message:'Чёрный щуп: '+POINTS[a.point]+'. Сними показание.'};
     }
@@ -845,7 +851,9 @@ export function reduce(s:GameState,a:Action):GameState {
       }else if(physicalSensorWorkflow(s)){
         if(!hasRetest(s))return note(s,'Входы датчиков не восстановлены или питание выключено. Проверь обе ветви; можно начать заявку заново.');
       }else if(physicalNtcWorkflow(s)){
-        if(!hasRetest(s))return note(s,'ECT не восстановлен или цепь выключена. Сравни показание с температурой; можно начать заявку заново.');
+        if(s.ntcWork?.removed||s.ntcUnplugged||s.isolated||!s.lights)return note(s,'Собери ECT, соедини X3 и включи цепь.');
+        if(s.red||s.black||s.clampWire)return note(s,'Сними щупы перед выдачей.');
+        if(!hasRetest(s))return note(s,'Показание ECT не соответствует температуре. Продолжай поиск.');
       }else if(physicalBodyWorkflow(s)){
         if(!hasRetest(s))return note(s,physicalDoorHarnessWorkflow(s)?'Проверь привод при открытой двери B под питанием. Если движения нет, продолжай поиск.':'Стекло не движется или привод остановлен. Проверь направляющую под отключённым питанием.');
       }else if(physicalChargeWorkflow(s)){
@@ -879,7 +887,7 @@ export function reduce(s:GameState,a:Action):GameState {
       if(physicalMixtureWorkflow(s))return {...s,hints:s.hints+1,message:'Мастер: Сравни коррекции на ХХ и под нагрузкой, отдельно герметичность и питание нагрузки подачи. Записи по желанию.'};
       if(physicalSleepWorkflow(s))return {...s,hints:s.hints+1,message:'Мастер: Сравни ток до и после ожидания, статус сна и падение на каждом предохранителе. Не оставляй отключённую ветвь вместо ремонта.'};
       if(physicalSensorWorkflow(s))return {...s,hints:s.hints+1,message:'Мастер: Сравни общую опору и сигналы A/B до и после соединений. При отключённом питании можно разъединить выбранный контакт.'};
-      if(physicalNtcWorkflow(s))return {...s,hints:s.hints+1,message:'Мастер: Сравни независимую температуру и ECT, падение на обратной цепи и сопротивление отключённого датчика. Записи по желанию.'};
+      if(physicalNtcWorkflow(s))return {...s,hints:s.hints+1,message:'Мастер: Сравни независимую температуру и ECT, падение на линии сигнальной массы и сопротивление отключённого датчика. Записи по желанию.'};
       if(physicalBodyWorkflow(s)&&s.variant==='windowJam')return {...s,hints:s.hints+1,message:'Мастер: Сравни напряжение, ток и движение стекла. При остановленном приводе и отключённом питании осмотри направляющие.'};
       if(physicalDoorHarnessWorkflow(s))return {...s,hints:s.hints+1,message:'Мастер: '+(s.phase==='repair'&&s.doorWork?connectorInstruction(s.doorWork.connector,true):'Сравни работу привода при разном положении двери. Для работы с разъёмом отключи питание; записи по желанию.')};
       if(physicalChargeWorkflow(s)){

@@ -129,10 +129,10 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="03"] > button').tap();
- await page.getByTestId('course-read-open-03').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','03');
- const m03=material.getByTestId('course-source-text');for(const label of ['Удержание клеммы и качество контакта','Защёлкнувшийся корпус не доказывает'])await expect(m03).toContainText(label);
- const figure03=m03.locator('[data-course-figure="module_03/fig_03_connector_depinning_extractor.svg"]');await figure03.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure03.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- await figure03.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure03.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m03-terminal-retention',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="21"] > button').tap();
+ await page.getByTestId('course-read-open-21').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','21');
+ const m21=material.getByTestId('course-source-text');for(const label of ['Проверка самого термистора','PID сканера может содержать рассчитанную блоком температуру'])await expect(m21).toContainText(label);
+ const figure21=m21.locator('[data-course-figure="module_21/fig_07_ect_signal_ground.svg"]');await figure21.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure21.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await figure21.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure21.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m21-ect-isolated',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

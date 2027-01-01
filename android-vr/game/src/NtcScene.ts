@@ -38,7 +38,7 @@ export function addNtcScene(scene:T.Scene){
  label('ECT · X3',[-.54,1.58,.83],[.32,.08]);
  label('Адаптер ЭБУ · ECT',[.48,1.49,.83],[.55,.11]);
  label('5 В',[.22,1.42,.88],[.15,.05]);label('Вход',[.48,1.42,.88],[.18,.05]);label('Масса',[.74,1.42,.88],[.18,.05]);
- label('Возврат',[-.18,1.40,.91],[.22,.06]);
+ label('Масса ECT',[-.18,1.40,.91],[.22,.06]);
  let previous:GameState|undefined,projection={visible:false,connected:false,pins:false};
  function update(s:GameState){
   if(previous===s)return projection;
