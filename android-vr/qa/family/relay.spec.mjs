@@ -20,15 +20,20 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const light=async on=>{const canvas=page.getByTestId('workshop-canvas');for(const side of ['left','right']){await expect(page.getByTestId(side+'-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-'+side+'-headlamp',on?'on':'off');}};
  await expect(page.getByTestId('relay-world-info')).toBeVisible();
- const socket=page.getByTestId('relay-socket-reference');await expect(socket).toBeVisible();
- for(const probe of Object.keys(service.probes)){await expect(socket.locator('[data-terminal="'+probe+'"]')).toContainText(service.probes[probe].label);}
- await expect(socket.locator('[role="button"]')).toHaveCount(0);
+ const socket=page.getByTestId('relay-socket-reference');await expect(socket).toHaveCount(0);
  await expect(r('power')).toBeVisible();await expect(r('load')).toBeVisible();await expect(page.getByTestId('hud-load-switch')).toHaveCount(0);
- await page.getByTestId('relay-world-info').scrollIntoViewIfNeeded();await frame('relay-order-power-and-socket');
+ await page.getByTestId('relay-world-info').scrollIntoViewIfNeeded();await frame('relay-order-power-only');
  await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await expect(button('Взять мультиметр')).toHaveCount(0);
  await expect(button('Не замыкается контакт K1')).toHaveCount(0);
  await use(page.getByTestId('order-scheme-open'));
+ await expect(page.getByRole('dialog',{name:'Схема текущего заказа'})).toBeVisible();await expect(socket).toBeVisible();
+ await expect(page.getByTestId('order-component-references').locator('[data-component-reference="relay-k1"]')).toHaveCount(1);
+ for(const probe of Object.keys(service.probes)){await expect(socket.locator('[data-terminal="'+probe+'"]')).toContainText(service.probes[probe].label);}
+ await expect(socket.locator('[role="button"], [tabindex]')).toHaveCount(0);
+ await expect(r('power')).toHaveCount(0);await expect(r('load')).toHaveCount(0);
+ await socket.scrollIntoViewIfNeeded();const socketGeometry=await socket.evaluate(el=>({width:el.getBoundingClientRect().width,right:el.getBoundingClientRect().right,viewport:innerWidth}));expect(socketGeometry.width).toBeGreaterThan(250);expect(socketGeometry.right).toBeLessThanOrEqual(socketGeometry.viewport+1);
+ await frame('relay-socket-in-order-schematic');
  for(const point of Object.keys(service.probes)){const n=page.getByTestId('schematic-point-'+point);await expect(n).toBeVisible();await expect(n).not.toHaveAttribute('role','button');}
  await expect(page.getByTestId('relay-command-source')).toContainText('Выключатель S1');
  const diagram=page.locator('.wiring-diagram');
@@ -46,6 +51,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
   await page.getByTestId('terminal-query').fill('');await use(button('Реле'));await expect(page.locator('.terminal-row')).toHaveCount(5);
   await page.locator('.terminal-quick summary').click();await use(button('5 выводов · переключение'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87a замкнуты');await use(page.getByTestId('relay-reference-toggle'));await expect(page.getByTestId('relay-reference-state')).toContainText('30–87 замкнуты');await use(button('Назад в КПК'));await use(button('Заказ'));
  }else await use(button('Вернуться к заказу'));
+ await expect(socket).toHaveCount(0);await expect(r('power')).toBeVisible();
  await closePanel(page);
  // Temporary two-contact connection uses the protected world tool, not a
  // diagnosis, and is removed before the existing physical repair.
@@ -126,7 +132,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await pair('relayCoil','relayReturn',scenario.coil);await frame('relay-world-86-85');
  await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
  const open=async target=>{await aim(service.targets[target].position,service.targets[target].label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();for(const action of ['power','load','clear','finish','retry'])await expect(r(action)).toHaveCount(0);await expect(socket).toHaveCount(0);};
- const orderControls=async()=>{await use(r('back-order'));await expect(r('power')).toBeVisible();await expect(socket).toBeVisible();};
+ const orderControls=async()=>{await use(r('back-order'));await expect(r('power')).toBeVisible();await expect(socket).toHaveCount(0);};
  const repair=async target=>{
    await open(target);await frame('local-relay-without-global-controls');
    await orderControls();

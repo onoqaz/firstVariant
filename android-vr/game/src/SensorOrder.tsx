@@ -59,5 +59,5 @@ export function SensorService({state:s,run}:{state:GameState;run:(a:Action)=>voi
 }
 export default function SensorOrder({state:s}:{state:GameState;run?:(a:Action)=>void}){
  if(!isSensorCase(s.variant))return null;
- return <div className="card controls" data-testid="sensor-summary"><span className="kicker">М21 · М27</span><h3>Два аналоговых входа</h3><p>Подойди к контрольному адаптеру A/B под капотом. Крупный план открывает измерения, контакты и выдачу.</p><SensorDiagram/><p className="tiny">Паспорт этой модели: источник и опора 5 В, массы 0 В; A: 2 / 4 В, B: 1,5 / 3 В в положениях A/B. Сигнал до соединения и на входе должен совпадать.</p><MentorGuidance/></div>;
+ return <div className="card controls" data-testid="sensor-summary"><span className="kicker">М21 · М27</span><h3>Два аналоговых входа</h3><p>Подойди к контрольному адаптеру A/B под капотом. Крупный план открывает измерения, контакты и выдачу.</p><p className="tiny">Расположение цепей и паспортные значения — в схеме заказа.</p><MentorGuidance/></div>;
 }

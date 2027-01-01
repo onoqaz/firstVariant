@@ -1,9 +1,7 @@
 import type {ReactNode,KeyboardEvent} from 'react';
 import {RELAY_SERVICE,type RelayTarget} from './relayWork';
 import type {GameState,Action} from './model';
-/** Read-only socket mapping from the same points as the world. No live test or repair surface. */
 export function RelayOrderControls({state:s,run}:{state:GameState;run:(a:Action)=>void}){
- const points=Object.entries(RELAY_SERVICE.probes);
  return <section className="card" data-testid="relay-world-info">
   <h3>Управление цепью фар</h3>
   <div className="control-grid" data-testid="relay-order-controls">
@@ -12,16 +10,6 @@ export function RelayOrderControls({state:s,run}:{state:GameState;run:(a:Action)
    {(s.red||s.black||s.clampWire)&&<button data-testid="relay-clear" onClick={()=>run({type:'clearProbes'})}>Снять щупы и клещи</button>}
   </div>
   <p className="tiny" data-testid="relay-power-status">{s.isolated?'Питание отключено':'Питание подключено'} · команда фар {s.lights?'вкл.':'выкл.'}</p>
-  <h3>Колодка реле K1</h3>
-  <svg className="harness-route" viewBox="0 0 340 142" role="img" aria-label="Колодка реле K1, вид в игре" data-testid="relay-socket-reference">
-   <rect x="7" y="7" width="326" height="128" rx="9" fill="#172a30" stroke="#657e82"/>
-   {points.map(([id,point])=>{const x=point.position[0]<-.8?88:252,y=point.position[1]>1.45?43:101;return <g key={id} data-terminal={id}>
-    <rect x={x-64} y={y-20} width="128" height="43" rx="6" fill="#34494d" stroke="#819f9d"/>
-    <rect x={x-6} y={y-13} width="12" height="15" rx="2" fill="#16252b" stroke="#c2ad73"/>
-    <text x={x} y={y+16} fontSize="11" textAnchor="middle" fill="#e5e8db">{point.label}</text>
-   </g>;})}
-  </svg>
-  <p className="tiny">Вид в игре. 30–87 — силовая цепь, 86–85 — управление. Щупы и работа с деталью под капотом, приборы в сумке.</p>
   {s.phase==='retest'&&<button data-testid="relay-finish" className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}
   <button data-testid="relay-retry" className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button>
  </section>;

@@ -13,11 +13,11 @@ import type {Point} from './model';
 import type {ReactNode} from 'react';
 import {MIXTURE_PARTS,type MixturePart,type MixtureWorkAction} from './mixtureWork';
 const points:[Point,string,number,number][]=[['trimSource','Источник +',55,47],['trimFeed','Вход нагрузки',209,47],['trimGround','Масса нагрузки',209,116]];
-export function TrimSupplyDiagram({state:s,run}:{state:GameState;run:(a:Action)=>void}){
- return <svg viewBox="0 0 320 150" className="scope-plot trim-circuit" aria-label="Низковольтная модель цепи подачи, точки мультиметра" role="group">
+export function TrimSupplyDiagram({state:s,run}:{state:GameState;run?:(a:Action)=>void}){
+ return <svg viewBox="0 0 320 150" className="scope-plot trim-circuit" aria-label="Низковольтная модель цепи подачи, точки мультиметра" role={run?'group':'img'}>
  <g stroke="#91aca4" fill="none" strokeWidth="2"><path d="M55 47H209V65 M209 102V116H55V74 M55 47V66 M40 66H70 M46 74H64"/><rect x="190" y="65" width="38" height="37" rx="4" fill="#2b4143"/></g>
  <text x="132" y="35" textAnchor="middle" fontSize="11">Питающая ветвь</text><text x="209" y="87" textAnchor="middle" fontSize="10">Р</text>
- {points.map(([point,label,x,y])=><g key={point} data-testid={'trim-node-'+point} aria-label={label} role="button" tabIndex={0} onClick={()=>run({type:'probe',point})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run({type:'probe',point});}}}><rect x={x-45} y={y-20} width="90" height="40" rx="5" fill="transparent" stroke={s.red===point?'#f08f83':s.black===point?'#99afc1':'transparent'}/><circle cx={x} cy={y} r="9" fill={s.red===point?'#d16e60':s.black===point?'#87aabb':'#d6c186'}/><text pointerEvents="none" x={x} y={y===47?y-14:y+19} textAnchor="middle" fontSize="11" fill="#d8e6db">{label}</text></g>)}
+ {points.map(([point,label,x,y])=><g key={point} data-testid={run?'trim-node-'+point:undefined} aria-label={label} role={run?'button':undefined} tabIndex={run?0:undefined} onClick={run?()=>run({type:'probe',point}):undefined} onKeyDown={run?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run({type:'probe',point});}}:undefined}><rect x={x-45} y={y-20} width="90" height="40" rx="5" fill="transparent" stroke={run&&s.red===point?'#f08f83':run&&s.black===point?'#99afc1':'transparent'}/><circle cx={x} cy={y} r="9" fill={run&&s.red===point?'#d16e60':run&&s.black===point?'#87aabb':'#d6c186'}/><text pointerEvents="none" x={x} y={y===47?y-14:y+19} textAnchor="middle" fontSize="11" fill="#d8e6db">{label}</text></g>)}
  <text x="300" y="143" textAnchor="end" fontSize="9" fill="#9eb3ae">Эквивалент нагрузки, не распиновка насоса</text></svg>;
 }
 export default function TrimOrder({state:s,run,smoke,scannerOnly=false}:{state:GameState;run:(a:Action)=>void;smoke:SmokeSession;scannerOnly?:boolean}){

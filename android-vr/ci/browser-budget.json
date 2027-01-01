@@ -1,18 +1,21 @@
 {
   "schema": 1,
-  "profile": "W179-common-valve-compression-A30-reader",
-  "families": {},
-  "systems": {
-    "sandbox-compression": [
-      "all"
+  "profile": "W180-central-component-reference",
+  "families": {
+    "relay": [
+      "order.0008",
+      "order.0009"
     ],
-    "sandbox-focused": [
-      "all"
+    "sensor": [
+      "order.0020",
+      "order.0021"
     ],
-    "course-route": [
-      "all"
+    "mixture": [
+      "order.0010",
+      "order.0011"
     ]
   },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

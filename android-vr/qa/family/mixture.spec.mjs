@@ -14,6 +14,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);
   await expect(id('mixture-summary')).toBeVisible();await expect(id('mixture-parts')).toHaveCount(0);await expect(button('Запустить двигатель')).toHaveCount(0);
+  await tap(id('order-scheme-open'));const reference=page.getByRole('img',{name:'Низковольтная модель цепи подачи, точки мультиметра'});await expect(reference).toBeVisible();await expect(reference.locator('[role="button"], [tabindex]')).toHaveCount(0);await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к заказу');await expect(reference).toHaveCount(0);
   if(scenario.leak){
    await tap(id('panel-close'));await aimAndUseTouch(page,-.98,1.36,-1.15,'Салон · диагностический разъём');await expect(id('scanner-cabin')).toBeVisible();
   }else await openMixtureInspection(page,{touch:true});
