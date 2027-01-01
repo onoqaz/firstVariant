@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {scenarioRef} from './projectRegistry.mjs';
+import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel,bagTool} from './support.mjs';
+import {aimAndUseTouch} from './spatial.mjs';
+const data=JSON.parse(readFileSync(new URL('../../game/src/data/keService.json',import.meta.url),'utf8'));
+const sc=scenarioRef('ke','L2-KE-A');
+test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
+test('L2-KE-A: KE hot restart, retained pressure, wrong component and retry',async({page},testInfo)=>{
+ test.setTimeout(240000);
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,sc),normal=await playerSlots(page),canvas=page.getByTestId('workshop-canvas'),id=name=>page.getByTestId('ke-'+name),message=page.getByTestId('message');
+ const tap=el=>el.tap({timeout:15000}),use=name=>tap(id(name));
+ const result=async state=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(id('world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-ke-engine',state);};
+ const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ const reopen=async()=>{await closePanel(page);await aimAndUseTouch(page,...data.position,data.label);await expect(page.getByRole('dialog',{name:data.dialog})).toBeVisible();};
+ const submit=async()=>{await use('back-order');await tap(page.getByTestId('order-issue'));};
+ const warmCycle=async()=>{await use('crank');await result('running');await use('crank');await use('soak');await use('crank');};
+ expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.mb-w201-190e');await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
+ await tap(page.getByTestId('order-scheme-open'));const diagram=page.getByRole('img',{name:'KE-Jetronic · условная схема подачи и удержания давления'});await expect(diagram).toBeVisible();await expect(diagram.locator('[role="button"]')).toHaveCount(0);await tap(page.getByRole('button',{name:'Вернуться к заказу',exact:true}));
+ await closePanel(page);const hud=page.getByTestId('hud-ke');await expect(hud).toBeVisible();await tap(hud);await expect(canvas).toHaveAttribute('data-ke-engine','no-start');
+ await aimAndUseTouch(page,...data.position,data.label);await expect(page.getByRole('dialog',{name:data.dialog})).toBeVisible();await expect(hud).toHaveCount(0);await result('no-start');
+ await bagTool(page,'ke',{touch:true});await use('gauge-connect');await expect(id('reading')).toContainText('12');await frame('hot-soak-loss');
+ await use('cool');await use('crank');await result('running');await expect(id('reading')).toContainText('100');await use('warm');await use('crank');await expect(id('reading')).toContainText('72');await use('soak');await expect(id('reading')).toContainText('12');
+ await use('gauge-connect');await use('part-checkValve');await expect(message).toContainText('сервисный режим');await use('power');await use('part-checkValve');await phase('Ремонт');await use('gauge-connect');await expect(id('reading')).toContainText('61');await use('gauge-connect');await use('replace');await phase('Контроль результата');await use('power');
+ await warmCycle();await result('no-start');await submit();await expect(message).toContainText('Продолжай поиск');await expect(page.getByTestId('order-retry')).toBeVisible();
+ await reopen();await use('power');await use('part-accumulator');await phase('Ремонт');await use('gauge-connect');await expect(id('reading')).toContainText('12');await frame('isolated-component-loss');await use('gauge-connect');await use('replace');await use('power');await use('crank');await result('running');await use('crank');await use('gauge-connect');await use('soak');await expect(id('reading')).toContainText('61');await frame('retained-pressure-restored');await use('crank');await result('running');await use('gauge-connect');await bagTool(page,'ke',{touch:true,held:false});
+ await submit();await phase('Заказ выдан');await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+});

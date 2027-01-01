@@ -102,7 +102,9 @@
       "retryOrder": true,
       "nextOrder": true,
       "recoverIntro": true,
-      "sandboxWork": true
+      "sandboxWork": true,
+      "keWork": true,
+      "keCrank": true
     },
     "ui": {
       "tab": true,
@@ -178,7 +180,8 @@
     "tuningDesk": true,
     "benchDesk": true,
     "advancedLab": true,
-    "sandboxDrive": true
+    "sandboxDrive": true,
+    "keService": true
   },
   "sandboxViews": [
     "overview",

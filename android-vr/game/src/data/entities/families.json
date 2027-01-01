@@ -49,5 +49,8 @@
   },
   "family.generator-upgrade": {
     "presentationId": "generator-upgrade"
+  },
+  "family.ke": {
+    "presentationId": "ke"
   }
 }

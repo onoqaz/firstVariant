@@ -34,5 +34,6 @@
   "relayUpgrade": "fault.0033",
   "ignitionUpgrade": "fault.0034",
   "generatorUpgrade": "fault.0035",
-  "monoInjectorOpen": "fault.0036"
+  "monoInjectorOpen": "fault.0036",
+  "keRetention": "fault.0037"
 }

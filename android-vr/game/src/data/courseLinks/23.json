@@ -1,11 +1,12 @@
 {
   "level": 2,
-  "concepts": "Коррекции, режимы, MPI/GDI, EVAP/PCV/EGR, подача топлива",
+  "concepts": "Карбюратор, Mono/KE-Jetronic, MPI/GDI, подача топлива, коррекции и герметичность",
   "cases": [
     "L2-017",
     "L2-018",
     "L2-INJ-A",
-    "L2-INJ-B"
+    "L2-INJ-B",
+    "L2-KE-A"
   ],
   "advancedLabs": [
     "scanner",

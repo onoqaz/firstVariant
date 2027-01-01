@@ -28,5 +28,7 @@
   "text.skill.injector.name": "Форсунки",
   "text.skill.injector.description": "Электрическая проверка отдельной форсунки; отклик не доказывает расход и факел.",
   "text.skill.adaptation.name": "Инженерная адаптация",
-  "text.skill.adaptation.description": "Подбор совместимых компонентов, смета, обратимость и функциональный контроль."
+  "text.skill.adaptation.description": "Подбор совместимых компонентов, смета, обратимость и функциональный контроль.",
+  "text.skill.ke.name": "Механический впрыск KE",
+  "text.skill.ke.description": "Рабочее и остаточное давление, горячий пуск."
 }

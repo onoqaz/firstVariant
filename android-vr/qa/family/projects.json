@@ -214,5 +214,14 @@
         "uid": "order.0035"
       }
     ]
+  },
+  {
+    "name": "ke",
+    "spec": "ke.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0037"
+      }
+    ]
   }
 ]

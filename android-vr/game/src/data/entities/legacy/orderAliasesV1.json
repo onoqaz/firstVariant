@@ -178,5 +178,10 @@
     "seed": 35,
     "caseId": "L2-INJ-B",
     "fault": "monoInjectorOpen"
+  },
+  "order.0037": {
+    "seed": 36,
+    "caseId": "L2-KE-A",
+    "fault": "keRetention"
   }
 }

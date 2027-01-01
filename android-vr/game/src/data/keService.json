@@ -1,0 +1,27 @@
+{
+  "position": [
+    -1.35,
+    1.36,
+    0.68
+  ],
+  "label": "KE-Jetronic · топливный стенд",
+  "dialog": "KE-Jetronic · давление и горячий пуск",
+  "tool": "Манометр KE",
+  "parts": {
+    "accumulator": {
+      "label": "Аккумулятор давления",
+      "loss": 1.65
+    },
+    "checkValve": {
+      "label": "Обратный клапан насоса",
+      "loss": 1.1
+    }
+  },
+  "workingIndex": 100,
+  "residualInitial": 72,
+  "baselineLoss": 0.16,
+  "soakUnits": 1,
+  "warmMinimum": 40,
+  "source": "https://www.bosch-classic.com/de/en/products/range-of-spare-parts/gasoline-systems/",
+  "sourceDetails": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=11"
+}

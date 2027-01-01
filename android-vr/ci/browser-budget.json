@@ -1,9 +1,12 @@
 {
   "schema": 1,
-  "profile": "W195-mercedes-w201-and-ke-course",
+  "profile": "W196-ke-hot-restart",
   "families": {
-    "starter": [
-      "order.0007"
+    "ke": [
+      "order.0037"
+    ],
+    "injector": [
+      "order.0036"
     ]
   },
   "systems": {

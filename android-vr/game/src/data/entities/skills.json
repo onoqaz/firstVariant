@@ -58,5 +58,9 @@
   "skill.adaptation": {
     "nameTextUid": "text.skill.adaptation.name",
     "descriptionTextUid": "text.skill.adaptation.description"
+  },
+  "skill.ke": {
+    "nameTextUid": "text.skill.ke.name",
+    "descriptionTextUid": "text.skill.ke.description"
   }
 }

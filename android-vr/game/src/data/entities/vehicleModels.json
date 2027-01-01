@@ -84,7 +84,8 @@
     "bodyProfile": "sedan",
     "visualStyle": "mercedes-w201",
     "compatibleFamilyUids": [
-      "family.starter"
+      "family.starter",
+      "family.ke"
     ],
     "capabilities": {
       "electrical": "12v",
