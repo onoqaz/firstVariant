@@ -120,5 +120,13 @@
   "text.engine.toyota-1nz-fxe.name": "1NZ-FXE · 1.5 Atkinson",
   "text.ecu.toyota-nhw20-hsd.name": "ECM и Hybrid Vehicle Control ECU · NHW20",
   "text.gearbox.toyota-p112.name": "P112 · e-CVT, планетарный делитель мощности",
-  "text.engine.toyota-1nz-fxe.service-source": "Toyota · HSD, NHW20"
+  "text.engine.toyota-1nz-fxe.service-source": "Toyota · HSD, NHW20",
+  "text.vehicle.model.honda-fit-gd1-l13a.name": "Honda Fit GD1 1.3 i-DSI (2002)",
+  "text.vehicle.model.honda-fit-gd1-l13a.note": "Японский переднеприводный хэтчбек с коротким капотом и 1.3 i-DSI; CVT Multimatic S, не планетарная e-CVT.",
+  "text.vehicle.model.honda-fit-gd1-l13a.diagnostics": "Две свечи одного цилиндра, режимозависимое управление вторым событием. Сухой учебный архив, без реальной высоковольтной проверки.",
+  "text.engine.honda-l13a-idsi.name": "L13A · 1.3 i-DSI SOHC",
+  "text.ecu.honda-pgm-fi-l13a.name": "Honda PGM-FI · L13A i-DSI",
+  "text.gearbox.honda-multimatic-s.name": "Honda Multimatic S · CVT",
+  "text.ignition.dual-sequential.name": "i-DSI · две свечи с последовательным управлением",
+  "text.engine.honda-l13a-idsi.service-source": "Honda · L13A, исследование i-DSI"
 }

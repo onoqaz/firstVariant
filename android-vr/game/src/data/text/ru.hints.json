@@ -170,5 +170,11 @@
   "text.hint.hybrid-ready.broad": "Горящие стоп-сигналы не подтверждают отдельный вход блока.",
   "text.hint.hybrid-ready.method": "На сухом адаптере сравни две точки относительно общей опоры.",
   "text.hint.hybrid-ready.retestBroad": "Совпадение сигналов ещё не означает работу ДВС.",
-  "text.hint.hybrid-ready.retestMethod": "Повтори запрос POWER в архиве после сборки, проверь READY."
+  "text.hint.hybrid-ready.retestMethod": "Повтори запрос POWER в архиве после сборки, проверь READY.",
+  "text.hint.sequential-ignition.goal": "Сравни два события одного цилиндра и путь второго сигнала.",
+  "text.hint.sequential-ignition.retestGoal": "Убедись, что в сопоставимом архиве присутствуют оба отклика.",
+  "text.hint.sequential-ignition.broad": "Первая искра не доказывает вторую.",
+  "text.hint.sequential-ignition.method": "Сопоставь условную команду второго канала и отклик после контакта.",
+  "text.hint.sequential-ignition.retestBroad": "Оба события должны пройти независимую проверку.",
+  "text.hint.sequential-ignition.retestMethod": "Повтори архив с теми же настройками после сборки."
 }

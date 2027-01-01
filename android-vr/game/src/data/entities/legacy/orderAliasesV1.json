@@ -238,5 +238,10 @@
     "seed": 47,
     "caseId": "L2-HEV-A",
     "fault": "priusReadyBrakeSignal"
+  },
+  "order.0049": {
+    "seed": 48,
+    "caseId": "L2-IDS-A",
+    "fault": "hondaIdsiSecondSignalOpen"
   }
 }

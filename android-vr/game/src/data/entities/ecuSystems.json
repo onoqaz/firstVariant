@@ -50,5 +50,9 @@
   "ecu.toyota-nhw20-hsd": {
     "nameTextUid": "text.ecu.toyota-nhw20-hsd.name",
     "source": "https://manualzz.com/doc/60429708/toyota-prius-hsd-2006-manual"
+  },
+  "ecu.honda-pgm-fi-l13a": {
+    "nameTextUid": "text.ecu.honda-pgm-fi-l13a.name",
+    "source": "https://www.honda.co.jp/factbook/auto/fit/200106/17.html"
   }
 }

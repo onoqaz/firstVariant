@@ -1,0 +1,15 @@
+{
+  "uid": "event.c5dfac51af74419f86343ebcd69ebcf1",
+  "entity": "work.vehicle-fleet",
+  "op": 2,
+  "at": "2027-01-01T21:47:44.085376+00:00",
+  "state": "active",
+  "summary": "W217 Honda Fit GD1 i-DSI: 49-й заказ, общая система архива импульсов и QA-шаблон.",
+  "reason": "Honda OEM: два события одного цилиндра. Генератор 74мс, 4 записи+22 intents, 19 файлов; dry pulse descriptor используется Honda и EGS, прежний сценарий EGS переносится в общий тестовый runner.",
+  "ref": "302af04d3a8281e501d6e706824373e11573601d",
+  "next": "Квалификация 5 actual: normal, Honda, EGS, M22+A56. Публикация только после зелёных проверок.",
+  "related": [
+    "order.0049",
+    "course.module-22"
+  ]
+}

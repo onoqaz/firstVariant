@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="32"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-32').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','32');
- const m23=material.getByTestId('course-source-text');await expect(m23).toContainText('Toyota Prius NHW20: READY и работа ДВС — разные состояния');
- const fig=m23.locator('[data-course-figure="module_32/fig_07_prius_ready_paths.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m32-prius-ready',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="22"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-22').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','22');
+ const m23=material.getByTestId('course-source-text');await expect(m23).toContainText('Honda Fit GD1 L13A: i-DSI — две свечи одного цилиндра');
+ const fig=m23.locator('[data-course-figure="module_22/fig_07_idsi_vs_wasted_spark.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m22-honda-idsi',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

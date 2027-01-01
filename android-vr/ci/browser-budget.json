@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "profile": "W216-prius-dry-ready-assembly",
+  "profile": "W217-honda-dual-sequential-archive",
   "families": {
-    "ready": [
-      "order.0048"
+    "idsi": [
+      "order.0049"
     ],
-    "drive": [
-      "order.0045"
+    "egs": [
+      "order.0046"
     ]
   },
   "systems": {

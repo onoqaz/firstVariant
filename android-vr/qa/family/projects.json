@@ -316,5 +316,14 @@
         "uid": "order.0048"
       }
     ]
+  },
+  {
+    "name": "idsi",
+    "spec": "idsi.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0049"
+      }
+    ]
   }
 ]

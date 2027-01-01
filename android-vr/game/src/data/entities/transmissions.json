@@ -63,5 +63,10 @@
     "nameTextUid": "text.gearbox.toyota-p112.name",
     "kind": "automatic",
     "source": "https://global.toyota/pages/global_toyota/mobility/technology/toyota-technical-review/TTR_Vol54-1_E.pdf#page=23"
+  },
+  "gearbox.honda-multimatic-s": {
+    "nameTextUid": "text.gearbox.honda-multimatic-s.name",
+    "kind": "automatic",
+    "source": "https://global.honda/en/newsroom/worldnews/2001/4010518.html"
   }
 }

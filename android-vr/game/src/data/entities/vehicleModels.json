@@ -323,5 +323,24 @@
     "noteTextUid": "text.vehicle.model.toyota-prius-nhw20.note",
     "historySource": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012399/index.html",
     "diagnosticsTextUid": "text.vehicle.model.toyota-prius-nhw20.diagnostics"
+  },
+  "vehicle.model.honda-fit-gd1-l13a": {
+    "nameTextUid": "text.vehicle.model.honda-fit-gd1-l13a.name",
+    "engineUid": "engine.honda-l13a-idsi",
+    "transmissionUid": "gearbox.honda-multimatic-s",
+    "bodyProfile": "hatchback",
+    "visualStyle": "honda-fit-gd1",
+    "compatibleFamilyUids": [
+      "family.sequential-ignition"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.honda-fit-gd1-l13a.note",
+    "historySource": "https://www.honda.co.jp/factbook/auto/fit/200106/17.html",
+    "diagnosticsTextUid": "text.vehicle.model.honda-fit-gd1-l13a.diagnostics"
   }
 }

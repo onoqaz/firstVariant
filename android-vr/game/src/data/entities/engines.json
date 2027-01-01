@@ -307,5 +307,23 @@
     "serviceSource": "https://manualzz.com/doc/60429708/toyota-prius-hsd-2006-manual",
     "serviceSourceLabelTextUid": "text.engine.toyota-1nz-fxe.service-source",
     "ecuUid": "ecu.toyota-nhw20-hsd"
+  },
+  "engine.honda-l13a-idsi": {
+    "nameTextUid": "text.engine.honda-l13a-idsi.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.dual-sequential",
+    "displacementCc": 1339,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 63,
+    "torqueNm": 119,
+    "boreMm": 73,
+    "strokeMm": 80,
+    "compressionRatio": 10.8,
+    "source": "https://www.honda.co.jp/factbook/auto/fit/200106/17.html",
+    "dimensionsSource": "https://global.honda/en/technical-review/PDF/013-2/013-2_43e.pdf",
+    "serviceSource": "https://global.honda/en/technical-review/PDF/013-2/013-2_43e.pdf",
+    "serviceSourceLabelTextUid": "text.engine.honda-l13a-idsi.service-source",
+    "ecuUid": "ecu.honda-pgm-fi-l13a"
   }
 }

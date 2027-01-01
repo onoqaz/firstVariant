@@ -10,7 +10,8 @@
     "L2-IGN-D",
     "L2-IGN-E",
     "L2-IGN-F",
-    "L4-ADAPT-B"
+    "L4-ADAPT-B",
+    "L2-IDS-A"
   ],
   "advancedLabs": [
     "motor",

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="title desc">
+<title id="title">i-DSI и wasted spark: разные пути искры</title><desc id="desc">Слева одна катушка и два цилиндра. Справа две свечи в одном цилиндре и два управляемых события, интервал условный.</desc>
+<rect width="760" height="360" rx="14" fill="#14282f"/>
+<g fill="#eff3e9" font-family="system-ui,sans-serif" font-size="18">
+<text x="25" y="34" font-weight="700" font-size="24">Две свечи — не одна и та же архитектура</text>
+<rect x="20" y="58" width="350" height="250" rx="10" fill="#294346" stroke="#9abdb3"/><rect x="390" y="58" width="350" height="250" rx="10" fill="#294346" stroke="#9abdb3"/>
+<text x="195" y="84" text-anchor="middle" font-weight="700">Типовой wasted spark</text><text x="565" y="84" text-anchor="middle" font-weight="700">Honda i-DSI L13A</text>
+<g fill="#3c5557" stroke="#a7c8be"><rect x="127" y="103" width="136" height="38" rx="6"/><rect x="46" y="193" width="130" height="59" rx="5"/><rect x="215" y="193" width="130" height="59" rx="5"/><rect x="425" y="103" width="120" height="36" rx="5"/><rect x="585" y="103" width="120" height="36" rx="5"/><rect x="471" y="183" width="188" height="70" rx="6"/></g>
+<g stroke="#d9c186" fill="none" stroke-width="3"><path d="M153 141V165H111V193M237 141V165H280V193"/><path d="M485 139V159H516V183M645 139V159H610V183"/><path d="M102 193l9 16 9-16M271 193l9 16 9-16M507 183l9 16 9-16M601 183l9 16 9-16"/></g>
+<g text-anchor="middle" font-size="17"><text x="195" y="128">Катушка</text><text x="111" y="232">Цилиндр A</text><text x="280" y="232">Цилиндр B</text><text x="485" y="127">Событие 1</text><text x="645" y="127">Событие 2</text><text x="565" y="232">Один цилиндр</text>
+<text x="195" y="283">Пара определяется схемой</text><text x="565" y="275">Интервал зависит</text><text x="565" y="294">от оборотов и нагрузки</text></g>
+<text x="25" y="337" font-size="17" fill="#dfc185">Логическая схема · без углов, распиновки и ВВ-процедур.</text></g></svg>

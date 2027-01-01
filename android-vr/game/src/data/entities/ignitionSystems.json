@@ -19,5 +19,8 @@
   },
   "ignition.compression": {
     "nameTextUid": "text.ignition.compression.name"
+  },
+  "ignition.dual-sequential": {
+    "nameTextUid": "text.ignition.dual-sequential.name"
   }
 }

@@ -1,6 +1,6 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
 import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalGdiWorkflow,physicalReadyWorkflow,physicalDriveWorkflow,physicalFanWorkflow,physicalIdleWorkflow,physicalVvtWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow,physicalNtcWorkflow,physicalSleepWorkflow} from './orderWorkflow';
-import {ckpStatus,isEgsSignalCase} from './ckpWork';
+import {ckpStatus,isArchivePulseCase} from './ckpWork';
 import {ignitionOpen} from './ignitionWork';
 import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
@@ -23,7 +23,7 @@ function engineCommand(s:GameState,id:string,action:EngineCrankAction,unassemble
 export function ignitionCommand(s:GameState):VehicleCommand{
  return engineCommand(s,'ignition',{type:'ignitionCrank'},!s.ignitionWork||ignitionOpen(s.ignitionWork));
 }
-export function ckpCommand(s:GameState):VehicleCommand{return {...engineCommand(s,'ckp',{type:'ckpCrank'},!s.ckpWork||!!s.ckpWork.removed),...(isEgsSignalCase(s.variant)?{short:s.lights?'Стоп':'Архив'}:{}),label:isEgsSignalCase(s.variant)?(s.lights?'Остановить архив':'Запустить архив сигналов'):ckpStatus(s)==='cranking'?'Остановить прокрутку':s.lights?'Остановить двигатель':'Запустить двигатель'};}
+export function ckpCommand(s:GameState):VehicleCommand{return {...engineCommand(s,'ckp',{type:'ckpCrank'},!s.ckpWork||!!s.ckpWork.removed),...(isArchivePulseCase(s.variant)?{short:s.lights?'Стоп':'Архив'}:{}),label:isArchivePulseCase(s.variant)?(s.lights?'Остановить архив':'Запустить архив сигналов'):ckpStatus(s)==='cranking'?'Остановить прокрутку':s.lights?'Остановить двигатель':'Запустить двигатель'};}
 export function mappedCommand(s:GameState):VehicleCommand{return engineCommand(s,'mapped',{type:'mappedCrank'},!s.mappedWork||!!s.mappedWork.removed);}
 export function keCommand(s:GameState):VehicleCommand{return engineCommand(s,'ke',{type:'keCrank'},!s.keWork||!!s.keWork.removed);}
 export function injectorCommand(s:GameState):VehicleCommand{

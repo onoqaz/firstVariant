@@ -82,5 +82,8 @@
   },
   "family.hybrid-ready": {
     "presentationId": "hybrid-ready"
+  },
+  "family.sequential-ignition": {
+    "presentationId": "sequential-ignition"
   }
 }
