@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0042",
+  "vehicleUid": "vehicle.0042",
+  "faultUid": "fault.0042",
+  "skillUid": "skill.injector",
+  "complaintTextUid": "text.complaint.cediaGdiFeedContact",
+  "quoteTextUid": "text.order.0042.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

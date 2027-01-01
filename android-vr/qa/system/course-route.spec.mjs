@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-23').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','23');
- const m23=material.getByTestId('course-source-text');for(const label of ['GDI: сначала разделить две ступени давления','Низкая сторона теряет давление/производительность','Если на старой ЭСУД нет поля'])await expect(m23).toContainText(label);
- const fig=m23.locator('[data-course-figure="module_23/fig_12_gdi_pressure_stages.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m23-reference-gdi-stages',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="31"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-31').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','31');
+ const m31=material.getByTestId('course-source-text');for(const label of ['CVT: отношение шкивов и проскальзывание','n первичного / n вторичного','не причинный диагноз'])await expect(m31).toContainText(label);
+ const fig=m31.locator('[data-course-figure="module_31/fig_06_cvt_ratio_channels.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m31-cvt-ratio-channels',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

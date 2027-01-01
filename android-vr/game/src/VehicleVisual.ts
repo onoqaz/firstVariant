@@ -286,8 +286,23 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.48,-1.99,1.78,.19,.14,bodyMaterial,toyotaTrim);
  box(0,.94,-1.77,1.32,.044,.14,bodyMaterial,toyotaTrim);
  for(const x of [-.44,.44])box(x,.87,-1.77,.075,.11,.11,trim,toyotaTrim);
+ // Cedia wagon: swept, split lamps, three-part grille, long rear profile.
+ const cediaTrim=new T.Group();cediaTrim.name='mitsubishi-cs5w-wagon-fascia';car.add(cediaTrim);cediaTrim.visible=false;
+ box(0,.49,1.99,1.77,.21,.14,bodyMaterial,cediaTrim);
+ box(0,.47,2.065,1.16,.10,.025,trim,cediaTrim);
+ box(0,.70,2.001,.57,.12,.045,trim,cediaTrim);
+ for(const y of [.67,.72,.76])box(0,y,2.029,.46,.014,.016,steel,cediaTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const lens=box(sign*.59,.73,2.012,.48,.155,.05,lamp.material,cediaTrim);lens.rotation.z=sign*.14;
+  box(sign*.79,.69,2.035,.12,.085,.025,material('#bc944a',.4),cediaTrim);
+  box(sign*.61,.48,2.064,.21,.061,.021,trim,cediaTrim);
+  box(sign*.73,.90,-2.024,.18,.37,.053,rearLamp,cediaTrim);
+  box(sign*.73,.84,-2.053,.15,.095,.017,reverseLamp,cediaTrim);
+ }
+ box(0,.49,-2.00,1.77,.19,.13,bodyMaterial,cediaTrim);
+ box(0,.69,-2.044,.43,.095,.023,trim,cediaTrim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
@@ -300,7 +315,7 @@ export function addWorkshopVehicleShell(car:T.Group){
  const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
- const setTransmissionKind=(kind:TransmissionKind)=>{autoSelector.visible=kind==='automatic';shifter.visible=shiftKnob.visible=!autoSelector.visible;};
+ const setTransmissionKind=(kind:TransmissionKind)=>{autoSelector.visible=kind!=='manual';shifter.visible=shiftKnob.visible=!autoSelector.visible;};
  return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin,setVisualStyle,setTransmissionKind};
 }
 
@@ -326,7 +341,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(-.19,1.127,1.70,.042,.026,brass);
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
- const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group(),nissanCore=new T.Group(),toyotaCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore,nissanCore,toyotaCore);toyotaCore.name='4age-blacktop-20v-itb';toyotaCore.visible=false;nissanCore.name='ga16de-eccs-optical-distributor';nissanCore.visible=false;vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
+ const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group(),nissanCore=new T.Group(),toyotaCore=new T.Group(),cediaCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore,nissanCore,toyotaCore,cediaCore);cediaCore.name='4g93-gdi-dohc-16v';cediaCore.visible=false;toyotaCore.name='4age-blacktop-20v-itb';toyotaCore.visible=false;nissanCore.name='ga16de-eccs-optical-distributor';nissanCore.visible=false;vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
  const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
@@ -470,6 +485,17 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  coreBox(toyotaCore,.47,1.13,.65,.14,.09,.14,dark);
  const valve=coreRound(toyotaCore,-.37,1.30,1.56,.05,.15,aluminium);valve.rotation.z=Math.PI/2;
  coreBox(toyotaCore,-.37,1.36,1.47,.10,.045,.07,dark);
+ // 4G93 GDI: four coils, transverse engine, separate mechanical high stage.
+ coreBox(cediaCore,-.03,.99,.88,.77,.24,.45,steel);
+ coreBox(cediaCore,-.03,1.14,.88,.72,.16,.41,aluminium);
+ coreBox(cediaCore,-.03,1.25,.88,.69,.12,.36,dark);
+ for(let i=0;i<4;i++){const x=-.27+i*.17;coreBox(cediaCore,x,1.33,.88,.105,.055,.105,steel);coreBox(cediaCore,x,1.365,.84,.074,.031,.055,dark);}
+ coreBox(cediaCore,-.02,1.16,1.24,.66,.15,.18,dark);
+ for(let i=0;i<4;i++){const x=-.27+i*.17;const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.20,1.16),new T.Vector3(x,1.23,1.32),new T.Vector3(x,1.15,1.41)]);add(cediaCore,new T.TubeGeometry(runner,8,.038,9,false),rubber);}
+ coreRound(cediaCore,.38,1.20,.82,.082,.12,aluminium);
+ coreBox(cediaCore,.38,1.265,.75,.13,.065,.11,steel);
+ coreBox(cediaCore,-.63,1.21,1.24,.29,.09,.13,dark);
+ coreBox(cediaCore,.10,1.27,.76,.21,.12,.10,steel);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -486,5 +512,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111';genericCore.visible=!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w';genericCore.visible=!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;};
 }

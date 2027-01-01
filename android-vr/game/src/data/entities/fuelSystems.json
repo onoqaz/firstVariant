@@ -10,5 +10,8 @@
   },
   "fuel.ke-jetronic": {
     "nameTextUid": "text.fuel.ke-jetronic.name"
+  },
+  "fuel.direct-injection": {
+    "nameTextUid": "text.fuel.direct-injection.name"
   }
 }

@@ -22,5 +22,9 @@
   "ecu.toyota-4age-20v": {
     "nameTextUid": "text.ecu.toyota-4age-20v.name",
     "source": "https://www.sq-engineering.com/wp-content/uploads/2018/11/bt8-fi-fuel-injection.pdf"
+  },
+  "ecu.mitsubishi-4g93-gdi": {
+    "nameTextUid": "text.ecu.mitsubishi-4g93-gdi.name",
+    "source": "https://tech.mirage-performance.com/Manuals/Lancer/Lancer_1996-99_AU_FSM/tim/1/1p115.pdf#page=37"
   }
 }

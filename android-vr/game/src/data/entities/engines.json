@@ -174,5 +174,22 @@
     "serviceSource": "https://www.sq-engineering.com/wp-content/uploads/2018/11/bt8-fi-fuel-injection.pdf#page=57",
     "serviceSourceLabelTextUid": "text.engine.toyota-4age-20v.service-source",
     "ecuUid": "ecu.toyota-4age-20v"
+  },
+  "engine.mitsubishi-4g93-gdi": {
+    "nameTextUid": "text.engine.mitsubishi-4g93-gdi.name",
+    "fuelUid": "fuel.direct-injection",
+    "ignitionUid": "ignition.coil-on-plug",
+    "displacementCc": 1834,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 96,
+    "torqueNm": 177,
+    "boreMm": 81,
+    "strokeMm": 89,
+    "source": "https://www.mitsubishi-motors.com/en/corporate/social/pdf/2001e_all.pdf#page=23",
+    "dimensionsSource": "https://tech.mirage-performance.com/Manuals/Lancer/Lancer_1996-99_AU_FSM/tim/1/1p115.pdf#page=37",
+    "serviceSource": "https://tech.mirage-performance.com/Manuals/Lancer/Lancer_1996-99_AU_FSM/tim/1/1p115.pdf#page=37",
+    "serviceSourceLabelTextUid": "text.engine.mitsubishi-4g93-gdi.service-source",
+    "ecuUid": "ecu.mitsubishi-4g93-gdi"
   }
 }

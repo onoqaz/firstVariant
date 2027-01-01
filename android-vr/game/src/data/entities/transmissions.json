@@ -28,5 +28,10 @@
     "nameTextUid": "text.gearbox.toyota-ae111-6mt.name",
     "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199704/1002351/",
     "kind": "manual"
+  },
+  "gearbox.mitsubishi-cs5w-cvt": {
+    "nameTextUid": "text.gearbox.mitsubishi-cs5w-cvt.name",
+    "source": "https://www.mitsubishi-motors.com/en/corporate/social/pdf/2001e_all.pdf#page=23",
+    "kind": "cvt"
   }
 }

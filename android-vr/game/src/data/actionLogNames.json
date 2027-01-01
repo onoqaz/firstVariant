@@ -112,7 +112,8 @@
       "sensorServiceMode": true,
       "servicePower": true,
       "ntcSnapshot": true,
-      "vvtWork": true
+      "vvtWork": true,
+      "gdiWork": true
     },
     "ui": {
       "tab": true,
@@ -191,7 +192,9 @@
     "sandboxDrive": true,
     "keService": true,
     "mappedService": true,
-    "vvtService": true
+    "vvtService": true,
+    "gdiService": true,
+    "gdiGauge": true
   },
   "sandboxViews": [
     "overview",

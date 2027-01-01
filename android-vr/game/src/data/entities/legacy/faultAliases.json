@@ -39,5 +39,6 @@
   "mappedHeaterOpen": "fault.0038",
   "ckpHarnessOpen": "fault.0039",
   "nissanObdCkpOpen": "fault.0040",
-  "toyotaVvtCoilOpen": "fault.0041"
+  "toyotaVvtCoilOpen": "fault.0041",
+  "cediaGdiFeedContact": "fault.0042"
 }

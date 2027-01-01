@@ -173,5 +173,24 @@
     "noteTextUid": "text.vehicle.model.toyota-ae111-bzr.note",
     "historySource": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60009347/index.html",
     "diagnosticsTextUid": "text.vehicle.model.toyota-ae111-bzr.diagnostics"
+  },
+  "vehicle.model.mitsubishi-cedia-cs5w": {
+    "nameTextUid": "text.vehicle.model.mitsubishi-cedia-cs5w.name",
+    "engineUid": "engine.mitsubishi-4g93-gdi",
+    "transmissionUid": "gearbox.mitsubishi-cs5w-cvt",
+    "bodyProfile": "wagon",
+    "visualStyle": "mitsubishi-cs5w",
+    "compatibleFamilyUids": [
+      "family.gdi"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.mitsubishi-cedia-cs5w.note",
+    "historySource": "https://www.mitsubishi-motors.com/en/corporate/social/pdf/2001e_all.pdf#page=23",
+    "diagnosticsTextUid": "text.vehicle.model.mitsubishi-cedia-cs5w.diagnostics"
   }
 }

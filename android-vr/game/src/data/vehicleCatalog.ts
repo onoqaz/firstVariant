@@ -9,8 +9,8 @@ import {text,type TextUid} from './texts';
 import type {PresentationPort} from './presentationPort';
 
 export type VehicleModelUid=keyof typeof modelRows;
-export type VehicleVisualStyle='generic'|'vaz-2101'|'vaz-21073'|'passat-b3'|'mercedes-w201'|'octavia-a4'|'vaz-2111'|'nissan-b14'|'toyota-ae111';
-export type TransmissionKind='manual'|'automatic';
+export type VehicleVisualStyle='generic'|'vaz-2101'|'vaz-21073'|'passat-b3'|'mercedes-w201'|'octavia-a4'|'vaz-2111'|'nissan-b14'|'toyota-ae111'|'mitsubishi-cs5w';
+export type TransmissionKind='manual'|'automatic'|'cvt';
 type EngineUid=keyof typeof engineRows;
 type ModelSpec={nameTextUid:TextUid;engineUid:EngineUid;transmissionUid?:keyof typeof transmissionRows;bodyProfile:BodyProfile;visualStyle:VehicleVisualStyle;compatibleFamilyUids:string[];capabilities:{electrical:string;onboardDiagnostics:boolean;engineControlUnit:boolean;genericObd2:boolean};diagnosticsTextUid:TextUid;noteTextUid:TextUid;historySource:string};
 type EngineSpec={nameTextUid:TextUid;fuelUid:keyof typeof fuelRows;ignitionUid:keyof typeof ignitionRows;ecuUid?:keyof typeof ecuRows;displacementCc:number;displacementNominal?:boolean;cylinders:number;layout:string;powerKw:number;torqueNm:number;boreMm:number;strokeMm:number;compressionRatio?:number;firingOrder?:number[];source:string;dimensionsSource?:string;serviceSource?:string;serviceSourceLabelTextUid?:TextUid};

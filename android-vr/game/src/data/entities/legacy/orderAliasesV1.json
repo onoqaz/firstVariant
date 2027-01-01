@@ -203,5 +203,10 @@
     "seed": 40,
     "caseId": "L2-VVT-A",
     "fault": "toyotaVvtCoilOpen"
+  },
+  "order.0042": {
+    "seed": 41,
+    "caseId": "L2-GDI-A",
+    "fault": "cediaGdiFeedContact"
   }
 }

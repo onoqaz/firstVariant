@@ -6,7 +6,8 @@
     "L2-018",
     "L2-INJ-A",
     "L2-INJ-B",
-    "L2-KE-A"
+    "L2-KE-A",
+    "L2-GDI-A"
   ],
   "advancedLabs": [
     "scanner",

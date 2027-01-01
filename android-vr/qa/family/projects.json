@@ -253,5 +253,14 @@
         "uid": "order.0041"
       }
     ]
+  },
+  {
+    "name": "gdi",
+    "spec": "gdi.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0042"
+      }
+    ]
   }
 ]

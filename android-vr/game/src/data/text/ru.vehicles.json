@@ -88,5 +88,13 @@
   "text.engine.toyota-4age-20v.name": "4A-GE · Blacktop DOHC 20V, EFI",
   "text.engine.toyota-4age-20v.service-source": "Toyota 4A-GE 20V · FI-56, клапан управления фазами",
   "text.ecu.toyota-4age-20v.name": "Toyota EFI · 4A-GE 20V (номер блока не установлен)",
-  "text.gearbox.toyota-ae111-6mt.name": "6-ступенчатая МКПП · передний привод"
+  "text.gearbox.toyota-ae111-6mt.name": "6-ступенчатая МКПП · передний привод",
+  "text.vehicle.model.mitsubishi-cedia-cs5w.name": "Mitsubishi Lancer Cedia Wagon (CS5W, 2001)",
+  "text.vehicle.model.mitsubishi-cedia-cs5w.note": "Универсал японского рынка, 4G93 DOHC 16V GDI, 2WD, вариатор. Четыре индивидуальные катушки.",
+  "text.vehicle.model.mitsubishi-cedia-cs5w.diagnostics": "Электронное управление непосредственным впрыском GDI; две ступени подачи. Универсальные OBD-II PID не подтверждены.",
+  "text.engine.mitsubishi-4g93-gdi.name": "4G93 · DOHC 16V GDI",
+  "text.engine.mitsubishi-4g93-gdi.service-source": "Mitsubishi 4G93-GDI · архитектура двух ступеней (другая комплектация)",
+  "text.ecu.mitsubishi-4g93-gdi.name": "Mitsubishi · управление 4G93 GDI (номер блока не установлен)",
+  "text.gearbox.mitsubishi-cs5w-cvt.name": "CVT · передний привод",
+  "text.fuel.direct-injection.name": "Непосредственный впрыск бензина (GDI)"
 }

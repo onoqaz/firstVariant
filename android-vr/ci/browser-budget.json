@@ -1,8 +1,22 @@
 {
   "schema": 1,
-  "profile": "W203-toyota-vvt",
-  "families": {"vvt":["order.0041"],"ckp":["order.0040"],"sensor":["order.0020"]},
-  "systems": {},
+  "profile": "W204-cedia-gdi-cvt",
+  "families": {
+    "gdi": [
+      "order.0042"
+    ],
+    "vvt": [
+      "order.0041"
+    ],
+    "injector": [
+      "order.0036"
+    ]
+  },
+  "systems": {
+    "course-route": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }
