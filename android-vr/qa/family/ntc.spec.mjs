@@ -12,7 +12,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test.use({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  test('native ECT: manual probes, wrong part, physical repair and two temperature references',async({page},testInfo)=>{
   test.setTimeout(240000);
-  const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
+  const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap({timeout:15000}),click=name=>tap(button(name));
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
   expect(normal).toEqual([null,null]);
   await expect(id('ntc-order')).toBeVisible();await expect(id('ntc-service-parts')).toHaveCount(0);
