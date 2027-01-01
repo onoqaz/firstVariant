@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0040",
+  "vehicleUid": "vehicle.0040",
+  "skillUid": "skill.signal",
+  "faultUid": "fault.0040",
+  "complaintTextUid": "text.complaint.nissanObdCkpOpen",
+  "quoteTextUid": "text.order.0040.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

@@ -1,16 +1,20 @@
 {
   "schema": 1,
-  "profile": "W198-vaz-2111-ckp",
+  "profile": "W199-nissan-ckp-and-scheme",
   "families": {
     "ckp": [
-      "order.0039"
+      "order.0039",
+      "order.0040"
     ],
-    "mappedcooling": [
-      "order.0038"
+    "sensor": [
+      "order.0020"
     ]
   },
   "systems": {
     "course-route": [
+      "all"
+    ],
+    "world-economy": [
       "all"
     ]
   },

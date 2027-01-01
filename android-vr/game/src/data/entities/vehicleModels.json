@@ -135,5 +135,24 @@
     "noteTextUid": "text.vehicle.model.vaz-2111-15.note",
     "historySource": "https://zsiguli.hu/img/articles/253/cikk253_2004_szerelesi_utmutato.pdf#page=4",
     "transmissionUid": "gearbox.vaz-2111-5mt"
+  },
+  "vehicle.model.nissan-sentra-b14-ga16de": {
+    "nameTextUid": "text.vehicle.model.nissan-sentra-b14-ga16de.name",
+    "engineUid": "engine.nissan-ga16de-1997",
+    "bodyProfile": "sedan",
+    "visualStyle": "nissan-b14",
+    "compatibleFamilyUids": [
+      "family.ckp"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": true
+    },
+    "diagnosticsTextUid": "text.vehicle.model.nissan-sentra-b14-ga16de.diagnostics",
+    "noteTextUid": "text.vehicle.model.nissan-sentra-b14-ga16de.note",
+    "historySource": "https://usa.nissannews.com/en-US/releases/1997-nissan-sentra-press-kit?lang=en-US",
+    "transmissionUid": "gearbox.nissan-ga16de-4at"
   }
 }

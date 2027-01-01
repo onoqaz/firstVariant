@@ -248,8 +248,28 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.47,-2.006,1.78,.18,.12,bodyMaterial,vaz2111Trim);
  box(0,.65,-2.022,.43,.105,.022,reverseLamp,vaz2111Trim);
  for(const x of [-.53,.53])box(x,1.392,-.79,.046,.075,1.49,trim,vaz2111Trim);
+ // Sentra B14: slim swept-back headlamps, divided grille, body-colour
+ // bumper and broad horizontal rear-lamp lenses. Original stylized geometry.
+ const nissanTrim=new T.Group();nissanTrim.name='nissan-b14-fascia';car.add(nissanTrim);nissanTrim.visible=false;
+ box(0,.465,1.985,1.79,.20,.14,bodyMaterial,nissanTrim);
+ box(0,.455,2.061,.90,.086,.018,rubber,nissanTrim);
+ box(0,.685,1.994,.57,.145,.065,trim,nissanTrim);
+ box(0,.685,2.035,.51,.091,.019,rubber,nissanTrim);
+ for(let i=0;i<2;i++)box(0,.662+i*.045,2.047,.48,.012,.014,steel,nissanTrim);
+ box(0,.69,2.052,.071,.060,.014,steel,nissanTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  box(sign*.60,.71,1.98,.55,.19,.065,trim,nissanTrim);
+  const lens=box(sign*.57,.71,2.018,.43,.145,.031,lamp.material,nissanTrim);lens.rotation.z=sign*.055;
+  box(sign*.80,.71,2.009,.112,.15,.038,material('#bd8746',.45),nissanTrim);
+  box(sign*.87,.52,-.08,.031,.046,1.55,moulding,nissanTrim);
+  box(sign*.61,.70,-2.009,.51,.22,.06,rearLamp,nissanTrim);
+  box(sign*.61,.75,-2.044,.48,.066,.019,material('#a87948',.42),nissanTrim);
+  box(sign*.43,.675,-2.043,.13,.085,.019,reverseLamp,nissanTrim);
+ }
+ box(0,.49,-1.989,1.79,.18,.13,bodyMaterial,nissanTrim);
+ box(0,.67,-2.03,.36,.10,.019,reverseLamp,nissanTrim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
@@ -288,7 +308,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(-.19,1.127,1.70,.042,.026,brass);
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
- const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore);vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
+ const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group(),nissanCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore,nissanCore);nissanCore.name='ga16de-eccs-optical-distributor';nissanCore.visible=false;vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
  const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
@@ -388,6 +408,30 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  const wire=new T.CatmullRomCurve3([new T.Vector3(.36,1.12,1.31),new T.Vector3(.34,1.24,1.35),new T.Vector3(.31,1.31,1.40)]);
  add(vazCore,new T.TubeGeometry(wire,10,.013,6,false),rubber);
  coreBox(vazCore,.31,1.31,1.40,.095,.043,.065,dark);
+ // GA16DE transverse DOHC, separate intake manifold and rail, optical
+ // distributor with four leads and the transaxle diagnostic sensor. Schematic placement.
+ coreBox(nissanCore,-.03,.99,.89,.75,.24,.43,steel);
+ coreBox(nissanCore,-.03,1.14,.90,.70,.13,.40,aluminium);
+ coreBox(nissanCore,-.03,1.245,.90,.64,.12,.33,dark);
+ for(let i=0;i<5;i++)coreBox(nissanCore,-.28+i*.13,1.314,.90,.021,.015,.28,steel);
+ coreRound(nissanCore,.15,1.333,.85,.045,.022,dark);
+ coreBox(nissanCore,-.04,1.18,1.20,.68,.056,.07,aluminium);
+ for(let i=0;i<4;i++){
+  const x=-.30+i*.17;
+  coreRound(nissanCore,x,1.15,1.20,.019,.085,brass);
+  const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.17,1.25),new T.Vector3(x,1.32,1.34),new T.Vector3(x,1.16,1.47)]);
+  add(nissanCore,new T.TubeGeometry(runner,10,.04,9,false),aluminium);
+  const lead=new T.CatmullRomCurve3([new T.Vector3(.43,1.25,.80+i*.025),new T.Vector3(x,1.35,.76),new T.Vector3(x,1.31,.94)]);
+  add(nissanCore,new T.TubeGeometry(lead,12,.011,6,false),rubber);
+ }
+ coreBox(nissanCore,-.03,1.105,1.50,.66,.13,.15,aluminium);
+ coreRound(nissanCore,.43,1.19,.83,.094,.115,dark);
+ coreRound(nissanCore,.43,1.26,.83,.071,.032,steel);
+ coreBox(nissanCore,-.47,.98,1.18,.22,.20,.36,steel);
+ coreRound(nissanCore,-.38,1.17,1.34,.045,.07,dark);
+ coreBox(nissanCore,-.38,1.26,1.34,.085,.047,.065,rubber);
+ const diagnosticWire=new T.CatmullRomCurve3([new T.Vector3(-.38,1.28,1.34),new T.Vector3(-.45,1.24,1.17),new T.Vector3(-.48,1.25,.58)]);
+ add(nissanCore,new T.TubeGeometry(diagnosticWire,12,.012,6,false),rubber);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -404,5 +448,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111';genericCore.visible=!rp&&!ke&&!bfq&&!vaz;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14';genericCore.visible=!rp&&!ke&&!bfq&&!vaz&&!nissan;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;};
 }

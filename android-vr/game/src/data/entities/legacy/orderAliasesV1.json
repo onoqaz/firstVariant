@@ -193,5 +193,10 @@
     "seed": 38,
     "caseId": "L2-CKP-A",
     "fault": "ckpHarnessOpen"
+  },
+  "order.0040": {
+    "seed": 39,
+    "caseId": "L2-CKP-B",
+    "fault": "nissanObdCkpOpen"
   }
 }

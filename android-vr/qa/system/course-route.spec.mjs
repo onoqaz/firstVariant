@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-23').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','23');
- const m23=material.getByTestId('course-source-text');for(const label of ['Четыре форсунки — не обязательно фазированный впрыск','Группы форсунок не следует путать с парами катушек зажигания','2111-1411020-61'])await expect(m23).toContainText(label);
- const figure23=m23.locator('[data-course-figure="module_23/fig_11_injection_patterns.svg"]');await figure23.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure23.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await figure23.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure23.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m23-injection-strategies',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="21"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-21').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','21');
+ const m21=material.getByTestId('course-source-text');for(const label of ['Сравни назначение входов по конкретной ЭСУД','отдельный CKP (OBD) у коробки передач служит диагностике'])await expect(m21).toContainText(label);
+ const fig=m21.locator('[data-course-figure="module_21/fig_08_timing_source_architectures.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m21-reference-architecture',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

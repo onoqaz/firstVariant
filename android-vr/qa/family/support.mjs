@@ -25,7 +25,7 @@ export async function bagTool(page,key,{touch=false,held=true,restore=true}={}){
  const act=async l=>{if(touch)await l.tap({timeout:15000});else await l.click({timeout:15000});};
  const wasOpen=await page.getByTestId('diagnostic-panel').isVisible(),inBag=await page.locator('.inventory').isVisible();
  const wasContext=wasOpen&&await page.locator('.panel-shell').getAttribute('role')==='dialog'&&await page.locator('.scheme-caption').isVisible();
- if(!inBag)await act(page.getByTestId(wasOpen?'bag-open-panel':'bag-open-world'));
+ if(!inBag){if(!wasOpen)await act(page.getByTestId('panel-toggle'));await act(page.getByTestId('bag-open-panel'));}
  const choice=page.getByTestId('bag-'+key);await expect(choice).toBeVisible();
  if(key.startsWith('harness-')||key.startsWith('connector-')||await choice.getAttribute('aria-pressed')!==String(held)){await expect(choice).toBeEnabled();await act(choice);}else await act(page.getByTestId('panel-close'));
  await expect(page.locator('.inventory')).toHaveCount(0);

@@ -110,7 +110,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await expect(page.getByRole('button',{name:'Плохая масса',exact:true})).toHaveCount(0);
   await closePanel(page);
   // Optional actual hand-held observation; no panel/diagram measurement or proof gate.
-  await expect(page.getByTestId('bag-open-world')).toBeVisible();await bagTool(page,'meter',{restore:false});
+  const worldScheme=page.getByTestId('scheme-open-world');await expect(worldScheme).toHaveText('Схема');await worldScheme.click();await expect(page.getByRole('dialog',{name:'Схема текущего заказа'})).toBeVisible();await page.getByTestId('panel-close').click();await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await bagTool(page,'meter',{restore:false});
   const meterMode=page.getByTestId('hud-meter-mode'),meterSettings=page.getByTestId('hud-settings-meter'),railToggle=page.getByTestId('hud-rail-toggle');
   await expect(meterMode).toBeHidden();await expect(meterSettings).toHaveAttribute('aria-expanded','false');
   await meterSettings.click();await expect(meterMode).toBeVisible();await expect(meterMode).toHaveValue('V');await meterSettings.click();await expect(meterMode).toBeHidden();

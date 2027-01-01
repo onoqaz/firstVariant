@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Structural authoring assistant for the W43 relational catalog and the W47
-// existing headlamp profile. No gameplay build, runtime writes or research claims.
+// Structural authoring assistant for the relational catalog: existing W47
+// headlamp profiles and explicitly authored physical vehicle/order packets.
+// No gameplay build, runtime writes or research claims.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -24,6 +25,14 @@ const TEMPLATE={
  courseModuleIds:['<existing mapped module ID>'],
  research:{sources:[{reference:'<source path or URL>',claim:'<checked claim>',scope:'<which model/condition>'}],proofRationale:'<why selected observation distinguishes cause>',repairRationale:'<safe author checked repair>',retestRationale:'<what confirms correction>'}
 };
+const VEHICLE_TEMPLATE={...TEMPLATE,workflow:'physical',
+ legacy:{seed:null,caseId:'L2-<NEW_CASE>',fault:'<newLegacyFaultAlias>'},
+ fault:{familyUid:'family.<new-or-existing>',title:TEMPLATE.fault.title},
+ vehicle:{uid:'vehicle.<NEW_UID>',color:null,modelUid:'vehicle.model.<model>'},
+ skillUid:'skill.<existing-or-new>',
+ catalog:{texts:[{domain:'vehicles',uid:'text.vehicle.model.<model>.name',value:'<verified model name>'}],entities:[{table:'vehicleModels',uid:'vehicle.model.<model>',row:{nameTextUid:'text.vehicle.model.<model>.name',engineUid:'engine.<engine>',transmissionUid:'gearbox.<gearbox>',bodyProfile:'<existing profile>',visualStyle:'<implemented style>',compatibleFamilyUids:['family.<new-or-existing>'],capabilities:{electrical:'12v',onboardDiagnostics:null,engineControlUnit:null,genericObd2:null},noteTextUid:'<text UID>',historySource:'<primary source>',diagnosticsTextUid:'<text UID>'}}]}};
+const CATALOG_TABLES=new Set(['vehicleModels','engines','fuelSystems','ignitionSystems','ecuSystems','transmissions','families','skills']);
+const CATALOG_TEXT_DOMAINS=new Set(['vehicles','skills','hints']);
 const fail=message=>{throw new Error(message)};
 const need=(condition,message)=>{if(!condition)fail(message)};
 const own=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
@@ -37,7 +46,7 @@ function args(argv){
  const opts={};
  for(let i=0;i<argv.length;i++){
   const a=argv[i];
-  if(a==='--template'||a==='--help'){opts[a.slice(2)]=true;continue;}
+  if(a==='--template'||a==='--vehicle-template'||a==='--help'){opts[a.slice(2)]=true;continue;}
   if(!['--repo','--ref','--input','--out'].includes(a)||i+1>=argv.length)fail('Unknown/missing option '+a);
   need(opts[a.slice(2)]===undefined,'Duplicate option '+a);opts[a.slice(2)]=argv[++i];
  }
@@ -89,7 +98,8 @@ function loadCatalog(src){
  return {schema,tables,global,data};
 }
 function scaffold(src,input){
- fields(input,['orderUid','legacy','faultUid','fault','customer','vehicle','skillUid','complaint','quote','requiresCompleted','campaignAfterUid','courseModuleIds','research'],'author input');
+ fields(input,['orderUid','legacy','faultUid','fault','customer','vehicle','skillUid','complaint','quote','requiresCompleted','campaignAfterUid','courseModuleIds','research','workflow','catalog'],'author input');
+ const physical=input.workflow==='physical';need(input.workflow===undefined||physical,'Unknown workflow');
  const {schema,tables,global,data}=loadCatalog(src);
  need(tables.circuits&&tables.circuitSegments,'W47 declarative circuit entities not present in selected source; use an exact qualified W47-compatible tree');
  const {orders,faults,customers,vehicles,skills,families,circuitSegments,circuits,texts}=tables;
@@ -114,27 +124,39 @@ function scaffold(src,input){
   intents.push({path:data(schema.texts.dir+'/ru.'+domain+'.json'),operation:'add-key',key:uid,value,expectedAbsent:true,...(same.length?{distinctMeaningReason:ref.distinctMeaningReason}:{})});
   return uid;
  };
- const person=fields(input.customer,['uid','name'],'customer'),vehicle=fields(input.vehicle,['uid','name','color'],'vehicle'),fault=fields(input.fault,['familyUid','lampSegmentUid','voltageDrop','title'],'fault'),alias=fields(input.legacy,['seed','caseId','fault'],'legacy');
+ // Optional catalog packet uses the same append-only manifest, text collision
+ // checks and foreign-key audit as the existing order scaffold.
+ if(input.catalog!==undefined){
+  const c=fields(input.catalog,['texts','entities'],'catalog');need(Array.isArray(c.texts)&&Array.isArray(c.entities),'Catalog lists required');
+  for(const x of c.texts){fields(x,['domain','uid','value','distinctMeaningReason'],'catalog text');need(CATALOG_TEXT_DOMAINS.has(x.domain),'Unsupported catalog text domain '+x.domain);const {domain,...ref}=x;textRef(ref,domain,'catalog text');}
+  for(const entry of c.entities){fields(entry,['table','uid','row'],'catalog entity');const {table,uid,row}=entry;need(CATALOG_TABLES.has(table)&&schema.tables[table]?.file,'Unsupported catalog table '+table);nextUid(table,uid);object(row,'catalog row');tables[table][uid]=row;intents.push({path:data(schema.tables[table].file),operation:'add-key',key:uid,value:row,expectedAbsent:true});}
+ }
+ const person=fields(input.customer,['uid','name'],'customer'),vehicle=fields(input.vehicle,['uid','name','color','modelUid'],'vehicle'),fault=fields(input.fault,['familyUid','lampSegmentUid','voltageDrop','title'],'fault'),alias=fields(input.legacy,['seed','caseId','fault'],'legacy');
  const orderUid=nextUid('orders',input.orderUid),faultUid=nextUid('faults',input.faultUid);
  const seeds=Object.values(legacy).map(a=>a.seed).sort((a,b)=>a-b);
  need(Number.isSafeInteger(alias.seed)&&alias.seed===seeds.length&&seeds.every((seed,i)=>seed===i),'Legacy seed must be the next unchanged dense index');
  filled(alias.caseId,'caseId');need(/^L[1-4]-[A-Z0-9-]+$/.test(alias.caseId)&&!Object.values(legacy).some(a=>a.caseId===alias.caseId),'Invalid/duplicate case alias '+alias.caseId);
  filled(alias.fault,'legacy fault alias');need(/^[a-z][A-Za-z0-9]*$/.test(alias.fault)&&!own(faultAliases,alias.fault),'Invalid/duplicate fault alias '+alias.fault);
  need(own(families,fault.familyUid)&&own(skills,input.skillUid),'Unknown family or skill');
- const segment=circuitSegments[fault.lampSegmentUid];need(segment&&segment.circuitUid==='circuit.headlamp','Only existing W47 headlamp segment profiles are supported by this scaffold');
- const circuit=circuits[segment.circuitUid];need(circuit,'Missing circuit profile');
+ let segment,circuit;
+ if(physical){need(fault.lampSegmentUid===undefined&&fault.voltageDrop===undefined,'Physical workflow must not inherit a generic headlamp parameter');}
+ else{ segment=circuitSegments[fault.lampSegmentUid];need(segment&&segment.circuitUid==='circuit.headlamp','Only existing W47 headlamp segment profiles are supported by this scaffold');
+ circuit=circuits[segment.circuitUid];need(circuit,'Missing circuit profile');
  need((segment.effect==='open'&&fault.familyUid==='family.open'&&input.skillUid==='skill.open')||(segment.effect==='resistive'&&fault.familyUid==='family.voltage-drop'&&input.skillUid==='skill.voltage-drop'),'Fault effect, family and skill disagree');
  need(Number.isFinite(fault.voltageDrop),'Author must supply the modeled voltage drop; no invented value');
  if(segment.effect==='open')need(fault.voltageDrop===circuit.sourceVoltage,'Open model drop must equal authored source voltage');
  else need(fault.voltageDrop>=circuit.proofResistiveMin&&fault.voltageDrop<circuit.proofResistiveMaxExclusive&&fault.voltageDrop<circuit.sourceVoltage,'Modeled resistive drop outside existing playable proof range');
+ }
+
  const customerUid=filled(person.uid,'customer UID'),vehicleUid=filled(vehicle.uid,'vehicle UID');
  if(own(customers,customerUid))need(person.name===undefined,'Cannot overwrite existing customer '+customerUid);
  else{nextUid('customers',customerUid);uidFile('customers',customerUid,{nameTextUid:textRef(person.name,'customers','customer name')});}
- if(own(vehicles,vehicleUid))need(vehicle.name===undefined&&vehicle.color===undefined,'Cannot overwrite existing vehicle '+vehicleUid);
- else{nextUid('vehicles',vehicleUid);need(typeof vehicle.color==='string'&&/^#[a-f0-9]{6}$/i.test(vehicle.color),'Vehicle color must be author-supplied #RRGGBB');uidFile('vehicles',vehicleUid,{nameTextUid:textRef(vehicle.name,'vehicles','vehicle name'),color:vehicle.color});}
+ if(own(vehicles,vehicleUid))need(vehicle.name===undefined&&vehicle.color===undefined&&vehicle.modelUid===undefined,'Cannot overwrite existing vehicle '+vehicleUid);
+ else{nextUid('vehicles',vehicleUid);need(typeof vehicle.color==='string'&&/^#[a-f0-9]{6}$/i.test(vehicle.color),'Vehicle color must be author-supplied #RRGGBB');const model=vehicle.modelUid?tables.vehicleModels[vehicle.modelUid]:undefined;need(!vehicle.modelUid||model,'Unknown model '+vehicle.modelUid);const nameTextUid=vehicle.name?textRef(vehicle.name,'vehicles','vehicle name'):model?.nameTextUid;need(nameTextUid,'A vehicle needs a name or canonical model');uidFile('vehicles',vehicleUid,{nameTextUid,color:vehicle.color,...(model?{modelUid:vehicle.modelUid}:{})});}
+ const modelUid=vehicles[vehicleUid].modelUid;if(modelUid)need(tables.vehicleModels[modelUid]?.compatibleFamilyUids.includes(fault.familyUid),'Vehicle model incompatible with fault family');
  const order={customerUid,vehicleUid,faultUid,skillUid:input.skillUid,complaintTextUid:textRef(input.complaint,'orders','complaint'),quoteTextUid:textRef(input.quote,'orders','quote'),requiresCompleted:input.requiresCompleted};
  unique(order.requiresCompleted,'prerequisites');need(order.requiresCompleted.every(uid=>own(orders,uid)&&uid!==orderUid),'Unknown/self prerequisite');
- uidFile('faults',faultUid,{familyUid:fault.familyUid,lampSegmentUid:fault.lampSegmentUid,voltageDrop:fault.voltageDrop,titleTextUid:textRef(fault.title,'faults','fault label')});
+ uidFile('faults',faultUid,{familyUid:fault.familyUid,...(!physical?{lampSegmentUid:fault.lampSegmentUid,voltageDrop:fault.voltageDrop}:{}),titleTextUid:textRef(fault.title,'faults','fault label')});
  uidFile('orders',orderUid,order);
  intents.push({path:data(schema.legacy.faults),operation:'add-key',key:alias.fault,value:faultUid,expectedAbsent:true});
  intents.push({path:data(schema.legacy.orders),operation:'add-key',key:orderUid,value:{seed:alias.seed,caseId:alias.caseId,fault:alias.fault},expectedAbsent:true});
@@ -163,14 +185,14 @@ function scaffold(src,input){
   for(const fk of values)need(own(tables[ref.to],fk),'Unresolved FK '+uid+'/'+ref.field+' -> '+fk);
  }
  for(const intent of intents)intent.expectedFileSha256=hash(src.read(intent.path));
- requiredEvidence.push({phase:'before',id:segment.evidenceId,points:segment.points,condition:'loaded',modelRange:segment.effect==='open'?{min:circuit.proofOpenMin}:{min:circuit.proofResistiveMin,maxExclusive:circuit.proofResistiveMaxExclusive}});
- requiredEvidence.push({phase:'after',id:circuit.retestId,points:circuit.retestPoints,condition:'loaded after safe repair',modelRange:{min:circuit.retestMinVoltage}});
+ if(!physical){requiredEvidence.push({phase:'before',id:segment.evidenceId,points:segment.points,condition:'loaded',modelRange:segment.effect==='open'?{min:circuit.proofOpenMin}:{min:circuit.proofResistiveMin,maxExclusive:circuit.proofResistiveMaxExclusive}});
+ requiredEvidence.push({phase:'after',id:circuit.retestId,points:circuit.retestPoints,condition:'loaded after safe repair',modelRange:{min:circuit.retestMinVoltage}});}
  const recordPaths=Object.entries(records).map(([path,row])=>({path,stagedPath:'records/'+path,expectedAbsent:true,sha256:hash(Buffer.from(encode(row)))}));
  return {status:'structural-scaffold-not-runtime-ready',sourceRef:src.ref,orderUid,legacyCaseId:alias.caseId,records,recordPaths,intents,requiredEvidence,research,
   pendingReview:['Author source/claim/scope and safety must be independently reviewed; this tool does not verify research facts.',
-   'Confirm the selected model profile and actual playable diagnosis/repair labels for the new fault alias. Existing W47 proof logic is reusable, but legacy UI choices and specialised repair handlers may still need explicit author integration.',
+   physical?'Implement the authored physical model, world interaction, instrument behavior, safe repair and functional submission. No evidence checklist is generated.':'Confirm the selected model profile and actual playable diagnosis/repair labels for the new fault alias. Existing W47 proof logic is reusable, but legacy UI choices and specialised repair handlers may still need explicit author integration.',
    'Apply append-only merge intents only against matching expectedFileSha256 and absent keys; re-read if anything changed.',
-   'Run catalog FK/integrity build, then one real browser scenario through manual observations, rejected wrong diagnosis, repair and retest. No evidence, XP, tests or claims of passing were generated.']};
+   'Run catalog FK/integrity build, then one real browser scenario through manual observations, wrong repair/recovery, and actual functional submission. No evidence, XP, tests or claims of passing were generated.']};
 }
 function stage(repo,out,result){
  const requested=path.resolve(out),dest=path.join(fs.realpathSync(path.dirname(requested)),path.basename(requested)),srcRoot=fs.realpathSync(path.resolve(repo,DATA));
@@ -184,11 +206,11 @@ function stage(repo,out,result){
  fs.writeFileSync(path.join(dest,'REVIEW.md'),notes,{flag:'wx'});
  return dest;
 }
-const help='Usage: node android-vr/tools/scaffold-order.mjs --template | --input <author.json> [--repo <repo>] [--ref <40hex>] [--out <new staging directory>]';
+const help='Usage: node android-vr/tools/scaffold-order.mjs --template | --vehicle-template | --input <author.json> [--repo <repo>] [--ref <40hex>] [--out <new staging directory>]';
 try{
  const opts=args(process.argv.slice(2));
  if(opts.help){console.log(help);process.exit(0);}
- if(opts.template){console.log(encode(TEMPLATE));process.exit(0);}
+ if(opts.template||opts['vehicle-template']){console.log(encode(opts['vehicle-template']?VEHICLE_TEMPLATE:TEMPLATE));process.exit(0);}
  need(opts.input,'Provide explicit author input; '+help);
  const repo=path.resolve(opts.repo||fileURLToPath(new URL('../../',import.meta.url)));
  const bytes=fs.readFileSync(opts.input==='-'?0:opts.input);need(bytes.length<=200000,'Input too large');

@@ -50,7 +50,7 @@ test('Normal board and purchased lamp: first order, physical shop, persisted nex
  await page.reload();await ready(page);await openPanel(page);await phase('Знакомство');await acceptNormalOrderAtMaster(page,{touch:true});
  await phase('Диагностика');await economy(100,1050);await expect(id('client-card')).toHaveAttribute('data-order-uid','order.0008');
  await closePanel(page);timing('native board selection and master after reload');
- await id('bag-open-world').tap();
+ await id('panel-toggle').tap();await id('bag-open-panel').tap();
  const lamp=id('bag-lamp'),jumper=id('bag-jumper'),meter=id('bag-meter');
  for(const tool of [meter,lamp,jumper]){await expect(tool).toBeVisible();await expect(tool).toBeEnabled();await expect(tool).toHaveText('Взять');}
  const lb=await lamp.boundingBox(),jb=await jumper.boundingBox();expect(lb.y+lb.height).toBeLessThan(jb.y);
@@ -66,7 +66,7 @@ test('Normal board and purchased lamp: first order, physical shop, persisted nex
  const loadSwitch=id('hud-load-switch');await expect(loadSwitch).toBeVisible();await expect(loadSwitch).toHaveAttribute('aria-pressed','false');
  await jumperSettings.tap();await power.tap();await expect(id('jumper-output')).toHaveText('Без питания');await expect(loadSwitch).toBeDisabled();
  await touchAim(relay.probes.relayIn);
- await id('bag-open-world').tap();await expect(id('bag-lamp')).toBeDisabled();await id('panel-close').tap();
+ await id('panel-toggle').tap();await id('bag-open-panel').tap();await expect(id('bag-lamp')).toBeDisabled();await id('panel-close').tap();
  await touchAim(relay.probes.relayOut);await expect(canvas).toHaveAttribute('data-jumper','connected');
  if(!await power.isVisible())await jumperSettings.tap();await power.tap();await expect(id('jumper-output')).toHaveText('Обе фары горят');
  await expect(id('left-headlamp-status')).toHaveClass('on');await expect(id('right-headlamp-status')).toHaveClass('on');
@@ -82,7 +82,7 @@ test('Normal board and purchased lamp: first order, physical shop, persisted nex
   await expect.poll(async()=>{const b=await options.boundingBox(),r=await row.boundingBox();return b&&r?b.y+b.height<=r.y+1:false;}).toBe(true);
   await expect.poll(()=>canvas.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;})).toBe(true);
   for(const card of [id('hud-jumper'),id('hud-control-lamp')]){await expect(card).toBeVisible();const b=await card.boundingBox(),r=await row.boundingBox();expect(b.y+b.height).toBeLessThanOrEqual(r.y+1);}
-  const b=await loadSwitch.boundingBox(),bag=await id('bag-open-world').boundingBox();expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);expect(b.y).toBeGreaterThanOrEqual(bag.y+bag.height);expect(b.y+b.height).toBeLessThanOrEqual((await row.boundingBox()).y+1);
+  const b=await loadSwitch.boundingBox(),bag=await id('scheme-open-world').boundingBox();expect(b.width).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);expect(b.y).toBeGreaterThanOrEqual(bag.y+bag.height);expect(b.y+b.height).toBeLessThanOrEqual((await row.boundingBox()).y+1);
   for(const control of [id('touch-use'),id('touch-record'),clear,loadSwitch])expect(await control.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit===el||el.contains(hit);})).toBe(true);
  };
  await compactGeometry();await jumperSettings.tap();await expect(lampSettings).toHaveAttribute('aria-expanded','false');await expect(power).toBeDisabled();await expect(id('jumper-clear')).toBeDisabled();
@@ -103,7 +103,7 @@ test('Normal board and purchased lamp: first order, physical shop, persisted nex
  await expect(output).toHaveAttribute('data-state','off');await expect.poll(async()=>{const s=await current(page);return s?[s.lampMode,s.red,s.black,s.jumper??null]:null;}).toEqual(['indicator','lampPlus','lampMinus',null]);
  await clear.tap();await touchAim(relay.targets.K1);const relayPopup=page.getByRole('dialog',{name:relay.targets.K1.dialog});await expect(loadSwitch).toHaveCount(0);await relayPopup.getByTestId('relay-power').tap();await relayPopup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap();
  await pair(lampPositive,lampNegative,'off');await expect(id('right-headlamp-status')).toHaveClass('');await expect(id('left-headlamp-status')).toHaveClass('');
- await id('bag-open-world').tap();await expect(id('bag-lamp')).toHaveText('Убрать');await bagTool(page,'lamp',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
+ await id('panel-toggle').tap();await id('bag-open-panel').tap();await expect(id('bag-lamp')).toHaveText('Убрать');await bagTool(page,'lamp',{touch:true,held:false,restore:false});await expect(canvas).toHaveAttribute('data-control-lamp','stowed');
  expect((await current(page)).ownedLamp).toBe(true);await economy(100,1050);
  const events=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
  expect(events.some(e=>e.detail?.publicAfter?.stage==='connected'&&e.detail?.publicAfter?.lamp?.stage==='positive')).toBeTruthy();

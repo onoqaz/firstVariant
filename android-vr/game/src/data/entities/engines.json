@@ -133,5 +133,29 @@
     "serviceSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=8",
     "serviceSourceLabelTextUid": "text.engine.vaz-2111.service-source",
     "ecuUid": "ecu.january-5-1-61"
+  },
+  "engine.nissan-ga16de-1997": {
+    "nameTextUid": "text.engine.nissan-ga16de-1997.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.electronic-distributor",
+    "displacementCc": 1597,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 85.8,
+    "torqueNm": 146.4,
+    "boreMm": 76,
+    "strokeMm": 88,
+    "compressionRatio": 9.9,
+    "firingOrder": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "source": "https://www.nicoclub.com/tech/sentra/97-sentra-specs.pdf#page=3",
+    "dimensionsSource": "https://manuals.plus/m/ebc002e16ff454755a781bdc40f39c57987446d51f62c7f4f2599e604bf1b083",
+    "serviceSource": "https://charm.li/Nissan-Datsun/1997/Sentra%20XE%20L4-1597cc%201.6L%20DOHC%20MFI%20%28GA16DE%29/Repair%20and%20Diagnosis/Powertrain%20Management/Ignition%20System/Crankshaft%20Position%20Sensor/Description%20and%20Operation/",
+    "serviceSourceLabelTextUid": "text.engine.nissan-ga16de-1997.service-source",
+    "ecuUid": "ecu.nissan-eccs-ga16de"
   }
 }

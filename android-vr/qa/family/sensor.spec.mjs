@@ -19,6 +19,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   await expect(button('Включить датчики')).toHaveCount(0);
   await expect(page.locator('.sensor-schematic')).toHaveCount(0);await tap(id('order-scheme-open'));
   const reference=page.getByRole('img',{name:'Общая опора и две независимые сигнальные ветви'});await expect(reference).toBeVisible();await expect(reference.locator('[role="button"]')).toHaveCount(0);await expect(id('instrument-panel')).toHaveCount(0);await expect(page.locator('.order-schematic')).toContainText('Паспорт этой модели');
+  await tap(id('scheme-inspect'));await expect(id('sensorService-caption')).toBeFocused();await expect(id('sensor-contacts')).toBeVisible();await click('Включить датчики');await click('Остановить датчики');await click('Вернуться к схеме');await expect(reference).toBeVisible();await expect(id('scheme-inspect')).toBeFocused();
   await click('Вернуться к заказу');await expect(reference).toHaveCount(0);
   await openSensorInspection(page,{touch:true});await expect(id('sensorService-caption')).toBeFocused();
   await expect(id('sensor-checklist')).toHaveCount(0);await expect(id('instrument-panel')).toHaveCount(0);

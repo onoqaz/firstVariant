@@ -18,5 +18,10 @@
     "nameTextUid": "text.gearbox.vaz-2111-5mt.name",
     "source": "https://zsiguli.hu/img/articles/253/cikk253_2004_szerelesi_utmutato.pdf#page=5",
     "kind": "manual"
+  },
+  "gearbox.nissan-ga16de-4at": {
+    "nameTextUid": "text.gearbox.nissan-ga16de-4at.name",
+    "source": "https://usa.nissannews.com/en-US/releases/1997-nissan-sentra-press-kit?lang=en-US",
+    "kind": "automatic"
   }
 }
