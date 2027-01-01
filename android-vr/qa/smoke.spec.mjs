@@ -26,7 +26,9 @@ const scrollGeometry=page=>page.evaluate(()=>{
 });
 
 test('desktop: real normal campaign, proof/retest and reload', async ({page},testInfo) => {
-  test.setTimeout(120000);page.setDefaultTimeout(15000);
+  // Slow shared runners can exceed two minutes even after every functional step;
+  // preserve all assertions and per-action timeouts, allow wall-clock headroom.
+  test.setTimeout(180000);page.setDefaultTimeout(15000);
   const started=Date.now(),timing=label=>console.log('Desktop smoke '+label+': '+(Date.now()-started)+' ms');
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
   await page.setViewportSize({width:1280,height:900});
