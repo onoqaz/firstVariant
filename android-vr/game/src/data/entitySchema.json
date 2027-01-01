@@ -197,6 +197,22 @@
       "required": [
         "nameTextUid"
       ]
+    },
+    "ecuSystems": {
+      "file": "entities/ecuSystems.json",
+      "uidPattern": "^ecu\\.[a-z0-9-]+$",
+      "required": [
+        "nameTextUid",
+        "source"
+      ]
+    },
+    "transmissions": {
+      "file": "entities/transmissions.json",
+      "uidPattern": "^gearbox\\.[a-z0-9-]+$",
+      "required": [
+        "nameTextUid",
+        "source"
+      ]
     }
   },
   "texts": {
@@ -522,6 +538,28 @@
       "field": "serviceSourceLabelTextUid",
       "to": "texts",
       "optional": true
+    },
+    {
+      "from": "engines",
+      "field": "ecuUid",
+      "to": "ecuSystems",
+      "optional": true
+    },
+    {
+      "from": "ecuSystems",
+      "field": "nameTextUid",
+      "to": "texts"
+    },
+    {
+      "from": "vehicleModels",
+      "field": "transmissionUid",
+      "to": "transmissions",
+      "optional": true
+    },
+    {
+      "from": "transmissions",
+      "field": "nameTextUid",
+      "to": "texts"
     }
   ],
   "legacy": {

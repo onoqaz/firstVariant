@@ -4,7 +4,8 @@
   "cases": [
     "L2-017",
     "L2-018",
-    "L2-INJ-A"
+    "L2-INJ-A",
+    "L2-INJ-B"
   ],
   "advancedLabs": [
     "scanner",

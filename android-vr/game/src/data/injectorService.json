@@ -14,5 +14,26 @@
   ],
   "failedCylinder": 3,
   "source": "https://www.lada.co.uk/manuals/2107.pdf#page=6",
-  "fixture": "Виртуальный сухой адаптер. Не схема подключения реального прибора и не проверка расхода."
+  "fixture": "Виртуальный сухой адаптер. Не схема подключения реального прибора и не проверка расхода.",
+  "kind": "port",
+  "title": "Распределённый впрыск",
+  "sourceLabel": "Каталог АвтоВАЗ, комплектация 20",
+  "central": {
+    "kind": "central",
+    "position": [
+      -0.12,
+      1.56,
+      0.3
+    ],
+    "label": "Моновпрыск · центральная форсунка",
+    "dialog": "Mono-Jetronic · электрическая проверка",
+    "cylinders": [
+      1
+    ],
+    "failedCylinder": 1,
+    "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
+    "sourceLabel": "Volkswagen, Mono-Jetronic/TSZ-H, 04.1991",
+    "title": "Центральный впрыск (Mono-Jetronic)",
+    "fixture": "Виртуальный сухой адаптер. Не схема подключения реального прибора и не проверка расхода."
+  }
 }

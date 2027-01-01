@@ -33,5 +33,6 @@
   "injectorOpen": "fault.0032",
   "relayUpgrade": "fault.0033",
   "ignitionUpgrade": "fault.0034",
-  "generatorUpgrade": "fault.0035"
+  "generatorUpgrade": "fault.0035",
+  "monoInjectorOpen": "fault.0036"
 }

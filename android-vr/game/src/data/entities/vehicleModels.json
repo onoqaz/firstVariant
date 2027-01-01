@@ -64,7 +64,8 @@
     "bodyProfile": "sedan",
     "visualStyle": "passat-b3",
     "compatibleFamilyUids": [
-      "family.starter"
+      "family.starter",
+      "family.injector"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -74,6 +75,7 @@
     },
     "diagnosticsTextUid": "text.vehicle.model.vw-passat-b3-rp.diagnostics",
     "noteTextUid": "text.vehicle.model.vw-passat-b3-rp.note",
-    "historySource": "https://www.volkswagen-newsroom.com/en/passat-b3-19881993-19540"
+    "historySource": "https://www.volkswagen-newsroom.com/en/passat-b3-19881993-19540",
+    "transmissionUid": "gearbox.vw-rp-manual"
   }
 }

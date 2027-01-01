@@ -5,7 +5,7 @@ import type {PresentationPort} from './data/presentationPort';
 const number=(n:number)=>n.toLocaleString('ru-RU');
 export default function VehiclePassport({seed,presentation}:{seed:number;presentation?:PresentationPort}){
  const uid=vehicleModelUidFor(seed);if(!uid)return null;
- const {name,note,diagnostics,engine,capabilities,historySource}=vehiclePassport(uid,presentation);
+ const {name,note,diagnostics,engine,ecu,transmission,capabilities,historySource}=vehiclePassport(uid,presentation);
  return <details className="vehicle-passport" data-testid="vehicle-passport" data-model-uid={uid}><summary>Паспорт автомобиля</summary>
   <strong>{name}</strong>
   <dl>
@@ -17,7 +17,9 @@ export default function VehiclePassport({seed,presentation}:{seed:number;present
    <dt>Питание</dt><dd>{engine.fuel}</dd>
    <dt>Зажигание</dt><dd>{engine.ignition}</dd>
    <dt>Электросеть</dt><dd>{capabilities.electrical==='12v'?'12 В':capabilities.electrical}</dd>
-   <dt>ЭБУ / OBD</dt><dd>{diagnostics}</dd>
+   {transmission&&<><dt>Коробка</dt><dd><a href={transmission.source} target="_blank" rel="noreferrer">{transmission.name}</a></dd></>}
+   {ecu&&<><dt>ЭБУ</dt><dd><a href={ecu.source} target="_blank" rel="noreferrer">{ecu.name}</a></dd></>}
+   <dt>Диагностика</dt><dd>{diagnostics}</dd>
   </dl>
   <small>{note}</small>
   <p><a href={engine.source} target="_blank" rel="noreferrer">Источник характеристик двигателя</a>{engine.dimensionsSource&&<><br/><a href={engine.dimensionsSource} target="_blank" rel="noreferrer">Размеры цилиндров</a></>}<br/>{engine.serviceSource&&<a href={engine.serviceSource} target="_blank" rel="noreferrer">{engine.serviceSourceLabel}</a>}{historySource!==engine.serviceSource&&<><br/><a href={historySource} target="_blank" rel="noreferrer">Источник модели</a></>}</p>

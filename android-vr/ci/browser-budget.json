@@ -1,16 +1,13 @@
 {
   "schema": 1,
-  "profile": "W193-passat-b3-rp",
+  "profile": "W194-mono-injection",
   "families": {
-    "starter": [
-      "order.0006"
+    "injector": [
+      "order.0032",
+      "order.0036"
     ]
   },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

@@ -67,6 +67,7 @@
     "source": "https://www.volkswagen-newsroom.com/en/engine-versions-passat-b3-profile-19542",
     "dimensionsSource": "https://files.tech-co.net/kolben_und_komponenten_-_pistons_and_components_-_pistons_et_composants_-_pistones_y_componentes_-_porshni_i_komponenty.pdf#page=1016",
     "serviceSource": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
-    "serviceSourceLabelTextUid": "text.engine.vw-rp.service-source"
+    "serviceSourceLabelTextUid": "text.engine.vw-rp.service-source",
+    "ecuUid": "ecu.bosch-mono-jetronic"
   }
 }

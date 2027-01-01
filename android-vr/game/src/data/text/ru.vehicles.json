@@ -48,7 +48,9 @@
   "text.engine.vaz-21067-10.service-source": "Каталог LADA 2107, 2005 · К122",
   "text.vehicle.model.vw-passat-b3-rp.name": "Volkswagen Passat B3 · 1,8 RP",
   "text.vehicle.model.vw-passat-b3-rp.diagnostics": "Bosch Mono-Jetronic с собственной диагностикой; не универсальный OBD-II. Зажигание TSZ-H с датчиком Холла и распределителем.",
-  "text.vehicle.model.vw-passat-b3-rp.note": "Пассат 35i, седан, поперечный 1,8-литровый двигатель, 66 кВт. Впрыск одной центральной форсункой. Текущая заявка — учебная силовая цепь стартера, не заводская схема RP; впрыск и другие системы ещё не интерактивны. Кузов и подкапотная компоновка стилизованы.",
+  "text.vehicle.model.vw-passat-b3-rp.note": "Пассат 35i, седан, поперечный 1,8-литровый двигатель, 66 кВт. Впрыск одной центральной форсункой. Силовая цепь пуска и электрическая проверка моновпрыска — условные учебные модели без штатной распиновки и реального топлива. Другие системы пока справочные. Кузов и подкапотная компоновка стилизованы.",
   "text.engine.vw-rp.name": "RP · Bosch Mono-Jetronic",
-  "text.engine.vw-rp.service-source": "Volkswagen, руководство Mono-Jetronic/TSZ-H, 04.1991"
+  "text.engine.vw-rp.service-source": "Volkswagen, руководство Mono-Jetronic/TSZ-H, 04.1991",
+  "text.ecu.bosch-mono-jetronic.name": "Bosch Mono-Jetronic (впрыск; отдельное зажигание TSZ-H)",
+  "text.gearbox.vw-rp-manual.name": "МКПП, передний привод (код коробки не уточнён)"
 }

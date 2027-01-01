@@ -173,5 +173,10 @@
     "seed": 34,
     "caseId": "L4-ADAPT-C",
     "fault": "generatorUpgrade"
+  },
+  "order.0036": {
+    "seed": 35,
+    "caseId": "L2-INJ-B",
+    "fault": "monoInjectorOpen"
   }
 }
