@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 375" role="img" aria-labelledby="title desc">
+<title id="title">Разные каналы наблюдения CVT</title><desc id="desc">Скорости двигателя и турбины сравнивают для гидротрансформатора, скорости первичного и вторичного шкивов определяют отношение CVT. Отношение шкивов сопоставляют с заданием.</desc>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#dce3d1"/></marker></defs>
+<rect width="760" height="375" rx="14" fill="#142930"/><g font-family="system-ui,sans-serif" fill="#e8efe7">
+<text x="22" y="36" font-size="24" font-weight="700">CVT · не смешивай частоты вращения</text>
+<rect x="24" y="60" width="166" height="128" rx="10" fill="#304748" stroke="#9dbab0"/>
+<text x="107" y="82" text-anchor="middle" font-size="13">Гидротрансформатор*</text>
+<circle cx="70" cy="130" r="29" fill="#65786f" stroke="#c1cdb7"/><circle cx="145" cy="130" r="28" fill="#65786f" stroke="#c1cdb7"/>
+<path d="M99 130H117" stroke="#dce3d1" stroke-width="3" marker-end="url(#a)"/><text x="70" y="168" text-anchor="middle" font-size="12">Двигатель</text><text x="145" y="168" text-anchor="middle" font-size="12">Турбина</text>
+<path d="M190 130H235" stroke="#dce3d1" stroke-width="3" marker-end="url(#a)"/>
+<rect x="235" y="60" width="327" height="128" rx="10" fill="#304748" stroke="#9dbab0"/>
+<path d="M326 96L463 83Q502 82 501 130Q501 174 462 176L326 164Q290 164 290 130Q290 95 326 96Z" fill="none" stroke="#d8ba78" stroke-width="8"/>
+<circle cx="326" cy="130" r="32" fill="#7c8e82" stroke="#d2dbca" stroke-width="2"/><circle cx="463" cy="130" r="44" fill="#6c7d75" stroke="#d2dbca" stroke-width="2"/>
+<circle cx="326" cy="130" r="9" fill="#26383b"/><circle cx="463" cy="130" r="10" fill="#26383b"/>
+<text x="326" y="79" font-size="13" text-anchor="middle">Первичный шкив</text><text x="463" y="79" font-size="13" text-anchor="middle">Вторичный шкив</text>
+<path d="M562 130H605" stroke="#dce3d1" stroke-width="3" marker-end="url(#a)"/>
+<rect x="605" y="96" width="130" height="67" rx="8" fill="#3c5154"/><text x="670" y="120" font-size="15" text-anchor="middle">Главная</text><text x="670" y="141" font-size="15" text-anchor="middle">передача</text>
+<path d="M70 188V215H145V188M326 188V215H463V188" fill="none" stroke="#9ccebe" stroke-width="2"/>
+<rect x="24" y="224" width="166" height="54" rx="7" fill="#3d3c35" stroke="#c6ac78"/><text x="107" y="245" text-anchor="middle" font-size="14">Разность скоростей</text><text x="107" y="263" text-anchor="middle" font-size="13">Отдельно от i</text>
+<rect x="235" y="224" width="327" height="54" rx="7" fill="#254546" stroke="#9ccebe"/><text x="399" y="245" text-anchor="middle" font-size="15">i = n первичного / n вторичного</text><text x="399" y="265" text-anchor="middle" font-size="13">Сравни с заданием в одном режиме</text>
+<text x="26" y="308" font-size="17">Несоответствие i не доказывает проскальзывание ремня.</text><text x="26" y="334" font-size="15">Сигналы, разрешение, исполнение, гидравлика и механика — разные причины.</text><text x="26" y="355" font-size="13" fill="#b5c7c6">* Если предусмотрен конструкцией. Условная схема, без нормативов и сервисной процедуры.</text>
+</g></svg>
