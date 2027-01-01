@@ -1,0 +1,16 @@
+{
+  "uid": "event.a16.course.motor.current",
+  "entity": "work.course.editorial",
+  "op": 2,
+  "state": "active",
+  "summary": "М08: ток питания, ток обмотки и рециркуляция при ШИМ",
+  "reason": "Место измерения определяет интерпретацию токограммы, сопоставлены глава, Q/A и три SVG по TI SLLA528; третья кривая отделена от заголовка",
+  "ref": "29589a05f9be0e3cc640149eb9023ea217fc6d7c",
+  "next": "Квалифицировать М08 и изменённые SVG в общем game release",
+  "related": [
+    "course.M08",
+    "course.M02",
+    "course.M07"
+  ],
+  "at": "2027-01-01T00:16:24.691Z"
+}

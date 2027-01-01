@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
   <rect x="2" y="2" width="756" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
   <text x="380" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1e293b">Устройство коллекторного DC-мотора (PMDC) и 5 зон износа</text>
-  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Схематичный разрез типового мотора печки, дворников, стеклоподъёмника или бензонасоса</text>
+  <text x="380" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#475569">Условный разрез PMDC: питание показано для одного направления вращения</text>
 
   <!-- Outer Motor Housing -->
   <rect x="175" y="132" width="320" height="156" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
@@ -35,7 +35,7 @@
   <rect x="396" y="160" width="20" height="25" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
   <rect x="396" y="235" width="20" height="25" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
   <text x="406" y="152" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">+12 В</text>
-  <text x="406" y="274" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">− (масса)</text>
+  <text x="406" y="274" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">− в этом режиме</text>
 
   <!-- Worm Gear / Gearbox -->
   <rect x="520" y="162" width="125" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>

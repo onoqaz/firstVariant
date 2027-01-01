@@ -14,7 +14,7 @@
   <text x="104" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">ШАГ 1 · Питание</text>
   <text x="104" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Схема и условия</text>
   <text x="104" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Падение U</text>
-  <text x="104" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">на «+» и «−» разъёма</text>
+  <text x="104" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">по ветвям цепи</text>
   <text x="104" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#2563eb">Допуск по OEM</text>
 
   <!-- Arrow 1->2 -->
@@ -33,9 +33,9 @@
   <rect x="214" y="72" width="160" height="106" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
   <text x="294" y="94" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#c2410c">ШАГ 2 · Ток (А)</text>
   <text x="294" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">Токовые клещи DC</text>
-  <text x="294" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">на проводе питания</text>
-  <text x="294" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">0 А: команда?</text>
-  <text x="294" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Высокий I: нагрузка?</text>
+  <text x="294" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e293b">на одном проводнике</text>
+  <text x="294" y="148" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#c2410c">0 А: где мерили?</text>
+  <text x="294" y="164" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Команда? Нагрузка?</text>
 
   <!-- Arrow 2->3 -->
   <line x1="374" y1="125" x2="400" y2="125" stroke="#475569" stroke-width="2.5" marker-end="url(#arr)"/>
@@ -62,8 +62,8 @@
   <line x1="484" y1="178" x2="484" y2="220" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
   <rect x="404" y="224" width="160" height="72" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
   <text x="484" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#6d28d9">Осциллограф тока</text>
-  <text x="484" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Снять «расчёску»</text>
-  <text x="484" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">пульсаций (см. рис. 3)</text>
+  <text x="484" y="264" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">Токи обмотки / входа</text>
+  <text x="484" y="279" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#334155">могут различаться (3)</text>
 
   <!-- Step 4 -->
   <rect x="594" y="72" width="142" height="106" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
