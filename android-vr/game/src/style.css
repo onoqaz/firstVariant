@@ -295,3 +295,7 @@
 .sandbox-meter-options .meter-mode-grid button,.sandbox-meter-options .control-grid button{min-height:40px;font-size:12px}
 .sandbox-meter-options .meter-probes{font-size:12px;flex-wrap:wrap}
 .sandbox-meter-options .instrument-history{max-height:100px}
+
+/* One contextual vehicle command dock, kept available while viewing instruments. */
+.sandbox-regime-dock{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:minmax(48px,.65fr) minmax(90px,1fr) minmax(105px,1.3fr);align-items:center;gap:4px;padding:4px;margin:4px 0 8px;border:1px solid #526965;border-radius:7px;background:#192c30;color:#e5e4d6;box-shadow:0 2px 7px #102126aa;font-size:12px;min-width:0}
+.sandbox-regime-dock button{min-width:0;min-height:36px;padding:4px 6px;font-size:13px;line-height:1.2}.sandbox-regime-dock button[aria-pressed=true]{background:#48665b;border-color:#9bb7a6}.sandbox-regime-dock>span{text-align:center;white-space:nowrap}.sandbox-regime-dock strong{color:#e2c68a}.immersive.scheme-open .console:has(.sandbox-regime-dock){scroll-padding-top:56px}

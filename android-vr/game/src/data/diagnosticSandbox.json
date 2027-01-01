@@ -532,6 +532,26 @@
       "breakerOpen": false,
       "crankTimingOffset": 0,
       "centrifugalSeized": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.weakPull.carbFilter",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "weakPull",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "breakerOpen": false,
+      "crankTimingOffset": 0,
+      "centrifugalSeized": false,
+      "carbFilterRestricted": true
     }
   ],
   "nodes": {
@@ -827,5 +847,15 @@
       "responseTolerance": 5,
       "responseLossPerDegree": 4
     }
+  },
+  "fuelSupply": {
+    "idleDemand": 40,
+    "raisedDemand": 100,
+    "unrestrictedCapacity": 120,
+    "restrictedCapacity": 60,
+    "referenceSource": "https://documents.holley.com/techlibrary_fuel_pump_tech_info.pdf#page=4",
+    "configurationSource": "https://s1.avtoclassika.com/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=61",
+    "configurationSection": "Фильтры-сетки бака, насоса и карбюратора; представлена сетка перед поплавковой камерой.",
+    "scope": "Произвольные относительные количества за период модели, не расход или давление реальной машины."
   }
 }
