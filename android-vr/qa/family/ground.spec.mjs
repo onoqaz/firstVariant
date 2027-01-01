@@ -11,6 +11,8 @@ test('L1-001: physical mass contact, incorrect reseat, repeat and restored light
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,{...SCENARIO,ownedLamp:true}),normal=await playerSlots(page);
  expect(normal).toEqual([null,null]);
  const press=id=>page.getByTestId(id).tap({timeout:15000}),g=id=>press('ground-'+id),message=page.getByTestId('message'),canvas=page.getByTestId('workshop-canvas');
+ test.setTimeout(240000);
+ const orderView=()=>press('contact-back-order'),issue=()=>press('order-issue'),reopen=()=>groundRepairTarget(page,{touch:true});
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  await expect(page.getByTestId('ground-world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);await expect(page.getByRole('button',{name:'Плохая масса',exact:true})).toHaveCount(0);
  await press('order-scheme-open');await expect(page.getByTestId('schematic-meter')).toHaveCount(0);await expect(page.getByTestId('schematic-point-lampMinus')).not.toHaveAttribute('role','button');
@@ -32,11 +34,10 @@ test('L1-001: physical mass contact, incorrect reseat, repeat and restored light
  await g('load');await g('power');await g('detach');await phase('Ремонт');
  await press('contact-area-face');await press('contact-method-reseat');await press('contact-assemble');await phase('Контроль результата');
  await g('power');await g('load');await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','dim');await expect(canvas).toHaveAttribute('data-right-headlamp','on');
- await g('finish');await expect(message).toContainText('тусклее');await phase('Контроль результата');await expect(canvas).toHaveAttribute('data-right-headlamp-relative','55');await frame('ground-wrong-reseat');
- await g('retry');await phase('Диагностика');await expect(page.locator('.status')).toContainText('0 XP');
- await g('power');await g('detach');await cleanGroundContact(page,{touch:true,inspect:true});await phase('Контроль результата');
- await g('finish');await expect(message).toContainText('включи фары');await g('power');await g('load');
+ await orderView();await issue();await expect(message).toContainText('тусклее');await phase('Контроль результата');await expect(canvas).toHaveAttribute('data-right-headlamp-relative','55');await frame('ground-wrong-reseat');
+ await expect(page.locator('.status')).toContainText('0 XP');await reopen();await g('load');await g('power');await g('detach');await cleanGroundContact(page,{touch:true,inspect:true});await phase('Контроль результата');
+ await orderView();await issue();await expect(message).toContainText('включи фары');await reopen();await g('power');await g('load');
  await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');await expect(canvas).toHaveAttribute('data-right-headlamp','on');await expect(canvas).toHaveAttribute('data-right-headlamp-relative','100');await frame('ground-restored-light');
- await g('finish');await phase('Заказ выдан');await closeGroundInspection(page,{touch:true});await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 0',exact:true})).toBeVisible();await debugDone(page,order.uid,normal);
+ await orderView();await issue();await phase('Заказ выдан');await expect(page.getByRole('button',{name:'Журнал 0',exact:true})).toBeVisible();await debugDone(page,order.uid,normal);
  expect(errors).toEqual([]);
 });

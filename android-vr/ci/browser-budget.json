@@ -1,19 +1,14 @@
 {
   "schema": 1,
-  "profile": "W183-free-order-handover-relay-physical-progress",
+  "profile": "W184-free-contact-reopen",
   "families": {
-    "relay": [
-      "order.0008",
-      "order.0009"
-    ],
-    "sleep": [
-      "order.0014"
-    ],
-    "ntc": [
-      "order.0023"
+    "ground": [
+      "order.0001"
     ],
     "starter": [
-      "order.0005"
+      "order.0005",
+      "order.0006",
+      "order.0007"
     ]
   },
   "systems": {

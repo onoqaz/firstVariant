@@ -127,7 +127,7 @@ export async function finishGroundContact(page,{touch=false}={}){
  if(await page.getByTestId('ground-power').innerText()==='Отключить питание цепи')await use('ground-power');
  await use('ground-detach');await cleanGroundContact(page,{touch});
  await use('ground-power');await use('ground-load');await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
- await use('ground-finish');await closeGroundInspection(page,{touch});
+ await use('contact-back-order');await use('order-issue');await page.getByTestId('panel-close').click({timeout:15000});
 }
 /** Ordinary touch camera drag and actual centered raycast, based on observed
  * renderer pose rather than spawn-specific screen pixels. */

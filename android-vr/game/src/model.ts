@@ -747,13 +747,14 @@ export function reduce(s:GameState,a:Action):GameState {
       return {...s,batteryWork:r.state,phase:r.state.detached?'repair':before.detached?'retest':s.phase,repaired:!r.state.detached&&r.state.charged,message:r.message};
     }
     case 'groundDetach':case 'contactDetach':{
-      if(!physicalContactWorkflow(s)||!isContactFault(s.variant)||!['diagnose','repair'].includes(s.phase)||s.contactWork)return note(s,'Контакт уже открыт или недоступен.');
+      if(!physicalContactWorkflow(s)||!isContactFault(s.variant)||contactOpen(s.contactWork))return note(s,'Контакт уже открыт или недоступен.');
       if(!s.isolated||s.lights||s.red||s.black||s.clampWire)return note(s,physicalStarterContactWorkflow(s)?'Останови пуск, сними приборы и отключи питание.':'Выключи фары, сними приборы и отключи питание.');
-      return {...s,contactWork:contactInitial(),phase:'repair',guess:null,message:contactProfile(s.variant).opened};
+      const prior=s.contactWork?contactResolved(s.contactWork,s.variant):s.repaired;
+      return {...s,contactWork:contactInitial(prior),phase:'repair',guess:null,repaired:false,message:contactProfile(s.variant).opened};
     }
     case 'contactWork':{
       const free=physicalContactWorkflow(s);
-      if(!s.contactWork||!isContactFault(s.variant)||s.phase!=='repair'||!free&&(s.guess!==s.variant||!hasProof(s,s.variant)))return note(s,'Сначала докажи причину и согласуй осмотр контакта.');
+      if(!s.contactWork||!isContactFault(s.variant)||(free?!contactOpen(s.contactWork):s.phase!=='repair'||s.guess!==s.variant||!hasProof(s,s.variant)))return note(s,free?'Сначала разъедини контакт.':'Сначала докажи причину и согласуй осмотр контакта.');
       if(!s.isolated||s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,'Останови нагрузку, сними приборы и отключи питание цепи.');
       const result=contactReduce(s.contactWork,s.variant,a.action,free);if(free&&contactReady(result.state))return {...s,contactWork:result.state,phase:'retest',repaired:contactResolved(result.state,s.variant),message:result.message};return {...s,contactWork:result.state,message:result.message};
     }
@@ -856,7 +857,7 @@ export function reduce(s:GameState,a:Action):GameState {
         if(ignitionResult(s)!=='running'||!s.repaired)return note(s,'Двигатель не работает ровно или не запустился. Проверь узел; при необходимости начни заявку заново.');
       }else if(freePhysicalWorkflow(s)){
         if(s.isolated||!s.lights)return note(s,'Восстанови питание и включи фары, чтобы проверить работу.');
-        if(physicalGroundWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3))return note(s,'Правая фара всё ещё тусклее левой. Не выдавай машину; можно начать заявку заново.');
+        if(physicalGroundWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3))return note(s,'Правая фара всё ещё тусклее левой. Продолжай поиск.');
         if(physicalFuseWorkflow(s)&&(!s.shortWork||!shortReady(s.shortWork,true)||!s.repaired))return note(s,'F1 не выдержал проверку: свет всё ещё не работает. Начни заявку заново.');
         if(physicalRelayWorkflow(s)&&(!s.repaired||lampVoltage(s)<12.3||s.relayWork&&!relayResolved(s.relayWork,s.variant)))return note(s,'Обе фары всё ещё не горят. Продолжай поиск неисправности.');
         if(!s.repaired||lampVoltage(s)<12.3||isHarnessFault(s.variant)&&s.harness&&!harnessResolved(s.harness,s.variant))return note(s,lampVoltage(s)<.1?'Правая фара всё ещё не горит. Заявка не закрыта; можно начать её заново.':'Правая фара всё ещё тусклее левой. Заявка не закрыта; можно начать её заново.');

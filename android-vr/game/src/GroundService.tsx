@@ -1,26 +1,26 @@
 import {batteryInitial,type BatteryLead} from './batteryWork';
 import ContactInspection from './ContactInspection';
 import MeterPanel from './MeterPanel';
-import {isContactFault,contactProfile} from './contactInspection';
+import {isContactFault,contactProfile,contactOpen} from './contactInspection';
 import {starterVoltage,type GameState,type Action} from './model';
 import {starterCommand} from './vehicleCommands';
-export function GroundService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+export function GroundService({state:s,run,onOrder}:{state:GameState;run:(a:Action)=>void;onOrder:()=>void}){
  const battery=s.variant==='battery';if(!battery&&!isContactFault(s.variant))return null;
  const profile=isContactFault(s.variant)?contactProfile(s.variant):null,starter=battery||profile?.load==='starter',prefix=battery?'starter-battery':profile!.prefix,status=!s.lights||s.isolated?'off':starterVoltage(s)<10.8?'weak':'normal';
- const command=starterCommand(s);
+ const command=starterCommand(s),open=battery?!!s.batteryWork?.detached:contactOpen(s.contactWork),active=s.phase!=='intro'&&s.phase!=='done';
  return <section data-testid={prefix+'-service'}>
  {starter&&<div className="task" data-testid={prefix+'-output'} data-state={status}><b>{status==='off'?'Пуск остановлен':status==='weak'?'Стартер крутит вяло':'Пусковая цепь работает'}</b></div>}
  <div className="control-grid"><button data-testid={prefix+'-load'} disabled={command.disabled} aria-pressed={s.lights} onClick={()=>run(command.action)}>{starter?command.label:(s.lights?'Выключить фары':'Включить фары')}</button>
  <button data-testid={prefix+'-power'} disabled={!!(s.lights||s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
  {(s.red||s.black||s.clampWire)&&<button data-testid={prefix+'-clear'} onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}</div>
- {starter&&(s.phase==='diagnose'||s.phase==='retest')&&<MeterPanel state={s} run={run}/>}
- {battery&&['diagnose','repair','retest'].includes(s.phase)&&<BatteryCharger state={s} run={run}/>}
- {!battery&&profile&&(s.phase==='diagnose'||s.phase==='repair'&&!s.contactWork)&&<div className="task"><p>{profile.unit} Перед разъединением обесточь цепь.</p><button data-testid={prefix+'-detach'} onClick={()=>run({type:starter?'contactDetach':'groundDetach'})}>{profile.detach}</button></div>}
- {!battery&&s.phase==='repair'&&s.contactWork&&<ContactInspection state={s} run={run}/>}
- {s.phase==='retest'&&<><p>{starter?(battery?'АКБ подключена. Проверь пуск после подключения питания.':'Контакт собран. Проверь пусковую цепь после подключения питания.'):'Контакт собран. Проверь свет после подключения питания.'}</p><button data-testid={prefix+'-finish'} className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></>}
+ {starter&&active&&!open&&<MeterPanel state={s} run={run}/>}
+ {battery&&active&&<BatteryCharger state={s} run={run}/>}
+ {!battery&&profile&&active&&!open&&<div className="task"><p>{profile.unit} Перед разъединением обесточь цепь.</p><button data-testid={prefix+'-detach'} onClick={()=>run({type:starter?'contactDetach':'groundDetach'})}>{profile.detach}</button></div>}
+ {!battery&&active&&open&&<ContactInspection state={s} run={run}/>}
+
  {s.phase==='done'&&<p>Заказ выдан.</p>}
  <div role="status" className="message" data-testid="message">{s.message}</div>
- {s.phase!=='done'&&<button data-testid={prefix+'-retry'} onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button>}
+ {active&&<button data-testid="contact-back-order" onClick={onOrder}>К заказу</button>}
  </section>;
 }
 

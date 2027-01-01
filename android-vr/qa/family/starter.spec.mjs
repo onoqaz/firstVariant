@@ -12,6 +12,8 @@ test.describe(batteryScenario.caseId,()=>{
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,batteryScenario),normal=await playerSlots(page);
  const id=name=>page.getByTestId(name),use=name=>id(name).tap({timeout:15000}),tap=el=>el.tap({timeout:15000}),b=name=>use('starter-battery-'+name),message=id('message');
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
+ test.setTimeout(240000);
+ const orderView=()=>use('contact-back-order'),issue=()=>use('order-issue'),reopen=async()=>{await closePanel(page);await aimAndUseTouch(page,...anchors.starterBattery.position,anchors.starterBattery.label);};
  const canvas=id('workshop-canvas');expect(normal).toEqual([null,null]);
  await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-21073');await expect(id('client-card')).toContainText('ВАЗ-21073');
  const passport=id('vehicle-passport');await expect(passport).toHaveAttribute('data-model-uid','vehicle.model.vaz-21073');await passport.locator('summary').tap();
@@ -25,15 +27,15 @@ test.describe(batteryScenario.caseId,()=>{
  await voltage('batteryPlus','batteryMinus','12.00');await b('load');await status('weak','ВЯЛЫЙ');await voltage('starterPlus','starterMinus','7.74');
  await b('detach');await expect(message).toContainText('Останови пуск');await b('load');await b('power');await b('detach');await phase('Ремонт');
  await use('battery-reconnect');await phase('Контроль результата');await b('power');await b('load');await status('weak','ВЯЛЫЙ');
- await b('finish');await expect(message).toContainText('не восстановлена');await frame('battery-without-charge');
- await b('retry');await phase('Диагностика');await b('power');await b('detach');
+ await orderView();await issue();await expect(message).toContainText('не восстановлена');await frame('battery-without-charge');
+ await reopen();await b('load');await b('power');await b('detach');
  await use('battery-lead-red');await use('battery-terminal-minus');await use('battery-terminal-plus');
  await use('battery-cycle');await expect(message).toContainText('полярность');await expect(id('battery-charger-status')).toContainText('ожидании');
  await use('battery-remove-red');await use('battery-remove-black');await use('battery-lead-red');await use('battery-terminal-plus');await use('battery-terminal-minus');
  await use('battery-cycle');await expect(id('battery-charger-status')).toContainText('Цикл завершён');await frame('battery-charger-connected');
  await use('battery-reconnect');await expect(message).toContainText('Сними оба зажима');await use('battery-remove-red');await use('battery-remove-black');await use('battery-reconnect');await phase('Контроль результата');
- await b('finish');await expect(message).toContainText('не восстановлена');await b('power');await voltage('batteryPlus','batteryMinus','12.60');await b('load');await status('normal','НОРМА');await voltage('starterPlus','starterMinus','10.96');await frame('battery-restored-pusk');
- await b('finish');await phase('Заказ выдан');await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap();await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ await orderView();await issue();await expect(message).toContainText('не восстановлена');await reopen();await b('power');await voltage('batteryPlus','batteryMinus','12.60');await b('load');await status('normal','НОРМА');await voltage('starterPlus','starterMinus','10.96');await frame('battery-restored-pusk');
+ await orderView();await issue();await phase('Заказ выдан');await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  });
 });
 const physicalScenarios=[
@@ -45,6 +47,8 @@ for(const physicalScenario of physicalScenarios)test.describe(physicalScenario.c
  test('physical starter connection replacement and loaded пуск',async({page},testInfo)=>{
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,physicalScenario),normal=await playerSlots(page),id=name=>page.getByTestId(physicalScenario.prefix+'-'+name),message=page.getByTestId('message');
  const use=async name=>id(name).tap({timeout:15000}),contact=async name=>page.getByTestId('contact-'+name).tap({timeout:15000});
+ test.setTimeout(240000);
+ const orderView=()=>page.getByTestId('contact-back-order').tap({timeout:15000}),issue=()=>page.getByTestId('order-issue').tap({timeout:15000}),reopen=async()=>{await closePanel(page);await aimAndUseTouch(page,...physicalScenario.anchor.position,physicalScenario.anchor.label);};
  const result=async(state,label)=>{await expect(id('output')).toHaveAttribute('data-state',state);await expect(page.locator('[aria-label="Состояние пуска"]')).toContainText(label);};
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const meter=id('service').getByTestId('instrument-panel'),tap=async el=>el.tap({timeout:15000});
@@ -52,8 +56,8 @@ for(const physicalScenario of physicalScenarios)test.describe(physicalScenario.c
  expect(normal).toEqual([null,null]);await expect(id('world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await closePanel(page);const hud=page.getByTestId('hud-starter');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');await expect(page.locator('[aria-label="Состояние пуска"]')).toContainText('ВЯЛЫЙ');
  await aimAndUseTouch(page,...physicalScenario.anchor.position,physicalScenario.anchor.label);const popup=page.getByRole('dialog',{name:physicalScenario.anchor.dialog});await expect(popup).toBeVisible();await expect(hud).toHaveCount(0);await expect(id('load')).toHaveAttribute('aria-pressed','true');
- await result('weak','ВЯЛЫЙ');await voltages([['starterPlus','starterMinus','7.88'],[...physicalScenario.branch,'3.54']]);await use('detach');await expect(message).toContainText('Останови пуск');await use('load');await use('power');await expect(id('load')).toBeDisabled();await use('detach');await phase('Ремонт');await contact('method-reseat');await contact('assemble');await phase('Контроль результата');await use('power');await use('load');await result('weak','ВЯЛЫЙ');await use('finish');await expect(message).toContainText('не восстановлена');await frame('wrong-reseat');
- await use('retry');await phase('Диагностика');await use('power');await use('detach');await contact('area-'+physicalScenario.inspect);await expect(page.getByTestId('contact-inspection')).toContainText(physicalScenario.observation);await contact('method-replace');await contact('part-B');await contact('area-face');await expect(message).toContainText('совместимую деталь');await contact('part-A');await contact('area-face');await contact('area-seat');await contact('assemble');await phase('Контроль результата');await use('finish');await expect(message).toContainText('не восстановлена');await use('power');await use('load');await result('normal','НОРМА');await voltages([['starterPlus','starterMinus','10.96'],[...physicalScenario.branch,'0.00']]);await frame('restored-pusk');await use('finish');await phase('Заказ выдан');
- await popup.getByRole('button',{name:'Вернуться к машине',exact:true}).tap({timeout:15000});await openPanel(page);await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
+ await result('weak','ВЯЛЫЙ');await voltages([['starterPlus','starterMinus','7.88'],[...physicalScenario.branch,'3.54']]);await use('detach');await expect(message).toContainText('Останови пуск');await use('load');await use('power');await expect(id('load')).toBeDisabled();await use('detach');await phase('Ремонт');await contact('method-reseat');await contact('assemble');await phase('Контроль результата');await use('power');await use('load');await result('weak','ВЯЛЫЙ');await orderView();await issue();await expect(message).toContainText('не восстановлена');await frame('wrong-reseat');
+ await reopen();await use('load');await use('power');await use('detach');await contact('area-'+physicalScenario.inspect);await expect(page.getByTestId('contact-inspection')).toContainText(physicalScenario.observation);await contact('method-replace');await contact('part-B');await contact('area-face');await expect(message).toContainText('совместимую деталь');await contact('part-A');await contact('area-face');await contact('area-seat');await contact('assemble');await phase('Контроль результата');await orderView();await issue();await expect(message).toContainText('не восстановлена');await reopen();await use('power');await use('load');await result('normal','НОРМА');await voltages([['starterPlus','starterMinus','10.96'],[...physicalScenario.branch,'0.00']]);await frame('restored-pusk');await orderView();await issue();await phase('Заказ выдан');
+ await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  });
 });

@@ -6,7 +6,7 @@ import './ContactInspection.css';
 const positions:{id:ContactArea;x:number}[]=[{id:'face',x:92},{id:'seat',x:242}];
 export default function ContactInspection({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isContactFault(s.variant)||!s.contactWork)return null;
- return <ContactWorkView work={s.contactWork} fault={s.variant} free={physicalContactWorkflow(s)} safe={!!s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire} go={action=>run({type:'contactWork',action})}/>;
+ return <ContactWorkView work={s.contactWork} fault={s.variant} free={physicalContactWorkflow(s)} damaged={!s.contactWork.priorResolved} safe={!!s.isolated&&!s.lights&&!s.red&&!s.black&&!s.clampWire} go={action=>run({type:'contactWork',action})}/>;
 }
 export function ContactWorkView({work:w,fault:f,free,safe,damaged=true,go}:{work:ContactWork;fault:ContactFault;free:boolean;safe:boolean;damaged?:boolean;go:(action:ContactAction)=>void}){
  const profile=contactProfile(f),areas=positions.map(a=>({...a,label:profile.areaLabels[a.id]}));
@@ -14,7 +14,7 @@ export function ContactWorkView({work:w,fault:f,free,safe,damaged=true,go}:{work
  const key=(e:KeyboardEvent,fn:()=>void)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}};
  const done=w.stage==='inspect'?w.seen.length:free||w.stage==='selected'?w.worked.length:w.checked.length;
  const next=free?(w.stage==='inspect'?'Осмотри поверхности или выбери работу.':w.stage==='selected'?(w.method==='reseat'?'Собери контакт без восстановления.':w.method==='replace'&&!w.part?'Выбери совместимую деталь.':contactIsConnector(f)?profile.workPrompt:'Обработай обе поверхности.'):profile.load==='light'?'Собери контакт и проверь свет.':'Собери контакт и проверь пуск.'):w.stage==='inspect'?(done===2?'Обе зоны осмотрены. Выбери способ работы по паспорту и наблюдениям.':'Осмотри обе зоны. Отмеченная зона уже записана.'):w.stage==='selected'?(w.method==='replace'&&!w.part?'Выбери совместимую деталь, затем обработай обе зоны.':'Обработай оставшиеся зоны.') :w.stage==='serviced'?'Выполни внешний контроль обеих зон.':f==='ground'?'Внешний контроль завершён; вернись к машине для подтверждения ремонта.':'Внешний контроль завершён. Подтверди ремонт, затем проверь под нагрузкой.';
- return <section data-testid="contact-inspection" className="contact-inspection"><header><h3>{profile.heading}</h3><span>{w.stage==='inspect'?'Осмотр':w.stage==='selected'?'Работа':w.stage==='serviced'?'Контроль':'Готово'}</span></header>
+ return <section data-testid="contact-inspection" className="contact-inspection"><header><h3>{profile.heading}</h3><span>{free?(w.stage==='ready'?'Собран':'Разъединён'):w.stage==='inspect'?'Осмотр':w.stage==='selected'?'Работа':w.stage==='serviced'?'Контроль':'Готово'}</span></header>
  <p>Паспорт этой условной машины: целая геометрия и поверхностная плёнка допускают восстановление; потеря металла и перегрев требуют совместимой замены. Это не инструкция по химии, моменту затяжки или реальной цепи.</p>
  {safe&&<div className="contact-progress" data-testid="contact-progress" aria-live="polite"><b>{free&&w.method==='reseat'?'Без очистки':(w.stage==='inspect'?'Осмотрено':free||w.stage==='selected'?'Обработано':'Проверено')+' · '+done+'/2'}</b><span data-testid="contact-next">{next}</span></div>}
  <svg viewBox="0 0 340 166" className="contact-scene" role="group" aria-label="Увеличенный вид разъединённого контакта">

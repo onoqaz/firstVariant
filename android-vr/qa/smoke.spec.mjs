@@ -28,7 +28,7 @@ const scrollGeometry=page=>page.evaluate(()=>{
 test('desktop: real normal campaign, proof/retest and reload', async ({page},testInfo) => {
   // Slow shared runners can exceed two minutes even after every functional step;
   // preserve all assertions and per-action timeouts, allow wall-clock headroom.
-  test.setTimeout(180000);page.setDefaultTimeout(15000);
+  test.setTimeout(240000);page.setDefaultTimeout(15000);
   const started=Date.now(),timing=label=>console.log('Desktop smoke '+label+': '+(Date.now()-started)+' ms');
   const errors = watchErrors(page),{click,phase,measure}=controls(page);
   await page.setViewportSize({width:1280,height:900});
@@ -146,9 +146,11 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await ground('detach').click();await expect(page.getByTestId('message')).toContainText('Выключи фары');await phase('Диагностика');
   await ground('load').click();await ground('clear').click();await ground('power').click();await ground('detach').click();await phase('Ремонт');
   await cleanGroundContact(page);await phase('Контроль результата');
-  await ground('finish').click();await expect(page.getByTestId('message')).toContainText('включи фары');
-  await ground('power').click();await ground('load').click();await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
-  await ground('finish').click();await phase('Заказ выдан');await closeGroundInspection(page);await openPanel(page);
+  await page.getByTestId('contact-back-order').click();await page.getByTestId('order-issue').click();await expect(page.getByTestId('message')).toContainText('включи фары');
+  await groundRepairTarget(page);await ground('power').click();await ground('load').click();await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
+  // Reopen a healthy connection, inspect it and reseat without undoing the prior repair.
+  await ground('load').click();await ground('power').click();await ground('detach').click();await page.getByTestId('contact-area-face').click();await expect(page.getByTestId('contact-inspection')).toContainText('Видимых повреждений и следов перегрева нет');await page.getByTestId('contact-method-reseat').click();await page.getByTestId('contact-assemble').click();await ground('power').click();await ground('load').click();await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
+  await page.getByTestId('contact-back-order').click();await page.getByTestId('order-issue').click();await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
   expect(saved?.xp).toBe(100);

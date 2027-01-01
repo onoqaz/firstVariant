@@ -129,10 +129,10 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="25"] > button').tap();
- await page.getByTestId('course-read-open-25').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','25');
- const m25=material.getByTestId('course-source-text');for(const label of ['Эти шаги — задачи поиска','Не начинай весь поиск с нуля','новое реле не может само восстановить отсутствующее напряжение управления','Повторный результат под теми же условиями проверяет функцию машины'])await expect(m25).toContainText(label);
- const figure25=m25.locator('[data-course-figure="module_25/fig_06_six_step_diagnostics.svg"]');await figure25.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure25.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- await figure25.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure25.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m25-free-diagnostic-loop',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="27"] > button').tap();
+ await page.getByTestId('course-read-open-27').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','27');
+ const m27=material.getByTestId('course-source-text');for(const label of ['а не по обязательному порядку номеров','У нагрузки с ключом по минусу','У реверсивного двигателя с Н-мостом оба вывода управляемые','при изменении направления полярность между ними меняется'])await expect(m27).toContainText(label);
+ const figure27=m27.locator('[data-course-figure="module_27/fig_01_algo1_known_fault.svg"]');await figure27.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure27.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await figure27.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure27.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m27-current-paths',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });
