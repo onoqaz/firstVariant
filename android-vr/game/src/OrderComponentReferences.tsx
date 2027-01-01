@@ -18,6 +18,15 @@ function RelaySocketReference(){
    </g>;})}
   </svg>
   <p className="tiny">Вид в игре. 30–87 — силовая цепь, 86–85 — управление. Щупы и работа с деталью под капотом.</p>
+  <h3>Где искать детали</h3>
+  <svg className="harness-route" viewBox="0 0 340 190" role="img" aria-label="Расположение K1 и S1 под капотом, вид сверху" data-testid="relay-location-reference">
+   <rect x="12" y="6" width="316" height="178" rx="10" fill="#172a30" stroke="#657e82"/>
+   <rect x="28" y="15" width="284" height="141" rx="12" fill="#263b40" stroke="#839b98"/>
+   <path d="M28 32H312M28 146H312" stroke="#738e88" strokeWidth="2"/><rect x="134" y="55" width="70" height="71" rx="8" fill="#3b4b50" stroke="#798c8a"/><text x="169" y="93" textAnchor="middle" fontSize="12" fill="#c6d4ca">Мотор</text>
+   {Object.entries(RELAY_SERVICE.targets).map(([id,t])=>{const x=170+t.position[0]*90,y=80+t.position[2]*75;return <g key={id} data-world-target={id}><circle cx={x} cy={y} r="7" fill="#86c7c0" stroke="#e1e8ce" strokeWidth="1.5"/><path d={`M${x+8} ${y}H${x+16}`} stroke="#a2c5bb"/><text x={x+19} y={y+4} fontSize="11" fill="#eef1df">{id==='K1'?'K1 · реле':'S1 · фишка'}</text></g>;})}
+   <path d="M166 163V176L160 170M166 176L172 170" fill="none" stroke="#d7b971" strokeWidth="2"/><text x="182" y="173" fill="#e4eadf" fontSize="11">перед машины</text>
+  </svg>
+  <p className="tiny">Вид сверху, перед машины снизу. Бирюзовые таблички в мире открывают сами детали. Не заводская схема расположения.</p>
  </>;
 }
 function SleepCircuitReference(){

@@ -1,21 +1,13 @@
 {
   "schema": 1,
-  "profile": "W181-ECT-signal-ground-sleep-branches-A31",
+  "profile": "W182-relay-physical-discoverability",
   "families": {
-    "ntc": [
-      "order.0022",
-      "order.0023"
-    ],
-    "sleep": [
-      "order.0014",
-      "order.0015"
+    "relay": [
+      "order.0008",
+      "order.0009"
     ]
   },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

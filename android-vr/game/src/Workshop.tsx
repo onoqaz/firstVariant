@@ -508,7 +508,31 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const groundServiceMark=marker(...GROUND_SERVICE.position,'groundService',GROUND_SERVICE.label,'#86c7c0',.82,.085);groundServiceMark.visible=false;
   const starterContactMarks=Object.entries(STARTER_CONTACT_SERVICES).map(([fault,service])=>{const mark=marker(...service.position,service.id,service.label,'#86c7c0',.82,.085);mark.visible=false;return {fault,mark};});
   const fuseServiceMark=marker(...FUSE_SERVICE.position,'fuseService',FUSE_SERVICE.label,'#86c7c0',.82,.085);fuseServiceMark.visible=false;
-  const relayServiceMarks=RELAY_TARGETS.map(id=>{const spec=RELAY_SERVICE.targets[id],mark=marker(...relayPosition(spec.position),id==='K1'?'relayServiceK1':'relayServiceS1',spec.label,'#86c7c0',.82,.085);mark.visible=false;return mark;});
+  // Both serviceable parts have real, equally visible neutral world cues.
+  // The clickable nameplate is attached to the same canonical target as
+  // the precision pin; no diagnosis-dependent highlighting.
+  const relayServiceMarks=RELAY_TARGETS.map(id=>{
+   const spec=RELAY_SERVICE.targets[id],[x,y,z]=relayPosition(spec.position),target=id==='K1'?'relayServiceK1':'relayServiceS1';
+   const part=new T.Group();scene.add(part);
+   // K1 base already exists below the terminal cluster. Give it a physical
+   // relay body, and the S1 connector two halves with a visible latch/wires.
+   if(id==='K1'){
+    box(x,y-.16,z,.22,.15,.19,'#536062',part);
+    box(x,y-.075,z,.20,.025,.17,'#8a9992',part);
+   }else{
+    box(x-.065,y-.10,z,.13,.13,.13,'#526b70',part);
+    box(x+.065,y-.10,z,.13,.13,.13,'#607d80',part);
+    box(x,y-.02,z,.075,.035,.085,'#c4b17b',part);
+    box(x-.18,y-.10,z,.12,.030,.035,'#9b7655',part);
+    box(x+.18,y-.10,z,.12,.030,.035,'#9b7655',part);
+   }
+   const mark=marker(x,y,z,target,spec.label,'#86c7c0',.95,.11);
+   // K1's plate stays above the 85/86 probe labels; S1's is above its own pin.
+   const [dx,dy,dz]=spec.labelOffset;const plate=txt(spec.dialog,spec.labelWidth,.135,x+dx,y+dy,z+dz,0,'#edf3de','#174646',56);
+   register(plate,target,spec.label);
+   part.visible=mark.visible=plate.visible=false;
+   return {id,mark,plate,part};
+  });
   const harnessServiceMark=marker(...HARNESS_TRAY_POSITION,'harnessService','Инструменты и крупный план жгута','#86c7c0',.85,.12);harnessServiceMark.visible=false;
   const harnessScene=addHarnessScene(scene,camera,register);let lastHarnessVisual:ReturnType<typeof harnessScene.update>|undefined,lastJointLabelBoxes:ReturnType<typeof harnessScene.layoutJointLabels>|undefined;
   const repairLocations:Record<string,T.Vector3>={
@@ -703,7 +727,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    for(const {fault,mark} of starterContactMarks){mark.visible=physicalStarterWorkflow(s)&&s.variant===fault&&['diagnose','repair','retest'].includes(s.phase);mark.quaternion.copy(camera.quaternion);}
    groundServiceMark.visible=physicalGroundWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);groundServiceMark.quaternion.copy(camera.quaternion);
    fuseServiceMark.visible=physicalFuseWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);fuseServiceMark.quaternion.copy(camera.quaternion);
-   const relayWork=relayServiceAvailable(s);for(const mark of relayServiceMarks){mark.visible=relayWork;mark.quaternion.copy(camera.quaternion);}const harnessWork=harnessServiceAvailable(s);const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp&&!harnessWork&&!relayWork&&!physicalFuseWorkflow(s)&&!physicalGroundWorkflow(s)&&!physicalStarterWorkflow(s)&&!isBodyCase(s.variant)&&!isChargeCase(s.variant)&&!physicalNtcWorkflow(s)&&!physicalSensorWorkflow(s)&&!physicalSleepWorkflow(s)&&!physicalMixtureWorkflow(s)&&!physicalSignalWorkflow(s)&&!physicalTimingWorkflow(s);harnessServiceMark.visible=harnessWork;harnessServiceMark.quaternion.copy(camera.quaternion);
+   const relayWork=relayServiceAvailable(s);for(const {mark,plate,part} of relayServiceMarks){mark.visible=plate.visible=part.visible=relayWork;mark.quaternion.copy(camera.quaternion);plate.quaternion.copy(camera.quaternion);}renderer.domElement.dataset.relayServiceLabels=relayWork?relayServiceMarks.map(x=>x.id).join(','):'off';const harnessWork=harnessServiceAvailable(s);const rp=s.guess?repairLocations[s.guess]:undefined;repairMark.visible=s.phase==='repair'&&!!rp&&!harnessWork&&!relayWork&&!physicalFuseWorkflow(s)&&!physicalGroundWorkflow(s)&&!physicalStarterWorkflow(s)&&!isBodyCase(s.variant)&&!isChargeCase(s.variant)&&!physicalNtcWorkflow(s)&&!physicalSensorWorkflow(s)&&!physicalSleepWorkflow(s)&&!physicalMixtureWorkflow(s)&&!physicalSignalWorkflow(s)&&!physicalTimingWorkflow(s);harnessServiceMark.visible=harnessWork;harnessServiceMark.quaternion.copy(camera.quaternion);
    if(rp&&repairMark.visible){repairMark.position.copy(rp);repairHit.position.copy(rp);repairMark.quaternion.copy(camera.quaternion);const target=targetList.find(t=>t.id==='repairTarget');if(target)target.label=s.guess==='ground'?'Контакт массы · '+(s.contactWork?.stage==='ready'?'завершить ремонт':'осмотр'):'Согласованный ремонт';}
    renderer.domElement.dataset.handheld=handheld.visible?'true':'false';
    current=pick();setMarkerFocus(current?.marker);const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}

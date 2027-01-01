@@ -19,7 +19,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
  const frame=async(name,locator=page)=>{const path=testInfo.outputPath(name+'.png');await locator.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  const light=async on=>{const canvas=page.getByTestId('workshop-canvas');for(const side of ['left','right']){await expect(page.getByTestId(side+'-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-'+side+'-headlamp',on?'on':'off');}};
- await expect(page.getByTestId('relay-world-info')).toBeVisible();
+ await expect(page.getByTestId('relay-world-info')).toBeVisible();await expect(page.getByTestId('relay-location-guide')).toContainText('Разъём команды S1');
  const socket=page.getByTestId('relay-socket-reference');await expect(socket).toHaveCount(0);
  await expect(r('power')).toBeVisible();await expect(r('load')).toBeVisible();await expect(page.getByTestId('hud-load-switch')).toHaveCount(0);
  await page.getByTestId('relay-world-info').scrollIntoViewIfNeeded();await frame('relay-order-power-only');
@@ -31,6 +31,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(page.getByTestId('order-component-references').locator('[data-component-reference="relay-k1"]')).toHaveCount(1);
  for(const probe of Object.keys(service.probes)){await expect(socket.locator('[data-terminal="'+probe+'"]')).toContainText(service.probes[probe].label);}
  await expect(socket.locator('[role="button"], [tabindex]')).toHaveCount(0);
+ const locator=page.getByTestId('relay-location-reference');await expect(locator).toBeVisible();for(const id of ['K1','S1'])await expect(locator.locator('[data-world-target="'+id+'"]')).toHaveCount(1);await expect(locator.locator('[role="button"]')).toHaveCount(0);
  await expect(r('power')).toHaveCount(0);await expect(r('load')).toHaveCount(0);
  await socket.scrollIntoViewIfNeeded();const socketGeometry=await socket.evaluate(el=>({width:el.getBoundingClientRect().width,right:el.getBoundingClientRect().right,viewport:innerWidth}));expect(socketGeometry.width).toBeGreaterThan(250);expect(socketGeometry.right).toBeLessThanOrEqual(socketGeometry.viewport+1);
  await frame('relay-socket-in-order-schematic');
@@ -131,7 +132,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  if(scenario.touch){if(!await page.getByTestId('touch-clear').isVisible())await use(page.getByRole('button',{name:'Мобильное управление'}));await use(page.getByTestId('touch-clear'));}else await page.keyboard.press('q');
  await pair('relayCoil','relayReturn',scenario.coil);await frame('relay-world-86-85');
  await expect.poll(async()=>{const tags=(await page.getByTestId('workshop-canvas').getAttribute('data-terminal-markings')||'').split(',');return ['K1/30','K1/87','K1/86','K1/85','30','31'].every(t=>tags.includes(t));}).toBeTruthy();
- const open=async target=>{await aim(service.targets[target].position,service.targets[target].label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();for(const action of ['power','load','clear','finish','retry'])await expect(r(action)).toHaveCount(0);await expect(socket).toHaveCount(0);};
+ const open=async target=>{const spec=service.targets[target];await expect(canvas).toHaveAttribute('data-relay-service-labels','K1,S1');await aim(spec.position.map((v,i)=>v+spec.labelOffset[i]),spec.label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();for(const action of ['power','load','clear','finish','retry'])await expect(r(action)).toHaveCount(0);await expect(socket).toHaveCount(0);};
  const orderControls=async()=>{await use(r('back-order'));await expect(r('power')).toBeVisible();await expect(socket).toHaveCount(0);};
  const repair=async target=>{
    await open(target);await frame('local-relay-without-global-controls');
@@ -140,7 +141,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
    if(await r('load').innerText()==='Выключить фары')await use(r('load'));
    if(await r('power').getAttribute('aria-pressed')==='true')await use(r('power'));
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
-   await closePanel(page);await open(target);await use(r('detach'));await phase('Ремонт');
+   await closePanel(page);await open(target);await expect(r('physical-action')).toContainText(service.targets[target].detach);await use(r('detach'));await phase('Ремонт');
    await orderControls();await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
    await closePanel(page);await open(target);await use(r('inspect'));await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');

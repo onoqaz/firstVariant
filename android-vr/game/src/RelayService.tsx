@@ -9,6 +9,7 @@ export function RelayOrderControls({state:s,run}:{state:GameState;run:(a:Action)
    <button data-testid="relay-power" aria-pressed={!s.isolated} disabled={!!(s.lights||s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
    {(s.red||s.black||s.clampWire)&&<button data-testid="relay-clear" onClick={()=>run({type:'clearProbes'})}>Снять щупы и клещи</button>}
   </div>
+  <p className="tiny" data-testid="relay-location-guide">Под капотом найди бирюзовую табличку «Реле K1» или «Разъём команды S1». Коснись названия или метки, чтобы открыть саму деталь.</p>
   <p className="tiny" data-testid="relay-power-status">{s.isolated?'Питание отключено':'Питание подключено'} · команда фар {s.lights?'вкл.':'выкл.'}</p>
   {s.phase==='retest'&&<button data-testid="relay-finish" className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}
   <button data-testid="relay-retry" className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button>
@@ -24,20 +25,20 @@ export function RelayService({state:s,target,run,feedback}:{state:GameState;targ
  const physicalProps=physicalStep?{role:'button' as const,tabIndex:0,'aria-label':physicalLabel,'data-testid':'relay-'+physicalStep,onClick:activate,onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}}}:{};
  const removed=same&&stage&&stage!=='ready',fitted=same&&(stage==='fitted'||stage==='ready');
  return <section className="card" data-testid="relay-service" aria-label={spec.dialog}>
+  {physicalStep&&<p className="tiny" data-testid="relay-physical-action">Коснись выделенной детали: {physicalLabel}.</p>}
   <svg className="harness-route" viewBox="0 0 340 176" aria-label={target==='K1'?'Реле K1 в гнезде':'Фишка S1 и сменная клемма'}>
    <rect x="6" y="6" width="328" height="164" rx="9" fill="#172a30" stroke="#657e82"/>
    {target==='K1'?<>
     <rect x="32" y="92" width="276" height="62" rx="9" fill="#475859" stroke="#819f9d"/>
     {[95,245].flatMap(x=>[100,130].map(y=><rect key={x+":"+y} x={x-8} y={y-8} width="16" height="17" rx="3" fill="#16252b" stroke="#c2ad73"/>))}
-    <g {...physicalProps} transform={removed?'translate(0,-15)':'translate(0,32)'}><rect x="88" y="30" width="164" height="50" rx="7" fill={fitted?'#3f6e5e':'#42494c'} stroke="#a0b4b1"/><text x="170" y="59" textAnchor="middle" fill="#e4eadf" fontSize="13">K1 · 12 В</text></g>
+    <g {...physicalProps} transform={removed?'translate(0,-15)':'translate(0,32)'}><rect x="88" y="30" width="164" height="50" rx="7" fill={fitted?'#3f6e5e':'#42494c'} stroke={physicalStep?'#e9bb68':'#a0b4b1'} strokeWidth={physicalStep?2.5:1.5}/><text x="170" y="59" textAnchor="middle" fill="#e4eadf" fontSize="13">K1 · 12 В</text></g>
    </>:<>
-    <path d="M24 85H123 M217 85H312" stroke="#9c7257" strokeWidth="9"/><g {...physicalProps}><rect x="84" y="55" width="208" height="59" fill="transparent"/><rect x={removed?86:118} y="57" width="78" height="55" rx="7" fill="#4b6267" stroke="#a9c4bf"/><rect x={removed?212:164} y="57" width="78" height="55" rx="7" fill="#4b6267" stroke="#a9c4bf"/>
+    <path d="M24 85H123 M217 85H312" stroke="#9c7257" strokeWidth="9"/><g {...physicalProps}><rect x="78" y="49" width="220" height="71" rx="7" fill="transparent" stroke={physicalStep?'#e9bb68':'transparent'} strokeWidth="2"/><rect x={removed?86:118} y="57" width="78" height="55" rx="7" fill="#4b6267" stroke="#a9c4bf"/><rect x={removed?212:164} y="57" width="78" height="55" rx="7" fill="#4b6267" stroke="#a9c4bf"/>
     {removed&&<rect x="155" y="77" width="32" height="15" rx="2" fill={fitted?'#b8d799':'#beac68'}/>}</g><text x="170" y="146" fill="#e1e7dd" textAnchor="middle" fontSize="13">S1 · командная цепь</text>
    </>}
   </svg>
   {s.phase==='done'?<p>Заказ выдан.</p>:s.phase==='retest'?<><p>Узел собран. В заказе восстанови питание и проверь свет.</p>{feedback}</>:locked?<><p>Перед разъединением убери перемычку, сними щупы и отключи питание в заказе.</p>{feedback}</>:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
    <p>Паспорт этой машины: {spec.part}.</p>
-   {physicalStep&&<p>Коснись детали на рисунке: {physicalLabel}.</p>}
    {stage==='inspected'&&<><p>{spec.observation}</p><div className="control-grid"><button data-testid="relay-fit-other" onClick={()=>fit('other')}>{spec.wrong}</button><button data-testid="relay-fit-compatible" onClick={()=>fit('compatible')}>{spec.part}</button></div></>}
    {feedback}
   </>}
