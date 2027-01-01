@@ -1,3 +1,4 @@
+import visualStyles from './vehicleVisualStyles.json';
 import modelRows from './entities/vehicleModels.json';
 import engineRows from './entities/engines.json';
 import fuelRows from './entities/fuelSystems.json';
@@ -9,7 +10,7 @@ import {text,type TextUid} from './texts';
 import type {PresentationPort} from './presentationPort';
 
 export type VehicleModelUid=keyof typeof modelRows;
-export type VehicleVisualStyle='generic'|'vaz-2101'|'vaz-21073'|'passat-b3'|'mercedes-w201'|'octavia-a4'|'vaz-2111'|'nissan-b14'|'toyota-ae111'|'mitsubishi-cs5w'|'geely-ck';
+export type VehicleVisualStyle=keyof typeof visualStyles;
 export type TransmissionKind='manual'|'automatic'|'cvt';
 type EngineUid=keyof typeof engineRows;
 type ModelSpec={nameTextUid:TextUid;engineUid:EngineUid;transmissionUid?:keyof typeof transmissionRows;bodyProfile:BodyProfile;visualStyle:VehicleVisualStyle;compatibleFamilyUids:string[];capabilities:{electrical:string;onboardDiagnostics:boolean;engineControlUnit:boolean;genericObd2:boolean};diagnosticsTextUid:TextUid;noteTextUid:TextUid;historySource:string};
