@@ -1,22 +1,12 @@
 {
   "schema": 1,
-  "profile": "W201-world-body-starter",
+  "profile": "W202-world-sleep-mixture",
   "families": {
-    "body": [
-      "order.0018",
-      "order.0019"
-    ],
-    "starter": [
-      "order.0005",
-      "order.0006",
-      "order.0007"
-    ]
+    "sleep": ["order.0014", "order.0015"],
+    "mixture": ["order.0010", "order.0011"],
+    "sensor": ["order.0020"]
   },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

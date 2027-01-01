@@ -1,11 +1,11 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow,physicalNtcWorkflow} from './orderWorkflow';
+import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow,physicalNtcWorkflow,physicalSleepWorkflow} from './orderWorkflow';
 import {ckpStatus} from './ckpWork';
 import {ignitionOpen} from './ignitionWork';
 import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'|'bodyPosition'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'|'bodyPosition'|'sleepWait'|'sleepWake'|'sleepRecord'|'trimMode'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
@@ -70,8 +70,16 @@ export function vehicleCommands(s:GameState):VehicleCommand[]{
   if(physicalRelayUpgradeWorkflow(s))return [relayUpgradeCommand(s)];
   if(physicalSignalWorkflow(s))return [signalCommand(s)];
   if(physicalSensorWorkflow(s))return sensorCommands(s);
+  if(physicalSleepWorkflow(s))return [
+   {id:'sleep-wake',label:'Пробудить сеть',short:'Разбудить',pressed:(s.sleepMinutes||0)===0,disabled:!!s.isolated||!!s.sleepWork?.disconnected,action:{type:'sleepWake'}},
+   {id:'sleep-wait',label:'Подождать 20 минут',short:'+20 мин',pressed:false,disabled:!!s.isolated||!!s.sleepWork?.disconnected||(s.sleepMinutes||0)>=60,action:{type:'sleepWait'}},
+   {id:'sleep-record',label:'Записать статус сети',short:'Зап. сеть',pressed:false,disabled:!!s.isolated||!!s.sleepWork?.disconnected,action:{type:'sleepRecord',kind:'status'}}
+  ];
   if(physicalNtcWorkflow(s))return ntcCommands(s);
-  if(physicalMixtureWorkflow(s))return [mixtureCommand(s)];
+  if(physicalMixtureWorkflow(s)){
+   const mode=s.trim?.mode||'warmup',next=mode==='warmup'?'idle':mode==='idle'?'load':'warmup';
+   return [mixtureCommand(s),{id:'mixture-mode',label:'Следующий режим: '+(next==='idle'?'ХХ':next==='load'?'нагрузка':'прогрев'),short:mode==='warmup'?'Прогрев':mode==='idle'?'ХХ':'Нагрузка',pressed:mode==='load',disabled:s.phase==='repair',action:{type:'trimMode',mode:next}}];
+  }
   if(physicalBodyWorkflow(s))return [bodyCommand(s),{id:'body-position',label:s.doorPosition==='B'?'Закрыть дверь (A)':'Открыть дверь (B)',short:'Дверь '+(s.doorPosition||'A'),pressed:s.doorPosition==='B',disabled:s.phase==='repair'&&!(s.isolated&&['unplugged','retained'].includes(s.doorWork?.connector.stage||'')),action:{type:'bodyPosition',position:s.doorPosition==='B'?'A':'B'}}];
  }
  return [];

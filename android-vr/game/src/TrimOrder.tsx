@@ -1,14 +1,10 @@
-import {mixtureCommand} from './vehicleCommands';
 import {useState} from 'react';
 import ScannerConnection from './ScannerConnection';
 import {scannerLinked} from './scannerModel';
-import MeterPanel from './MeterPanel';
 import {MentorGuidance} from './OrderEvidence';
-import SmokeTracer from './SmokeTracer';
 import type {SmokeSession} from './smokeWorld';
-import {trimFixture,trimRecordText,trimNames,TRIM_PIDS,trimMultiplier,type TrimPid,type TrimMode} from './engineEvidenceModel';
-import {isMixtureCase,hasRetest,type GameState,type Action} from './model';
-import {recordText} from './MixtureOrder';
+import {trimFixture,trimNames,TRIM_PIDS,trimMultiplier,type TrimPid} from './engineEvidenceModel';
+import {isMixtureCase,type GameState,type Action} from './model';
 import type {Point} from './model';
 import type {ReactNode} from 'react';
 import {MIXTURE_PARTS,type MixturePart,type MixtureWorkAction} from './mixtureWork';
@@ -24,14 +20,11 @@ export default function TrimOrder({state:s,run,smoke,scannerOnly=false}:{state:G
  const [pid,setPid]=useState<TrimPid>('stft');
  if(!isMixtureCase(s.variant)||!s.trim)return null;
  if(s.phase==='done')return <div className="success"><b>✓ Заказ завершён</b><span>Двигатель работает.</span></div>;
- if(scannerOnly)return <div className="card controls"><h3>Диагностический разъём в салоне</h3>{s.scanner&&<ScannerConnection state={s} run={run}/>}<p>Поток данных и работа с двигателем доступны у впуска под капотом.</p></div>;
- const command=mixtureCommand(s);
- const {mode,bank,adaptedModes,records}=s.trim,active=s.lights&&!s.isolated,working=s.phase!=='repair',adapted=adaptedModes.includes(mode as 'idle'|'load'),f=trimFixture(s.variant,s.repaired,mode,adapted),linked=scannerLinked(s),valid=active&&linked&&f.closed&&bank==='B1';
+ const {mode,bank,adaptedModes}=s.trim,active=s.lights&&!s.isolated,working=s.phase!=='repair',adapted=adaptedModes.includes(mode as 'idle'|'load'),f=trimFixture(s.variant,s.repaired,mode,adapted),linked=scannerLinked(s),valid=active&&linked&&f.closed&&bank==='B1';
  const fmt=(p:TrimPid,value:number)=>p==='stft'||p==='ltft'?(value>0?'+':'')+value+' %':p==='upstream'?value.toFixed(2):value+' у. е.';
- return <><section className="card controls mixture" data-testid="trim-order"><h3>Топливные коррекции · поток данных</h3>
- <p>Однобанковая MAF-модель. B1S1 — управляющая обратная связь, показана λ, а не напряжение. Знак поправки — действие ЭБУ, а не готовое объяснение причины.</p>
- <div className="control-grid"><button className={active?'active-control':''} aria-pressed={command.pressed} disabled={command.disabled} onClick={()=>run(command.action)}>{command.label}</button><button onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>
- {working&&<>{s.scanner&&<ScannerConnection state={s} run={run}/>}<div className="engine-live" data-testid="trim-scanner"><span className="kicker">СКАНЕР · PID LIVE DATA</span><div className="control-grid">{(['warmup','idle','load'] as TrimMode[]).map(m=><button key={m} aria-pressed={mode===m} className={mode===m?'active-control':''} data-testid={'trim-mode-'+m} onClick={()=>run({type:'trimMode',mode:m})}>{m==='warmup'?'Прогрев / open loop':m==='idle'?'A · ХХ':'B · нагрузка'}</button>)}</div>
+ if(scannerOnly)return <section className="card controls mixture" data-testid="trim-order"><h3>Диагностический разъём и сканер</h3>
+ {s.scanner&&<ScannerConnection state={s} run={run}/>}
+ {working&&<div className="engine-live" data-testid="trim-scanner"><span className="kicker">СКАНЕР · PID LIVE DATA</span><p data-testid="trim-current-mode">{mode==='warmup'?'Прогрев / open loop':mode==='idle'?'A · ХХ':'B · нагрузка'} · режим меняется в HUD</p>
  <div className="control-grid">{(['B1','B2'] as const).map(b=><button key={b} aria-pressed={b===bank} className={b===bank?'active-control':''} data-testid={'trim-bank-'+b} onClick={()=>run({type:'trimBank',bank:b})}>{b}</button>)}</div>
  <p data-testid="trim-loop" className={'scope-capture-status'+(valid?' scope-ready':'')}>{!linked?'Связь не активна · подключи адаптер и выбери ЭБУ':!active?(s.scanner?'Связь установлена · двигатель остановлен, коррекции недоступны':'Связь не активна'):bank==='B2'?'B2 — не поддерживается этой моделью':f.closed?'CLOSED LOOP · данные актуальны':'OPEN LOOP · коррекции невалидны для сравнения'}</p>
  <div className="engine-context">{active&&linked?f.rpm+' об/мин · '+f.temp+' °C · нагрузка '+f.load+'%':'—'}</div>
@@ -39,16 +32,15 @@ export default function TrimOrder({state:s,run,smoke,scannerOnly=false}:{state:G
  <button data-testid="trim-capture" className="primary" onClick={()=>run({type:'trimCapture',pid})}>Записать выбранный PID</button>
  <div className="task"><span>Условный коэффициент подачи этой модели: (1 + STFT/100) × (1 + LTFT/100).</span><strong data-testid="trim-factor">{valid?trimMultiplier(f.stft,f.ltft).toFixed(4):'—'}</strong><p>Поправки могут частично компенсировать ошибку, а λ оставаться близкой к цели. Сравни оба режима и независимый тест.</p></div>
  {s.repaired&&valid&&<div className="task"><b>{adapted?'Документированный цикл этой ячейки завершён':'Учтена сохранённая LTFT'}</b><span>После ремонта можно выдержать цикл обучения выбранной ячейки. Это не сброс адаптации и не обязательное условие выдачи.</span>{!adapted&&<button data-testid="trim-adapt" onClick={()=>run({type:'trimAdapt'})}>Выдержать цикл адаптации</button>}</div>}
- </div>
- <section className="scope-secondary"><h4>Независимый тест подачи</h4><p>Нормализованный отчёт другого измерительного поста: запрос и фактическая подача. Это не реальное давление и не подключение к топливу.</p><div className="engine-cell" data-testid="trim-flow"><b>{active&&f.closed?'Запрос '+f.request+' / факт '+f.actual:'Нужно активировать сравнимый режим A или B'}</b><button onClick={()=>run({type:'trimFlow'})}>Записать независимый отчёт подачи</button></div>
- <h4>Питающая ветвь нагрузки</h4><p>В условной цепи 12 В проверь источник, вход нагрузки и падение на питающем участке под выбранным режимом. Не подключайся к топливной системе реальной машины.</p><TrimSupplyDiagram state={s} run={run}/><MeterPanel state={s} run={run}/></section>
- <SmokeTracer key={s.seed+'-'+s.repaired} fault={s.variant} repaired={s.repaired} session={smoke} rows={s.mixture||[]}/></>}
- {!working&&<div className="control-grid"><button onClick={()=>run({type:'clearProbes'})}>Снять щупы</button></div>}
- <p className="tiny">Записи по желанию.</p>
- <div className="journal"><h3>Записи</h3><ol>{records.map((r,i)=><li key={'trim'+i}><span>{trimRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}{(s.mixture||[]).map((r,i)=><li key={'old'+i}><span>{recordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></div></section>
- <MixtureParts state={s} run={run} tracerRunning={smoke.state.running}/>
- {s.phase==='retest'&&<div className="card decision"><p data-testid="mixture-issue-readiness">{hasRetest(s)?'Герметичность и подача восстановлены. Можно выдать автомобиль.':'Проверь работающий двигатель и независимые ветви в режимах ХХ и нагрузки.'}</p><button className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button><button className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button></div>}
- <MentorGuidance/></>;
+ </div>}
+ <p className="tiny">Режимы двигателя и основные данные — в HUD. Полный поток данных здесь, электрические измерения щупами у машины.</p></section>;
+ return <><section className="card controls mixture" data-testid="mixture-service">
+ <h3>Впуск и питание нагрузки</h3>
+ <p data-testid="mixture-service-state">{s.isolated?'Питание отключено · сервисный режим':'Питание подключено'}</p>
+ <button data-testid="mixture-service-mode" aria-pressed={!!s.isolated} disabled={!!s.mixtureWork?.removed||smoke.state.running} onClick={()=>run({type:'servicePower'})}>{s.isolated?'Подключить питание цепи':'Сервисный режим · остановить двигатель и снять щупы'}</button>
+ {working&&<div className="scope-secondary"><h4>Независимый тест подачи</h4><p>Отчёт другого поста, нормализованные значения модели.</p><div className="engine-cell" data-testid="trim-flow"><b>{active&&f.closed?'Запрос '+f.request+' / факт '+f.actual:'Нужно активировать сравнимый режим A или B'}</b><button onClick={()=>run({type:'trimFlow'})}>Записать независимый отчёт подачи</button></div></div>}
+ <p className="tiny">Мультиметр и трассер — в мире, сканер у разъёма в салоне. Схема только справочная.</p>
+ </section><MixtureParts state={s} run={run} tracerRunning={smoke.state.running}/></>;
 }
 function MixtureParts({state:s,run,tracerRunning}:{state:GameState;run:(a:Action)=>void;tracerRunning:boolean}){
  const removed=s.mixtureWork?.removed,act=(action:MixtureWorkAction)=>{if(!tracerRunning)run({type:'mixtureWork',action});};
@@ -64,5 +56,5 @@ function MixtureParts({state:s,run,tracerRunning}:{state:GameState;run:(a:Action
  {removed&&<div className="control-grid"><button data-testid="mixture-install-new" onClick={()=>act({type:'replace'})}>{MIXTURE_PARTS[removed].replacement}</button><button data-testid="mixture-install-old" onClick={()=>act({type:'reinstall'})}>Установить прежнюю деталь</button></div>}</div>;
 }
 export function TrimSummary({state:s}:{state:GameState}){
- return <div className="card controls" data-testid="mixture-summary"><h3>Впуск и подача</h3><p>Подойди к узлу под капотом: крупный план открывает сканер, трассер, питание нагрузки подачи и физические детали. Записи по желанию.</p><MentorGuidance state={s}/></div>;
+ return <div className="card controls" data-testid="mixture-summary"><h3>Впуск и подача</h3><p>Подойди к узлу под капотом: крупный план для обслуживания. Сканер у разъёма в салоне, щупы и трассер в мире. Записи по желанию.</p><MentorGuidance state={s}/></div>;
 }

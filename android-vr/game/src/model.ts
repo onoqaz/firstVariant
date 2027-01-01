@@ -471,9 +471,9 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'sensorServiceMode':
     case 'servicePower':{
-      const sensor=physicalSensorWorkflow(s),ntc=physicalNtcWorkflow(s),charge=physicalChargeWorkflow(s),body=physicalBodyWorkflow(s),starter=physicalStarterWorkflow(s);
-      if(!(sensor||ntc||charge||body||starter)||!['diagnose','retest','repair'].includes(s.phase))return note(s,'Сервисный режим здесь недоступен.');
-      if(s.sensorWork?.disconnected||s.ntcWork?.removed||s.chargeWork?.open)return note(s,'Сначала собери узел.');
+      const sensor=physicalSensorWorkflow(s),ntc=physicalNtcWorkflow(s),charge=physicalChargeWorkflow(s),body=physicalBodyWorkflow(s),starter=physicalStarterWorkflow(s),sleep=physicalSleepWorkflow(s),mixture=physicalMixtureWorkflow(s);
+      if(!(sensor||ntc||charge||body||starter||sleep||mixture)||!['diagnose','retest','repair'].includes(s.phase))return note(s,'Сервисный режим здесь недоступен.');
+      if(s.sensorWork?.disconnected||s.ntcWork?.removed||s.chargeWork?.open||s.sleepWork?.disconnected||s.mixtureWork?.removed)return note(s,'Сначала собери узел.');
       if(s.isolated){
         const cleared=reduce(s,{type:'clearProbes'});
         const assembled=ntc&&cleared.ntcUnplugged?reduce(cleared,{type:'ntcUnplug'}):cleared;
