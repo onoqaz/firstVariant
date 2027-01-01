@@ -302,3 +302,15 @@
 
 /* Stationary training indicator: state text remains available without animation. */
 .drive-indicator{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-inline-end:.35rem;background:#52615d;vertical-align:baseline}.drive-indicator.four,.drive-indicator.unconfirmed{background:#dfb866}.drive-indicator.unconfirmed{animation:drive-confirm-blink 1.1s steps(2,end) infinite}@keyframes drive-confirm-blink{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.drive-indicator.unconfirmed{animation:none}}
+
+/* Canonical hierarchy for the panel and its subpages. */
+.panel-breadcrumb{display:flex;align-items:center;gap:.5rem;margin-bottom:.65rem;color:var(--text,#e0e8e6)}
+.panel-breadcrumb button{width:auto;padding:.35rem .6rem;min-height:36px}
+.book-quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem;margin:.75rem 0}
+.book-section{border:1px solid #405659;border-radius:.55rem;margin:.55rem 0;overflow:hidden}
+.book-section>summary{display:flex;justify-content:space-between;align-items:center;gap:.5rem;cursor:pointer;list-style:none;padding:.7rem;background:#25383d}
+.book-section>summary::after{content:'›';font-size:1.2rem}
+.book-section[open]>summary::after{transform:rotate(90deg)}
+.book-section>summary small{margin-left:auto;text-align:right;font-size:.8rem;color:#afc1bc}
+.book-section-content{padding:.7rem}
+.book-section-content .card{margin:0}

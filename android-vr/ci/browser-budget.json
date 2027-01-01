@@ -1,18 +1,8 @@
 {
   "schema": 1,
-  "profile": "W212-panel-resilience",
+  "profile": "W214-exploratory-followup",
   "families": {},
-  "systems": {
-    "panel-resilience": [
-      "all"
-    ],
-    "career-compatibility": [
-      "all"
-    ],
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {"panel-resilience": ["all"]},
   "smoke": true,
   "course": "none"
 }

@@ -1,0 +1,12 @@
+{
+  "uid": "event.d74cc81b5c6e46b987f525e0e51620ae",
+  "entity": "work.ux-hierarchy",
+  "op": 2,
+  "at": "2027-01-01T21:13:20.120101+00:00",
+  "state": "active",
+  "summary": "W214: общий каталог 35 контекстных окон, иерархия КПК и минимальная квалификация по реальному прохождению.",
+  "reason": "W213 exploratory 66 desktop / 26 touch events: buyer 631ms, course 312ms, 100 XP / 1500 ₽ after reload; 404 unknown and longtask 1110/538ms; one-shot deploy restored, no raw logs in Git.",
+  "ref": "45d836e4f56e441375ae67b3bfe75c44afc9dc21",
+  "next": "Обычная квалификация W214: 2 normal, 1 редкий отказ lazy chunk (вес 2), затем точный Pages. Масштабировать descriptor на повторяемые механики и новый автопарк.",
+  "related": []
+}

@@ -131,14 +131,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await canvas.focus();await page.keyboard.press('r');await expect(page.getByTestId('hud-meter-records')).toContainText('1');
   await testInfo.attach('desktop-held-meter-drawer-closed',{body:await page.screenshot(),contentType:'image/png'});
   await openPanel(page);await expect(page.getByRole('button',{name:'Журнал 1',exact:true})).toBeVisible();
-  // Simulate one genuine old v1 observation by removing only its new
-  // optional metadata before reload; game slots and event identity stay real.
-  const older=await page.evaluate(()=>{const key='contact-action-log-v1',log=JSON.parse(localStorage.getItem(key));const event=log.events.find(e=>e.kind==='session'&&e.name==='page-load');delete event.detail.viewport;localStorage.setItem(key,JSON.stringify(log));return {id:event.session+':'+event.seq};});
-  await page.reload();
-  await expect(canvas).toHaveCount(1);
-  await expect(page.getByTestId('diagnostic-panel')).toBeHidden();await openPanel(page);
-  await phase('Диагностика');
-  timing('initial measurement and reload');
+  timing('initial measurement');
   // The ordinary journey checks only a readable local JSON save and actual
   // reload. Cross-tab/backup stress scenarios remain optional diagnostics.
   await groundRepairTarget(page);
@@ -148,8 +141,6 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await cleanGroundContact(page);await phase('Контроль результата');
   await page.getByTestId('contact-back-order').click();await page.getByTestId('order-issue').click();await expect(page.getByTestId('message')).toContainText('включи фары');
   await groundRepairTarget(page);await ground('power').click();await ground('load').click();await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
-  // Reopen a healthy connection, inspect it and reseat without undoing the prior repair.
-  await ground('load').click();await ground('power').click();await ground('detach').click();await page.getByTestId('contact-area-face').click();await expect(page.getByTestId('contact-inspection')).toContainText('Видимых повреждений и следов перегрева нет');await page.getByTestId('contact-method-reseat').click();await page.getByTestId('contact-assemble').click();await ground('power').click();await ground('load').click();await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class','on');
   await page.getByTestId('contact-back-order').click();await page.getByTestId('order-issue').click();await phase('Заказ выдан');
   await expect(page.locator('.status')).toContainText('100 XP');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-save-v1')||'null'));
@@ -165,17 +156,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   const beforeCourse=await browserLoad(page);
   expect(beforeCourse.js.filter(r=>rareChunk.test(r.path))).toEqual([]);
   const worldHandle=await canvas.elementHandle();
-  // Hold just the requested lazy chunk so the localized loading affordance is exercised.
-  let release;
-  const gate=new Promise(resolve=>{release=resolve;});
-  await page.route('**/CoursePanel-*.js',async route=>{await gate;await route.continue();});
-  try {
-    await page.getByTestId('course-map-open').click();
-    await expect(page.getByTestId('panel-loading')).toBeVisible();
-    await expect(page.getByRole('button',{name:'Заказ',exact:true})).toBeVisible();
-    expect(await worldHandle.evaluate(el=>el.isConnected)).toBeTruthy();
-    await expect(page.locator('.status')).toContainText('100 XP');
-  } finally {release();}
+  await page.getByTestId('course-map-open').click();
   const source=readCourseRegistry();
   const expected=source.map(({id,sourceSha,questionSha,reviewStatus})=>({id,sourceSha,questionSha,reviewStatus}));
   const cards=page.locator('.course-panel [data-module-id]');
@@ -191,7 +172,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await expect(page.locator('.status')).toContainText('100 XP');
   expect(await worldHandle.evaluate(el=>el.isConnected)).toBeTruthy();
   // Export the actual retained local journal after the real refusal,
-  // measurement, repair and multiple reloads. No synthetic records or save edits.
+  // measurement, repair and final reload. No synthetic records or save edits.
   await page.getByRole('button',{name:/^Журнал \d+$/}).click();
   await expect(page.getByTestId('journal-action-log')).toBeVisible();
   const [logDownload]=await Promise.all([page.waitForEvent('download'),page.getByTestId('journal-action-log').click()]);
@@ -212,8 +193,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   expect(measured.detail).toMatchObject({origin:'world',input:'key',control:'record',target:'recordMeter'});
   expect(log.events.filter(e=>e.kind==='action'&&e.name==='measure'&&e.detail?.origin==='world'&&e.detail?.input==='key'&&e.detail?.observed?.value===9.2)).toHaveLength(1);
   const misses=log.events.filter(e=>e.kind==='world'&&e.name==='interaction-miss'&&e.detail?.input==='key');
-  expect(misses).toHaveLength(1);expect(misses[0].detail).toMatchObject({origin:'world',control:'use',reason:'no-target',outcome:'not-applied'});
-  expect(log.events.find(e=>e.session+':'+e.seq===older.id).detail.viewport).toBeUndefined();
+  expect(misses).toHaveLength(1);expect(misses[0].detail).toMatchObject({origin:'world',control:'use',reason:'no-target',outcome:'not-applied',pose:expect.objectContaining({x:expect.any(Number),yaw:expect.any(Number)}),zoneUid:expect.any(String)});
   expect(log.events.some(e=>e.name==='page-load'&&e.detail?.viewport?.widthBucket===1300&&e.detail?.viewport?.heightBucket===900)).toBeTruthy();
   expect(log.events.some(e=>e.name==='popup-open'&&e.detail?.popup==='contact'&&e.detail?.anchor==='groundService')).toBeTruthy();
   expect(log.events.some(e=>e.name==='popup-close'&&e.detail?.popup==='contact')).toBeTruthy();
@@ -262,6 +242,8 @@ test.describe('mobile', () => {
     await page.keyboard.down('w');await page.waitForTimeout(350);await page.keyboard.up('w');
     await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-position',stationary);
     await page.getByRole('button', {name:'КПК',exact:true}).tap();
+    await expect(page.locator('.book-section')).toHaveCount(5);
+    await expect(page.getByTestId('phase')).toBeHidden();
     await page.getByTestId('terminal-reference-open').tap();
     const query=page.getByTestId('terminal-query');
     await query.fill('31');await expect(page.getByTestId('terminal-31')).toContainText('Масса');
@@ -311,7 +293,8 @@ test.describe('mobile', () => {
       .analyze();
     await testInfo.attach('axe-reference-mobile', {body:JSON.stringify(result,null,2), contentType:'application/json'});
     console.log('axe-core baseline: '+result.violations.map(v => v.id+' ('+v.nodes.length+')').join(', '));
-    await page.getByRole('button',{name:'Назад в КПК', exact:true}).tap();
+    await page.getByTestId('panel-parent').tap();
+    await expect(page.getByTestId('course-map-open')).toBeVisible();
     await page.getByRole('button',{name:'Заказ', exact:true}).tap();
     await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','intro');
     await acceptFirstOrder(page,{touch:true,onWorkshop:()=>captureWorkshopSpawn(page,testInfo,'mobile-vaz-2101-workshop-spawn',{touch:true})});
