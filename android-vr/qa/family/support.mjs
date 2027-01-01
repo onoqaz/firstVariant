@@ -79,7 +79,7 @@ export async function openDebug(page,testInfo,{uid,caseId,ownedLamp=false}) {
   for(const uid of [customer.nameTextUid,vehicle.nameTextUid,row.quoteTextUid])await expect(card).toContainText(value(uid));
   await expect(page.locator('.card.order h2')).toContainText(value(row.complaintTextUid));
   await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-color',vehicle.color);
- await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-body-profile',vehicle.bodyProfile??read('vehicleProfiles.json').default);
+ await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-body-profile',(vehicle.modelUid?read('entities/vehicleModels.json')[vehicle.modelUid].bodyProfile:vehicle.bodyProfile)??read('vehicleProfiles.json').default);
   await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');
   expect(await page.evaluate(()=>window.contactDebug.status())).toEqual({uid,phase:'diagnose',xp:0,cash:0,ephemeral:true});
   return order;
