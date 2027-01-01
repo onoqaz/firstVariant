@@ -362,5 +362,24 @@
     "noteTextUid": "text.vehicle.model.subaru-forester-shj-fb20.note",
     "historySource": "https://www.subaru.co.jp/news/archives/10_10_12/10_10_25.html",
     "diagnosticsTextUid": "text.vehicle.model.subaru-forester-shj-fb20.diagnostics"
+  },
+  "vehicle.model.nissan-qashqai-j10-mr20de": {
+    "nameTextUid": "text.vehicle.model.nissan-qashqai-j10-mr20de.name",
+    "engineUid": "engine.nissan-mr20de",
+    "transmissionUid": "gearbox.nissan-re0f10a",
+    "bodyProfile": "suv",
+    "visualStyle": "nissan-qashqai-j10",
+    "compatibleFamilyUids": [
+      "family.transmission-stepper"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.nissan-qashqai-j10-mr20de.note",
+    "historySource": "https://autocatalogarchive.com/wp-content/uploads/2025/03/Nissan-Qashqai-2008-UK.pdf#page=32",
+    "diagnosticsTextUid": "text.vehicle.model.nissan-qashqai-j10-mr20de.diagnostics"
   }
 }

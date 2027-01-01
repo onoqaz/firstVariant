@@ -4,27 +4,30 @@ import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPane
 import {aimAndUseTouch} from './spatial.mjs';
 import {worldMeter} from './world-meter.mjs';
 test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
-const points={idleA1:[-.65,1.30,.87,'РХХ · A1'],idleA2:[-.39,1.30,.87,'РХХ · A2'],idleB1:[-.13,1.30,.87,'РХХ · B1'],idleB2:[.13,1.30,.87,'РХХ · B2']};
-test('L2-IDLE-A: Geely separate bypass, intact coils, wrong TPS then free physical repair',async({page},testInfo)=>{
+const variants=[
+ {code:'L2-IDLE-A',name:'Geely separate bypass, intact coils, wrong TPS then free physical repair',model:'vehicle.model.geely-ck-mr479qa',style:'geely-ck',body:'sedan',gear:'manual',passport:['MR479QA','69 кВт','128','5-ступенчатая МКПП','РХХ'],diagram:'РХХ: обходной канал воздуха и две обмотки',marker:'Регулятор холостого хода',points:{idleA1:[-.65,1.30,.87,'РХХ · A1'],idleA2:[-.39,1.30,.87,'РХХ · A2'],idleB1:[-.13,1.30,.87,'РХХ · B1'],idleB2:[.13,1.30,.87,'РХХ · B2']},first:['throttle','running','МОТОР РАБОТАЕТ'],second:['idle','stall','МОТОР ЗАГЛОХ'],after:['idle','running','МОТОР РАБОТАЕТ'],samples:[['idleA1','idleA2','53.00 Ω'],['idleB1','idleB2','53.00 Ω'],['idleA1','idleB1','OL']],safe:'Останови двигатель',issue:'не держит холостой ход',logPoint:'idleA1'},
+ {code:'L2-CVT-A',name:'Qashqai RE0F10A four winding common-node circuit and archive ratio response',model:'vehicle.model.nissan-qashqai-j10-mr20de',style:'nissan-qashqai-j10',body:'suv',gear:'cvt',passport:['MR20DE','104 кВт','196','RE0F10A','передний привод'],diagram:'CVT RE0F10A: четыре обмотки и общая точка',marker:'Шаговый привод CVT · макет',points:{cvtCoilA:[-.72,1.30,.87,'CVT · A'],cvtCoilB:[-.45,1.30,.87,'CVT · B'],cvtCoilC:[-.18,1.30,.87,'CVT · C'],cvtCoilD:[.09,1.30,.87,'CVT · D'],cvtCommon:[.36,1.30,.87,'CVT · N']},first:['ratioA','ratio-ok','Цель 2.00 · факт 2.00'],second:['ratioB','ratio-mismatch','Цель 0.80 · факт 2.00'],after:['ratioB','ratio-ok','Цель 0.80 · факт 0.80'],samples:[['cvtCoilA','cvtCommon','8.00 Ω'],['cvtCoilB','cvtCommon','OL'],['cvtCoilC','cvtCoilD','16.00 Ω'],['cvtCoilA','cvtCoilB','OL']],afterSample:['cvtCoilB','cvtCommon','8.00 Ω'],safe:'Останови архив',issue:'Отношение не меняется по запросу',logPoint:'cvtCoilB'}
+];
+for(const p of variants)test(p.code+': '+p.name,async({page},testInfo)=>{
  test.setTimeout(240000);
- const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenarioRef('idle','L2-IDLE-A')),normal=await playerSlots(page);
- const w=worldMeter(page,points),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
+ const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenarioRef('idle',p.code)),normal=await playerSlots(page);
+ const w=worldMeter(page,p.points),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
  const click=name=>act(page.getByRole('button',{name,exact:true}));
- const open=async()=>{await aimAndUseTouch(page,-.37,1.68,.72,'Регулятор холостого хода');await expect(id('idleService-caption')).toBeVisible();};
+ const open=async()=>{await aimAndUseTouch(page,-.37,1.68,.72,p.marker);await expect(id('idleService-caption')).toBeVisible();};
  const close=()=>click('Вернуться к машине'),service=()=>act(id('idle-service-mode')),run=mode=>act(id('hud-idle-'+mode));
- const state=async(p,t)=>{await expect(canvas).toHaveAttribute('data-idle-phase',p);await expect(id('idle-world-status')).toContainText(t);};
+ const state=async([mode,ph,t])=>{await run(mode);await expect(canvas).toHaveAttribute('data-idle-phase',ph);await expect(id('idle-world-status')).toContainText(t);};
  const repair=async part=>{await act(id('idle-part-'+part));await phase('Ремонт');await act(id('idle-install-new'));await phase('Контроль результата');};
- expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.geely-ck-mr479qa');await expect(canvas).toHaveAttribute('data-car-visual-style','geely-ck');await expect(canvas).toHaveAttribute('data-car-body-profile','sedan');await expect(canvas).toHaveAttribute('data-transmission-kind','manual');
- const passport=id('vehicle-passport');await act(passport.locator('summary'));for(const label of ['MR479QA','69 кВт','128','5-ступенчатая МКПП','РХХ'])await expect(passport).toContainText(label);await act(passport.locator('summary'));
- await act(id('order-scheme-open'));const diagram=page.getByRole('img',{name:'РХХ: обходной канал воздуха и две обмотки'});await expect(diagram).toBeVisible();await expect(diagram.locator('[role="button"]')).toHaveCount(0);await act(id('scheme-inspect'));await expect(id('idle-service')).toBeVisible();await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к схеме');await expect(id('scheme-inspect')).toBeFocused();await click('Вернуться к заказу');await closePanel(page);
- await testInfo.attach('geely-ck-sedan',{body:await page.screenshot(),contentType:'image/png'});
- await bagTool(page,'meter',{touch:true,restore:false});await run('throttle');await state('running','МОТОР РАБОТАЕТ');await run('idle');await state('stall','МОТОР ЗАГЛОХ');
- await open();await act(id('idle-part-actuator'));await expect(message).toContainText('Останови двигатель');await service();await expect(id('idle-service-state')).toContainText('Разъём отделён');await close();await w.mode('ohm');await w.sample('idleA1','idleA2','53.00 Ω');await w.sample('idleB1','idleB2','53.00 Ω');await w.sample('idleA1','idleB1','OL');
- await open();await repair('tps');await service();await close();await run('idle');await state('stall','МОТОР ЗАГЛОХ');
- await openPanel(page);await act(id('order-issue'));await expect(message).toContainText('не держит холостой ход');await closePanel(page);
- await open();await service();await repair('actuator');await service();await close();await run('throttle');await state('running','МОТОР РАБОТАЕТ');await run('idle');await state('running','МОТОР РАБОТАЕТ');
- await testInfo.attach('geely-idle-restored',{body:await page.screenshot(),contentType:'image/png'});
+ expect(normal).toEqual([null,null]);await expect(canvas).toHaveAttribute('data-car-model',p.model);await expect(canvas).toHaveAttribute('data-car-visual-style',p.style);await expect(canvas).toHaveAttribute('data-car-body-profile',p.body);await expect(canvas).toHaveAttribute('data-transmission-kind',p.gear);
+ const passport=id('vehicle-passport');await act(passport.locator('summary'));for(const label of p.passport)await expect(passport).toContainText(label);await act(passport.locator('summary'));
+ await act(id('order-scheme-open'));const diagram=page.getByRole('img',{name:p.diagram});await expect(diagram).toBeVisible();await expect(diagram.locator('[role="button"]')).toHaveCount(0);await act(id('scheme-inspect'));await expect(id('idle-service')).toBeVisible();await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к схеме');await expect(id('scheme-inspect')).toBeFocused();await click('Вернуться к заказу');await closePanel(page);
+ await testInfo.attach(p.style+'-vehicle',{body:await page.screenshot(),contentType:'image/png'});
+ await bagTool(page,'meter',{touch:true,restore:false});await state(p.first);await state(p.second);
+ await open();if(p.gear==='cvt')await expect(id('cvt-popup-observation')).toContainText('факт 2.00');await testInfo.attach(p.style+'-before',{body:await page.screenshot(),contentType:'image/png'});await act(id('idle-part-actuator'));await expect(message).toContainText(p.safe);await service();await expect(id('idle-service-state')).toContainText('Разъём отделён');await close();await w.mode('ohm');for(const sample of p.samples)await w.sample(...sample);
+ await open();await repair('tps');await service();await close();await state(p.second);
+ await openPanel(page);await act(id('order-issue'));await expect(message).toContainText(p.issue);await closePanel(page);
+ await open();await service();await repair('actuator');if(p.afterSample){await close();await w.sample(...p.afterSample);await open();}await service();await close();await state(p.first);await state(p.after);
+ await testInfo.attach(p.style+'-restored',{body:await page.screenshot(),contentType:'image/png'});
  await openPanel(page);await act(id('order-issue'));await phase('Заказ выдан');await debugDone(page,order.uid,normal);expect(errors).toEqual([]);
  const log=await page.evaluate(()=>JSON.parse(localStorage.getItem('contact-action-log-v1')||'{"events":[]}').events);
- expect(log.some(e=>e.name==='probe'&&e.detail?.origin==='world'&&e.detail?.target==='idleA1')).toBeTruthy();expect(log.some(e=>e.name==='idleWork'&&e.detail?.origin==='popup')).toBeTruthy();
+ expect(log.some(e=>e.name==='probe'&&e.detail?.origin==='world'&&e.detail?.target===p.logPoint)).toBeTruthy();expect(log.some(e=>e.name==='idleWork'&&e.detail?.origin==='popup')).toBeTruthy();
 });

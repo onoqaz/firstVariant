@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0052",
+  "vehicleUid": "vehicle.0052",
+  "faultUid": "fault.0052",
+  "skillUid": "skill.sensor",
+  "complaintTextUid": "text.complaint.qashqaiCvtCoilOpen",
+  "quoteTextUid": "text.order.0052.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

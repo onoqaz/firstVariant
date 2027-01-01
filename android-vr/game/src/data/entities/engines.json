@@ -343,5 +343,23 @@
     "serviceSource": "https://www.subaru.co.jp/en/news/archives/press/2010/10_09_23e.html",
     "serviceSourceLabelTextUid": "text.engine.subaru-fb20.service-source",
     "ecuUid": "ecu.subaru-fb20-efi"
+  },
+  "engine.nissan-mr20de": {
+    "nameTextUid": "text.engine.nissan-mr20de.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.coil-on-plug",
+    "displacementCc": 1997,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 104,
+    "torqueNm": 196,
+    "boreMm": 84,
+    "strokeMm": 90.1,
+    "compressionRatio": 10.2,
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2025/03/Nissan-Qashqai-2008-UK.pdf#page=32",
+    "dimensionsSource": "https://www.sinref.ru/avtomobili/Nissan/001_00_Nissan_qashkai_07_10_manual_english/072.htm",
+    "serviceSource": "https://www.jdmfsm.info/Auto/Japan/Nissan/Qashqai/J10%20Qashqai%20%282007%29/2007%20Qashqai%20J10%20Service%20Manual/ECM.pdf#page=23",
+    "serviceSourceLabelTextUid": "text.engine.nissan-mr20de.service-source",
+    "ecuUid": "ecu.nissan-mr20de-ecm"
   }
 }

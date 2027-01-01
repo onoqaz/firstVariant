@@ -88,5 +88,8 @@
   },
   "family.transmission-position": {
     "presentationId": "transmission-position"
+  },
+  "family.transmission-stepper": {
+    "presentationId": "transmission-stepper"
   }
 }

@@ -58,5 +58,9 @@
   "ecu.subaru-fb20-efi": {
     "nameTextUid": "text.ecu.subaru-fb20-efi.name",
     "source": "https://ucar.subaru.jp/php/catalog/grade.php?cat_id=10065701"
+  },
+  "ecu.nissan-mr20de-ecm": {
+    "nameTextUid": "text.ecu.nissan-mr20de-ecm.name",
+    "source": "https://www.jdmfsm.info/Auto/Japan/Nissan/Qashqai/J10%20Qashqai%20%282007%29/2007%20Qashqai%20J10%20Service%20Manual/ECM.pdf#page=23"
   }
 }

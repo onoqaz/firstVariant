@@ -253,5 +253,10 @@
     "seed": 50,
     "caseId": "L2-DSG-A",
     "fault": "dsgTravelContactOpen"
+  },
+  "order.0052": {
+    "seed": 51,
+    "caseId": "L2-CVT-A",
+    "fault": "qashqaiCvtCoilOpen"
   }
 }

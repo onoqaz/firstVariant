@@ -1,29 +1,10 @@
 {
   "schema": 1,
-  "profile": "W220-shared-dry-service",
+  "profile": "W221-nissan-cvt-stepper",
   "families": {
-    "vvt": [
-      "order.0041",
-      "order.0050"
-    ],
-    "gdi": [
-      "order.0042"
-    ],
     "idle": [
-      "order.0043"
-    ],
-    "fan": [
-      "order.0044"
-    ],
-    "drive": [
-      "order.0045",
-      "order.0051"
-    ],
-    "dpf": [
-      "order.0047"
-    ],
-    "ready": [
-      "order.0048"
+      "order.0043",
+      "order.0052"
     ]
   },
   "systems": {

@@ -1,0 +1,18 @@
+{
+  "uid": "event.w221-nissan-cvt",
+  "entity": "work.vehicle-fleet",
+  "op": 2,
+  "state": "active",
+  "summary": "52-й заказ Nissan Qashqai J10 2.0 MR20DE 2WD RE0F10A. Общий шаговый компонент idleWork/dryAssembly, четыре условные обмотки с общей точкой и независимое отношение в архиве.",
+  "reason": "Различие CVT и РХХ: отдельные профили, общая сборка, уникальная физика и новый кузов. Без OEM распиновки/натурных операций.",
+  "ref": "9a0d81f43206c12950f2101fecc13489b82a572e",
+  "related": [
+    "order.0052",
+    "order.0043",
+    "course.module-08",
+    "course.module-31",
+    "work.game.declarative-ecs"
+  ],
+  "next": "Квалифицировать оба профиля шага, М08 и normal smoke; точные Pages.",
+  "at": "2027-01-01T23:33:22.279901+00:00"
+}

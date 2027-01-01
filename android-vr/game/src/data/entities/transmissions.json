@@ -73,5 +73,10 @@
     "nameTextUid": "text.gearbox.subaru-e4at-shj.name",
     "kind": "automatic",
     "source": "https://www.subaru.co.jp/news/archives/10_10_12/10_10_25.html"
+  },
+  "gearbox.nissan-re0f10a": {
+    "nameTextUid": "text.gearbox.nissan-re0f10a.name",
+    "source": "https://sinref.ru/avtomobili/Nissan/001_00_Nissan_qashkai_07_10_manual_english/606.htm",
+    "kind": "cvt"
   }
 }

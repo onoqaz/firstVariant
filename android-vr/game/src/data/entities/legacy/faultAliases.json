@@ -49,5 +49,6 @@
   "priusReadyBrakeSignal": "fault.0048",
   "hondaIdsiSecondSignalOpen": "fault.0049",
   "subaruAvcsPhaserStuck": "fault.0050",
-  "dsgTravelContactOpen": "fault.0051"
+  "dsgTravelContactOpen": "fault.0051",
+  "qashqaiCvtCoilOpen": "fault.0052"
 }

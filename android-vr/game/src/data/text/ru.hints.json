@@ -182,5 +182,11 @@
   "text.hint.transmission-position.broad": "Движение вилки не равно подтверждению блока.",
   "text.hint.transmission-position.method": "Сравни местный сигнал положения и вход блока в одном режиме архива.",
   "text.hint.transmission-position.retestBroad": "Оба положения используют один канал G489.",
-  "text.hint.transmission-position.retestMethod": "Проверь совпадение сигнала после сборки."
+  "text.hint.transmission-position.retestMethod": "Проверь совпадение сигнала после сборки.",
+  "text.hint.transmission-stepper.goal": "Сравни команду и изменение передаточного отношения.",
+  "text.hint.transmission-stepper.retestGoal": "Проверь отклик макета в двух режимах.",
+  "text.hint.transmission-stepper.broad": "Команда шагов не доказывает движение.",
+  "text.hint.transmission-stepper.method": "Сравни четыре обмотки отделённого макета и архив отношения.",
+  "text.hint.transmission-stepper.retestBroad": "Исправная цепь не гарантирует гидравлический отклик.",
+  "text.hint.transmission-stepper.retestMethod": "После сборки сравни цель и фактическое отношение."
 }

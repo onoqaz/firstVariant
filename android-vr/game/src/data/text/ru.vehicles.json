@@ -135,5 +135,12 @@
   "text.engine.subaru-fb20.service-source": "Subaru · новый оппозитный двигатель и AVCS",
   "text.vehicle.model.subaru-forester-shj-fb20.name": "Subaru Forester SHJ 2.0XS (2010)",
   "text.vehicle.model.subaru-forester-shj-fb20.note": "Японская комплектация после обновления октября 2010: оппозитный FB20, полный привод, электронно управляемая 4-ступенчатая АКПП.",
-  "text.vehicle.model.subaru-forester-shj-fb20.diagnostics": "AVCS впуска и выпуска: независимая цель и отклик каждого канала. Условный сухой стенд, без заводских углов, распиновок и вмешательства в реальный ГРМ."
+  "text.vehicle.model.subaru-forester-shj-fb20.diagnostics": "AVCS впуска и выпуска: независимая цель и отклик каждого канала. Условный сухой стенд, без заводских углов, распиновок и вмешательства в реальный ГРМ.",
+  "text.ecu.nissan-mr20de-ecm.name": "Nissan ECM · MR20DE (Euro-OBD)",
+  "text.gearbox.nissan-re0f10a.name": "RE0F10A · вариатор CVT",
+  "text.engine.nissan-mr20de.name": "MR20DE · 2.0 DOHC",
+  "text.engine.nissan-mr20de.service-source": "Nissan · система управления MR20DE",
+  "text.vehicle.model.nissan-qashqai-j10-mr20de.name": "Nissan Qashqai J10 2.0 (2008)",
+  "text.vehicle.model.nissan-qashqai-j10-mr20de.note": "Европейское исполнение 2008: передний привод, CVT с гидротрансформатором и блокировкой.",
+  "text.vehicle.model.nissan-qashqai-j10-mr20de.diagnostics": "RE0F10A: четыре обмотки шагового привода, независимые каналы команды и отношения. Сухой учебный макет; без заводской распиновки."
 }
