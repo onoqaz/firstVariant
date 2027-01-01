@@ -77,5 +77,24 @@
     "noteTextUid": "text.vehicle.model.vw-passat-b3-rp.note",
     "historySource": "https://www.volkswagen-newsroom.com/en/passat-b3-19881993-19540",
     "transmissionUid": "gearbox.vw-rp-manual"
+  },
+  "vehicle.model.mb-w201-190e": {
+    "nameTextUid": "text.vehicle.model.mb-w201-190e.name",
+    "engineUid": "engine.mb-m102-962",
+    "bodyProfile": "sedan",
+    "visualStyle": "mercedes-w201",
+    "compatibleFamilyUids": [
+      "family.starter"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "diagnosticsTextUid": "text.vehicle.model.mb-w201-190e.diagnostics",
+    "noteTextUid": "text.vehicle.model.mb-w201-190e.note",
+    "historySource": "https://media.mercedes-benz.com/en/article/ced8c5a0-ceee-4901-97d2-e5b1ed70fd7f",
+    "transmissionUid": "gearbox.mb-w201-4mt"
   }
 }

@@ -2,5 +2,9 @@
   "ecu.bosch-mono-jetronic": {
     "nameTextUid": "text.ecu.bosch-mono-jetronic.name",
     "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1"
+  },
+  "ecu.bosch-ke-jetronic": {
+    "nameTextUid": "text.ecu.bosch-ke-jetronic.name",
+    "source": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=9"
   }
 }

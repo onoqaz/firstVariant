@@ -69,5 +69,22 @@
     "serviceSource": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
     "serviceSourceLabelTextUid": "text.engine.vw-rp.service-source",
     "ecuUid": "ecu.bosch-mono-jetronic"
+  },
+  "engine.mb-m102-962": {
+    "nameTextUid": "text.engine.mb-m102-962.name",
+    "fuelUid": "fuel.ke-jetronic",
+    "ignitionUid": "ignition.electronic-distributor",
+    "displacementCc": 1997,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 90,
+    "torqueNm": 178,
+    "boreMm": 89,
+    "strokeMm": 80.25,
+    "compressionRatio": 9.1,
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2017/08/Mercedes-190-1987-NL.pdf#page=28",
+    "serviceSource": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
+    "serviceSourceLabelTextUid": "text.engine.mb-m102-962.service-source",
+    "ecuUid": "ecu.bosch-ke-jetronic"
   }
 }

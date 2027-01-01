@@ -1,13 +1,16 @@
 {
   "schema": 1,
-  "profile": "W194-mono-injection",
+  "profile": "W195-mercedes-w201-and-ke-course",
   "families": {
-    "injector": [
-      "order.0032",
-      "order.0036"
+    "starter": [
+      "order.0007"
     ]
   },
-  "systems": {},
+  "systems": {
+    "course-route": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }

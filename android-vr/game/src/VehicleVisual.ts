@@ -188,8 +188,27 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.48,-1.988,1.79,.17,.13,trim,passatTrim);
  box(0,.69,-2.015,.65,.18,.045,bodyMaterial,passatTrim);
  box(0,.65,-2.044,.32,.105,.015,reverseLamp,passatTrim);
+ // W201, pre-facelift: central chrome-framed upright grille, separate
+ // headlamp and amber corner lenses. Reuses the live lamp materials.
+ const w201Trim=new T.Group();w201Trim.name='mercedes-w201-fascia';car.add(w201Trim);w201Trim.visible=false;
+ box(0,.49,1.976,1.79,.145,.14,trim,w201Trim);
+ box(0,.70,1.972,.57,.32,.08,steel,w201Trim);
+ box(0,.70,2.02,.50,.266,.023,rubber,w201Trim);
+ for(let i=0;i<6;i++)box(0,.59+i*.044,2.038,.49,.013,.014,steel,w201Trim);
+ box(0,.70,2.05,.024,.268,.016,steel,w201Trim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  box(sign*.58,.705,1.981,.53,.255,.060,trim,w201Trim);
+  box(sign*.535,.705,2.014,.40,.215,.036,lamp.material,w201Trim);
+  box(sign*.79,.705,2.015,.10,.215,.039,material('#bd8046',.43),w201Trim);
+  box(sign*.89,.54,-.03,.022,.055,1.72,moulding,w201Trim);
+  box(sign*.63,.675,-2.013,.53,.198,.063,rearLamp,w201Trim);
+  box(sign*.79,.68,-2.053,.13,.164,.016,material('#b47943',.48),w201Trim);
+  box(sign*.48,.67,-2.052,.14,.075,.016,reverseLamp,w201Trim);
+ }
+ box(0,.49,-1.99,1.79,.145,.135,trim,w201Trim);
+ box(0,.66,-2.025,.34,.105,.018,reverseLamp,w201Trim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
@@ -227,7 +246,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(-.19,1.127,1.70,.042,.026,brass);
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
- const genericCore=new T.Group(),rpCore=new T.Group();g.add(genericCore,rpCore);rpCore.visible=false;
+ const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group();g.add(genericCore,rpCore,keCore);rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
  const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
@@ -251,6 +270,33 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  add(rpCore,new T.TubeGeometry(duct,12,.042,10,false),rubber);
  coreRound(rpCore,-.57,1.18,.85,.055,.10,dark);
  
+ // M102: longitudinal engine, narrow valve cover, mechanical fuel
+ // distributor and four separate rigid delivery lines, not an MPI rail.
+ coreBox(keCore,-.12,.988,.92,.51,.20,.78,steel);
+ coreBox(keCore,-.12,1.105,.92,.46,.105,.75,aluminium);
+ coreBox(keCore,-.10,1.205,.94,.28,.125,.71,dark);
+ for(let i=0;i<3;i++)coreBox(keCore,-.10,1.279,.72+i*.216,.255,.018,.026,aluminium);
+ coreRound(keCore,-.13,1.284,1.17,.047,.024,dark);
+ coreRound(keCore,-.42,1.20,1.12,.106,.115,aluminium);
+ coreRound(keCore,-.42,1.27,1.12,.075,.036,steel);
+ coreBox(keCore,-.53,1.21,1.12,.085,.064,.099,dark);
+ coreBox(keCore,-.59,1.215,1.12,.052,.047,.065,rubber);
+ // Four distinguishable branches from the dosing head to the intake ports.
+ for(let i=0;i<4;i++){
+  const z=.66+i*.16;
+  const x=-.42+(i%2===0?-.040:.040),startZ=1.12+(i<2?-.037:.037);
+  coreRound(keCore,x,1.309,startZ,.016,.028,brass);
+  const curve=new T.CatmullRomCurve3([new T.Vector3(x,1.326,startZ),new T.Vector3(-.31,1.35+i*.015,startZ),new T.Vector3(.10,1.34+i*.015,z),new T.Vector3(.17,1.16,z)]);
+  add(keCore,new T.TubeGeometry(curve,14,.009,6,false),steel);
+  coreRound(keCore,.17,1.14,z,.026,.068,brass);
+ }
+ coreBox(keCore,.24,1.07,.91,.16,.075,.74,aluminium);
+ coreRound(keCore,-.08,1.15,1.36,.062,.09,material('#8a4d3f',.7));
+ for(let i=0;i<4;i++){
+  const z=.67+i*.16;
+  const curve=new T.CatmullRomCurve3([new T.Vector3(-.08+i*.015,1.205,1.36),new T.Vector3(-.02,1.31,1.25),new T.Vector3(-.04,1.30,z)]);
+  add(keCore,new T.TubeGeometry(curve,12,.012,6,false),rubber);
+ }
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -267,5 +313,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3';genericCore.visible=!rp;rpCore.visible=rp;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201';genericCore.visible=!rp&&!ke;rpCore.visible=rp;keCore.visible=ke;};
 }
