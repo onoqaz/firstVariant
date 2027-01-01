@@ -9,14 +9,14 @@ test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{wi
 test('L1-004: fuse physical box, premature replacement trips, isolated branch repair without required records',async({page},testInfo)=>{
  test.setTimeout(240000);
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,SCENARIO),normal=await playerSlots(page);
- expect(normal).toEqual([null,null]);
+ expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.vw-passat-b3-rp');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
  const press=async id=>page.getByTestId(id).tap({timeout:15000}),short=id=>press('short-'+id),fuse=id=>press('fuse-'+id);
  const popup=page.getByRole('dialog',{name:service.dialog}),message=page.getByTestId('message');
  const canvas=page.getByTestId('workshop-canvas'),lamp=async on=>{await expect(page.getByTestId('right-headlamp-status')).toHaveAttribute('class',on?'on':'');await expect(canvas).toHaveAttribute('data-right-headlamp',on?'on':'off');};
  const frame=async name=>{const path=testInfo.outputPath(name+'.png');await page.screenshot({path});await testInfo.attach(name,{path,contentType:'image/png'});};
  await expect(page.getByTestId('fuse-world-info')).toBeVisible();await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Разрыв в F1',exact:true})).toHaveCount(0);
- await press('order-scheme-open');await expect(page.getByTestId('short-map')).toBeVisible();
+ await press('order-scheme-open');await expect(page.getByTestId('vehicle-system-reference')).toBeVisible();await expect(page.getByTestId('short-map')).toBeVisible();
  await short('link-junction');await short('link-front');await expect(page.getByTestId('short-sheet-title')).toContainText('Лист 3');
  await expect(page.getByTestId('short-connector-load')).toHaveCount(0);await expect(page.getByTestId('short-record')).toHaveCount(0);
  await page.getByRole('button',{name:'Вернуться к заказу',exact:true}).tap();await closePanel(page);

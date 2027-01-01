@@ -1,4 +1,5 @@
 {
-  "nameTextUid": "text.vehicle.0004.name",
-  "color": "#5c775b"
+  "nameTextUid": "text.vehicle.model.vw-passat-b3-rp.name",
+  "color": "#5c775b",
+  "modelUid": "vehicle.model.vw-passat-b3-rp"
 }

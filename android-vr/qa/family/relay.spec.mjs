@@ -14,7 +14,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  test('K1/30–87 and 86–85, physical component work, functional result',async({page},testInfo)=>{
  test.setTimeout(300000);page.setDefaultTimeout(15000);
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
- expect(normal).toEqual([null,null]);
+ expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.target==='K1'?'vehicle.model.vaz-21073':'vehicle.model.vaz-21074-21');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
  const use=async l=>{if(scenario.touch)await l.tap();else await l.click();};
  const aim=(position,label)=>(scenario.touch?aimAndUseTouch:aimAndUseFast)(page,...position,label);
  const button=name=>page.getByRole('button',{name,exact:true}),r=id=>page.getByTestId('relay-'+id);
@@ -27,7 +27,7 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  await expect(page.getByTestId('order-checklist')).toHaveCount(0);
  await expect(button('Взять мультиметр')).toHaveCount(0);
  await expect(button('Не замыкается контакт K1')).toHaveCount(0);
- await use(page.getByTestId('order-scheme-open'));
+ await use(page.getByTestId('order-scheme-open'));await expect(page.getByTestId('vehicle-system-reference')).toContainText('учебный эквивалент');
  await expect(page.getByRole('dialog',{name:'Схема текущего заказа'})).toBeVisible();await expect(socket).toBeVisible();
  await expect(page.getByTestId('order-component-references').locator('[data-component-reference="relay-k1"]')).toHaveCount(1);
  for(const probe of Object.keys(service.probes)){await expect(socket.locator('[data-terminal="'+probe+'"]')).toContainText(service.probes[probe].label);}

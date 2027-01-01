@@ -1,4 +1,5 @@
 {
-  "nameTextUid": "text.vehicle.0017.name",
-  "color": "#b3b7b5"
+  "nameTextUid": "text.vehicle.model.mb-w201-190e.name",
+  "color": "#b3b7b5",
+  "modelUid": "vehicle.model.mb-w201-190e"
 }

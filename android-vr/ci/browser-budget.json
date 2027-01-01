@@ -1,22 +1,24 @@
 {
   "schema": 1,
-  "profile": "W209-passat-b6-dpf",
+  "profile": "W210-legacy-real-cars-light-charge",
   "families": {
-    "dpf": [
-      "order.0047"
+    "wire": [
+      "order.0002",
+      "order.0004"
     ],
-    "gdi": [
-      "order.0042"
+    "light": [
+      "order.0003"
     ],
-    "egs": [
-      "order.0046"
+    "relay": [
+      "order.0008",
+      "order.0009"
+    ],
+    "charge": [
+      "order.0016",
+      "order.0017"
     ]
   },
-  "systems": {
-    "course-route": [
-      "all"
-    ]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

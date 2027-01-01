@@ -28,7 +28,8 @@
     "visualStyle": "vaz-21073",
     "compatibleFamilyUids": [
       "family.starter",
-      "family.ignition"
+      "family.ignition",
+      "family.relay"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -46,7 +47,8 @@
     "bodyProfile": "sedan",
     "visualStyle": "vaz-21073",
     "compatibleFamilyUids": [
-      "family.injector"
+      "family.injector",
+      "family.relay"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -65,7 +67,9 @@
     "visualStyle": "passat-b3",
     "compatibleFamilyUids": [
       "family.starter",
-      "family.injector"
+      "family.injector",
+      "family.open",
+      "family.charge"
     ],
     "capabilities": {
       "electrical": "12v",
@@ -85,7 +89,8 @@
     "visualStyle": "mercedes-w201",
     "compatibleFamilyUids": [
       "family.starter",
-      "family.ke"
+      "family.ke",
+      "family.charge"
     ],
     "capabilities": {
       "electrical": "12v",

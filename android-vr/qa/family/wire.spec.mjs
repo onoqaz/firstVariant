@@ -16,12 +16,14 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  test('physical section replacement, real outcome, no evidence gate',async({page},testInfo)=>{
   const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
   expect(normal).toEqual([null,null]);
+  await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.opened?'vehicle.model.vw-passat-b3-rp':'vehicle.model.vaz-2101');
+  await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(page.getByTestId('harness-world-info')).toBeVisible();
   await expect(page.getByTestId('order-checklist')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Взять мультиметр',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Подтвердить повреждённую секцию',exact:true})).toHaveCount(0);
   const schemeAction=async locator=>{if(touch)await locator.tap();else await locator.click();};
-  await schemeAction(page.getByTestId('order-scheme-open'));
+  await schemeAction(page.getByTestId('order-scheme-open'));await expect(page.getByTestId('vehicle-system-reference')).toBeVisible();
   const sheet=page.getByTestId('schematic-point-batteryPlus');
   await expect(sheet).toBeVisible();await expect(sheet).not.toHaveAttribute('role','button');await expect(sheet).not.toHaveAttribute('tabindex','0');
   await expect(page.getByTestId('schematic-meter')).toHaveCount(0);

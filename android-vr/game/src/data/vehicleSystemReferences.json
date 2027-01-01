@@ -1,0 +1,58 @@
+[
+  {
+    "models": [
+      "vehicle.model.vaz-2101"
+    ],
+    "families": [
+      "voltage-drop"
+    ],
+    "note": "ВАЗ-2101: цепи отдельной фары, предохранитель, провод, соединения и масса. Числа и обозначение F1 учебные, не номера заводской колодки.",
+    "source": "https://s1.avtoclassika.com/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=182",
+    "label": "ВАЗ-2101 · руководство, освещение"
+  },
+  {
+    "models": [
+      "vehicle.model.vw-passat-b3-rp"
+    ],
+    "families": [
+      "open"
+    ],
+    "note": "Passat B3: левая и правая ветви света защищены отдельно. В игре показана одна ветвь с условным F1; это не номер штатного предохранителя.",
+    "source": "https://www.vaglinks.com/docs/vw/passat/b3/vw_passat_b3_1992_wiringdiagrams.pdf#page=7",
+    "label": "Volkswagen · электрические схемы Passat B3"
+  },
+  {
+    "models": [
+      "vehicle.model.vaz-21073",
+      "vehicle.model.vaz-21074-21"
+    ],
+    "families": [
+      "relay"
+    ],
+    "note": "На ВАЗ-2107 штатный монтажный блок содержит реле ближнего и дальнего света и отдельные предохранители ветвей. K1, S1 и F1 на экране обозначают учебный эквивалент, не номера штатного блока. В штатном блоке нумерация зависит от исполнения.",
+    "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_eo.pdf#page=55",
+    "label": "ИТЦ АВТО · монтажные блоки 2105/2107"
+  },
+  {
+    "models": [
+      "vehicle.model.vw-passat-b3-rp"
+    ],
+    "families": [
+      "charge"
+    ],
+    "note": "Passat B3 RP: генератор Bosch со встроенным регулятором и щёточным узлом; выпрямительный блок — отдельный элемент. Значения игры условные, варианты генератора различаются.",
+    "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=10",
+    "label": "Volkswagen · ETKA, генератор"
+  },
+  {
+    "models": [
+      "vehicle.model.mb-w201-190e"
+    ],
+    "families": [
+      "charge"
+    ],
+    "note": "Mercedes W201 M102: генератор с регулятором, выпрямительной частью и механическим приводом. Нормальное среднее напряжение не исключает пульсации; параметры учебные.",
+    "source": "https://mb201-124.eu/public/random/service/w201/service_manuals/W201/w201CD1/PDF/10003.pdf#page=3",
+    "label": "Mercedes-Benz · 15-600, генератор с регулятором"
+  }
+]
