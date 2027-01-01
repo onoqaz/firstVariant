@@ -133,11 +133,11 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await page.getByTestId('course-read-open-23').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','23');
  const m23=material.getByTestId('course-source-text');
  for(const label of ['Это функции, а не обязательно независимые каналы','топливо поступает в систему холостого хода из главного топливного колодца','Засор главного жиклёра сам по себе не объясняет отказ пуска во всех случаях','пуске важна пусковая система','отдельно сравниваем воздух, топливо, своевременную искру и компрессию'])await expect(m23).toContainText(label);
- const figure=m23.locator('[data-course-figure="module_23/fig_08_carburetor_modes.svg"]');const img=figure.locator('img');await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ const carbFigure=m23.locator('[data-course-figure="module_23/fig_08_carburetor_modes.svg"]');const img=carbFigure.locator('img');await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
  const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svg).toContain('Карбюратор: три разных условия');expect(svg).toContain('Общие каналы возможны. Уровень не доказывает дозирование.');
  const fields=await page.evaluate(svg=>{const d=new DOMParser().parseFromString(svg,'image/svg+xml');return {conditions:Array.from(d.querySelectorAll('[data-condition]')).map(n=>n.getAttribute('data-condition')),regimes:Array.from(d.querySelectorAll('[data-regime]')).map(n=>n.getAttribute('data-regime'))};},svg);
  expect(fields).toEqual({conditions:['delivery','level','metering'],regimes:['cold','idle','main','transient']});
  await testInfo.attach('m23-carburetor-modes',{body:await page.screenshot(),contentType:'image/png'});
- await figure.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();
+ await carbFigure.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(carbFigure.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();
  expect(errors).toEqual([]);
 });
