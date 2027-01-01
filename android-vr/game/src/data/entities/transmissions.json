@@ -68,5 +68,10 @@
     "nameTextUid": "text.gearbox.honda-multimatic-s.name",
     "kind": "automatic",
     "source": "https://global.honda/en/newsroom/worldnews/2001/4010518.html"
+  },
+  "gearbox.subaru-e4at-shj": {
+    "nameTextUid": "text.gearbox.subaru-e4at-shj.name",
+    "kind": "automatic",
+    "source": "https://www.subaru.co.jp/news/archives/10_10_12/10_10_25.html"
   }
 }

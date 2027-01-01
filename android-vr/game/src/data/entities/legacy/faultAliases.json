@@ -47,5 +47,6 @@
   "egsN2ConnectorOpen": "fault.0046",
   "cbabDpfOffset": "fault.0047",
   "priusReadyBrakeSignal": "fault.0048",
-  "hondaIdsiSecondSignalOpen": "fault.0049"
+  "hondaIdsiSecondSignalOpen": "fault.0049",
+  "subaruAvcsPhaserStuck": "fault.0050"
 }

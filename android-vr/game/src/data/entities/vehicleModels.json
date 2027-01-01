@@ -342,5 +342,24 @@
     "noteTextUid": "text.vehicle.model.honda-fit-gd1-l13a.note",
     "historySource": "https://www.honda.co.jp/factbook/auto/fit/200106/17.html",
     "diagnosticsTextUid": "text.vehicle.model.honda-fit-gd1-l13a.diagnostics"
+  },
+  "vehicle.model.subaru-forester-shj-fb20": {
+    "nameTextUid": "text.vehicle.model.subaru-forester-shj-fb20.name",
+    "engineUid": "engine.subaru-fb20",
+    "transmissionUid": "gearbox.subaru-e4at-shj",
+    "bodyProfile": "suv",
+    "visualStyle": "subaru-forester-shj",
+    "compatibleFamilyUids": [
+      "family.vvt"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.subaru-forester-shj-fb20.note",
+    "historySource": "https://www.subaru.co.jp/news/archives/10_10_12/10_10_25.html",
+    "diagnosticsTextUid": "text.vehicle.model.subaru-forester-shj-fb20.diagnostics"
   }
 }

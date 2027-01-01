@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0050",
+  "vehicleUid": "vehicle.0050",
+  "faultUid": "fault.0050",
+  "skillUid": "skill.timing",
+  "complaintTextUid": "text.complaint.toyotaVvtCoilOpen",
+  "quoteTextUid": "text.order.0050.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

@@ -325,5 +325,23 @@
     "serviceSource": "https://global.honda/en/technical-review/PDF/013-2/013-2_43e.pdf",
     "serviceSourceLabelTextUid": "text.engine.honda-l13a-idsi.service-source",
     "ecuUid": "ecu.honda-pgm-fi-l13a"
+  },
+  "engine.subaru-fb20": {
+    "nameTextUid": "text.engine.subaru-fb20.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.coil-on-plug",
+    "displacementCc": 1995,
+    "cylinders": 4,
+    "layout": "flat",
+    "powerKw": 109,
+    "torqueNm": 196,
+    "boreMm": 84,
+    "strokeMm": 90,
+    "compressionRatio": 10.5,
+    "source": "https://ucar.subaru.jp/php/catalog/grade.php?cat_id=10065701",
+    "dimensionsSource": "https://www.subaru.co.jp/en/news/archives/press/2010/10_09_23e.html",
+    "serviceSource": "https://www.subaru.co.jp/en/news/archives/press/2010/10_09_23e.html",
+    "serviceSourceLabelTextUid": "text.engine.subaru-fb20.service-source",
+    "ecuUid": "ecu.subaru-fb20-efi"
   }
 }

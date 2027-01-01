@@ -54,5 +54,9 @@
   "ecu.honda-pgm-fi-l13a": {
     "nameTextUid": "text.ecu.honda-pgm-fi-l13a.name",
     "source": "https://www.honda.co.jp/factbook/auto/fit/200106/17.html"
+  },
+  "ecu.subaru-fb20-efi": {
+    "nameTextUid": "text.ecu.subaru-fb20-efi.name",
+    "source": "https://ucar.subaru.jp/php/catalog/grade.php?cat_id=10065701"
   }
 }

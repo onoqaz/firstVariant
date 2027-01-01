@@ -1,0 +1,16 @@
+{
+  "uid": "event.w218-subaru-avcs",
+  "entity": "work.vehicle-fleet",
+  "op": 2,
+  "state": "active",
+  "summary": "50-й заказ Subaru Forester SHJ FB20 2.0XS с E-4AT. Общий VVT descriptor: независимая цель и отклик впуска/выпуска, неисправность муфты при исправной обмотке. Новый кузов и оппозитный мотор; структура из codegen.",
+  "reason": "Новая архитектура автомобиля без копирования обработчиков, отличие от двухпозиционного Toyota VVT. Чтение и ремонт сухой модели.",
+  "ref": "36abbb94268832193e3bc73dfe21664348191fb2",
+  "related": [
+    "order.0050",
+    "course.module-46",
+    "work.vehicle-fleet"
+  ],
+  "next": "Квалифицировать оба VVT сценария, М46 и normal smoke; проверить Pages точного SHA.",
+  "at": "2027-01-01T22:04:50.160233+00:00"
+}

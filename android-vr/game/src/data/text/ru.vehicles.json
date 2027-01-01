@@ -128,5 +128,12 @@
   "text.ecu.honda-pgm-fi-l13a.name": "Honda PGM-FI · L13A i-DSI",
   "text.gearbox.honda-multimatic-s.name": "Honda Multimatic S · CVT",
   "text.ignition.dual-sequential.name": "i-DSI · две свечи с последовательным управлением",
-  "text.engine.honda-l13a-idsi.service-source": "Honda · L13A, исследование i-DSI"
+  "text.engine.honda-l13a-idsi.service-source": "Honda · L13A, исследование i-DSI",
+  "text.ecu.subaru-fb20-efi.name": "Subaru · управление бензиновым FB20",
+  "text.gearbox.subaru-e4at-shj.name": "E-4AT · 4-ступенчатая АКПП",
+  "text.engine.subaru-fb20.name": "FB20 · 2.0 DOHC AVCS",
+  "text.engine.subaru-fb20.service-source": "Subaru · новый оппозитный двигатель и AVCS",
+  "text.vehicle.model.subaru-forester-shj-fb20.name": "Subaru Forester SHJ 2.0XS (2010)",
+  "text.vehicle.model.subaru-forester-shj-fb20.note": "Японская комплектация после обновления октября 2010: оппозитный FB20, полный привод, электронно управляемая 4-ступенчатая АКПП.",
+  "text.vehicle.model.subaru-forester-shj-fb20.diagnostics": "AVCS впуска и выпуска: независимая цель и отклик каждого канала. Условный сухой стенд, без заводских углов, распиновок и вмешательства в реальный ГРМ."
 }

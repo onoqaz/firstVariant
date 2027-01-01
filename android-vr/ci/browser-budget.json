@@ -1,12 +1,10 @@
 {
   "schema": 1,
-  "profile": "W217-honda-dual-sequential-archive",
+  "profile": "W218-subaru-dual-avcs",
   "families": {
-    "idsi": [
-      "order.0049"
-    ],
-    "egs": [
-      "order.0046"
+    "vvt": [
+      "order.0041",
+      "order.0050"
     ]
   },
   "systems": {

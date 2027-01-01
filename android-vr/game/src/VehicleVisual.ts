@@ -408,7 +408,25 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(sign*.76,.91,-1.89,.17,.43,.10,rearLamp,fitTrim);box(sign*.76,.99,-1.946,.12,.11,.025,reverseLamp,fitTrim);
  }
  box(0,.52,-2.01,1.76,.22,.13,bodyMaterial,fitTrim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{fitTrim.visible=style==='honda-fit-gd1';priusTrim.visible=style==='prius-nhw20';b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3';hoverTrim.visible=tall;cabin.scale.y=tall?1.52:1;cabin.position.y=tall?-.89*.52:0;cheryTrim.visible=style==='chery-a15';
+ // Forester SH facelift: wide grille with central badge, swept headlamps,
+ // contrasting lower cladding, raised wagon roof and compact rear clusters.
+ const foresterTrim=new T.Group();foresterTrim.name='subaru-forester-shj-fascia';car.add(foresterTrim);foresterTrim.visible=false;
+ box(0,.49,2.01,1.78,.23,.14,trim,foresterTrim);
+ box(0,.77,2.052,.72,.22,.05,steel,foresterTrim);
+ box(0,.77,2.086,.64,.16,.025,trim,foresterTrim);
+ for(const y of [.72,.77,.82])box(0,y,2.108,.54,.015,.024,steel,foresterTrim);
+ const badge=add(foresterTrim,new T.SphereGeometry(.064,14,8),material('#58758b'),0,.77,2.128);badge.scale.set(1.3,.72,.2);
+ box(0,.48,2.086,.84,.10,.035,trim,foresterTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const head=add(foresterTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.22,-.07).lineTo(.22,-.07).lineTo(.20,.12).lineTo(-.22,.075).closePath()),lamp.material,sign*.62,.79,2.06);head.scale.x=sign;
+  box(sign*.76,.57,2.082,.13,.10,.027,steel,foresterTrim);
+  box(sign*.89,.41,0,.05,.11,1.58,moulding,foresterTrim);
+  box(sign*.74,.91,-1.98,.23,.30,.05,rearLamp,foresterTrim);box(sign*.74,.89,-2.021,.18,.07,.025,reverseLamp,foresterTrim);
+  box(sign*.50,1.62,-.95,.05,.045,1.13,trim,foresterTrim);
+  for(const z of [-1.40,-.50])box(sign*.50,1.58,z,.07,.075,.10,trim,foresterTrim);
+ }
+ box(0,.49,-2.01,1.78,.20,.11,trim,foresterTrim);box(0,.82,-2.013,.57,.09,.03,bodyMaterial,foresterTrim);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{foresterTrim.visible=style==='subaru-forester-shj';fitTrim.visible=style==='honda-fit-gd1';priusTrim.visible=style==='prius-nhw20';b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3',forester=style==='subaru-forester-shj';hoverTrim.visible=tall;const raise=tall?.52:forester?.36:0;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;cheryTrim.visible=style==='chery-a15';
   genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
@@ -674,6 +692,23 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  for(const x of [-.42,-.24,-.06,.12])for(const z of [.78,1.06])coreBox(fitCore,x,1.32,z,.10,.07,.09,dark);
  coreBox(fitCore,-.15,1.15,1.27,.63,.15,.16,dark);
  for(const x of [-.42,-.24,-.06,.12])coreRound(fitCore,x,1.21,1.27,.045,.08,steel);
+ // FB20's opposed cylinders, low central block, two distinct flat heads
+ // and closed cam covers. The yellow teaching adapter is not an OEM connector.
+ const foresterCore=new T.Group();foresterCore.name='fb20-flat-four-avcs';g.add(foresterCore);foresterCore.visible=false;
+ coreBox(foresterCore,0,.95,.96,.40,.30,.69,steel);
+ for(const sign of [-1,1]){
+  coreBox(foresterCore,sign*.36,1.00,.97,.32,.20,.60,aluminium);
+  coreBox(foresterCore,sign*.43,1.10,.97,.22,.11,.57,dark);
+  for(const z of [.78,1.12])coreBox(foresterCore,sign*.52,1.10,z,.10,.07,.12,steel);
+  for(const x of [.32,.45])coreRound(foresterCore,sign*x,1.15,.69,.047,.035,brass);
+ }
+ coreBox(foresterCore,0,1.21,.97,.42,.10,.52,lid);
+ for(const sign of [-1,1])for(const z of [.79,1.08]){
+  const runner=new T.CatmullRomCurve3([new T.Vector3(sign*.15,1.25,z),new T.Vector3(sign*.31,1.23,z),new T.Vector3(sign*.40,1.15,z)]);
+  add(foresterCore,new T.TubeGeometry(runner,9,.038,8,false),dark);
+ }
+ coreRound(foresterCore,.05,1.31,1.27,.06,.07,steel);
+ coreBox(foresterCore,-.37,1.22,.67,.52,.09,.31,lid);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -692,5 +727,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';const fit=style==='honda-fit-gd1',prius=style==='prius-nhw20',b6=style==='passat-b6';fitCore.visible=fit;priusCore.visible=prius;for(const part of batteryParts)part.visible=!prius;b6Core.visible=b6;w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!fit&&!prius&&!b6&&!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';const forester=style==='subaru-forester-shj';foresterCore.visible=forester;const fit=style==='honda-fit-gd1',prius=style==='prius-nhw20',b6=style==='passat-b6';fitCore.visible=fit;priusCore.visible=prius;for(const part of batteryParts)part.visible=!prius;b6Core.visible=b6;w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!forester&&!fit&&!prius&&!b6&&!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
 }
