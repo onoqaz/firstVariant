@@ -109,7 +109,9 @@
       "mappedCrank": true,
       "ckpWork": true,
       "ckpCrank": true,
-      "sensorServiceMode": true
+      "sensorServiceMode": true,
+      "servicePower": true,
+      "ntcSnapshot": true
     },
     "ui": {
       "tab": true,

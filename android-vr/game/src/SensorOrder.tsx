@@ -48,7 +48,7 @@ export function SensorService({state:s,run}:{state:GameState;run:(a:Action)=>voi
  if(s.phase==='done')return <div className="success"><b>✓ Заказ завершён</b><span>Сигналы восстановлены.</span></div>;
  return <div className="card controls" data-testid="sensor-work">
  <p data-testid="sensor-service-state" role="status">{s.isolated?'Питание отключено · сервисный режим':s.lights?'Датчики включены':'Питание подключено · датчики остановлены'}</p>
- <button data-testid="sensor-service-mode" aria-pressed={!!s.isolated} disabled={!!s.sensorWork?.disconnected} onClick={()=>run({type:'sensorServiceMode'})}>{s.isolated?'Подключить питание цепи':'Сервисный режим · остановить и снять щупы'}</button>
+ <button data-testid="sensor-service-mode" aria-pressed={!!s.isolated} disabled={!!s.sensorWork?.disconnected} onClick={()=>run({type:'servicePower'})}>{s.isolated?'Подключить питание цепи':'Сервисный режим · остановить и снять щупы'}</button>
  <SensorContacts state={s} run={run}/>
  <p className="tiny">Измерения — у 3D-адаптера и датчиков. Прибор и его режимы — в HUD.</p>
  </div>;

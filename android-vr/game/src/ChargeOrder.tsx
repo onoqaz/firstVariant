@@ -1,34 +1,22 @@
 import {CHARGE_PARTS,CHARGE_STATUS_TEXT,chargeStatus,chargeWorkInitial,type ChargePart,type ChargeWorkAction} from './chargeWork';
-import {MentorGuidance} from './OrderEvidence';
-import ChargeSchematic from './ChargeSchematic';
 import {CHARGE_SERVICE} from './data/vehicleProfiles';
-import MeterPanel from './MeterPanel';
-import {meterReading,hasRetest} from './model';
-import {chargeWave,chargeLatest,CHARGE_LABELS,type ChargeRecord} from './chargeModel';
-import {chargeCommands} from './vehicleCommands';
+import {CHARGE_LABELS,type ChargeRecord} from './chargeModel';
 import {isChargeCase,type GameState,type Action} from './model';
 export const chargeRecordText=(r:ChargeRecord)=>(r.kind==='battery'?'АКБ DC':r.kind==='generator'?'Выход DC':'Переменная составляющая')+' · '+r.value.toFixed(2)+' В · '+CHARGE_LABELS[r.mode];
 export function ChargeSummary({state:s}:{state:GameState}){
  if(!isChargeCase(s.variant))return null;
- return <div className="card controls" data-testid="charge-summary"><span className="kicker">М05 · М06 · М29</span><h3>Система зарядки</h3><p>Подойди к генератору под капотом. Наведи на «{CHARGE_SERVICE.label}», нажми E или коснись метки: там приборы и ремонт. Режим двигателя можно менять в HUD.</p><div className="task"><b>{s.phase==='repair'?'Работа с генератором':s.phase==='retest'?'Контроль результата':'Осмотр и измерения'}</b><span>{CHARGE_LABELS[s.chargeMode||'off']} · {s.isolated?'питание отключено':'цепь подключена'}</span><span>Записи по желанию. {CHARGE_STATUS_TEXT[chargeStatus(s)]}</span></div></div>;
+ return <div className="card controls" data-testid="charge-summary"><span className="kicker">М05 · М06 · М29</span><h3>Система зарядки</h3><p>Подойди к генератору под капотом. Наведи на «{CHARGE_SERVICE.label}», нажми E или коснись метки: там ремонт. Щупы ставь на клеммы в мире, режим двигателя и прибор — в HUD.</p><div className="task"><b>{s.phase==='repair'?'Работа с генератором':s.phase==='retest'?'Контроль результата':'Осмотр и измерения'}</b><span>{CHARGE_LABELS[s.chargeMode||'off']} · {s.isolated?'питание отключено':'цепь подключена'}</span><span>Записи по желанию. {CHARGE_STATUS_TEXT[chargeStatus(s)]}</span></div></div>;
 }
 export default function ChargeOrder({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  if(!isChargeCase(s.variant))return null;
  if(s.phase==='done')return <div className="success"><b>✓ Заказ завершён</b><span>Работа принята. Вернись к машине.</span></div>;
  if(s.phase==='intro')return null;
- const issueReady=s.phase==='retest'&&hasRetest(s);
- const mode=s.chargeMode||'off',actual=meterReading(s),scopeConnected=s.mode==='AC'&&actual!==null;
- const path=Array.from({length:151},(_,i)=>(i?'L':'M')+(10+i*2).toFixed(1)+' '+(72-(!scopeConnected||!actual?.value?0:chargeWave(s.variant as 'chargeControl'|'chargeRipple',s.repaired,mode,i/150))*55).toFixed(2)).join(' ');
- return <><div className="card controls" data-testid="charge-work"><span className="kicker">М05 · М06 · М29</span><h3>Система зарядки · под капотом</h3><p>Режим двигателя меняет условия проверки. Подключай щупы к выбранным клеммам на схеме или непосредственно у машины.</p>
- <div className="task" data-testid="charge-functional-output" data-state={chargeStatus(s)}><b>{CHARGE_STATUS_TEXT[chargeStatus(s)]}</b><span>Результат текущего режима; измерения и записи по желанию.</span></div>
-
- <div className="lab-options">{chargeCommands(s).map(c=><button key={c.id} aria-pressed={c.pressed} disabled={c.disabled} className={c.pressed?'active-control':''} onClick={()=>run(c.action)}>{c.label}</button>)}</div>
- <button className="secondary" disabled={s.lights} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
- {s.phase!=='repair'&&<MeterPanel state={s} run={run} pointView={<ChargeSchematic state={s} run={run}/>}/>}
- {s.phase!=='repair'&&<><p className="tiny">Условная форма переменной составляющей появляется после подключения щупов в режиме V~. Это визуализация данной модели, не осциллограмма реального автомобиля.</p><svg className="scope-plot" viewBox="0 0 320 140" aria-label="Форма пульсаций"><line x1="10" x2="310" y1="72" y2="72"/>{scopeConnected&&<path d={path} stroke="#a5deaa" fill="none" strokeWidth="2"/>}<text x="10" y="15">{scopeConnected?'Переменная составляющая':'Подключи щупы в V~'}</text></svg></>}
- <details className="journal"><summary>Записи · {chargeLatest(s.charge||[]).length} уникальных</summary><ol>{chargeLatest(s.charge||[]).map((r,i)=><li key={i}><span>{chargeRecordText(r)}</span><small>{r.afterRepair?'после':'до'} ремонта</small></li>)}</ol></details></div>
- <ChargeRepair state={s} run={run}/>
- {s.phase==='retest'&&<div className="card decision"><p className="tiny" id="charge-issue-readiness" data-testid="charge-issue-readiness" aria-live="polite">{issueReady?'✓ Контроль завершён. Можно выдать автомобиль.':'Проверь зарядку в режиме нагрузки.'}</p><button className="primary" aria-describedby="charge-issue-readiness" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button></div>}<button data-testid="charge-retry" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button><MentorGuidance state={s}/></>;
+ return <><div className="card controls" data-testid="charge-work">
+ <h3>Генератор · сервисный узел</h3>
+ <p role="status" data-testid="charge-service-state">{s.isolated?'Питание отключено · сервисный режим':'Питание подключено'}</p>
+ <button data-testid="charge-service-mode" aria-pressed={!!s.isolated} disabled={!!s.chargeWork?.open} onClick={()=>run({type:'servicePower'})}>{s.isolated?'Подключить питание цепи':'Сервисный режим · остановить двигатель и снять щупы'}</button>
+ <p className="tiny">DC и AC измеряй на клеммах АКБ и генератора в мире. Режим двигателя — в HUD.</p>
+ </div><ChargeRepair state={s} run={run}/></>;
 }
 
 function ChargeRepair({state:s,run}:{state:GameState;run:(a:Action)=>void}){

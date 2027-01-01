@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "profile": "W199-nissan-ckp-world-scheme",
+  "profile": "W200-world-ntc-charge",
   "families": {
-    "ckp": [
-      "order.0039",
-      "order.0040"
+    "ntc": [
+      "order.0022",
+      "order.0023"
+    ],
+    "charge": [
+      "order.0016",
+      "order.0017"
     ],
     "sensor": [
-      "order.0020",
-      "order.0021"
+      "order.0020"
     ]
   },
   "systems": {
     "course-route": [
-      "all"
-    ],
-    "world-economy": [
       "all"
     ]
   },

@@ -1,11 +1,11 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow} from './orderWorkflow';
+import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow,physicalNtcWorkflow} from './orderWorkflow';
 import {ckpStatus} from './ckpWork';
 import {ignitionOpen} from './ignitionWork';
 import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
@@ -45,6 +45,14 @@ export function sensorCommands(s:GameState):VehicleCommand[]{
  const mode=s.sensorMode||'A',open=!!s.sensorWork?.disconnected;
  return [{id:'sensor-command',label:s.lights?'Остановить датчики':'Включить датчики',short:'Датчики',pressed:s.lights,disabled:!!s.isolated||open,action:{type:'toggleLights'}},{id:'sensor-position',label:'Положение '+(mode==='A'?'B':'A'),short:'Положение '+mode,pressed:mode==='B',disabled:open,action:{type:'sensorMode',mode:mode==='A'?'B':'A'}},{id:'sensor-record',label:'Записать входы сканера A/B',short:'Зап. A/B',pressed:false,disabled:!!s.isolated||!s.lights||open,action:{type:'sensorRecord',kind:'scan'}}];
 }
+export function ntcCommands(s:GameState):VehicleCommand[]{
+ const temp=s.ntcTemp||20;
+ return [
+  {id:'ntc-command',label:s.lights?'Выключить цепь ECT':'Включить цепь ECT',short:'ECT',pressed:s.lights,disabled:!!s.isolated||!!s.ntcUnplugged||!!s.ntcWork?.removed,action:{type:'toggleLights'}},
+  {id:'ntc-temperature',label:temp===20?'Прогреть модель до 80 °C':'Охладить модель до 20 °C',short:temp+' °C',pressed:temp===80,disabled:s.phase==='repair',action:{type:'ntcTemp',temp:temp===20?80:20}},
+  {id:'ntc-record',label:'Записать термометр и доступное показание ECT',short:'Зап. ECT',pressed:false,disabled:s.phase==='repair',action:{type:'ntcSnapshot'}}
+ ];
+}
 export function bodyCommand(s:GameState):VehicleCommand{
  return {id:'body',label:s.lights?'Остановить привод':'Подать команду приводу',short:s.lights?'Стоп':'Стекло',pressed:s.lights,disabled:!!s.isolated||(s.phase==='repair'&&!s.lights),action:{type:'bodyCommand'}};
 }
@@ -62,6 +70,7 @@ export function vehicleCommands(s:GameState):VehicleCommand[]{
   if(physicalRelayUpgradeWorkflow(s))return [relayUpgradeCommand(s)];
   if(physicalSignalWorkflow(s))return [signalCommand(s)];
   if(physicalSensorWorkflow(s))return sensorCommands(s);
+  if(physicalNtcWorkflow(s))return ntcCommands(s);
   if(physicalMixtureWorkflow(s))return [mixtureCommand(s)];
   if(physicalBodyWorkflow(s))return [bodyCommand(s)];
  }
