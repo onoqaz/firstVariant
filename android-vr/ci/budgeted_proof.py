@@ -21,7 +21,6 @@ SYSTEMS={
  "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak"],2),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression"],3),
  "sandbox-drive":(["Whole vehicle: four no-start and two rough-running cases, physical repairs and persistence"],6),
- "sandbox-ignition":(["Whole vehicle ignition: upstream feed open with intact coil","Whole vehicle ignition: coil winding fault despite supply present"],2),
  "sandbox-starting":(["Whole vehicle starting: engine ground voltage drop and actual contact replacement","Whole vehicle starting: positive cable remains an independent repair","Whole vehicle starting: command 50 open with intact main circuit","Whole vehicle starting: main solenoid contacts separate from command 50"],4),
  "pages-subpath":(["Built Pages project prefix: real JS/CSS/WebGL, normal order and reload, root paths refused"],1),
  "save-compat":(["Historical normal save: actual portable 25+3, v1 without optional UIDs, invalid alias rejected and reload"],1),
@@ -70,8 +69,9 @@ LIGHTING_CASES={
  "shared-switch":"Whole vehicle lighting: common direct switch, isolated specimen and two lamp restoration",
  "shared-switch-resistance":"Whole vehicle lighting: resistive common switch, shared load and isolated resistance",
 }
+IGNITION_CASES={"feed":"Whole vehicle ignition: upstream feed open with intact coil","coil":"Whole vehicle ignition: coil winding fault despite supply present","breaker":"Whole vehicle ignition: failed breaker has no continuity with contacts closed"}
 STARTING_CASES={"ground":"Whole vehicle starting: engine ground voltage drop and actual contact replacement","supply":"Whole vehicle starting: positive cable remains an independent repair","command":"Whole vehicle starting: command 50 open with intact main circuit","solenoid":"Whole vehicle starting: main solenoid contacts separate from command 50"}
-PARTIAL_SYSTEMS={"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
+PARTIAL_SYSTEMS={"sandbox-ignition":IGNITION_CASES,"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():
     SYSTEMS[name]=(list(cases.values()),len(cases))
 COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}

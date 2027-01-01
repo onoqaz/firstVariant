@@ -129,12 +129,12 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="22"] > button').tap();
- await page.getByTestId('course-read-open-22').tap();
- material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','22');
- const m22=material.getByTestId('course-source-text');
- for(const label of ["15 — питание первичной цепи от замка зажигания","Вывод 1 не является постоянной массой","Наличие напряжения на 15 само по себе не доказывает накопление энергии","Команда на включение ключа не доказывает рост тока"])await expect(m22).toContainText(label);
- for(const [name,...labels] of [["fig_03_ignition_waveform_good.svg","Полка разряда","Команда задаёт dwell; ток показывает накопление"],["fig_04_ignition_waveform_faults.svg","Короткий разряд, мало колебаний"]]){const img=m22.locator('[data-course-figure="module_22/'+name+'"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());for(const label of labels)expect(svg).toContain(label);}
- await testInfo.attach('m22-ignition-supply',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap();
+ await page.getByTestId('course-read-open-23').tap();
+ material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','23');
+ const m23=material.getByTestId('course-source-text');
+ for(const label of ["наличие бензина в поплавковой камере не доказывает правильное дозирование","одна общая форсунка дозирует бензин во впуск","2101 — карбюраторный, 21073 — центральный впрыск","не ищут сигнал форсунки, PID коррекции или ток электрического насоса"])await expect(m23).toContainText(label);
+ const img=m23.locator('[data-course-figure="module_23/fig_01_mpi_vs_gdi.svg"] img');await img.scrollIntoViewIfNeeded();await expect(img).toBeVisible();await expect.poll(()=>img.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);const svg=await img.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svg).toContain('Две архитектуры бензинового впрыска');
+ await m23.getByRole('heading',{name:'Карбюратор и центральный впрыск',exact:true}).scrollIntoViewIfNeeded();await testInfo.attach('m23-carburetor',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

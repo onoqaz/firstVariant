@@ -12,7 +12,7 @@ import {contactInitial,contactOpen,contactResolved,contactReduce,validContactWor
 import {chargeFixture,type ChargeFault} from './chargeModel';
 import {chargeWorkInitial,chargeWorkResolved,chargeWorkReduce,validChargeWork,type ChargeWork,type ChargeWorkAction} from './chargeWork';
 import {batteryInitial,batteryReduce,validBatteryWork,type BatteryAction,type BatteryWork} from './batteryWork';
-import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionContinuity,validIgnitionWork,type IgnitionAction,type IgnitionWork} from './ignitionWork';
+import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionContinuity,ignitionPrimaryCycle,validIgnitionWork,type IgnitionAction,type IgnitionWork} from './ignitionWork';
 import {CYLINDERS,secondaryInitial,secondaryOpen,secondarySpark,secondaryLeadOhms,secondaryReduce,validSecondary,type SecondaryWork,type SecondaryAction,type SecondaryFault} from './secondaryIgnition';
 import {valveInitial,VALVE,cylinderMechanics,valveReduce,validValve,type ValveAction,type ValveWork,type ValveFault} from './valveMechanics';
 import {coolingInitial,coolingOpen,coolingHot,coolingReady,coolingReduce,coolingBenchMoves,radiatorCapacity,validCooling,type CoolingWork,type CoolingFault,type CoolingAction} from './coolingWork';
@@ -185,7 +185,7 @@ export const sandboxResistance=(s:SandboxState):LabFixture['resistance']=>{
 };
 export const sandboxInitial=(index=0):SandboxState=>({index,done:false,isolated:false,command:false,meterHeld:false,meter:labMeterInitial(),battery:batteryInitial(),ignition:ignitionInitial(),records:[],message:text(complaintFor(index).initialTextUid as TextUid)});
 const caseFor=(s:SandboxState)=>data.cases[s.index];
-const ignitionFault=(s:SandboxState)=>caseFor(s).coilOpen?'ignitionCoil' as const:undefined;
+const ignitionFault=(s:SandboxState)=>caseFor(s).coilOpen?'ignitionCoil' as const:caseFor(s).breakerOpen?'ignitionBreaker' as const:undefined;
 export function sandboxSnapshot(s:SandboxState){
  const fault=caseFor(s).batteryWeak&&!s.battery.charged?'battery':feedDamaged(s,'supply')?'starterSupply':feedDamaged(s,'ground')?'starterGround':undefined;
  const assembled=!s.battery.detached&&!ignitionOpen(s.ignition)&&!pumpOpen(s)&&!feedOpen(s)&&!solenoidOpen(s)&&!secondaryOpen(secondaryState(s))&&!valveState(s).coverOpen&&!intakeOpen(intakeState(s))&&!tracerConnected(sandboxTracerState(s))&&!oilOpen(oilState(s))&&oilLevelSafe(oilState(s))&&!coolingOpen(coolingState(s))&&!coolingHot(coolingState(s))&&!chargeOpen(s)&&!openLampContact(s)&&!lampFuseState(s).removed&&!harnessOpen(s)&&!lampSwitchOpen(s);
@@ -202,7 +202,7 @@ export function sandboxSnapshot(s:SandboxState){
  const trial=starterCircuit(fault,mainContactCloses,lightConductance);
  const canCrank=mainContactCloses&&trial.starterVoltage>=9;
  const ignitionSupplied=startRequested&&!feedDamaged(s,'ignition');
- const spark=canCrank&&ignitionSupplied&&(!caseFor(s).coilOpen||s.ignition.serviced.includes('coil'));
+ const spark=canCrank&&ignitionPrimaryCycle(s.ignition,ignitionFault(s),ignitionSupplied);
  // Four independent prerequisites. The pump feeds the common carburetor in
  // this configuration; each cylinder has its own secondary and mechanical state.
  const pump=pumpState(s),fuel=canCrank&&pump.stage==='mounted'&&(!caseFor(s).pumpFailed||pump.installed==='replacement');

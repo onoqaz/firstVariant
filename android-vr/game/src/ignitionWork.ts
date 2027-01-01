@@ -13,6 +13,13 @@ export const ignitionTargets=(fault:Fault|undefined)=>Object.keys(isElectronicIg
 export const isIgnitionCase=(fault:Fault)=>IGNITION_TARGETS.some(t=>IGNITION_COMPONENTS[t].fault===fault);
 export const ignitionInitial=():IgnitionWork=>({capOpen:false,target:null,stage:'idle',part:null,serviced:[],first:null,second:null,cam:'closed',observed:false});
 export const ignitionOpen=(w:IgnitionWork)=>w.capOpen||w.stage!=='idle';
+const ignitionPartFailed=(w:IgnitionWork,target:IgnitionTarget,fault:Fault|undefined)=>IGNITION_COMPONENTS[target].fault===fault&&!w.serviced.includes(target);
+// The same two mechanical positions are used on the isolated specimen and in the virtual primary cycle.
+const breakerConducts=(w:IgnitionWork,fault:Fault|undefined,cam:IgnitionWork['cam'])=>cam==='closed'&&!ignitionPartFailed(w,'breaker',fault);
+export function ignitionPrimaryCycle(w:IgnitionWork,fault:Fault|undefined,supplied:boolean){
+ const winding=!ignitionPartFailed(w,'coil',fault),accumulated=supplied&&winding&&breakerConducts(w,fault,'closed');
+ return accumulated&&!breakerConducts(w,fault,'open');
+}
 export const ignitionResolved=(w:IgnitionWork,fault:Fault|undefined)=>fault===undefined||w.serviced.some(t=>IGNITION_COMPONENTS[t].fault===fault);
 export const ignitionResult=(s:Pick<GameState,'isolated'|'lights'|'ignitionWork'|'variant'>):'stopped'|'cranking'|'rough'|'running'=>!s.lights||s.isolated||!s.ignitionWork||ignitionOpen(s.ignitionWork)?'stopped':ignitionResolved(s.ignitionWork,s.variant)?'running':isElectronicIgnition(s.variant)?'rough':'cranking';
 export const ignitionResultText={stopped:'Двигатель остановлен',cranking:'Стартер крутит, искры нет',rough:'Двигатель работает неровно',running:'Двигатель работает'};
@@ -22,9 +29,9 @@ export function ignitionPairs(s:Pick<GameState,'isolated'|'lights'|'ignitionWork
 }
 export function ignitionContinuity(w:IgnitionWork,fault:Fault|undefined):'conducting'|'open'|'unconnected'|'pair-missing'|'pair-ok'{
  if(w.stage!=='removed'||!w.target||!w.first||!w.second||w.first===w.second)return 'unconnected';
- const failed=!w.serviced.includes(w.target)&&IGNITION_COMPONENTS[w.target].fault===fault;
+ const failed=ignitionPartFailed(w,w.target,fault);
  if(w.target==='module')return failed?'pair-missing':'pair-ok';
- return (w.target==='breaker'?!failed&&w.cam==='closed':w.target==='lead'||w.target==='coil'||w.target==='rotor'?!failed:failed)?'conducting':'open';
+ return (w.target==='breaker'?breakerConducts(w,fault,w.cam):w.target==='lead'||w.target==='coil'||w.target==='rotor'?!failed:failed)?'conducting':'open';
 }
 export function ignitionReduce(w:IgnitionWork,a:IgnitionAction,fault:Fault|undefined,safe:boolean):{state:IgnitionWork;message:string}{
  const reply=(message:string,state=w)=>({message,state});

@@ -1,16 +1,14 @@
 {
   "schema": 1,
-  "profile": "W166-ignition-feed-A17",
+  "profile": "W167-breaker-A18",
   "families": {},
   "systems": {
     "sandbox-ignition": [
-      "all"
+      "breaker",
+      "coil"
     ],
     "sandbox-starting": [
       "command"
-    ],
-    "sandbox-charging": [
-      "rectifier"
     ],
     "course-route": [
       "all"

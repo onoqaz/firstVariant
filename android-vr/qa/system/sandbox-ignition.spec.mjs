@@ -37,6 +37,26 @@ test('Whole vehicle ignition: coil winding fault despite supply present',async({
  await meter(c);await tap('sandbox-zone-ignition');await tap('sandbox-start');await state('cranking');
  await pair(c,'coilFeed','batteryMinus','10.96 В');await pair(c,'ignitionSupplyIn','coilFeed','0.00 В');
  await stopIsolate(c);await tap('sandbox-ignition-feed-detach');await tap('contact-area-face');await message('Видимых повреждений');await tap('contact-method-reseat');await tap('contact-assemble');await start(c);await state('cranking');
- await stopIsolate(c);await tap('sandbox-ignition-remove-coil');await tap('sandbox-ignition-probe-a');await tap('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-reading')).toContainText('OL');await tap('sandbox-ignition-clear');
+ await stopIsolate(c);await tap('sandbox-ignition-cap');await tap('sandbox-ignition-remove-breaker');await tap('sandbox-ignition-probe-a');await tap('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-reading')).toHaveText('Проводит');await tap('sandbox-ignition-cam');await expect(id('sandbox-ignition-cam-state')).toHaveText('Контакты разведены');await expect(id('sandbox-ignition-reading')).toContainText('OL');await tap('sandbox-ignition-clear');await tap('sandbox-ignition-original');await tap('sandbox-ignition-install');await tap('sandbox-ignition-cap');await tap('sandbox-ignition-remove-coil');await tap('sandbox-ignition-probe-a');await tap('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-reading')).toContainText('OL');await tap('sandbox-ignition-clear');
  await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');await start(c);await state('running');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle ignition: failed breaker has no continuity with contacts closed',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ await debugSandboxCase(page,25,'Не заводится');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-zone-ignition');await tap('sandbox-start');await state('cranking');
+ await pair(c,'coilFeed','batteryMinus','10.96 В');await tap('sandbox-spark-1');await message('устойчивого разряда в модели нет');
+ await tap('sandbox-zone-fuel');await tap('sandbox-fuel');await message('подача топлива присутствует');
+ await tap('sandbox-zone-air');await tap('sandbox-air');await message('воздух поступает ко всем цилиндрам');
+ await tap('sandbox-zone-mechanical');await tap('sandbox-compression');await message('четырёх цилиндров');
+ await tap('sandbox-zone-ignition');await stopIsolate(c);await tap('sandbox-ignition-remove-coil');await tap('sandbox-ignition-probe-a');await tap('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-reading')).toHaveText('Проводит');await tap('sandbox-ignition-clear');await tap('sandbox-ignition-original');await tap('sandbox-ignition-install');
+ await tap('sandbox-ignition-cap');await tap('sandbox-ignition-remove-breaker');
+ await tap('sandbox-ignition-probe-a');await tap('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-cam-state')).toHaveText('Контакты сведены');await expect(id('sandbox-ignition-reading')).toHaveText('OL · разрыв');
+ await id('sandbox-ignition-reading').scrollIntoViewIfNeeded();await testInfo.attach('breaker-closed-open-circuit',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-ignition-cam');await expect(id('sandbox-ignition-cam-state')).toHaveText('Контакты разведены');await expect(id('sandbox-ignition-reading')).toHaveText('OL · разрыв');await tap('sandbox-ignition-cam');
+ await tap('sandbox-ignition-clear');await tap('sandbox-ignition-original');await tap('sandbox-ignition-install');await tap('sandbox-ignition-cap');await start(c);await state('cranking');await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await stopIsolate(c);await tap('sandbox-ignition-cap');await tap('sandbox-ignition-remove-breaker');await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');
+ // Re-open the installed, healthy part: former specimen did not reappear.
+ await tap('sandbox-ignition-remove-breaker');await tap('sandbox-ignition-probe-a');await tap('sandbox-ignition-probe-b');await expect(id('sandbox-ignition-reading')).toHaveText('Проводит');await tap('sandbox-ignition-cam');await expect(id('sandbox-ignition-reading')).toHaveText('OL · разрыв');await tap('sandbox-ignition-clear');await tap('sandbox-ignition-original');await tap('sandbox-ignition-install');
+ await tap('sandbox-ignition-cap');await start(c);await state('running');await tap('sandbox-spark-1');await message('разряд в модели есть');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

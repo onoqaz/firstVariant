@@ -15,7 +15,7 @@ import {OIL,oilLabel} from './oilWork';
 import {INTAKE_ZONES} from './intakeWork';
 import {VALVE} from './valveMechanics';
 import {CYLINDERS,SECONDARY_PARTS,secondaryLabel,type SecondaryPart} from './secondaryIgnition';
-import {IGNITION_COMPONENTS,type IgnitionTarget} from './ignitionWork';
+import {IGNITION_COMPONENTS,type IgnitionTarget,type IgnitionWork,type IgnitionAction} from './ignitionWork';
 import {text} from './data/texts';
 import {SANDBOX,sandboxVehicleName,sandboxSnapshot,sandboxPointLabels,sandboxWireLabels,pumpState,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type VehicleContactPath,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
@@ -29,6 +29,26 @@ function CylinderTargets({prefix,label,onSelect}:{prefix:string;label:string;onS
  return <svg className="sandbox-map scope-plot" viewBox="0 0 340 64" role="group" aria-label={label}>
   {CYLINDERS.map((c,i)=><Hit key={c} id={prefix+c} label={label+' · цилиндр '+c} onClick={()=>onSelect(c)}><rect x={7+i*83} y="6" width="76" height="52" rx="6" fill="#394e50" stroke="#819692"/><text x={45+i*83} y="27" textAnchor="middle">Цилиндр</text><text x={45+i*83} y="45" textAnchor="middle" style={{fontSize:15}}>{c}</text></Hit>)}
  </svg>;
+}
+// Isolated contact set: the cam moves the arm; probe continuity is a separate observation.
+function BreakerSpecimen({work:w,held,action}:{work:IgnitionWork;held:boolean;action:(a:IgnitionAction)=>void}){
+ const closed=w.cam==='closed',point=(id:'a'|'b',x:number,label:string)=>{
+  const selected=w.first===id?'#e58470':w.second===id?'#d2d8d4':'#94a9a5';
+  const node=<><rect x={x-31} y="20" width="62" height="64" rx="6" fill="#344b4e" stroke="#667f7c"/><circle cx={x} cy="55" r="12" fill="#b9a479" stroke={selected} strokeWidth={w.first===id||w.second===id?5:2}/><text x={x} y="76" textAnchor="middle">{label}</text></>;
+  return held?<Hit id={'sandbox-ignition-probe-'+id} label={'Щуп: '+label} onClick={()=>action({type:'probe',point:id})}>{node}</Hit>:<g>{node}</g>;
+ };
+ return <><svg className="sandbox-map scope-plot" viewBox="0 0 340 118" role="group" aria-label="Снятая контактная группа прерывателя">
+  <rect x="3" y="3" width="334" height="112" rx="7" fill="#20343b" stroke="#617a7a"/>
+  <path d="M72 55H158" stroke="#a7a99a" strokeWidth="8" strokeLinecap="round"/>
+  <circle cx="164" cy="55" r="6" fill="#c7b991" stroke="#ead8b0"/>
+  <path d={closed?'M268 55H176':'M268 55L176 33'} stroke="#a7a99a" strokeWidth="8" strokeLinecap="round"/>
+  <circle cx="176" cy={closed?55:33} r="6" fill="#c7b991" stroke="#ead8b0"/>
+  <circle cx="257" cy="55" r="6" fill="#627d77" stroke="#b8c8bc" strokeWidth="2"/>
+  <path d={closed?'M194 87Q178 71 165 87Q170 100 184 101Z':'M194 87Q181 59 165 87Q170 100 184 101Z'} fill="#647d76" stroke="#b0bdb0" strokeWidth="2"/>
+  <text x="170" y="15" textAnchor="middle">Контакты</text>
+  {point('a',47,'A')}{point('b',293,'B')}
+  <text x="170" y="111" textAnchor="middle">Кулачок · условно</text>
+ </svg><div className="control-grid"><button data-testid="sandbox-ignition-cam" aria-pressed={closed} onClick={()=>action({type:'cam',mode:closed?'open':'closed'})}>{closed?'Разомкнуть контакты':'Замкнуть контакты'}</button><span data-testid="sandbox-ignition-cam-state" aria-live="polite">{closed?'Контакты сведены':'Контакты разведены'}</span></div></>;
 }
 export default function SandboxVehicle({state:s,onAction:go,close,view,setView,meterDock,debug=false}:{state:SandboxState;meterDock?:HTMLDivElement|null;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
  const model=sandboxSnapshot(s),b=s.battery,w=s.ignition,p=pumpState(s),solenoid=solenoidState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
@@ -160,7 +180,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
     {contactRow('ignition')}
     {w.stage==='idle'&&!safe&&<p className="tiny">Чтобы снять детали распределителя, останови двигатель и отключи питание.</p>}
     {w.stage==='idle'&&safe&&<><button data-testid="sandbox-ignition-cap" disabled={!safe} onClick={()=>ignition({type:'cap'})}>{w.capOpen?'Установить крышку':'Снять крышку распределителя'}</button><div className="control-grid">{ignitionTargets.map(t=><button key={t} data-testid={'sandbox-ignition-remove-'+t} disabled={!safe||!w.capOpen&&t!=='coil'} onClick={()=>ignition({type:'remove',target:t})}>Снять: {IGNITION_COMPONENTS[t].label}</button>)}</div></>}
-    {w.target&&<><b>{IGNITION_COMPONENTS[w.target].label}</b>{w.stage==='removed'?<><button onClick={()=>ignition({type:'inspect'})}>Осмотреть</button>{s.meterHeld&&<div className="meter"><div className="meter-top">Проверка снятой детали · Ω</div><div className="lcd" data-testid="sandbox-ignition-reading">{ignitionReading}</div><div className="control-grid"><button data-testid="sandbox-ignition-probe-a" onClick={()=>ignition({type:'probe',point:'a'})}>Вывод 1</button><button data-testid="sandbox-ignition-probe-b" onClick={()=>ignition({type:'probe',point:'b'})}>Вывод 2</button><button data-testid="sandbox-ignition-clear" onClick={()=>ignition({type:'clear'})}>Снять щупы</button></div>{w.target==='breaker'&&<button onClick={()=>ignition({type:'cam',mode:w.cam==='closed'?'open':'closed'})}>Изменить положение контактов</button>}</div>}<div className="control-grid"><button data-testid="sandbox-ignition-original" onClick={()=>ignition({type:'fit',part:'original'})}>Прежняя деталь</button><button data-testid="sandbox-ignition-replacement" onClick={()=>ignition({type:'fit',part:'replacement'})}>Совместимая новая деталь</button></div></>:<button data-testid="sandbox-ignition-install" onClick={()=>ignition({type:'install'})}>Установить деталь</button>}</>}
+    {w.target&&<><b>{IGNITION_COMPONENTS[w.target].label}</b>{w.stage==='removed'?<><button onClick={()=>ignition({type:'inspect'})}>Осмотреть</button>{w.target==='breaker'&&<BreakerSpecimen work={w} held={s.meterHeld} action={ignition}/>} {s.meterHeld&&<div className="meter"><div className="meter-top">Проверка проводимости снятой детали</div><div className="lcd" data-testid="sandbox-ignition-reading">{ignitionReading}</div><div className="control-grid">{w.target!=='breaker'&&<><button data-testid="sandbox-ignition-probe-a" onClick={()=>ignition({type:'probe',point:'a'})}>Вывод 1</button><button data-testid="sandbox-ignition-probe-b" onClick={()=>ignition({type:'probe',point:'b'})}>Вывод 2</button></>}<button data-testid="sandbox-ignition-clear" onClick={()=>ignition({type:'clear'})}>Снять щупы</button></div></div>}<div className="control-grid"><button data-testid="sandbox-ignition-original" onClick={()=>ignition({type:'fit',part:'original'})}>Прежняя деталь</button><button data-testid="sandbox-ignition-replacement" onClick={()=>ignition({type:'fit',part:'replacement'})}>Совместимая новая деталь</button></div></>:<button data-testid="sandbox-ignition-install" onClick={()=>ignition({type:'install'})}>Установить деталь</button>}</>}
     <h3>Цилиндры и вторичная цепь</h3>
     <p className="tiny">Коснись номера цилиндра для отдельной виртуальной проверки искры. Она не доказывает воспламенение смеси.</p>
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 186" role="group" aria-label="Четыре цилиндра, провода и свечи">
