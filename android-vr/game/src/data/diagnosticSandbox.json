@@ -595,6 +595,25 @@
       "carbFilterRestricted": false,
       "airFilterRestricted": false,
       "exhaustRestricted": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.noStart.valveGapsAll",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": {
+        "cylinder": "all",
+        "gap": 0
+      },
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null
     }
   ],
   "nodes": {

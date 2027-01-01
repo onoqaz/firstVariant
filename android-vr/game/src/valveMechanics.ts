@@ -4,12 +4,12 @@ import data from './data/diagnosticSandbox.json';
 import {text,type TextUid} from './data/texts';
 import {CYLINDERS} from './secondaryIgnition';
 export const VALVE=data.valve;
-export type ValveFault={cylinder:number;gap:number}|null;
+export type ValveFault={cylinder:number|'all';gap:number}|null;
 export type ValveWork={coverOpen:boolean;selected:number|null;gaps:Record<string,number>;gauge:number|null;inserted:boolean};
 export type ValveAction={type:'cover'|'insert'|'withdraw'}|{type:'select';cylinder:number}|{type:'gauge';width:number}|{type:'adjust';direction:1|-1};
 export const valveInitial=():ValveWork=>({coverOpen:false,selected:null,gaps:{},gauge:null,inserted:false});
 export function valveGap(w:ValveWork,f:ValveFault,cylinder:number){
- return w.gaps[String(cylinder)]??(f?.cylinder===cylinder?f.gap:VALVE.nominalGap);
+ return w.gaps[String(cylinder)]??(f&&(f.cylinder==='all'||f.cylinder===cylinder)?f.gap:VALVE.nominalGap);
 }
 export function cylinderMechanics(w:ValveWork,f:ValveFault,cylinder:number){
  const gap=valveGap(w,f,cylinder);

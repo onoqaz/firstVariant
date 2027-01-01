@@ -383,7 +383,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
      <p className="tiny">{text('text.sandbox.exhaust.note')}</p>
     </>}
    </section>}
-   {view==='mechanical'&&<section className="card" data-testid="sandbox-mechanical"><h3>Компрессия</h3><button data-testid="sandbox-compression" onClick={()=>go({type:'compression'})}>Сравнить компрессию</button><CylinderTargets prefix="sandbox-compression-cylinder-" label="Проверить относительное сжатие" onSelect={cylinder=>go({type:'observeCompression',cylinder})}/><p className="tiny">Относительное сжатие, не давление в барах. Виртуальное отдельное наблюдение.</p>
+   {view==='mechanical'&&<section className="card" data-testid="sandbox-mechanical"><h3>Компрессия</h3><button data-testid="sandbox-compression" onClick={()=>go({type:'compression'})}>Сравнить цилиндры</button><p className="tiny">{text('text.sandbox.compression.compareNote')}</p><CylinderTargets prefix="sandbox-compression-cylinder-" label="Измерить давление сжатия" onSelect={cylinder=>go({type:'observeCompression',cylinder})}/><p className="tiny">{text('text.sandbox.compression.referenceNote')}</p>
     <h3>{text('text.sandbox.valve.title')}</h3>
     <button data-testid="sandbox-valve-cover" onClick={()=>valveAction({type:'cover'})}>{valve.coverOpen?'Установить крышку':'Снять крышку клапанного механизма'}</button>
     {valve.coverOpen&&<><CylinderTargets prefix="sandbox-valve-cylinder-" label="Выбрать зону клапана" onSelect={cylinder=>valveAction({type:'select',cylinder})}/>

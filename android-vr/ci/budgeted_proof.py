@@ -17,6 +17,7 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
+ "sandbox-compression":(["Whole vehicle compression: equal low pressures, individual measurement and physical correction"],1),
  "sandbox-journal":(["Whole vehicle journal: public attempts, visible readings, independent debug and normal order"],3),
  "sandbox-timing":(["Whole vehicle timing: spark present but late crank angle, physical distributor correction","Whole vehicle timing: missing spark is not a zero-degree reading","Whole vehicle timing: centrifugal advance missing at speed, idle angle alone is insufficient"],3),
  "sandbox-fuel":(["Whole vehicle fuel: healthy supply and empty float chamber, independent repair","Whole vehicle fuel: empty chamber from pump failure, needle remains independent","Whole vehicle fuel: normal chamber with restricted metering, independent mixture repair","Whole vehicle fuel: restricted inlet mesh starves chamber only at increased demand"],4),

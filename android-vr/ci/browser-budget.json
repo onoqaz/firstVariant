@@ -1,13 +1,14 @@
 {
   "schema": 1,
-  "profile": "W178-relay-order-controls-A29-reader",
-  "families": {
-    "relay": [
-      "order.0008",
-      "order.0009"
-    ]
-  },
+  "profile": "W179-common-valve-compression-A30-reader",
+  "families": {},
   "systems": {
+    "sandbox-compression": [
+      "all"
+    ],
+    "sandbox-focused": [
+      "all"
+    ],
     "course-route": [
       "all"
     ]

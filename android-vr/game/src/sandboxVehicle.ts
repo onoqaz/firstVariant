@@ -553,7 +553,15 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   return {...s,pressurePoint:a.point,message:val===null?text('text.sandbox.air.needRotation'):text(a.point==='filter'?'text.sandbox.airPressure.filter':'text.sandbox.airPressure.exhaust')+': '+val.toFixed(1)+' усл. ед.'};
  }
  if(a.type==='air')return say(text(!model.canCrank?'text.sandbox.air.needRotation':model.airDelivered<model.airDemand?'text.sandbox.air.commonRestricted':model.air?'text.sandbox.air.good':'text.sandbox.air.low'));
- if(a.type==='compression')return say(text(!model.canCrank?'text.sandbox.needCrank':model.compression?'text.sandbox.compressionYes':'text.sandbox.compression.low'));
+ if(a.type==='compression'){
+  if(!model.canCrank)return say(text('text.sandbox.needCrank'));
+  // Compare the actual modeled pressures with the strongest cylinder as
+  // denominator. A common loss is invisible to this normalization.
+  const peak=Math.max(...model.cylinders.map(c=>c.compression));
+  if(peak<=0)return say(text('text.sandbox.compression.noReference'));
+  const values=model.cylinders.map(c=>Math.round(c.compression/peak*100));
+  return say(text(values.every(v=>v===100)?'text.sandbox.compressionYes':'text.sandbox.compression.low')+' '+values.join(' / ')+'%. '+text('text.sandbox.compression.relativeNote'));
+ }
  if(a.type==='finish'){
   const complaint=caseFor(s).complaint;
   const ready=complaint==='lighting'?model.lampReady:model.engine==='running'&&!(complaint==='oilLoss'&&!oilReady(oilState(s))||complaint==='overheat'&&!coolingReady(coolingState(s))||complaint==='charge'&&!model.chargeReady||complaint==='weakPull'&&(!model.raisedReady||model.regime!=='raised'));
