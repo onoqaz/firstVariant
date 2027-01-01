@@ -1,0 +1,16 @@
+{
+  "uid": "event.a042-m23-ke-jetronic",
+  "entity": "course.module-23",
+  "op": 2,
+  "state": "active",
+  "summary": "KE-Jetronic: механическое дозирование и электронная коррекция через ЭГРД, рабочее/остаточное давление и независимые причины пуска; оригинальная функциональная схема.",
+  "reason": "W194 Mono-Jetronic и W195 Mercedes W201; Bosch Classic primary, VW RP manual; не использовать импульсный тестер механических форсунок.",
+  "ref": "181d244f0c3958096649f83d8d8a58afae6576e9",
+  "related": [
+    "order.0036",
+    "course.module-44",
+    "work.vehicle-fleet"
+  ],
+  "next": "W195 reader M23 fig10; source-only",
+  "at": "2027-01-01T13:47:10.190Z"
+}
