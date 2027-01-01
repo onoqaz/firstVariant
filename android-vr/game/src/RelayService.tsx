@@ -1,7 +1,8 @@
 import type {ReactNode,KeyboardEvent} from 'react';
-import {RELAY_SERVICE,type RelayTarget} from './relayWork';
+import {RELAY_SERVICE,relayServiceBlockers,type RelayTarget} from './relayWork';
 import type {GameState,Action} from './model';
-export function RelayOrderControls({state:s,run}:{state:GameState;run:(a:Action)=>void}){
+export function RelayOrderControls({state:s,run,resume,onResume}:{state:GameState;run:(a:Action)=>void;resume?:RelayTarget;onResume?:()=>void}){
+ const blockers=relayServiceBlockers(s),canResume=s.phase==='retest'||blockers.length===0;
  return <section className="card" data-testid="relay-world-info">
   <h3>Управление цепью фар</h3>
   <div className="control-grid" data-testid="relay-order-controls">
@@ -11,12 +12,13 @@ export function RelayOrderControls({state:s,run}:{state:GameState;run:(a:Action)
   </div>
   <p className="tiny" data-testid="relay-location-guide">Под капотом найди бирюзовую табличку «Реле K1» или «Разъём команды S1». Коснись названия или метки, чтобы открыть саму деталь.</p>
   <p className="tiny" data-testid="relay-power-status">{s.isolated?'Питание отключено':'Питание подключено'} · команда фар {s.lights?'вкл.':'выкл.'}</p>
+  {resume&&onResume&&<><button className="primary" data-testid="relay-resume-part" disabled={!canResume} onClick={onResume}>Вернуться к детали · {RELAY_SERVICE.targets[resume].dialog}</button>{!canResume&&<ul className="tiny" data-testid="relay-order-blockers">{blockers.map(b=><li key={b}>{b}</li>)}</ul>}</>}
   {s.phase==='retest'&&<button data-testid="relay-finish" className="primary" onClick={()=>run({type:'finish'})}>Выдать автомобиль</button>}
   <button data-testid="relay-retry" className="secondary" onClick={()=>run({type:'retryOrder'})}>Начать заявку заново</button>
  </section>;
 }
 export function RelayService({state:s,target,run,feedback}:{state:GameState;target:RelayTarget;run:(a:Action)=>void;feedback:ReactNode}){
- const spec=RELAY_SERVICE.targets[target],work=s.relayWork,stage=work?.stage,locked=!!s.jumper||!s.isolated||!!(s.lights||s.red||s.black||s.clampWire),other=work&&work.target!==target,same=!other;
+ const spec=RELAY_SERVICE.targets[target],work=s.relayWork,stage=work?.stage,blockers=relayServiceBlockers(s),locked=blockers.length>0,other=work&&work.target!==target,same=!other;
  const send=(type:'detach'|'inspect'|'connect')=>run({type:'relayWork',action:{type,target}});
  const fit=(part:'compatible'|'other')=>run({type:'relayWork',action:{type:'fit',target,part}});
  const physicalStep=!locked&&same&&['diagnose','repair'].includes(s.phase)?!work?'detach':stage==='detached'?'inspect':stage==='fitted'?'connect':null:null;
@@ -37,7 +39,7 @@ export function RelayService({state:s,target,run,feedback}:{state:GameState;targ
     {removed&&<rect x="155" y="77" width="32" height="15" rx="2" fill={fitted?'#b8d799':'#beac68'}/>}</g><text x="170" y="146" fill="#e1e7dd" textAnchor="middle" fontSize="13">S1 · командная цепь</text>
    </>}
   </svg>
-  {s.phase==='done'?<p>Заказ выдан.</p>:s.phase==='retest'?<><p>Узел собран. В заказе восстанови питание и проверь свет.</p>{feedback}</>:locked?<><p>Перед разъединением убери перемычку, сними щупы и отключи питание в заказе.</p>{feedback}</>:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
+  {s.phase==='done'?<p>Заказ выдан.</p>:s.phase==='retest'?<><p>Узел собран. В заказе восстанови питание и проверь свет.</p>{feedback}</>:locked?<div className="message" role="status" data-testid="relay-live-blockers"><b>Ремонт пока недоступен:</b><ul>{blockers.map(b=><li key={b}>{b}</li>)}</ul><p>Нажми «К заказу», устрани перечисленное и вернись сюда.</p></div>:other?<><p>Сначала собери {work?.target}.</p>{feedback}</>:<>
    <p>Паспорт этой машины: {spec.part}.</p>
    {stage==='inspected'&&<><p>{spec.observation}</p><div className="control-grid"><button data-testid="relay-fit-other" onClick={()=>fit('other')}>{spec.wrong}</button><button data-testid="relay-fit-compatible" onClick={()=>fit('compatible')}>{spec.part}</button></div></>}
    {feedback}

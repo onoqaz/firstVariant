@@ -9,6 +9,16 @@ export type RelayAction={type:'detach'|'inspect'|'connect';target:RelayTarget}|{
 export const RELAY_SERVICE=data;
 export const relayPosition=(values:readonly number[]):[number,number,number]=>[values[0],values[1],values[2]];
 export const relayServiceAvailable=(s:GameState)=>physicalRelayWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);
+// Visible service prerequisites, not hidden fault information. The same
+// conditions drive the local affordance and the order's return shortcut.
+export function relayServiceBlockers(s:GameState):string[]{
+ const blockers:string[]=[];
+ if(s.lights)blockers.push('Фары включены — выключи их.');
+ if(!s.isolated)blockers.push('Питание цепи подключено — отключи его.');
+ if(s.red||s.black||s.clampWire)blockers.push('Щупы или клещи подключены — сними их.');
+ if(s.jumper)blockers.push('Перемычка не убрана — верни её в сумку.');
+ return blockers;
+}
 export const relayOpen=(w?:RelayWork)=>!!w&&w.stage!=='ready';
 export const relayResolved=(w:RelayWork|undefined,fault:string)=>w?.stage==='ready'&&data.targets[w.target].fault===fault;
 export function validRelayWork(w:unknown):w is RelayWork{

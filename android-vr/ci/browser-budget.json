@@ -1,13 +1,17 @@
 {
   "schema": 1,
-  "profile": "W182-relay-physical-discoverability",
+  "profile": "W182-relay-world-resume-A32",
   "families": {
     "relay": [
       "order.0008",
       "order.0009"
     ]
   },
-  "systems": {},
+  "systems": {
+    "course-route": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }

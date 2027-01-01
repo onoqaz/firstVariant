@@ -129,12 +129,11 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="21"] > button').tap();
- await page.getByTestId('course-read-open-21').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','21');
- const m21=material.getByTestId('course-source-text');await expect(m21.getByRole('heading',{name:'Датчики температуры (NTC / PTC)',exact:true})).toBeVisible();
- for(const label of ['Сигнальная масса ECT и вход ЭБУ','то же 2.5 В относительно внутренней опоры ЭБУ','падения составят по 1.25 В'])await expect(m21).toContainText(label);
- const ectFigure=m21.locator('[data-course-figure="module_21/fig_07_ect_signal_ground.svg"]');const ectImage=ectFigure.locator('img');await ectImage.scrollIntoViewIfNeeded();await expect.poll(()=>ectImage.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- const ectSVG=await ectImage.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(ectSVG).toContain('Одинаковое напряжение ECT — разные причины');expect(ectSVG).toContain('Масса NTC 1,25 В');
- await ectFigure.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(ectFigure.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m21-ect-signal-ground',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="43"] > button').tap();
+ await page.getByTestId('course-read-open-43').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','43');
+ const m43=material.getByTestId('course-source-text');
+ for(const label of ['Почему стробоскоп не проверяет фазы ГРМ на ВАЗ-2101','отдельный вал вспомогательных агрегатов','измеренная искра может остаться в ожидаемом угле','могут сместиться оба события'])await expect(m43).toContainText(label);
+ const strobe=m43.locator('[data-course-figure="module_43/fig_05_strobe_reference.svg"]');await strobe.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>strobe.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await strobe.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(strobe.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m43-independent-valve-and-spark-phase',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

@@ -135,16 +135,16 @@ for(const scenario of SCENARIOS)test.describe(scenario.caseId,()=>{
  const open=async target=>{const spec=service.targets[target];await expect(canvas).toHaveAttribute('data-relay-service-labels','K1,S1');await aim(spec.position.map((v,i)=>v+spec.labelOffset[i]),spec.label);await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();for(const action of ['power','load','clear','finish','retry'])await expect(r(action)).toHaveCount(0);await expect(socket).toHaveCount(0);};
  const orderControls=async()=>{await use(r('back-order'));await expect(r('power')).toBeVisible();await expect(socket).toHaveCount(0);};
  const repair=async target=>{
-   await open(target);await frame('local-relay-without-global-controls');
-   await orderControls();
+   const lightsOn=await loadSwitch.getAttribute('aria-pressed')==='true';await open(target);const blockers=r('live-blockers');if(lightsOn)await expect(blockers).toContainText('Фары включены');await expect(blockers).toContainText('Питание цепи подключено');await expect(r('detach')).toHaveCount(0);await frame('local-relay-without-global-controls');
+   await orderControls();await expect(r('resume-part')).toBeDisabled();
    if(await r('clear').count())await use(r('clear'));
    if(await r('load').innerText()==='Выключить фары')await use(r('load'));
    if(await r('power').getAttribute('aria-pressed')==='true')await use(r('power'));
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
-   await closePanel(page);await open(target);await expect(r('physical-action')).toContainText(service.targets[target].detach);await use(r('detach'));await phase('Ремонт');
+   await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();await expect(r('live-blockers')).toHaveCount(0);await expect(r('physical-action')).toContainText(service.targets[target].detach);await use(r('detach'));await phase('Ремонт');
    await orderControls();await use(r('power'));await expect(page.getByTestId('message')).toContainText('разъединён');
    await expect(page.getByTestId('relay-power-status')).toContainText('Питание отключено');
-   await closePanel(page);await open(target);await use(r('inspect'));await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');
+   await expect(r('resume-part')).toBeEnabled();await use(r('resume-part'));await expect(page.getByRole('dialog',{name:service.targets[target].dialog})).toBeVisible();await use(r('inspect'));await use(r('fit-other'));await expect(page.getByTestId('message')).toContainText('несовместима');
    await use(r('fit-compatible'));await use(r('connect'));await phase('Контроль результата');
    await orderControls();await use(r('finish'));await expect(page.getByTestId('message')).toContainText('включи фары');
    await use(r('power'));await use(r('load'));
