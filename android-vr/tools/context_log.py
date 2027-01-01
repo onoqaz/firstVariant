@@ -25,10 +25,14 @@ def valid_uid(value):
     return isinstance(value, str) and UID.fullmatch(value) is not None
 
 
-def validate(e, path):
+def validate(e, path, *, historical=False):
     if not isinstance(e, dict) or set(e) != FIELDS:
         raise ValueError(f"Invalid event fields: {path}")
-    if not isinstance(e["uid"], str) or not EVENT.fullmatch(e["uid"]) or path.stem != e["uid"]:
+    # New appends retain UUID + matching filename. Existing connector-authored
+    # records have namespaced IDs and, occasionally, a distinct source filename.
+    event_uid = e["uid"]
+    legacy_id = historical and valid_uid(event_uid) and event_uid.startswith("event.") and valid_uid(path.stem) and path.stem.startswith("event.")
+    if not legacy_id and (not isinstance(event_uid, str) or not EVENT.fullmatch(event_uid) or path.stem != event_uid):
         raise ValueError(f"Invalid event UID / filename: {path}")
     if not valid_uid(e["entity"]) or e["entity"].startswith("event."):
         raise ValueError(f"Invalid entity UID: {path}")
@@ -44,7 +48,16 @@ def validate(e, path):
     for name in ("summary", "reason", "next"):
         if not isinstance(e[name], str) or len(e[name]) > 2000 or (name != "next" and not e[name].strip()):
             raise ValueError(f"Invalid {name}: {path}")
-    if not isinstance(e["related"], list) or not all(valid_uid(u) for u in e["related"]):
+    if not isinstance(e["related"], list):
+        raise ValueError(f"Invalid related entity UIDs: {path}")
+    if historical:
+        # Legacy raw commit SHAs are evidence links, not entity IDs. Normalize
+        # only in the rebuildable SQLite projection. Never rewrite Git events.
+        related = [("commit." + u if isinstance(u,str) and re.fullmatch(r"[a-f0-9]{40}",u) else u) for u in e["related"]]
+        if not all(valid_uid(u) for u in related):
+            raise ValueError(f"Invalid related entity UIDs: {path}")
+        return dict(e, related=list(dict.fromkeys(u for u in related if u != e["entity"])))
+    if not all(valid_uid(u) for u in e["related"]):
         raise ValueError(f"Invalid related entity UIDs: {path}")
     if len(set(e["related"])) != len(e["related"]) or e["entity"] in e["related"]:
         raise ValueError(f"Duplicate/self related UID: {path}")
@@ -87,6 +100,13 @@ def connect(path):
         CREATE INDEX IF NOT EXISTS events_time ON events(at DESC,uid DESC);
         CREATE INDEX IF NOT EXISTS relations_related ON relations(related_uid,event_uid);
     """)
+    # Preserve existing cache records: strict old files used the same UID
+    # and filename. Distinguish source identity from declared event UID.
+    if "source_name" not in {r[1] for r in db.execute("PRAGMA table_info(events)")}:
+        db.execute("ALTER TABLE events ADD COLUMN source_name TEXT")
+        db.execute("UPDATE events SET source_name=uid || '.json' WHERE source_name IS NULL")
+        db.commit()
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS events_source_name ON events(source_name)")
     return db
 
 
@@ -94,31 +114,31 @@ def sync(db, root):
     t = time.perf_counter()
     d = root / "android-vr" / "context-events"
     db.execute("BEGIN IMMEDIATE")
-    old = {r["uid"]:r["digest"] for r in db.execute("SELECT uid,digest FROM events")}
+    old = {r["source_name"]:r["digest"] for r in db.execute("SELECT source_name,digest FROM events")}
     seen = set()
     changed = unchanged = 0
     # Separate immutable JSON files merge additively across branches.
     # Only new objects are parsed/inserted; the digest catches illicit edits.
     for path in sorted(d.glob("event.*.json")):
-        uid = path.stem
+        source_name = path.name
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
-        seen.add(uid)
-        if old.get(uid) == digest:
+        seen.add(source_name)
+        if old.get(source_name) == digest:
             unchanged += 1
             continue
-        if uid in old:
+        if source_name in old:
             raise ValueError(f"Immutable event edited: {path}; append a new event instead.")
-        e = validate(json.loads(raw), path)
-        db.execute("""INSERT INTO events(uid,entity,op,at,state,summary,reason,ref,next,digest)
-                      VALUES(:uid,:entity,:op,:at,:state,:summary,:reason,:ref,:next,:digest)""",
-                   dict(e,digest=digest))
-        db.executemany("INSERT INTO relations VALUES(?,?)", ((uid,k) for k in e["related"]))
+        e = validate(json.loads(raw), path, historical=True)
+        db.execute("""INSERT INTO events(uid,entity,op,at,state,summary,reason,ref,next,digest,source_name)
+                      VALUES(:uid,:entity,:op,:at,:state,:summary,:reason,:ref,:next,:digest,:source_name)""",
+                   dict(e,digest=digest,source_name=source_name))
+        db.executemany("INSERT INTO relations VALUES(?,?)", ((e["uid"],k) for k in e["related"]))
         changed += 1
     removed = set(old) - seen
     # A different branch may legitimately not contain events of another branch.
     # Remove only from the rebuildable cache, never from Git event files.
-    db.executemany("DELETE FROM events WHERE uid=?", ((u,) for u in removed))
+    db.executemany("DELETE FROM events WHERE source_name=?", ((u,) for u in removed))
     db.commit()
     return dict(total=len(seen), inserted=changed, unchanged=unchanged,
                 absent_from_worktree=len(removed), seconds=round(time.perf_counter()-t,5))

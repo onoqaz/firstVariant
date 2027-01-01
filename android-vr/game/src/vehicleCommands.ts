@@ -5,7 +5,7 @@ import {ignitionOpen} from './ignitionWork';
 import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'|'bodyPosition'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
@@ -72,7 +72,7 @@ export function vehicleCommands(s:GameState):VehicleCommand[]{
   if(physicalSensorWorkflow(s))return sensorCommands(s);
   if(physicalNtcWorkflow(s))return ntcCommands(s);
   if(physicalMixtureWorkflow(s))return [mixtureCommand(s)];
-  if(physicalBodyWorkflow(s))return [bodyCommand(s)];
+  if(physicalBodyWorkflow(s))return [bodyCommand(s),{id:'body-position',label:s.doorPosition==='B'?'Закрыть дверь (A)':'Открыть дверь (B)',short:'Дверь '+(s.doorPosition||'A'),pressed:s.doorPosition==='B',disabled:s.phase==='repair'&&!(s.isolated&&['unplugged','retained'].includes(s.doorWork?.connector.stage||'')),action:{type:'bodyPosition',position:s.doorPosition==='B'?'A':'B'}}];
  }
  return [];
 }

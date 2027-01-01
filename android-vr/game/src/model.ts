@@ -471,15 +471,15 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'sensorServiceMode':
     case 'servicePower':{
-      const sensor=physicalSensorWorkflow(s),ntc=physicalNtcWorkflow(s),charge=physicalChargeWorkflow(s);
-      if(!(sensor||ntc||charge)||!['diagnose','retest','repair'].includes(s.phase))return note(s,'Сервисный режим здесь недоступен.');
+      const sensor=physicalSensorWorkflow(s),ntc=physicalNtcWorkflow(s),charge=physicalChargeWorkflow(s),body=physicalBodyWorkflow(s),starter=physicalStarterWorkflow(s);
+      if(!(sensor||ntc||charge||body||starter)||!['diagnose','retest','repair'].includes(s.phase))return note(s,'Сервисный режим здесь недоступен.');
       if(s.sensorWork?.disconnected||s.ntcWork?.removed||s.chargeWork?.open)return note(s,'Сначала собери узел.');
       if(s.isolated){
         const cleared=reduce(s,{type:'clearProbes'});
         const assembled=ntc&&cleared.ntcUnplugged?reduce(cleared,{type:'ntcUnplug'}):cleared;
         return reduce(assembled,{type:'isolate'});
       }
-      const stopped=charge?reduce(s,{type:'chargeMode',mode:'off'}):s.lights?reduce(s,{type:'toggleLights'}):s;
+      const stopped=charge?reduce(s,{type:'chargeMode',mode:'off'}):s.lights?reduce(s,body?{type:'bodyCommand'}:{type:'toggleLights'}):s;
       const cleared=reduce(stopped,{type:'clearProbes'}),isolated=reduce(cleared,{type:'isolate'});
       if(!isolated.isolated)return isolated;
       if(ntc&&!isolated.ntcUnplugged)return reduce(isolated,{type:'ntcUnplug'});

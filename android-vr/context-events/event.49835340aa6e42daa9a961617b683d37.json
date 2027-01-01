@@ -1,0 +1,14 @@
+{
+  "uid": "event.49835340aa6e42daa9a961617b683d37",
+  "entity": "work.context-index",
+  "op": 2,
+  "at": "2027-01-01T16:44:12.611903Z",
+  "state": "active",
+  "summary": "Восстановлена индексация старых именованных событий без изменения Git-истории: 186 файлов, повторный sync 0 вставок.",
+  "reason": "В реальном локальном клоне strict UUID ломал весь SQLite-срез на историческом event. Разделены declared UID и source filename, старые ссылки на SHA нормализованы только в индексе.",
+  "ref": "ba75ccf947732a632dbde0b82a26838d526f491f",
+  "next": "Использовать context_log state/recent перед scoped правками.",
+  "related": [
+    "work.ux-world-first"
+  ]
+}

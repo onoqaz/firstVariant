@@ -1,17 +1,15 @@
 {
   "schema": 1,
-  "profile": "W200-world-ntc-charge",
+  "profile": "W201-world-body-starter",
   "families": {
-    "ntc": [
-      "order.0022",
-      "order.0023"
+    "body": [
+      "order.0018",
+      "order.0019"
     ],
-    "charge": [
-      "order.0016",
-      "order.0017"
-    ],
-    "sensor": [
-      "order.0020"
+    "starter": [
+      "order.0005",
+      "order.0006",
+      "order.0007"
     ]
   },
   "systems": {

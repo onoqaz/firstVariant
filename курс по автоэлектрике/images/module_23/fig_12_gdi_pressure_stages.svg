@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 460" role="img" aria-labelledby="title desc">
+<title id="title">Две ступени подачи топлива GDI</title>
+<desc id="desc">Электронасос в баке подаёт топливо к ТНВД. ТНВД создаёт давление для рампы и форсунок. Датчик высокого давления сообщает оценку ЭБУ. Отчёты сравнивают независимо и в одинаковом режиме.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#d3d8c9"/></marker></defs>
+<rect width="780" height="460" rx="16" fill="#14282f"/>
+<g font-family="system-ui,sans-serif" fill="#edf2e8">
+<text x="24" y="37" font-size="25" font-weight="700">GDI · две ступени и обратная связь</text>
+<rect x="24" y="62" width="344" height="216" rx="12" fill="#203e3f" stroke="#7daea1"/>
+<rect x="390" y="62" width="366" height="216" rx="12" fill="#3b3232" stroke="#d0a875"/>
+<text x="40" y="91" font-size="19" font-weight="700" fill="#b6ebcf">Низкое давление</text><text x="408" y="91" font-size="19" font-weight="700" fill="#f2d29f">Высокое давление</text>
+<g stroke="#c2d4c9" stroke-width="2" fill="#2b494a">
+<rect x="40" y="119" width="100" height="80" rx="9"/><rect x="160" y="119" width="183" height="80" rx="9"/>
+<rect x="410" y="119" width="104" height="80" rx="9" fill="#52403a"/><rect x="539" y="119" width="88" height="80" rx="9" fill="#52403a"/><rect x="651" y="119" width="88" height="80" rx="9" fill="#52403a"/></g>
+<g text-anchor="middle" font-size="17"><text x="90" y="153">Бак</text><text x="90" y="176">топливо</text><text x="251" y="145">Электронасос</text><text x="251" y="169">фильтр и</text><text x="251" y="190">регулятор</text><text x="462" y="152">ТНВД</text><text x="462" y="175" font-size="12">механический*</text><text x="583" y="164">Рампа</text><text x="695" y="151" font-size="15">Форсунки</text><text x="695" y="174" font-size="14">в цилиндры</text></g>
+<g stroke="#d3d8c9" stroke-width="3" fill="none" marker-end="url(#arr)"><path d="M140 159H158"/><path d="M343 159H408"/><path d="M514 159H537"/><path d="M627 159H649"/></g>
+<text x="42" y="235" font-size="16" fill="#b6ebcf">Отчёт подачи до ТНВД</text><text x="408" y="229" font-size="15" fill="#f2d29f">Отчёт</text><text x="408" y="251" font-size="15" fill="#f2d29f">высокого давления</text>
+<rect x="527" y="243" width="138" height="28" rx="5" fill="#664d3b" stroke="#e3c696"/><text x="596" y="262" font-size="14" text-anchor="middle">Датчик давления</text>
+<path d="M583 199V243M596 272V305H490" fill="none" stroke="#f0bf78" stroke-dasharray="7 4" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="310" y="291" width="180" height="54" rx="8" fill="#344f58" stroke="#95b9c3"/><text x="400" y="324" font-size="19" text-anchor="middle">ЭБУ · оценка</text>
+<text x="26" y="375" font-size="17">Сначала сопоставь обе ступени в одном режиме.</text>
+<text x="26" y="402" font-size="17">Показание ЭБУ — не независимый отчёт давления.</text>
+<text x="26" y="430" font-size="14" fill="#bdcdd0">* Пример раннего 4G93-GDI. Схема учебная; не распиновка и не инструкция.</text>
+</g></svg>

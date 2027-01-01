@@ -1,6 +1,5 @@
 import {batteryInitial,type BatteryLead} from './batteryWork';
 import ContactInspection from './ContactInspection';
-import MeterPanel from './MeterPanel';
 import {isContactFault,contactProfile,contactOpen} from './contactInspection';
 import {starterVoltage,type GameState,type Action} from './model';
 import {starterCommand} from './vehicleCommands';
@@ -10,10 +9,9 @@ export function GroundService({state:s,run,onOrder}:{state:GameState;run:(a:Acti
  const command=starterCommand(s),open=battery?!!s.batteryWork?.detached:contactOpen(s.contactWork),active=s.phase!=='intro'&&s.phase!=='done';
  return <section data-testid={prefix+'-service'}>
  {starter&&<div className="task" data-testid={prefix+'-output'} data-state={status}><b>{status==='off'?'Пуск остановлен':status==='weak'?'Стартер крутит вяло':'Пусковая цепь работает'}</b></div>}
- <div className="control-grid"><button data-testid={prefix+'-load'} disabled={command.disabled} aria-pressed={s.lights} onClick={()=>run(command.action)}>{starter?command.label:(s.lights?'Выключить фары':'Включить фары')}</button>
+ {starter?active&&<><p data-testid={prefix+'-service-state'}>{s.isolated?'Питание отключено · сервисный режим':'Питание подключено'}</p><button data-testid={prefix+'-service-mode'} aria-pressed={!!s.isolated} onClick={()=>run({type:'servicePower'})}>{s.isolated?'Подключить питание цепи':'Сервисный режим · остановить пуск и снять щупы'}</button><p className="tiny">Пуск — в HUD. Измерения на клеммах АКБ и стартера под капотом.</p></>:<div className="control-grid"><button data-testid={prefix+'-load'} disabled={command.disabled} aria-pressed={s.lights} onClick={()=>run(command.action)}>{s.lights?'Выключить фары':'Включить фары'}</button>
  <button data-testid={prefix+'-power'} disabled={!!(s.lights||s.red||s.black||s.clampWire)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button>
- {(s.red||s.black||s.clampWire)&&<button data-testid={prefix+'-clear'} onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}</div>
- {starter&&active&&!open&&<MeterPanel state={s} run={run}/>}
+ {(s.red||s.black||s.clampWire)&&<button data-testid={prefix+'-clear'} onClick={()=>run({type:'clearProbes'})}>Снять приборы</button>}</div>}
  {battery&&active&&<BatteryCharger state={s} run={run}/>}
  {!battery&&profile&&active&&!open&&<div className="task"><p>{profile.unit} Перед разъединением обесточь цепь.</p><button data-testid={prefix+'-detach'} onClick={()=>run({type:starter?'contactDetach':'groundDetach'})}>{profile.detach}</button></div>}
  {!battery&&active&&open&&<ContactInspection state={s} run={run}/>}
