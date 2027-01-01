@@ -227,5 +227,23 @@
     "serviceSource": "https://www.chery-club.ru/doc/amulet/amulet-diagram.pdf#page=7",
     "serviceSourceLabelTextUid": "text.engine.chery-sqr480ed.service-source",
     "ecuUid": "ecu.chery-sqr480ed"
+  },
+  "engine.hover-4g63s4m": {
+    "nameTextUid": "text.engine.hover-4g63s4m.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.distributorless",
+    "displacementCc": 1997,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 90,
+    "torqueNm": 175,
+    "boreMm": 85,
+    "strokeMm": 88,
+    "compressionRatio": 10,
+    "source": "https://download.chinamobil.ru/great-wall/ruk_hover_h5_h3.pdf#page=221",
+    "dimensionsSource": "https://download.chinamobil.ru/great-wall/ruk_hover_h5_h3.pdf#page=221",
+    "serviceSource": "https://www.hover-club.ru/index.php?app=core&attach_id=159986&module=attach&s=d7f0d4c24610f75f7e710ce59a91e736&section=attach#page=21",
+    "serviceSourceLabelTextUid": "text.engine.hover-4g63s4m.service-source",
+    "ecuUid": "ecu.hover-4g63s4m"
   }
 }

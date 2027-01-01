@@ -43,5 +43,10 @@
     "nameTextUid": "text.gearbox.chery-a15-mt.name",
     "source": "https://www.manualzz.com/doc/54726309/chery-a-series--automobile-service-manual",
     "kind": "manual"
+  },
+  "gearbox.hover-h3-4wd-mt": {
+    "nameTextUid": "text.gearbox.hover-h3-4wd-mt.name",
+    "source": "https://download.chinamobil.ru/great-wall/ruk_hover_h5_h3.pdf#page=222",
+    "kind": "manual"
   }
 }

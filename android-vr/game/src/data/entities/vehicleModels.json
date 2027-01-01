@@ -230,5 +230,24 @@
     "noteTextUid": "text.vehicle.model.chery-a15-sqr480ed.note",
     "historySource": "https://www.chery-club.ru/doc/amulet/amulet-manual.pdf#page=123",
     "diagnosticsTextUid": "text.vehicle.model.chery-a15-sqr480ed.diagnostics"
+  },
+  "vehicle.model.hover-h3-4g63s4m": {
+    "nameTextUid": "text.vehicle.model.hover-h3-4g63s4m.name",
+    "engineUid": "engine.hover-4g63s4m",
+    "transmissionUid": "gearbox.hover-h3-4wd-mt",
+    "bodyProfile": "suv",
+    "visualStyle": "hover-h3",
+    "compatibleFamilyUids": [
+      "family.four-drive"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.hover-h3-4g63s4m.note",
+    "historySource": "https://download.chinamobil.ru/great-wall/ruk_hover_h5_h3.pdf#page=219",
+    "diagnosticsTextUid": "text.vehicle.model.hover-h3-4g63s4m.diagnostics"
   }
 }

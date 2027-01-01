@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "profile": "W206-chery-a15-fan",
+  "profile": "W207-hover-h3-drive",
   "families": {
+    "drive": [
+      "order.0045"
+    ],
     "fan": [
       "order.0044"
     ],
-    "idle": [
-      "order.0043"
-    ],
-    "mappedcooling": [
-      "order.0038"
+    "body": [
+      "order.0018"
     ]
   },
   "systems": {

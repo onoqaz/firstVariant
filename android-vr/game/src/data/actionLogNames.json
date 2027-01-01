@@ -113,6 +113,7 @@
       "servicePower": true,
       "ntcSnapshot": true,
       "vvtWork": true,
+      "driveWork": true,
       "fanWork": true,
       "idleWork": true,
       "gdiWork": true
@@ -195,6 +196,7 @@
     "keService": true,
     "mappedService": true,
     "vvtService": true,
+    "driveService": true,
     "fanService": true,
     "idleService": true,
     "idleConnector": true,

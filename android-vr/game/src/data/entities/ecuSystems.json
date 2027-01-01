@@ -34,5 +34,9 @@
   "ecu.chery-sqr480ed": {
     "nameTextUid": "text.ecu.chery-sqr480ed.name",
     "source": "https://www.manualzz.com/doc/54726309/chery-a-series--automobile-service-manual"
+  },
+  "ecu.hover-4g63s4m": {
+    "nameTextUid": "text.ecu.hover-4g63s4m.name",
+    "source": "https://www.hover-club.ru/index.php?app=core&attach_id=159986&module=attach&s=d7f0d4c24610f75f7e710ce59a91e736&section=attach#page=14"
   }
 }

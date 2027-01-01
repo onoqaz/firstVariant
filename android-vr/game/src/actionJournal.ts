@@ -1,4 +1,5 @@
 import {gdiResult} from './gdiWork';
+import {driveResult} from './driveWork';
 import {fanResult} from './fanWork';
 import {idleResult} from './idleWork';
 import {vvtResult} from './vvtWork';
@@ -92,6 +93,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.ignitionUpgradeWork)return {open:s.ignitionUpgradeWork.open,removed:s.ignitionUpgradeWork.removed.length,installed:s.ignitionUpgradeWork.installed.length,connected:s.ignitionUpgradeWork.connected.length,cost:ignitionUpgradeCost(s.ignitionUpgradeWork),status:ignitionUpgradeResult(s)};
  if(s.relayUpgradeWork)return {open:s.relayUpgradeWork.open,groundOpen:s.relayUpgradeWork.groundOpen,installed:s.relayUpgradeWork.installed,partCount:Object.keys(s.relayUpgradeWork.parts).length,connections:s.relayUpgradeWork.links.length,cost:relayUpgradeCost(s.relayUpgradeWork),lampVoltage:relayUpgradeVoltage(s).lamp};
  if(s.gdiWork){const w=s.gdiWork,r=gdiResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.active?'running':'stopped',value:r.traction,...(w.gaugeVisible?{low:r.low,high:r.high}:{})};}
+ if(s.driveWork){const w=s.driveWork,r=driveResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.phase,command:r.requested};}
  if(s.fanWork){const w=s.fanWork,r=fanResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.phase,command:r.active};}
  if(s.idleWork){const w=s.idleWork,r=idleResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.phase,command:r.requested};}
  if(s.vvtWork){const w=s.vvtWork,r=vvtResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.active?'running':'stopped',command:r.requested,phase:r.phase,value:r.torque};}

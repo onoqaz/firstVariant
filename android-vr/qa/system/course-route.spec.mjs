@@ -129,9 +129,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="14"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-14').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','14');
- const m14=material.getByTestId('course-source-text');await expect(m14).toContainText('Две скорости электровентилятора на Chery Amulet A15');
- const fig=m14.locator('[data-course-figure="module_14/fig_06_two_speed_fan.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m14-two-speed-fan',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="31"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-31').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','31');
+ const m31=material.getByTestId('course-source-text');await expect(m31).toContainText('Great Wall Hover H3: запрос полного привода и обратная связь');
+ const fig=m31.locator('[data-course-figure="module_31/fig_07_hover_drive_feedback.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m31-hover-feedback',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

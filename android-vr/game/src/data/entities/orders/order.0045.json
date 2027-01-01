@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0045",
+  "vehicleUid": "vehicle.0045",
+  "faultUid": "fault.0045",
+  "skillUid": "skill.sensor",
+  "complaintTextUid": "text.complaint.hoverAxleFeedbackOpen",
+  "quoteTextUid": "text.order.0045.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

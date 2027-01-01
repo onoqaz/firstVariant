@@ -57,6 +57,7 @@ export function addWorkshopVehicleShell(car:T.Group){
  shell.rotateY(-Math.PI/2);shell.translate(.84,0,0);
  const bodyPaint=add(car,shell,bodyMaterial);
  box(0,.31,0,1.18,.10,2.75,trim);
+ const cabinStart=car.children.length;
  // A low trapezoidal cabin, sloped screens, separate front/rear side glass and pillars.
  const roofPaint=box(0,1.395,-.59,1.23,.07,1.10,roofMaterial);
  box(0,.89,-.54,1.31,.07,1.67,trim);
@@ -145,6 +146,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  const glassLocal=(z:number,y:number):V3=>{const a=sidePoint(-1,z,y);return [a[0],a[1]-glassRestY,a[2]-glassRestZ];};
  const doorWindow=face(car,glass,glassLocal(.27,.91),glassLocal(-.49,.91),glassLocal(-.53,1.35),glassLocal(-.12,1.35));
  doorWindow.position.set(0,glassRestY,glassRestZ);
+ // A common cabin group lets taller vehicle profiles preserve all local
+ // interior/window transforms and the stable interaction envelope.
+ const cabin=new T.Group();cabin.name='vehicle-cabin';for(const child of car.children.slice(cabinStart))cabin.add(child);car.add(cabin);
  const sidewallEdge=new T.TorusGeometry(.267,.009,6,24);
  for(const x of [-WORKSHOP_CAR_DIMENSIONS.track/2,WORKSHOP_CAR_DIMENSIONS.track/2])for(const z of [-WORKSHOP_CAR_DIMENSIONS.wheelbase/2,WORKSHOP_CAR_DIMENSIONS.wheelbase/2]){
   const sign=Math.sign(x),outer=x+sign*.086;
@@ -331,7 +335,23 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(sign*.72,.70,-2.073,.26,.050,.02,reverseLamp,cheryTrim);
  }
  box(0,.48,-2.00,1.77,.20,.13,bodyMaterial,cheryTrim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{cheryTrim.visible=style==='chery-a15';
+ // H3 has a high roof, upright cargo glazing, broad grille and side cladding.
+ const hoverTrim=new T.Group();hoverTrim.name='hover-h3-suv-fascia';car.add(hoverTrim);hoverTrim.visible=false;
+ box(0,.49,2.01,1.79,.25,.13,trim,hoverTrim);
+ box(0,.76,2.04,.80,.28,.055,trim,hoverTrim);
+ for(const y of [.66,.73,.80,.87])box(0,y,2.08,.73,.030,.024,steel,hoverTrim);
+ box(0,.78,2.11,.105,.065,.022,steel,hoverTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const lens=box(sign*.64,.77,2.025,.47,.28,.045,lamp.material,hoverTrim);lens.rotation.z=sign*.11;
+  box(sign*.77,.52,2.074,.16,.10,.032,material('#b9b598',.55),hoverTrim);
+  box(sign*.884,.40,0,.055,.10,1.50,moulding,hoverTrim);
+  box(sign*.76,.91,-1.99,.22,.42,.06,rearLamp,hoverTrim);box(sign*.76,.87,-2.039,.18,.07,.025,reverseLamp,hoverTrim);
+  box(sign*.49,1.73,-.91,.06,.055,1.22,trim,hoverTrim);
+  for(const z of [-1.42,-.40])box(sign*.49,1.68,z,.075,.12,.10,trim,hoverTrim);
+ }
+ box(0,.49,-2.01,1.78,.23,.10,trim,hoverTrim);
+ box(0,.78,-2.015,.56,.12,.035,bodyMaterial,hoverTrim);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{const tall=style==='hover-h3';hoverTrim.visible=tall;cabin.scale.y=tall?1.52:1;cabin.position.y=tall?-.89*.52:0;cheryTrim.visible=style==='chery-a15';
   genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
@@ -545,6 +565,15 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  coreBox(cheryCore,-.10,1.22,1.22,.71,.095,.15,aluminium);
  for(let i=0;i<4;i++){const x=-.38+i*.18;coreRound(cheryCore,x,1.26,1.18,.03,.085,dark);const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.21,1.17),new T.Vector3(x,1.15,1.35),new T.Vector3(x,1.08,1.40)]);add(cheryCore,new T.TubeGeometry(runner,9,.029,7,false),rubber);}
  coreBox(cheryCore,.37,1.22,.79,.15,.11,.19,dark);
+ // 4G63S4M longitudinal SOHC MPI, intake on one side.
+ const hoverCore=new T.Group();hoverCore.name='hover-4g63s4m-longitudinal-mpi';g.add(hoverCore);hoverCore.visible=false;
+ coreBox(hoverCore,-.13,.99,.92,.49,.25,.73,steel);
+ coreBox(hoverCore,-.13,1.16,.92,.44,.14,.70,aluminium);
+ coreBox(hoverCore,-.13,1.26,.92,.33,.09,.64,dark);
+ coreRound(hoverCore,-.20,1.32,1.14,.046,.026,brass);
+ coreBox(hoverCore,.27,1.14,.92,.19,.12,.70,aluminium);
+ for(let i=0;i<4;i++){const z=.66+i*.17;coreRound(hoverCore,.15,1.25,z,.029,.09,dark);const tube=new T.CatmullRomCurve3([new T.Vector3(.02,1.19,z),new T.Vector3(.17,1.23,z),new T.Vector3(.29,1.13,z)]);add(hoverCore,new T.TubeGeometry(tube,9,.03,7,false),rubber);}
+ coreBox(hoverCore,-.43,1.09,.91,.16,.13,.52,dark);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -561,5 +590,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15';cheryCore.visible=chery;genericCore.visible=!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3';hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
 }

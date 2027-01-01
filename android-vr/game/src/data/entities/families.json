@@ -70,5 +70,8 @@
   },
   "family.fan-speed": {
     "presentationId": "fan-speed"
+  },
+  "family.four-drive": {
+    "presentationId": "four-drive"
   }
 }

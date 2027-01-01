@@ -218,5 +218,10 @@
     "seed": 43,
     "caseId": "L2-FAN-A",
     "fault": "cheryFanLowContact"
+  },
+  "order.0045": {
+    "seed": 44,
+    "caseId": "L2-4WD-A",
+    "fault": "hoverAxleFeedbackOpen"
   }
 }

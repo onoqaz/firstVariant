@@ -110,5 +110,12 @@
   "text.engine.chery-sqr480ed.name": "SQR480ED · 1.6 SOHC MPI",
   "text.engine.chery-sqr480ed.service-source": "Chery A15 · схема охлаждения",
   "text.ecu.chery-sqr480ed.name": "Magneti Marelli · MPI SQR480ED (номер не установлен)",
-  "text.gearbox.chery-a15-mt.name": "МКПП · передний привод (A15)"
+  "text.gearbox.chery-a15-mt.name": "МКПП · передний привод (A15)",
+  "text.vehicle.model.hover-h3-4g63s4m.name": "Great Wall Hover H3",
+  "text.vehicle.model.hover-h3-4g63s4m.note": "CC6460KM27 · внедорожник 4×4, подключаемый передний мост и раздаточная коробка.",
+  "text.vehicle.model.hover-h3-4g63s4m.diagnostics": "Многоточечный впрыск; в документации K5 — Delphi MT20U. Электроприводы раздатки и передней оси с отдельной обратной связью. Точные варианты блоков не установлены.",
+  "text.engine.hover-4g63s4m.name": "4G63S4M · 2.0 SOHC 16V MPI",
+  "text.engine.hover-4g63s4m.service-source": "GWM K5 · схема полного привода",
+  "text.ecu.hover-4g63s4m.name": "Delphi MT20U · семейство 4G63 K5 (номер не установлен)",
+  "text.gearbox.hover-h3-4wd-mt.name": "МКПП с раздаточной коробкой · 4×4"
 }
