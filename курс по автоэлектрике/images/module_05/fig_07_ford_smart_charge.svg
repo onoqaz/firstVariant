@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 294" width="560" height="294" role="img" aria-label="Ford Smart Charge: команда и мониторинг генератора, отдельная цепь измерения напряжения АКБ">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#31566e"/></marker><style>text{font-family:Arial,sans-serif;fill:#1d3443;text-anchor:middle}.title{font-size:19px;font-weight:700}.label{font-size:14px;font-weight:700}.line{font-size:13px}.note{font-size:12px;fill:#435b68}.signal{stroke:#31566e;stroke-width:2.4;fill:none;marker-end:url(#arr)}.box{fill:#e3eef5;stroke:#526f83;stroke-width:1.5}</style></defs>
+<rect x="1" y="1" width="558" height="292" rx="10" fill="#f8fafc" stroke="#a9b9c9"/>
+<text x="280" y="26" class="title">Smart Charge · две разные линии</text><text x="280" y="46" class="note">Ford Focus II, не 2.5 ST · принцип, не распиновка</text>
+<rect x="24" y="72" width="126" height="104" rx="8" class="box"/><text x="87" y="113" class="label">PCM</text><text x="87" y="133" class="line">расчёт запроса</text>
+<rect x="410" y="72" width="126" height="104" rx="8" class="box"/><text x="473" y="113" class="label">Генератор</text><text x="473" y="133" class="line">регулятор</text>
+<path d="M150 96H410" class="signal"/><text x="280" y="85" class="line">Команда PCM →</text>
+<path d="M410 150H150" class="signal"/><text x="280" y="139" class="line">← Мониторинг генератора</text>
+<rect x="217" y="213" width="126" height="42" rx="7" fill="#e7f3e9" stroke="#739783" stroke-width="1.5"/><text x="280" y="239" class="label">АКБ</text>
+<path d="M500 176V234H343" class="signal" stroke="#31566e"/><text x="422" y="224" class="line">B+ · выход</text>
+<path d="M280 213V191H451V176" stroke="#9b651d" stroke-width="2.2" stroke-dasharray="5 3" fill="none"/><text x="280" y="183" class="note">Измерение напряжения АКБ</text>
+<text x="280" y="278" class="note">Команда ≠ обратная связь ≠ фактическая отдача</text>
+</svg>
