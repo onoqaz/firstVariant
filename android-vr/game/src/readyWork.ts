@@ -1,7 +1,7 @@
 import {dryAssembly,type DryAssemblyState,type DryAssemblyAction} from './dryAssembly';
 // Safe dry board using invented 0/5V logic, no OEM pins and no real vehicle activation.
 export const READY={label:'Учебный адаптер READY',dialog:'Сигналы перед READY · архив',position:[1.04,1.23,.58] as [number,number,number],
- points:{readyLamp:[1.04,.91,.78],readyInput:[1.04,.91,.50],readyReference:[1.04,.91,.22]} as const,
+ points:{readyLamp:[1.04,.91,.78],readyInput:[1.04,.91,.50],readyReference:[1.04,.91,.22]} as Record<'readyLamp'|'readyInput'|'readyReference',[number,number,number]>,
  source:'https://www.jdmfsm.info/Auto/Japan/Toyota/Prius/XW20%20Prius%20%282003-2009%29/2008%20Prius%20NHW20%20Service%20Manual%20USA%20%28RM07X0U%29/rm07x0u/repair2/html/contents/rm000001tea003x.html'} as const;
 export const READY_PARTS={contact:{label:'Контакт сигнала на адаптере',replacement:'совместимый контакт'},switch:{label:'Учебный переключатель педали',replacement:'совместимый переключатель'}} as const;
 export type ReadyPart=keyof typeof READY_PARTS;
