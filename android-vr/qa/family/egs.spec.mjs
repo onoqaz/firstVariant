@@ -10,7 +10,7 @@ test('L2-EGS-A: Mercedes 722.6 separate N2/N3 signals and external contact repai
  const status=async state=>{await expect(id('status')).toHaveAttribute('data-state',state);await expect(id('world-status')).toHaveAttribute('data-state',state);await expect(canvas).toHaveAttribute('data-ckp-status',state);};
  const monitor=async state=>{await expect(id('monitor')).toHaveAttribute('data-state',state);await expect(id('world-monitor')).toHaveAttribute('data-state',state);};
  const frame=async name=>{await testInfo.attach(name,{body:await page.screenshot(),contentType:'image/png'});};
- const open=async()=>{await aimAndUseTouch(page,.97,1.22,-.48,'АКПП · разъём и сигналы EGS');await expect(page.getByRole('dialog',{name:'АКПП 722.6 · контроль сигналов'})).toBeVisible();};
+ const open=async()=>{await aimAndUseTouch(page,1.04,1.23,.58,'АКПП · разъём и сигналы EGS');await expect(page.getByRole('dialog',{name:'АКПП 722.6 · контроль сигналов'})).toBeVisible();};
  const reopen=async()=>{await closePanel(page);await open();};
  const submit=async()=>{await tap(page.getByTestId('signal-back-order'));await tap(page.getByTestId('order-issue'));};
  const connect=async(a,b)=>{await use('clear');await use('lead-A');await use('point-'+a);await use('lead-B');await use('point-'+b);};

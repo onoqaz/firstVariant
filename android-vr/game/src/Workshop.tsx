@@ -520,8 +520,8 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const vvtMark=marker(...VVT.position,'vvtService',VVT.label,'#86c7c0',.75,.095);vvtMark.visible=false;
   const vvtConnector=marker(...VVT.connector,'vvtConnector','Разъём клапана VVT','#86c7c0',.72,.075);vvtConnector.visible=false;
   const egsVisual=new T.Group();scene.add(egsVisual);egsVisual.visible=false;
-  box(.88,.90,-.48,.15,.15,.34,'#34494b',egsVisual);
-  const egsPlug=cylinder(.98,.98,-.48,.095,.11,'#9caa94',egsVisual);egsPlug.rotation.z=Math.PI/2;
+  box(.94,.90,.58,.15,.15,.34,'#34494b',egsVisual);
+  const egsPlug=cylinder(1.04,.98,.58,.095,.11,'#9caa94',egsVisual);egsPlug.rotation.z=Math.PI/2;
   const egsMark=marker(...EGS_SCOPE.position,'egsService',EGS_SCOPE.label,'#86c7c0',.85,.10);egsMark.visible=false;
   const ckpMark=marker(...CKP.position,'ckpService',CKP.label,'#86c7c0',.85,.12);ckpMark.visible=false;
   const nissanCkpMark=marker(...NISSAN_CKP.position,'nissanCkpService',NISSAN_CKP.label,'#86c7c0',.85,.12);nissanCkpMark.visible=false;
