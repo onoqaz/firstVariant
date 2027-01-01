@@ -155,7 +155,7 @@ function recordInstrument(s:GameState,r:NonNullable<ReturnType<typeof meterReadi
  if(isMixtureCase(s.variant)&&s.trim&&s.mode==='V'&&s.lights&&!s.isolated&&TRIM_MODES.includes(s.trim.mode as 'idle'|'load')&&isTrimPoint(entry.red)&&isTrimPoint(entry.black)&&entry.red!==entry.black){const r:TrimRecord={kind:'feed',mode:s.trim.mode as 'idle'|'load',red:TRIM_POINT_MAP[entry.red],black:TRIM_POINT_MAP[entry.black],value:entry.value,afterRepair:s.repaired};return {...recorded,trim:{...s.trim,records:trimLatest(s.trim.records,r)},message:'Записано: '+trimRecordText(r)};}
  if(isNtc(s.variant)){
   const kind=ntcMeterKind(s);
-  if(!kind){const condition=ntcVoltageProblem(s);return {...recorded,message:recorded.message+' Дополнительное измерение сохранено. '+(condition?condition:'Для контрольной отметки сравни источник 5 В, вход ECT и возврат ECT по отдельности с опорной массой ЭБУ. Вход ↔ возврат не заменяет эти три пары.')};}
+  if(!kind){const condition=ntcVoltageProblem(s);return {...recorded,message:recorded.message+' Дополнительное измерение сохранено. '+(condition?condition:'Для контрольной отметки сравни источник 5 В, вход ECT и сигнальную массу ECT по отдельности с опорной массой ЭБУ. Вход ↔ сигнальная масса ECT не заменяет эти три пары.')};}
   const row:NtcRecord={kind,temp:s.ntcTemp||20,value:Math.abs(r.value),afterRepair:s.repaired};
   return {...recorded,ntc:ntcLatest(s.ntc||[],row),message:'Записано: '+ntcRecordText(row)+'.'};
  }

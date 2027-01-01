@@ -15,7 +15,7 @@ export const NTC_OBSERVATIONS:Readonly<Record<NtcKind,NtcObservationSpec>>={
  scan:{label:'Сканер: ECT',matrixLabel:'ECT сканера',conditions:'питание включено, разъём соединён',unit:'°C',method:'scan'},
  source:{label:'Источник 5 В',matrixLabel:'V⎓ · источник 5 В ↔ опорная масса ЭБУ',conditions:'V⎓ · источник ↔ опорная масса ЭБУ, питание включено',unit:'В',method:'V',pair:['ntcSupply','ntcGround']},
  signal:{label:'Сигнальный вход ЭБУ',matrixLabel:'V⎓ · вход ECT ↔ опорная масса ЭБУ',conditions:'V⎓ · вход ECT ↔ опорная масса ЭБУ, питание включено',unit:'В',method:'V',pair:['ntcInput','ntcGround']},
- return:{label:'Падение на обратной ветви',matrixLabel:'V⎓ · возврат ECT ↔ опорная масса ЭБУ',conditions:'V⎓ · возврат ECT ↔ опорная масса ЭБУ, питание включено',unit:'В',method:'V',pair:['ntcReturn','ntcGround']},
+ return:{label:'Падение на линии сигнальной массы ECT',matrixLabel:'V⎓ · сигнальная масса ECT ↔ опорная масса ЭБУ',conditions:'V⎓ · сигнальная масса ECT ↔ опорная масса ЭБУ, питание включено',unit:'В',method:'V',pair:['ntcReturn','ntcGround']},
  resistance:{label:'Сопротивление снятого с цепи NTC',matrixLabel:'Ω · выводы NTC 1 ↔ 2 (X3 снят)',conditions:'Ω · питание отключено, разъём разъединён, выводы 1 ↔ 2 NTC',unit:'Ω',method:'ohm',pair:['ntcPin1','ntcPin2']}
 };
 export const NTC_LABELS=Object.fromEntries(NTC_KINDS.map(kind=>[kind,NTC_OBSERVATIONS[kind].label])) as Record<NtcKind,string>;

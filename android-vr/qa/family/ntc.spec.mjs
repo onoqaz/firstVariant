@@ -17,7 +17,8 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   expect(normal).toEqual([null,null]);
   await expect(id('ntc-order')).toBeVisible();await expect(id('ntc-service-parts')).toHaveCount(0);
   await expect(button('Смещена характеристика NTC')).toHaveCount(0);
-  await openNtcInspection(page,{touch:true});await expect(id('ntc-caption')).toBeFocused();
+  await tap(id('order-scheme-open'));const reference=page.getByRole('img',{name:'Схема датчика температуры ECT: точки измерения'});await expect(reference).toBeVisible();await expect(reference).toContainText(/Сигнальная\s*масса ECT/);await expect(reference.locator('[role="button"]')).toHaveCount(0);await expect(page.locator('.order-schematic')).not.toContainText(/возврат/i);await click('Вернуться к заказу');await expect(reference).toHaveCount(0);
+  await openNtcInspection(page,{touch:true});await expect(id('ntc-caption')).toBeFocused();await expect(id('ntc-node-ntcReturn')).toHaveAttribute('aria-label','Сигнальная масса ECT');
   const clear=()=>tap(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));
   const temp=t=>tap(id('ntc-temp-'+t));
   const measure=async(mode,red,black,value)=>{await tap(id('meter-mode-'+mode));await tap(id('ntc-node-'+red));await tap(id('ntc-node-'+black));await expect(id('meter-reading')).toContainText(value);await clear();};

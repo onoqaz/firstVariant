@@ -13,7 +13,14 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);
   expect(normal).toEqual([null,null]);await expect(id('sleep-summary')).toBeVisible();await expect(id('sleep-parts')).toHaveCount(0);await expect(button('Подождать 20 минут')).toHaveCount(0);
-  await openSleepInspection(page,{touch:true});await expect(id('sleepService-caption')).toBeFocused();
+  await tap(id('order-scheme-open'));const reference=id('sleep-circuit-reference');await expect(reference).toBeVisible();await expect(reference.locator('[role="button"],[tabindex]')).toHaveCount(0);
+  for(const [branch,code,value] of [['body','F-B','0.010'],['audio','F-A','0.015'],['comfort','F-C','0.008']]){
+   const b=reference.locator('[data-branch="'+branch+'"]');await expect(b).toContainText(code);await expect(b.locator('[data-point]')).toHaveCount(2);await expect(id('sleep-reference-resistance-'+branch)).toHaveText(value+' Ом');
+  }
+  await expect(id('instrument-panel')).toHaveCount(0);await reference.scrollIntoViewIfNeeded();const geometry=await reference.evaluate(el=>({right:el.getBoundingClientRect().right,viewport:innerWidth}));expect(geometry.right).toBeLessThanOrEqual(geometry.viewport+1);
+  await testInfo.attach('sleep-branches-readonly',{body:await page.screenshot(),contentType:'image/png'});
+  await click('Вернуться к заказу');await expect(reference).toHaveCount(0);
+  await openSleepInspection(page,{touch:true});await expect(id('sleepService-caption')).toBeFocused();await expect(reference).toHaveCount(0);await expect(id('sleep-reference-resistance-body')).toHaveCount(0);
   const clear=()=>tap(id('instrument-panel').getByRole('button',{name:'Снять щупы',exact:true}));
   const clamp=async value=>{await tap(id('meter-mode-clamp'));if((await id('clamp-status').innerText()).includes('ZERO нужен'))await tap(id('clamp-zero'));await tap(id('wire-batteryCable'));await expect(id('meter-reading')).toHaveText(value+' мА');await clear();};
   const drops=async values=>{for(const [i,branch] of ['Body','Audio','Comfort'].entries()){await tap(id('meter-mode-mV'));await tap(id('point-sleep'+branch+'In'));await tap(id('point-sleep'+branch+'Out'));await expect(id('meter-reading')).toHaveText(values[i]+' мВ');await clear();}};

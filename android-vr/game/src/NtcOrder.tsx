@@ -8,7 +8,7 @@ import {MentorGuidance} from './OrderEvidence';
 import {NTC_PARTS,type NtcPart,type NtcWorkAction} from './ntcWork';
 
 export function NtcDiagram({state:s,run}:{state:GameState;run?:(a:Action)=>void}){
- const nodes:[Point,number,number,string][]=[['ntcSupply',110,35,'5 В'],['ntcInput',110,104,'Вход ECT'],['ntcReturn',110,192,'Возврат ECT'],['ntcGround',110,244,'Масса ЭБУ'],['ntcPin1',242,104,'1'],['ntcPin2',242,192,'2']];
+ const nodes:[Point,number,number,string][]=[['ntcSupply',110,35,'5 В'],['ntcInput',110,104,'Вход ECT'],['ntcReturn',110,192,'Сигнальная масса ECT'],['ntcGround',110,244,'Масса ЭБУ'],['ntcPin1',242,104,'1'],['ntcPin2',242,192,'2']];
  const pick=(point:Point)=>run?.({type:'probe',point});
  const key=(e:KeyboardEvent<SVGGElement>,point:Point)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(point);}};
  return <svg className="harness-route ntc-schematic" viewBox="0 0 320 270" role={run?'group':'img'} aria-label="Схема датчика температуры ECT: точки измерения">
@@ -19,7 +19,7 @@ export function NtcDiagram({state:s,run}:{state:GameState;run?:(a:Action)=>void}
  <path d="M242 104V127L235 132L249 140L235 148L249 156L242 163V192M231 163L254 137" fill="none" stroke="#e6c074" strokeWidth="3"/>
  {!s.ntcUnplugged&&<path d="M154 104H242M154 192H242" fill="none" stroke="#a5c4b6" strokeWidth="3"/>}
  <text x="187" y="143" textAnchor="middle">{s.ntcUnplugged?'×':'X3'}</text><text x="187" y="159" textAnchor="middle">{s.ntcUnplugged?'разъём снят':'разъём'}</text>
- {nodes.map(([point,x,y,label])=><g key={point}><text pointerEvents="none" x={point.startsWith('ntcPin')?x+20:x-15} y={y+4} textAnchor={point.startsWith('ntcPin')?'start':'end'} style={{fontSize:point==='ntcReturn'||point==='ntcGround'?9:10}}>{label}</text>
+ {nodes.map(([point,x,y,label])=><g key={point}><text pointerEvents="none" x={point.startsWith('ntcPin')?x+20:x-15} y={y+4} textAnchor={point.startsWith('ntcPin')?'start':'end'} style={{fontSize:point==='ntcReturn'||point==='ntcGround'?9:10}}>{point==='ntcReturn'?<><tspan x={x-15} dy="-6">Сигнальная</tspan><tspan x={x-15} dy="11">масса ECT</tspan></>:label}</text>
  {run?<g role="button" tabIndex={0} aria-label={POINTS[point]} data-testid={'ntc-node-'+point} onClick={()=>pick(point)} onKeyDown={e=>key(e,point)}>
  <rect x={x-20} y={y-16} width="40" height="32" rx="5" fill="transparent" pointerEvents="all"/><circle cx={x} cy={y} r="10" fill={s.red===point?'#eb795f':s.black===point?'#8190a0':'#d7b971'} stroke="#162529" strokeWidth="2"/></g>:<circle cx={x} cy={y} r="8" fill="#d7b971" stroke="#162529" strokeWidth="2"/>}</g>)}
  </svg>;

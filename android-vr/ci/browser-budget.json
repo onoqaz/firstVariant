@@ -1,21 +1,21 @@
 {
   "schema": 1,
-  "profile": "W180-central-component-reference",
+  "profile": "W181-ECT-signal-ground-sleep-branches-A31",
   "families": {
-    "relay": [
-      "order.0008",
-      "order.0009"
+    "ntc": [
+      "order.0022",
+      "order.0023"
     ],
-    "sensor": [
-      "order.0020",
-      "order.0021"
-    ],
-    "mixture": [
-      "order.0010",
-      "order.0011"
+    "sleep": [
+      "order.0014",
+      "order.0015"
     ]
   },
-  "systems": {},
+  "systems": {
+    "course-route": [
+      "all"
+    ]
+  },
   "smoke": true,
   "course": "none"
 }
