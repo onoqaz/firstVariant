@@ -35,7 +35,7 @@ import {INJECTOR_SERVICE,MONO_INJECTOR_SERVICE,isCentralInjector,injectorResult}
 import {IGNITION_SERVICE,ELECTRONIC_IGNITION,isElectronicIgnition,ignitionResult,ignitionPairs} from './ignitionWork';
 import {GDI,DPF,isDpfCase,isGdiPoint,gdiPointExposed,gdiResult} from './gdiWork';
 import {READY,isReadyPoint,readyResult} from './readyWork';
-import {DRIVE,isDrivePoint,drivePointExposed,driveResult} from './driveWork';
+import {DRIVE,driveProfile,isDrivePoint,drivePointExposed,driveResult} from './driveWork';
 import {FAN,isFanPoint,fanPointExposed,fanResult} from './fanWork';
 import {IDLE,isIdlePoint,idlePointExposed,idleResult} from './idleWork';
 import {VVT,isDualVvtCase,isVvtPoint,vvtPointExposed,vvtResult} from './vvtWork';
@@ -806,8 +806,9 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    (readyLamp.material as T.MeshStandardMaterial).color.set(readyOutput?.lamp?'#e36b4f':'#493c38');
    (readyIndicator.material as T.MeshStandardMaterial).color.set(readyOutput?.ready?'#94d2a3':'#34494b');
    renderer.domElement.dataset.readyStatus=readyOutput?readyOutput.ready?'ready':'not-ready':'not-applicable';
-   driveVisual.visible=physicalDriveWorkflow(s);const driveOutput=s.driveWork?driveResult(s.driveWork,!!s.isolated):null;driveLink.position.x=driveOutput?.axle?1.04:.93;
-   driveMark.visible=physicalDriveWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);driveMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.drivePhase=s.driveWork?driveResult(s.driveWork,!!s.isolated).phase:'not-applicable';
+   driveVisual.visible=physicalDriveWorkflow(s);const driveOutput=s.driveWork?driveResult(s.driveWork,!!s.isolated,s.variant):null;driveLink.position.x=driveOutput?.axle?1.04:.93;
+   const driveTarget=targetList.find(t=>t.id==='driveService');if(driveTarget)driveTarget.label=driveProfile(s.variant).label;
+   driveMark.visible=physicalDriveWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);driveMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.drivePhase=s.driveWork?driveResult(s.driveWork,!!s.isolated,s.variant).phase:'not-applicable';
    fanMark.visible=physicalFanWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);fanMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.fanPhase=s.fanWork?fanResult(s.fanWork,!!s.isolated).phase:'not-applicable';
    idleMark.visible=idleConnector.visible=physicalIdleWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);idleMark.quaternion.copy(camera.quaternion);idleConnector.quaternion.copy(camera.quaternion);renderer.domElement.dataset.idlePhase=s.idleWork?idleResult(s.idleWork,!!s.isolated).phase:'not-applicable';
    vvtMark.visible=vvtConnector.visible=physicalVvtWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);vvtMark.quaternion.copy(camera.quaternion);vvtConnector.quaternion.copy(camera.quaternion);renderer.domElement.dataset.vvtPhase=s.vvtWork?vvtResult(s.vvtWork,!!s.isolated,s.variant).phase:'not-applicable';

@@ -107,7 +107,7 @@
   "text.ignition.dual-spark.name": "Две свечи на цилиндр · сдвоенные катушки",
   "text.vehicle.model.vw-passat-b6-cbab.name": "Volkswagen Passat B6 Variant 2.0 TDI (2009)",
   "text.vehicle.model.vw-passat-b6-cbab.note": "CBAB · 103 кВт, передний привод, DSG 02E, сажевый фильтр. Дизель; нет свечей искрового зажигания.",
-  "text.vehicle.model.vw-passat-b6-cbab.diagnostics": "EDC17 · Common Rail с пьезофорсунками, G450 и DPF. Архив сухой, без действий с реальным высоким давлением или выпуском.",
+  "text.vehicle.model.vw-passat-b6-cbab.diagnostics": "EDC17 · Common Rail с пьезофорсунками, G450 и DPF. Архив сухой, без действий с реальным высоким давлением или выпуском. DSG 02E: отдельные запрос, ход вилки и сигнал G489 (6/R); сухая учебная модель.",
   "text.engine.vw-cbab.name": "CBAB · 2.0 TDI Common Rail",
   "text.engine.vw-cbab.service-source": "Volkswagen · SSP 403, G450 и DPF",
   "text.ecu.vw-edc17-cbab.name": "Bosch EDC17 · CBAB",

@@ -248,5 +248,10 @@
     "seed": 49,
     "caseId": "L2-AVC-A",
     "fault": "subaruAvcsPhaserStuck"
+  },
+  "order.0051": {
+    "seed": 50,
+    "caseId": "L2-DSG-A",
+    "fault": "dsgTravelContactOpen"
   }
 }

@@ -293,7 +293,8 @@
     "bodyProfile": "wagon",
     "visualStyle": "passat-b6",
     "compatibleFamilyUids": [
-      "family.dpf"
+      "family.dpf",
+      "family.transmission-position"
     ],
     "capabilities": {
       "electrical": "12v",

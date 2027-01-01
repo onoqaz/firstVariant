@@ -48,5 +48,6 @@
   "cbabDpfOffset": "fault.0047",
   "priusReadyBrakeSignal": "fault.0048",
   "hondaIdsiSecondSignalOpen": "fault.0049",
-  "subaruAvcsPhaserStuck": "fault.0050"
+  "subaruAvcsPhaserStuck": "fault.0050",
+  "dsgTravelContactOpen": "fault.0051"
 }

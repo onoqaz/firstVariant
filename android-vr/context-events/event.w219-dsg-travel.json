@@ -1,0 +1,17 @@
+{
+  "uid": "event.w219-dsg-travel",
+  "entity": "work.vehicle-fleet",
+  "op": 2,
+  "state": "active",
+  "summary": "51-й заказ Passat B6 CBAB DSG 02E: отдельный ход вилки 6/R и подтверждение G489 в сухой модели; общий компонент driveWork/dryAssembly и реальный инструмент.",
+  "reason": "Повторное использование компонента позиционирования Hover без копирования редьюсера; уникальная архитектура DSG, не реальная распиновка или калибровка.",
+  "ref": "d663da317d1f84007100cf26d9f98184b0f7a3d8",
+  "related": [
+    "order.0051",
+    "order.0045",
+    "course.module-31",
+    "work.vehicle-fleet"
+  ],
+  "next": "Квалифицировать оба профиля drive, M31 и normal smoke, затем точный Pages.",
+  "at": "2027-01-01T22:33:14.034634+00:00"
+}

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W218-subaru-dual-avcs",
+  "profile": "W219-dsg-travel",
   "families": {
-    "vvt": [
-      "order.0041",
-      "order.0050"
+    "drive": [
+      "order.0045",
+      "order.0051"
     ]
   },
   "systems": {

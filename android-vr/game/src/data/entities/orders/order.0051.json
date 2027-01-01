@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0051",
+  "vehicleUid": "vehicle.0051",
+  "faultUid": "fault.0051",
+  "skillUid": "skill.sensor",
+  "complaintTextUid": "text.complaint.dsgTravelContactOpen",
+  "quoteTextUid": "text.order.0051.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

@@ -176,5 +176,11 @@
   "text.hint.sequential-ignition.broad": "Первая искра не доказывает вторую.",
   "text.hint.sequential-ignition.method": "Сопоставь условную команду второго канала и отклик после контакта.",
   "text.hint.sequential-ignition.retestBroad": "Оба события должны пройти независимую проверку.",
-  "text.hint.sequential-ignition.retestMethod": "Повтори архив с теми же настройками после сборки."
+  "text.hint.sequential-ignition.retestMethod": "Повтори архив с теми же настройками после сборки.",
+  "text.hint.transmission-position.goal": "Сопоставь запрос и ход вилки с подтверждением положения.",
+  "text.hint.transmission-position.retestGoal": "Проверь оба положения макета.",
+  "text.hint.transmission-position.broad": "Движение вилки не равно подтверждению блока.",
+  "text.hint.transmission-position.method": "Сравни местный сигнал положения и вход блока в одном режиме архива.",
+  "text.hint.transmission-position.retestBroad": "Оба положения используют один канал G489.",
+  "text.hint.transmission-position.retestMethod": "Проверь совпадение сигнала после сборки."
 }
