@@ -213,5 +213,10 @@
     "seed": 42,
     "caseId": "L2-IDLE-A",
     "fault": "geelyIdleStuck"
+  },
+  "order.0044": {
+    "seed": 43,
+    "caseId": "L2-FAN-A",
+    "fault": "cheryFanLowContact"
   }
 }

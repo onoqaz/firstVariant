@@ -67,5 +67,8 @@
   },
   "family.idle": {
     "presentationId": "idle"
+  },
+  "family.fan-speed": {
+    "presentationId": "fan-speed"
   }
 }

@@ -317,7 +317,21 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.48,-2.00,1.77,.19,.13,bodyMaterial,geelyTrim);
  box(0,.70,-2.045,.44,.09,.025,trim,geelyTrim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{
+ // A15 liftback: low wide grille and trapezoidal headlamp housings.
+ const cheryTrim=new T.Group();cheryTrim.name='chery-a15-liftback-fascia';car.add(cheryTrim);cheryTrim.visible=false;
+ box(0,.48,2.01,1.78,.24,.13,bodyMaterial,cheryTrim);
+ box(0,.70,2.035,.77,.17,.04,trim,cheryTrim);
+ for(const y of [.66,.71,.76])box(0,y,2.065,.70,.019,.02,steel,cheryTrim);
+ box(0,.73,2.08,.085,.06,.025,steel,cheryTrim);
+ box(0,.45,2.085,.94,.095,.025,trim,cheryTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const lens=box(sign*.62,.74,2.05,.47,.18,.048,lamp.material,cheryTrim);lens.rotation.z=sign*.14;
+  box(sign*.83,.71,2.06,.085,.12,.025,material('#b58a48',.45),cheryTrim);
+  box(sign*.72,.73,-2.04,.30,.25,.05,rearLamp,cheryTrim);
+  box(sign*.72,.70,-2.073,.26,.050,.02,reverseLamp,cheryTrim);
+ }
+ box(0,.48,-2.00,1.77,.20,.13,bodyMaterial,cheryTrim);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{cheryTrim.visible=style==='chery-a15';
   genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
@@ -522,6 +536,15 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  coreBox(geelyCore,-.37,1.43,.72,.19,.10,.13,dark);
  coreBox(geelyCore,-.38,1.22,.87,.92,.12,.12,dark);
  for(const x of [-.65,-.39,-.13,.13])coreBox(geelyCore,x,1.245,.87,.05,.06,.06,brass);
+ // SQR480ED transverse single-cam MPI. The fan fixture is rendered by Workshop.
+ const cheryCore=new T.Group();cheryCore.name='sqr480ed-sohc-mpi';g.add(cheryCore);cheryCore.visible=false;
+ coreBox(cheryCore,-.10,.99,.91,.75,.20,.46,steel);
+ coreBox(cheryCore,-.10,1.15,.91,.70,.14,.42,aluminium);
+ coreBox(cheryCore,-.10,1.26,.91,.65,.085,.25,dark);
+ coreRound(cheryCore,.12,1.32,.92,.05,.025,brass);
+ coreBox(cheryCore,-.10,1.22,1.22,.71,.095,.15,aluminium);
+ for(let i=0;i<4;i++){const x=-.38+i*.18;coreRound(cheryCore,x,1.26,1.18,.03,.085,dark);const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.21,1.17),new T.Vector3(x,1.15,1.35),new T.Vector3(x,1.08,1.40)]);add(cheryCore,new T.TubeGeometry(runner,9,.029,7,false),rubber);}
+ coreBox(cheryCore,.37,1.22,.79,.15,.11,.19,dark);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -538,5 +561,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck';genericCore.visible=!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15';cheryCore.visible=chery;genericCore.visible=!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
 }

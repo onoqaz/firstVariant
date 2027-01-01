@@ -103,5 +103,12 @@
   "text.engine.geely-mr479qa.name": "MR479QA · 1.5 DOHC 16V MPI",
   "text.engine.geely-mr479qa.service-source": "Geely MR479QA · шаговый регулятор холостого хода",
   "text.ecu.geely-mr479qa.name": "Geely · управление MPI (семейство M7.9.7, номер не установлен)",
-  "text.gearbox.geely-ck-5mt.name": "5-ступенчатая МКПП · передний привод"
+  "text.gearbox.geely-ck-5mt.name": "5-ступенчатая МКПП · передний привод",
+  "text.vehicle.model.chery-a15-sqr480ed.name": "Chery Amulet A15",
+  "text.vehicle.model.chery-a15-sqr480ed.note": "Лифтбек 1.6 SQR480ED, передний привод и две ступени электровентилятора.",
+  "text.vehicle.model.chery-a15-sqr480ed.diagnostics": "MPI, две катушки на пары цилиндров; управление Magneti Marelli. Точный номер блока и универсальный OBD-II не заявлены.",
+  "text.engine.chery-sqr480ed.name": "SQR480ED · 1.6 SOHC MPI",
+  "text.engine.chery-sqr480ed.service-source": "Chery A15 · схема охлаждения",
+  "text.ecu.chery-sqr480ed.name": "Magneti Marelli · MPI SQR480ED (номер не установлен)",
+  "text.gearbox.chery-a15-mt.name": "МКПП · передний привод (A15)"
 }

@@ -211,5 +211,24 @@
     "noteTextUid": "text.vehicle.model.geely-ck-mr479qa.note",
     "historySource": "https://www.carmanualsonline.info/geely-ck-2008-workshop-manual/10",
     "diagnosticsTextUid": "text.vehicle.model.geely-ck-mr479qa.diagnostics"
+  },
+  "vehicle.model.chery-a15-sqr480ed": {
+    "nameTextUid": "text.vehicle.model.chery-a15-sqr480ed.name",
+    "engineUid": "engine.chery-sqr480ed",
+    "transmissionUid": "gearbox.chery-a15-mt",
+    "bodyProfile": "liftback",
+    "visualStyle": "chery-a15",
+    "compatibleFamilyUids": [
+      "family.fan-speed"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.chery-a15-sqr480ed.note",
+    "historySource": "https://www.chery-club.ru/doc/amulet/amulet-manual.pdf#page=123",
+    "diagnosticsTextUid": "text.vehicle.model.chery-a15-sqr480ed.diagnostics"
   }
 }

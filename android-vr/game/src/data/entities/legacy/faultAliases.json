@@ -41,5 +41,6 @@
   "nissanObdCkpOpen": "fault.0040",
   "toyotaVvtCoilOpen": "fault.0041",
   "cediaGdiFeedContact": "fault.0042",
-  "geelyIdleStuck": "fault.0043"
+  "geelyIdleStuck": "fault.0043",
+  "cheryFanLowContact": "fault.0044"
 }

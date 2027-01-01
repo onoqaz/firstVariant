@@ -1,11 +1,11 @@
 import {CHARGE_LABELS,type ChargeMode} from './chargeModel';
-import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalGdiWorkflow,physicalIdleWorkflow,physicalVvtWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow,physicalNtcWorkflow,physicalSleepWorkflow} from './orderWorkflow';
+import {headlampLoadControl,physicalChargeWorkflow,physicalStarterWorkflow,physicalIgnitionWorkflow,physicalBodyWorkflow,physicalInjectorWorkflow,physicalKeWorkflow,physicalCkpWorkflow,physicalGdiWorkflow,physicalFanWorkflow,physicalIdleWorkflow,physicalVvtWorkflow,physicalMappedWorkflow,physicalIgnitionUpgradeWorkflow,physicalGeneratorUpgradeWorkflow,physicalRelayUpgradeWorkflow,physicalSignalWorkflow,physicalMixtureWorkflow,physicalSensorWorkflow,physicalNtcWorkflow,physicalSleepWorkflow} from './orderWorkflow';
 import {ckpStatus} from './ckpWork';
 import {ignitionOpen} from './ignitionWork';
 import {injectorOpen} from './injectorWork';
 import type {GameState,Action} from './model';
 
-type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'|'bodyPosition'|'sleepWait'|'sleepWake'|'sleepRecord'|'trimMode'|'idleWork'|'vvtWork'|'gdiWork'}>;
+type CommandAction=Extract<Action,{type:'toggleLights'|'chargeMode'|'ignitionCrank'|'injectorCrank'|'keCrank'|'ckpCrank'|'mappedCrank'|'ignitionUpgradeCrank'|'bodyCommand'|'upgradeLight'|'sensorMode'|'sensorRecord'|'ntcTemp'|'ntcSnapshot'|'bodyPosition'|'sleepWait'|'sleepWake'|'sleepRecord'|'trimMode'|'fanWork'|'idleWork'|'vvtWork'|'gdiWork'}>;
 export type VehicleCommand={id:string;label:string;short:string;pressed:boolean;disabled:boolean;action:CommandAction};
 const chargeShort:Record<ChargeMode,string>={off:'Стоп',idle:'Холостой',load:'Нагрузка'};
 
@@ -66,6 +66,7 @@ export function vehicleCommands(s:GameState):VehicleCommand[]{
   if(physicalKeWorkflow(s))return [keCommand(s)];
   if(physicalCkpWorkflow(s))return [ckpCommand(s)];
   if(physicalGdiWorkflow(s))return (['off','idle','load'] as const).map(mode=>({id:'gdi-'+mode,label:mode==='off'?'Остановить двигатель':mode==='idle'?'Холостой ход':'Рабочая нагрузка',short:mode==='off'?'Стоп':mode==='idle'?'ХХ':'Нагрузка',pressed:s.gdiWork?.mode===mode,disabled:!!s.isolated||!!s.gdiWork?.unplugged||!!s.gdiWork?.removed,action:{type:'gdiWork',action:{type:'mode',mode}}}));
+  if(physicalFanWorkflow(s))return (['off','low','high'] as const).map(mode=>({id:'fan-'+mode,label:mode==='off'?'Вентилятор: стоп':mode==='low'?'Запрос первой скорости':'Запрос второй скорости',short:mode==='off'?'Стоп':mode==='low'?'I':'II',pressed:s.fanWork?.mode===mode,disabled:!!s.isolated||!!s.fanWork?.unplugged||!!s.fanWork?.removed,action:{type:'fanWork',action:{type:'mode',mode}}}));
   if(physicalIdleWorkflow(s))return (['off','idle','throttle'] as const).map(mode=>({id:'idle-'+mode,label:mode==='off'?'Остановить двигатель':mode==='idle'?'Отпустить педаль':'Нажать педаль',short:mode==='off'?'Стоп':mode==='idle'?'ХХ':'Педаль',pressed:s.idleWork?.mode===mode,disabled:!!s.isolated||!!s.idleWork?.unplugged||!!s.idleWork?.removed,action:{type:'idleWork',action:{type:'mode',mode}}}));
   if(physicalVvtWorkflow(s))return (['off','idle','load'] as const).map(mode=>({id:'vvt-'+mode,label:mode==='off'?'Остановить двигатель':mode==='idle'?'Холостой ход':'Рабочая нагрузка VVT',short:mode==='off'?'Стоп':mode==='idle'?'ХХ':'Нагрузка',pressed:s.vvtWork?.mode===mode,disabled:!!s.isolated||!!s.vvtWork?.unplugged||!!s.vvtWork?.removed,action:{type:'vvtWork',action:{type:'mode',mode}}}));
   if(physicalMappedWorkflow(s))return [mappedCommand(s)];

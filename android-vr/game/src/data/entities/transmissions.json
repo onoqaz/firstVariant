@@ -38,5 +38,10 @@
     "nameTextUid": "text.gearbox.geely-ck-5mt.name",
     "source": "https://www.carmanualsonline.info/geely-ck-2008-workshop-manual/10",
     "kind": "manual"
+  },
+  "gearbox.chery-a15-mt": {
+    "nameTextUid": "text.gearbox.chery-a15-mt.name",
+    "source": "https://www.manualzz.com/doc/54726309/chery-a-series--automobile-service-manual",
+    "kind": "manual"
   }
 }

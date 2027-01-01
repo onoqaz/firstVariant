@@ -1,0 +1,12 @@
+{
+  "customerUid": "customer.0044",
+  "vehicleUid": "vehicle.0044",
+  "faultUid": "fault.0044",
+  "skillUid": "skill.relay",
+  "complaintTextUid": "text.complaint.cheryFanLowContact",
+  "quoteTextUid": "text.order.0044.quote",
+  "requiresCompleted": [
+    "order.0001",
+    "order.0005"
+  ]
+}

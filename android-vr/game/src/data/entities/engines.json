@@ -209,5 +209,23 @@
     "serviceSource": "https://www.manualslib.com/manual/1217000/Geely-Mr479q.html?page=190",
     "serviceSourceLabelTextUid": "text.engine.geely-mr479qa.service-source",
     "ecuUid": "ecu.geely-mr479qa"
+  },
+  "engine.chery-sqr480ed": {
+    "nameTextUid": "text.engine.chery-sqr480ed.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.distributorless",
+    "displacementCc": 1596,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 65,
+    "torqueNm": 132,
+    "boreMm": 79.96,
+    "strokeMm": 79.52,
+    "compressionRatio": 9.75,
+    "source": "https://www.chery-club.ru/doc/amulet/amulet-manual.pdf#page=123",
+    "dimensionsSource": "https://www.chery-club.ru/doc/amulet/amulet-manual.pdf#page=123",
+    "serviceSource": "https://www.chery-club.ru/doc/amulet/amulet-diagram.pdf#page=7",
+    "serviceSourceLabelTextUid": "text.engine.chery-sqr480ed.service-source",
+    "ecuUid": "ecu.chery-sqr480ed"
   }
 }

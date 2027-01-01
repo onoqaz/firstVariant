@@ -271,5 +271,14 @@
         "uid": "order.0043"
       }
     ]
+  },
+  {
+    "name": "fan",
+    "spec": "fan.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0044"
+      }
+    ]
   }
 ]
