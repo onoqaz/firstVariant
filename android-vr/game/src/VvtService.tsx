@@ -1,6 +1,6 @@
+import {DryAssemblyPanel} from './DryAssemblyPanel';
 import type {Action,GameState,Fault} from './model';
-import {VVT_PARTS,vvtProfile,isDualVvtCase,vvtPartLabel,vvtResult,type VvtPart,type VvtAction} from './vvtWork';
-import type {ReactNode} from 'react';
+import {VVT_PARTS,vvtProfile,isDualVvtCase,vvtPartLabel,vvtResult,type VvtAction} from './vvtWork';
 
 // Compact local service only. The actual measured points and instrument
 // remain in the world and the schematic is read-only.
@@ -29,18 +29,14 @@ export function VvtReference({fault='toyotaVvtCoilOpen'}:{fault?:Fault}={}){
 export default function VvtService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const w=s.vvtWork;if(!w)return null;const dual=isDualVvtCase(s.variant),profile=vvtProfile(s.variant),live=vvtResult(w,!!s.isolated,s.variant);
  const send=(action:VvtAction)=>run({type:'vvtWork',action});
- const node=(part:VvtPart,children:ReactNode)=><g role="button" tabIndex={0} aria-label={'Снять '+vvtPartLabel(s.variant,part).toLowerCase()} data-testid={'vvt-part-'+part} onClick={()=>send({type:'remove',part})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send({type:'remove',part});}}}>{children}</g>;
- return <section className="card controls" data-testid="vvt-service">
-  <h3>{dual?'Клапан и муфта выпуска · AVCS':'Клапан VVT и муфта'}</h3>{dual&&<p className="tiny">Сухая учебная модель одного ряда цилиндров. Не реальная разборка ГРМ.</p>}{dual&&live.active&&<><p data-testid="avcs-popup-readout">Факт / цель (условно): {live.channels.map(c=>c.label+' '+c.actual+'/'+c.target).join(' · ')}</p><p data-testid="avcs-flow">Независимый архив потока модели: {live.channels.map(c=>c.label+' '+(c.flow?'есть':'нет')).join(' · ')}</p></>}
-  <p data-testid="vvt-service-state">{s.isolated?'Питание отключено':'Питание подключено'} · {w.unplugged?'Разъём отделён':'Разъём соединён'}</p>
-  <button data-testid="vvt-service-mode" aria-pressed={!!s.isolated} disabled={!!w.removed} onClick={()=>run({type:'servicePower'})}>{s.isolated?'Соединить разъём и подать питание':'Сервисный режим · остановить, снять щупы, отделить разъём'}</button>
-  <svg viewBox="0 0 320 152" className="harness-route connector-graphic" aria-label="Сухая модель клапана и фазорегулятора">
+ return <DryAssemblyPanel id="vvt" w={w} isolated={!!s.isolated} parts={VVT_PARTS} send={send} onPower={()=>run({type:'servicePower'})} header={<> <h3>{dual?'Клапан и муфта выпуска · AVCS':'Клапан VVT и муфта'}</h3>{dual&&<p className="tiny">Сухая учебная модель одного ряда цилиндров. Не реальная разборка ГРМ.</p>}{dual&&live.active&&<><p data-testid="avcs-popup-readout">Факт / цель (условно): {live.channels.map(c=>c.label+' '+c.actual+'/'+c.target).join(' · ')}</p><p data-testid="avcs-flow">Независимый архив потока модели: {live.channels.map(c=>c.label+' '+(c.flow?'есть':'нет')).join(' · ')}</p></>}</>} partLabel={part=>vvtPartLabel(s.variant,part)} renderParts={node=>
+ <svg viewBox="0 0 320 152" className="harness-route connector-graphic" aria-label="Сухая модель клапана и фазорегулятора">
     <rect x="8" y="8" width="304" height="136" rx="9" fill="#2b4043" stroke="#9aafaa"/>
-    {w.removed==='valve'?<rect x="22" y="35" width="133" height="80" rx="8" fill="#17282a" stroke="#887e5f" strokeDasharray="4 4"/>:node('valve',<><rect x="24" y="50" width="109" height="43" rx="9" fill="#677973" stroke="#ced8c4"/><rect x="30" y="40" width="50" height="13" rx="4" fill="#a58b58"/><rect x="125" y="58" width="25" height="28" rx="5" fill="#92a095"/><text x="90" y="121" textAnchor="middle" fontSize="13">{dual?'Клапан выпуска':'Клапан VVT'}</text><rect x="22" y="31" width="135" height="99" fill="transparent"/></>)}
-    {w.removed==='phaser'?<rect x="175" y="35" width="122" height="80" rx="8" fill="#17282a" stroke="#887e5f" strokeDasharray="4 4"/>:node('phaser',<><circle cx="235" cy="72" r="41" fill="#677973" stroke="#d4dbca" strokeWidth="3"/><circle cx="235" cy="72" r="19" fill="#354b4b"/><path d="M235 40V60M205 73H224M235 83V104M246 72H265" stroke="#c9b884" strokeWidth="5"/><text x="235" y="131" textAnchor="middle" fontSize="13">Муфта</text><rect x="178" y="23" width="115" height="111" fill="transparent"/></>)}
+    {node('valve',<><rect x="24" y="50" width="109" height="43" rx="9" fill="#677973" stroke="#ced8c4"/><rect x="30" y="40" width="50" height="13" rx="4" fill="#a58b58"/><rect x="125" y="58" width="25" height="28" rx="5" fill="#92a095"/><text x="90" y="121" textAnchor="middle" fontSize="13">{dual?'Клапан выпуска':'Клапан VVT'}</text></>,[22,31,135,99])}
+    {node('phaser',<><circle cx="235" cy="72" r="41" fill="#677973" stroke="#d4dbca" strokeWidth="3"/><circle cx="235" cy="72" r="19" fill="#354b4b"/><path d="M235 40V60M205 73H224M235 83V104M246 72H265" stroke="#c9b884" strokeWidth="5"/><text x="235" y="131" textAnchor="middle" fontSize="13">Муфта</text></>,[178,23,115,111])}
   </svg>
-  {w.removed&&<div className="control-grid"><button data-testid="vvt-install-new" onClick={()=>send({type:'replace'})}>Установить {VVT_PARTS[w.removed].replacement}</button><button data-testid="vvt-install-old" onClick={()=>send({type:'reinstall'})}>Вернуть прежнюю деталь</button></div>}
-  <p className="tiny">Щупы — на физические точки. {dual?'Рабочие точки архива — в HUD.':'Режимы двигателя — в HUD.'} Сухая модель, не заводская инструкция.</p>
+ }>
+ <p className="tiny">Щупы — на физические точки. {dual?'Рабочие точки архива — в HUD.':'Режимы двигателя — в HUD.'} Сухая модель, не заводская инструкция.</p>
   <a href={profile.source} target="_blank" rel="noopener noreferrer">{profile.sourceLabel}</a>
- </section>;
+ </DryAssemblyPanel>;
 }

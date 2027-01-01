@@ -314,3 +314,14 @@
 .book-section>summary small{margin-left:auto;text-align:right;font-size:.8rem;color:#afc1bc}
 .book-section-content{padding:.7rem}
 .book-section-content .card{margin:0}
+
+/* Dry repair: the actual illustrated part is the one physical action.
+   A subtle outline marks the contact region; amber means it can be removed. */
+.dry-assembly .dry-service-state{display:flex;flex-wrap:wrap;gap:.3rem .75rem;color:#c1d3ce;font-size:.78rem;margin:0}
+.dry-assembly .dry-service-state span+span{border-left:1px solid #53666d;padding-left:.75rem}
+.dry-assembly .dry-part-guide{font-size:.78rem;color:#b9ceca;margin:0}
+.dry-part .dry-part-outline{fill:transparent;stroke:#7c9290;stroke-width:1.2;stroke-dasharray:3 3;pointer-events:all}
+.dry-part[data-ready=true] .dry-part-outline{stroke:#e5bd72;stroke-width:2;stroke-dasharray:none}
+.dry-part:hover .dry-part-outline,.dry-part:focus-visible .dry-part-outline{stroke:#fff0ba;stroke-width:2.5;stroke-dasharray:none}
+
+.dry-part-empty{fill:#17282a;stroke:#a18b62;stroke-width:1.5;stroke-dasharray:5 3}

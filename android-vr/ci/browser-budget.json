@@ -1,10 +1,29 @@
 {
   "schema": 1,
-  "profile": "W219-dsg-travel",
+  "profile": "W220-shared-dry-service",
   "families": {
+    "vvt": [
+      "order.0041",
+      "order.0050"
+    ],
+    "gdi": [
+      "order.0042"
+    ],
+    "idle": [
+      "order.0043"
+    ],
+    "fan": [
+      "order.0044"
+    ],
     "drive": [
       "order.0045",
       "order.0051"
+    ],
+    "dpf": [
+      "order.0047"
+    ],
+    "ready": [
+      "order.0048"
     ]
   },
   "systems": {

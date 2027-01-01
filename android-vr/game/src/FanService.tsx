@@ -1,3 +1,4 @@
+import {DryAssemblyPanel} from './DryAssemblyPanel';
 import type {Action,GameState} from './model';
 import {FAN,FAN_PARTS,type FanPart,type FanAction} from './fanWork';
 export function FanReference(){
@@ -13,15 +14,13 @@ export function FanReference(){
 }
 export default function FanService({state:s,run}:{state:GameState;run:(a:Action)=>void}){
  const w=s.fanWork;if(!w)return null;const send=(action:FanAction)=>run({type:'fanWork',action});
- return <section className="card controls" data-testid="fan-service">
- <p data-testid="fan-service-state">{s.isolated?'Питание отключено':'Питание подключено'} · {w.unplugged?'Блок отделён':'Блок подключён'}</p>
- <button data-testid="fan-service-mode" aria-pressed={!!s.isolated} disabled={!!w.removed} onClick={()=>run({type:'servicePower'})}>{s.isolated?'Подключить блок и питание':'Сервисный режим · остановить и обесточить'}</button>
+ return <DryAssemblyPanel id="fan" w={w} isolated={!!s.isolated} parts={FAN_PARTS} send={send} onPower={()=>run({type:'servicePower'})} connector="Блок" oldLabel="Вернуть прежнее реле" renderParts={node=>
  <svg viewBox="0 0 320 130" className="harness-route connector-graphic" aria-label="Релейный блок вентилятора">
  <rect x="8" y="8" width="304" height="114" rx="9" fill="#263d40" stroke="#91aaa3"/>
- {(['low','high'] as FanPart[]).map((part,i)=>{const x=40+i*140;return w.removed===part?<rect key={part} x={x} y="30" width="100" height="65" rx="5" fill="#17282a" stroke="#a18b62" strokeDasharray="5 3"/>:<g key={part} role="button" tabIndex={0} data-testid={'fan-part-'+part} aria-label={'Снять '+FAN_PARTS[part].label} onClick={()=>send({type:'remove',part})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send({type:'remove',part});}}}><rect x={x} y="30" width="100" height="65" rx="5" fill="#63776e" stroke="#b9cbc1"/><rect x={x+12} y="39" width="76" height="40" rx="4" fill="#334846"/><text x={x+50} y="64" textAnchor="middle">{FAN_PARTS[part].label}</text><text x={x+50} y="111" textAnchor="middle" fontSize="11">{i?'Вторая':'Первая'}</text></g>;})}
+ {(['low','high'] as FanPart[]).map((part,i)=>{const x=40+i*140;return node(part,<><rect x={x} y="30" width="100" height="65" rx="5" fill="#63776e" stroke="#b9cbc1"/><rect x={x+12} y="39" width="76" height="40" rx="4" fill="#334846"/><text x={x+50} y="64" textAnchor="middle">{FAN_PARTS[part].label}</text><text x={x+50} y="111" textAnchor="middle" fontSize="11">{i?'Вторая':'Первая'}</text></>,[x,30,100,65]);})}
  </svg>
- {w.removed&&<div className="control-grid"><button data-testid="fan-install-new" onClick={()=>send({type:'replace'})}>Установить {FAN_PARTS[w.removed].replacement}</button><button data-testid="fan-install-old" onClick={()=>send({type:'reinstall'})}>Вернуть прежнее реле</button></div>}
+ }>
  <p className="tiny">Щупы подключаются в мире. Две скорости задаются на сухом виртуальном стенде в HUD; не распиновка и не реальные пороги.</p>
  <a href={FAN.serviceSource} target="_blank" rel="noopener noreferrer">Chery A15 · электросхема</a>
- </section>;
+ </DryAssemblyPanel>;
 }
