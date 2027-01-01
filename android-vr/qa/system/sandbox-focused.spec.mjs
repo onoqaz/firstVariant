@@ -1,16 +1,40 @@
 import {test,expect} from '@playwright/test';
-import {watchErrors,playerSlots} from '../family/support.mjs';
+import {watchErrors,playerSlots,openPanel} from '../family/support.mjs';
 import {acceptFirstOrder} from '../family/spatial.mjs';
 import {openCar,sandboxReady as ready,debugSandboxCase as debugCase,sandboxControls as controls} from './sandboxSupport.mjs';
 test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
 test('Whole vehicle focused: genuine normal award and isolated mechanical diagnosis',async({page},testInfo)=>{
- test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),{id,tap,state,message}=controls(page);
+ test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),{id,tap,state,message}=controls(page);
  // One genuine early order, rather than reopening all six previous cases.
  await ready(page);await acceptFirstOrder(page,{touch:true});await openCar(page,true);
  await tap('sandbox-start');await state('noCrank');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-starting');await tap('sandbox-battery-detach');
  await tap('sandbox-charger-plus');await tap('sandbox-charger-minus');await tap('sandbox-charger-cycle');await tap('sandbox-charger-remove-red');await tap('sandbox-charger-remove-black');await tap('sandbox-battery-reconnect');await tap('sandbox-power');await tap('sandbox-start');await state('running');
  await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();
  await expect.poll(async()=>{const slots=await playerSlots(page);const s=slots[0]&&JSON.parse(slots[0]);return s&&{xp:s.xp,cash:s.cash,done:s.sandbox?.done,index:s.sandbox?.index};}).toEqual({xp:100,cash:1500,done:true,index:0});
+ // Advance through the actual UI, preserving a real partially dismantled second car.
+ await tap('sandbox-next');await tap('sandbox-start');await state('cranking');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-ignition');await tap('sandbox-ignition-remove-coil');
+ const read=async()=>JSON.parse((await playerSlots(page))[0]);
+ await expect.poll(async()=>{const s=await read();return {index:s.sandbox.index,uid:typeof s.sandbox.caseUid,xp:s.xp,isolated:s.sandbox.isolated};}).toEqual({index:1,uid:'string',xp:100,isolated:true});
+ const genuine=await read(),uid=genuine.sandbox.caseUid,legacy=JSON.parse(JSON.stringify(genuine));delete legacy.sandbox.caseUid;
+ await tap('panel-close');await openPanel(page);
+ const upload=page.getByLabel('Загрузить сохранение',{exact:true}),saveStatus=id('save-status');
+ const importState=async(name,value)=>{
+  page.once('dialog',dialog=>dialog.accept());
+  await upload.setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});
+  await expect(saveStatus).toContainText('Сохранено');
+  await expect.poll(async()=>{const s=await read();return {sandbox:s.sandbox,xp:s.xp,cash:s.cash};}).toEqual({sandbox:genuine.sandbox,xp:100,cash:1500});
+ };
+ await importState('legacy-v1.json',legacy);
+ // Old numerical projection may differ after reordering the current catalog.
+ await importState('stale-position.json',{...genuine,sandbox:{...genuine.sandbox,index:0}});
+ const beforeInvalid=await playerSlots(page);
+ await upload.setInputFiles({name:'unknown-uid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...genuine,sandbox:{...genuine.sandbox,caseUid:'sandbox.unknown'}}))});
+ await expect(saveStatus).toContainText('Файл не является');expect(await playerSlots(page)).toEqual(beforeInvalid);
+ await page.reload();await expect(id('workshop-canvas')).toHaveAttribute('data-ready','true');await openCar(page,true);
+ await tap('sandbox-zone-ignition');await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-ohm');await tap('lab-diagram-ignitionBenchA');await tap('lab-diagram-ignitionBenchB');await expect(id('lab-meter-reading')).toHaveText('OL');
+ await testInfo.attach('legacy-case-same-physical-part',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-finish');
+ await expect.poll(async()=>{const s=await read();return {xp:s.xp,cash:s.cash,uid:s.sandbox.caseUid,index:s.sandbox.index,done:s.sandbox.done};}).toEqual({xp:200,cash:3000,uid,index:1,done:true});
  const normal=await playerSlots(page);
  // Direct ephemeral fixture uses the same physical world entry and reducer;
  // actual normal slots must remain byte-for-byte unchanged.

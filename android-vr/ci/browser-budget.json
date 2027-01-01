@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "profile": "W175-exhaust-hitbox-A26-TD",
+  "profile": "W176-stable-sandbox-identity-A27",
   "families": {},
   "systems": {
-    "course-route": [
+    "sandbox-focused": [
       "all"
     ],
-    "sandbox-intake": [
+    "course-route": [
       "all"
     ]
   },

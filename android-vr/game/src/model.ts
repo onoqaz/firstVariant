@@ -6,7 +6,7 @@ import {headlampSnapshot,relativeLampPower,lampEvidencePort,lampProof,lampRetest
 import {usesHintLadder,nextHintCursor,hintMethod,validMentorHint,type MentorHintCursor} from './hintLadder';
 import {STORY,storyOverview,chooseStoryEnding,validStoryEnding,type StoryEnding,type StoryEndingUid,type StoryInput} from './storyModel';
 import {text,type TextUid} from './data/texts';
-import {sandboxComplete,sandboxInitial,sandboxReduce,validSandbox,type SandboxState,type SandboxAction} from './sandboxVehicle';
+import {sandboxComplete,sandboxInitial,sandboxReduce,migrateSandbox,type SandboxState,type SandboxAction} from './sandboxVehicle';
 import {starterCircuit} from './starterCircuit';
 import {batteryInitial,batteryReduce,validBatteryWork,type BatteryWork,type BatteryAction} from './batteryWork';
 import {isContactFault,contactProfile,contactInitial,contactReduce,contactReady,contactResolved,contactOpen,validContactWork,type ContactWork,type ContactAction} from './contactInspection';
@@ -934,9 +934,10 @@ export function loadSave(raw:string|null):GameState|null {
   if(!raw)return null;
   try {
     const d=JSON.parse(raw) as Partial<GameState>;
+    if(d.sandbox!==undefined){const migrated=migrateSandbox(d.sandbox);if(!migrated)return null;d.sandbox=migrated;}
     const isPoint=(x:unknown):x is Point=>typeof x==='string'&&Object.hasOwn(POINTS,x);
     const sleepRecordValid=(x:SleepRecord)=>!!x&&['clamp','status','fuse'].includes(x.kind)&&Number.isFinite(x.value)&&Number.isFinite(x.minutes)&&typeof x.afterRepair==='boolean'&&(x.fusesOut===undefined||Array.isArray(x.fusesOut)&&x.fusesOut.length<=3&&x.fusesOut.every(b=>SLEEP_BRANCHES.includes(b)))&&(x.kind!=='fuse'||!!x.branch&&SLEEP_BRANCHES.includes(x.branch));
-    if(d.version!==1||(d.sandbox!==undefined&&!validSandbox(d.sandbox))||d.debugActivity!==undefined||!matchesCurrentOrder(d.seed,d.variant,d.orderUid)||
+    if(d.version!==1||d.debugActivity!==undefined||!matchesCurrentOrder(d.seed,d.variant,d.orderUid)||
       (d.completed!==undefined&&(!Array.isArray(d.completed)||d.completed.length>FAULTS.length||d.completed.some(i=>!Number.isInteger(i)||i<0||i>=FAULTS.length)))||
       (d.saveRevision!==undefined&&(!Number.isSafeInteger(d.saveRevision)||d.saveRevision<0))||(d.recoveredIntro!==undefined&&typeof d.recoveredIntro!=='boolean')||
       !['intro','diagnose','repair','retest','done'].includes(d.phase||'')||

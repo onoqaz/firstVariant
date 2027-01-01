@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="DejaVu Sans,Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Равные проценты — не абсолютное давление</title>
+<desc id="desc">Два условных двигателя. У первого абсолютное давление соответствует эталону, у второго снижено одинаково по всем цилиндрам. При нормировании на лучший цилиндр результаты в обоих случаях равны.</desc>
+<rect x="1" y="1" width="758" height="418" rx="12" fill="#10262e" stroke="#547876"/>
+<text x="24" y="33" font-size="21" font-weight="700" fill="#f7d489">Равная относительная компрессия не равна норме</text>
+<text x="24" y="56" font-size="13" fill="#b9d1cd">Условные архивы сопоставимой прокрутки, без диапазонов для реального ДВС.</text>
+<g data-case="normal">
+ <rect x="24" y="72" width="348" height="302" rx="10" fill="#173842" stroke="#5f9b9c"/>
+ <text x="198" y="96" font-size="16" text-anchor="middle" fill="#f7d489" font-weight="700">A · давление по эталону</text>
+ <text x="39" y="120" font-size="13" fill="#e4efea">Абсолютное давление ↑</text>
+ <path d="M58 137V221H350" stroke="#9bb7b2" stroke-width="1.5" fill="none"/>
+ <path d="M58 151H350" stroke="#e2be77" stroke-dasharray="5 3"/>
+ <text x="346" y="146" font-size="11" fill="#e2be77" text-anchor="end">условный эталон</text>
+ <g data-measure="absolute" fill="#78b8a7"><rect x="80" y="151" width="44" height="70" rx="3"/><rect x="146" y="151" width="44" height="70" rx="3"/><rect x="212" y="151" width="44" height="70" rx="3"/><rect x="278" y="151" width="44" height="70" rx="3"/></g>
+ <text x="39" y="249" font-size="13" fill="#e4efea">Относительно лучшего цилиндра ↑</text>
+ <path d="M58 267V342H350" stroke="#9bb7b2" stroke-width="1.5" fill="none"/>
+ <g data-measure="relative" fill="#9eafd3"><rect x="80" y="279" width="44" height="63" rx="3"/><rect x="146" y="279" width="44" height="63" rx="3"/><rect x="212" y="279" width="44" height="63" rx="3"/><rect x="278" y="279" width="44" height="63" rx="3"/></g>
+ <text x="198" y="273" font-size="12" fill="#e4efea" text-anchor="middle">все одинаковы</text><text x="198" y="360" font-size="12" fill="#b9d1cd" text-anchor="middle">цилиндры →</text>
+</g>
+<g data-case="uniform-low">
+ <rect x="388" y="72" width="348" height="302" rx="10" fill="#173842" stroke="#5f9b9c"/>
+ <text x="562" y="96" font-size="16" text-anchor="middle" fill="#f7d489" font-weight="700">B · общее снижение давления</text>
+ <text x="403" y="120" font-size="13" fill="#e4efea">Абсолютное давление ↑</text>
+ <path d="M422 137V221H714" stroke="#9bb7b2" stroke-width="1.5" fill="none"/>
+ <path d="M422 151H714" stroke="#e2be77" stroke-dasharray="5 3"/>
+ <text x="710" y="146" font-size="11" fill="#e2be77" text-anchor="end">условный эталон</text>
+ <g data-measure="absolute" fill="#d5a16b"><rect x="444" y="181" width="44" height="40" rx="3"/><rect x="510" y="181" width="44" height="40" rx="3"/><rect x="576" y="181" width="44" height="40" rx="3"/><rect x="642" y="181" width="44" height="40" rx="3"/></g>
+ <text x="403" y="249" font-size="13" fill="#e4efea">Относительно лучшего цилиндра ↑</text>
+ <path d="M422 267V342H714" stroke="#9bb7b2" stroke-width="1.5" fill="none"/>
+ <g data-measure="relative" fill="#9eafd3"><rect x="444" y="279" width="44" height="63" rx="3"/><rect x="510" y="279" width="44" height="63" rx="3"/><rect x="576" y="279" width="44" height="63" rx="3"/><rect x="642" y="279" width="44" height="63" rx="3"/></g>
+ <text x="562" y="273" font-size="12" fill="#e4efea" text-anchor="middle">те же равные столбики</text><text x="562" y="360" font-size="12" fill="#b9d1cd" text-anchor="middle">цилиндры →</text>
+</g>
+<rect x="24" y="384" width="712" height="24" rx="5" fill="#203b42" stroke="#557b80"/><text x="380" y="401" font-size="13" text-anchor="middle" fill="#e4efea">Давление при прокрутке не доказывает наполнение под нагрузкой.</text>
+</svg>
