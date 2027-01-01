@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W187-harness-free-reopen-instrument",
+  "profile": "W188-door-free-reopen-held-tester",
   "families": {
-    "wire": [
-      "order.0002",
-      "order.0004"
+    "body": [
+      "order.0018",
+      "order.0019"
     ]
   },
   "systems": {

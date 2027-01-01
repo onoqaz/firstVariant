@@ -476,7 +476,7 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'bodyPosition':case 'bodyCommand':case 'bodyRecord':{
       if(!isBodyCase(s.variant)||(s.phase==='repair'&&!(a.type==='bodyCommand'&&s.lights)&&!(a.type==='bodyPosition'&&s.isolated&&(s.doorWork?.connector.stage==='unplugged'||s.doorWork?.connector.stage==='retained'))))return note(s,'Привод доступен на этапе диагностики или контроля.');
-      if(a.type==='bodyPosition')return {...s,doorPosition:a.position,...(s.doorWork&&a.position!==s.doorPosition?{doorWork:{...s.doorWork,connector:{...s.doorWork.connector,probe:null}}}:{}),message:'Дверь в положении '+a.position+'.'};
+      if(a.type==='bodyPosition')return {...s,doorPosition:a.position,...(s.doorWork&&a.position!==s.doorPosition?{doorWork:{...s.doorWork,connector:{...s.doorWork.connector,probe:null,lastReading:null}}}:{}),message:'Дверь в положении '+a.position+'.'};
       if(a.type==='bodyCommand')return s.isolated?note(s,'Подключи питание цепи.'): {...s,lights:!s.lights,message:s.lights?'Привод остановлен.':'Подана команда приводу.'};
       if(a.kind==='voltage'||a.kind==='current')return note(s,'Напряжение — двумя щупами на приводе, ток — клещами на одном проводе.');
       if(a.kind==='guide'&&(!s.isolated||s.lights))return note(s,'Для независимого механического сравнения отключи питание цепи и останови привод.');
@@ -772,12 +772,12 @@ export function reduce(s:GameState,a:Action):GameState {
     }
     case 'connector':{
       const free=physicalDoorHarnessWorkflow(s);
-      if(s.variant!=='doorHarness'||!(free?['diagnose','repair'].includes(s.phase):s.phase==='repair'&&s.guess===s.variant&&hasProof(s,s.variant)))return note(s,'Работа с X2 недоступна на этом этапе.');
-      if(!s.isolated||s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref)return note(s,'Останови привод, сними приборы и отключи питание цепи.');
+      if(s.variant!=='doorHarness'||!(free?['diagnose','repair','retest'].includes(s.phase):s.phase==='repair'&&s.guess===s.variant&&hasProof(s,s.variant)))return note(s,'Работа с X2 недоступна на этом этапе.');
+      if(!(free&&['tool','returnTool','clearProbe'].includes(a.action.type))&&(!s.isolated||s.lights||s.red||s.black||s.clampWire||s.scopeWiring?.A||s.scopeWiring?.B||s.scopeWiring?.ref))return note(s,'Останови привод, сними приборы и отключи питание цепи.');
       const work=s.doorWork||newDoorWork(),result=connectorReduce(work.connector,a.action,s.doorPosition||'A',free);
       const state={...s,doorWork:{...work,connector:result.state},message:result.message};
       if(free&&connectorReady(result.state))return {...state,phase:'retest',repaired:connectorResolved(result.state)};
-      return free&&connectorOpen(result.state)?{...state,phase:'repair',guess:null}:state;
+      return free&&connectorOpen(result.state)?{...state,phase:'repair',guess:null,repaired:false}:state;
     }
     case 'harness':{
       if(!physicalHarnessWorkflow(s)||!isHarnessFault(s.variant)||!['diagnose','repair','retest'].includes(s.phase))return note(s,'Работа с жгутом недоступна.');
@@ -847,7 +847,7 @@ export function reduce(s:GameState,a:Action):GameState {
       }else if(physicalNtcWorkflow(s)){
         if(!hasRetest(s))return note(s,'ECT не восстановлен или цепь выключена. Сравни показание с температурой; можно начать заявку заново.');
       }else if(physicalBodyWorkflow(s)){
-        if(!hasRetest(s))return note(s,physicalDoorHarnessWorkflow(s)?'Проверь привод при открытой двери B под питанием. Если движения нет, можно начать заявку заново.':'Стекло не движется или привод остановлен. Проверь направляющую под отключённым питанием; можно начать заявку заново.');
+        if(!hasRetest(s))return note(s,physicalDoorHarnessWorkflow(s)?'Проверь привод при открытой двери B под питанием. Если движения нет, продолжай поиск.':'Стекло не движется или привод остановлен. Проверь направляющую под отключённым питанием.');
       }else if(physicalChargeWorkflow(s)){
         if(!hasRetest(s))return note(s,'Зарядка не восстановлена или не проверена под нагрузкой. Проверь работу генератора.');
       }else if(physicalGeneratorUpgradeWorkflow(s)){

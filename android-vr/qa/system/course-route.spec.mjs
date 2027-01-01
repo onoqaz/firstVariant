@@ -129,10 +129,10 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByRole('button',{name:/^Все \d+$/}).tap();
- await page.locator('.course-panel .archive-order[data-module-id="10"] > button').tap();
- await page.getByTestId('course-read-open-10').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','10');
- const m10=material.getByTestId('course-source-text');for(const label of ['Исправная проводимость между концами не исключает перетёртую изоляцию','Низкое сопротивление к массе при подключённой лампе'])await expect(m10).toContainText(label);
- const figure10=m10.locator('[data-course-figure="module_10/fig_04_splice_and_shared_ground.svg"]');await figure10.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure10.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
- await figure10.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure10.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m10-wire-two-measurements',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="03"] > button').tap();
+ await page.getByTestId('course-read-open-03').tap();material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','03');
+ const m03=material.getByTestId('course-source-text');for(const label of ['Удержание клеммы и качество контакта','Защёлкнувшийся корпус не доказывает'])await expect(m03).toContainText(label);
+ const figure03=m03.locator('[data-course-figure="module_03/fig_03_connector_depinning_extractor.svg"]');await figure03.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>figure03.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await figure03.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(figure03.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m03-terminal-retention',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });
