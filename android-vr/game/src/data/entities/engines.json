@@ -157,5 +157,22 @@
     "serviceSource": "https://charm.li/Nissan-Datsun/1997/Sentra%20XE%20L4-1597cc%201.6L%20DOHC%20MFI%20%28GA16DE%29/Repair%20and%20Diagnosis/Powertrain%20Management/Ignition%20System/Crankshaft%20Position%20Sensor/Description%20and%20Operation/",
     "serviceSourceLabelTextUid": "text.engine.nissan-ga16de-1997.service-source",
     "ecuUid": "ecu.nissan-eccs-ga16de"
+  },
+  "engine.toyota-4age-20v": {
+    "nameTextUid": "text.engine.toyota-4age-20v.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.electronic-distributor",
+    "displacementCc": 1587,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 121,
+    "torqueNm": 161.8,
+    "boreMm": 81,
+    "strokeMm": 77,
+    "compressionRatio": 11,
+    "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199704/1002351/",
+    "serviceSource": "https://www.sq-engineering.com/wp-content/uploads/2018/11/bt8-fi-fuel-injection.pdf#page=57",
+    "serviceSourceLabelTextUid": "text.engine.toyota-4age-20v.service-source",
+    "ecuUid": "ecu.toyota-4age-20v"
   }
 }

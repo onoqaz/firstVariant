@@ -172,6 +172,27 @@
           -0.64
         ]
       ]
+    },
+    "coupe": {
+      "roofRearZ": -1.02,
+      "rearWindowLowerZ": -1.65,
+      "rearWindowUpperZ": -0.99,
+      "rearPillars": [
+        [
+          -1.45,
+          -1.65,
+          -1.04,
+          -0.95
+        ]
+      ],
+      "rearSideWindows": [
+        [
+          -0.6,
+          -1.43,
+          -0.96,
+          -0.65
+        ]
+      ]
     }
   }
 }

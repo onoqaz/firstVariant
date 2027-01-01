@@ -1,11 +1,7 @@
 {
   "schema": 1,
-  "profile": "W202-world-sleep-mixture",
-  "families": {
-    "sleep": ["order.0014", "order.0015"],
-    "mixture": ["order.0010", "order.0011"],
-    "sensor": ["order.0020"]
-  },
+  "profile": "W203-toyota-vvt",
+  "families": {"vvt":["order.0041"],"ckp":["order.0040"],"sensor":["order.0020"]},
   "systems": {},
   "smoke": true,
   "course": "none"

@@ -154,5 +154,24 @@
     "noteTextUid": "text.vehicle.model.nissan-sentra-b14-ga16de.note",
     "historySource": "https://usa.nissannews.com/en-US/releases/1997-nissan-sentra-press-kit?lang=en-US",
     "transmissionUid": "gearbox.nissan-ga16de-4at"
+  },
+  "vehicle.model.toyota-ae111-bzr": {
+    "nameTextUid": "text.vehicle.model.toyota-ae111-bzr.name",
+    "engineUid": "engine.toyota-4age-20v",
+    "transmissionUid": "gearbox.toyota-ae111-6mt",
+    "bodyProfile": "coupe",
+    "visualStyle": "toyota-ae111",
+    "compatibleFamilyUids": [
+      "family.vvt"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.toyota-ae111-bzr.note",
+    "historySource": "https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60009347/index.html",
+    "diagnosticsTextUid": "text.vehicle.model.toyota-ae111-bzr.diagnostics"
   }
 }

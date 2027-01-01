@@ -18,5 +18,9 @@
   "ecu.nissan-eccs-ga16de": {
     "nameTextUid": "text.ecu.nissan-eccs-ga16de.name",
     "source": "https://charm.li/Nissan-Datsun/1997/Sentra%20XE%20L4-1597cc%201.6L%20DOHC%20MFI%20%28GA16DE%29/Repair%20and%20Diagnosis/A%20L%20L%20%20Diagnostic%20Trouble%20Codes%20%28%20DTC%20%29/Testing%20and%20Inspection/P%20Code%20Charts/P0340/"
+  },
+  "ecu.toyota-4age-20v": {
+    "nameTextUid": "text.ecu.toyota-4age-20v.name",
+    "source": "https://www.sq-engineering.com/wp-content/uploads/2018/11/bt8-fi-fuel-injection.pdf"
   }
 }

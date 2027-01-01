@@ -1,3 +1,4 @@
+import {vvtResult} from './vvtWork';
 import {ckpStatus,ckpSignalPresent,ckpMonitor,isNissanCkp} from './ckpWork';
 import {generatorUpgradeCost,generatorUpgradeResult} from './generatorUpgrade';
 import {ignitionUpgradeCost,ignitionUpgradeResult} from './ignitionUpgrade';
@@ -87,6 +88,7 @@ function publicStage(s:GameState):Data|undefined{
  if(s.generatorUpgradeWork){const r=generatorUpgradeResult(s);return {open:s.generatorUpgradeWork.open,installed:s.generatorUpgradeWork.installed.length,connected:s.generatorUpgradeWork.connected.length,cost:generatorUpgradeCost(s.generatorUpgradeWork),mode:s.chargeMode||'off',output:r.output,net:r.net,lamp:r.lamp};}
  if(s.ignitionUpgradeWork)return {open:s.ignitionUpgradeWork.open,removed:s.ignitionUpgradeWork.removed.length,installed:s.ignitionUpgradeWork.installed.length,connected:s.ignitionUpgradeWork.connected.length,cost:ignitionUpgradeCost(s.ignitionUpgradeWork),status:ignitionUpgradeResult(s)};
  if(s.relayUpgradeWork)return {open:s.relayUpgradeWork.open,groundOpen:s.relayUpgradeWork.groundOpen,installed:s.relayUpgradeWork.installed,partCount:Object.keys(s.relayUpgradeWork.parts).length,connections:s.relayUpgradeWork.links.length,cost:relayUpgradeCost(s.relayUpgradeWork),lampVoltage:relayUpgradeVoltage(s).lamp};
+ if(s.vvtWork){const w=s.vvtWork,r=vvtResult(w,!!s.isolated);return {stage:w.removed?'removed':'assembled',target:w.removed,mode:w.mode,connected:!w.unplugged,status:r.active?'running':'stopped',command:r.requested,phase:r.phase,value:r.torque};}
  if(s.ckpWork){const w=s.ckpWork;return {stage:w.removed?'removed':'assembled',target:w.removed,status:ckpStatus(s),...(isNissanCkp(s.variant)?{monitor:ckpMonitor(s)}:{}),mode:w.lead,point:w[w.lead],meterHeld:w.held,...(w.held&&s.lights&&!s.isolated?{...(w.A?{channelA:ckpSignalPresent(w,w.A,true,s.variant)?'signal':'flat'}:{}),...(w.B?{channelB:ckpSignalPresent(w,w.B,true,s.variant)?'signal':'flat'}:{})}:{})};}
  if(s.mappedWork){const w=s.mappedWork;return {stage:w.removed?'removed':'assembled',target:w.removed,status:mappedStatus(w),mode:w.mode,meterHeld:w.meterHeld,...(w.scannerConnected?{temp:w.heat,value:mappedTarget(w),point:'engine',command:mappedRequest(w)}:{}),...(w.meterPoint?{observed:mappedReading(w),...(w.meterPoint==='circuit'?{relative:mappedCurrent(w)}:{})}:{})};}
  if(s.keWork)return {target:s.keWork.removed,stage:s.keWork.removed?'removed':'assembled',status:s.keWork.engine,temp:s.keWork.temperature,connected:s.keWork.connected,meterHeld:s.keWork.held,...(s.keWork.connected?{value:kePressure(s.keWork)}:{})};

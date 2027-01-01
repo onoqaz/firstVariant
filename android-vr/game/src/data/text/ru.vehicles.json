@@ -81,5 +81,12 @@
   "text.engine.nissan-ga16de-1997.name": "GA16DE · 1,6 DOHC, 16 клапанов",
   "text.engine.nissan-ga16de-1997.service-source": "Nissan, описание CKP (OBD), Sentra XE 1997",
   "text.ecu.nissan-eccs-ga16de.name": "Nissan ECCS · GA16DE 1997 (OBD-II)",
-  "text.gearbox.nissan-ga16de-4at.name": "4-ступенчатая АКПП, электронное управление, передний привод"
+  "text.gearbox.nissan-ga16de-4at.name": "4-ступенчатая АКПП, электронное управление, передний привод",
+  "text.vehicle.model.toyota-ae111-bzr.name": "Toyota Sprinter Trueno BZ-R (AE111, 1997)",
+  "text.vehicle.model.toyota-ae111-bzr.note": "Японское купе, 4A-GE Blacktop 20 клапанов, четыре индивидуальные дроссельные заслонки с общим впускным ресивером, передний привод, 6-ступенчатая МКПП.",
+  "text.vehicle.model.toyota-ae111-bzr.diagnostics": "Toyota EFI, раннее двухпозиционное VVT впуска; не непрерывное VVT-i. Универсальные OBD-II PID не подтверждены.",
+  "text.engine.toyota-4age-20v.name": "4A-GE · Blacktop DOHC 20V, EFI",
+  "text.engine.toyota-4age-20v.service-source": "Toyota 4A-GE 20V · FI-56, клапан управления фазами",
+  "text.ecu.toyota-4age-20v.name": "Toyota EFI · 4A-GE 20V (номер блока не установлен)",
+  "text.gearbox.toyota-ae111-6mt.name": "6-ступенчатая МКПП · передний привод"
 }

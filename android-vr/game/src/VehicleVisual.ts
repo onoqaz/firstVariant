@@ -96,17 +96,18 @@ export function addWorkshopVehicleShell(car:T.Group){
  const sidePoint=(sign:number,z:number,y:number):V3=>[sign*(.738-.125*(y-.89)/.49),y,z];
  const sideQuad=(sign:number,mat:T.Material,za:number,zb:number,ztb:number,zta:number,lo=.91,hi=1.35,parent:T.Object3D=car)=>
   face(parent,mat,sidePoint(sign,za,lo),sidePoint(sign,zb,lo),sidePoint(sign,ztb,hi),sidePoint(sign,zta,hi));
+ const sedanDoor=new T.Group();car.add(sedanDoor);
  for(const sign of [-1,1]){
   sideQuad(sign,frame,.37,.28,-.12,-.04);
   sideQuad(sign,frame,-.49,-.60,-.63,-.53);
   if(sign>0)sideQuad(sign,glass,.27,-.49,-.53,-.12);
   // Physical door divisions/handles; no marker IDs or selectable hit areas are moved.
-  for(const z of [.39,-.55])box(sign*.89,.61,z,.014,.38,.015,trim);
+  box(sign*.89,.61,.39,.014,.38,.015,trim);box(sign*.89,.61,-.55,.014,.38,.015,trim,sedanDoor);
   box(sign*.89,.78,-1.34,.014,.13,.016,trim);
   // Restrained protective side moulding, inside the pre-existing vehicle envelope.
   box(sign*.887,.52,0,.014,.045,1.47,moulding);
-  box(sign*.89,.77,-.36,.028,.038,.145,steel);
-  box(sign*.89,.77,-1.00,.028,.038,.145,steel);
+  box(sign*.89,.77,-.36,.028,.038,.145,steel,sedanDoor);
+  box(sign*.89,.77,-1.00,.028,.038,.145,steel,sedanDoor);
   box(sign*.90,1.00,.17,.20,.115,.155,trim);
   box(sign*.93,1.00,.084,.13,.080,.020,steel);
  }
@@ -114,6 +115,8 @@ export function addWorkshopVehicleShell(car:T.Group){
  // its moving glass, engine bay, all wheels, bumper and lamps never move.
  // Rebuild the small rear group once per actual change; dispose old geometry
  // (materials are shared with the permanent structure, never disposed here).
+ const coupeDoor=new T.Group();car.add(coupeDoor);coupeDoor.visible=false;
+ for(const sign of [-1,1]){box(sign*.89,.61,-.94,.014,.38,.015,trim,coupeDoor);box(sign*.89,.77,-.78,.028,.038,.145,steel,coupeDoor);}
  const rearCabin=new T.Group();car.add(rearCabin);
  let activeProfile:BodyProfile|undefined;
  function setBodyProfile(id:BodyProfile){
@@ -123,7 +126,7 @@ export function addWorkshopVehicleShell(car:T.Group){
    rearCabin.remove(part);if(part instanceof T.Mesh)part.geometry.dispose();
   }
   const profile=BODY_PROFILES[id],frontRoofZ=-.04;
-  rearCabin.name='vehicle-cabin-rear.'+id;
+  rearCabin.name='vehicle-cabin-rear.'+id;coupeDoor.visible=id==='coupe';sedanDoor.visible=!coupeDoor.visible;
   roofPaint.position.z=(frontRoofZ+profile.roofRearZ)/2;
   roofPaint.scale.z=(frontRoofZ-profile.roofRearZ)/1.10;
   const lo=profile.rearWindowLowerZ,hi=profile.rearWindowUpperZ;
@@ -268,8 +271,23 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-1.989,1.79,.18,.13,bodyMaterial,nissanTrim);
  box(0,.67,-2.03,.36,.10,.019,reverseLamp,nissanTrim);
+ const toyotaTrim=new T.Group();toyotaTrim.name='toyota-ae111-coupe-fascia';car.add(toyotaTrim);toyotaTrim.visible=false;
+ box(0,.48,1.99,1.77,.22,.14,bodyMaterial,toyotaTrim);
+ box(0,.50,2.061,1.17,.105,.027,trim,toyotaTrim);
+ box(0,.71,1.991,.52,.09,.035,trim,toyotaTrim);
+ box(0,.712,2.023,.06,.056,.015,steel,toyotaTrim);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const lens=box(sign*.58,.72,2.012,.48,.115,.047,lamp.material,toyotaTrim);lens.rotation.z=sign*.10;
+  box(sign*.80,.68,2.014,.13,.069,.034,material('#b98b47',.45),toyotaTrim);
+  box(sign*.61,.68,-2.014,.47,.145,.055,rearLamp,toyotaTrim);
+  box(sign*.60,.696,-2.043,.40,.048,.018,material('#b78c5d',.42),toyotaTrim);
+  box(sign*.43,.643,-2.040,.12,.045,.018,reverseLamp,toyotaTrim);
+ }
+ box(0,.48,-1.99,1.78,.19,.14,bodyMaterial,toyotaTrim);
+ box(0,.94,-1.77,1.32,.044,.14,bodyMaterial,toyotaTrim);
+ for(const x of [-.44,.44])box(x,.87,-1.77,.075,.11,.11,trim,toyotaTrim);
  const setVisualStyle=(style:VehicleVisualStyle)=>{
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';
+  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
  };
@@ -308,7 +326,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  round(-.19,1.127,1.70,.042,.026,brass);
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
- const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group(),nissanCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore,nissanCore);nissanCore.name='ga16de-eccs-optical-distributor';nissanCore.visible=false;vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
+ const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group(),nissanCore=new T.Group(),toyotaCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore,nissanCore,toyotaCore);toyotaCore.name='4age-blacktop-20v-itb';toyotaCore.visible=false;nissanCore.name='ga16de-eccs-optical-distributor';nissanCore.visible=false;vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
  const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
@@ -432,6 +450,26 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  coreBox(nissanCore,-.38,1.26,1.34,.085,.047,.065,rubber);
  const diagnosticWire=new T.CatmullRomCurve3([new T.Vector3(-.38,1.28,1.34),new T.Vector3(-.45,1.24,1.17),new T.Vector3(-.48,1.25,.58)]);
  add(nissanCore,new T.TubeGeometry(diagnosticWire,12,.012,6,false),rubber);
+ // Stylized transverse 4A-GE 20V Blacktop: dark cam cover,
+ // four individual throttle bodies, shared intake plenum, external ignition.
+ coreBox(toyotaCore,-.03,.99,.89,.78,.24,.45,steel);
+ coreBox(toyotaCore,-.03,1.13,.90,.72,.15,.43,aluminium);
+ coreBox(toyotaCore,-.03,1.255,.87,.68,.14,.35,dark);
+ for(let i=0;i<7;i++)coreBox(toyotaCore,-.30+i*.094,1.33,.88,.021,.012,.29,steel);
+ for(let i=0;i<4;i++){
+  const x=-.29+i*.17;
+  coreBox(toyotaCore,x,1.17,1.15,.135,.115,.19,aluminium);
+  const throat=coreRound(toyotaCore,x,1.19,1.28,.052,.075,steel);throat.rotation.x=Math.PI/2;
+  const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.18,1.30),new T.Vector3(x,1.24,1.36),new T.Vector3(x,1.19,1.44)]);
+  add(toyotaCore,new T.TubeGeometry(runner,8,.041,9,false),aluminium);
+  coreRound(toyotaCore,x,1.33,.85,.025,.028,dark);
+ }
+ coreBox(toyotaCore,-.03,1.18,1.49,.70,.17,.16,dark);
+ coreBox(toyotaCore,-.03,1.25,1.22,.64,.027,.032,brass);
+ coreRound(toyotaCore,.42,1.21,.82,.092,.083,dark);
+ coreBox(toyotaCore,.47,1.13,.65,.14,.09,.14,dark);
+ const valve=coreRound(toyotaCore,-.37,1.30,1.56,.05,.15,aluminium);valve.rotation.z=Math.PI/2;
+ coreBox(toyotaCore,-.37,1.36,1.47,.10,.045,.07,dark);
  // A shaped, non-interactive hose is visibly a hose rather than a cube.
  const hose=new T.CatmullRomCurve3([new T.Vector3(-.47,1.13,1.29),new T.Vector3(-.50,1.10,1.47),new T.Vector3(-.35,1.045,1.65),new T.Vector3(-.22,1.045,1.68)]);
  add(g,new T.TubeGeometry(hose,12,.032,6,false),rubber);
@@ -448,5 +486,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14';genericCore.visible=!rp&&!ke&&!bfq&&!vaz&&!nissan;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111';genericCore.visible=!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;};
 }

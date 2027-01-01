@@ -244,5 +244,14 @@
         "uid": "order.0040"
       }
     ]
+  },
+  {
+    "name": "vvt",
+    "spec": "vvt.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0041"
+      }
+    ]
   }
 ]

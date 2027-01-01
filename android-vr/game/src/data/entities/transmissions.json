@@ -23,5 +23,10 @@
     "nameTextUid": "text.gearbox.nissan-ga16de-4at.name",
     "source": "https://usa.nissannews.com/en-US/releases/1997-nissan-sentra-press-kit?lang=en-US",
     "kind": "automatic"
+  },
+  "gearbox.toyota-ae111-6mt": {
+    "nameTextUid": "text.gearbox.toyota-ae111-6mt.name",
+    "source": "https://toyota.jp/ucar/catalog/brand-TOYOTA/car-SPRINTER_TRUENO/199704/1002351/",
+    "kind": "manual"
   }
 }

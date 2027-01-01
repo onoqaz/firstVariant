@@ -198,5 +198,10 @@
     "seed": 39,
     "caseId": "L2-CKP-B",
     "fault": "nissanObdCkpOpen"
+  },
+  "order.0041": {
+    "seed": 40,
+    "caseId": "L2-VVT-A",
+    "fault": "toyotaVvtCoilOpen"
   }
 }

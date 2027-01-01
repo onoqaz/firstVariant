@@ -111,7 +111,8 @@
       "ckpCrank": true,
       "sensorServiceMode": true,
       "servicePower": true,
-      "ntcSnapshot": true
+      "ntcSnapshot": true,
+      "vvtWork": true
     },
     "ui": {
       "tab": true,
@@ -189,7 +190,8 @@
     "advancedLab": true,
     "sandboxDrive": true,
     "keService": true,
-    "mappedService": true
+    "mappedService": true,
+    "vvtService": true
   },
   "sandboxViews": [
     "overview",
