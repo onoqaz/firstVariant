@@ -1,34 +1,10 @@
 {
   "schema": 1,
-  "profile": "W211-legacy-real-cars-remaining",
+  "profile": "W211-L-mixture-layout-requalification",
   "families": {
     "mixture": [
       "order.0010",
       "order.0011"
-    ],
-    "signal": [
-      "order.0012",
-      "order.0013"
-    ],
-    "sleep": [
-      "order.0014",
-      "order.0015"
-    ],
-    "body": [
-      "order.0018",
-      "order.0019"
-    ],
-    "sensor": [
-      "order.0020",
-      "order.0021"
-    ],
-    "ntc": [
-      "order.0022",
-      "order.0023"
-    ],
-    "timing": [
-      "order.0024",
-      "order.0025"
     ]
   },
   "systems": {},
