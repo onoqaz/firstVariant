@@ -62,3 +62,28 @@ test('Whole vehicle charging: RP integrated regulator and independent load',asyn
  await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','13.90 В');await pair(c,'batteryMinus','batteryPlus','0.12 В','ac');await testInfo.attach('rp-loaded-charge-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle charging: W201 generator and battery branch currents differ',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.w201.charge.regulator');
+ await debugSandboxCase(page,index,'Не хватает зарядки','vehicle.model.mb-w201-190e');const normal=await playerSlots(page);
+ await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('Bosch 0 120 489 556 · 55 А');await expect(id('sandbox-charging')).not.toContainText('для RP');await expect(id('sandbox-zone-lighting')).toHaveCount(0);
+ await meter(c);await pair(c,'batteryPlus','batteryMinus','12.60 В');
+ await tap('sandbox-start');await state('running');await expect(id('lab-meter-reading')).toHaveText('12.90 В');
+ await tap('sandbox-charge-load');await expect(id('lab-meter-reading')).toHaveText('12.30 В');
+ await pair(c,'generatorPlus','engineGround','12.40 В');await pair(c,'batteryMinus','batteryPlus','0.12 В','ac');
+ const clamp=async wire=>{await tap('sandbox-clamp-'+wire);await expect(id('lab-meter-reading')).toContainText('А');return parseFloat(await id('lab-meter-reading').textContent());};
+ await tap('lab-mode-clamp');const lowGen=await clamp('generatorOutput'),lowBatt=await clamp('batteryCharge');expect(lowBatt).toBeCloseTo(-1.5,2);expect(lowGen).toBeGreaterThan(0);expect(lowGen-lowBatt).toBeCloseTo(5+12.3*.25,1);
+ await testInfo.attach('w201-battery-discharging',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await message('Зарядка ещё не восстановлена');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('charge-open');await tap('charge-part-rectifier');await tap('charge-replace');await tap('charge-close');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-charge-load');
+ await pair(c,'batteryPlus','batteryMinus','12.30 В');await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('charge-open');await tap('charge-part-regulator');await testInfo.attach('w201-regulator-removed',{body:await page.screenshot(),contentType:'image/png'});await tap('charge-replace');await tap('charge-close');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-charge-load');
+ await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','13.90 В');await pair(c,'batteryMinus','batteryPlus','0.12 В','ac');await tap('lab-mode-clamp');
+ const goodGen=await clamp('generatorOutput');await testInfo.attach('w201-generator-output',{body:await page.screenshot(),contentType:'image/png'});
+ const goodBatt=await clamp('batteryCharge');await testInfo.attach('w201-battery-charging',{body:await page.screenshot(),contentType:'image/png'});
+ expect(goodGen).toBeCloseTo(14.45,2);expect(goodBatt).toBeCloseTo(6,2);expect(goodGen-goodBatt).toBeCloseTo(5+13.8*.25,2);
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');await expect(id('sandbox-done')).toContainText('без награды');
+ expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

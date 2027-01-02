@@ -1,0 +1,12 @@
+{
+ "uid":"event.w233-w201-charge",
+ "entity":"vehicle.model.mb-w201-190e",
+ "op":2,
+ "state":"active",
+ "summary":"W201 M102: третий случай полигона, 55 A совместимый Bosch, общие IntegratedChargeRepair/chargeBranchCurrents и модель двух ветвей тока. Подписи каталога из профиля, общая обратная связь.",
+ "reason":"Ток АКБ и генератора отличаются на ток потребителей; под нагрузкой неисправный регулятор может оставить разряд АКБ. Источник Mercedes 15-600 и применимость варианта AS-PL.",
+ "ref":"ce7a06e10ef4cb9152f37fcee741d460aa4ede20",
+ "related":["sandbox.w201.charge.regulator","course.module-05","work.game.declarative-ecs"],
+ "next":"TD-17: lazy contextual sandbox popup с существующим DeferredPanel и фактической recovery/первой загрузкой.",
+ "at":"2027-01-02T05:34:00Z"
+}

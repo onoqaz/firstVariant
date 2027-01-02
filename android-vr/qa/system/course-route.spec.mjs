@@ -94,6 +94,10 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await testInfo.attach('course-figure-zoom-narrow',{body:await page.screenshot(),contentType:'image/png'});
  await figure.getByRole('button',{name:'Уменьшить',exact:true}).tap();
  await expect(core).toContainText('Ford Focus II: Smart Charge и резервный режим');
+ const w201Heading=material.getByRole('heading',{name:'Mercedes W201 (M102): обороты при проверке генератора',exact:true});
+ await w201Heading.scrollIntoViewIfNeeded();await expect(w201Heading).toBeVisible();
+ await expect(material.getByTestId('course-source-text')).toContainText('ток генератора — сумма токов потребителей и батареи');
+ await testInfo.attach('m05-w201-charging',{body:await page.screenshot(),contentType:'image/png'});
  const smartFig=core.locator('[data-course-figure="module_05/fig_07_ford_smart_charge.svg"]');await smartFig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>smartFig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
  await smartFig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(smartFig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m05-smart-charge',{body:await page.screenshot(),contentType:'image/png'});await smartFig.getByRole('button',{name:'Уменьшить',exact:true}).tap();
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});

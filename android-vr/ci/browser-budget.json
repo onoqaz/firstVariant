@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "profile": "W232-ke-relay",
-  "families": {"ke": ["order.0037"]},
+  "profile": "W233-w201-charging",
+  "families": {},
   "systems": {
     "course-route": ["all"],
     "sandbox-ke": ["all"],
-    "sandbox-focused": ["all"]
+    "sandbox-charging": ["w201", "rp", "regulator"]
   },
   "smoke": true,
   "course": "none"

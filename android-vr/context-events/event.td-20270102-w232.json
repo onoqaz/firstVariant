@@ -1,0 +1,14 @@
+{
+  "uid": "event.td-20270102-w232",
+  "entity": "work.game.declarative-ecs",
+  "op": 2,
+  "state": "active",
+  "summary": "Ревизия W232: рост cold JS, статический импорт полигона, общий компонентный lifecycle, отдельный вход TD/пуск, chargeSpec.",
+  "reason": "Точные blob refs/размеры и actual W232 proof. Приоритет — маленькие обратимые пакеты, без отдельного CI для документа.",
+  "ref": "ce7a06e10ef4cb9152f37fcee741d460aa4ede20",
+  "related": [
+    "sandbox.w201.noStart.pumpRelay"
+  ],
+  "next": "TD-19 при W233; TD-17 lazy popup и TD-18 перед TD dropout; TD-16/11 один leaf в очередном пакете.",
+  "at": "2027-01-02T05:20:00Z"
+}

@@ -785,6 +785,25 @@
       "vehicleModelUid": "vehicle.model.mb-w201-190e",
       "keRetentionFault": null,
       "kePumpRelayOpen": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.w201.charge.regulator",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "charge",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": "chargeControl",
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.mb-w201-190e",
+      "keRetentionFault": null,
+      "kePumpRelayOpen": false
     }
   ],
   "nodes": {
@@ -1208,7 +1227,11 @@
         "rectifier": "036 903 359 H",
         "loadConductance": 0.25,
         "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=6",
-        "componentSource": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=4"
+        "componentSource": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=4",
+        "sourceLabelTextUid": "text.sandbox.charge.rpCatalog",
+        "componentSourceLabelTextUid": "text.sandbox.charge.rpComponents",
+        "loadCurrentBaseA": 5,
+        "batteryAcceptanceOhms": 0.2
       },
       "coolingSpec": {
         "fan": "AEG 165 959 455 T",
@@ -1256,11 +1279,12 @@
       "systems": [
         "starting",
         "ignition",
+        "charging",
         "mechanical",
         "fuel",
         "air"
       ],
-      "charging": "unmodelled",
+      "charging": "integrated-regulator",
       "lighting": "unmodelled",
       "cooling": "unmodelled",
       "source": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
@@ -1287,6 +1311,20 @@
         },
         "source": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=27",
         "scope": "functional simulated supply/control/output, not OEM connector pins"
+      },
+      "chargeSpec": {
+        "generator": "Bosch 0 120 489 556",
+        "ratedCurrent": 55,
+        "regulator": "Регулятор со щётками",
+        "rectifier": "Выпрямительный блок",
+        "loadConductance": 0.25,
+        "loadCurrentBaseA": 5,
+        "batteryAcceptanceOhms": 0.2,
+        "source": "https://as-pl.com/en/tcar/MERCEDES-BENZ/190_(W201)/M102.962/E_2.0_(201.024)",
+        "componentSource": "https://as-pl.com/en/u/0986032800",
+        "serviceSource": "https://mb201-124.eu/public/random/service/w201/service_manuals/W201/w201CD1/PDF/10003.pdf#page=3",
+        "sourceLabelTextUid": "text.sandbox.charge.w201Catalog",
+        "componentSourceLabelTextUid": "text.sandbox.charge.w201Components"
       }
     }
   }

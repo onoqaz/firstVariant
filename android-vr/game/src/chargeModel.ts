@@ -9,6 +9,19 @@ export const chargeRepairPart=(fault:ChargeFault)=>fixture.faults[fault].repairP
 export function chargeFixture(fault:ChargeFault,repaired:boolean,mode:ChargeMode){
  return mode==='off'?fixture.off:(repaired?fixture.healthy:fixture.faults[fault])[mode];
 }
+// Signed branch currents of the same fictional DC source, not OEM current limits.
+// The battery absorbs positive current; a bus below EMF discharges the battery.
+// Kirchhoff: I_gen = I_consumers + I_battery. No separate hidden instrument state.
+export const CHARGE_WIRES=['generatorOutput','batteryCharge'] as const;
+export function chargeBranchCurrents({running,powered,voltage,emf,accessoryConductance,starterCurrent,baseDemand,acceptanceOhms}:{running:boolean;powered:boolean;voltage:number;emf:number;accessoryConductance:number;starterCurrent:number;baseDemand:number;acceptanceOhms:number}){
+ if(!powered)return {generatorOutput:0,batteryCharge:0};
+ if(!running)return {generatorOutput:0,batteryCharge:-(starterCurrent+voltage*accessoryConductance)};
+ const consumption=baseDemand+voltage*accessoryConductance;
+ // Bounded by consumption so a running alternator cannot absorb current
+ // through its rectifier in this simple represented operating range.
+ const batteryCharge=Math.max(-consumption,(voltage-emf)/acceptanceOhms);
+ return {generatorOutput:consumption+batteryCharge,batteryCharge};
+}
 export function chargeWave(fault:ChargeFault,repaired:boolean,mode:ChargeMode,t:number):number{
  const f=chargeFixture(fault,repaired,mode);
  if(mode==='off')return 0;

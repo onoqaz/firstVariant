@@ -63,6 +63,7 @@ COOLING_CASES={
  "radiator":"Whole vehicle cooling: restricted radiator, independent flow and functional replacement",
 }
 CHARGING_CASES={
+ "w201":"Whole vehicle charging: W201 generator and battery branch currents differ",
  "rp":"Whole vehicle charging: RP integrated regulator and independent load",
  "regulator":"Whole vehicle charging: manual loaded voltage and external regulator replacement",
  "healthy":"Whole vehicle charging: normal charging independent of rough running",
