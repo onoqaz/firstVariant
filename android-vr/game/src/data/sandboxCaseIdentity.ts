@@ -1,6 +1,7 @@
 import data from './diagnosticSandbox.json';
 import {modelFor,type VehicleModelUid} from './vehicleCatalog';
 import {text,type TextUid} from './texts';
+import type {ElectricCoolingSpec} from '../coolingWork';
 
 // Frozen W175 positional save migration. Never derive this list from the
 // current order: inserting/reordering cases must not change an old save.
@@ -63,7 +64,9 @@ export function resolveSandboxIdentity(raw:unknown):{caseUid:string;index:number
 
 export const sandboxRpmSignal=(s?:CaseSelection)=>{const a=sandboxArchitecture(s);return 'rpmSignal' in a?a.rpmSignal:null;};
 export const sandboxUsesMpi=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.port-injection';
-export function sandboxMpiSpec(s?:CaseSelection){const a=sandboxArchitecture(s);return 'mpiSpec' in a?a.mpiSpec:null;}
+export type SandboxMpiSpec={ecu:string;module:string;injectionPairs:number[][];ignitionPairs:number[][];fuelSource:string;ignitionSource:string;fuelSourceLabel?:string;ignitionSourceLabel?:string;commandHarness?:boolean};
+export function sandboxMpiSpec(s?:CaseSelection):SandboxMpiSpec|null{const a=sandboxArchitecture(s);return 'mpiSpec' in a?a.mpiSpec:null;}
+export const sandboxMappedCooling=(s?:CaseSelection)=>sandboxArchitecture(s).cooling==='mapped-thermostat';
 export const sandboxUsesMono=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.central-injection';
 export const sandboxUsesCarb=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.carburetor';
 export const sandboxUsesKe=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.ke-jetronic';
@@ -76,7 +79,7 @@ export function sandboxIntegratedCharge(state?:CaseSelection){
  return a.charging==='integrated-regulator'&&'chargeSpec' in a?a.chargeSpec:null;
 }
 
-export function sandboxElectricCooling(state?:CaseSelection){
+export function sandboxElectricCooling(state?:CaseSelection):ElectricCoolingSpec|null{
  const a=sandboxArchitecture(state);
  return (a.cooling==='electric-thermoswitch'||a.cooling==='electromagnetic-clutch'||a.cooling==='ecu-relay')&&'coolingSpec' in a?a.coolingSpec:null;
 }

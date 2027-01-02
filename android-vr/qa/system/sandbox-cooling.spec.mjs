@@ -123,3 +123,25 @@ test('Whole vehicle cooling: VAZ-2111 ECU command does not prove relay power out
  await cycle(c,1);await heat(c,74);await message('Температура стабилизировалась');await measure('fanOutput','fanGround','13.80 В');await tap('lab-mode-clamp');await tap('sandbox-clamp-fanMotor');await expect(id('lab-meter-reading')).toHaveText('5.52 А');
  await testInfo.attach('vaz2111-fan-recovered',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle cooling: BFQ mapped thermostat command without current, connector repair',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const catalog=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ await debugSandboxCase(page,catalog.cases.findIndex(x=>x.uid==='sandbox.skodaBfq.overheat.heaterConnector'),'Мотор греется','vehicle.model.skoda-octavia-a4-bfq');const normal=await playerSlots(page);
+ await tap('sandbox-start');await state('running');await tap('sandbox-zone-cooling');await expect(id('sandbox-mapped-cooling')).toBeVisible();await expect(id('sandbox-electric-fan')).toHaveCount(0);
+ await tap('bag-open-panel');await tap('bag-mapped-scanner');await tap('bag-open-panel');await tap('bag-meter');await tap('mapped-scanner');
+ const current=async(value)=>{await tap('lab-mode-clamp');await tap('sandbox-clamp-mappedHeater');await expect(id('lab-meter-reading')).toHaveText(value);};
+ const status=async(value)=>expect(id('mapped-output')).toHaveAttribute('data-state',value);
+ await tap('mapped-cycle');await status('normal');await expect(id('mapped-g62')).toHaveText('85');await expect(id('mapped-request')).toHaveText('Нет');await current('0.00 А');
+ await tap('sandbox-regime-raised');await tap('mapped-cycle');await status('high');await expect(id('mapped-target')).toHaveText('65');await expect(id('mapped-g62')).toHaveText('93');await expect(id('mapped-g83')).toHaveText('50');await expect(id('mapped-outlet')).toHaveText('50');await expect(id('mapped-request')).toHaveText('Есть');await current('0.00 А');
+ await id('mapped-scan').scrollIntoViewIfNeeded();await testInfo.attach('bfq-thermal-command-no-current',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('mapped-scanner');await tap('sandbox-finish');await message('Мотор ещё не держит');
+ const stopCold=async()=>{await tap('sandbox-start');await state('stopped');await tap('mapped-cool');await expect(id('mapped-heat')).toHaveText('20');await tap('sandbox-power');};
+ const resistance=async(value)=>{await tap('lab-mode-ohm');await tap('lab-diagram-mappedTestA');await tap('lab-diagram-mappedTestB');await expect(id('lab-meter-reading')).toHaveText(value);await tap('lab-mode-off');};
+ const load=async()=>{await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-regime-raised');await tap('mapped-cycle');};
+ await stopCold();await tap('mapped-part-thermostat');await resistance('15.00 Ом');await tap('mapped-replace');await load();await status('high');
+ await stopCold();await tap('mapped-part-connector');await tap('lab-mode-ohm');await tap('lab-diagram-mappedTestA');await tap('lab-diagram-mappedTestB');await expect(id('lab-meter-reading')).toHaveText('OL');await testInfo.attach('bfq-mapped-connector-open',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('mapped-reinstall');await load();await status('high');
+ await stopCold();await tap('mapped-part-connector');await tap('mapped-replace');await load();await status('normal');await tap('mapped-scanner');await expect(id('mapped-g62')).toHaveText('63');await expect(id('mapped-g83')).toHaveText('38');await expect(id('mapped-request')).toHaveText('Есть');await tap('lab-mode-clamp');await tap('sandbox-clamp-mappedHeater');await expect(id('lab-meter-reading')).toHaveText(/0\.[1-9]\d А/);
+ await id('mapped-scan').scrollIntoViewIfNeeded();await testInfo.attach('bfq-mapped-thermal-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('mapped-scanner');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

@@ -63,6 +63,7 @@ MOBILE_CASES={
  "m43":"genuine M43 checkpoint: touch two scope cursors and record angle",
 }
 COOLING_CASES={
+ "bfq":"Whole vehicle cooling: BFQ mapped thermostat command without current, connector repair",
  "vaz2111":"Whole vehicle cooling: VAZ-2111 ECU command does not prove relay power output",
  "w201":"Whole vehicle cooling: W201 energized clutch does not prove fan drive",
  "rp":"Whole vehicle cooling: RP radiator-side thermoswitch and electric fan",

@@ -1,0 +1,16 @@
+{
+  "uid": "event.w251-bfq-mapped-cooling",
+  "entity": "vehicle.model.skoda-octavia-a4-bfq",
+  "op": 2,
+  "state": "active",
+  "summary": "Шестая зона BFQ: F265, управляющая команда, ток, открытие контура, два температурных канала.",
+  "reason": "AVU/BFQ руководство Škoda: нагрев воскового элемента отдельно от клапана; обрыв контакта разъёма и исправный термостат. Общий mappedCooling, thermalBalance и LabMeter.",
+  "ref": "67ae09ffd227db62806b74dcf15a3f4866dab98c",
+  "related": [
+    "sandbox.skodaBfq.overheat.heaterConnector",
+    "order.0038",
+    "course.module-14"
+  ],
+  "next": "Браузер: команда без тока, исправная снятая деталь, неправильная замена не помогает, OL разъёма, восстановленный ток и температура; A82 M14.",
+  "at": "2027-01-02T12:30:00Z"
+}

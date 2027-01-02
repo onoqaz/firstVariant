@@ -10,14 +10,17 @@ export type MappedWork={heat:number;inlet:number;outlet:number;flow:number;stabl
 export type MappedAction={type:'take'|'return'|'connect'|'disconnect';tool:MappedTool}|{type:'mode';mode:Mode}|{type:'cycle'|'cool'|'replace'|'reinstall'}|{type:'remove';part:MappedPart};
 export const mappedParts=Object.keys(data.parts) as MappedPart[];
 export const isMappedCase=(f:Fault)=>f==='mappedHeaterOpen';
-export const mappedInitial=():MappedWork=>({heat:data.ambient,inlet:data.ambient,outlet:data.ambient,flow:0,stable:false,mode:'idle',engine:false,parts:{thermostat:'open',connector:'conductive'},removed:null,scannerHeld:false,scannerConnected:false,meterHeld:false,meterPoint:null});
+export const mappedInitial=(fault:MappedPart|null='thermostat'):MappedWork=>({heat:data.ambient,inlet:data.ambient,outlet:data.ambient,flow:0,stable:false,mode:'idle',engine:false,parts:{thermostat:fault==='thermostat'?'open':'conductive',connector:fault==='connector'?'open':'conductive'},removed:null,scannerHeld:false,scannerConnected:false,meterHeld:false,meterPoint:null});
 export const mappedTarget=(w:MappedWork)=>data[w.mode].target;
 // The controller calls for additional wax heat only when needed in load mode.
 export const mappedRequest=(w:MappedWork)=>w.engine&&w.mode==='load'&&w.heat>=mappedTarget(w)-8;
 export const mappedCurrent=(w:MappedWork)=>mappedRequest(w)&&!w.removed&&mappedParts.every(p=>w.parts[p]==='conductive')?100:0;
 export const mappedValve=(w:MappedWork)=>thermalValve(w.heat+data.waxBoost*mappedCurrent(w)/100,data.openingStart,data.openingFull);
 export const mappedReading=(w:MappedWork)=>w.meterPoint==='part'&&w.removed?w.parts[w.removed]==='open'?'OL':'Цепь замкнута':w.meterPoint==='circuit'?mappedCurrent(w)+' %':'— —';
-export const mappedReady=(s:GameState)=>!!s.mappedWork&&s.lights&&s.mappedWork.engine&&s.mappedWork.mode==='load'&&s.mappedWork.stable&&Math.abs(s.mappedWork.heat-mappedTarget(s.mappedWork))<=data.tolerance&&s.mappedWork.flow>0&&!s.mappedWork.removed&&!s.mappedWork.meterPoint&&!s.mappedWork.scannerConnected&&!s.isolated;
+// A single modeled nominal resistance; it is illustrative, not a factory spec.
+export const mappedPartOhms=(w:MappedWork)=>!w.removed||w.parts[w.removed]==='open'?null:w.removed==='thermostat'?data.heaterOhms:0;
+export const mappedThermalReady=(w:MappedWork)=>w.engine&&w.mode==='load'&&w.stable&&Math.abs(w.heat-mappedTarget(w))<=data.tolerance&&w.flow>0&&!w.removed&&!w.meterPoint&&!w.scannerConnected;
+export const mappedReady=(s:GameState)=>!!s.mappedWork&&s.lights&&mappedThermalReady(s.mappedWork)&&!s.isolated;
 export const mappedStatus=(w:MappedWork)=>w.heat>=data.limit?'limit':!w.engine?'stopped':w.stable?(Math.abs(w.heat-mappedTarget(w))<=data.tolerance?'normal':'high'):'running';
 export const mappedStatusText={limit:'Температурный предел · остановка',stopped:'Двигатель остановлен',running:'Двигатель работает',normal:'Температура в пределах цели',high:'Температура выше цели'};
 export function mappedCrank(w:MappedWork,isolated:boolean){

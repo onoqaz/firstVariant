@@ -156,6 +156,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await gaugeHeading.scrollIntoViewIfNeeded();await expect(gaugeHeading).toBeVisible();
  await expect(material.getByTestId('course-source-text')).toContainText('Стрелка на 3 барах не доказывает наличие достаточного давления.');
  await testInfo.attach('m14-w201-oil-gauge',{body:await page.screenshot(),contentType:'image/png'});
+ const vazOil=material.getByRole('heading',{name:'ВАЗ-2111: сигнализатор давления масла и ММ120Д',exact:true});await vazOil.scrollIntoViewIfNeeded();await expect(vazOil).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Погасшая лампа не доказывает достаточное рабочее давление масла.');await testInfo.attach('m14-vaz2111-pressure-warning',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByTestId('course-reader-back').tap({timeout:15000});
  await page.locator('.course-panel .archive-order[data-module-id="06"] > button').tap({timeout:15000});
  await page.getByTestId('course-read-open-06').tap({timeout:15000});

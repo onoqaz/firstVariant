@@ -7,7 +7,7 @@ export const COOLING=data.cooling;
 export type CoolingPart=keyof typeof COOLING.parts;
 export const COOLING_PARTS=Object.keys(COOLING.parts) as CoolingPart[];
 export type CoolingFault=CoolingPart|null;
-export type ElectricCoolingSpec={switchOn:number;switchOff:number;naturalRemoval:number;fanRemoval:number;naturalOutletFraction:number;fanOutletFraction:number;fanConductance:number;coilConductance?:number;drive:string;temperaturePoint:string};
+export type ElectricCoolingSpec={fan:string;control:string;source:string;serviceSource:string;switchOn:number;switchOff:number;naturalRemoval:number;fanRemoval:number;naturalOutletFraction:number;fanOutletFraction:number;fanConductance:number;coilConductance?:number;drive:string;temperaturePoint:string};
 export const coolingParts=(electric?:ElectricCoolingSpec|null)=>COOLING_PARTS.filter(p=>p==='thermostat'||p==='radiator'||!!electric&&(p===(electric.drive==='ecu-relay'?'fanRelay':'fanSwitch')||p===(electric.drive==='clutch'?'fanClutch':'fanMotor')));
 export type ThermalPoint='head'|'inlet'|'outlet';
 const points:ThermalPoint[]=['head','inlet','outlet'];

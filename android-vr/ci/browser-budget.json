@@ -1,16 +1,19 @@
 {
   "schema": 1,
-  "profile": "W250-bfq-mpi-command-a81",
-  "families": {},
+  "profile": "W251-bfq-mapped-cooling-a82",
+  "families": {
+    "mappedcooling": [
+      "order.0038"
+    ]
+  },
   "systems": {
+    "sandbox-cooling": [
+      "bfq",
+      "vaz2111",
+      "rp"
+    ],
     "sandbox-mpi": [
       "all"
-    ],
-    "sandbox-cooling": [
-      "vaz2111"
-    ],
-    "sandbox-lighting": [
-      "vaz2111"
     ],
     "course-route": [
       "all"

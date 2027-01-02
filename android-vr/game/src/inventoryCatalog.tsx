@@ -7,7 +7,7 @@ import {harnessWorldActive,harnessWorldState} from './harnessWorld';
 import {CONNECTOR_TOOLS} from './DoorWork';
 import type {ConnectorTool} from './doorWork';
 import {KE_SERVICE} from './keWork';
-import {sandboxUsesMono,sandboxUsesMpi,sandboxUsesKe} from './data/sandboxCaseIdentity';
+import {sandboxMappedCooling,sandboxUsesMono,sandboxUsesMpi,sandboxUsesKe} from './data/sandboxCaseIdentity';
 import type {SandboxView} from './SandboxVehicle';
 import {text} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
@@ -43,6 +43,7 @@ export function toolGroups(s:GameState,c:Context):ToolGroup[]{
    const monoTools=core.filter(item=>item.id==='meter'||item.id==='tracer');
    monoTools.push(rpmScope);
    monoTools.push({id:'injector',icon:'⊙',label:'Тестер форсунок',held:q=>!!q.sandbox?.injector?.held,accessible:['Взять тестер','Убрать тестер'],disabled:!!s.sandbox.injector?.connected,action:h=>({type:'sandboxWork',action:{type:'injector',action:{type:h?'return':'take'}}})});
+   if(sandboxMappedCooling(s.sandbox))monoTools.push({id:'mapped-scanner',icon:'▣',label:'Сканер Simos',held:q=>!!q.sandbox?.mapped?.scannerHeld,disabled:!!s.sandbox.mapped?.scannerConnected,accessible:['Взять сканер','Убрать сканер'],action:h=>({type:'sandboxWork',action:{type:'mapped',action:{type:h?'return':'take',tool:'scanner'}}})});
    return [{id:'core',items:monoTools}];
   }
   const harness:ToolDescriptor[]=c.sandboxView==='harness'&&s.sandbox.harness?HARNESS_TOOLS.filter(t=>s.sandbox!.harness!.work.phase==='locate'?['receiver','tester','cutters'].includes(t):!['receiver','tester'].includes(t)).map<ToolDescriptor>(t=>({

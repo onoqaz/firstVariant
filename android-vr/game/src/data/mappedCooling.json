@@ -32,5 +32,6 @@
     }
   },
   "source": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/engine_cooling/electronically_controlled_cooling_system_engines_with_identification_characters_avu_bfq/checking_proper_operation_of_thermostat_for_map-controlled_engine_coolingf265_on_engines_with_identification_characters_avu_bfq/",
-  "principle": "https://www.vaglinks.com/Docs/SSP/VWUSA.COM_SSP_222_Electronically_Mapped_Cooling_System.pdf#page=19"
+  "principle": "https://www.vaglinks.com/Docs/SSP/VWUSA.COM_SSP_222_Electronically_Mapped_Cooling_System.pdf#page=19",
+  "heaterOhms": 15
 }
