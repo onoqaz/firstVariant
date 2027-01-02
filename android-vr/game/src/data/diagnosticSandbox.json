@@ -1009,6 +1009,24 @@
       "vehicleModelUid": "vehicle.model.skoda-octavia-a4-bfq",
       "uid": "sandbox.skodaBfq.overheat.heaterConnector",
       "mappedFault": "connector"
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "dfSignal",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.skoda-octavia-a4-bfq",
+      "uid": "sandbox.skodaBfq.df.monitorWire",
+      "dfWireOpen": true
     }
   ],
   "nodes": {
@@ -1145,6 +1163,12 @@
       "initialTextUid": "text.sandbox.oil.warningInitial",
       "completeTextUid": "text.sandbox.oil.pressureComplete",
       "notReadyTextUid": "text.sandbox.oil.pressureNotReady"
+    },
+    "dfSignal": {
+      "titleTextUid": "text.sandbox.df.complaint",
+      "initialTextUid": "text.sandbox.df.initial",
+      "completeTextUid": "text.sandbox.df.complete",
+      "notReadyTextUid": "text.sandbox.df.notReady"
     }
   },
   "secondary": {
@@ -1862,9 +1886,10 @@
         "mechanical",
         "fuel",
         "air",
-        "cooling"
+        "cooling",
+        "charging"
       ],
-      "charging": "unmodeled",
+      "charging": "integrated-regulator",
       "lighting": "unmodeled",
       "cooling": "mapped-thermostat",
       "source": "https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/self_diagnosis_v.a.g_inspection_service/self-diagnosis_i/technical_data_of_self-diagnosis/equipment/",
@@ -1901,6 +1926,21 @@
         "fuelSourceLabel": "Škoda · неисправности цепей форсунок",
         "ignitionSourceLabel": "Škoda · расположение компонентов",
         "commandHarness": true
+      },
+      "dfMonitor": true,
+      "chargeSpec": {
+        "generator": "Bosch 0 124 325 011",
+        "ratedCurrent": 90,
+        "regulator": "IKA 1 6005 1 (совместимый L/DFM)",
+        "rectifier": "Выпрямительный блок Bosch 0 124 325 011",
+        "loadConductance": 0.25,
+        "loadCurrentBaseA": 5,
+        "batteryAcceptanceOhms": 0.2,
+        "source": "https://as-pl.com/en/tcar/SKODA/OCTAVIA_I_%281U2%29/BFQ/1.6",
+        "componentSource": "https://www.ika-germany.de/wp-content/uploads/GEBE-Spare-Parts-for-Alternators-2024-Catalogue.pdf#page=32",
+        "sourceLabelTextUid": "text.sandbox.charge.bfqCatalog",
+        "componentSourceLabelTextUid": "text.sandbox.charge.bfqComponents",
+        "dfSource": "https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/self_diagnosis_v.a.g_inspection_service/self-diagnosis_iii/fault_codes_17040_..._18088/"
       }
     }
   }

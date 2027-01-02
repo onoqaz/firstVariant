@@ -1,0 +1,16 @@
+{
+  "uid": "event.w252-bfq-df-feedback",
+  "entity": "vehicle.model.skoda-octavia-a4-bfq",
+  "op": 2,
+  "state": "active",
+  "summary": "Седьмая зона BFQ: B+ и ток нагрузки независимы от DF/DFM информационной ветви генератора.",
+  "reason": "BFQ/AVU DTC 17911 + Bosch 0 124 325 011 (AS-PL 90 А, IKA L/DFM). Условный сигнал нагрузки, общий инструмент и pulse path.",
+  "ref": "7f75b819ee84f4589ffc3edbf233ad145e48515b",
+  "related": [
+    "sandbox.skodaBfq.df.monitorWire",
+    "course.module-05",
+    "course.module-23"
+  ],
+  "next": "Под нагрузкой зарядка нормальна, DF отсутствует на стороне ЭБУ; неверная замена и ремонт контакта, независимый контроль, A83 М23.",
+  "at": "2027-01-02T13:00:00Z"
+}

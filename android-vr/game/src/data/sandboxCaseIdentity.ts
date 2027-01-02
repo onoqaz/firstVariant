@@ -66,6 +66,7 @@ export const sandboxRpmSignal=(s?:CaseSelection)=>{const a=sandboxArchitecture(s
 export const sandboxUsesMpi=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.port-injection';
 export type SandboxMpiSpec={ecu:string;module:string;injectionPairs:number[][];ignitionPairs:number[][];fuelSource:string;ignitionSource:string;fuelSourceLabel?:string;ignitionSourceLabel?:string;commandHarness?:boolean};
 export function sandboxMpiSpec(s?:CaseSelection):SandboxMpiSpec|null{const a=sandboxArchitecture(s);return 'mpiSpec' in a?a.mpiSpec:null;}
+export const sandboxDfMonitor=(s?:CaseSelection)=>{const a=sandboxArchitecture(s);return 'dfMonitor' in a&&a.dfMonitor===true;};
 export const sandboxMappedCooling=(s?:CaseSelection)=>sandboxArchitecture(s).cooling==='mapped-thermostat';
 export const sandboxUsesMono=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.central-injection';
 export const sandboxUsesCarb=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.carburetor';

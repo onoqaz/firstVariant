@@ -181,6 +181,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const tdHeading=material.getByRole('heading',{name:'KE-Jetronic: сигнал TD и реле бензонасоса',exact:true});
  await tdHeading.scrollIntoViewIfNeeded();await expect(tdHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Наличие искры не подтверждает, что сигнал оборотов дошёл до потребителя');
  await testInfo.attach('m23-ke-td',{body:await page.screenshot(),contentType:'image/png'});
+ const bfqFuel=material.getByRole('heading',{name:'Škoda Octavia A4 BFQ: отдельные цепи форсунок N30–N33',exact:true});await bfqFuel.scrollIntoViewIfNeeded();await expect(bfqFuel).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Щелчок форсунки не доказывает ни поступление команды ЭБУ, ни правильную дозу топлива.');await testInfo.attach('m23-bfq-injector-command',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByTestId('course-reader-back').tap({timeout:15000});
  await page.locator('.course-panel .archive-order[data-module-id="21"] > button').tap({timeout:15000});
  await page.getByTestId('course-read-open-21').tap({timeout:15000});

@@ -72,6 +72,7 @@ COOLING_CASES={
  "radiator":"Whole vehicle cooling: restricted radiator, independent flow and functional replacement",
 }
 CHARGING_CASES={
+ "bfq-df":"Skoda BFQ charging: healthy output, missing DF load feedback and connector repair",
  "vaz2111":"VAZ-2111 charging: healthy DC does not rule out rectifier ripple",
  "w201":"Whole vehicle charging: W201 generator and battery branch currents differ",
  "rp":"Whole vehicle charging: RP integrated regulator and independent load",

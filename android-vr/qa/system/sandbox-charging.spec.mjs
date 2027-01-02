@@ -102,3 +102,26 @@ test('VAZ-2111 charging: healthy DC does not rule out rectifier ripple',async({p
  await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','0.12 В','ac');await testInfo.attach('vaz94-ripple-normal',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Skoda BFQ charging: healthy output, missing DF load feedback and connector repair',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ await debugSandboxCase(page,data.cases.findIndex(row=>row.uid==='sandbox.skodaBfq.df.monitorWire'),'Ошибка двигателя','vehicle.model.skoda-octavia-a4-bfq');const normal=await playerSlots(page);
+ await tap('sandbox-start');await state('running');await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('Bosch 0 124 325 011 · 90 А');
+ await meter(c);await pair(c,'batteryPlus','batteryMinus','14.00 В');await tap('lab-mode-off');
+ await tap('bag-open-panel');await tap('bag-ckp-scope');await tap('bag-open-panel');await tap('bag-mapped-scanner');await tap('sandbox-df-scanner');await expect(id('sandbox-df-status')).toContainText('17911');
+ const df=id('sandbox-df-monitor'),scope=async()=>{await df.getByTestId('ckp-point-sensor').tap();await df.getByTestId('ckp-point-ecu').tap();return [await df.getByTestId('ckp-trace-A').getAttribute('d'),await df.getByTestId('ckp-trace-B').getAttribute('d')];};
+ const [idleA,idleB]=await scope();expect(idleA).not.toBe(idleB);
+ await tap('sandbox-charge-load');const loadedA=await df.getByTestId('ckp-trace-A').getAttribute('d');expect(loadedA).not.toBe(idleA);expect(loadedA).not.toBe(await df.getByTestId('ckp-trace-B').getAttribute('d'));
+ await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','13.90 В');await tap('lab-mode-clamp');await tap('sandbox-clamp-generatorOutput');await expect(id('lab-meter-reading')).toHaveText(/\d+\.\d{2} А/);
+ await df.getByTestId('ckp-scope').scrollIntoViewIfNeeded();await testInfo.attach('bfq-df-open',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await df.getByTestId('ckp-clear').tap();await tap('sandbox-df-scanner');await tap('sandbox-finish');await message('Нарушение ещё воспроизводится');
+ const service=async()=>{await tap('sandbox-start');await state('stopped');await tap('sandbox-power');};
+ const restart=async()=>{await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-charge-load');};
+ await service();await tap('charge-open');await tap('charge-part-regulator');await tap('charge-replace');await tap('charge-close');await restart();await tap('sandbox-df-scanner');await expect(id('sandbox-df-status')).toContainText('17911');await tap('sandbox-df-scanner');
+ await service();await df.getByTestId('ckp-remove-harness').tap();await df.getByTestId('ckp-reinstall').tap();await restart();await tap('sandbox-df-scanner');await expect(id('sandbox-df-status')).toContainText('17911');await tap('sandbox-df-scanner');
+ await service();await df.getByTestId('ckp-remove-harness').tap();await df.getByTestId('ckp-replace').tap();await restart();await tap('sandbox-df-scanner');await expect(id('sandbox-df-status')).toHaveAttribute('data-state','ok');
+ const [a,b]=await scope();expect(a).toBe(b);await tap('sandbox-charge-load');const afterIdle=await df.getByTestId('ckp-trace-A').getAttribute('d');expect(afterIdle).not.toBe(a);expect(afterIdle).toBe(await df.getByTestId('ckp-trace-B').getAttribute('d'));await tap('sandbox-charge-load');
+ await pair(c,'batteryPlus','batteryMinus','13.80 В');await df.getByTestId('ckp-scope').scrollIntoViewIfNeeded();await testInfo.attach('bfq-df-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await df.getByTestId('ckp-clear').tap();await tap('sandbox-df-scanner');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Нарушение не повторяется');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

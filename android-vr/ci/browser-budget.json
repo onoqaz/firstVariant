@@ -1,16 +1,15 @@
 {
   "schema": 1,
-  "profile": "W251-bfq-mapped-cooling-a82",
-  "families": {
-    "mappedcooling": [
-      "order.0038"
-    ]
-  },
+  "profile": "W252-bfq-df-feedback-a83",
+  "families": {},
   "systems": {
-    "sandbox-cooling": [
-      "bfq",
+    "sandbox-charging": [
+      "bfq-df",
       "vaz2111",
       "rp"
+    ],
+    "sandbox-cooling": [
+      "bfq"
     ],
     "sandbox-mpi": [
       "all"
