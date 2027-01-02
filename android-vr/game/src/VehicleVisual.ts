@@ -446,7 +446,7 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.50,2.04,1.74,.25,.13,bodyMaterial,focusTrim);
  const intake=add(focusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.48,.09).lineTo(.48,.09).lineTo(.35,-.10).lineTo(-.35,-.10).closePath()),trim,0,.50,2.12);
  box(0,.75,2.09,.69,.10,.045,trim,focusTrim);box(0,.80,2.119,.52,.035,.025,steel,focusTrim);
- const badge=add(focusTrim,new T.SphereGeometry(.056,14,10),steel,0,.78,2.14);badge.scale.set(1,.64,.25);
+ const focusBadge=add(focusTrim,new T.SphereGeometry(.056,14,10),steel,0,.78,2.14);focusBadge.scale.set(1,.64,.25);
  for(const [sign,lamp] of [[-1,left],[1,right]] as const){
   const head=add(focusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.24,-.06).lineTo(.24,-.09).lineTo(.21,.20).lineTo(-.14,.07).closePath()),lamp.material,sign*.61,.81,2.075);head.scale.x=sign;
   box(sign*.74,.48,2.115,.15,.09,.025,trim,focusTrim);
