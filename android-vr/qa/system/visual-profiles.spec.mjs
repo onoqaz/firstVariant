@@ -53,7 +53,7 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
    expect(frame.bounds.overall.max[2]).toBeLessThanOrEqual(1.30);
    expect(frame.bounds.roof.min[2]).toBeCloseTo(-.9+profiles.profiles[profile].roofRearZ,2);
    expect(frame.bounds.roof.max[2]).toBeCloseTo(-.94,2);
-   if(id==='vehicle-side'){roofMin[profile]=frame.bounds.roof.min[2];rearMin[profile]=frame.bounds.rearCabin.min[2];}
+   // Wagon and SUV may share rearward extent, but their height differs.\n   const spec=profiles.profiles[profile],rearZ=Math.min(spec.rearWindowLowerZ,spec.rearWindowUpperZ,...spec.rearPillars.flat(),...spec.rearSideWindows.flat());\n   expect(frame.bounds.rearCabin.min[2]).toBeCloseTo(-.9+rearZ,3);\n   if(id==='vehicle-side'){roofMin[profile]=frame.bounds.roof.min[2];rearMin[profile]=JSON.stringify(frame.bounds.rearCabin.size);}
    const label='visual-'+profile+'-'+id;
    // Preserve the named PNG in the existing system evidence artifact without
    // embedding its base64 body in the bounded release-gate JSON receipt.
