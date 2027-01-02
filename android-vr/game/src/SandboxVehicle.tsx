@@ -21,8 +21,24 @@ import {text,type TextUid} from './data/texts';
 import {SANDBOX,ignitionBenchPoints,sandboxVehicleName,sandboxSnapshot,sandboxTimingState,sandboxTimingDisplacement,centrifugalState,centrifugalBenchSpread,sandboxPointLabels,sandboxWireLabels,pumpState,carbNeedleState,carbMeteringState,carbFilterState,carbFilterDirty,airFilterState,airFilterDirty,exhaustState,exhaustObstructed,solenoidState,feedState,feedDamaged,feedRepair,STARTER_CONTACT_PATHS,sandboxComplaint,sandboxComplete,secondaryState,secondaryLeadAvailable,valveState,intakeState,oilState,coolingState,sandboxChargeState,LAMP_SIDES,lampFuseState,lampSwitchState,LAMP_CONTACT_TARGETS,lampContactState,lampContactDamaged,lampContactRepair,openLampContact,sandboxThermostatMoves,sandboxRadiatorBenchFlow,sandboxOilSealWorn,sandboxTracerState,sandboxTracerSafe,sandboxLeakAt,sandboxHarnessSafe,sandboxHarnessTone,type SandboxState,type SandboxAction,type VehicleContactPath,type LampSide,type LampContactTarget} from './sandboxVehicle';
 const ignitionTargets=(['breaker','condenser','coil','rotor'] as const) satisfies readonly IgnitionTarget[];
 const outputLabels={stopped:'Двигатель остановлен',blocked:'Пуск недоступен — цепь разомкнута',noCrank:'Стартер не проворачивает двигатель',cranking:'Стартер крутит, двигатель не запускается',rough:'Двигатель работает неровно',running:'Двигатель работает'};
-export type SandboxView='lightSwitch'|'harness'|'overview'|'starting'|'ignition'|'fuel'|'mechanical'|'charging'|'lighting'|'air'|'oil'|'cooling';
-const systemNames={starting:'АКБ и стартер',ignition:'Зажигание',fuel:'Топливоподача',mechanical:'Механика двигателя',charging:'Генератор',lighting:'Освещение',air:'Впуск и выпуск',oil:text('text.sandbox.oil.title'),cooling:text('text.sandbox.cooling.title')};
+// One component descriptor for name, view identity and map footprint.
+const zones={
+ starting:{name:'АКБ и стартер',rect:[24,22,130,155,8]},
+ ignition:{name:'Зажигание',rect:[173,22,139,76,7]},
+ charging:{name:'Генератор',rect:[175,111,78,60,7]},
+ mechanical:{name:'Механика двигателя',rect:[260,111,52,60,7]},
+ fuel:{name:'Топливоподача',rect:[23,183,142,41,5]},
+ air:{name:'Впуск и выпуск',rect:[173,183,139,41,5]},
+ lighting:{name:'Освещение',rect:[23,231,289,80,6]},
+ oil:{name:text('text.sandbox.oil.title'),rect:[23,318,142,42,6]},
+ cooling:{name:text('text.sandbox.cooling.title'),rect:[173,318,139,42,6]},
+} as const;
+type SystemZone=keyof typeof zones;
+export type SandboxView='lightSwitch'|'harness'|'overview'|SystemZone;
+function SandboxZone({id,view,select,children}:{id:SystemZone;view:SandboxView;select:(view:SandboxView)=>void;children:ReactNode}){
+ const [x,y,width,height,rx]=zones[id].rect,active=view===id||id==='lighting'&&(view==='harness'||view==='lightSwitch');
+ return <Hit id={'sandbox-zone-'+id} label={zones[id].name} onClick={()=>select(id)}><rect {...{x,y,width,height,rx}} fill={active?'#536c62':'#304748'} stroke="#9bada6"/>{children}</Hit>;
+}
 function Hit({id,label,children,onClick}:{id:string;label:string;children:ReactNode;onClick:()=>void}){
  return <g role="button" tabIndex={0} aria-label={label} data-testid={id} className="lab-terminal" onClick={onClick} onKeyDown={(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onClick();}}}>{children}</g>;
 }
@@ -164,19 +180,19 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
    {(model.engine==='running'||model.engine==='rough')&&<div className="sandbox-regime-dock" role="group" aria-label="Режим двигателя" data-testid="sandbox-regime-dock"><button data-testid="sandbox-regime-idle" aria-label="Холостой ход" aria-pressed={model.regime==='idle'} onClick={()=>go({type:'regime',regime:'idle'})}>ХХ</button><button data-testid="sandbox-regime-raised" aria-label="Повышенные обороты" aria-pressed={model.regime==='raised'} onClick={()=>go({type:'regime',regime:'raised'})}>Обороты</button>{model.regime==='raised'?<span role="status" data-testid="sandbox-raised-response" data-response={model.raisedResponse} title="Относительный отклик под условной нагрузкой">Отклик <strong>{model.raisedResponse}%</strong></span>:<span className="tiny">Холостой ход</span>}</div>}
    <svg ref={mapRef} className="sandbox-map scope-plot" viewBox="0 0 340 384" role="img" aria-label="Подкапотное пространство ВАЗ-2101, все зоны диагностики">
     <rect x="8" y="5" width="324" height="372" rx="13" fill="#293b3d" stroke="#7f9b97"/><rect x="21" y="18" width="298" height="346" rx="8" fill="#18282b" stroke="#516664"/>
-    <Hit id="sandbox-zone-starting" label={systemNames.starting} onClick={()=>select('starting')}><rect x="24" y="22" width="130" height="155" rx="8" fill={view==='starting'?'#536c62':'#304748'} stroke="#9bada6"/><text x="89" y="35" textAnchor="middle">АКБ</text><rect x="36" y="64" width="107" height="36" rx="4" fill="#536262"/><text x="90" y="88" textAnchor="middle">12 В</text><rect x="37" y="115" width="103" height="22" rx="5" fill="#637574"/><text x="88" y="130" textAnchor="middle">Стартер</text><path d="M55 60V115M125 60V115" stroke="#b9a778" strokeWidth="2"/></Hit>
-    <Hit id="sandbox-zone-ignition" label={systemNames.ignition} onClick={()=>select('ignition')}><rect x="173" y="22" width="139" height="76" rx="7" fill={view==='ignition'?'#536c62':'#304748'} stroke="#9bada6"/><circle cx="270" cy="58" r="20" fill="#7a5943"/><rect x="194" y="64" width="40" height="22" rx="5" fill="#667b75"/><text x="248" y="93" textAnchor="middle">Зажигание</text></Hit>
-    <Hit id="sandbox-zone-charging" label={systemNames.charging} onClick={()=>select('charging')}><rect x="175" y="111" width="78" height="60" rx="7" fill={view==='charging'?'#536c62':'#304748'} stroke="#9bada6"/><circle cx="214" cy="132" r="16" fill="#83928a" stroke="#c3bd9c"/><text x="214" y="165" textAnchor="middle">Генератор</text></Hit>
-    <Hit id="sandbox-zone-mechanical" label={systemNames.mechanical} onClick={()=>select('mechanical')}><rect x="260" y="111" width="52" height="60" rx="7" fill={view==='mechanical'?'#536c62':'#304748'} stroke="#9bada6"/>{[120,130,140,150].map(y=><rect key={y} x="271" y={y} width="30" height="6" rx="2" fill="#84948b"/>)}<text x="286" y="165" textAnchor="middle">Мотор</text></Hit>
-    <Hit id="sandbox-zone-fuel" label={systemNames.fuel} onClick={()=>select('fuel')}><rect x="23" y="183" width="142" height="41" rx="5" fill={view==='fuel'?'#536c62':'#304748'} stroke="#9bada6"/><text x="94" y="200" textAnchor="middle">Карбюратор</text><text x="94" y="214" textAnchor="middle">Топливо</text></Hit>
-    <Hit id="sandbox-zone-air" label={systemNames.air} onClick={()=>select('air')}><rect x="173" y="183" width="139" height="41" rx="5" fill={view==='air'?'#536c62':'#304748'} stroke="#9bada6"/><path d="M184 203H202l6 -8m-6 8l6 8" fill="none" stroke="#a7bbb0" strokeWidth="2"/><text x="249" y="207" textAnchor="middle">Впуск / выпуск</text></Hit>
-    <Hit id="sandbox-zone-lighting" label={systemNames.lighting} onClick={()=>select('lighting')}><rect x="23" y="231" width="289" height="80" rx="6" fill={view==='lighting'||view==='harness'||view==='lightSwitch'?'#536c62':'#304748'} stroke="#9bada6"/>
+    <SandboxZone id="starting" view={view} select={select}><text x="89" y="35" textAnchor="middle">АКБ</text><rect x="36" y="64" width="107" height="36" rx="4" fill="#536262"/><text x="90" y="88" textAnchor="middle">12 В</text><rect x="37" y="115" width="103" height="22" rx="5" fill="#637574"/><text x="88" y="130" textAnchor="middle">Стартер</text><path d="M55 60V115M125 60V115" stroke="#b9a778" strokeWidth="2"/></SandboxZone>
+    <SandboxZone id="ignition" view={view} select={select}><circle cx="270" cy="58" r="20" fill="#7a5943"/><rect x="194" y="64" width="40" height="22" rx="5" fill="#667b75"/><text x="248" y="93" textAnchor="middle">Зажигание</text></SandboxZone>
+    <SandboxZone id="charging" view={view} select={select}><circle cx="214" cy="132" r="16" fill="#83928a" stroke="#c3bd9c"/><text x="214" y="165" textAnchor="middle">Генератор</text></SandboxZone>
+    <SandboxZone id="mechanical" view={view} select={select}>{[120,130,140,150].map(y=><rect key={y} x="271" y={y} width="30" height="6" rx="2" fill="#84948b"/>)}<text x="286" y="165" textAnchor="middle">Мотор</text></SandboxZone>
+    <SandboxZone id="fuel" view={view} select={select}><text x="94" y="200" textAnchor="middle">Карбюратор</text><text x="94" y="214" textAnchor="middle">Топливо</text></SandboxZone>
+    <SandboxZone id="air" view={view} select={select}><path d="M184 203H202l6 -8m-6 8l6 8" fill="none" stroke="#a7bbb0" strokeWidth="2"/><text x="249" y="207" textAnchor="middle">Впуск / выпуск</text></SandboxZone>
+    <SandboxZone id="lighting" view={view} select={select}>
      <g data-testid="sandbox-lights" data-state={lampStatus} data-power={Math.round(lampPower*100)}>
       {LAMP_SIDES.map(side=>{const cx=side==='left'?95:245,power=side==='left'?model.leftLamp.mainRelative:lampPower,visual=lampVisual(power);return <g key={side} data-testid={'sandbox-light-'+side} data-state={visual.status} data-power={Math.round(power*100)} aria-label={lampLabels[side]}><path d={`M${cx-40} 283V259H${cx-14}M${cx+14} 259H${cx+40}V283`} fill="none" stroke="#9a967b" strokeWidth="2"/><circle cx={cx} cy="259" r="13" fill={visual.color} stroke="#8b9b90"/><text x={cx} y="244" textAnchor="middle">{lampLabels[side]}</text></g>;})}
      </g><text x="170" y="302" textAnchor="middle">Фары</text>
-    </Hit>
-    <Hit id="sandbox-zone-oil" label={systemNames.oil} onClick={()=>select('oil')}><rect x="23" y="318" width="142" height="42" rx="6" fill={view==='oil'?'#536c62':'#304748'} stroke="#9bada6"/><path d="M45 330Q34 344 45 348Q56 344 45 330" fill="#c6a064"/><text x="105" y="343" textAnchor="middle">{systemNames.oil}</text></Hit>
-    <Hit id="sandbox-zone-cooling" label={systemNames.cooling} onClick={()=>select('cooling')}><rect x="173" y="318" width="139" height="42" rx="6" fill={view==='cooling'?'#536c62':'#304748'} stroke="#9bada6"/><path d="M184 332H200V347H184ZM188 332V347M192 332V347M196 332V347" fill="none" stroke="#9ec1bf" strokeWidth="2"/><text x="253" y="343" textAnchor="middle">{systemNames.cooling}</text></Hit>
+    </SandboxZone>
+    <SandboxZone id="oil" view={view} select={select}><path d="M45 330Q34 344 45 348Q56 344 45 330" fill="#c6a064"/><text x="105" y="343" textAnchor="middle">{zones.oil.name}</text></SandboxZone>
+    <SandboxZone id="cooling" view={view} select={select}><path d="M184 332H200V347H184ZM188 332V347M192 332V347M196 332V347" fill="none" stroke="#9ec1bf" strokeWidth="2"/><text x="253" y="343" textAnchor="middle">{zones.cooling.name}</text></SandboxZone>
     {s.meterHeld&&(s.meter.mode==='V'||s.meter.mode==='ac')&&Object.entries(SANDBOX.nodes).filter(([id])=>id!=='coilFeed'||view!=='ignition').map(([id,p])=><LabTerminal key={id} id={id} label={id==='batteryPlus'?'30':id==='batteryMinus'?'31':id==='starterPlus'?'+S':id==='starterMinus'?'−S':id==='coilFeed'?'15':id==='generatorPlus'?'B+':id==='lampPlus'||id==='leftLampPlus'?'+':'31'} x={p.x} y={p.y} state={heldMeter} dispatch={meter}/>)}
     {s.meterHeld&&s.meter.mode==='clamp'&&<Hit id="sandbox-clamp-starter" label="Охватить один провод стартера" onClick={()=>meter({type:'clamp',wire:'starter'})}><ellipse cx="55" cy="105" rx="20" ry="12" fill="transparent" pointerEvents="all"/><ellipse cx="55" cy="105" rx="18" ry="8" stroke="#e4bb70" strokeWidth="4" fill="none" pointerEvents="none"/></Hit>}
     {s.meterHeld&&s.meter.mode==='clamp'&&LAMP_SIDES.map(side=>{const wire=side==='left'?'leftLamp':'lamp',cx=side==='left'?55:205;return <Hit key={wire} id={'sandbox-clamp-'+wire} label={sandboxWireLabels[wire]} onClick={()=>meter({type:'clamp',wire})}><ellipse cx={cx} cy="273" rx="19" ry="12" fill="transparent" pointerEvents="all"/><ellipse cx={cx} cy="273" rx="17" ry="8" stroke="#e4bb70" strokeWidth="4" fill="none" pointerEvents="none"/></Hit>;})}
@@ -425,7 +441,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
     <p className="tiny">{text('text.sandbox.oil.note')}</p>
    </section>}
    {view==='cooling'&&<section ref={coolingRef} className="card" data-testid="sandbox-cooling-service">
-    <div className="control-grid"><h3>{systemNames.cooling}</h3><button className="secondary" onClick={()=>{select('overview');mapRef.current?.scrollIntoView({block:'start'});}}>Другие узлы</button></div>
+    <div className="control-grid"><h3>{zones.cooling.name}</h3><button className="secondary" onClick={()=>{select('overview');mapRef.current?.scrollIntoView({block:'start'});}}>Другие узлы</button></div>
     <svg className="sandbox-map scope-plot" viewBox="0 0 340 180" role="group" aria-label="Контур охлаждения ВАЗ-2101, двигатель, радиатор, термостат и насос">
      <rect x="5" y="6" width="330" height="168" rx="8" fill="#253b40" stroke="#617a7a"/>
      <path d="M100 55H213V35H268M268 114V140H172V110H100V90" fill="none" stroke={cooling.flow>0?'#d2a86c':'#728d8c'} strokeWidth="7" strokeLinecap="round"/>

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
-import {addVazClassicVisual,type ClassicVazStyle} from './Vaz2101Visual';
-import type {VehicleVisualStyle,TransmissionKind} from './data/vehicleCatalog';
+import {addVazClassicVisual} from './Vaz2101Visual';
+import {modelFor,transmissionKind,type VehicleModelUid,type VehicleVisualStyle,type TransmissionKind} from './data/vehicleCatalog';
 
 /**
  * Visual shell of fictional compact workshop cars. Metres; front +Z,
@@ -178,10 +178,13 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(x-Math.sign(x)*.14,.69,-2.012,.115,.105,.018,reverseLamp,genericTrim);
  }
  box(0,.69,-1.992,.42,.12,.026,reverseLamp,genericTrim);
- const classicTrims=new Map<ClassicVazStyle,T.Group>();
- // B3 is intentionally grille-less: body-colour panel and round inlet, broad
- // flush lamps with corner indicators, rectangular rear lamp units.
- const passatTrim=new T.Group();passatTrim.name='passat-b3-fascia';car.add(passatTrim);passatTrim.visible=false;
+ // Build the fascia component only on first use. Each visual style is a
+ // registry entry; rendering and gameplay share the model's canonical style.
+ const factories:Record<VehicleVisualStyle,()=>T.Group>={
+  generic:()=>genericTrim,
+  'vaz-2101':()=>addVazClassicVisual(car,left.material,right.material,'vaz-2101'),
+  'vaz-21073':()=>addVazClassicVisual(car,left.material,right.material,'vaz-21073'),
+  'passat-b3':()=>{const passatTrim=new T.Group();passatTrim.name='passat-b3-fascia';car.add(passatTrim);
  box(0,.49,1.976,1.79,.165,.14,trim,passatTrim);
  box(0,.685,1.972,.74,.25,.067,bodyMaterial,passatTrim);
  const inlet=add(passatTrim,new T.CylinderGeometry(.074,.074,.021,24),rubber,0,.70,2.02);inlet.rotation.x=Math.PI/2;
@@ -197,9 +200,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.48,-1.988,1.79,.17,.13,trim,passatTrim);
  box(0,.69,-2.015,.65,.18,.045,bodyMaterial,passatTrim);
  box(0,.65,-2.044,.32,.105,.015,reverseLamp,passatTrim);
- // W201, pre-facelift: central chrome-framed upright grille, separate
- // headlamp and amber corner lenses. Reuses the live lamp materials.
- const w201Trim=new T.Group();w201Trim.name='mercedes-w201-fascia';car.add(w201Trim);w201Trim.visible=false;
+  return passatTrim;
+  },
+  'mercedes-w201':()=>{const w201Trim=new T.Group();w201Trim.name='mercedes-w201-fascia';car.add(w201Trim);
  box(0,.49,1.976,1.79,.145,.14,trim,w201Trim);
  box(0,.70,1.972,.57,.32,.08,steel,w201Trim);
  box(0,.70,2.02,.50,.266,.023,rubber,w201Trim);
@@ -216,9 +219,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-1.99,1.79,.145,.135,trim,w201Trim);
  box(0,.66,-2.025,.34,.105,.018,reverseLamp,w201Trim);
- // Octavia I facelift: central vertically slatted grille, separate
- // swept-back lamp units, wider body-colour bumpers and liftback tail.
- const octaviaTrim=new T.Group();octaviaTrim.name='octavia-a4-fascia';car.add(octaviaTrim);octaviaTrim.visible=false;
+  return w201Trim;
+  },
+  'octavia-a4':()=>{const octaviaTrim=new T.Group();octaviaTrim.name='octavia-a4-fascia';car.add(octaviaTrim);
  box(0,.46,1.981,1.78,.19,.13,bodyMaterial,octaviaTrim);
  box(0,.454,2.047,.77,.093,.022,rubber,octaviaTrim);
  box(0,.705,1.974,.61,.255,.064,steel,octaviaTrim);
@@ -235,9 +238,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-1.986,1.79,.18,.12,bodyMaterial,octaviaTrim);
  box(0,.66,-2.028,.39,.12,.016,reverseLamp,octaviaTrim);
- // VAZ-2111: the 110-family narrow swept lamps, small split grille and
- // rectangular wagon tail lamps. The wagon cabin uses the shared body profile.
- const vaz2111Trim=new T.Group();vaz2111Trim.name='vaz-2111-wagon-fascia';car.add(vaz2111Trim);vaz2111Trim.visible=false;
+  return octaviaTrim;
+  },
+  'vaz-2111':()=>{const vaz2111Trim=new T.Group();vaz2111Trim.name='vaz-2111-wagon-fascia';car.add(vaz2111Trim);
  box(0,.46,1.982,1.78,.20,.14,bodyMaterial,vaz2111Trim);
  box(0,.47,2.060,.80,.082,.021,rubber,vaz2111Trim);
  box(0,.69,1.987,.53,.16,.064,bodyMaterial,vaz2111Trim);
@@ -255,9 +258,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.47,-2.006,1.78,.18,.12,bodyMaterial,vaz2111Trim);
  box(0,.65,-2.022,.43,.105,.022,reverseLamp,vaz2111Trim);
  for(const x of [-.53,.53])box(x,1.392,-.79,.046,.075,1.49,trim,vaz2111Trim);
- // Sentra B14: slim swept-back headlamps, divided grille, body-colour
- // bumper and broad horizontal rear-lamp lenses. Original stylized geometry.
- const nissanTrim=new T.Group();nissanTrim.name='nissan-b14-fascia';car.add(nissanTrim);nissanTrim.visible=false;
+  return vaz2111Trim;
+  },
+  'nissan-b14':()=>{const nissanTrim=new T.Group();nissanTrim.name='nissan-b14-fascia';car.add(nissanTrim);
  box(0,.465,1.985,1.79,.20,.14,bodyMaterial,nissanTrim);
  box(0,.455,2.061,.90,.086,.018,rubber,nissanTrim);
  box(0,.685,1.994,.57,.145,.065,trim,nissanTrim);
@@ -275,7 +278,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-1.989,1.79,.18,.13,bodyMaterial,nissanTrim);
  box(0,.67,-2.03,.36,.10,.019,reverseLamp,nissanTrim);
- const toyotaTrim=new T.Group();toyotaTrim.name='toyota-ae111-coupe-fascia';car.add(toyotaTrim);toyotaTrim.visible=false;
+  return nissanTrim;
+  },
+  'toyota-ae111':()=>{const toyotaTrim=new T.Group();toyotaTrim.name='toyota-ae111-coupe-fascia';car.add(toyotaTrim);
  box(0,.48,1.99,1.77,.22,.14,bodyMaterial,toyotaTrim);
  box(0,.50,2.061,1.17,.105,.027,trim,toyotaTrim);
  box(0,.71,1.991,.52,.09,.035,trim,toyotaTrim);
@@ -290,8 +295,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,.48,-1.99,1.78,.19,.14,bodyMaterial,toyotaTrim);
  box(0,.94,-1.77,1.32,.044,.14,bodyMaterial,toyotaTrim);
  for(const x of [-.44,.44])box(x,.87,-1.77,.075,.11,.11,trim,toyotaTrim);
- // Cedia wagon: swept, split lamps, three-part grille, long rear profile.
- const cediaTrim=new T.Group();cediaTrim.name='mitsubishi-cs5w-wagon-fascia';car.add(cediaTrim);cediaTrim.visible=false;
+  return toyotaTrim;
+  },
+  'mitsubishi-cs5w':()=>{const cediaTrim=new T.Group();cediaTrim.name='mitsubishi-cs5w-wagon-fascia';car.add(cediaTrim);
  box(0,.49,1.99,1.77,.21,.14,bodyMaterial,cediaTrim);
  box(0,.47,2.065,1.16,.10,.025,trim,cediaTrim);
  box(0,.70,2.001,.57,.12,.045,trim,cediaTrim);
@@ -305,8 +311,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-2.00,1.77,.19,.13,bodyMaterial,cediaTrim);
  box(0,.69,-2.044,.43,.095,.023,trim,cediaTrim);
- // CK sedan: tall teardrop headlamps, oval upper grille and lower opening.
- const geelyTrim=new T.Group();geelyTrim.name='geely-ck-sedan-fascia';car.add(geelyTrim);geelyTrim.visible=false;
+  return cediaTrim;
+  },
+  'geely-ck':()=>{const geelyTrim=new T.Group();geelyTrim.name='geely-ck-sedan-fascia';car.add(geelyTrim);
  box(0,.46,1.99,1.76,.22,.15,bodyMaterial,geelyTrim);
  box(0,.48,2.07,.96,.105,.025,trim,geelyTrim);
  box(0,.70,2.00,.68,.18,.05,trim,geelyTrim);
@@ -321,8 +328,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.48,-2.00,1.77,.19,.13,bodyMaterial,geelyTrim);
  box(0,.70,-2.045,.44,.09,.025,trim,geelyTrim);
- // A15 liftback: low wide grille and trapezoidal headlamp housings.
- const cheryTrim=new T.Group();cheryTrim.name='chery-a15-liftback-fascia';car.add(cheryTrim);cheryTrim.visible=false;
+  return geelyTrim;
+  },
+  'chery-a15':()=>{const cheryTrim=new T.Group();cheryTrim.name='chery-a15-liftback-fascia';car.add(cheryTrim);
  box(0,.48,2.01,1.78,.24,.13,bodyMaterial,cheryTrim);
  box(0,.70,2.035,.77,.17,.04,trim,cheryTrim);
  for(const y of [.66,.71,.76])box(0,y,2.065,.70,.019,.02,steel,cheryTrim);
@@ -335,8 +343,9 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(sign*.72,.70,-2.073,.26,.050,.02,reverseLamp,cheryTrim);
  }
  box(0,.48,-2.00,1.77,.20,.13,bodyMaterial,cheryTrim);
- // H3 has a high roof, upright cargo glazing, broad grille and side cladding.
- const hoverTrim=new T.Group();hoverTrim.name='hover-h3-suv-fascia';car.add(hoverTrim);hoverTrim.visible=false;
+  return cheryTrim;
+  },
+  'hover-h3':()=>{const hoverTrim=new T.Group();hoverTrim.name='hover-h3-suv-fascia';car.add(hoverTrim);
  box(0,.49,2.01,1.79,.25,.13,trim,hoverTrim);
  box(0,.76,2.04,.80,.28,.055,trim,hoverTrim);
  for(const y of [.66,.73,.80,.87])box(0,y,2.08,.73,.030,.024,steel,hoverTrim);
@@ -351,8 +360,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-2.01,1.78,.23,.10,trim,hoverTrim);
  box(0,.78,-2.015,.56,.12,.035,bodyMaterial,hoverTrim);
- // W210's paired elliptical lights, slim chrome grille and broad bumper.
- const w210Trim=new T.Group();w210Trim.name='mercedes-w210-four-eyes';car.add(w210Trim);w210Trim.visible=false;
+  return hoverTrim;
+  },
+  'mercedes-w210':()=>{const w210Trim=new T.Group();w210Trim.name='mercedes-w210-four-eyes';car.add(w210Trim);
  box(0,.48,2.01,1.78,.22,.14,bodyMaterial,w210Trim);
  box(0,.69,2.035,.53,.25,.045,trim,w210Trim);
  for(const y of [.60,.65,.70,.75,.80])box(0,y,2.065,.45,.014,.020,steel,w210Trim);
@@ -368,9 +378,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.49,-2.00,1.77,.19,.14,bodyMaterial,w210Trim);
  box(0,.70,-2.04,.51,.07,.025,steel,w210Trim);
- // Passat B6 Variant: tall shield grille, integrated lightning-shaped lamp
- // housings, broad lower intake and split wagon tail lights.
- const b6Trim=new T.Group();b6Trim.name='passat-b6-shield-grille';car.add(b6Trim);b6Trim.visible=false;
+  return w210Trim;
+  },
+  'passat-b6':()=>{const b6Trim=new T.Group();b6Trim.name='passat-b6-shield-grille';car.add(b6Trim);
  box(0,.47,2.01,1.77,.23,.15,bodyMaterial,b6Trim);
  box(0,.65,2.069,.69,.43,.05,steel,b6Trim);
  const grilleShape=new T.Shape();grilleShape.moveTo(-.33,.19);grilleShape.lineTo(.33,.19);grilleShape.lineTo(.24,-.20);grilleShape.lineTo(-.24,-.20);grilleShape.closePath();
@@ -385,8 +395,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.50,-2.01,1.78,.22,.12,bodyMaterial,b6Trim);
  box(0,.69,-2.04,.56,.075,.025,steel,b6Trim);
- // NHW20: wedge-shaped front lamps, narrow intake, tall rear lamp strips.
- const priusTrim=new T.Group();priusTrim.name='prius-nhw20-wedge';car.add(priusTrim);priusTrim.visible=false;
+  return b6Trim;
+  },
+  'prius-nhw20':()=>{const priusTrim=new T.Group();priusTrim.name='prius-nhw20-wedge';car.add(priusTrim);
  box(0,.48,2.01,1.77,.23,.14,bodyMaterial,priusTrim);
  box(0,.49,2.086,1.03,.10,.025,trim,priusTrim);
  box(0,.72,2.073,.44,.06,.028,trim,priusTrim);
@@ -397,8 +408,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  }
  box(0,.51,-2.01,1.77,.18,.13,bodyMaterial,priusTrim);
  box(0,.94,-1.92,1.34,.07,.20,trim,priusTrim);
- // First-generation Fit: upright compact hatch, broad headlamps and short nose fascia.
- const fitTrim=new T.Group();fitTrim.name='honda-fit-gd1-hatch';car.add(fitTrim);fitTrim.visible=false;
+  return priusTrim;
+  },
+  'honda-fit-gd1':()=>{const fitTrim=new T.Group();fitTrim.name='honda-fit-gd1-hatch';car.add(fitTrim);
  box(0,.50,2.01,1.76,.25,.14,bodyMaterial,fitTrim);
  box(0,.74,2.071,.61,.13,.03,trim,fitTrim);
  box(0,.49,2.092,.83,.11,.025,trim,fitTrim);
@@ -408,9 +420,9 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(sign*.76,.91,-1.89,.17,.43,.10,rearLamp,fitTrim);box(sign*.76,.99,-1.946,.12,.11,.025,reverseLamp,fitTrim);
  }
  box(0,.52,-2.01,1.76,.22,.13,bodyMaterial,fitTrim);
- // Forester SH facelift: wide grille with central badge, swept headlamps,
- // contrasting lower cladding, raised wagon roof and compact rear clusters.
- const foresterTrim=new T.Group();foresterTrim.name='subaru-forester-shj-fascia';car.add(foresterTrim);foresterTrim.visible=false;
+  return fitTrim;
+  },
+  'subaru-forester-shj':()=>{const foresterTrim=new T.Group();foresterTrim.name='subaru-forester-shj-fascia';car.add(foresterTrim);
  box(0,.49,2.01,1.78,.23,.14,trim,foresterTrim);
  box(0,.77,2.052,.72,.22,.05,steel,foresterTrim);
  box(0,.77,2.086,.64,.16,.025,trim,foresterTrim);
@@ -426,9 +438,9 @@ export function addWorkshopVehicleShell(car:T.Group){
   for(const z of [-1.40,-.50])box(sign*.50,1.58,z,.07,.075,.10,trim,foresterTrim);
  }
  box(0,.49,-2.01,1.78,.20,.11,trim,foresterTrim);box(0,.82,-2.013,.57,.09,.03,bodyMaterial,foresterTrim);
- // Qashqai J10: compact crossover, rounded tapered lights, two narrow
- // grille wings around the central badge, dark bumper cladding.
- const qashqaiTrim=new T.Group();qashqaiTrim.name='nissan-qashqai-j10-fascia';car.add(qashqaiTrim);qashqaiTrim.visible=false;
+  return foresterTrim;
+  },
+  'nissan-qashqai-j10':()=>{const qashqaiTrim=new T.Group();qashqaiTrim.name='nissan-qashqai-j10-fascia';car.add(qashqaiTrim);
  box(0,.48,2.01,1.77,.26,.15,trim,qashqaiTrim);box(0,.73,2.075,.78,.14,.035,trim,qashqaiTrim);
  for(const sign of [-1,1]){
   const grille=box(sign*.21,.76,2.104,.34,.027,.035,steel,qashqaiTrim);grille.rotation.z=sign*.13;
@@ -442,7 +454,9 @@ export function addWorkshopVehicleShell(car:T.Group){
   const head=add(qashqaiTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.25,-.05).lineTo(.24,-.08).lineTo(.17,.12).lineTo(-.18,.16).closePath()),lamp.material,sign*.62,.79,2.07);head.scale.x=sign;
  }
  box(0,.49,-2.01,1.77,.22,.14,trim,qashqaiTrim);box(0,.83,-2.025,.53,.07,.025,bodyMaterial,qashqaiTrim);
- const focusTrim=new T.Group();focusTrim.name='ford-focus-ii-fascia';car.add(focusTrim);focusTrim.visible=false;
+  return qashqaiTrim;
+  },
+  'ford-focus-ii':()=>{const focusTrim=new T.Group();focusTrim.name='ford-focus-ii-fascia';car.add(focusTrim);
  box(0,.50,2.04,1.74,.25,.13,bodyMaterial,focusTrim);
  const intake=add(focusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.48,.09).lineTo(.48,.09).lineTo(.35,-.10).lineTo(-.35,-.10).closePath()),trim,0,.50,2.12);
  box(0,.75,2.09,.69,.10,.045,trim,focusTrim);box(0,.80,2.119,.52,.035,.025,steel,focusTrim);
@@ -454,10 +468,17 @@ export function addWorkshopVehicleShell(car:T.Group){
   box(sign*.88,.45,0,.045,.10,1.62,moulding,focusTrim);
  }
  box(0,.49,-2.04,1.74,.22,.13,bodyMaterial,focusTrim);box(0,.82,-2.10,.46,.10,.025,trim,focusTrim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{focusTrim.visible=style==='ford-focus-ii';qashqaiTrim.visible=style==='nissan-qashqai-j10';foresterTrim.visible=style==='subaru-forester-shj';fitTrim.visible=style==='honda-fit-gd1';priusTrim.visible=style==='prius-nhw20';b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3',forester=style==='subaru-forester-shj';hoverTrim.visible=tall;const raise=tall?.52:forester?.36:qashqaiTrim.visible?.25:0;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;cheryTrim.visible=style==='chery-a15';
-  genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
-  if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
-  for(const [id,group] of classicTrims)group.visible=id===style;
+  return focusTrim;
+  },
+ };
+ const facades=new Map<VehicleVisualStyle,T.Group>([['generic',genericTrim]]);
+ let active=genericTrim;
+ const cabinRaise:Partial<Record<VehicleVisualStyle,number>>={'hover-h3':.52,'subaru-forester-shj':.36,'nissan-qashqai-j10':.25};
+ const setVisualStyle=(style:VehicleVisualStyle)=>{
+  let next=facades.get(style);
+  if(!next){next=factories[style]();facades.set(style,next);}
+  active.visible=false;next.visible=true;active=next;
+  const raise=cabinRaise[style]??0;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;
  };
  // Open hood, hinged near the cowl. Tapered plan, separate underside reinforcements.
  const hoodPlan=new T.Shape();
@@ -470,6 +491,15 @@ export function addWorkshopVehicleShell(car:T.Group){
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
  const setTransmissionKind=(kind:TransmissionKind)=>{autoSelector.visible=kind!=='manual';shifter.visible=shiftKnob.visible=!autoSelector.visible;};
  return {bodyPaint,roofPaint,hood,left,right,doorWindow,setBodyProfile,rearCabin,setVisualStyle,setTransmissionKind};
+}
+
+/** The parked entity uses the same canonical render components as the bay. */
+export function addParkedVehicleShell(car:T.Group,uid:VehicleModelUid,color:string){
+ const visual=addWorkshopVehicleShell(car),model=modelFor(uid);
+ visual.setBodyProfile(model.bodyProfile);visual.setVisualStyle(model.visualStyle);visual.setTransmissionKind(transmissionKind(uid));
+ (visual.bodyPaint.material as T.MeshStandardMaterial).color.set(color);(visual.hood.material as T.MeshStandardMaterial).color.set(color);(visual.roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);
+ visual.hood.rotation.x=0;visual.hood.position.set(0,.91,1.08);
+ return visual;
 }
 
 /** Static, stylised under-bonnet structure; live terminals and repair parts

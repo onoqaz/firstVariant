@@ -4,7 +4,8 @@ import {watchErrors,closePanel,playerSlots} from '../family/support.mjs';
 
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
 const presets=source('debugVisualPresets.json'),profiles=source('vehicleProfiles.json');
-const fixtures=['order.0001','order.0022','order.0023','order.0024'];
+const models=source('entities/vehicleModels.json');
+const fixtures=['order.0001','order.0023','order.0053','order.0052'];
 
 // Four isolated canonical fixture episodes, each rendered at exactly three
 // physical camera presets (12 counted views in the release budget). This is
@@ -23,7 +24,7 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
  const roofMin={},rearMin={};
  for(const uid of fixtures){
   const order=source('entities/orders/'+uid+'.json'),vehicle=source('entities/vehicles/'+order.vehicleUid+'.json');
-  const profile=vehicle.bodyProfile??profiles.default;
+  const model=models[vehicle.modelUid],profile=model.bodyProfile;
   const previousCanvas=await canvas.elementHandle();
   const status=await page.evaluate(uid=>window.contactDebug.loadOrder(uid,'intro'),uid);
   await page.waitForFunction(el=>!el.isConnected,previousCanvas);
@@ -31,6 +32,7 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
   await expect(canvas).toHaveAttribute('data-ready','true');
   await expect(canvas).toHaveAttribute('data-order-uid',uid);
   await expect(canvas).toHaveAttribute('data-car-body-profile',profile);
+  await expect(canvas).toHaveAttribute('data-car-visual-style',model.visualStyle);
   await closePanel(page);
   let lastFrame=0;
   for(const [id,preset] of Object.entries(presets)){

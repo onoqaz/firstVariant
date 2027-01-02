@@ -131,5 +131,13 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
+ await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
+ await page.locator('.course-panel .archive-order[data-module-id="25"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-25').tap({timeout:15000});
+ const m25=page.getByTestId('course-source-text');
+ await expect(m25).toContainText('«Не заводится» — две разные развилки');
+ await expect(m25).toContainText('Вклад цилиндра — результат сгорания');
+ await m25.getByText('«Не заводится» — две разные развилки.',{exact:false}).first().scrollIntoViewIfNeeded();
+ await testInfo.attach('m25-no-start-branches',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

@@ -6,7 +6,7 @@ test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{wi
 test('Whole vehicle focused: genuine normal award and isolated mechanical diagnosis',async({page},testInfo)=>{
  test.setTimeout(240000);page.setDefaultTimeout(15000);const errors=watchErrors(page),{id,tap,state,message}=controls(page);
  // One genuine early order, rather than reopening all six previous cases.
- await ready(page);await acceptFirstOrder(page,{touch:true});await openCar(page,true);
+ await ready(page);await acceptFirstOrder(page,{touch:true});await openCar(page,true,'Не заводится',async()=>testInfo.attach('canonical-parked-vaz',{body:await page.screenshot(),contentType:'image/png'}));
  await tap('sandbox-start');await state('noCrank');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-starting');await tap('sandbox-battery-detach');
  await tap('sandbox-charger-plus');await tap('sandbox-charger-minus');await tap('sandbox-charger-cycle');await tap('sandbox-charger-remove-red');await tap('sandbox-charger-remove-black');await tap('sandbox-battery-reconnect');await tap('sandbox-power');await tap('sandbox-start');await state('running');
  await tap('sandbox-finish');await expect(id('sandbox-done')).toBeVisible();

@@ -56,7 +56,9 @@ import {addWorkbenchProps} from './WorkbenchProps';
 import {addPegboardProps} from './PegboardProps';
 import {addHomeScene} from './HomeScene';
 import {addRouteScenery} from './RouteScenery';
-import {addWorkshopVehicleShell,addEngineBayVisual,WORKSHOP_CAR_DIMENSIONS} from './VehicleVisual';
+import sandboxSpec from './data/diagnosticSandbox.json';
+import type {VehicleModelUid} from './data/vehicleCatalog';
+import {addWorkshopVehicleShell,addParkedVehicleShell,addEngineBayVisual,WORKSHOP_CAR_DIMENSIONS} from './VehicleVisual';
 import {addVehicleContactShadows} from './VehicleContactShadow';
 import {DEBUG_VISUAL_PRESETS,type DebugVisualPresetId,type DebugVisualRenderPort,type DebugVisualSnapshot,type DebugGeometryBounds} from './debugVisual';
 import {homeAnchors} from './homeAccess';
@@ -286,12 +288,9 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   for(let n=0;n<3;n++)cylinder(34.0,.26+n*.28,12.6,.37,.23,'#343b39');
   box(30,.018,9.2,8.2,.018,.07,'#b7a77e');
   // Separate customer's 2101: one physical entry to the whole-car diagnostic close-up.
-  const sandboxCar=new T.Group(),sa=sandboxVehicleAnchor;sandboxCar.position.set(sa.x,0,sa.z+2.0);scene.add(sandboxCar);
-  const paint='#8caa96';box(0,.52,0,1.6,.43,3.88,paint,sandboxCar);box(0,.76,0,1.58,.11,3.85,paint,sandboxCar);
-  box(0,1.00,.15,1.44,.46,1.75,paint,sandboxCar);box(0,1.19,.15,1.39,.09,1.73,paint,sandboxCar);box(0,1.07,-.75,1.27,.31,.05,'#394a50',sandboxCar);box(0,1.07,1.02,1.28,.31,.05,'#394a50',sandboxCar);
-  for(const side of [-1,1]){box(side*.73,1.07,.13,.025,.27,1.54,'#384b50',sandboxCar);for(const dz of [-1.22,1.25]){const tire=cylinder(side*.79,.31,dz,.30,.215,'#282c2d',sandboxCar);tire.rotation.z=Math.PI/2;const hub=cylinder(side*.91,.31,dz,.17,.028,'#aeb3ac',sandboxCar);hub.rotation.z=Math.PI/2;}}
-  box(0,.52,-1.97,1.57,.17,.075,'#7e8a88',sandboxCar);box(0,.73,-1.95,.75,.19,.04,'#435151',sandboxCar);for(const dx of [-.54,.54]){const lamp=cylinder(dx,.73,-1.965,.145,.045,'#e1d8b0',sandboxCar);lamp.rotation.x=Math.PI/2;box(dx,.66,1.96,.26,.15,.05,'#b75c52',sandboxCar);}box(0,.52,1.97,1.60,.16,.075,'#7e8a88',sandboxCar);
-  box(0,.86,-1.36,1.42,.06,1.16,'#889f8f',sandboxCar);const sandboxLabel=worldObjectLabel('sandboxVehicle','scene');register(sandboxCar,'sandboxVehicle',sandboxLabel);marker(sa.x,sa.y,sa.z,'sandboxVehicle',sandboxLabel,'#d3bf8d',.58,.17);
+  const sandboxCar=new T.Group(),sa=sandboxVehicleAnchor;sandboxCar.position.set(sa.x,0,sa.z+2.0);sandboxCar.rotation.y=Math.PI;scene.add(sandboxCar);
+  addParkedVehicleShell(sandboxCar,sandboxSpec.vehicleModelUid as VehicleModelUid,'#8caa96');
+  const sandboxLabel=worldObjectLabel('sandboxVehicle','scene');register(sandboxCar,'sandboxVehicle',sandboxLabel);marker(sa.x,sa.y,sa.z,'sandboxVehicle',sandboxLabel,'#d3bf8d',.58,.17);
   // W29: walkable customer inspection area. The parked car and report stations are read-only teaching props.
   const inspectionCar=new T.Group();inspectionCar.position.set(-7.2,0,9.3);scene.add(inspectionCar);
   const inspectionPaint=box(0,.58,0,1.65,.52,2.18,'#849395',inspectionCar);inspectionPaint.material=(inspectionPaint.material as T.MeshStandardMaterial).clone();
