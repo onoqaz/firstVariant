@@ -45,7 +45,9 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
    for(let i=0;i<3;i++)expect(frame.position[i]).toBeCloseTo(preset.position[i],3);
    expect(frame.yaw).toBeCloseTo(preset.yaw,3);expect(frame.pitch).toBeCloseTo(preset.pitch,3);
    expect(frame.viewport.width).toBeGreaterThan(300);expect(frame.viewport.height).toBeGreaterThan(200);
-   // Different real model names can change the header by one CSS pixel.\n   // Compare actual viewport dimensions without conflating that with car geometry.\n   if(viewSize===null)viewSize=frame.viewport;else for(const axis of ['width','height','canvasWidth','canvasHeight'])expect(Math.abs(frame.viewport[axis]-viewSize[axis])).toBeLessThanOrEqual(1);
+   // Different real model names can change the header by one CSS pixel.
+   // Compare actual viewport dimensions without conflating that with car geometry.
+   if(viewSize===null)viewSize=frame.viewport;else for(const axis of ['width','height','canvasWidth','canvasHeight'])expect(Math.abs(frame.viewport[axis]-viewSize[axis])).toBeLessThanOrEqual(1);
    // Actual Box3 geometry in world metres, with the original car at z=-.9.
    expect(frame.bounds.overall.min[0]).toBeGreaterThanOrEqual(-1.15);
    expect(frame.bounds.overall.max[0]).toBeLessThanOrEqual(1.15);
@@ -53,7 +55,10 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
    expect(frame.bounds.overall.max[2]).toBeLessThanOrEqual(1.30);
    expect(frame.bounds.roof.min[2]).toBeCloseTo(-.9+profiles.profiles[profile].roofRearZ,2);
    expect(frame.bounds.roof.max[2]).toBeCloseTo(-.94,2);
-   // Wagon and SUV may share rearward extent, but their height differs.\n   const spec=profiles.profiles[profile],rearZ=Math.min(spec.rearWindowLowerZ,spec.rearWindowUpperZ,...spec.rearPillars.flat(),...spec.rearSideWindows.flat());\n   expect(frame.bounds.rearCabin.min[2]).toBeCloseTo(-.9+rearZ,3);\n   if(id==='vehicle-side'){roofMin[profile]=frame.bounds.roof.min[2];rearMin[profile]=JSON.stringify(frame.bounds.rearCabin.size);}
+   // Wagon and SUV may share rearward extent, but their height differs.
+   const spec=profiles.profiles[profile],rearZ=Math.min(spec.rearWindowLowerZ,spec.rearWindowUpperZ,...spec.rearPillars.flat(),...spec.rearSideWindows.flat());
+   expect(frame.bounds.rearCabin.min[2]).toBeCloseTo(-.9+rearZ,3);
+   if(id==='vehicle-side'){roofMin[profile]=frame.bounds.roof.min[2];rearMin[profile]=JSON.stringify(frame.bounds.rearCabin.size);}
    const label='visual-'+profile+'-'+id;
    // Preserve the named PNG in the existing system evidence artifact without
    // embedding its base64 body in the bounded release-gate JSON receipt.
