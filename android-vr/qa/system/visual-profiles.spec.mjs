@@ -45,7 +45,7 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
    for(let i=0;i<3;i++)expect(frame.position[i]).toBeCloseTo(preset.position[i],3);
    expect(frame.yaw).toBeCloseTo(preset.yaw,3);expect(frame.pitch).toBeCloseTo(preset.pitch,3);
    expect(frame.viewport.width).toBeGreaterThan(300);expect(frame.viewport.height).toBeGreaterThan(200);
-   if(viewSize===null)viewSize=frame.viewport;else expect(frame.viewport).toEqual(viewSize);
+   // Different real model names can change the header by one CSS pixel.\n   // Compare actual viewport dimensions without conflating that with car geometry.\n   if(viewSize===null)viewSize=frame.viewport;else for(const axis of ['width','height','canvasWidth','canvasHeight'])expect(Math.abs(frame.viewport[axis]-viewSize[axis])).toBeLessThanOrEqual(1);
    // Actual Box3 geometry in world metres, with the original car at z=-.9.
    expect(frame.bounds.overall.min[0]).toBeGreaterThanOrEqual(-1.15);
    expect(frame.bounds.overall.max[0]).toBeLessThanOrEqual(1.15);
