@@ -42,3 +42,21 @@ export const sandboxControls=page=>{
  const id=n=>page.getByTestId(n),tap=n=>sandboxTap(page,n),state=x=>expect(id('sandbox-engine')).toHaveAttribute('data-state',x),message=x=>expect(id('sandbox-message')).toContainText(x);
  return {id,tap,state,message};
 };
+
+// Observe real Web Audio source scheduling without replacing the graph or output.
+export async function observeEngineAudio(page){
+ await page.addInitScript(()=>{
+  const started=[],stopped=[];window.engineAudioObservation={started,stopped};
+  const proto=AudioBufferSourceNode.prototype,start=proto.start,stop=proto.stop;
+  proto.start=function(...args){
+   const result=start.apply(this,args);
+   const data=this.buffer?.getChannelData(0);
+   started.push({loop:this.loop,length:data?.length??0,duration:this.buffer?.duration??0,energy:data?Math.sqrt(data.reduce((a,x)=>a+x*x,0)/data.length):0,context:this.context.state});
+   return result;
+  };
+  proto.stop=function(...args){const result=stop.apply(this,args);stopped.push(true);return result;};
+ });
+}
+export async function audioObservation(page){
+ return page.evaluate(()=>window.engineAudioObservation);
+}

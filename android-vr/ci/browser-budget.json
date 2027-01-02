@@ -1,17 +1,5 @@
 {
-  "schema": 1,
-  "profile": "W241-w201-electromagnetic-fan-clutch",
-  "families": {},
-  "systems": {
-    "sandbox-cooling": [
-      "w201",
-      "rp",
-      "thermostat"
-    ],
-    "sandbox-ke": [
-      "all"
-    ]
-  },
-  "smoke": true,
-  "course": "none"
+ "schema":1,"profile":"W242-diagnostic-sound-and-reference-plan","families":{},
+ "systems":{"sandbox-starting":["solenoid"],"sandbox-ke":["all"],"sandbox-compression":["all"]},
+ "smoke":true,"course":"none"
 }

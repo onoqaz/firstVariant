@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {watchErrors,playerSlots} from '../family/support.mjs';
-import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
+import {debugSandboxCase,sandboxControls,observeEngineAudio,audioObservation} from './sandboxSupport.mjs';
 test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
 const meter=async({tap})=>{await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-V');};
 const pair=async({id,tap},a,b,value)=>{await tap('lab-mode-V');await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
@@ -48,8 +48,10 @@ test('Whole vehicle starting: command 50 open with intact main circuit',async({p
 
 test('Whole vehicle starting: main solenoid contacts separate from command 50',async({page},testInfo)=>{
  test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
- await debugSandboxCase(page,23,'Не заводится');const normal=await playerSlots(page);await tap('bag-open-panel');await tap('bag-meter');
- const toggle=id('lab-meter-toggle');await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(id('lab-meter-reading')).toHaveCount(1);await expect(id('lab-mode-V')).toBeHidden();await toggle.tap();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(id('lab-mode-V')).toBeVisible();await id('lab-mode-V').tap();await expect(toggle).toHaveAttribute('aria-expanded','false');await tap('sandbox-zone-starting');await tap('sandbox-start');await state('noCrank');
+ await observeEngineAudio(page);await debugSandboxCase(page,23,'Не заводится');const normal=await playerSlots(page);await tap('bag-open-panel');await tap('bag-meter');
+ const toggle=id('lab-meter-toggle');await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(id('lab-meter-reading')).toHaveCount(1);await expect(id('lab-mode-V')).toBeHidden();await toggle.tap();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(id('lab-mode-V')).toBeVisible();await id('lab-mode-V').tap();await expect(toggle).toHaveAttribute('aria-expanded','false');await tap('sandbox-zone-starting');await tap('sandbox-sound');await tap('sandbox-start');await state('noCrank');
+ await expect.poll(async()=>(await audioObservation(page)).started.at(-1)?.duration??0).toBeCloseTo(.16,2);
+ expect((await audioObservation(page)).started.at(-1).loop).toBe(false);
  await pair(c,'starterControl','starterMinus','12.60 В');await pair(c,'starterPlus','starterMinus','12.60 В');await pair(c,'starterMotor','starterMinus','0.00 В');await pair(c,'starterPlus','starterMotor','12.60 В');await clamp(c,'0.00 А');
  await pair(c,'starterPlus','starterMotor','12.60 В');await id('sandbox-solenoid').scrollIntoViewIfNeeded();
  await expect(id('lab-meter-reading')).toBeInViewport();await expect(id('lab-meter-reading')).toHaveCount(1);await expect(id('lab-meter-reading')).toHaveText('12.60 В');await expect(id('lab-diagram-starterMotor')).toBeInViewport();await expect(id('lab-mode-V')).toBeHidden();

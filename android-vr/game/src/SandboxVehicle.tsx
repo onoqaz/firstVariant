@@ -130,7 +130,7 @@ function ClassicTimingView({work,displacement,observation,send}:{work:ClassicTim
   {work.unlocked&&<span className="tiny" data-testid="sandbox-timing-relative" data-relative={displacement}>Изменение в модели: {displacement>0?'+':''}{displacement}° коленвала.</span>}
  </section>;
 }
-export default function SandboxVehicle({state:s,onAction:go,close,view,setView,meterDock,debug=false}:{state:SandboxState;meterDock?:HTMLDivElement|null;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
+export default function SandboxVehicle({state:s,onAction:go,close,view,setView,meterDock,debug=false,sound}:{sound:{enabled:boolean;toggle:()=>void};state:SandboxState;meterDock?:HTMLDivElement|null;onAction:(a:SandboxAction)=>void;close:()=>void;view:SandboxView;setView:(view:SandboxView)=>void;debug?:boolean}){
  const mono=sandboxUsesMono(s),carb=sandboxUsesCarb(s),ke=sandboxUsesKe(s),classic=sandboxClassicIgnition(s),directLightSwitch=sandboxDirectLightSwitch(s),lightSystem=sandboxLightSystem(s),lightingSpec=sandboxLightingSpec(s),integratedCharge=sandboxIntegratedCharge(s),electricCooling=sandboxElectricCooling(s),architecture=sandboxArchitecture(s),vehicleName=sandboxVehicleName(s),model=sandboxSnapshot(s),b=s.battery,w=s.ignition,advanceUnit=centrifugalState(s),advanceSpread=centrifugalBenchSpread(s),p=pumpState(s),filter=carbFilterState(s),airFilter=airFilterState(s),exhaust=exhaustState(s),needle=carbNeedleState(s),metering=carbMeteringState(s),solenoid=solenoidState(s),secondary=secondaryState(s),leadAvailable=secondaryLeadAvailable(s),valve=valveState(s),intake=intakeState(s),tracer=sandboxTracerState(s),oil=oilState(s),cooling=coolingState(s),charge=sandboxChargeState(s),radiatorFlow=sandboxRadiatorBenchFlow(s),openContact=openLampContact(s),fuses=lampFuseState(s),lightSwitch=lampSwitchState(s),resistanceAvailable=!!model.fixture.resistance;
  const fanClutch=electricCooling?.drive==='clutch';
  const pressureSpec=sandboxOilPressure(s),pressure=pressureWork(oil),rpmProfile=sandboxRpmProfile(s),keRelay=keRelayState(s);
@@ -187,7 +187,7 @@ export default function SandboxVehicle({state:s,onAction:go,close,view,setView,m
  };
  const localKe=ke&&view==='fuel'&&!s.done,engineStatus=<div className="task" role="status" data-testid="sandbox-engine" data-state={model.engine}><b>{outputLabels[model.engine]}</b></div>,keyCommands=<div className="control-grid sandbox-commands"><button data-testid="sandbox-start" aria-pressed={s.command} onClick={()=>go({type:'start'})}>{s.command?'Остановить':'Повернуть ключ: пуск'}</button><button data-testid="sandbox-power" aria-pressed={s.isolated} onClick={()=>go({type:'power'})}>{s.isolated?'Подключить питание':'Отключить питание'}</button></div>;
  return <section className="card sandbox-vehicle" data-testid="sandbox-vehicle" data-model={sandboxModelUid(s)}>
-  <span className="kicker">ЗАКАЗ КЛИЕНТА · {vehicleName}</span>
+  <div className="sandbox-caption"><span className="kicker">ЗАКАЗ КЛИЕНТА · {vehicleName}</span><button type="button" data-testid="sandbox-sound" className="sandbox-sound" aria-label="Звуки двигателя" aria-pressed={sound.enabled} onClick={sound.toggle}>{sound.enabled?'🔊':'🔇'}</button></div>
   <h2 data-testid="sandbox-complaint">{sandboxComplaint(s)}</h2>
   <VehiclePassport modelUid={sandboxModelUid(s)}/>{ke&&<p className="tiny">Доступны пуск, зажигание, топливо, компрессия и воздух. Остальные системы добавляются отдельно.</p>}
   {!localKe&&engineStatus}

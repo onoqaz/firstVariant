@@ -329,3 +329,5 @@
 .sandbox-regime-dock .sandbox-oil-warning{grid-column:1/-1;color:#a8c2a8;white-space:normal}.sandbox-regime-dock .sandbox-oil-warning[data-warning=on]{color:#ff9b75;font-weight:700}.immersive.scheme-open .console:has(.sandbox-oil-warning){scroll-padding-top:80px}
 
 .sandbox-light-command{display:flex;margin:4px 0;justify-content:center}.sandbox-light-command button{min-height:36px;padding:5px 12px;font-size:13px}.sandbox-light-command button[aria-pressed=true]{background:#48665b;border-color:#9bb7a6}
+
+.sandbox-caption{display:flex;align-items:center;justify-content:space-between;gap:8px}.sandbox-sound{min-width:42px;min-height:42px;padding:5px 8px;flex:none}.sandbox-sound[aria-pressed=true]{background:#48665b;border-color:#9bb7a6}
