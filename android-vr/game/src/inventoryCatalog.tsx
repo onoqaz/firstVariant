@@ -7,7 +7,7 @@ import {harnessWorldActive,harnessWorldState} from './harnessWorld';
 import {CONNECTOR_TOOLS} from './DoorWork';
 import type {ConnectorTool} from './doorWork';
 import {KE_SERVICE} from './keWork';
-import {sandboxUsesMono,sandboxUsesKe} from './data/sandboxCaseIdentity';
+import {sandboxUsesMono,sandboxUsesMpi,sandboxUsesKe} from './data/sandboxCaseIdentity';
 import type {SandboxView} from './SandboxVehicle';
 import {text} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
@@ -39,7 +39,7 @@ export function toolGroups(s:GameState,c:Context):ToolGroup[]{
    tools.push({id:'ke',icon:'◴',label:KE_SERVICE.tool,held:q=>!!q.sandbox?.ke?.held,accessible:['Взять манометр','Убрать манометр'],disabled:!!s.sandbox.ke?.connected,action:h=>({type:'sandboxWork',action:{type:'ke',action:{type:h?'return':'take'}}})});
    return [{id:'core',items:tools}];
   }
-  if(sandboxUsesMono(s.sandbox)){
+  if(sandboxUsesMono(s.sandbox)||sandboxUsesMpi(s.sandbox)){
    const monoTools=core.filter(item=>item.id==='meter'||item.id==='tracer');
    monoTools.push(rpmScope);
    monoTools.push({id:'injector',icon:'⊙',label:'Тестер форсунок',held:q=>!!q.sandbox?.injector?.held,accessible:['Взять тестер','Убрать тестер'],disabled:!!s.sandbox.injector?.connected,action:h=>({type:'sandboxWork',action:{type:'injector',action:{type:h?'return':'take'}}})});

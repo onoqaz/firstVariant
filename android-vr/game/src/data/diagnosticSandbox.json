@@ -866,6 +866,42 @@
       "keRetentionFault": null,
       "kePumpRelayOpen": false,
       "pressureSenderFault": "B5"
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-2111-15",
+      "uid": "sandbox.vaz2111.rough.injector3",
+      "mpiInjectorOpen": 3
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-2111-15",
+      "uid": "sandbox.vaz2111.rough.ignitionPair14",
+      "mpiIgnitionPairOpen": 0
     }
   ],
   "nodes": {
@@ -1304,6 +1340,10 @@
     "vehicle.model.mb-w201-190e": {
       "architecture": "ke-jetronic",
       "labelTextUid": "text.sandbox.model.mb-w201-190e.label"
+    },
+    "vehicle.model.vaz-2111-15": {
+      "architecture": "vaz-2111-mpi",
+      "labelTextUid": "text.sandbox.model.vaz-2111-15.label"
     }
   },
   "architectures": {
@@ -1513,6 +1553,48 @@
         },
         "source": "https://eva2.compu85.net/w201/Resources/201Create/PDF/30011.pdf#page=10",
         "clusterSource": "https://workshop-manuals.com/mercedesbenz/190e_2.3_%28201.024%29/l4-2.3l_%28102.961%29/engine_cooling_and_exhaust/engine/engine_lubrication/oil_pressure_gauge/component_information/diagrams/page_2438/"
+      }
+    },
+    "vaz-2111-mpi": {
+      "fuelUid": "fuel.port-injection",
+      "ignitionUid": "ignition.wasted-spark-module",
+      "systems": [
+        "starting",
+        "ignition",
+        "mechanical",
+        "fuel",
+        "air"
+      ],
+      "charging": "unmodelled",
+      "lighting": "unmodelled",
+      "cooling": "unmodelled",
+      "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=8",
+      "rpmSignal": "vaz-ckp",
+      "mpiSpec": {
+        "ecu": "Январь 5.1 · 2111-1411020-61",
+        "module": "2112-3705010",
+        "injectionPairs": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "ignitionPairs": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "fuelSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=27",
+        "ignitionSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=29"
       }
     }
   }

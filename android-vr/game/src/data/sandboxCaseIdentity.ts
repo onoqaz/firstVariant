@@ -62,6 +62,8 @@ export function resolveSandboxIdentity(raw:unknown):{caseUid:string;index:number
 }
 
 export const sandboxRpmSignal=(s?:CaseSelection)=>{const a=sandboxArchitecture(s);return 'rpmSignal' in a?a.rpmSignal:null;};
+export const sandboxUsesMpi=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.port-injection';
+export function sandboxMpiSpec(s?:CaseSelection){const a=sandboxArchitecture(s);return 'mpiSpec' in a?a.mpiSpec:null;}
 export const sandboxUsesMono=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.central-injection';
 export const sandboxUsesCarb=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.carburetor';
 export const sandboxUsesKe=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.ke-jetronic';

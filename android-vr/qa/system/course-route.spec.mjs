@@ -164,6 +164,12 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await w201LampHeading.scrollIntoViewIfNeeded();await expect(w201LampHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('синий указатель не доказывает наличие света на обеих фарах');await testInfo.attach('m06-w201-h4',{body:await page.screenshot(),contentType:'image/png'});
 
  await page.getByTestId('course-reader-back').tap({timeout:15000});
+ await page.locator('.course-panel .archive-order[data-module-id="22"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-22').tap({timeout:15000});
+ await expect(material).toHaveAttribute('data-module-id','22');
+ const vazPairHeading=material.getByRole('heading',{name:'ВАЗ-2111 1.5 8V: модуль зажигания и пары цилиндров',exact:true});
+ await vazPairHeading.scrollIntoViewIfNeeded();await expect(vazPairHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('команда впрыска и команда зажигания — независимые наблюдения');await testInfo.attach('m22-vaz2111-pairs',{body:await page.screenshot(),contentType:'image/png'});
+ await page.getByTestId('course-reader-back').tap({timeout:15000});
  await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap({timeout:15000});
  await page.getByTestId('course-read-open-23').tap({timeout:15000});
  await expect(material).toHaveAttribute('data-module-id','23');

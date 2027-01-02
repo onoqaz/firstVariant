@@ -1,0 +1,14 @@
+{
+  "uid": "event.w244-w201-b5-confirmed",
+  "entity": "vehicle.model.mb-w201-190e",
+  "op": 2,
+  "state": "done",
+  "summary": "W244 опубликован, B5 W201 и независимый манометр проверены, 7/30.",
+  "reason": "Физические наблюдения и ремонт, точный Pages.",
+  "ref": "ba497f82c046114195893882204a0bced7c929f9",
+  "related": [
+    "sandbox.w201.oil.senderB5Open"
+  ],
+  "next": "Следующая архитектура автомобиля.",
+  "at": "2027-01-02T09:30:00Z"
+}

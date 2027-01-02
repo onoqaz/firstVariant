@@ -23,6 +23,7 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
+ "sandbox-mpi":(["VAZ-2111 MPI: one injector fails independently of paired commands and spark","VAZ-2111 MPI: ignition pair independent from healthy injector response"],2),
  "sandbox-ke":(["Mercedes W201 KE: cold start, hot pressure loss and independent repair","Mercedes W201 KE: pump relay output independent from TD"],2),
  "sandbox-compression":(["Whole vehicle compression: equal low pressures, individual measurement and physical correction"],1),
  "sandbox-journal":(["Whole vehicle journal: public attempts, visible readings, independent debug and normal order"],3),

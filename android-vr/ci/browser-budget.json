@@ -1,14 +1,20 @@
 {
   "schema": 1,
-  "profile": "W244-w201-b5-analog-oil-gauge",
-  "families": {},
+  "profile": "W245-vaz2111-mpi-paired-ignition-a78",
+  "families": {
+    "injector": [
+      "order.0032",
+      "order.0036"
+    ]
+  },
   "systems": {
-    "sandbox-oil": [
-      "w201-b5",
-      "rp",
-      "external"
+    "sandbox-mpi": [
+      "all"
     ],
     "sandbox-ke": [
+      "all"
+    ],
+    "course-route": [
       "all"
     ]
   },

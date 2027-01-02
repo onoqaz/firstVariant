@@ -18,13 +18,16 @@ export const SMART_CHARGE_SCOPE:CkpProfile={archive:{channels:{sensor:{period:24
 export const MONO_RPM:CkpProfile={archive:{channels:{sensor:{period:36,width:13,offset:0},ecu:{period:36,width:13,offset:0},reference:{period:36,width:13,offset:0}},monitor:{off:'Архив остановлен',fault:'Нет сигнала на входе ЭБУ',ok:'Сигнал передаётся'}},label:'TSZ-H · канал оборотов',dialog:'Сигнал оборотов Mono-Jetronic',position:[0,0,0],source:'https://www.vag-technique.fr/ext_files/ssp/vw/SSP_094_Mono-Jetronic_DE.pdf#page=17',points:['sensor','ecu'],parts:['harness'],failedPart:'harness',pointLabels:{sensor:'Выход TSZ',ecu:'Вход ЭБУ',reference:'Опора'},partLabels:{sensor:'Источник сигнала',harness:'Сигнальный жгут',distributor:'Распределитель'},replacement:{sensor:'источник сигнала',harness:'жгут',distributor:'распределитель'}};
 // Same acquisition path, different physical source/consumer. No OEM connector numbers.
 export const KE_TD:CkpProfile={...MONO_RPM,dialog:'TD · реле бензонасоса',label:'TD · канал оборотов',source:'https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=27',pointLabels:{sensor:'Выход TD',ecu:'Вход реле',reference:'Опора'},archive:{...MONO_RPM.archive!,monitor:{off:'Архив остановлен',fault:'Нет сигнала на входе реле',ok:'Сигнал передаётся'}}};
+const ckpWheelSample=(t:number)=>{const phase=((t%240)+240)%240/4,slot=Math.floor(phase);return slot>=58?0:Math.sin((phase-slot)*2*Math.PI)*.82;};
 export function pulsePathSample(profile:CkpProfile,w:CkpWork,point:CkpPoint,t:number,source:boolean,faulted:boolean){
- if(!source||w.removed||!profile.archive)return 0;
+ if(!source||w.removed)return 0;
  if(point==='ecu'&&faulted&&!w.serviced.includes(profile.failedPart))return 0;
+ if(profile===CKP)return point==='reference'?0:ckpWheelSample(t);
+ if(!profile.archive)return 0;
  const p=profile.archive.channels[point];
  return (((t-p.offset)%p.period)+p.period)%p.period<p.width?.82:0;
 }
-export const pulsePathPresent=(profile:CkpProfile,w:CkpWork,point:CkpPoint,source:boolean,faulted:boolean)=>!!profile.archive&&pulsePathSample(profile,w,point,profile.archive.channels[point].offset,source,faulted)>0;
+export const pulsePathPresent=(profile:CkpProfile,w:CkpWork,point:CkpPoint,source:boolean,faulted:boolean)=>profile===CKP?Array.from({length:60},(_,slot)=>pulsePathSample(profile,w,point,slot*4+1,source,faulted)>.4).filter(Boolean).length===58:!!profile.archive&&pulsePathSample(profile,w,point,profile.archive.channels[point].offset,source,faulted)>0;
 export const pulsePathTrace=(profile:CkpProfile,w:CkpWork,point:CkpPoint,full:boolean,source:boolean,faulted:boolean)=>scopeSamplesPath(scopeSamples(t=>1+pulsePathSample(profile,w,point,t,source,faulted),full?24:4),1/3);
 const PULSE_PROFILES:Partial<Record<Fault,CkpProfile>>={hondaIdsiSecondSignalOpen:IDSI_SCOPE,egsN2ConnectorOpen:EGS_SCOPE,fordSmartChargeCommandOpen:SMART_CHARGE_SCOPE};
 export const isSmartChargeCase=(fault:Fault|undefined)=>fault==='fordSmartChargeCommandOpen';
@@ -53,8 +56,7 @@ export function ckpSample(w:CkpWork,point:CkpPoint,t:number,active:boolean,fault
   return Math.sin(t/20*2*Math.PI)*.82;
  }
  if(point==='reference'||point==='ecu'&&!ckpResolved(w,fault))return 0;
- const phase=((t%240)+240)%240/4,slot=Math.floor(phase);
- return slot>=58?0:Math.sin((phase-slot)*2*Math.PI)*.82;
+ return ckpWheelSample(t);
 }
 export function ckpTrace(w:CkpWork,point:CkpPoint,full:boolean,active:boolean,fault?:Fault){
  return scopeSamplesPath(scopeSamples(t=>1+ckpSample(w,point,t,active,fault),full?24:4),1/3);
