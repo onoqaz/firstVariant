@@ -13,7 +13,7 @@ const variants=[
 for(const p of variants)test(p.code+': '+p.name,async({page},testInfo)=>{
  test.setTimeout(240000);
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenarioRef('idle',p.code)),normal=await playerSlots(page);
- const w=worldMeter(page,p.points),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
+ const w=worldMeter(page,p.gear==='cvt'?p.points:{...p.points,idleSupply:[...connectorScene.idlePowerPoints.idleSupply,'Драйвер РХХ · +12 В'],idleGround:[...connectorScene.idlePowerPoints.idleGround,'Драйвер РХХ · масса']}),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
  const click=name=>act(page.getByRole('button',{name,exact:true}));
  const open=async()=>{await aimAndUseTouch(page,...connectorScene.service,p.marker);await expect(id('idleService-caption')).toBeVisible();};
  const close=()=>click('Вернуться к машине'),service=()=>act(id('idle-service-mode')),run=mode=>act(id('hud-idle-'+mode));
@@ -32,6 +32,7 @@ for(const p of variants)test(p.code+': '+p.name,async({page},testInfo)=>{
  const feedback=page.locator('.world-dialog[role="status"]');
  const dismissFeedback=()=>feedback.getByRole('button',{name:'Закрыть реплику'}).tap();
  if(isIdle){
+  await state(p.first);await w.mode('V');await w.clear();await w.point('idleSupply');await expect(id('hud-idle-meter-guide')).toContainText('выбери чёрный');await w.point('idleGround');await w.read('12.00 В');await testInfo.attach('geely-powered-driver',{body:await page.screenshot(),contentType:'image/png'});await w.clear();
   await run('off');await expect(canvas).toHaveAttribute('data-idle-connector','connected');
   await clickConnector(false);await expect(feedback).toContainText('отключи питание');await expect(canvas).toHaveAttribute('data-idle-connector','connected');
   await dismissFeedback();await state(p.second);
@@ -41,7 +42,7 @@ for(const p of variants)test(p.code+': '+p.name,async({page},testInfo)=>{
   await clickConnector(true);await expect(canvas).toHaveAttribute('data-idle-connector','connected');await expect(feedback).toContainText('соединён');await dismissFeedback();
   await clickConnector(false);await expect(canvas).toHaveAttribute('data-idle-connector','detached');await expect(feedback).toContainText('отделён');await dismissFeedback();
  }
- await w.mode('ohm');await expect(canvas).toHaveAttribute('data-idle-pins',isIdle?'4':'5');await walkToTouch(page,0,2.8);await aimAtTouch(page,-.375,1.49,1.02);await testInfo.attach(p.style+'-exposed-pins',{body:await page.screenshot(),contentType:'image/png'});for(const sample of p.samples)await w.sample(...sample);
+ await w.mode('ohm');await expect(canvas).toHaveAttribute('data-idle-pins',isIdle?'4':'5');await walkToTouch(page,0,2.8);await aimAtTouch(page,-.375,1.49,1.02);await testInfo.attach(p.style+'-exposed-pins',{body:await page.screenshot(),contentType:'image/png'});for(const sample of p.samples)await w.sample(...sample);if(isIdle){await w.point('idleA1');await expect(id('hud-idle-meter-guide')).toContainText('A1');await w.point('idleA2');await w.read('53.00 Ω');await testInfo.attach('geely-winding-reading',{body:await page.screenshot(),contentType:'image/png'});await w.clear();}
  await open();await repair('tps');await service();await close();await state(p.second);
  await openPanel(page);await act(id('order-issue'));await expect(message).toContainText(p.issue);await closePanel(page);
  await open();await service();await repair('actuator');if(p.afterSample){await close();await w.sample(...p.afterSample);await open();}await service();await close();await state(p.first);await state(p.after);

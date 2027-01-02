@@ -17,12 +17,23 @@ const profiles={
 export const isCvtCase=(f:Fault|undefined)=>f==='qashqaiCvtCoilOpen';
 export const idleProfile=(f:Fault|undefined):Profile=>isCvtCase(f)?profiles.cvt:profiles.idle;
 export const isIdleCase=(f:Fault|undefined)=>f==='geelyIdleStuck'||isCvtCase(f);
-export const IDLE={...profiles.idle,position:connectorScene.service as [number,number,number],connector:connectorScene.connector as [number,number,number],points:{...connectorScene.idlePoints,...connectorScene.cvtPoints} as Record<'idleA1'|'idleA2'|'idleB1'|'idleB2'|'cvtCoilA'|'cvtCoilB'|'cvtCoilC'|'cvtCoilD'|'cvtCommon',[number,number,number]>};
+export const IDLE={...profiles.idle,position:connectorScene.service as [number,number,number],connector:connectorScene.connector as [number,number,number],points:{...connectorScene.idlePoints,...connectorScene.cvtPoints,...connectorScene.idlePowerPoints} as Record<'idleSupply'|'idleGround'|'idleA1'|'idleA2'|'idleB1'|'idleB2'|'cvtCoilA'|'cvtCoilB'|'cvtCoilC'|'cvtCoilD'|'cvtCommon',[number,number,number]>};
 const assemblyFor=(p:Profile)=>dryAssembly<IdlePart,IdleMode>({parts:['actuator','tps'],modes:Object.fromEntries(p.modes.map(m=>[m.mode,m.message])) as Record<IdleMode,string>,initial:'off',messages:{unsafe:p.unsafe,disconnected:'Узел отделён от цепи.',connected:'Разъём соединён.',needDisconnect:'Сначала разъедини разъём.',removed:'Деталь снята.',needRemoved:'Сначала сними деталь.',replaced:'Совместимая деталь установлена.',reinstalled:'Прежняя деталь установлена.'}});
 const assemblies={idle:assemblyFor(profiles.idle),cvt:assemblyFor(profiles.cvt)};
 const assembly=(f:Fault|undefined)=>isCvtCase(f)?assemblies.cvt:assemblies.idle;
 export const isIdlePoint=(point:string)=>Object.hasOwn(IDLE.points,point);
-export const idlePointExposed=(s:GameState,point:string)=>idleProfile(s.variant).points.includes(point as Point)&&!!s.idleWork?.unplugged&&!!s.isolated&&s.mode==='ohm'&&!s.idleWork.removed;
+export const IDLE_POWER_POINTS=['idleSupply','idleGround'] as const;
+export const idleMeterPoints=(f:Fault|undefined):Point[]=>isCvtCase(f)?idleProfile(f).points:[...idleProfile(f).points,...IDLE_POWER_POINTS];
+// Separate driver supply and detached winding measurements, never a DC
+// substitute for the pulsed winding drive or an OEM connector pinout.
+export const idlePowerExposed=(s:Pick<GameState,'variant'|'idleWork'|'isolated'>)=>!isCvtCase(s.variant)&&!!s.idleWork&&!s.isolated&&!s.idleWork.unplugged&&!s.idleWork.removed;
+export const idlePointExposed=(s:GameState,point:string)=>s.mode==='V'?idlePowerExposed(s)&&IDLE_POWER_POINTS.some(p=>p===point):idleProfile(s.variant).points.includes(point as Point)&&!!s.idleWork?.unplugged&&!!s.isolated&&s.mode==='ohm'&&!s.idleWork.removed;
+export function idleVoltage(s:Pick<GameState,'variant'|'idleWork'|'isolated'>,red:Point,black:Point):number|null{
+ if(!idlePowerExposed(s)||red===black||!IDLE_POWER_POINTS.some(p=>p===red)||!IDLE_POWER_POINTS.some(p=>p===black))return null;
+ return red==='idleSupply'?12:-12;
+}
+export const idleMeterHint=(s:GameState)=>s.mode==='ohm'&&!s.isolated?'Ω: обесточь узел':s.mode==='ohm'&&!s.idleWork?.unplugged?'Ω: отдели разъём':s.mode==='V'&&!idlePowerExposed(s)?'V: собери и подай питание':'';
+
 export const idleInitial=()=>assemblies.idle.initial();
 export const idleResolved=(w:IdleWork)=>!w.removed&&!w.unplugged&&w.serviced.includes('actuator');
 export function idleResult(w:IdleWork,isolated:boolean,f:Fault|undefined){

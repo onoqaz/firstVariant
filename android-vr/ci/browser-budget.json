@@ -1,19 +1,13 @@
 {
   "schema": 1,
-  "profile": "W252-bfq-df-feedback-a83",
-  "families": {},
+  "profile": "W253-idle-connector-feedback-a84",
+  "families": {
+    "idle": [
+      "order.0043",
+      "order.0052"
+    ]
+  },
   "systems": {
-    "sandbox-charging": [
-      "bfq-df",
-      "vaz2111",
-      "rp"
-    ],
-    "sandbox-cooling": [
-      "bfq"
-    ],
-    "sandbox-mpi": [
-      "all"
-    ],
     "course-route": [
       "all"
     ]
