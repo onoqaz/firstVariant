@@ -62,3 +62,9 @@ export function resolveSandboxIdentity(raw:unknown):{caseUid:string;index:number
 }
 
 export const sandboxUsesMono=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.central-injection';
+
+// The electrical load is an independent component, not the lighting switch.
+export function sandboxIntegratedCharge(state?:CaseSelection){
+ const a=sandboxArchitecture(state);
+ return a.charging==='integrated-regulator'&&'chargeSpec' in a?a.chargeSpec:null;
+}

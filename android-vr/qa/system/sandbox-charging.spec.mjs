@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {watchErrors,playerSlots} from '../family/support.mjs';
 import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
@@ -40,5 +41,24 @@ test('Whole vehicle charging: manual AC ripple and independent rectifier replace
  await tap('sandbox-charge-remove-rectifier');await id('sandbox-charge-part').scrollIntoViewIfNeeded();await testInfo.attach('rectifier-removed',{body:await page.screenshot(),contentType:'image/png'});await tap('sandbox-charge-original');await tap('sandbox-charge-close');await tap('sandbox-power');await tap('sandbox-start');await lights(c);
  await pair(c,'generatorPlus','engineGround','0.75 В','ac');await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-charging');await tap('sandbox-charge-open');await tap('sandbox-charge-remove-rectifier');await tap('sandbox-charge-replacement');await tap('sandbox-charge-close');await tap('sandbox-power');await tap('sandbox-start');await lights(c);
  await pair(c,'generatorPlus','engineGround','13.90 В');await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'batteryMinus','batteryPlus','0.12 В','ac');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('ripple-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle charging: RP integrated regulator and independent load',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.passatB3.charge.regulator');
+ await debugSandboxCase(page,index,'Не хватает зарядки','vehicle.model.vw-passat-b3-rp');const normal=await playerSlots(page);
+ await expect(id('sandbox-zone-lighting')).toHaveCount(0);
+ await meter(c);await pair(c,'batteryPlus','batteryMinus','12.60 В');await tap('sandbox-start');await state('running');await expect(id('lab-meter-reading')).toHaveText('12.90 В');
+ await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('Bosch 026 903 015 A · 65 А');await expect(id('sandbox-charge-remove-regulator')).toHaveCount(0);
+ await tap('sandbox-charge-load');await expect(id('sandbox-charge-load')).toHaveAttribute('aria-pressed','true');await expect(id('lab-meter-reading')).toHaveText('12.30 В');
+ await pair(c,'generatorPlus','engineGround','12.40 В');await pair(c,'generatorPlus','engineGround','0.12 В','ac');await tap('sandbox-finish');await message('Зарядка ещё не восстановлена');
+ await tap('charge-open');await message('Останови двигатель');await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('charge-open');await tap('charge-part-rectifier');await tap('charge-replace');await tap('charge-close');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-charge-load');await pair(c,'batteryPlus','batteryMinus','12.30 В');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');await tap('charge-open');await tap('charge-part-regulator');await testInfo.attach('rp-regulator-on-housing',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-power');await message('Сначала собери узлы зарядки');await tap('charge-replace');await tap('charge-close');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await tap('sandbox-finish');await message('контрольной нагрузкой');await tap('sandbox-charge-load');
+ await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','13.90 В');await pair(c,'batteryMinus','batteryPlus','0.12 В','ac');await testInfo.attach('rp-loaded-charge-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

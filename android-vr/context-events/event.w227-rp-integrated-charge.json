@@ -1,0 +1,16 @@
+{
+  "uid": "event.w227-rp-integrated-charge",
+  "entity": "work.game.declarative-ecs",
+  "op": 2,
+  "state": "active",
+  "summary": "RP: генератор Bosch 65 А с регулятором на корпусе, общая модель DC/AC, независимая контрольная нагрузка; шестая система полигона.",
+  "reason": "ETKA PA/90, 9/03, 161-00 и 161-10 применимость RP; физическое устройство отличается от Г-221/РР-380, общий ремонт и вычисление.",
+  "ref": "0ab54dd77ee71e6bee40a7a5c9971a50ff5647b8",
+  "related": [
+    "vehicle.model.vw-passat-b3-rp",
+    "work.game.declarative-ecs",
+    "course.module-05"
+  ],
+  "next": "Доказать под нагрузкой неверный и правильный ремонт, затем отдельные системы RP.",
+  "at": "2027-01-02T02:32:25.152735+00:00"
+}

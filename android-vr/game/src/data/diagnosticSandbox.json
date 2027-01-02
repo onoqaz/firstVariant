@@ -668,6 +668,25 @@
       "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
       "centralInjectorOpen": false,
       "rpmPathOpen": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.passatB3.charge.regulator",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "charge",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": "chargeControl",
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
+      "centralInjectorOpen": false,
+      "rpmPathOpen": false
     }
   ],
   "nodes": {
@@ -1032,15 +1051,25 @@
       "systems": [
         "starting",
         "ignition",
+        "charging",
         "mechanical",
         "fuel",
         "air"
       ],
-      "charging": "unmodelled",
+      "charging": "integrated-regulator",
       "lighting": "unmodelled",
       "cooling": "unmodelled",
       "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
-      "rpmSignal": "tsz-to-mono"
+      "rpmSignal": "tsz-to-mono",
+      "chargeSpec": {
+        "generator": "Bosch 026 903 015 A",
+        "ratedCurrent": 65,
+        "regulator": "068 903 803 D",
+        "rectifier": "036 903 359 H",
+        "loadConductance": 0.25,
+        "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=6",
+        "componentSource": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=4"
+      }
     }
   }
 }

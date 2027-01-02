@@ -1,0 +1,16 @@
+{
+  "uid": "event.a065-m21-mono-idle-drive",
+  "entity": "course.module-21",
+  "op": 2,
+  "state": "active",
+  "summary": "Mono-Jetronic RP: привод изменяет саму заслонку на ХХ, отдельные мотор, потенциометр и контакт ХХ; отличие байпасного РХХ и ETC.",
+  "reason": "V.A.G. SSP94 архитектура и режим отсечки, три наблюдаемые развилки; не подменять команду механическим результатом.",
+  "ref": "0ab54dd77ee71e6bee40a7a5c9971a50ff5647b8",
+  "related": [
+    "vehicle.model.vw-passat-b3-rp",
+    "course.module-23",
+    "work.game.declarative-ecs"
+  ],
+  "next": "Включить в следующий игровой выпуск и открыть новый раздел M21 в КПК.",
+  "at": "2027-01-02T02:17:13.093Z"
+}

@@ -224,6 +224,7 @@
     "lightSwitch"
   ],
   "sandboxActions": [
+    "chargeLoad",
     "rpmPath",
     "injector",
     "enter",

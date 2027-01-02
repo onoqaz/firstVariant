@@ -600,5 +600,10 @@
   "text.sandbox.airPressure.exhaust": "Перед глушителем",
   "text.sandbox.airPressure.note": "Условные единицы, сравнивай при известном потоке и режиме. Это не давление в барах и не заводской допуск.",
   "text.sandbox.airPressure.wait": "Выбери точку и режим в модели.",
-  "text.sandbox.model.vw-passat-b3-rp.label": "Volkswagen Passat B3 · полигон Mono-Jetronic"
+  "text.sandbox.model.vw-passat-b3-rp.label": "Volkswagen Passat B3 · полигон Mono-Jetronic",
+  "text.sandbox.charge.rpInitial": "На ходу с электропотребителями зарядки не хватает. Посмотри, в чём дело.",
+  "text.sandbox.charge.rpNotReady": "Зарядка ещё не восстановлена под нагрузкой. Проверь с включённой контрольной нагрузкой.",
+  "text.sandbox.charge.rpOpened": "Задняя часть генератора открыта.",
+  "text.sandbox.charge.rpLoadOn": "Контрольная нагрузка подключена.",
+  "text.sandbox.charge.rpLoadOff": "Контрольная нагрузка отключена."
 }

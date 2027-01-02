@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W226-rp-rpm-path",
-  "families": {"smartcharge":["order.0053"]},
+  "profile": "W227-rp-integrated-charge",
+  "families": {"charge":["order.0016"]},
   "systems": {
     "course-route": ["all"],
-    "sandbox-focused": [
+    "sandbox-charging": [
       "all"
     ]
   },
