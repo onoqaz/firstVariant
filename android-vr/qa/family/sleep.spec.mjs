@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,bagTool,openPanel,closePanel} from './support.mjs';
-import {openSleepInspection,closeSleepInspection} from './spatial.mjs';
+import {openSleepInspection,closeSleepInspection,walkToTouch} from './spatial.mjs';
 import {worldMeter} from './world-meter.mjs';
 import {readFileSync} from 'node:fs';
 import {scenarioRef} from './projectRegistry.mjs';
@@ -25,7 +25,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   await act(id('order-scheme-open'));const ref=id('sleep-circuit-reference');await expect(ref).toBeVisible();await expect(ref.locator('[role="button"],[tabindex]')).toHaveCount(0);
   for(const [branch,code,value] of [['body','F-B','0.010'],['audio','F-A','0.015'],['comfort','F-C','0.008']]){const b=ref.locator('[data-branch="'+branch+'"]');await expect(b).toContainText(code);await expect(b.locator('[data-point]')).toHaveCount(2);await expect(id('sleep-reference-resistance-'+branch)).toHaveText(value+' Ом');}
   await act(id('scheme-inspect'));await expect(id('sleep-parts')).toBeVisible();await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к схеме');await expect(id('scheme-inspect')).toBeFocused();await click('Вернуться к заказу');await closePanel(page);
-  await open();await expect(id('sleepService-caption')).toBeFocused();await close();await bagTool(page,'meter',{touch:true,restore:false});
+  await open();await expect(id('sleepService-caption')).toBeFocused();await close();await bagTool(page,'meter',{touch:true,restore:false});await walkToTouch(page,1.9,2.8);await expect(id('workshop-canvas')).toHaveAttribute('data-diagnostic-fixture','fuses');
   await clamp('420');await wait();await clamp(scenario.waited);await status(scenario.status.toUpperCase());await drops(scenario.drops);
   await open();await fuse(scenario.part);await expect(id('message')).toContainText('отключи питание');await service();await fuse(scenario.part);await onWait();await clamp(scenario.masked);await status('СПИТ');await submit();await phase('Диагностика');await expect(id('message')).toContainText('Установи все предохранители');
   await resume();await service();await fuse(scenario.part);await repair(scenario.wrong);await onWait();await clamp(scenario.waited);await act(id('hud-sleep-record'));await submit();await phase('Контроль результата');await expect(id('message')).toContainText('Продолжай поиск');

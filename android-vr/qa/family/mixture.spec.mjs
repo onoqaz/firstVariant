@@ -8,7 +8,8 @@ const cases=[
  {...scenarioRef('mixture','L2-017'),part:'intake',wrong:'feed',leak:true,baseline:{idle:['+18 %','+8 %','0.99','40 у. е.'],load:['+3 %','+4 %','1.00','100 у. е.']}},
  {...scenarioRef('mixture','L2-018'),part:'feed',wrong:'intake',leak:false,baseline:{idle:['+4 %','+3 %','1.00','40 у. е.'],load:['+17 %','+9 %','1.02','100 у. е.']}}
 ];
-const points={trimSource:[1.64,1.40,-1.18,'Источник 12 В'],trimFeed:[1.64,1.40,-.60,'Вход нагрузки подачи'],trimGround:[1.64,.86,-.60,'Масса нагрузки подачи']};
+const layout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8'));
+const points={trimSource:[...layout.trimPoints.trimSource,'Источник 12 В'],trimFeed:[...layout.trimPoints.trimFeed,'Вход нагрузки подачи'],trimGround:[...layout.trimPoints.trimGround,'Масса нагрузки подачи']};
 const pids=['stft','ltft','upstream','request'],smoke=JSON.parse(readFileSync(new URL('../../game/src/data/smokeScene.json',import.meta.url),'utf8')),labels={port:'Порт трассера',cap:'Свободный порт',power:'Выключатель трассера',joint:'Впускной стык',vacuum:'Вакуумная ветвь',filter:'Корпус фильтра'};
 for(const scenario of cases)test.describe(scenario.caseId,()=>{
  test.use({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
@@ -24,8 +25,8 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   await expect(id('mixture-summary')).toBeVisible();await act(id('order-scheme-open'));const ref=page.getByRole('img',{name:'Низковольтная модель цепи подачи, точки мультиметра'});await expect(ref).toBeVisible();await expect(ref.locator('[role="button"], [tabindex]')).toHaveCount(0);await click('Вернуться к заказу');await closePanel(page);
   await aimAndUseTouch(page,-.98,1.36,-1.15,'Салон · диагностический разъём');await expect(id('scanner-cabin')).toBeVisible();await connect();await close();
   await run();await bagTool(page,'meter',{touch:true,restore:false});await w.mode('V');await mode('warmup');await scanner();await expect(loop).toContainText('OPEN LOOP');await scannerClose();
-  // Walk to the existing physical low-voltage teaching adapter, then use its actual markers.
-  await walkToTouch(page,1.9,2.8);
+  // Walk to the actual low-voltage connector by the car, then use its actual markers.
+  await walkToTouch(page,1.9,2.8);await expect(id('workshop-canvas')).toHaveAttribute('data-diagnostic-fixture','feed');
   const check=async repaired=>{
    for(const regime of ['idle','load']){
     await mode(regime);await scanner();await expect(loop).toContainText('CLOSED LOOP');

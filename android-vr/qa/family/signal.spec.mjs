@@ -1,7 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
-import {openSignalInspection,closeSignalInspection,openMechanicalInspection,closeMechanicalInspection} from './spatial.mjs';
+import {openSignalInspection,closeSignalInspection,openMechanicalInspection,closeMechanicalInspection,aimAndUseTouch,walkToTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
+import {readFileSync} from 'node:fs';
+const layout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8'));
 const cases=[
  {...scenarioRef('signal','L2-026'),dropout:true,wrong:'ground'},
  {...scenarioRef('signal','L2-030'),dropout:false,wrong:'signal'}
@@ -14,9 +16,14 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model',scenario.dropout?'vehicle.model.vaz-2111-15':'vehicle.model.nissan-sentra-b14-ga16de');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('signal-summary')).toBeVisible();await expect(id('signal-contacts')).toHaveCount(0);await expect(id('mechanical-post')).toHaveCount(0);
   await closePanel(page);const hud=id('hud-signal');await expect(hud).toHaveAttribute('aria-pressed','false');await hud.tap();await expect(hud).toHaveAttribute('aria-pressed','true');
-  await openSignalInspection(page,{touch:true});await expect(hud).toHaveCount(0);await expect(button('Остановить двигатель')).toHaveAttribute('aria-pressed','true');await expect(id('signalService-caption')).toBeFocused();await expect(id('signal-checklist')).toHaveCount(0);
-  const connectScope=async dropout=>{
-   await tap(id('scope-node-scopeSource'));await tap(id('scope-node-scopeReceived'));await tap(id('scope-node-scopeGround'));
+  await walkToTouch(page,1.9,2.8);await expect(id('workshop-canvas')).toHaveAttribute('data-diagnostic-fixture','connector');
+  for(const [point,label] of [['scopeSource','Источник сигнала'],['scopeReceived','Сигнал после соединения'],['scopeGround','Опорная масса']])
+   await aimAndUseTouch(page,...layout.signalPoints[point],label);
+  await openSignalInspection(page,{touch:true});await expect(hud).toHaveCount(0);
+  for(const [point,lead] of [['scopeSource','A'],['scopeReceived','B'],['scopeGround','ref']])
+   await expect(id('scope-node-'+point)).toHaveAttribute('data-attached',lead);await expect(button('Остановить двигатель')).toHaveAttribute('aria-pressed','true');await expect(id('signalService-caption')).toBeFocused();await expect(id('signal-checklist')).toHaveCount(0);
+  const connectScope=async (dropout,connect=true)=>{
+   if(connect){await tap(id('scope-node-scopeSource'));await tap(id('scope-node-scopeReceived'));await tap(id('scope-node-scopeGround'));}
    await expect(id('scope-capture-status')).toContainText('можно записывать');
    const a=await id('scope-trace-A').getAttribute('d');
    if(dropout)await expect(id('scope-trace-B')).not.toHaveAttribute('d',a);else await expect(id('scope-trace-B')).toHaveAttribute('d',a);
@@ -34,7 +41,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
    await expect(id('mechanical-safe')).toContainText('Архив доступен');
    const expected=[100,100,weak?64:100,100];for(let i=0;i<4;i++)await expect(id('mechanical-value-'+(i+1))).toContainText(expected[i]+' / 100');
   };
-  await connectScope(scenario.dropout);await click('Записать два канала осциллографа');await motor(!scenario.dropout);
+  await connectScope(scenario.dropout,false);await click('Записать два канала осциллографа');await motor(!scenario.dropout);
   await tap(id('signal-contact-'+scenario.wrong));await expect(id('message')).toContainText('Останови двигатель');
   await stop();await closeSignalInspection(page,{touch:true});await openMechanicalInspection(page,{touch:true});await expect(id('mechanicalService-caption')).toBeFocused();await archive(!scenario.dropout);await closeMechanicalInspection(page,{touch:true});await openSignalInspection(page,{touch:true});
   await repair(scenario.wrong);await power();await connectScope(scenario.dropout);await motor(!scenario.dropout);await click('Снять щупы осциллографа');

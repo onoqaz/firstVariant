@@ -1,7 +1,9 @@
 import {test,expect} from '@playwright/test';
-import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel} from './support.mjs';
-import {openTimingInspection,closeTimingInspection,openTimingReferenceInspection,closeTimingReferenceInspection} from './spatial.mjs';
+import {controls,debugDone,openDebug,playerSlots,watchErrors,openPanel,closePanel} from './support.mjs';
+import {openTimingInspection,closeTimingInspection,openTimingReferenceInspection,closeTimingReferenceInspection,aimAndUseTouch,walkToTouch} from './spatial.mjs';
 import {scenarioRef} from './projectRegistry.mjs';
+import {readFileSync} from 'node:fs';
+const layout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8'));
 const cases=[
  {...scenarioRef('timing','L3-UOZ-A'),referenceFault:false},
  {...scenarioRef('timing','L3-UOZ-B'),referenceFault:true}
@@ -13,7 +15,12 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const errors=watchErrors(page),{button,phase}=controls(page),id=name=>page.getByTestId(name),tap=el=>el.tap(),click=name=>tap(button(name));
   const order=await openDebug(page,testInfo,scenario),normal=await playerSlots(page);expect(normal).toEqual([null,null]);await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-car-model','vehicle.model.skoda-octavia-a4-bfq');await expect(page.getByTestId('vehicle-passport')).toBeVisible();
   await expect(id('timing-summary')).toBeVisible();await expect(id('timing-input-part')).toHaveCount(0);
-  await openTimingInspection(page,{touch:true});await expect(id('timingService-caption')).toBeFocused();await expect(id('timing-checklist')).toHaveCount(0);
+  await closePanel(page);await walkToTouch(page,1.9,2.8);await expect(id('workshop-canvas')).toHaveAttribute('data-diagnostic-fixture','adapter');
+  for(const [point,label] of [['timingTdc','Адаптер ВМТ сжатия'],['timingSpark','Адаптер события искры'],['timingGround','Опорная масса архива']])
+   await aimAndUseTouch(page,...layout.timingPoints[point],label);
+  await openTimingInspection(page,{touch:true});await expect(id('timingService-caption')).toBeFocused();
+  for(const [point,lead] of [['scopeSource','A'],['scopeReceived','B'],['scopeGround','ref']])
+   await expect(id('scope-node-'+point)).toHaveAttribute('data-attached',lead);await expect(id('timing-checklist')).toHaveCount(0);
   const cursor=async(kind,ms)=>{
    await tap(id('timing-cursor-'+kind));const graph=id('scope-display');await graph.scrollIntoViewIfNeeded();
    const pt=await graph.evaluate((el,t)=>{const p=el.createSVGPoint();p.x=32+t/20*280;p.y=58;const q=p.matrixTransform(el.getScreenCTM());return {x:q.x,y:q.y};},ms);
@@ -33,7 +40,7 @@ for(const scenario of cases)test.describe(scenario.caseId,()=>{
   const power=async()=>{await click('Подключить питание модели');await click('Включить просмотр архива');await connect();};
   const replace=async()=>{await tap(id('timing-remove-input'));await phase('Ремонт');await tap(id('timing-install-new'));await phase('Контроль результата');};
   const dispatch=async expected=>{await closeTimingInspection(page,{touch:true});await openTimingReferenceInspection(page,{touch:true});await expect(id('timingReferenceService-caption')).toBeFocused();await tap(id('timing-reference-dispatch'));await phase('Контроль результата');await expect(id('timing-reference-report')).toContainText(expected);await closeTimingReferenceInspection(page,{touch:true});await openTimingInspection(page,{touch:true});};
-  await click('Включить просмотр архива');await connect();await observe(false);
+  await click('Включить просмотр архива');await observe(false);
   await tap(id('timing-remove-input'));await expect(id('message')).toContainText('Останови просмотр');
   await stop();await expect(id('timing-input-report')).toContainText(scenario.referenceFault?'в границах паспорта':'отклонена');
   if(scenario.referenceFault)await replace();else await dispatch('фазовая опора в норме');

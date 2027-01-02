@@ -79,6 +79,7 @@ test('desktop: real normal campaign, proof/retest and reload', async ({page},tes
   await acceptFirstOrder(page,{onWorkshop:()=>captureWorkshopSpawn(page,testInfo,'desktop-vaz-2101-workshop-spawn')});
   await expect(page.getByTestId('phase')).toHaveAttribute('data-phase','diagnose');await expect(page.getByTestId('phase')).toContainText('Заказ в работе');await expect(page.locator('.phase .steps')).toHaveCount(0);await expect(page.getByTestId('order-issue')).toBeVisible();
   await expect(canvas).toHaveAttribute('data-spawn','workshop');
+  await expect(canvas).toHaveAttribute('data-diagnostic-fixture','none');
   await expect(canvas).toHaveAttribute('data-car-model','vehicle.model.vaz-2101');
   await expect(page.getByTestId('client-card')).toContainText('ВАЗ-2101');
   const passport=page.getByTestId('vehicle-passport');await expect(passport).toHaveAttribute('data-model-uid','vehicle.model.vaz-2101');

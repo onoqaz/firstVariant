@@ -1,7 +1,7 @@
 import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 const mixtureService=JSON.parse(readFileSync(new URL('../../game/src/data/smokeScene.json',import.meta.url),'utf8')).service;
-const breakoutLayout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')),sleepService=breakoutLayout.service,signalService={...breakoutLayout.signalService,position:sleepService.position},mechanicalService=breakoutLayout.mechanicalService,timingService={...breakoutLayout.timingService,position:sleepService.position},timingReferenceService={...breakoutLayout.timingReferenceService,position:mechanicalService.position};
+const vehicleDiagnosticLayout=JSON.parse(readFileSync(new URL('../../game/src/data/sleepScene.json',import.meta.url),'utf8')),sleepService=vehicleDiagnosticLayout.service,signalService={...vehicleDiagnosticLayout.signalService,position:vehicleDiagnosticLayout.signalService.position},mechanicalService=vehicleDiagnosticLayout.mechanicalService,timingService={...vehicleDiagnosticLayout.timingService,position:vehicleDiagnosticLayout.timingService.position},timingReferenceService={...vehicleDiagnosticLayout.timingReferenceService,position:mechanicalService.position};
 const sensorService=JSON.parse(readFileSync(new URL('../../game/src/data/sensorScene.json',import.meta.url),'utf8')).service;
 const serviceAnchors=JSON.parse(readFileSync(new URL('../../game/src/data/vehicleProfiles.json',import.meta.url),'utf8')).serviceAnchors,chargeService=serviceAnchors.charge,groundService=serviceAnchors.ground;
 
@@ -203,27 +203,27 @@ async function settlePhysicalPose(canvas){
    observer.observe(el,{attributes:true,attributeFilter:['data-position']});
   }));
 }
-async function openBreakoutInspection(page,options,service){
+async function openVehicleConnectorInspection(page,options,service){
  const popup=page.getByRole('dialog',{name:service.dialog});if(await popup.isVisible())return;
  const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
  const canvas=page.getByTestId('workshop-canvas');await expect(canvas).toHaveAttribute('data-ready','true');
  await expect(canvas).toHaveAttribute('data-position',/^-?\d/);
  const [x,,z]=(await canvas.getAttribute('data-position')).split(',').map(Number);
- // The board is beyond the real 6m interaction range from the workshop spawn.
- // Walk along the free aisle in front of the car before sighting the board.
+ // Some vehicle approaches are beyond the real 6m interaction range.
+ // Walk along the free aisle in front of the car before aiming.
  if(Math.hypot(x-service.position[0],z-service.position[2])>5.5){
   if(options.touch)await walkToTouch(page,1.9,2.8);else await walkTo(page,1.9,2.8);
   await settlePhysicalPose(canvas);
  }
  await openPhysicalInspection(page,options,service.position,service.label,service.dialog);
 }
-export async function openSleepInspection(page,options={}){await openBreakoutInspection(page,options,sleepService);}
-export async function openTimingInspection(page,options={}){await openBreakoutInspection(page,options,timingService);}
+export async function openSleepInspection(page,options={}){await openVehicleConnectorInspection(page,options,sleepService);}
+export async function openTimingInspection(page,options={}){await openVehicleConnectorInspection(page,options,timingService);}
 async function openProfessionalInspection(page,options,service){
  const panel=page.getByTestId('diagnostic-panel');if(await panel.isVisible()){if(options.touch)await page.getByTestId('panel-close').tap();else await page.getByTestId('panel-close').click();await expect(panel).toBeHidden();}
  const canvas=page.getByTestId('workshop-canvas');await expect(canvas).toHaveAttribute('data-ready','true');await expect(canvas).toHaveAttribute('data-position',/^-?\d/);
  const [x,,z]=(await canvas.getAttribute('data-position')).split(',').map(Number);
- // The east side of the breakout board can finish outside the post's 6m range.
+ // The right side of the car can finish outside the post's 6m range.
  // Approach via the free aisle ahead of the vehicle, then aim at the actual post.
  if(Math.hypot(x-service.position[0],z-service.position[2])>5){
   if(options.touch)await walkToTouch(page,1,2.8);else await walkTo(page,1,2.8);
@@ -234,7 +234,7 @@ async function openProfessionalInspection(page,options,service){
 export async function openTimingReferenceInspection(page,options={}){await openProfessionalInspection(page,options,timingReferenceService);}
 export async function closeTimingInspection(page,options={}){await closeSignalPopup(page,options,timingService);}
 export async function closeTimingReferenceInspection(page,options={}){await closeSignalPopup(page,options,timingReferenceService);}
-export async function openSignalInspection(page,options={}){await openBreakoutInspection(page,options,signalService);}
+export async function openSignalInspection(page,options={}){await openVehicleConnectorInspection(page,options,signalService);}
 export async function openMechanicalInspection(page,options={}){await openProfessionalInspection(page,options,mechanicalService);}
 async function closeSignalPopup(page,options,service){const popup=page.getByRole('dialog',{name:service.dialog}),button=popup.getByRole('button',{name:'Вернуться к машине',exact:true});await expect(popup).toBeVisible();if(options.touch)await button.tap();else await button.click();await expect(popup).toHaveCount(0);}
 export async function closeSignalInspection(page,options={}){await closeSignalPopup(page,options,signalService);}

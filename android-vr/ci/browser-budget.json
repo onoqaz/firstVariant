@@ -1,10 +1,13 @@
 {
   "schema": 1,
-  "profile": "W237-renderer-hit-proxy-representatives",
-  "families": {},
+  "profile": "W238-car-diagnostic-connectors",
+  "families": {
+    "sleep": ["order.0014"],
+    "mixture": ["order.0011"],
+    "signal": ["order.0012"],
+    "timing": ["order.0024"]
+  },
   "systems": {
-    "world": ["all"],
-    "visual-profiles": ["all"],
     "course-route": ["all"]
   },
   "smoke": true,
