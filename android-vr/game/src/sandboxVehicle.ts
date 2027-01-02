@@ -285,7 +285,7 @@ export function sandboxSnapshot(s:SandboxState){
  const switchFactor=1+(switchResistance??0)*branchConductance;
  const lightConductance=branchConductance/switchFactor;
  const fanCircuit=coolingFanResult(coolingState(s),coolingFault(s),electricCooling,canPower);
- const accessoryConductance=lightConductance+(electricCooling&&fanCircuit.energized?electricCooling.fanConductance:0)+(electricCooling&&fanCircuit.coilEnergized&&'coilConductance' in electricCooling?electricCooling.coilConductance:0)+(chargeProfile&&canPower&&s.chargeLoad?chargeProfile.loadConductance:0);
+ const accessoryConductance=lightConductance+(electricCooling&&fanCircuit.energized?electricCooling.fanConductance:0)+(electricCooling&&fanCircuit.coilEnergized&&'coilConductance' in electricCooling&&typeof electricCooling.coilConductance==='number'?electricCooling.coilConductance:0)+(chargeProfile&&canPower&&s.chargeLoad?chargeProfile.loadConductance:0);
  const chargeLoaded=accessoryConductance>0;
  const startRequested=s.command&&canPower&&assembled,commandReachesStarter=startRequested&&!feedDamaged(s,'control');
  const mainContactCloses=commandReachesStarter&&!solenoidContactFailed(s);
