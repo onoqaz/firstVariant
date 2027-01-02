@@ -329,7 +329,7 @@ export function sandboxSnapshot(s:SandboxState){
   const index=mpiSpec.ignitionPairs.findIndex(pair=>pair.includes(cylinder)),pair=mpiSpec.ignitionPairs[index];
   return !!pair&&mpiModule.stage==='mounted'&&(mpiModule.installed==='replacement'||caseFor(s).mpiIgnitionPairOpen!==index)&&pair.every(c=>secondarySpark(secondaryState(s),secondaryFault(s),c,spark));
  };
- const deliveredFuel=(cylinder:number,fuel:number)=>!mpi||((!sandboxMpiCommands(s)||pulsePathPresent(MPI_COMMAND,dfMonitorProfile,ckpInitial(),'ecu',rpmInput,mpiCommandFaulted(s,cylinder)))&&injectorCylinderResponds(sandboxInjectorState(s),cylinder,'injectorOpen',sandboxInjectorFaulted(s),sandboxInjectorFailedCylinder(s)))?fuel:0;
+ const deliveredFuel=(cylinder:number,fuel:number)=>!mpi||((!sandboxMpiCommands(s)||pulsePathPresent(MPI_COMMAND,ckpInitial(),'ecu',rpmInput,mpiCommandFaulted(s,cylinder)))&&injectorCylinderResponds(sandboxInjectorState(s),cylinder,'injectorOpen',sandboxInjectorFaulted(s),sandboxInjectorFailedCylinder(s)))?fuel:0;
  // Starter authorization and rotation are functional inputs of the safety relay.
  // No OEM timing or pinout: a failed power contact cannot energize the pump,
  // even when the crank request and TD input are both valid.
