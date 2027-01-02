@@ -22,6 +22,7 @@ import {chargeChecks} from './chargeModel';
 import {isBody,isCharge} from './instrument';
 import actionLogNames from './data/actionLogNames.json';
 import sandboxData from './data/diagnosticSandbox.json';
+import {sandboxModelUid} from './data/sandboxCaseIdentity';
 import {sandboxComplaintCode,sandboxSnapshot,type SandboxState} from './sandboxVehicle';
 import {labRead,labOpenCircuit,labValueText} from './labMeter';
 
@@ -39,7 +40,7 @@ export function actionSource(source?:ActionOrigin|null):Data{
  if(source?.control)result.control=source.control;if(source?.target)result.target=source.target;if(source?.tab)result.tab=source.tab;
  return result;
 }
-type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean;scope?:'sandbox';attempt?:number;complaint?:string};
+type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean;scope?:'sandbox';attempt?:number;complaint?:string;vehicleModel?:string};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
 const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc','terminal','cylinder','path','replacement','direction','candidate']);
@@ -116,7 +117,7 @@ function viewport():Data{
 const complaintCodes=new Set(Object.keys(sandboxData.complaints));
 const sandboxViews=new Set(actionLogNames.sandboxViews);
 function sandboxContext(s:SandboxState,attempt:number):Context{
- return {scope:'sandbox',attempt,complaint:sandboxComplaintCode(s),orderUid:null,phase:s.done?'done':'diagnose',tool:s.meterHeld,meterMode:s.meter.mode,red:s.meter.red,black:s.meter.black,wire:s.meter.wire,load:s.lights===true,isolated:s.isolated};
+ return {scope:'sandbox',attempt,complaint:sandboxComplaintCode(s),vehicleModel:sandboxModelUid(s),orderUid:null,phase:s.done?'done':'diagnose',tool:s.meterHeld,meterMode:s.meter.mode,red:s.meter.red,black:s.meter.black,wire:s.meter.wire,load:s.lights===true,isolated:s.isolated};
 }
 function sandboxStage(s:SandboxState):Data{
  // The bag and vehicle controls, not inferred health or acceptance.
@@ -140,7 +141,7 @@ function readContext(value:unknown):Context|null{
  const x=value as Partial<Context>,phase=token(x.phase),mode=token(x.meterMode);
  if(!phase||!mode)return null;
  const validScope=x.scope==='sandbox'&&typeof x.complaint==='string'&&complaintCodes.has(x.complaint)&&Number.isSafeInteger(x.attempt)&&x.attempt!>0&&x.attempt!<=MAX_EVENTS;
- return {orderUid:validScope?null:token(x.orderUid),phase,tool:x.tool===true,meterMode:mode,red:token(x.red),black:token(x.black),wire:token(x.wire),load:x.load===true,isolated:x.isolated===true,...(validScope?{scope:'sandbox' as const,attempt:x.attempt,complaint:x.complaint}:{})};
+ return {orderUid:validScope?null:token(x.orderUid),phase,tool:x.tool===true,meterMode:mode,red:token(x.red),black:token(x.black),wire:token(x.wire),load:x.load===true,isolated:x.isolated===true,...(validScope?{scope:'sandbox' as const,attempt:x.attempt,complaint:x.complaint,...(typeof x.vehicleModel==='string'&&Object.hasOwn(sandboxData.modelProfiles,x.vehicleModel)?{vehicleModel:x.vehicleModel}:{})}:{})};
 }
 const KINDS=Object.keys(actionLogNames.events) as Kind[];
 const MODES:readonly Mode[]=['normal','practice','debug'];

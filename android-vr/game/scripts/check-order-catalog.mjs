@@ -97,6 +97,19 @@ for(const [uid,m] of Object.entries(tables.vehicleModels)){
  assert.ok(owns(visualStyles,m.visualStyle),'unknown model visual style '+uid);
  assert.ok(m.compatibleFamilyUids.length&&typeof m.capabilities?.onboardDiagnostics==='boolean'&&typeof m.capabilities?.engineControlUnit==='boolean'&&typeof m.capabilities?.genericObd2==='boolean','missing model diagnostic capabilities '+uid);
 }
+const sandbox=json('diagnosticSandbox.json');
+assert.ok(owns(sandbox.modelProfiles,sandbox.vehicleModelUid),'sandbox default model');
+for(const [uid,profile] of Object.entries(sandbox.modelProfiles)){
+ assert.ok(owns(tables.vehicleModels,uid),'unknown sandbox vehicle '+uid);
+ assert.ok(owns(sandbox.architectures,profile.architecture),'unknown sandbox architecture '+uid);
+ assert.equal(profile.architecture,'classic-carburetor','architecture requires a real simulation adapter '+uid);
+ const architecture=sandbox.architectures[profile.architecture],engine=tables.engines[tables.vehicleModels[uid].engineUid];
+ assert.equal(engine.fuelUid,architecture.fuelUid,'sandbox fuel architecture '+uid);
+ assert.equal(engine.ignitionUid,architecture.ignitionUid,'sandbox ignition architecture '+uid);
+ assert.ok(owns(textRows,profile.labelTextUid),'sandbox label '+uid);
+}
+unique(sandbox.cases.map(c=>c.uid),'sandbox case UIDs');
+for(const c of sandbox.cases)assert.ok(owns(sandbox.modelProfiles,c.vehicleModelUid??sandbox.vehicleModelUid),'unknown sandbox case model '+c.uid);
 for(const [uid,g] of Object.entries(tables.transmissions))assert.ok(['manual','automatic','cvt'].includes(g.kind),'unknown transmission kind '+uid);
 for(const [uid,e] of Object.entries(tables.engines)){
  assert.ok([e.displacementCc,e.cylinders,e.powerKw,e.torqueNm,e.boreMm,e.strokeMm].every(n=>Number.isFinite(n)&&n>0),'invalid engine specs '+uid);

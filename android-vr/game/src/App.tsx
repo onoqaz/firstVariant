@@ -113,6 +113,7 @@ const CoursePanel=lazy(()=>import('./CoursePanel'));
 const VillageExchange=lazy(()=>import('./VillageExchange'));
 const CourseLabs=lazy(()=>import('./CourseLabs'));
 import {InventoryToolRows,toolGroups,type ToolDescriptor} from './inventoryCatalog';
+import {sandboxVehicleTitle} from './data/sandboxCaseIdentity';
 import {isWorldDetail,panelTitle,panelHeading,panelParent,panelGroups,type PanelTab,type WorldDetail} from './panelCatalog';
 const actionJournal=createActionJournal();
 // Do not copy an imported/stale message back into diagnostics. Only new
@@ -557,6 +558,7 @@ export default function App(){
  const generatorStatus=physicalGeneratorUpgrade?generatorUpgradeResult(s):null;
  const ignitionStatus=physicalIgnitionUpgrade?ignitionUpgradeResult(s):ignitionResult(s);
  const currentPanel=panelTitle(tab,uid=>text(uid,presentation),{
+  sandboxDrive:()=>({dialog:sandboxVehicleTitle(s.sandbox)}),
   charge:()=>({dialog:physicalGeneratorUpgrade?GENERATOR_UPGRADE.dialog:CHARGE_SERVICE.dialog,caption:physicalGeneratorUpgrade?GENERATOR_UPGRADE.dialog:'Генератор и АКБ · система зарядки'}),
   relayService:()=>({dialog:RELAY_SERVICE.targets[relayTarget].dialog}),
   fuseService:()=>({dialog:FUSE_SERVICE.dialog}),

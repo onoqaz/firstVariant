@@ -400,5 +400,28 @@
     "noteTextUid": "text.vehicle.model.ford-focus-ii-hwda.note",
     "historySource": "https://autocatalogarchive.com/wp-content/uploads/2018/02/Ford-Focus-2005-UK.pdf#page=32",
     "diagnosticsTextUid": "text.vehicle.model.ford-focus-ii-hwda.diagnostics"
+  },
+  "vehicle.model.vaz-21011": {
+    "nameTextUid": "text.vehicle.model.vaz-21011.name",
+    "engineUid": "engine.vaz-21011",
+    "bodyProfile": "sedan",
+    "visualStyle": "vaz-21011",
+    "compatibleFamilyUids": [
+      "family.voltage-drop",
+      "family.ignition",
+      "family.relay-upgrade",
+      "family.ignition-upgrade",
+      "family.generator-upgrade"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": false,
+      "engineControlUnit": false,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.vaz-21011.note",
+    "historySource": "https://djvu.online/file/jQHLAVTecuWlG",
+    "diagnosticsTextUid": "text.vehicle.model.vaz-2101.diagnostics",
+    "transmissionUid": "gearbox.vaz-classic-4mt"
   }
 }

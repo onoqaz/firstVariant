@@ -27,7 +27,7 @@ function face(parent:T.Object3D,mat:T.Material,a:V3,b:V3,c:V3,d:V3){
  return add(parent,geometry,mat);
 }
 
-export function addWorkshopVehicleShell(car:T.Group){
+export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  // Same canonical paint colour on all parts; older low-poly panels vary in
  // finish, not arbitrary case-dependent grime or diagnostic clues.
  const bodyMaterial=paint(.58),roofMaterial=paint(.66),hoodMaterial=paint(.52);
@@ -182,8 +182,9 @@ export function addWorkshopVehicleShell(car:T.Group){
  // registry entry; rendering and gameplay share the model's canonical style.
  const factories:Record<VehicleVisualStyle,()=>T.Group>={
   generic:()=>genericTrim,
-  'vaz-2101':()=>addVazClassicVisual(car,left.material,right.material,'vaz-2101'),
-  'vaz-21073':()=>addVazClassicVisual(car,left.material,right.material,'vaz-21073'),
+  'vaz-2101':()=>addVazClassicVisual(car,left.material,right.material,'vaz-2101',serviceDetails),
+  'vaz-21011':()=>addVazClassicVisual(car,left.material,right.material,'vaz-21011',serviceDetails),
+  'vaz-21073':()=>addVazClassicVisual(car,left.material,right.material,'vaz-21073',serviceDetails),
   'passat-b3':()=>{const passatTrim=new T.Group();passatTrim.name='passat-b3-fascia';car.add(passatTrim);
  box(0,.49,1.976,1.79,.165,.14,trim,passatTrim);
  box(0,.685,1.972,.74,.25,.067,bodyMaterial,passatTrim);
@@ -495,11 +496,17 @@ export function addWorkshopVehicleShell(car:T.Group){
 
 /** The parked entity uses the same canonical render components as the bay. */
 export function addParkedVehicleShell(car:T.Group,uid:VehicleModelUid,color:string){
- const visual=addWorkshopVehicleShell(car),model=modelFor(uid);
- visual.setBodyProfile(model.bodyProfile);visual.setVisualStyle(model.visualStyle);visual.setTransmissionKind(transmissionKind(uid));
+ const visual=addWorkshopVehicleShell(car,false);
+ const setModel=(modelUid:VehicleModelUid)=>{
+  const model=modelFor(modelUid);visual.setBodyProfile(model.bodyProfile);visual.setVisualStyle(model.visualStyle);visual.setTransmissionKind(transmissionKind(modelUid));
+ };
+ setModel(uid);
  (visual.bodyPaint.material as T.MeshStandardMaterial).color.set(color);(visual.hood.material as T.MeshStandardMaterial).color.set(color);(visual.roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);
  visual.hood.rotation.x=0;visual.hood.position.set(0,.91,1.08);
- return visual;
+ const setLights=(left:number,right:number)=>{
+  for(const [lens,level] of [[visual.left,left],[visual.right,right]] as const){const m=lens.material as T.MeshStandardMaterial;m.emissive.set('#ffe4a0');m.emissiveIntensity=Math.min(1,level)*1.8;}
+ };
+ return {setModel,setLights};
 }
 
 /** Static, stylised under-bonnet structure; live terminals and repair parts

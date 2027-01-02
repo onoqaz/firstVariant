@@ -2,9 +2,9 @@ import * as T from 'three';
 
 // Original period-specific visual dressing. Retains the shared playable
 // body envelope, wheel axes and point coordinates; not an OEM CAD model.
-export type ClassicVazStyle='vaz-2101'|'vaz-21073';
-export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.Material,style:ClassicVazStyle){
- const g=new T.Group(),square=style==='vaz-21073';g.name='vehicle-style.'+style;car.add(g);
+export type ClassicVazStyle='vaz-2101'|'vaz-21011'|'vaz-21073';
+export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.Material,style:ClassicVazStyle,serviceDetails=true){
+ const g=new T.Group(),square=style==='vaz-21073',updated=style==='vaz-21011';g.name='vehicle-style.'+style;car.add(g);
  const chrome=new T.MeshStandardMaterial({color:'#bfc6bd',roughness:.35,metalness:.65});
  const dark=new T.MeshStandardMaterial({color:'#2b3030',roughness:.83});
  const grille=new T.MeshStandardMaterial({color:'#414644',roughness:.72,metalness:.25});
@@ -46,7 +46,8 @@ export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.
   box(x,.552,2.020,.19,.055,.025,amber);
  }
  box(0,.49,2.025,1.76,.085,.075,chrome);
- for(const x of [-.48,.48])box(x,.50,2.058,.085,.13,.032,dark);
+ if(updated){box(0,.49,2.061,1.67,.052,.025,dark);for(const x of [-.27,-.09,.09,.27])box(x,.59,2.007,.14,.026,.018,grille);}
+ else for(const x of [-.48,.48])box(x,.50,2.058,.085,.13,.032,dark);
  box(0,.43,2.056,.40,.105,.015,ivory);
 
  }
@@ -57,6 +58,7 @@ export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.
   box(side*.887,.70,-1.49,.02,.045,.16,amber);
  }
  box(0,.50,-2.00,1.76,.085,.07,chrome);
+ if(updated)box(0,.50,-2.046,1.67,.052,.025,dark);
  for(const x of [-.63,.63]){
   if(square){box(x,.69,-1.992,.39,.19,.036,dark);box(x-Math.sign(x)*.115,.69,-2.015,.13,.145,.018,ivory);box(x+Math.sign(x)*.005,.69,-2.015,.105,.145,.018,amber);box(x+Math.sign(x)*.135,.69,-2.015,.13,.145,.018,red);}
   else{box(x,.69,-1.992,.25,.175,.036,chrome);box(x,.727,-2.015,.21,.077,.018,amber);box(x,.65,-2.015,.21,.067,.018,red);}
@@ -64,6 +66,7 @@ export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.
  box(0,.67,-2.017,.40,.11,.02,ivory);
  // Shared top air-cleaner styling, with distinct ignition cues. Decorative
  // only: no new diagnostic nodes or assertion of exact OEM placement.
+ if(serviceDetails){
  round(-.19,1.30,.77,.21,.105,dark,'y');
  round(-.19,1.36,.77,.058,.018,chrome,'y');
  if(square){
@@ -71,5 +74,6 @@ export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.
   box(-.52,1.13,.53,.17,.10,.14,dark);
   for(const x of [-.57,-.47])for(const z of [.49,.57])round(x,1.20,z,.025,.035,radiator,'y');
  }else{round(-.48,1.19,.55,.071,.105,radiator,'y');round(-.58,1.03,.48,.055,.16,dark,'y');}
+ }
  g.visible=false;return g;
 }

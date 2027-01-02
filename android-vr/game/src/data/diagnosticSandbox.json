@@ -614,6 +614,23 @@
       "oilInitialLevel": 80,
       "chargeFault": null,
       "lampFault": null
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.vaz21011.noStart.batteryCoil",
+      "batteryWeak": true,
+      "coilOpen": true,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-21011"
     }
   ],
   "nodes": {
@@ -937,5 +954,36 @@
     "configurationSource": "https://s1.avtoclassika.com/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=61",
     "configurationSection": "Фильтры-сетки бака, насоса и карбюратора; представлена сетка перед поплавковой камерой.",
     "scope": "Произвольные относительные количества за период модели, не расход или давление реальной машины."
+  },
+  "modelProfiles": {
+    "vehicle.model.vaz-2101": {
+      "architecture": "classic-carburetor",
+      "labelTextUid": "text.world.object.sandboxVehicle.label"
+    },
+    "vehicle.model.vaz-21011": {
+      "architecture": "classic-carburetor",
+      "labelTextUid": "text.sandbox.model.vaz-21011.label"
+    }
+  },
+  "architectures": {
+    "classic-carburetor": {
+      "fuelUid": "fuel.carburetor",
+      "ignitionUid": "ignition.contact-distributor",
+      "systems": [
+        "starting",
+        "ignition",
+        "charging",
+        "mechanical",
+        "fuel",
+        "air",
+        "lighting",
+        "oil",
+        "cooling"
+      ],
+      "charging": "external-regulator",
+      "lighting": "direct-switch",
+      "cooling": "mechanical-fan",
+      "source": "https://djvu.online/file/jQHLAVTecuWlG"
+    }
   }
 }

@@ -149,5 +149,11 @@
   "text.engine.ford-hwda.service-source": "Ford · система управления Sigma",
   "text.vehicle.model.ford-focus-ii-hwda.name": "Ford Focus II 1.6 (2005)",
   "text.vehicle.model.ford-focus-ii-hwda.note": "Европейское исполнение 2005: пятидверный хэтчбек, передний привод, МКПП iB5.",
-  "text.vehicle.model.ford-focus-ii-hwda.diagnostics": "Smart Charge (не 2.5 ST): отдельные GENCOM, GENMON и контроль напряжения АКБ. У HWDA одна катушка-блок и высоковольтные провода."
+  "text.vehicle.model.ford-focus-ii-hwda.diagnostics": "Smart Charge (не 2.5 ST): отдельные GENCOM, GENMON и контроль напряжения АКБ. У HWDA одна катушка-блок и высоковольтные провода.",
+  "text.vehicle.model.vaz-21011.name": "ВАЗ-21011 · 1,3 л",
+  "text.vehicle.model.vaz-21011.note": "Ранний ВАЗ-21011 с карбюратором, контактным распределителем, механическим вентилятором, генератором Г-221 и внешним регулятором. 79 × 66 мм; мощность и момент нетто по ГОСТ 14846-81, округлены. Общая с 2101 учебная архитектура, не заводские допуски или распиновка.",
+  "text.engine.vaz-21011.name": "21011",
+  "text.engine.vaz-21011.service-source": "Технологический сборник АвтоВАЗ, 2002, двигатели семейства",
+  "text.gearbox.vaz-classic-4mt.name": "МКПП 4 ступени, задний привод",
+  "text.sandbox.model.vaz-21011.label": "ВАЗ-21011 · заказ клиента"
 }

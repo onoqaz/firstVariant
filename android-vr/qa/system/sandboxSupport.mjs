@@ -2,8 +2,10 @@ import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {aimAndUseFast,walkToFast,aimAndUseTouch,walkToTouch,aimAtTouch,aimAtFast} from '../family/spatial.mjs';
 const data=JSON.parse(readFileSync(new URL('../../game/src/data/entities/worldObjects.json',import.meta.url),'utf8'))['world.object.sandboxVehicle'].fixedAnchor;
-const title='ВАЗ-2101 · заказ клиента';
-export async function openCar(page,touch=false,complaint='Не заводится',capture){
+const profiles=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8')).modelProfiles;
+const texts={...JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.world.json',import.meta.url),'utf8')),...JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.vehicles.json',import.meta.url),'utf8'))};
+export async function openCar(page,touch=false,complaint='Не заводится',capture,modelUid='vehicle.model.vaz-2101'){
+ const title=texts[profiles[modelUid].labelTextUid];await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-sandbox-model',modelUid);
  const id=n=>page.getByTestId(n);
  if(await id('diagnostic-panel').isVisible())await (touch?id('panel-close').tap():id('panel-close').click());
  const walk=touch?walkToTouch:walkToFast,aim=touch?aimAndUseTouch:aimAndUseFast;
@@ -12,6 +14,7 @@ export async function openCar(page,touch=false,complaint='Не заводитс�
  await aim(page,data.x,data.y,data.z,title);
  await expect(id('sandboxDrive-caption')).toBeFocused();
  await expect(id('sandbox-complaint')).toHaveText(complaint);
+ await expect(id('sandbox-vehicle')).toHaveAttribute('data-model',modelUid);
  const zones=['starting','ignition','fuel','mechanical','charging','lighting','air','oil','cooling'];
  for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
 }
@@ -19,12 +22,12 @@ export async function openCar(page,touch=false,complaint='Не заводитс�
 export async function sandboxReady(page,debug=false){
  await page.goto(debug?'/?debug=1':'/');await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-ready','true');
 }
-export async function debugSandboxCase(page,index,complaint='Мотор троит'){
+export async function debugSandboxCase(page,index,complaint='Мотор троит',modelUid='vehicle.model.vaz-2101',capture){
  await sandboxReady(page,true);await expect(page.getByTestId('debug-session')).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>typeof window.contactDebug)).toBe('object');
  await page.evaluate(index=>window.contactDebug.loadSandbox(index),index);
  await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:index,sandboxDone:false,xp:0,cash:0,ephemeral:true});
- await openCar(page,true,complaint);
+ await openCar(page,true,complaint,capture,modelUid);
 }
 export async function sandboxTap(page,n,touch=true){
  const target=page.getByTestId(n),perform=el=>touch?el.tap({timeout:15000}):el.click({timeout:15000});

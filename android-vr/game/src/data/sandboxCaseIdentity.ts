@@ -1,4 +1,6 @@
 import data from './diagnosticSandbox.json';
+import {modelFor,type VehicleModelUid} from './vehicleCatalog';
+import {text,type TextUid} from './texts';
 
 // Frozen W175 positional save migration. Never derive this list from the
 // current order: inserting/reordering cases must not change an old save.
@@ -40,6 +42,15 @@ const legacyCaseUids:readonly string[]=[
 const catalog=new Map(data.cases.map((row,index)=>[row.uid,{row,index}] as const));
 export const sandboxCaseEntry=(uid:string)=>catalog.get(uid);
 export const sandboxCaseAt=(index:number)=>data.cases[index];
+type CaseSelection={caseUid:string};
+type SandboxModelUid=keyof typeof data.modelProfiles;
+export function sandboxModelUid(state?:CaseSelection):SandboxModelUid{
+ const row=state?sandboxCaseEntry(state.caseUid)?.row:undefined;
+ return (row&&'vehicleModelUid' in row?row.vehicleModelUid:data.vehicleModelUid) as SandboxModelUid;
+}
+export const sandboxVehicleName=(state?:CaseSelection)=>text(modelFor(sandboxModelUid(state) as VehicleModelUid).nameTextUid);
+export const sandboxVehicleTitle=(state?:CaseSelection)=>text(data.modelProfiles[sandboxModelUid(state)].labelTextUid as TextUid);
+export const sandboxArchitecture=(state?:CaseSelection)=>data.architectures[data.modelProfiles[sandboxModelUid(state)].architecture as keyof typeof data.architectures];
 export function resolveSandboxIdentity(raw:unknown):{caseUid:string;index:number}|null{
  if(!raw||typeof raw!=='object')return null;
  const {caseUid,index}=raw as {caseUid?:unknown;index?:unknown};

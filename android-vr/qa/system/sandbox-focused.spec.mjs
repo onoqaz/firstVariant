@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {watchErrors,playerSlots,openPanel} from '../family/support.mjs';
 import {acceptFirstOrder} from '../family/spatial.mjs';
 import {openCar,sandboxReady as ready,debugSandboxCase as debugCase,sandboxControls as controls} from './sandboxSupport.mjs';
@@ -66,4 +67,25 @@ test('Whole vehicle focused: separate spark, air, fuel and compression',async({p
  await tap('sandbox-zone-ignition');await tap('sandbox-secondary-replacement');await tap('sandbox-secondary-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-spark-2');await message('разряд в модели есть');
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:4,sandboxDone:true,xp:0,cash:0});
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle focused: second model and compound no-start',async({page},testInfo)=>{
+ test.setTimeout(130000);page.setDefaultTimeout(15000);
+ const errors=watchErrors(page),{id,tap,state,message}=controls(page);
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const uid='vehicle.model.vaz-21011',index=data.cases.findIndex(c=>c.uid==='sandbox.vaz21011.noStart.batteryCoil');
+ expect(index).toBeGreaterThan(33);
+ await debugCase(page,index,'Не заводится',uid,async()=>testInfo.attach('vaz-21011-in-world',{body:await page.screenshot(),contentType:'image/png'}));
+ const slots=await playerSlots(page);
+ const passport=id('vehicle-passport');await expect(passport).toHaveAttribute('data-model-uid',uid);
+ await passport.locator('summary').tap();await expect(passport).toContainText('79 × 66 мм');await expect(passport).toContainText('МКПП 4 ступени');await expect(passport).toContainText('Контактное зажигание');
+ await testInfo.attach('vaz-21011-passport',{body:await page.screenshot(),contentType:'image/png'});await passport.locator('summary').tap();
+ // First physical fault prevents crank; a second independent fault survives the repair.
+ await tap('sandbox-start');await state('noCrank');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-zone-starting');await tap('sandbox-battery-detach');
+ await tap('sandbox-charger-plus');await tap('sandbox-charger-minus');await tap('sandbox-charger-cycle');await tap('sandbox-charger-remove-red');await tap('sandbox-charger-remove-black');await tap('sandbox-battery-reconnect');await tap('sandbox-power');await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await tap('sandbox-zone-fuel');await tap('sandbox-fuel');await message('подача топлива присутствует');await tap('sandbox-zone-mechanical');await tap('sandbox-compression-cylinder-1');await message('100%');await tap('sandbox-zone-ignition');await tap('sandbox-spark-1');await message('устойчивого разряда в модели нет');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-ignition-remove-coil');await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-ohm');await tap('lab-diagram-ignitionBenchA');await tap('lab-diagram-ignitionBenchB');await expect(id('lab-meter-reading')).toHaveText('OL');
+ await testInfo.attach('vaz-21011-independent-coil-test',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:index,sandboxDone:true,xp:0,cash:0});expect(await playerSlots(page)).toEqual(slots);expect(errors).toEqual([]);
 });

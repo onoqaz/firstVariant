@@ -10,7 +10,8 @@ const modes=new Set(['normal','practice','debug']);
 const names=JSON.parse(readFileSync(new URL('../game/src/data/actionLogNames.json',import.meta.url),'utf8'));
 const allowed=Object.fromEntries(Object.entries(names.events).map(([k,v])=>[k,new Set(Object.keys(v))]));
 const meterModes=new Set(['off','V','AC','ac','mV','ohm','clamp']);
-const complaintCodes=new Set(Object.keys(JSON.parse(readFileSync(new URL('../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8')).complaints));
+const sandboxData=JSON.parse(readFileSync(new URL('../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+const complaintCodes=new Set(Object.keys(sandboxData.complaints));
 const sandboxViews=new Set(names.sandboxViews),sandboxActions=new Set(names.sandboxActions);
 const outcomes=new Set(['applied','feedback-only','unchanged','not-applied']);
 const units=new Set(['В','мВ','А','мА','Ω','Ом','В AC','V','mV','A','mA']);
@@ -42,7 +43,7 @@ const feedbackCategory=v=>{
 };
 const sandboxScope=e=>{
  const c=e.context;
- if(c.scope==='sandbox'&&complaintCodes.has(c.complaint)&&Number.isSafeInteger(c.attempt)&&c.attempt>0)return {scope:'sandbox',complaint:c.complaint,attempt:c.attempt};
+ if(c.scope==='sandbox'&&complaintCodes.has(c.complaint)&&Number.isSafeInteger(c.attempt)&&c.attempt>0)return {scope:'sandbox',complaint:c.complaint,attempt:c.attempt,...(typeof c.vehicleModel==='string'&&Object.hasOwn(sandboxData.modelProfiles,c.vehicleModel)?{vehicleModel:c.vehicleModel}:{})};
  // Logs exported before W177 used the ordinary order context for sandbox actions.
  if(e.kind==='action'&&e.name==='sandboxWork'||c.scope==='sandbox')return {scope:'sandbox-legacy',complaint:null,attempt:null};
  return null;
@@ -135,7 +136,7 @@ function parseExport(input){
    previous=e;
   }
   flush();
-  result.push({session:'session-'+(++index),...compact(all),orders:[...groups.values()].filter(g=>!g.scope).map(({mode,order,loadedAsset,value})=>({mode,order,loadedAsset,...compact(value)})),sandboxAttempts:[...groups.values()].filter(g=>!!g.scope).map(({mode,scope,complaint,attempt,loadedAsset,value})=>({mode,scope,complaint,attempt,loadedAsset,...compact(value)}))});
+  result.push({session:'session-'+(++index),...compact(all),orders:[...groups.values()].filter(g=>!g.scope).map(({mode,order,loadedAsset,value})=>({mode,order,loadedAsset,...compact(value)})),sandboxAttempts:[...groups.values()].filter(g=>!!g.scope).map(({mode,scope,complaint,attempt,vehicleModel,loadedAsset,value})=>({mode,scope,complaint,attempt,...(vehicleModel?{vehicleModel}:{}),loadedAsset,...compact(value)}))});
  }
  const report={events:identities.size,duplicateEventsWithinFile:duplicates,sessionCount:result.length,sequenceGaps,clockReversals,storageError:input.retention.storageError===true,retentionLimit:{events:MAX_EVENTS,bytes:512*1024},exportBuild:{pagesManifestShaAtExport:sha(input.build.sha),loadedAsset:asset(input.build.asset)},sessions:result};
  return {report,identities};

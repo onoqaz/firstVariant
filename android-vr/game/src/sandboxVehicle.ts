@@ -1,6 +1,5 @@
 import data from './data/diagnosticSandbox.json';
 import {sandboxCaseEntry,sandboxCaseAt,resolveSandboxIdentity} from './data/sandboxCaseIdentity';
-import models from './data/entities/vehicleModels.json';
 import {text,type TextUid} from './data/texts';
 import {starterCircuit} from './starterCircuit';
 import {headlampSnapshot,HEADLAMP_SOURCE,type LampCondition,type LampFaultProfile} from './headlampModel';
@@ -25,7 +24,7 @@ import {tracerInitial,tracerMove,tracerCanRecord,tracerConnected,validTracer,typ
 import type {SmokeZone} from './advancedModel';
 import {labMeterInitial,labMeterReduce,labRead,labOpenCircuit,labValueText,type LabFixture,type LabMeterAction,type LabMeterState} from './labMeter';
 export const SANDBOX=data;
-export const sandboxVehicleName=()=>text(models[data.vehicleModelUid as keyof typeof models].nameTextUid as TextUid);
+export {sandboxVehicleName} from './data/sandboxCaseIdentity';
 export const secondaryLeadPoints=['secondaryLeadA','secondaryLeadB'] as const;
 export const fuseTestPoints=['fuseTestA','fuseTestB'] as const;
 export const ignitionBenchPoints=['ignitionBenchA','ignitionBenchB'] as const;

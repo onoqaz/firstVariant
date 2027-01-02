@@ -1,10 +1,10 @@
 import './VehiclePassport.css';
 import {vehicleModelUidFor} from './data/orderCatalog';
-import {vehiclePassport} from './data/vehicleCatalog';
+import {vehiclePassport,type VehicleModelUid} from './data/vehicleCatalog';
 import type {PresentationPort} from './data/presentationPort';
 const number=(n:number)=>n.toLocaleString('ru-RU');
-export default function VehiclePassport({seed,presentation}:{seed:number;presentation?:PresentationPort}){
- const uid=vehicleModelUidFor(seed);if(!uid)return null;
+export default function VehiclePassport({seed,modelUid,presentation}:{seed?:number;modelUid?:VehicleModelUid;presentation?:PresentationPort}){
+ const uid=modelUid??(seed===undefined?undefined:vehicleModelUidFor(seed));if(!uid)return null;
  const {name,note,diagnostics,engine,ecu,transmission,capabilities,historySource}=vehiclePassport(uid,presentation);
  return <details className="vehicle-passport" data-testid="vehicle-passport" data-model-uid={uid}><summary>Паспорт автомобиля</summary>
   <strong>{name}</strong>

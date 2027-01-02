@@ -1,15 +1,9 @@
 {
   "schema": 1,
-  "profile": "W223-canonical-vehicle-visual",
+  "profile": "W224-sandbox-vehicle-profile",
   "families": {},
   "systems": {
     "sandbox-focused": [
-      "all"
-    ],
-    "visual-profiles": [
-      "all"
-    ],
-    "course-route": [
       "all"
     ]
   },
