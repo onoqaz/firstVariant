@@ -49,7 +49,7 @@ test('Whole vehicle charging: RP integrated regulator and independent load',asyn
  const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
  const index=data.cases.findIndex(row=>row.uid==='sandbox.passatB3.charge.regulator');
  await debugSandboxCase(page,index,'Не хватает зарядки','vehicle.model.vw-passat-b3-rp');const normal=await playerSlots(page);
- await expect(id('sandbox-zone-lighting')).toHaveCount(0);
+ await expect(id('sandbox-zone-lighting')).toBeVisible();
  await meter(c);await pair(c,'batteryPlus','batteryMinus','12.60 В');await tap('sandbox-start');await state('running');await expect(id('lab-meter-reading')).toHaveText('12.90 В');
  await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('Bosch 026 903 015 A · 65 А');await expect(id('sandbox-charge-remove-regulator')).toHaveCount(0);
  await tap('sandbox-charge-load');await expect(id('sandbox-charge-load')).toHaveAttribute('aria-pressed','true');await expect(id('lab-meter-reading')).toHaveText('12.30 В');

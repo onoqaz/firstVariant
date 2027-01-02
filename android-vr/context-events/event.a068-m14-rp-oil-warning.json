@@ -1,0 +1,16 @@
+{
+  "uid": "event.a068-m14-rp-oil-warning",
+  "entity": "course.module-14",
+  "op": 2,
+  "state": "active",
+  "summary": "Два датчика F22/F1 и независимое давление; лампа и зуммер не заменяют манометр.",
+  "reason": "W229 реализовал противоположное переключение двух контактов; заводские источники раннего B3 подтверждают отдельные входы давления и оборотов.",
+  "ref": "71f91b9a6f2616b1394f6d7489dc6cd5cceb30a7",
+  "related": [
+    "vehicle.model.vw-passat-b3-rp",
+    "sandbox.passatB3.oil.pressureF1",
+    "work.game.declarative-ecs"
+  ],
+  "next": "Объединить с W230, проверить новый раздел М14 в КПК.",
+  "at": "2027-01-02T03:45:23.940Z"
+}

@@ -1,5 +1,5 @@
 import data from './data/diagnosticSandbox.json';
-import {sandboxCaseEntry,sandboxCaseAt,resolveSandboxIdentity,sandboxUsesMono,sandboxIntegratedCharge,sandboxElectricCooling,sandboxOilPressure} from './data/sandboxCaseIdentity';
+import {sandboxCaseEntry,sandboxCaseAt,resolveSandboxIdentity,sandboxUsesMono,sandboxIntegratedCharge,sandboxElectricCooling,sandboxOilPressure,sandboxLightSystem,sandboxDirectLightSwitch} from './data/sandboxCaseIdentity';
 import {text,type TextUid} from './data/texts';
 import {starterCircuit} from './starterCircuit';
 import {headlampSnapshot,HEADLAMP_SOURCE,type LampCondition,type LampFaultProfile} from './headlampModel';
@@ -348,12 +348,13 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(a.type==='cooling'&&!electricCooling)return s;
   if(a.type==='charge'&&!chargeProfile)return s;
   if(a.type==='oil'&&!sandboxOilPressure(s))return s;
-  if(['takeFeeler','returnFeeler','valve','timing','centrifugal','ignition','pump','carbNeedle','carbMetering','carbFilter','chamberLevel','lights','lampSwitch','fuseRemove','fuseInstall','detachLampContact','lampContact','openHarness','harness','returnHarnessTool'].includes(a.type))return s;
+  if(['takeFeeler','returnFeeler','valve','timing','centrifugal','ignition','pump','carbNeedle','carbMetering','carbFilter','chamberLevel'].includes(a.type))return s;
   if(rpmOpen(s)&&['power','start','charge','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer','oil'].includes(a.type))return say('Восстанови сигнальный жгут.');
   if(monoOpen(s)&&['power','start','charge','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer','oil'].includes(a.type))return say('Восстанови соединение форсунки.');
-  if(a.type==='meter'&&a.action.type==='probe'&&(/^(lamp|leftLamp|leftFuse|rightFuse|switch)/.test(a.action.point)||!chargeProfile&&a.action.point==='generatorPlus'))return s;
-  if(a.type==='meter'&&a.action.type==='clamp'&&a.action.wire!=='starter')return s;
+  if(a.type==='meter'&&a.action.type==='probe'&&!chargeProfile&&a.action.point==='generatorPlus')return s;
  }
+ if(!sandboxLightSystem(s)&&['lights','fuseRemove','fuseInstall','detachLampContact','lampContact','openHarness','harness','returnHarnessTool'].includes(a.type))return s;
+ if(!sandboxDirectLightSwitch(s)&&(['openHarness','harness','returnHarnessTool'].includes(a.type)||a.type==='lampSwitch'||a.type==='meter'&&a.action.type==='probe'&&/^switch/.test(a.action.point)))return s;
  if(a.type==='next'){const next=caseEntry(s).index+1;return s.done&&next<data.cases.length?sandboxInitial(next):s;}
  if(a.type==='retry')return s.done?s:sandboxInitial(caseEntry(s).index);
  if(a.type==='takeMeter')return {...s,meterHeld:true,meter:{...labMeterInitial(),mode:'V'},ignition:{...s.ignition,first:null,second:null}};

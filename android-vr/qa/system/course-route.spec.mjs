@@ -137,5 +137,8 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const coolingHeading=material.getByRole('heading',{name:'Passat B3 RP: термовыключатель F18 в радиаторе',exact:true});
  await expect(coolingHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Он реагирует на температуру жидкости в своей точке');
  await coolingHeading.scrollIntoViewIfNeeded();await testInfo.attach('m14-rp-f18',{body:await page.screenshot(),contentType:'image/png'});
+ const oilHeading=material.getByRole('heading',{name:'Passat B3: два датчика давления масла F22 и F1',exact:true});
+ await oilHeading.scrollIntoViewIfNeeded();await expect(oilHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Независимое давление недостаточно, лампа погашена');
+ await testInfo.attach('m14-rp-oil',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

@@ -1,10 +1,12 @@
 {
   "schema": 1,
-  "profile": "W229-rp-oil-pressure",
+  "profile": "W230-rp-low-beam",
   "families": {},
   "systems": {
     "course-route": ["all"],
-    "sandbox-oil": ["all"]
+    "sandbox-oil": ["all"],
+    "sandbox-lighting": ["rp-fuse", "fuse", "weak-source", "shared-switch"],
+    "sandbox-charging": ["rp"]
   },
   "smoke": true,
   "course": "none"

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {watchErrors,playerSlots} from '../family/support.mjs';
 import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
 test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
@@ -184,5 +185,30 @@ test('Whole vehicle lighting: resistive common switch, shared load and isolated 
  await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
  await pair(c,'leftLampPlus','leftLampMinus','12.48 В');await pair(c,'lampPlus','lampMinus','12.48 В');await tap('sandbox-switch-open');await pair(c,'switchIn','switchOut','0.00 В');
  await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('resistive-switch-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Passat RP lighting: independent low beam fuse and functional restoration',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.passatB3.lighting.rightFuse');
+ await debugSandboxCase(page,index,'Плохо светят фары','vehicle.model.vw-passat-b3-rp');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','off');
+ await expect(id('sandbox-switch-open')).toHaveCount(0);
+ await pair(c,'leftLampPlus','leftLampMinus','13.80 В');await pair(c,'lampPlus','lampMinus','0.00 В');
+ await pair(c,'rightFuseIn','rightFuseOut','13.80 В');await clamp(c,'lamp','0.00 А');await clamp(c,'leftLamp','4.60 А');
+ await id('sandbox-fuse-box').scrollIntoViewIfNeeded();await testInfo.attach('rp-fuse-under-load',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ // The healthy adjacent fuse does not cure the complaint.
+ await tap('sandbox-fuse-remove-left');await pair(c,'fuseTestA','fuseTestB','0.00 Ом','ohm');await tap('lab-mode-off');await tap('sandbox-fuse-replacement');
+ await tap('sandbox-fuse-remove-right');await pair(c,'fuseTestA','fuseTestB','OL','ohm');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('rp-detached-fuse',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-fuse-original');await tap('sandbox-power');await tap('sandbox-start');await lights(c);await expect(id('sandbox-light-right')).toHaveAttribute('data-state','off');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-fuse-remove-right');await tap('sandbox-fuse-replacement');
+ await tap('sandbox-power');await tap('sandbox-start');await lights(c);
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'rightFuseIn','rightFuseOut','0.00 В');await pair(c,'lampPlus','lampMinus','13.80 В');await pair(c,'leftLampPlus','leftLampMinus','13.80 В');
+ await id('sandbox-light-right').scrollIntoViewIfNeeded();await testInfo.attach('rp-low-beam-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

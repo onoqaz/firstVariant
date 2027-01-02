@@ -726,6 +726,28 @@
       "centralInjectorOpen": false,
       "rpmPathOpen": false,
       "pressureSwitchFault": "F1"
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.passatB3.lighting.rightFuse",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": {
+        "side": "right",
+        "faultUid": "fault.0003"
+      },
+      "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
+      "centralInjectorOpen": false,
+      "rpmPathOpen": false
     }
   ],
   "nodes": {
@@ -1124,10 +1146,11 @@
         "fuel",
         "air",
         "cooling",
-        "oil"
+        "oil",
+        "lighting"
       ],
       "charging": "integrated-regulator",
-      "lighting": "unmodelled",
+      "lighting": "low-beam-functional",
       "cooling": "electric-thermoswitch",
       "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
       "rpmSignal": "tsz-to-mono",
@@ -1170,6 +1193,14 @@
         },
         "source": "https://workshop-manuals.com/volkswagen/passat-b3/power_unit/4-cyl._injection_engine_mechanic/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/checking_oil_pressure_and_oil_pressure_switch/",
         "clusterSource": "https://manualzz.com/doc/9548990/volkswagen-passat-b3--instrument-cluster--eng.-"
+      },
+      "lightingSpec": {
+        "fuseStyle": "blade",
+        "source": "https://workshop-manuals.com/volkswagen/passat-b3/vehicle_electrics/electrical_system/lights_lamps_switches_outside/headlight/removing_headlight_bulbs/",
+        "branchSource": "https://workshop-manuals.com/volkswagen/passat/l4-1984cc_2.0l_dohc_%289a%29/power_and_ground_distribution/fuse_block/component_information/locations/page_7442/",
+        "configurationSource": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=131",
+        "rpDiagramSource": "https://vwts.ru/electro_mj.html",
+        "scope": "ordinary low beam, functional branches; no OEM RP cavity numbers, DRL or high beam"
       }
     }
   }

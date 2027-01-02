@@ -75,7 +75,7 @@ test('Passat RP oil: independent pressure and two switch thresholds',async({page
  await tap('sandbox-zone-oil');await level(c,80);await tap('sandbox-start');await state('running');
  await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('40 дел.');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','off');
  await tap('sandbox-regime-raised');await expect(id('sandbox-oil-pressure-reading')).toHaveText('80 дел.');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','on');
- await expect(id('sandbox-oil-warning')).toContainText('зуммер');await testInfo.attach('rp-oil-pressure-warning',{body:await page.screenshot(),contentType:'image/png'});
+ await id('sandbox-oil-pressure-reading').scrollIntoViewIfNeeded();await expect(id('sandbox-oil-warning')).toBeInViewport();await expect(id('sandbox-oil-warning')).toContainText('зуммер');await testInfo.attach('rp-oil-pressure-warning',{body:await page.screenshot(),contentType:'image/png'});
  await tap('sandbox-finish');await message('Сигнализация давления не прошла контроль');
  await tap('sandbox-start');await tap('sandbox-power');await tap('bag-open-panel');await tap('bag-meter');
  const measure=async(value)=>{await tap('lab-mode-ohm');await tap('lab-diagram-oilPressureTestA');await tap('lab-diagram-oilPressureTestB');await expect(id('lab-meter-reading')).toHaveText(value);};
