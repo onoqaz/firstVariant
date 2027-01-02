@@ -1,17 +1,14 @@
 {
   "schema": 1,
-  "profile": "W243-w201-four-h4-branches-a77",
+  "profile": "W244-w201-b5-analog-oil-gauge",
   "families": {},
   "systems": {
-    "sandbox-lighting": [
-      "w201-high",
-      "rp-fuse",
-      "ground"
+    "sandbox-oil": [
+      "w201-b5",
+      "rp",
+      "external"
     ],
     "sandbox-ke": [
-      "all"
-    ],
-    "course-route": [
       "all"
     ]
   },

@@ -28,7 +28,6 @@ SYSTEMS={
  "sandbox-journal":(["Whole vehicle journal: public attempts, visible readings, independent debug and normal order"],3),
  "sandbox-timing":(["Whole vehicle timing: spark present but late crank angle, physical distributor correction","Whole vehicle timing: missing spark is not a zero-degree reading","Whole vehicle timing: centrifugal advance missing at speed, idle angle alone is insufficient"],3),
  "sandbox-fuel":(["Whole vehicle fuel: healthy supply and empty float chamber, independent repair","Whole vehicle fuel: empty chamber from pump failure, needle remains independent","Whole vehicle fuel: normal chamber with restricted metering, independent mixture repair","Whole vehicle fuel: restricted inlet mesh starves chamber only at increased demand"],4),
- "sandbox-oil":(["Whole vehicle oil: level, external trace, top-up and functional repair","Whole vehicle oil: healthy system stays independent of rough running","Whole vehicle oil: internal loss with normal compression and physical seal repair","Passat RP oil: independent pressure and two switch thresholds"],4),
  "sandbox-intake":(["Whole vehicle intake: independent air leak, actual trace and seal repair","Whole vehicle intake: healthy path does not indicate a leak","Whole vehicle intake: restricted air element limits raised charge without fuel starvation","Whole vehicle intake: exhaust restriction and clean intake, compare local pressure"],4),
  "sandbox-focused":(["Whole vehicle focused: genuine normal award and isolated mechanical diagnosis","Whole vehicle focused: separate spark, air, fuel and compression","Whole vehicle focused: second model and compound no-start","Whole vehicle focused: RP central injection independent repair","Whole vehicle focused: RP rpm path independent from spark"],7),
  "sandbox-drive":(["Whole vehicle: four no-start and two rough-running cases, physical repairs and persistence"],6),
@@ -88,11 +87,18 @@ LIGHTING_CASES={
  "shared-switch":"Whole vehicle lighting: common direct switch, isolated specimen and two lamp restoration",
  "shared-switch-resistance":"Whole vehicle lighting: resistive common switch, shared load and isolated resistance",
 }
+OIL_CASES={
+ "w201-b5":"Mercedes W201 oil: independent pressure and B5 gauge sender",
+ "rp":"Passat RP oil: independent pressure and two switch thresholds",
+ "external":"Whole vehicle oil: level, external trace, top-up and functional repair",
+ "healthy":"Whole vehicle oil: healthy system stays independent of rough running",
+ "internal":"Whole vehicle oil: internal loss with normal compression and physical seal repair",
+}
 IGNITION_CASES={"feed":"Whole vehicle ignition: upstream feed open with intact coil","coil":"Whole vehicle ignition: coil winding fault despite supply present","breaker":"Whole vehicle ignition: failed breaker has no continuity with contacts closed"}
 STARTING_CASES={"ground":"Whole vehicle starting: engine ground voltage drop and actual contact replacement","supply":"Whole vehicle starting: positive cable remains an independent repair","command":"Whole vehicle starting: command 50 open with intact main circuit","solenoid":"Whole vehicle starting: main solenoid contacts separate from command 50"}
 PANEL_CASES={"buyer":"Lazy panel recovery: actual E interaction, unavailable chunk, preserved career and reopening","sandbox":"Lazy sandbox recovery: cold chunk, actual E, preserved progress and real repair"}
 PARTIAL_CASE_WEIGHT={"panel-resilience":2}
-PARTIAL_SYSTEMS={"panel-resilience":PANEL_CASES,"sandbox-ignition":IGNITION_CASES,"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
+PARTIAL_SYSTEMS={"sandbox-oil":OIL_CASES,"panel-resilience":PANEL_CASES,"sandbox-ignition":IGNITION_CASES,"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():
     SYSTEMS[name]=(list(cases.values()),len(cases)*PARTIAL_CASE_WEIGHT.get(name,1))
 COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}

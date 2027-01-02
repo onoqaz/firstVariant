@@ -846,6 +846,26 @@
       "vehicleModelUid": "vehicle.model.mb-w201-190e",
       "keRetentionFault": null,
       "kePumpRelayOpen": false
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.w201.oil.senderB5Open",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "oilGauge",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.mb-w201-190e",
+      "keRetentionFault": null,
+      "kePumpRelayOpen": false,
+      "pressureSenderFault": "B5"
     }
   ],
   "nodes": {
@@ -970,6 +990,12 @@
       "initialTextUid": "text.sandbox.hotStart.initial",
       "completeTextUid": "text.sandbox.hotStart.complete",
       "notReadyTextUid": "text.sandbox.hotStart.notReady"
+    },
+    "oilGauge": {
+      "titleTextUid": "text.sandbox.oil.gaugeComplaint",
+      "initialTextUid": "text.sandbox.oil.gaugeInitial",
+      "completeTextUid": "text.sandbox.oil.gaugeComplete",
+      "notReadyTextUid": "text.sandbox.oil.gaugeNotReady"
     }
   },
   "secondary": {
@@ -1385,7 +1411,8 @@
         "fuel",
         "air",
         "cooling",
-        "lighting"
+        "lighting",
+        "oil"
       ],
       "charging": "integrated-regulator",
       "lighting": "dual-beam",
@@ -1458,6 +1485,34 @@
         "highW": 60,
         "fuseA": 8,
         "scope": "German W201 handbook 06.11.1991, four H4 circuits, functional model; no connector pinout"
+      },
+      "oilPressureSpec": {
+        "idlePressure": 40,
+        "raisedPressure": 80,
+        "sender": {
+          "id": "B5",
+          "labelTextUid": "text.sandbox.oil.pressureB5",
+          "calibration": [
+            {
+              "bar": 0,
+              "ohms": 10
+            },
+            {
+              "bar": 1,
+              "ohms": 69
+            },
+            {
+              "bar": 2,
+              "ohms": 129
+            },
+            {
+              "bar": 3,
+              "ohms": 184
+            }
+          ]
+        },
+        "source": "https://eva2.compu85.net/w201/Resources/201Create/PDF/30011.pdf#page=10",
+        "clusterSource": "https://workshop-manuals.com/mercedesbenz/190e_2.3_%28201.024%29/l4-2.3l_%28102.961%29/engine_cooling_and_exhaust/engine/engine_lubrication/oil_pressure_gauge/component_information/diagrams/page_2438/"
       }
     }
   }

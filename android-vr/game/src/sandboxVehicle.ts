@@ -16,7 +16,7 @@ import {ignitionInitial,ignitionReduce,ignitionOpen,ignitionSpecimenResistance,i
 import {CYLINDERS,secondaryInitial,secondaryOpen,secondarySpark,secondaryLeadOhms,secondaryReduce,validSecondary,type SecondaryWork,type SecondaryAction,type SecondaryFault} from './secondaryIgnition';
 import {valveInitial,VALVE,cylinderMechanics,valveReduce,validValve,type ValveAction,type ValveWork,type ValveFault} from './valveMechanics';
 import {coolingInitial,coolingOpen,coolingHot,coolingReady,coolingReduce,coolingBenchMoves,radiatorCapacity,validCooling,coolingFanResult,coolingFanSwitchOhms,type CoolingWork,type CoolingFault,type CoolingAction} from './coolingWork';
-import {oilInitial,oilLevelSafe,oilOpen,oilReady,oilReduce,oilPartDamaged,validOil,pressureWork,pressureResult,pressureReady,pressureBenchOhms,pressureReduce,validPressure,type PressureSwitch,type OilWork,type OilFault,type OilAction} from './oilWork';
+import {oilInitial,oilLevelSafe,oilOpen,oilReady,oilReduce,oilPartDamaged,validOil,pressureWork,pressureResult,pressureReady,pressureBenchOhms,pressureReduce,validPressure,type PressurePart,type OilWork,type OilFault,type OilAction} from './oilWork';
 import {CLASSIC_TIMING,classicTimingInitial,classicTimingAngle,classicRaisedResponse,classicRaisedUsable,classicTimingUsable,classicTimingShift,classicTimingObservation,classicTimingLabel,validClassicTiming,type ClassicTimingState,type ClassicTimingAction,type TimingRegime} from './classicTiming';
 import {MONO_RPM,KE_TD,ckpInitial,pulsePathPresent,pulseWorkReduce,validPulseWork,type CkpWork,type CkpAction} from './ckpWork';
 import {injectorInitial,injectorOpen,injectorResolved,injectorReduce,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
@@ -210,7 +210,7 @@ export const sandboxThermostatMoves=(s:SandboxState)=>coolingBenchMoves(coolingS
 export const sandboxRadiatorBenchFlow=(s:SandboxState)=>coolingState(s).bench&&coolingState(s).removed==='radiator'?radiatorCapacity(coolingState(s),coolingFault(s)):null;
 export const oilState=(s:SandboxState)=>s.oil??oilInitial(caseFor(s).oilInitialLevel);
 const oilFault=(s:SandboxState)=>caseFor(s).oilFault as OilFault;
-const oilPressureFault=(s:SandboxState)=>(caseFor(s).pressureSwitchFault??null) as PressureSwitch|null;
+const oilPressureFault=(s:SandboxState)=>(caseFor(s).pressureSenderFault??caseFor(s).pressureSwitchFault??null) as PressurePart|null;
 export const sandboxOilSealWorn=(s:SandboxState)=>oilState(s).removed==='valveSeal'&&oilPartDamaged(oilState(s),oilFault(s),'valveSeal');
 export const intakeState=(s:SandboxState)=>s.intake??intakeInitial();
 const intakeFault=(s:SandboxState)=>caseFor(s).intakeFault as IntakeFault;
@@ -364,11 +364,11 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(!ke)return s;
   const act=a.action,w=sandboxKeView(s,model.engine);
   if(s.command&&['cool','soak','remove','replace','reinstall'].includes(act.type))return say('Останови двигатель.');
-  if(act.type==='remove'&&(!probeFree(s)||coolingOpen(coolingState(s))||chargeOpen(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||s.battery.detached||solenoidOpen(s)||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))))return say('Собери соседние узлы и сними приборы.');
+  if(act.type==='remove'&&(!probeFree(s)||oilOpen(oilState(s))||coolingOpen(coolingState(s))||chargeOpen(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||s.battery.detached||solenoidOpen(s)||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))))return say('Собери соседние узлы и сними приборы.');
   const r=keReduce(w,act,s.isolated);
   return r.state===w?say(r.message):{...s,ke:keComponents(r.state),message:r.message};
  }
- if(keOpen(s)&&['cooling','charge','keRelay','rpmPath','start','power','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer'].includes(a.type))return say('Установи снятый компонент KE.');
+ if(keOpen(s)&&['oil','cooling','charge','keRelay','rpmPath','start','power','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer'].includes(a.type))return say('Установи снятый компонент KE.');
  if(!sandboxHasSystem(s,'cooling')&&a.type==='cooling'||!sandboxHasSystem(s,'charging')&&a.type==='charge'||!sandboxHasSystem(s,'oil')&&a.type==='oil')return s;
  if(!classic&&['takeFeeler','returnFeeler','valve','timing','centrifugal','ignition'].includes(a.type)||!carb&&['pump','carbNeedle','carbMetering','carbFilter','chamberLevel'].includes(a.type))return s;
  if(a.type==='meter'&&a.action.type==='probe'&&!sandboxHasSystem(s,'charging')&&a.action.point==='generatorPlus')return s;
@@ -614,7 +614,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(a.action.type.startsWith('pressure')){
    if(!pressureSpec)return s;
    const w=oilState(s),isolated=s.isolated&&!s.command;
-   if(a.action.type==='pressureRemove'&&(rpmOpen(s)||monoOpen(s)||chargeOpen(s)||coolingOpen(coolingState(s))||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))||s.battery.detached||solenoidOpen(s)))return say('Собери соседние узлы.');
+   if(a.action.type==='pressureRemove'&&(keOpen(s)||rpmOpen(s)||monoOpen(s)||chargeOpen(s)||coolingOpen(coolingState(s))||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))||s.battery.detached||solenoidOpen(s)))return say('Собери соседние узлы.');
    const benchSafe=isolated&&(!s.meter.red&&!s.meter.black&&!s.meter.wire||s.meter.mode==='ohm'&&!s.meter.wire&&[s.meter.red,s.meter.black].every(x=>x===null||pressureTestPoints.some(id=>id===x)));
    const r=pressureReduce(w,a.action,pressureSpec,!s.command,isolated&&probeFree(s),benchSafe);
    return r?{...s,oil:r.state,message:r.message}:s;
@@ -691,7 +691,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
  }
  if(a.type==='finish'){
   const complaint=caseFor(s).complaint;
-  const ready=complaint==='lighting'?model.lampReady:model.engine==='running'&&!(complaint==='hotStart'&&(!ke||!keHotRequest(sandboxKeState(s))||!keResolved(sandboxKeState(s)))||complaint==='oilLoss'&&!oilReady(oilState(s))||complaint==='oilPressure'&&(!pressureReady(oilState(s),sandboxOilPressure(s),oilPressureFault(s))||model.regime!=='raised')||complaint==='overheat'&&!coolingReady(coolingState(s))||complaint==='charge'&&!model.chargeReady||complaint==='weakPull'&&(!model.raisedReady||model.regime!=='raised'));
+  const ready=complaint==='lighting'?model.lampReady:model.engine==='running'&&!(complaint==='hotStart'&&(!ke||!keHotRequest(sandboxKeState(s))||!keResolved(sandboxKeState(s)))||complaint==='oilLoss'&&!oilReady(oilState(s))||(complaint==='oilPressure'||complaint==='oilGauge')&&(!pressureReady(oilState(s),sandboxOilPressure(s),oilPressureFault(s))||complaint==='oilPressure'&&model.regime!=='raised')||complaint==='overheat'&&!coolingReady(coolingState(s))||complaint==='charge'&&!model.chargeReady||complaint==='weakPull'&&(!model.raisedReady||model.regime!=='raised'));
   if(!ready)return say(text(complaint==='charge'&&chargeProfile?'text.sandbox.charge.integratedNotReady':complaintFor(s).notReadyTextUid as TextUid));
   if(sandboxTimingState(s).pickup!==null)return say(text('text.sandbox.timing.clearFirst'));
   if(!probeFree(s)||ke&&sandboxKeState(s).connected)return say(text('text.sandbox.clear'));

@@ -8,11 +8,16 @@ export const OIL_ZONES=Object.keys(OIL.zones) as OilZone[];
 export const oilInternal=(zone:OilZone)=>OIL.zones[zone].kind==='internal';
 export const oilLabel=(zone:OilZone)=>text(OIL.zones[zone].labelTextUid as TextUid);
 export type OilFault={zone:OilZone;loss:number}|null;
-export type PressureSwitch=keyof typeof data.architectures["mono-jetronic"]["oilPressureSpec"]["switches"];
-export type PressureSpec=typeof data.architectures["mono-jetronic"]["oilPressureSpec"];
-export type PressureWork={selected:PressureSwitch|null;removed:PressureSwitch|null;replaced:PressureSwitch[];bench:boolean;observed:boolean};
+type SwitchSpec=typeof data.architectures["mono-jetronic"]["oilPressureSpec"];
+type GaugeSpec=typeof data.architectures["ke-jetronic"]["oilPressureSpec"];
+type PressureSwitch=keyof SwitchSpec["switches"];
+export type PressurePart=PressureSwitch|'B5';
+export type PressureSpec=SwitchSpec|GaugeSpec;
+export const isPressureGauge=(spec:PressureSpec):spec is GaugeSpec=>'sender' in spec;
+export const pressureParts=(spec:PressureSpec):readonly PressurePart[]=>isPressureGauge(spec)?[spec.sender.id as PressurePart]:Object.keys(spec.switches) as PressureSwitch[];
+export type PressureWork={selected:PressurePart|null;removed:PressurePart|null;replaced:PressurePart[];bench:boolean;observed:boolean};
 export type OilWork={pressure?:PressureWork;level:number;dipOut:boolean;capOpen:boolean;observed:OilZone|null;removed:OilZone|null;replaced:OilZone[];wet:OilZone[];lastLoss:number|null;exhaustOil?:boolean;exhaustObserved?:boolean};
-export type OilAction={type:'pressureSelect';part:PressureSwitch}|{type:'pressureRemove'|'pressureBench'|'pressureReplace'|'pressureRefit'|'pressureObserve'}|{type:'dip'|'cap'|'topUp'|'cycle'|'inspectExhaust'|'remove'|'replace'|'reinstall'}|{type:'inspect';zone:OilZone};
+export type OilAction={type:'pressureSelect';part:PressurePart}|{type:'pressureRemove'|'pressureBench'|'pressureReplace'|'pressureRefit'|'pressureObserve'}|{type:'dip'|'cap'|'topUp'|'cycle'|'inspectExhaust'|'remove'|'replace'|'reinstall'}|{type:'inspect';zone:OilZone};
 export const oilInitial=(level:number):OilWork=>({level,dipOut:false,capOpen:false,observed:null,removed:null,replaced:[],wet:[],lastLoss:null,exhaustOil:false,exhaustObserved:false});
 export const oilOpen=(w:OilWork)=>w.dipOut||w.capOpen||w.removed!==null||!!w.pressure?.removed;
 export const oilLevelSafe=(w:OilWork)=>w.level>=OIL.minimum&&w.level<=OIL.maximum;
@@ -60,26 +65,45 @@ export const validOil=(w:unknown):w is OilWork=>{
 
 // Dry training fixture; normalized pressure index, never an OEM bar/rpm value.
 export const pressureWork=(w:OilWork):PressureWork=>w.pressure??{selected:null,removed:null,replaced:[],bench:false,observed:false};
-export const pressureLabel=(spec:PressureSpec,part:PressureSwitch)=>text(spec.switches[part].labelTextUid as TextUid);
-const pressureClosed=(spec:PressureSpec,w:PressureWork,fault:PressureSwitch|null,part:PressureSwitch,pressure:number)=>{
+export const pressureLabel=(spec:PressureSpec,part:PressurePart)=>text((isPressureGauge(spec)?spec.sender.labelTextUid:spec.switches[part as PressureSwitch].labelTextUid) as TextUid);
+const pressureClosed=(spec:SwitchSpec,w:PressureWork,fault:PressurePart|null,part:PressureSwitch,pressure:number)=>{
  const sw=spec.switches[part],above=pressure>=sw.threshold;
  return part===fault&&!w.replaced.includes(part)?false:sw.normallyClosed?!above:above;
 };
-export function pressureResult(w:OilWork,spec:PressureSpec|null,fault:PressureSwitch|null,running:boolean,regime:'idle'|'raised',powered:boolean){
+// Piecewise linear virtual sender and inverse cluster response from the same
+// source table. Actual model pressure (not OEM operating limits) is independent.
+function calibrationValue(spec:GaugeSpec,value:number,from:'bar'|'ohms',to:'bar'|'ohms'){
+ const rows=spec.sender.calibration,first=rows[0],last=rows[rows.length-1];
+ if(value<=first[from])return first[to];if(value>=last[from])return last[to];
+ for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i];if(value<=b[from])return a[to]+(b[to]-a[to])*(value-a[from])/(b[from]-a[from]);}
+ return last[to];
+}
+const gaugeMax=(spec:GaugeSpec)=>spec.sender.calibration.at(-1)!.bar;
+const senderResistance=(spec:GaugeSpec,p:PressureWork,fault:PressurePart|null,bar:number)=>fault===spec.sender.id&&!p.replaced.includes('B5')?null:calibrationValue(spec,bar,'bar','ohms');
+export function pressureResult(w:OilWork,spec:PressureSpec|null,fault:PressurePart|null,running:boolean,regime:'idle'|'raised',powered:boolean){
  if(!spec)return null;
  const work=pressureWork(w),pressure=running&&!oilOpen(w)&&oilLevelSafe(w)?(regime==='raised'?spec.raisedPressure:spec.idlePressure):0;
+ if(isPressureGauge(spec)){
+  const referenceBar=pressure/100*gaugeMax(spec),ohms=work.removed?null:senderResistance(spec,work,fault,referenceBar);
+  const indicatedBar=!powered?0:ohms===null?gaugeMax(spec):calibrationValue(spec,ohms,'ohms','bar');
+  return {kind:'gauge' as const,pressure,warning:false,buzzer:false,referenceBar,indicatedBar};
+ }
  const low=work.removed!=='F22'&&pressureClosed(spec,work,fault,'F22',pressure),high=work.removed!=='F1'&&pressureClosed(spec,work,fault,'F1',pressure);
  const warning=powered&&(regime==='raised'?!high:low);
- return {pressure,warning,buzzer:running&&regime==='raised'&&warning};
+ return {kind:'switches' as const,pressure,warning,buzzer:running&&regime==='raised'&&warning};
 }
-export const pressureReady=(w:OilWork,spec:PressureSpec|null,fault:PressureSwitch|null)=>!!spec&&oilLevelSafe(w)&&!oilOpen(w)&&!pressureResult(w,spec,fault,true,'idle',true)?.warning&&!pressureResult(w,spec,fault,true,'raised',true)?.warning;
-export const pressureBenchOhms=(w:OilWork,spec:PressureSpec,fault:PressureSwitch|null):number|null=>{
- const p=pressureWork(w);return p.removed&&pressureClosed(spec,p,fault,p.removed,p.bench?spec.raisedPressure:0)?0:null;
+export const pressureReady=(w:OilWork,spec:PressureSpec|null,fault:PressurePart|null)=>!!spec&&oilLevelSafe(w)&&!oilOpen(w)&&(['idle','raised'] as const).every(regime=>{
+ const result=pressureResult(w,spec,fault,true,regime,true);return !!result&&(result.kind==='gauge'?Math.abs(result.indicatedBar-result.referenceBar)<.01:!result.warning);
+});
+export const pressureBenchOhms=(w:OilWork,spec:PressureSpec,fault:PressurePart|null):number|null=>{
+ const p=pressureWork(w);if(!p.removed)return null;
+ if(isPressureGauge(spec))return senderResistance(spec,p,fault,p.bench?gaugeMax(spec):0);
+ return p.removed!=='B5'&&pressureClosed(spec,p,fault,p.removed,p.bench?spec.raisedPressure:0)?0:null;
 };
 export function pressureReduce(w:OilWork,a:OilAction,spec:PressureSpec,stopped:boolean,safe:boolean,benchSafe:boolean):{state:OilWork;message:string}|null{
  const p=pressureWork(w),say=(message:string,next=p)=>({state:{...w,pressure:next},message});
- if(a.type==='pressureObserve')return say('Показание виртуального манометра.',{...p,observed:true});
- if(a.type==='pressureSelect'&&Object.hasOwn(spec.switches,a.part)&&!p.removed)return say(pressureLabel(spec,a.part),{...p,selected:a.part});
+ if(a.type==='pressureObserve')return say('Показание контрольного манометра.',{...p,observed:true});
+ if(a.type==='pressureSelect'&&pressureParts(spec).includes(a.part)&&!p.removed)return say(pressureLabel(spec,a.part),{...p,selected:a.part});
  if(a.type==='pressureBench'&&p.removed&&benchSafe)return say(p.bench?'Сухой макет без давления.':'Сухой макет под условным давлением.',{...p,bench:!p.bench});
  if(!a.type.startsWith('pressure'))return null;
  if(!stopped||!safe)return say('Останови модель, отключи питание, сними приборы.');
@@ -90,6 +114,6 @@ export function pressureReduce(w:OilWork,a:OilAction,spec:PressureSpec,stopped:b
 export const validPressure=(w:OilWork,spec:PressureSpec|null)=>{
  if(w.pressure===undefined)return true;
  const p=w.pressure;if(!spec||!p||typeof p!=='object')return false;
- const parts=Object.keys(spec.switches) as PressureSwitch[];
+ const parts=pressureParts(spec);
  return (p.selected===null||parts.includes(p.selected))&&(p.removed===null||parts.includes(p.removed)&&p.removed===p.selected&&!w.dipOut&&!w.capOpen&&!w.removed)&&uniqueSubset(p.replaced,parts)&&typeof p.bench==='boolean'&&(!p.bench||!!p.removed)&&typeof p.observed==='boolean';
 };

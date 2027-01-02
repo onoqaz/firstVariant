@@ -654,5 +654,10 @@
   "text.sandbox.leftLampHighPlus": "Левая H4 · дальний +",
   "text.sandbox.lampHighPlus": "Правая H4 · дальний +",
   "text.sandbox.leftLampHighWire": "Провод левого дальнего",
-  "text.sandbox.lampHighWire": "Провод правого дальнего"
+  "text.sandbox.lampHighWire": "Провод правого дальнего",
+  "text.sandbox.oil.pressureB5": "B5 · датчик указателя давления",
+  "text.sandbox.oil.gaugeComplaint": "Стрелка давления масла ведёт себя странно",
+  "text.sandbox.oil.gaugeInitial": "Клиент заметил, что показания давления не меняются как раньше. Сравни с независимым манометром.",
+  "text.sandbox.oil.gaugeComplete": "Указатель давления снова соответствует контрольному манометру. +100 XP · 1500 ₽",
+  "text.sandbox.oil.gaugeNotReady": "Показание указателя ещё не соответствует фактическому давлению."
 }

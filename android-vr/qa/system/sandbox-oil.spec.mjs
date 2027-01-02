@@ -90,3 +90,30 @@ test('Passat RP oil: independent pressure and two switch thresholds',async({page
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Контроль давления и сигнализация исправны');await expect(id('sandbox-done')).toContainText('без награды');
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Mercedes W201 oil: independent pressure and B5 gauge sender',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.w201.oil.senderB5Open');
+ await debugSandboxCase(page,index,'Стрелка давления масла ведёт себя странно','vehicle.model.mb-w201-190e');const normal=await playerSlots(page);
+ await tap('sandbox-zone-oil');await level(c,80);await expect(id('sandbox-oil-pressure-F1')).toHaveCount(0);await expect(id('sandbox-oil-pressure-F22')).toHaveCount(0);
+ await tap('sandbox-start');await state('running');await expect(id('sandbox-oil-warning')).toHaveCount(0);
+ await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('1.2 бар (модель)');await expect(id('sandbox-oil-gauge')).toHaveAttribute('data-value','3.0');
+ await tap('sandbox-regime-raised');await expect(id('sandbox-oil-pressure-reading')).toHaveText('2.4 бар (модель)');await expect(id('sandbox-oil-gauge')).toHaveAttribute('data-value','3.0');
+ await id('sandbox-oil-pressure-reading').scrollIntoViewIfNeeded();await expect(id('sandbox-oil-gauge')).toBeInViewport();await testInfo.attach('w201-gauge-upper-limit',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await message('Показание указателя ещё не соответствует');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('bag-open-panel');await tap('bag-meter');
+ const measure=async(value)=>{await tap('lab-mode-ohm');await tap('lab-diagram-oilPressureTestA');await tap('lab-diagram-oilPressureTestB');await expect(id('lab-meter-reading')).toHaveText(value);};
+ await tap('sandbox-oil-pressure-B5');await tap('sandbox-oil-pressure-remove');await measure('OL');
+ await tap('sandbox-oil-pressure-bench');await expect(id('lab-meter-reading')).toHaveText('OL');await testInfo.attach('w201-b5-open-dry',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-oil-pressure-refit');await tap('sandbox-power');await tap('sandbox-start');await expect(id('sandbox-oil-gauge')).toHaveAttribute('data-value','3.0');await tap('sandbox-finish');await message('Показание указателя ещё не соответствует');
+ // A real replacement can be removed again without resurrecting the original defect.
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-oil-pressure-B5');await tap('sandbox-oil-pressure-remove');await tap('sandbox-oil-pressure-replace');
+ await tap('sandbox-oil-pressure-remove');await measure('10.00 Ом');await tap('sandbox-oil-pressure-bench');await expect(id('lab-meter-reading')).toHaveText('184.00 Ом');await testInfo.attach('w201-b5-known-pressure',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-oil-pressure-refit');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await expect(id('sandbox-oil-gauge')).toHaveAttribute('data-value','1.2');await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('1.2 бар (модель)');
+ await tap('sandbox-regime-raised');await expect(id('sandbox-oil-gauge')).toHaveAttribute('data-value','2.4');await expect(id('sandbox-oil-pressure-reading')).toHaveText('2.4 бар (модель)');await testInfo.attach('w201-gauge-restored',{body:await page.screenshot(),contentType:'image/png'});
+ // No mandatory proving sequence: the restored part and working engine decide handover.
+ await tap('sandbox-regime-idle');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Указатель давления снова соответствует');await expect(id('sandbox-done')).toContainText('без награды');
+ expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

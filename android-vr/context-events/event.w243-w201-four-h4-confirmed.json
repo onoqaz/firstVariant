@@ -1,0 +1,15 @@
+{
+  "uid": "event.w243-w201-four-h4-confirmed",
+  "entity": "vehicle.model.mb-w201-190e",
+  "op": 2,
+  "state": "done",
+  "summary": "W243+A77 опубликованы: 4 защищённые ветви, два режима и независимые щупы, 8/30 сценариев.",
+  "reason": "W201, RP, ВАЗ и КПК прошли реальное браузерное доказательство.",
+  "ref": "4fe765ef6b9667aa067e48c73511b152d4e041db",
+  "related": [
+    "sandbox.w201.lighting.rightHighFuse",
+    "course.module-06"
+  ],
+  "next": "Продолжить реальные системы.",
+  "at": "2027-01-02T09:00:00Z"
+}
