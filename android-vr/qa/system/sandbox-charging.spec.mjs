@@ -87,3 +87,18 @@ test('Whole vehicle charging: W201 generator and battery branch currents differ'
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');await expect(id('sandbox-done')).toContainText('без награды');
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('VAZ-2111 charging: healthy DC does not rule out rectifier ripple',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ await debugSandboxCase(page,data.cases.findIndex(row=>row.uid==='sandbox.vaz2111.charge.rectifier'),'Не хватает зарядки','vehicle.model.vaz-2111-15');const normal=await playerSlots(page);
+ await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('94.3701 · 80 А');await meter(c);await pair(c,'batteryPlus','batteryMinus','12.60 В');
+ await tap('sandbox-start');await state('running');await tap('sandbox-charge-load');
+ await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','13.90 В');await testInfo.attach('vaz94-dc-normal',{body:await page.screenshot(),contentType:'image/png'});
+ await pair(c,'generatorPlus','engineGround','0.75 В','ac');await testInfo.attach('vaz94-ripple-abnormal',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('sandbox-finish');await message('Зарядка ещё не восстановлена');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('charge-open');await tap('charge-part-regulator');await tap('charge-replace');await tap('charge-close');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-charge-load');
+ await pair(c,'generatorPlus','engineGround','0.75 В','ac');await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('charge-open');await tap('charge-part-rectifier');await testInfo.attach('vaz94-rectifier',{body:await page.screenshot(),contentType:'image/png'});await tap('charge-replace');await tap('charge-close');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-charge-load');
+ await pair(c,'batteryPlus','batteryMinus','13.80 В');await pair(c,'generatorPlus','engineGround','0.12 В','ac');await testInfo.attach('vaz94-ripple-normal',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Зарядка восстановлена под нагрузкой');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

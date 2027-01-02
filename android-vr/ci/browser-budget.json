@@ -1,11 +1,23 @@
 {
   "schema": 1,
-  "profile": "W246-vaz2111-ecu-fan-a79",
+  "profile": "W247-vaz2111-integrated-generator-a80",
   "families": {},
   "systems": {
-    "sandbox-cooling": ["vaz2111", "w201", "rp", "thermostat"],
-    "sandbox-mpi": ["all"],
-    "course-route": ["all"]
+    "sandbox-charging": [
+      "vaz2111",
+      "rp",
+      "w201",
+      "rectifier"
+    ],
+    "sandbox-cooling": [
+      "vaz2111"
+    ],
+    "sandbox-mpi": [
+      "all"
+    ],
+    "course-route": [
+      "all"
+    ]
   },
   "smoke": true,
   "course": "none"

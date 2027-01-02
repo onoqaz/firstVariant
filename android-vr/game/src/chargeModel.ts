@@ -6,7 +6,8 @@ export type ChargeMode='off'|'idle'|'load';
 export type ChargeRecord={kind:'battery'|'generator'|'ripple';mode:ChargeMode;value:number;afterRepair:boolean};
 export const CHARGE_LABELS:Record<ChargeMode,string>={off:'Двигатель остановлен',idle:'Холостой ход',load:'Работа под нагрузкой'};
 export const chargeRepairPart=(fault:ChargeFault)=>fixture.faults[fault].repairPart as 'regulator'|'rectifier';
-export function chargeFixture(fault:ChargeFault,repaired:boolean,mode:ChargeMode){
+export function chargeFixture(fault:ChargeFault,repaired:boolean,mode:ChargeMode,rippleDcMaintained=false){
+ if(mode!=='off'&&!repaired&&fault==='chargeRipple'&&rippleDcMaintained)return {...fixture.healthy[mode],ripple:fixture.faults.chargeRipple[mode].ripple};
  return mode==='off'?fixture.off:(repaired?fixture.healthy:fixture.faults[fault])[mode];
 }
 // Signed branch currents of the same fictional DC source, not OEM current limits.

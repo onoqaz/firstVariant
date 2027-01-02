@@ -98,6 +98,7 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await w201Heading.scrollIntoViewIfNeeded();await expect(w201Heading).toBeVisible();
  await expect(material.getByTestId('course-source-text')).toContainText('ток генератора — сумма токов потребителей и батареи');
  await testInfo.attach('m05-w201-charging',{body:await page.screenshot(),contentType:'image/png'});
+ const vaz94=material.getByRole('heading',{name:'ВАЗ-2111: генератор 94.3701 и цепь возбуждения',exact:true});await vaz94.scrollIntoViewIfNeeded();await expect(vaz94).toBeVisible();await expect(core).toContainText('Погасшая лампа зарядки не доказывает достаточную отдачу генератора');
  const smartFig=core.locator('[data-course-figure="module_05/fig_07_ford_smart_charge.svg"]');await smartFig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>smartFig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
  await smartFig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(smartFig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m05-smart-charge',{body:await page.screenshot(),contentType:'image/png'});await smartFig.getByRole('button',{name:'Уменьшить',exact:true}).tap();
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});

@@ -330,7 +330,7 @@ export function sandboxSnapshot(s:SandboxState){
  const compression=canCrank&&idleCylinders.every(c=>c.compression>=VALVE.compressionMinimum);
  const count=idleCylinders.filter(c=>c.active).length;
  const engine:EngineState=!s.command?'stopped':!canPower||!assembled?'blocked':!canCrank?'noCrank':count===CYLINDERS.length?'running':count?'rough':'cranking';
- const running=engine==='running'||engine==='rough',cf=chargeFault(s),charging=chargeFixture(cf??'chargeControl',!cf||chargeWorkResolved(sandboxChargeState(s),cf),running?(chargeLoaded?'load':'idle'):'off');
+ const running=engine==='running'||engine==='rough',cf=chargeFault(s),charging=chargeFixture(cf??'chargeControl',!cf||chargeWorkResolved(sandboxChargeState(s),cf),running?(chargeLoaded?'load':'idle'):'off',!!chargeProfile&&'rippleDcMaintained' in chargeProfile&&chargeProfile.rippleDcMaintained===true);
  const coolingFan=coolingFanResult(coolingState(s),coolingFault(s),electricCooling,canPower,running);
  const regime:TimingRegime=running&&s.regime==='raised'?'raised':'idle';
  const oilPressure=pressureResult(oilState(s),sandboxOilPressure(s),oilPressureFault(s),running,regime,canPower&&s.command);

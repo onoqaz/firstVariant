@@ -919,6 +919,23 @@
       "lampFault": null,
       "vehicleModelUid": "vehicle.model.vaz-2111-15",
       "uid": "sandbox.vaz2111.overheat.fanRelay"
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "charge",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": "chargeRipple",
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-2111-15",
+      "uid": "sandbox.vaz2111.charge.rectifier"
     }
   ],
   "nodes": {
@@ -1596,9 +1613,10 @@
         "mechanical",
         "fuel",
         "air",
-        "cooling"
+        "cooling",
+        "charging"
       ],
-      "charging": "unmodelled",
+      "charging": "integrated-regulator",
       "lighting": "unmodelled",
       "cooling": "ecu-relay",
       "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=8",
@@ -1644,6 +1662,20 @@
         "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=10",
         "serviceSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=113",
         "coilConductance": 0.012
+      },
+      "chargeSpec": {
+        "generator": "94.3701",
+        "ratedCurrent": 80,
+        "regulator": "9402.3702 (совместимый)",
+        "rectifier": "Выпрямительный блок 94.3701",
+        "loadConductance": 0.25,
+        "source": "https://djvu.online/file/wv4TEobsab4xE",
+        "componentSource": "https://www.vtnauto.com/ru/9402_8a.html",
+        "sourceLabelTextUid": "text.sandbox.charge.vaz94Catalog",
+        "componentSourceLabelTextUid": "text.sandbox.charge.vaz94Components",
+        "loadCurrentBaseA": 5,
+        "batteryAcceptanceOhms": 0.2,
+        "rippleDcMaintained": true
       }
     }
   }

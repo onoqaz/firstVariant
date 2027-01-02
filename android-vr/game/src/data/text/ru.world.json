@@ -650,6 +650,8 @@
   "text.sandbox.keRelay.old": "Выбрано снятое реле.",
   "text.sandbox.keRelay.new": "Выбрано совместимое реле.",
   "text.sandbox.keRelay.installed": "Реле установлено.",
+  "text.sandbox.charge.vaz94Catalog": "Руководство ВАЗ-2110/2111/2112, стр. 108–109",
+  "text.sandbox.charge.vaz94Components": "ВТН: совместимый регулятор со щётками",
   "text.sandbox.charge.rpCatalog": "ETKA: варианты генераторов",
   "text.sandbox.charge.rpComponents": "Состав Bosch",
   "text.sandbox.charge.w201Catalog": "AS-PL: совместимые варианты M102.962",
