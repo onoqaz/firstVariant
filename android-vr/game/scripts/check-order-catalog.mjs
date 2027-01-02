@@ -10,6 +10,7 @@ const unique=(a,label)=>assert.equal(new Set(a).size,a.length,label);
 const nonempty=(s,label)=>assert.ok(typeof s==='string'&&s.trim(),label);
 const schema=json('entitySchema.json');
 const visualStyles=json('vehicleVisualStyles.json');
+for(const [key,profile] of Object.entries(visualStyles))assert.ok(['classic','rounded','utility'].includes(profile.surface)&&Number.isFinite(profile.cabinRaise)&&profile.cabinRaise>=0&&profile.cabinRaise<=.6,'vehicle visual surface '+key);
 assert.equal(schema.version,1);
 const allUids=new Set();
 function register(uid,pattern,kind){

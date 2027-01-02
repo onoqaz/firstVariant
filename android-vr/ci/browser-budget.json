@@ -1,11 +1,10 @@
 {
   "schema": 1,
-  "profile": "W234-lazy-sandbox",
+  "profile": "W235-vehicle-surface",
   "families": {},
   "systems": {
-    "course-route": ["all"],
     "sandbox-ke": ["all"],
-    "panel-resilience": ["sandbox"]
+    "visual-profiles": ["all"]
   },
   "smoke": true,
   "course": "none"

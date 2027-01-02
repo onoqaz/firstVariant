@@ -1,23 +1,86 @@
 {
-  "generic": true,
-  "vaz-2101": true,
-  "vaz-21073": true,
-  "passat-b3": true,
-  "mercedes-w201": true,
-  "octavia-a4": true,
-  "vaz-2111": true,
-  "nissan-b14": true,
-  "toyota-ae111": true,
-  "mitsubishi-cs5w": true,
-  "geely-ck": true,
-  "chery-a15": true,
-  "hover-h3": true,
-  "mercedes-w210": true,
-  "passat-b6": true,
-  "prius-nhw20": true,
-  "honda-fit-gd1": true,
-  "subaru-forester-shj": true,
-  "nissan-qashqai-j10": true,
-  "ford-focus-ii": true,
-  "vaz-21011": true
+  "generic": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "vaz-2101": {
+    "surface": "classic",
+    "cabinRaise": 0
+  },
+  "vaz-21073": {
+    "surface": "classic",
+    "cabinRaise": 0
+  },
+  "passat-b3": {
+    "surface": "classic",
+    "cabinRaise": 0
+  },
+  "mercedes-w201": {
+    "surface": "classic",
+    "cabinRaise": 0
+  },
+  "octavia-a4": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "vaz-2111": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "nissan-b14": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "toyota-ae111": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "mitsubishi-cs5w": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "geely-ck": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "chery-a15": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "hover-h3": {
+    "surface": "utility",
+    "cabinRaise": 0.52
+  },
+  "mercedes-w210": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "passat-b6": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "prius-nhw20": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "honda-fit-gd1": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "subaru-forester-shj": {
+    "surface": "utility",
+    "cabinRaise": 0.36
+  },
+  "nissan-qashqai-j10": {
+    "surface": "utility",
+    "cabinRaise": 0.25
+  },
+  "ford-focus-ii": {
+    "surface": "rounded",
+    "cabinRaise": 0
+  },
+  "vaz-21011": {
+    "surface": "classic",
+    "cabinRaise": 0
+  }
 }

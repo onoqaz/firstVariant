@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {vehiclePanel,tyreGeometry,curvedGlassGeometry} from './VehicleSurface';
+import visualStyles from './data/vehicleVisualStyles.json';
 import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
 import {addVazClassicVisual} from './Vaz2101Visual';
 import {modelFor,transmissionKind,type VehicleModelUid,type VehicleVisualStyle,type TransmissionKind} from './data/vehicleCatalog';
@@ -13,7 +15,7 @@ export const WORKSHOP_CAR_DIMENSIONS = {
  track:1.72, tyreRadius:.34, tyreWidth:.24, archRadius:.40,
 } as const;
 
-const paint=(roughness:number)=>new T.MeshStandardMaterial({color:'#54768b',roughness,metalness:.10});
+const paint=(roughness:number)=>new T.MeshStandardMaterial({color:'#54768b',roughness,metalness:.19});
 const material=(color:string,roughness=.82)=>new T.MeshStandardMaterial({color,roughness});
 type V3=readonly [number,number,number];
 
@@ -38,7 +40,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  const cabinTrim=new T.MeshStandardMaterial({color:'#263236',side:T.DoubleSide});
  const rearLamp=material('#9e4d3e',.56),reverseLamp=material('#bdbb9f',.52);
  const upholstery=material('#555b53',.94),seam=material('#777e70',.96),dashboard=material('#343b37',.88),dialFace=material('#202b2c',.62),dialRing=material('#a6aaa0',.50);
- const box=(x:number,y:number,z:number,w:number,h:number,d:number,mat:T.Material,parent:T.Object3D=car)=>add(parent,new T.BoxGeometry(w,h,d),mat,x,y,z);
+ const box=(x:number,y:number,z:number,w:number,h:number,d:number,mat:T.Material,parent:T.Object3D=car)=>add(parent,vehiclePanel(w,h,d),mat,x,y,z);
  const cylinder=(x:number,y:number,z:number,r:number,d:number,mat:T.Material)=>{
   const m=add(car,new T.CylinderGeometry(r,r,d,20),mat,x,y,z);m.rotation.z=Math.PI/2;return m;
  };
@@ -52,10 +54,24 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  side.lineTo(-.83,.35);
  side.absarc(-1.23,.35,WORKSHOP_CAR_DIMENSIONS.archRadius,0,Math.PI,false);
  side.lineTo(-1.96,.36);side.closePath();
- const shell=new T.ExtrudeGeometry(side,{depth:1.68,bevelEnabled:true,bevelThickness:.045,bevelSize:.025,bevelSegments:1,curveSegments:8,steps:1});
+ const shell=new T.ExtrudeGeometry(side,{depth:1.68,bevelEnabled:true,bevelThickness:.045,bevelSize:.025,bevelSegments:2,curveSegments:12,steps:1});
  // Side coordinates (z,y,thickness) -> world (x,y,z).
  shell.rotateY(-Math.PI/2);shell.translate(.84,0,0);
  const bodyPaint=add(car,shell,bodyMaterial);
+ const baseShell=Float32Array.from(shell.attributes.position.array);
+ const styleSurface={classic:{taper:.025,shoulder:.012,roughness:.55},rounded:{taper:.065,shoulder:.035,roughness:.40},utility:{taper:.040,shoulder:.021,roughness:.47}} as const;
+ const updateBodySurface=(style:VehicleVisualStyle)=>{
+  const spec=styleSurface[visualStyles[style].surface as keyof typeof styleSurface],p=shell.attributes.position;
+  for(let i=0;i<p.count;i++){const x=baseShell[i*3],y=baseShell[i*3+1],z=baseShell[i*3+2];
+   // Taper only the very ends and the shoulder of the existing side envelope.
+   // Wheel arches, sill, door division and all gameplay coordinates stay fixed.
+   const end=Math.max(0,(Math.abs(z)-1.57)/.45),upper=Math.max(0,(y-.79)/.10);
+   p.setXYZ(i,x*(1-spec.taper*Math.min(1,end*end)-spec.shoulder*Math.min(1,upper)),y,z);
+  }
+  p.needsUpdate=true;shell.computeVertexNormals();shell.computeBoundingBox();shell.computeBoundingSphere();
+  bodyMaterial.roughness=spec.roughness;roofMaterial.roughness=spec.roughness;hoodMaterial.roughness=spec.roughness;
+ };
+ 
  box(0,.31,0,1.18,.10,2.75,trim);
  const cabinStart=car.children.length;
  // A low trapezoidal cabin, sloped screens, separate front/rear side glass and pillars.
@@ -93,7 +109,11 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
   box(sign*.686,.925,-.11,.044,.075,.68,cabinTrim);
   box(sign*.674,.956,-.17,.026,.032,.22,dashboard);
  }
- face(car,glass,[-.665,.92,.34],[.665,.92,.34],[.585,1.36,-.05],[-.585,1.36,-.05]);
+ add(car,curvedGlassGeometry([-.665,.92,.34],[.665,.92,.34],[.585,1.36,-.05],[-.585,1.36,-.05],.038),glass);
+ for(const sign of [-1,1]){
+  const a:V3=[sign*.665,.92,.34],b:V3=[sign*.735,.92,.34],c:V3=[sign*.615,1.36,-.05],d:V3=[sign*.585,1.36,-.05];
+  if(sign>0)face(car,bodyMaterial,a,b,c,d);else face(car,bodyMaterial,b,a,d,c);
+ }
  const sidePoint=(sign:number,z:number,y:number):V3=>[sign*(.738-.125*(y-.89)/.49),y,z];
  const sideQuad=(sign:number,mat:T.Material,za:number,zb:number,ztb:number,zta:number,lo=.91,hi=1.35,parent:T.Object3D=car)=>
   face(parent,mat,sidePoint(sign,za,lo),sidePoint(sign,zb,lo),sidePoint(sign,ztb,hi),sidePoint(sign,zta,hi));
@@ -118,20 +138,32 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  // (materials are shared with the permanent structure, never disposed here).
  const coupeDoor=new T.Group();car.add(coupeDoor);coupeDoor.visible=false;
  for(const sign of [-1,1]){box(sign*.89,.61,-.94,.014,.38,.015,trim,coupeDoor);box(sign*.89,.77,-.78,.028,.038,.145,steel,coupeDoor);}
- const rearCabin=new T.Group();car.add(rearCabin);
+ const rearCabin=new T.Group(),rearDeck=new T.Group();car.add(rearCabin,rearDeck);
  let activeProfile:BodyProfile|undefined;
  function setBodyProfile(id:BodyProfile){
   if(activeProfile===id)return;
   activeProfile=id;
-  for(const part of rearCabin.children.slice()){
-   rearCabin.remove(part);if(part instanceof T.Mesh)part.geometry.dispose();
+  for(const group of [rearCabin,rearDeck])for(const part of group.children.slice()){
+   group.remove(part);if(part instanceof T.Mesh)part.geometry.dispose();
   }
   const profile=BODY_PROFILES[id],frontRoofZ=-.04;
   rearCabin.name='vehicle-cabin-rear.'+id;coupeDoor.visible=id==='coupe';sedanDoor.visible=!coupeDoor.visible;
   roofPaint.position.z=(frontRoofZ+profile.roofRearZ)/2;
   roofPaint.scale.z=(frontRoofZ-profile.roofRearZ)/1.10;
   const lo=profile.rearWindowLowerZ,hi=profile.rearWindowUpperZ;
-  face(rearCabin,glass,[.655,.92,lo],[-.655,.92,lo],[-.585,1.36,hi],[.585,1.36,hi]);
+  add(rearCabin,curvedGlassGeometry([.655,.92,lo],[-.655,.92,lo],[-.585,1.36,hi],[.585,1.36,hi],-.025),glass);
+  // Painted back pillars join the side window frame and rear screen; full
+  // deck/surround fills the formerly transparent gap down to the body shell.
+  for(const sign of [-1,1]){
+   const a:V3=[sign*.735,.92,lo],b:V3=[sign*.655,.92,lo],c:V3=[sign*.585,1.36,hi],d:V3=[sign*.615,1.36,hi];
+   if(sign>0)face(rearCabin,bodyMaterial,a,b,c,d);else face(rearCabin,bodyMaterial,b,a,d,c);
+  }
+  face(rearDeck,bodyMaterial,[-.735,.92,lo],[.735,.92,lo],[.86,.835,-1.94],[-.86,.835,-1.94]);
+  // Body-colour upper side closure on the deck, not a separate floating trim.
+  for(const sign of [-1,1]){
+   const a:V3=[sign*.735,.92,lo],b:V3=[sign*.86,.835,-1.94],c:V3=[sign*.86,.83,lo],d:V3=[sign*.735,.86,lo];
+   if(sign>0)face(rearDeck,bodyMaterial,a,b,c,d);else face(rearDeck,bodyMaterial,b,a,d,c);
+  }
   for(const sign of [-1,1]){
    for(const q of profile.rearPillars)sideQuad(sign,frame,q[0],q[1],q[2],q[3],.91,1.35,rearCabin);
    for(const q of profile.rearSideWindows)sideQuad(sign,glass,q[0],q[1],q[2],q[3],.91,1.35,rearCabin);
@@ -152,7 +184,8 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  const sidewallEdge=new T.TorusGeometry(.267,.009,6,24);
  for(const x of [-WORKSHOP_CAR_DIMENSIONS.track/2,WORKSHOP_CAR_DIMENSIONS.track/2])for(const z of [-WORKSHOP_CAR_DIMENSIONS.wheelbase/2,WORKSHOP_CAR_DIMENSIONS.wheelbase/2]){
   const sign=Math.sign(x),outer=x+sign*.086;
-  cylinder(x,.35,z,WORKSHOP_CAR_DIMENSIONS.tyreRadius,WORKSHOP_CAR_DIMENSIONS.tyreWidth,rubber);
+  const tyre=add(car,tyreGeometry(WORKSHOP_CAR_DIMENSIONS.tyreRadius,WORKSHOP_CAR_DIMENSIONS.tyreWidth),rubber,x,.35,z);tyre.rotation.z=Math.PI/2;
+  const lip=add(car,new T.TorusGeometry(WORKSHOP_CAR_DIMENSIONS.archRadius,.013,6,28,Math.PI),bodyMaterial,sign*.884,.35,z);lip.rotation.y=Math.PI/2;
   // Subtle sidewall band, inset inside the tyre/mirror silhouette.
   const band=add(car,sidewallEdge,sidewall,x+sign*(WORKSHOP_CAR_DIMENSIONS.tyreWidth/2-.002),.35,z);band.rotation.y=Math.PI/2;
   cylinder(outer,.35,z,.222,.020,trim);
@@ -180,6 +213,18 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  box(0,.69,-1.992,.42,.12,.026,reverseLamp,genericTrim);
  // Build the fascia component only on first use. Each visual style is a
  // registry entry; rendering and gameplay share the model's canonical style.
+ // Contoured rear pillar lenses follow the real rear screen silhouette instead
+ // of floating at a common bumper Z. A single renderer handles all tall lamps.
+ const pillarLamp=(parent:T.Group,sign:number,profile:BodyProfile,from:number,to:number)=>{
+  const spec=BODY_PROFILES[profile];
+  const point=(t:number,out:boolean,delta=0):V3=>[sign*((out ? .745 : .645)+(.615-(out ? .745 : .645))*t),.92+.44*t,spec.rearWindowLowerZ+(spec.rearWindowUpperZ-spec.rearWindowLowerZ)*t-.012-delta];
+  const quad=(mat:T.Material,t0:number,t1:number,delta=0)=>{
+   const a=point(t0,true,delta),b=point(t0,false,delta),c=point(t1,false,delta),d=point(t1,true,delta);
+   if(sign>0)face(parent,mat,a,b,c,d);else face(parent,mat,b,a,d,c);
+  };
+  quad(bodyMaterial,Math.max(0,from-.04),Math.min(1,to+.04));
+  quad(rearLamp,from,to,.015);quad(reverseLamp,from+(to-from)*.17,from+(to-from)*.33,.021);
+ };
  const factories:Record<VehicleVisualStyle,()=>T.Group>={
   generic:()=>genericTrim,
   'vaz-2101':()=>addVazClassicVisual(car,left.material,right.material,'vaz-2101',serviceDetails),
@@ -405,7 +450,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  for(const [sign,lamp] of [[-1,left],[1,right]] as const){
   const head=add(priusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.24,-.075).lineTo(.22,-.075).lineTo(.16,.17).lineTo(-.24,.04).closePath()),lamp.material,sign*.60,.73,2.063);
   head.scale.x=sign;
-  box(sign*.75,.91,-1.88,.17,.45,.10,rearLamp,priusTrim);box(sign*.75,.96,-1.945,.12,.13,.03,reverseLamp,priusTrim);
+  pillarLamp(priusTrim,sign,'liftback',0,.70);
  }
  box(0,.51,-2.01,1.77,.18,.13,bodyMaterial,priusTrim);
  box(0,.94,-1.92,1.34,.07,.20,trim,priusTrim);
@@ -418,7 +463,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  box(0,.83,2.07,.08,.04,.025,steel,fitTrim);
  for(const [sign,lamp] of [[-1,left],[1,right]] as const){
   const head=add(fitTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.24,-.10).lineTo(.22,-.075).lineTo(.20,.14).lineTo(-.24,.095).closePath()),lamp.material,sign*.60,.76,2.063);head.scale.x=sign;
-  box(sign*.76,.91,-1.89,.17,.43,.10,rearLamp,fitTrim);box(sign*.76,.99,-1.946,.12,.11,.025,reverseLamp,fitTrim);
+  pillarLamp(fitTrim,sign,'hatchback',0,.85);
  }
  box(0,.52,-2.01,1.76,.22,.13,bodyMaterial,fitTrim);
   return fitTrim;
@@ -465,7 +510,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  for(const [sign,lamp] of [[-1,left],[1,right]] as const){
   const head=add(focusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.24,-.06).lineTo(.24,-.09).lineTo(.21,.20).lineTo(-.14,.07).closePath()),lamp.material,sign*.61,.81,2.075);head.scale.x=sign;
   box(sign*.74,.48,2.115,.15,.09,.025,trim,focusTrim);
-  box(sign*.76,1.20,-1.92,.16,.58,.07,rearLamp,focusTrim);box(sign*.76,1.23,-1.965,.12,.10,.03,reverseLamp,focusTrim);
+  pillarLamp(focusTrim,sign,'hatchback',.12,.97);
   box(sign*.88,.45,0,.045,.10,1.62,moulding,focusTrim);
  }
  box(0,.49,-2.04,1.74,.22,.13,bodyMaterial,focusTrim);box(0,.82,-2.10,.46,.10,.025,trim,focusTrim);
@@ -474,18 +519,18 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  };
  const facades=new Map<VehicleVisualStyle,T.Group>([['generic',genericTrim]]);
  let active=genericTrim;
- const cabinRaise:Partial<Record<VehicleVisualStyle,number>>={'hover-h3':.52,'subaru-forester-shj':.36,'nissan-qashqai-j10':.25};
+ 
  const setVisualStyle=(style:VehicleVisualStyle)=>{
   let next=facades.get(style);
   if(!next){next=factories[style]();facades.set(style,next);}
   active.visible=false;next.visible=true;active=next;
-  const raise=cabinRaise[style]??0;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;
+  const raise=visualStyles[style].cabinRaise;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;updateBodySurface(style);
  };
  // Open hood, hinged near the cowl. Tapered plan, separate underside reinforcements.
  const hoodPlan=new T.Shape();
  hoodPlan.moveTo(-.83,-.74);hoodPlan.lineTo(.83,-.74);hoodPlan.lineTo(.77,.70);
  hoodPlan.lineTo(.69,.78);hoodPlan.lineTo(-.69,.78);hoodPlan.lineTo(-.77,.70);hoodPlan.closePath();
- const hoodGeometry=new T.ExtrudeGeometry(hoodPlan,{depth:.045,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:1,steps:1});
+ const hoodGeometry=new T.ExtrudeGeometry(hoodPlan,{depth:.045,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:2,steps:1});
  hoodGeometry.rotateX(Math.PI/2);hoodGeometry.translate(0,.0225,0);
  const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
@@ -501,7 +546,7 @@ export function addParkedVehicleShell(car:T.Group,uid:VehicleModelUid,color:stri
   const model=modelFor(modelUid);visual.setBodyProfile(model.bodyProfile);visual.setVisualStyle(model.visualStyle);visual.setTransmissionKind(transmissionKind(modelUid));
  };
  setModel(uid);
- (visual.bodyPaint.material as T.MeshStandardMaterial).color.set(color);(visual.hood.material as T.MeshStandardMaterial).color.set(color);(visual.roofPaint.material as T.MeshStandardMaterial).color.set(color).multiplyScalar(.82);
+ (visual.bodyPaint.material as T.MeshStandardMaterial).color.set(color);(visual.hood.material as T.MeshStandardMaterial).color.set(color);(visual.roofPaint.material as T.MeshStandardMaterial).color.set(color);
  visual.hood.rotation.x=0;visual.hood.position.set(0,.91,1.08);
  const setLights=(left:number,right:number)=>{
   for(const [lens,level] of [[visual.left,left],[visual.right,right]] as const){const m=lens.material as T.MeshStandardMaterial;m.emissive.set('#ffe4a0');m.emissiveIntensity=Math.min(1,level)*1.8;}
@@ -514,7 +559,7 @@ export function addParkedVehicleShell(car:T.Group,uid:VehicleModelUid,color:stri
 export function addEngineBayVisual(car:T.Group,body:T.Material){
  const g=new T.Group();g.name='vehicle-engine-bay';car.add(g);
  const steel=material('#65716f',.64),aluminium=material('#a0aaa3',.53),dark=material('#2b3435'),rubber=material('#263033'),tray=material('#3b4848'),radiator=material('#536365',.74),battery=material('#39484a'),lid=material('#56615b'),brass=material('#b69769',.55),red=material('#b84d40');
- const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(g,new T.BoxGeometry(w,h,d),m,x,y,z);
+ const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(g,vehiclePanel(w,h,d),m,x,y,z);
  const round=(x:number,y:number,z:number,r:number,h:number,m:T.Material,axis:'y'|'z'='y')=>{const mesh=add(g,new T.CylinderGeometry(r,r,h,14),m,x,y,z);if(axis==='z')mesh.rotation.x=Math.PI/2;return mesh;};
  // Recessed tray and narrow painted fender lips instead of a raised slab.
  box(0,.872,1.03,1.50,.052,1.50,tray);
@@ -532,7 +577,7 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  // The longitudinal generic engine and a distinct transverse RP model
  // are render-only groups; all service anchors remain unchanged.
  const genericCore=new T.Group(),rpCore=new T.Group(),keCore=new T.Group(),bfqCore=new T.Group(),vazCore=new T.Group(),nissanCore=new T.Group(),toyotaCore=new T.Group(),cediaCore=new T.Group(),geelyCore=new T.Group();g.add(genericCore,rpCore,keCore,bfqCore,vazCore,nissanCore,toyotaCore,cediaCore,geelyCore);geelyCore.name='mr479qa-mpi-throttle-bypass';geelyCore.visible=false;cediaCore.name='4g93-gdi-dohc-16v';cediaCore.visible=false;toyotaCore.name='4age-blacktop-20v-itb';toyotaCore.visible=false;nissanCore.name='ga16de-eccs-optical-distributor';nissanCore.visible=false;vazCore.name='vaz-2111-mpi-ckp';vazCore.visible=false;bfqCore.name='bfq-mpi-simos';bfqCore.visible=false;rpCore.visible=false;keCore.visible=false;keCore.name='m102-ke-jetronic';
- const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
+ const coreBox=(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>add(parent,vehiclePanel(w,h,d),m,x,y,z);
  const coreRound=(parent:T.Group,x:number,y:number,z:number,r:number,h:number,m:T.Material)=>add(parent,new T.CylinderGeometry(r,r,h,18),m,x,y,z);
  coreBox(genericCore,-.22,.984,.88,.59,.19,.72,steel);
  coreBox(genericCore,-.22,1.10,.88,.53,.105,.70,aluminium);

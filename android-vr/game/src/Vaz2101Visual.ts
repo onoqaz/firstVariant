@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {vehiclePanel} from './VehicleSurface';
 
 // Original period-specific visual dressing. Retains the shared playable
 // body envelope, wheel axes and point coordinates; not an OEM CAD model.
@@ -13,7 +14,7 @@ export function addVazClassicVisual(car:T.Group,lensLeft:T.Material,lensRight:T.
  const red=new T.MeshStandardMaterial({color:'#9b4236',roughness:.48});
  const radiator=new T.MeshStandardMaterial({color:'#5d6259',roughness:.76});
  const paint=(geometry:T.BufferGeometry,m:T.Material,x:number,y:number,z:number)=>{const mesh=new T.Mesh(geometry,m);mesh.position.set(x,y,z);g.add(mesh);return mesh;};
- const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>paint(new T.BoxGeometry(w,h,d),m,x,y,z);
+ const box=(x:number,y:number,z:number,w:number,h:number,d:number,m:T.Material)=>paint(vehiclePanel(w,h,d),m,x,y,z);
  const round=(x:number,y:number,z:number,r:number,d:number,m:T.Material,axis:'x'|'y'|'z'='z')=>{
   const mesh=paint(new T.CylinderGeometry(r,r,d,20),m,x,y,z);if(axis==='z')mesh.rotation.x=Math.PI/2;if(axis==='x')mesh.rotation.z=Math.PI/2;return mesh;
  };

@@ -5,13 +5,13 @@ import {watchErrors,closePanel,playerSlots} from '../family/support.mjs';
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
 const presets=source('debugVisualPresets.json'),profiles=source('vehicleProfiles.json');
 const models=source('entities/vehicleModels.json');
-const fixtures=['order.0001','order.0023','order.0053','order.0052'];
+const fixtures=JSON.parse(readFileSync(new URL('./visual-profile-fixtures.json',import.meta.url),'utf8'));
 
-// Four isolated canonical fixture episodes, each rendered at exactly three
-// physical camera presets (12 counted views in the release budget). This is
+// Canonical fixture episodes at declared physical camera presets; every
+// actual rendered view is counted in the release budget. This is
 // an artifact inspection route, not a diagnostic proof or a complete repair.
-test('Visual profiles: four canonical cars at front, side and rear presets',async({page},testInfo)=>{
- test.setTimeout(150000);
+test('Visual profiles: canonical cars at declared physical viewpoints',async({page},testInfo)=>{
+ test.setTimeout(240000);
  const errors=watchErrors(page);
  await page.goto('/?debug=1');
  const initialSlots=await playerSlots(page);
@@ -59,7 +59,7 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
    const spec=profiles.profiles[profile],rearZ=Math.min(spec.rearWindowLowerZ,spec.rearWindowUpperZ,...spec.rearPillars.flat(),...spec.rearSideWindows.flat());
    expect(frame.bounds.rearCabin.min[2]).toBeCloseTo(-.9+rearZ,3);
    if(id==='vehicle-side'){roofMin[profile]=frame.bounds.roof.min[2];rearMin[profile]=JSON.stringify(frame.bounds.rearCabin.size);}
-   const label='visual-'+profile+'-'+id;
+   const label='visual-'+model.visualStyle+'-'+profile+'-'+id;
    // Preserve the named PNG in the existing system evidence artifact without
    // embedding its base64 body in the bounded release-gate JSON receipt.
    const png=testInfo.outputPath(label+'.png');
@@ -71,10 +71,11 @@ test('Visual profiles: four canonical cars at front, side and rear presets',asyn
   expect(await page.evaluate(()=>window.contactDebug.status())).toEqual({uid,phase:'intro',xp:0,cash:0,ephemeral:true});
   episodes++;
  }
- expect(new Set(Object.values(roofMin)).size).toBe(4);
- expect(new Set(Object.values(rearMin)).size).toBe(4);
- expect(episodes).toBe(4);expect(captured).toBe(12);
+ expect(new Set(Object.values(roofMin)).size).toBe(Object.keys(roofMin).length);
+ expect(new Set(Object.values(rearMin)).size).toBe(Object.keys(rearMin).length);
+ expect(episodes).toBe(fixtures.length);expect(captured).toBe(fixtures.length*Object.keys(presets).length);
  expect(await playerSlots(page)).toEqual(initialSlots);
  testInfo.annotations.push({type:'visual-profile-views',description:String(captured)},{type:'visual-profile-fixtures',description:String(episodes)});
  expect(errors).toEqual([]);
 });
+

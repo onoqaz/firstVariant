@@ -12,6 +12,9 @@ from release_proof import (TRUSTED, canonical_hash, exact_receipt, file_hashes, 
 
 ROOT=Path(__file__).resolve().parent
 CAP=30
+VISUAL_FIXTURES=json.loads((ROOT.parent/'qa/system/visual-profile-fixtures.json').read_text())
+VISUAL_PRESETS=json.loads((ROOT.parent/'game/src/data/debugVisualPresets.json').read_text())
+VISUAL_COUNT=len(VISUAL_FIXTURES)*len(VISUAL_PRESETS)
 SMOKE=[
  "desktop: real normal campaign, proof/retest and reload",
  "real touch: PDA reference and specialist accessibility baseline",
@@ -46,7 +49,7 @@ SYSTEMS={
  "career-purchase":(["Normal purchase career: physical sources and independent report at the buyer"],2),
  "career-compatibility":(["Normal donor career: physical specimen, desk fitment, wrong candidate and one reward"],2),
  "course-route":(["Course route: read-only first reading, required evidence and cross-module navigation"],1),
- "visual-profiles":(["Visual profiles: four canonical cars at front, side and rear presets"],12),
+ "visual-profiles":(["Visual profiles: canonical cars at declared physical viewpoints"],VISUAL_COUNT),
 }
 MOBILE_CASES={
  "scope":"genuine scope checkpoint: touch connection and saved scope record after real import/reload",
@@ -207,8 +210,8 @@ def validate_browser(report, group, kind, actual):
                 raise ValueError("actual browser test did not pass first attempt")
         if group["name"]=="visual-profiles":
             annotations=[(a.get("type"),a.get("description")) for _,_,t in rows for a in t.get("annotations",[]) if a.get("type") in ("visual-profile-views","visual-profile-fixtures")]
-            if sorted(annotations)!=[("visual-profile-fixtures","4"),("visual-profile-views","12")]:
-                raise ValueError("four fixture episodes and twelve actual rendered captures not recorded")
+            if sorted(annotations)!=[("visual-profile-fixtures",str(len(VISUAL_FIXTURES))),("visual-profile-views",str(VISUAL_COUNT))]:
+                raise ValueError("declared fixture episodes and actual rendered captures not recorded")
         if group["name"]=="story":
             annotation=[a.get("description") for _,_,t in rows for a in t.get("annotations",[]) if a.get("type")=="normal-order-journeys"]
             if annotation!=["6"]:
