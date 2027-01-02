@@ -42,7 +42,7 @@ SYSTEMS={
  "cafe":(["Cafe adapter: real conversation, wrong cable, functional recheck and one reward"],1),
  "career-tuning":(["Normal tuning career: physical desk, earned lab admission, two contracts and honest referral"],5),
  "inventory-template":(["Inventory template: real take and return for seven distinct tool contexts"],7),
- "panel-resilience":(["Lazy panel recovery: actual E interaction, unavailable chunk, preserved career and reopening"],2),
+
  "career-purchase":(["Normal purchase career: physical sources and independent report at the buyer"],2),
  "career-compatibility":(["Normal donor career: physical specimen, desk fitment, wrong candidate and one reward"],2),
  "course-route":(["Course route: read-only first reading, required evidence and cross-module navigation"],1),
@@ -82,9 +82,11 @@ LIGHTING_CASES={
 }
 IGNITION_CASES={"feed":"Whole vehicle ignition: upstream feed open with intact coil","coil":"Whole vehicle ignition: coil winding fault despite supply present","breaker":"Whole vehicle ignition: failed breaker has no continuity with contacts closed"}
 STARTING_CASES={"ground":"Whole vehicle starting: engine ground voltage drop and actual contact replacement","supply":"Whole vehicle starting: positive cable remains an independent repair","command":"Whole vehicle starting: command 50 open with intact main circuit","solenoid":"Whole vehicle starting: main solenoid contacts separate from command 50"}
-PARTIAL_SYSTEMS={"sandbox-ignition":IGNITION_CASES,"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
+PANEL_CASES={"buyer":"Lazy panel recovery: actual E interaction, unavailable chunk, preserved career and reopening","sandbox":"Lazy sandbox recovery: cold chunk, actual E, preserved progress and real repair"}
+PARTIAL_CASE_WEIGHT={"panel-resilience":2}
+PARTIAL_SYSTEMS={"panel-resilience":PANEL_CASES,"sandbox-ignition":IGNITION_CASES,"sandbox-starting":STARTING_CASES,"mobile-restore":MOBILE_CASES,"sandbox-cooling":COOLING_CASES,"sandbox-charging":CHARGING_CASES,"sandbox-lighting":LIGHTING_CASES}
 for name,cases in PARTIAL_SYSTEMS.items():
-    SYSTEMS[name]=(list(cases.values()),len(cases))
+    SYSTEMS[name]=(list(cases.values()),len(cases)*PARTIAL_CASE_WEIGHT.get(name,1))
 COURSE={"none":[],"m52":["m52-list","m52-reader-model"],"backref":["m33-backref-m05"]}
 COURSE_MARKS=("Actual course list all four levels:", "M52 actual click-activated self-contained WebGL course model")
 STRUCTURAL_MARK="Actual course reader precondition:"
@@ -130,7 +132,7 @@ def configured_plan(path=ROOT/"browser-budget.json"):
         if keys==["all"]:
             titles,weight=SYSTEMS[name]
         elif name in PARTIAL_SYSTEMS and set(keys)<=PARTIAL_SYSTEMS[name].keys():
-            titles=[PARTIAL_SYSTEMS[name][key] for key in keys];weight=len(titles)
+            titles=[PARTIAL_SYSTEMS[name][key] for key in keys];weight=len(titles)*PARTIAL_CASE_WEIGHT.get(name,1)
         else:
             raise ValueError("unclassified partial system cases")
         grep=r"(?:^|\s)(?:"+"|".join(re.escape(title) for title in titles)+r")$"

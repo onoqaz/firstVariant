@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "profile": "W233-w201-charging",
+  "profile": "W234-lazy-sandbox",
   "families": {},
   "systems": {
     "course-route": ["all"],
     "sandbox-ke": ["all"],
-    "sandbox-charging": ["w201", "rp", "regulator"]
+    "panel-resilience": ["sandbox"]
   },
   "smoke": true,
   "course": "none"
