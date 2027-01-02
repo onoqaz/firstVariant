@@ -92,6 +92,7 @@ LIGHTING_CASES={
  "shared-switch-resistance":"Whole vehicle lighting: resistive common switch, shared load and isolated resistance",
 }
 OIL_CASES={
+ "vaz2111":"VAZ-2111 oil: pressure present, stuck NC switch and warning lamp",
  "w201-b5":"Mercedes W201 oil: independent pressure and B5 gauge sender",
  "rp":"Passat RP oil: independent pressure and two switch thresholds",
  "external":"Whole vehicle oil: level, external trace, top-up and functional repair",

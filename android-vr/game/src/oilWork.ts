@@ -8,11 +8,15 @@ export const OIL_ZONES=Object.keys(OIL.zones) as OilZone[];
 export const oilInternal=(zone:OilZone)=>OIL.zones[zone].kind==='internal';
 export const oilLabel=(zone:OilZone)=>text(OIL.zones[zone].labelTextUid as TextUid);
 export type OilFault={zone:OilZone;loss:number}|null;
-type SwitchSpec=typeof data.architectures["mono-jetronic"]["oilPressureSpec"];
+type DualSwitchSpec=typeof data.architectures["mono-jetronic"]["oilPressureSpec"];
+type SingleSwitchSpec=typeof data.architectures["vaz-2111-mpi"]["oilPressureSpec"];
+type SwitchSpec=DualSwitchSpec|SingleSwitchSpec;
 type GaugeSpec=typeof data.architectures["ke-jetronic"]["oilPressureSpec"];
-type PressureSwitch=keyof SwitchSpec["switches"];
+type PressureSwitch=keyof DualSwitchSpec["switches"]|keyof SingleSwitchSpec["switches"];
+type SwitchContactSpec={normallyClosed:boolean;threshold:number;labelTextUid:string;faultState?:string};
 export type PressurePart=PressureSwitch|'B5';
 export type PressureSpec=SwitchSpec|GaugeSpec;
+export const isSinglePressureSwitch=(spec:PressureSpec):spec is SingleSwitchSpec=>'warningMode' in spec&&spec.warningMode==='single-nc';
 export const isPressureGauge=(spec:PressureSpec):spec is GaugeSpec=>'sender' in spec;
 export const pressureParts=(spec:PressureSpec):readonly PressurePart[]=>isPressureGauge(spec)?[spec.sender.id as PressurePart]:Object.keys(spec.switches) as PressureSwitch[];
 export type PressureWork={selected:PressurePart|null;removed:PressurePart|null;replaced:PressurePart[];bench:boolean;observed:boolean};
@@ -65,10 +69,10 @@ export const validOil=(w:unknown):w is OilWork=>{
 
 // Dry training fixture; normalized pressure index, never an OEM bar/rpm value.
 export const pressureWork=(w:OilWork):PressureWork=>w.pressure??{selected:null,removed:null,replaced:[],bench:false,observed:false};
-export const pressureLabel=(spec:PressureSpec,part:PressurePart)=>text((isPressureGauge(spec)?spec.sender.labelTextUid:spec.switches[part as PressureSwitch].labelTextUid) as TextUid);
+export const pressureLabel=(spec:PressureSpec,part:PressurePart)=>text((isPressureGauge(spec)?spec.sender.labelTextUid:(spec.switches as Record<string,SwitchContactSpec>)[part].labelTextUid) as TextUid);
 const pressureClosed=(spec:SwitchSpec,w:PressureWork,fault:PressurePart|null,part:PressureSwitch,pressure:number)=>{
- const sw=spec.switches[part],above=pressure>=sw.threshold;
- return part===fault&&!w.replaced.includes(part)?false:sw.normallyClosed?!above:above;
+ const sw=(spec.switches as Record<string,SwitchContactSpec>)[part];if(!sw)return false;const above=pressure>=sw.threshold;
+ return part===fault&&!w.replaced.includes(part)?sw.faultState==='closed':sw.normallyClosed?!above:above;
 };
 // Piecewise linear virtual sender and inverse cluster response from the same
 // source table. Actual model pressure (not OEM operating limits) is independent.
@@ -88,11 +92,15 @@ export function pressureResult(w:OilWork,spec:PressureSpec|null,fault:PressurePa
   const indicatedBar=!powered?0:ohms===null?gaugeMax(spec):calibrationValue(spec,ohms,'ohms','bar');
   return {kind:'gauge' as const,pressure,warning:false,buzzer:false,referenceBar,indicatedBar};
  }
+ if(isSinglePressureSwitch(spec)){
+  const part=spec.singleSwitch as PressureSwitch,contactClosed=work.removed!==part&&pressureClosed(spec,work,fault,part,pressure);
+  return {kind:'switches' as const,pressure,warning:powered&&contactClosed,buzzer:false,contactClosed};
+ }
  const low=work.removed!=='F22'&&pressureClosed(spec,work,fault,'F22',pressure),high=work.removed!=='F1'&&pressureClosed(spec,work,fault,'F1',pressure);
  const warning=powered&&(regime==='raised'?!high:low);
  return {kind:'switches' as const,pressure,warning,buzzer:running&&regime==='raised'&&warning};
 }
-export const pressureReady=(w:OilWork,spec:PressureSpec|null,fault:PressurePart|null)=>!!spec&&oilLevelSafe(w)&&!oilOpen(w)&&(['idle','raised'] as const).every(regime=>{
+export const pressureReady=(w:OilWork,spec:PressureSpec|null,fault:PressurePart|null)=>!!spec&&oilLevelSafe(w)&&!oilOpen(w)&&(!isSinglePressureSwitch(spec)||pressureResult(w,spec,fault,false,'idle',true)?.warning===true)&&(['idle','raised'] as const).every(regime=>{
  const result=pressureResult(w,spec,fault,true,regime,true);return !!result&&(result.kind==='gauge'?Math.abs(result.indicatedBar-result.referenceBar)<.01:!result.warning);
 });
 export const pressureBenchOhms=(w:OilWork,spec:PressureSpec,fault:PressurePart|null):number|null=>{

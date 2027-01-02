@@ -117,3 +117,23 @@ test('Mercedes W201 oil: independent pressure and B5 gauge sender',async({page},
  await tap('sandbox-regime-idle');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Указатель давления снова соответствует');await expect(id('sandbox-done')).toContainText('без награды');
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('VAZ-2111 oil: pressure present, stuck NC switch and warning lamp',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ await debugSandboxCase(page,data.cases.findIndex(row=>row.uid==='sandbox.vaz2111.oil.warningSwitchClosed'),'Горит лампа давления масла','vehicle.model.vaz-2111-15');const normal=await playerSlots(page);
+ await tap('sandbox-zone-oil');await level(c,80);await expect(id('sandbox-oil-pressure-MM120D')).toBeVisible();await expect(id('sandbox-oil-pressure-F1')).toHaveCount(0);await expect(id('sandbox-oil-gauge')).toHaveCount(0);
+ await tap('sandbox-start');await state('running');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','on');await expect(id('sandbox-oil-warning')).not.toContainText('зуммер');
+ await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('40 дел.');
+ await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-V');await tap('lab-diagram-oilWarningSignal');await tap('lab-diagram-oilWarningGround');await expect(id('lab-meter-reading')).toHaveText('0.00 В');
+ await testInfo.attach('vaz-mm120d-warning',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('sandbox-finish');await message('Сигнализация давления не прошла контроль');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-oil-pressure-MM120D');await tap('sandbox-oil-pressure-remove');
+ const measure=async(value)=>{await tap('lab-mode-ohm');await tap('lab-diagram-oilPressureTestA');await tap('lab-diagram-oilPressureTestB');await expect(id('lab-meter-reading')).toHaveText(value);};
+ await measure('0.00 Ом');await tap('sandbox-oil-pressure-bench');await expect(id('lab-meter-reading')).toHaveText('0.00 Ом');await testInfo.attach('vaz-mm120d-stuck',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('sandbox-oil-pressure-refit');
+ await tap('sandbox-power');await tap('sandbox-start');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','on');await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-oil-pressure-remove');await tap('sandbox-oil-pressure-replace');
+ await tap('sandbox-oil-pressure-remove');await measure('0.00 Ом');await tap('sandbox-oil-pressure-bench');await expect(id('lab-meter-reading')).toHaveText('OL');await testInfo.attach('vaz-mm120d-new',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-oil-pressure-refit');await tap('sandbox-power');await tap('sandbox-start');await state('running');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','off');
+ await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('40 дел.');
+ await tap('lab-mode-V');await tap('lab-diagram-oilWarningSignal');await tap('lab-diagram-oilWarningGround');await expect(id('lab-meter-reading')).toHaveText('14.00 В');
+ await testInfo.attach('vaz-mm120d-restored',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Контроль давления и сигнализация исправны');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

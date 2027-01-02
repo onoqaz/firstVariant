@@ -954,6 +954,25 @@
       "vehicleModelUid": "vehicle.model.vaz-2111-15",
       "uid": "sandbox.vaz2111.lighting.highRelay",
       "lampRelayFault": "high"
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "oilWarning",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-2111-15",
+      "uid": "sandbox.vaz2111.oil.warningSwitchClosed",
+      "lampRelayFault": null,
+      "pressureSwitchFault": "MM120D"
     }
   ],
   "nodes": {
@@ -1084,6 +1103,12 @@
       "initialTextUid": "text.sandbox.oil.gaugeInitial",
       "completeTextUid": "text.sandbox.oil.gaugeComplete",
       "notReadyTextUid": "text.sandbox.oil.gaugeNotReady"
+    },
+    "oilWarning": {
+      "titleTextUid": "text.sandbox.oil.warningComplaint",
+      "initialTextUid": "text.sandbox.oil.warningInitial",
+      "completeTextUid": "text.sandbox.oil.pressureComplete",
+      "notReadyTextUid": "text.sandbox.oil.pressureNotReady"
     }
   },
   "secondary": {
@@ -1167,6 +1192,18 @@
         "labelTextUid": "text.sandbox.oil.valveSeal",
         "kind": "internal",
         "architectureSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/t_rem_dv.pdf#page=61"
+      }
+    },
+    "warningPoints": {
+      "oilWarningSignal": {
+        "x": 47,
+        "y": 49,
+        "labelTextUid": "text.sandbox.oil.warningSignal"
+      },
+      "oilWarningGround": {
+        "x": 293,
+        "y": 49,
+        "labelTextUid": "text.sandbox.oil.warningGround"
       }
     }
   },
@@ -1675,7 +1712,8 @@
         "air",
         "cooling",
         "charging",
-        "lighting"
+        "lighting",
+        "oil"
       ],
       "charging": "integrated-regulator",
       "lighting": "dual-beam",
@@ -1757,6 +1795,22 @@
         "highKeepsLow": true,
         "coilConductance": 0.012,
         "scope": "Однонитевые лампы; обе группы включены в дальнем режиме. Учебные токи и функциональные точки, не распиновка."
+      },
+      "oilPressureSpec": {
+        "warningMode": "single-nc",
+        "idlePressure": 40,
+        "raisedPressure": 80,
+        "switches": {
+          "MM120D": {
+            "normallyClosed": true,
+            "threshold": 20,
+            "faultState": "closed",
+            "labelTextUid": "text.sandbox.oil.pressureMM120D"
+          }
+        },
+        "singleSwitch": "MM120D",
+        "source": "https://tmpekar.ru/catalog/datchiki-i-rele/datchiki_davleniya_masla/mm120d/",
+        "clusterSource": "https://www.ladaklub.com/manualy/obrazova101112/VAZ2110_2111_2112.pdf#page=30"
       }
     }
   }

@@ -681,5 +681,10 @@
   "text.sandbox.lightRelay.high.command": "К5 · команда обмотки",
   "text.sandbox.lightRelay.high.ground": "К5 · масса обмотки",
   "text.sandbox.lightRelay.benchA": "Реле фар · вход стенда",
-  "text.sandbox.lightRelay.benchB": "Реле фар · выход стенда"
+  "text.sandbox.lightRelay.benchB": "Реле фар · выход стенда",
+  "text.sandbox.oil.pressureMM120D": "ММ120Д · аварийный контакт",
+  "text.sandbox.oil.warningComplaint": "Горит лампа давления масла",
+  "text.sandbox.oil.warningInitial": "Лампа масла не гаснет после запуска. Виртуальный двигатель останови, если давление не подтверждено.",
+  "text.sandbox.oil.warningSignal": "Контакт лампы давления масла",
+  "text.sandbox.oil.warningGround": "Корпус датчика масла"
 }
