@@ -5,7 +5,8 @@ import {watchErrors,closePanel,playerSlots} from '../family/support.mjs';
 const source=rel=>JSON.parse(readFileSync(new URL('../../game/src/data/'+rel,import.meta.url),'utf8'));
 const presets=source('debugVisualPresets.json'),profiles=source('vehicleProfiles.json');
 const models=source('entities/vehicleModels.json');
-const fixtures=JSON.parse(readFileSync(new URL('./visual-profile-fixtures.json',import.meta.url),'utf8'));
+const fixtureConfig=JSON.parse(readFileSync(new URL('./visual-profile-fixtures.json',import.meta.url),'utf8'));
+const fixtures=fixtureConfig.sets[fixtureConfig.selected];
 
 // Canonical fixture episodes at declared physical camera presets; every
 // actual rendered view is counted in the release budget. This is

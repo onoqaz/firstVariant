@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "W237-renderer-hit-proxy",
+  "profile": "W237-renderer-hit-proxy-representatives",
   "families": {},
   "systems": {
     "world": ["all"],

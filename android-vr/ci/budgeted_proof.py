@@ -12,7 +12,10 @@ from release_proof import (TRUSTED, canonical_hash, exact_receipt, file_hashes, 
 
 ROOT=Path(__file__).resolve().parent
 CAP=30
-VISUAL_FIXTURES=json.loads((ROOT.parent/'qa/system/visual-profile-fixtures.json').read_text())
+VISUAL_CONFIG=json.loads((ROOT.parent/'qa/system/visual-profile-fixtures.json').read_text())
+VISUAL_FIXTURES=VISUAL_CONFIG['sets'][VISUAL_CONFIG['selected']]
+if not VISUAL_FIXTURES or len(set(VISUAL_FIXTURES))!=len(VISUAL_FIXTURES) or not set(VISUAL_FIXTURES)<=set(VISUAL_CONFIG['sets']['graphics']):
+    raise ValueError('invalid selected visual fixture set')
 VISUAL_PRESETS=json.loads((ROOT.parent/'game/src/data/debugVisualPresets.json').read_text())
 VISUAL_COUNT=len(VISUAL_FIXTURES)*len(VISUAL_PRESETS)
 SMOKE=[

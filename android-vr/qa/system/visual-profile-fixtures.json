@@ -1,1 +1,18 @@
-["order.0001","order.0023","order.0053","order.0052","order.0037","order.0006"]
+{
+  "selected": "renderer",
+  "sets": {
+    "graphics": [
+      "order.0001",
+      "order.0023",
+      "order.0053",
+      "order.0052",
+      "order.0037",
+      "order.0006"
+    ],
+    "renderer": [
+      "order.0001",
+      "order.0053",
+      "order.0052"
+    ]
+  }
+}
