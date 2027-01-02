@@ -1,13 +1,17 @@
 {
   "schema": 1,
-  "profile": "W240-visible-dry-connector-terminals",
-  "families": {
-    "idle": [
-      "order.0043",
-      "order.0052"
+  "profile": "W241-w201-electromagnetic-fan-clutch",
+  "families": {},
+  "systems": {
+    "sandbox-cooling": [
+      "w201",
+      "rp",
+      "thermostat"
+    ],
+    "sandbox-ke": [
+      "all"
     ]
   },
-  "systems": {},
   "smoke": true,
   "course": "none"
 }

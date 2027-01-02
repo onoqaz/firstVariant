@@ -804,6 +804,25 @@
       "vehicleModelUid": "vehicle.model.mb-w201-190e",
       "keRetentionFault": null,
       "kePumpRelayOpen": false
+    },
+    {
+      "coolingFault": "fanClutch",
+      "uid": "sandbox.w201.overheat.fanClutch",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "overheat",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.mb-w201-190e",
+      "keRetentionFault": null,
+      "kePumpRelayOpen": false
     }
   ],
   "nodes": {
@@ -1034,6 +1053,9 @@
       },
       "fanMotor": {
         "labelTextUid": "text.sandbox.cooling.fanMotor"
+      },
+      "fanClutch": {
+        "labelTextUid": "text.sandbox.cooling.fanClutch"
       }
     },
     "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55",
@@ -1244,7 +1266,9 @@
         "fanOutletFraction": 0.55,
         "fanConductance": 0.4,
         "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=115",
-        "serviceSource": "https://workshop-manuals.com/volkswagen/passat-b3/power_unit/4-cyl._fuel_injection_engine_%282-valve%29_mechanics/engine_cooling/removing_and_installing_parts_of_cooling_system/parts_of_cooling_system_body_side/"
+        "serviceSource": "https://workshop-manuals.com/volkswagen/passat-b3/power_unit/4-cyl._fuel_injection_engine_%282-valve%29_mechanics/engine_cooling/removing_and_installing_parts_of_cooling_system/parts_of_cooling_system_body_side/",
+        "drive": "electric",
+        "temperaturePoint": "outlet"
       },
       "oilPressureSpec": {
         "idlePressure": 40,
@@ -1282,11 +1306,12 @@
         "charging",
         "mechanical",
         "fuel",
-        "air"
+        "air",
+        "cooling"
       ],
       "charging": "integrated-regulator",
       "lighting": "unmodelled",
-      "cooling": "unmodelled",
+      "cooling": "electromagnetic-clutch",
       "source": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
       "fuelSpec": "ke-retention",
       "fuelSource": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=11",
@@ -1325,6 +1350,21 @@
         "serviceSource": "https://mb201-124.eu/public/random/service/w201/service_manuals/W201/w201CD1/PDF/10003.pdf#page=3",
         "sourceLabelTextUid": "text.sandbox.charge.w201Catalog",
         "componentSourceLabelTextUid": "text.sandbox.charge.w201Components"
+      },
+      "coolingSpec": {
+        "fan": "Электромагнитная муфта M102",
+        "control": "Термовыключатель ГБЦ",
+        "drive": "clutch",
+        "temperaturePoint": "head",
+        "switchOn": 70,
+        "switchOff": 55,
+        "naturalRemoval": 6,
+        "fanRemoval": 20,
+        "naturalOutletFraction": 0.9,
+        "fanOutletFraction": 0.55,
+        "fanConductance": 0.12,
+        "source": "https://mb201-124.eu/public/random/service/w201/service_manuals/W201/w201CD1/PDF/30012.pdf#page=33",
+        "serviceSource": "https://eva2.compu85.net/w201/Resources/201Create/PDF/60012.pdf#page=21"
       }
     }
   }

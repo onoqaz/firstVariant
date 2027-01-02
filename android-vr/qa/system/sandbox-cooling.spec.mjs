@@ -75,3 +75,26 @@ test('Whole vehicle cooling: RP radiator-side thermoswitch and electric fan',asy
  await measure('fanOutput','fanGround','13.80 В');await tap('lab-mode-off');await testInfo.attach('rp-fan-running-thermal-balance',{body:await page.screenshot(),contentType:'image/png'});
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle cooling: W201 energized clutch does not prove fan drive',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.w201.overheat.fanClutch');
+ await debugSandboxCase(page,index,'Мотор греется','vehicle.model.mb-w201-190e');const normal=await playerSlots(page);
+ await tap('sandbox-zone-cooling');await expect(id('sandbox-cooling-fanMotor')).toHaveCount(0);await expect(id('sandbox-cooling-fanClutch')).toBeVisible();
+ await tap('sandbox-start');await state('running');await cycle(c,3);await heat(c,74);
+ await expect(id('sandbox-fan-shaft')).toHaveAttribute('data-running','yes');await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','no');
+ await tap('bag-open-panel');await tap('bag-meter');
+ const measure=async(a,b,value,mode='V')=>{await tap('lab-mode-'+mode);await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
+ await measure('fanOutput','fanGround','13.80 В');await testInfo.attach('w201-voltage-no-drive',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-start');await state('stopped');await expect(id('sandbox-fan-shaft')).toHaveAttribute('data-running','no');await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','no');
+ await tap('sandbox-power');await tap('sandbox-cooling-fanClutch');await tap('sandbox-cooling-remove');await message('должна остыть');
+ await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await heat(c,20);
+ await tap('sandbox-cooling-fanSwitch');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-bench');await measure('fanSwitchTestA','fanSwitchTestB','0.00 Ом','ohm');
+ await tap('lab-mode-off');await tap('sandbox-cooling-replacement');await tap('sandbox-power');await tap('sandbox-start');await cycle(c,5);await heat(c,100);await state('stopped');
+ await tap('sandbox-power');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-fanClutch');await tap('sandbox-cooling-remove');await expect(id('sandbox-fan-rotor')).toHaveCount(0);await tap('sandbox-cooling-replacement');
+ await tap('sandbox-power');await tap('sandbox-start');await cycle(c,3);await heat(c,74);await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','yes');await cycle(c,1);await message('Температура стабилизировалась');
+ await tap('sandbox-start');await state('stopped');await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','no');await tap('sandbox-start');await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','yes');await cycle(c,1);await heat(c,74);
+ await id('sandbox-fan-shaft').scrollIntoViewIfNeeded();await testInfo.attach('w201-clutch-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

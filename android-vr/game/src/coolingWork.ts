@@ -7,13 +7,13 @@ export const COOLING=data.cooling;
 export type CoolingPart=keyof typeof COOLING.parts;
 export const COOLING_PARTS=Object.keys(COOLING.parts) as CoolingPart[];
 export type CoolingFault=CoolingPart|null;
-export type ElectricCoolingSpec={switchOn:number;switchOff:number;naturalRemoval:number;fanRemoval:number;naturalOutletFraction:number;fanOutletFraction:number;fanConductance:number};
-export const coolingParts=(electric?:ElectricCoolingSpec|null)=>COOLING_PARTS.filter(p=>!!electric||p==='thermostat'||p==='radiator');
+export type ElectricCoolingSpec={switchOn:number;switchOff:number;naturalRemoval:number;fanRemoval:number;naturalOutletFraction:number;fanOutletFraction:number;fanConductance:number;drive:string;temperaturePoint:string};
+export const coolingParts=(electric?:ElectricCoolingSpec|null)=>COOLING_PARTS.filter(p=>p==='thermostat'||p==='radiator'||!!electric&&(p==='fanSwitch'||p===(electric.drive==='clutch'?'fanClutch':'fanMotor')));
 export type ThermalPoint='head'|'inlet'|'outlet';
 const points:ThermalPoint[]=['head','inlet','outlet'];
 export type CoolingWork={heat:number;inlet:number;outlet:number;flow:number;stable:boolean;observed:ThermalPoint|null;selected:CoolingPart|null;removed:CoolingPart|null;replaced:CoolingPart[];bench:boolean;fanLatch?:boolean};
 export type CoolingAction={type:'cycle'|'cool'|'remove'|'replace'|'reinstall'|'bench'}|{type:'observe';point:ThermalPoint}|{type:'select';part:CoolingPart};
-export const coolingLabel=(p:CoolingPart)=>text(COOLING.parts[p].labelTextUid as TextUid);
+export const coolingLabel=(p:CoolingPart,spec?:ElectricCoolingSpec|null)=>text(p==='fanSwitch'&&spec?.drive==='clutch'?'text.sandbox.cooling.headSwitch':COOLING.parts[p].labelTextUid as TextUid);
 export const coolingInitial=():CoolingWork=>({heat:COOLING.ambient,inlet:COOLING.ambient,outlet:COOLING.ambient,flow:0,stable:false,observed:null,selected:null,removed:null,replaced:[],bench:false});
 export const coolingOpen=(w:CoolingWork)=>w.removed!==null;
 export const coolingHot=(w:CoolingWork)=>w.heat>=COOLING.limit;
@@ -23,11 +23,14 @@ export const coolingBenchMoves=(w:CoolingWork,f:CoolingFault)=>!damaged(w,f,'the
 export const radiatorCapacity=(w:CoolingWork,f:CoolingFault)=>damaged(w,f,'radiator')?COOLING.radiatorRestrictedFlow:1;
 export const radiatorBenchText=(capacity:number)=>text('text.sandbox.cooling.radiatorFlow')+Math.round(capacity*100)+text('text.sandbox.cooling.radiatorFlowSuffix');
 const opening=(heat:number)=>thermalValve(heat,COOLING.openingStart,COOLING.openingFull);
-// Hysteresis uses radiator-side heat, not a badge or engine temperature alone.
-const fanDemand=(w:CoolingWork,p:ElectricCoolingSpec)=>w.outlet>=p.switchOn||!!w.fanLatch&&w.outlet>p.switchOff;
-export function coolingFanResult(w:CoolingWork,f:CoolingFault,p:ElectricCoolingSpec|null,powered:boolean){
- const requested=!!p&&fanDemand(w,p),closed=requested&&!damaged(w,f,'fanSwitch')&&!coolingOpen(w),running=closed&&powered&&!damaged(w,f,'fanMotor');
- return {requested,closed,running};
+// The sensor location and hysteresis come from the vehicle architecture.
+const fanDemand=(w:CoolingWork,p:ElectricCoolingSpec)=>{const heat=p.temperaturePoint==='head'?w.heat:w.outlet;return heat>=p.switchOn||!!w.fanLatch&&heat>p.switchOff;};
+export function coolingFanResult(w:CoolingWork,f:CoolingFault,p:ElectricCoolingSpec|null,powered:boolean,engineRunning=false){
+ const requested=!!p&&fanDemand(w,p),closed=requested&&!damaged(w,f,'fanSwitch')&&!coolingOpen(w);
+ // A mechanical clutch can receive coil current without transferring torque.
+ const clutch=p?.drive==='clutch',energized=closed&&powered&&(clutch||!damaged(w,f,'fanMotor'));
+ const running=energized&&(!clutch||engineRunning&&!damaged(w,f,'fanClutch'));
+ return {requested,closed,energized,running,shaft:!!clutch&&engineRunning};
 }
 export const coolingFanSwitchOhms=(w:CoolingWork,f:CoolingFault)=>w.removed==='fanSwitch'&&w.bench&&!damaged(w,f,'fanSwitch')?0:null;
 export const coolingReady=(w:CoolingWork)=>!coolingOpen(w)&&!coolingHot(w)&&w.stable&&w.flow>0;
@@ -41,7 +44,7 @@ export function coolingReduce(w:CoolingWork,a:CoolingAction,f:CoolingFault,stopp
   if(coolingHot(w))return say('text.sandbox.cooling.hot',w,true);
   const valve=damaged(w,f,'thermostat')?0:opening(w.heat);
   const flow=valve*radiatorCapacity(w,f);
-  const fan=coolingFanResult(w,f,electric,powered);
+  const fan=coolingFanResult(w,f,electric,powered,running);
   const balance=electric?{...COOLING,radiatorRemoval:fan.running?electric.fanRemoval:electric.naturalRemoval,radiatorOutletFraction:fan.running?electric.fanOutletFraction:electric.naturalOutletFraction}:COOLING;
   const next:CoolingWork={...w,...thermalStep(w.heat,flow,COOLING.heatInput,balance),observed:null,bench:false};
   if(electric)next.fanLatch=fanDemand(next,electric);
@@ -54,7 +57,7 @@ export function coolingReduce(w:CoolingWork,a:CoolingAction,f:CoolingFault,stopp
   if(electric)next.fanLatch=fanDemand(next,electric);
   return say(cold(next)?'text.sandbox.cooling.cold':'text.sandbox.cooling.cool',next);
  }
- if(a.type==='select'&&coolingParts(electric).includes(a.part)&&!coolingOpen(w))return {state:{...w,selected:a.part,bench:false},message:coolingLabel(a.part)};
+ if(a.type==='select'&&coolingParts(electric).includes(a.part)&&!coolingOpen(w))return {state:{...w,selected:a.part,bench:false},message:coolingLabel(a.part,electric)};
  if(!safe||!cold(w))return say('text.sandbox.cooling.safe');
  if(a.type==='remove'&&w.selected&&!coolingOpen(w))return say('text.sandbox.cooling.removed',{...w,removed:w.selected,bench:false,stable:false});
  if(a.type==='bench'){

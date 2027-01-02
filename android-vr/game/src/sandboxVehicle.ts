@@ -273,8 +273,8 @@ export function sandboxSnapshot(s:SandboxState){
  // The common series contact drops voltage in proportion to the sum of the two branch currents.
  const switchFactor=1+(switchResistance??0)*branchConductance;
  const lightConductance=branchConductance/switchFactor;
- const coolingFan=coolingFanResult(coolingState(s),coolingFault(s),electricCooling,canPower);
- const accessoryConductance=lightConductance+(electricCooling&&coolingFan.running?electricCooling.fanConductance:0)+(chargeProfile&&canPower&&s.chargeLoad?chargeProfile.loadConductance:0);
+ const fanCircuit=coolingFanResult(coolingState(s),coolingFault(s),electricCooling,canPower);
+ const accessoryConductance=lightConductance+(electricCooling&&fanCircuit.energized?electricCooling.fanConductance:0)+(chargeProfile&&canPower&&s.chargeLoad?chargeProfile.loadConductance:0);
  const chargeLoaded=accessoryConductance>0;
  const startRequested=s.command&&canPower&&assembled,commandReachesStarter=startRequested&&!feedDamaged(s,'control');
  const mainContactCloses=commandReachesStarter&&!solenoidContactFailed(s);
@@ -313,6 +313,7 @@ export function sandboxSnapshot(s:SandboxState){
  const count=idleCylinders.filter(c=>c.active).length;
  const engine:EngineState=!s.command?'stopped':!canPower||!assembled?'blocked':!canCrank?'noCrank':count===CYLINDERS.length?'running':count?'rough':'cranking';
  const running=engine==='running'||engine==='rough',cf=chargeFault(s),charging=chargeFixture(cf??'chargeControl',!cf||chargeWorkResolved(sandboxChargeState(s),cf),running?(chargeLoaded?'load':'idle'):'off');
+ const coolingFan=coolingFanResult(coolingState(s),coolingFault(s),electricCooling,canPower,running);
  const regime:TimingRegime=running&&s.regime==='raised'?'raised':'idle';
  const oilPressure=pressureResult(oilState(s),sandboxOilPressure(s),oilPressureFault(s),running,regime,canPower&&s.command);
  const actualAngle=classicTimingAngle(timing,regime,centrifugalMoves(s));
@@ -352,11 +353,11 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(!ke)return s;
   const act=a.action,w=sandboxKeView(s,model.engine);
   if(s.command&&['cool','soak','remove','replace','reinstall'].includes(act.type))return say('Останови двигатель.');
-  if(act.type==='remove'&&(!probeFree(s)||chargeOpen(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||s.battery.detached||solenoidOpen(s)||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))))return say('Собери соседние узлы и сними приборы.');
+  if(act.type==='remove'&&(!probeFree(s)||coolingOpen(coolingState(s))||chargeOpen(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||s.battery.detached||solenoidOpen(s)||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))))return say('Собери соседние узлы и сними приборы.');
   const r=keReduce(w,act,s.isolated);
   return r.state===w?say(r.message):{...s,ke:keComponents(r.state),message:r.message};
  }
- if(keOpen(s)&&['charge','keRelay','rpmPath','start','power','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer'].includes(a.type))return say('Установи снятый компонент KE.');
+ if(keOpen(s)&&['cooling','charge','keRelay','rpmPath','start','power','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer'].includes(a.type))return say('Установи снятый компонент KE.');
  if(!sandboxHasSystem(s,'cooling')&&a.type==='cooling'||!sandboxHasSystem(s,'charging')&&a.type==='charge'||!sandboxHasSystem(s,'oil')&&a.type==='oil')return s;
  if(!classic&&['takeFeeler','returnFeeler','valve','timing','centrifugal','ignition'].includes(a.type)||!carb&&['pump','carbNeedle','carbMetering','carbFilter','chamberLevel'].includes(a.type))return s;
  if(a.type==='meter'&&a.action.type==='probe'&&!sandboxHasSystem(s,'charging')&&a.action.point==='generatorPlus')return s;
@@ -590,7 +591,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   return {...s,charge:r.state,message:r.message};
  }
  if(a.type==='cooling'){
-  if(a.action.type==='remove'&&electricCooling&&(rpmOpen(s)||monoOpen(s)||chargeOpen(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))||s.battery.detached||solenoidOpen(s)))return say('Собери соседние узлы.');
+  if(a.action.type==='remove'&&electricCooling&&(keOpen(s)||rpmOpen(s)||monoOpen(s)||chargeOpen(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))||s.battery.detached||solenoidOpen(s)))return say('Собери соседние узлы.');
   const r=coolingReduce(coolingState(s),a.action,coolingFault(s),!s.command,s.isolated&&!s.command&&probeFree(s),model.engine==='running'||model.engine==='rough',electricCooling,!s.isolated&&!s.battery.detached);
   return {...s,cooling:r.state,...(r.stop?{command:false,regime:'idle' as const}:{}),message:r.message};
  }
