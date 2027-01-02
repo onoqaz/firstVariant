@@ -1,0 +1,17 @@
+{
+  "uid": "event.a062-m25-whole-vehicle",
+  "entity": "course.module-25",
+  "op": 2,
+  "state": "active",
+  "summary": "Развилка no-crank/crank-no-start и условия работы бензинового двигателя; уточнение терминов и Q20, сокращение повтора OBD.",
+  "reason": "Поддержать полигон всех систем без обязательного сценария; опора на ASE A1/A8 и Ford 303-06A/303-07A, без OEM-процедуры.",
+  "ref": "fd46e4f20de38327333a62b03bca9bd1c18fda50",
+  "related": [
+    "course.module-05",
+    "course.module-22",
+    "course.module-23",
+    "work.game.declarative-ecs"
+  ],
+  "next": "Включить в следующий обычный релиз, проверить чтение M25.",
+  "at": "2027-01-02T00:16:00Z"
+}
