@@ -1,5 +1,20 @@
 {
- "schema":1,"profile":"W242-diagnostic-sound-and-reference-plan","families":{},
- "systems":{"sandbox-starting":["solenoid"],"sandbox-ke":["all"],"sandbox-compression":["all"]},
- "smoke":true,"course":"none"
+  "schema": 1,
+  "profile": "W243-w201-four-h4-branches-a77",
+  "families": {},
+  "systems": {
+    "sandbox-lighting": [
+      "w201-high",
+      "rp-fuse",
+      "ground"
+    ],
+    "sandbox-ke": [
+      "all"
+    ],
+    "course-route": [
+      "all"
+    ]
+  },
+  "smoke": true,
+  "course": "none"
 }

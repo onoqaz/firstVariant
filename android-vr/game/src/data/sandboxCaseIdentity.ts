@@ -87,6 +87,7 @@ export function sandboxOilPressure(state?:CaseSelection){
 // Compatible branch components use the same electrical model; only the
 // actual direct-switch architecture allows the classic switch specimen.
 export const sandboxLightSystem=(state?:CaseSelection)=>sandboxArchitecture(state).systems.includes('lighting');
+export const sandboxDualBeam=(state?:CaseSelection)=>sandboxArchitecture(state).lighting==='dual-beam';
 export const sandboxDirectLightSwitch=(state?:CaseSelection)=>sandboxArchitecture(state).lighting==='direct-switch';
 export const sandboxLightingSpec=(state?:CaseSelection)=>{
  const a=sandboxArchitecture(state);

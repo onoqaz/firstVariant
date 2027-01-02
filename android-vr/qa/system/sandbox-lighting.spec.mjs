@@ -212,3 +212,29 @@ test('Passat RP lighting: independent low beam fuse and functional restoration',
  await id('sandbox-light-right').scrollIntoViewIfNeeded();await testInfo.attach('rp-low-beam-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Mercedes W201 lighting: four independent H4 fuses and high beam indication',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.w201.lighting.rightHighFuse');
+ await debugSandboxCase(page,index,'Плохо светят фары','vehicle.model.mb-w201-190e');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await tap('sandbox-zone-lighting');await tap('sandbox-beam-low');
+ for(const fuse of ['left','right','leftHigh','rightHigh'])await expect(id('sandbox-fuse-remove-'+fuse)).toBeVisible();
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'lampPlus','lampMinus','13.80 В');await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ // Probes remain physically on the low beam terminals after switching.
+ await tap('sandbox-beam-high');await expect(id('lab-meter-reading')).toHaveText('0.00 В');
+ await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','off');await expect(id('sandbox-high-indicator')).toHaveAttribute('data-state','off');
+ await pair(c,'rightHighFuseIn','rightHighFuseOut','13.80 В');await pair(c,'lampHighPlus','lampMinus','0.00 В');await pair(c,'leftLampHighPlus','leftLampMinus','13.80 В');
+ await clamp(c,'leftLampHigh','5.02 А');await clamp(c,'lampHigh','0.00 А');
+ await id('sandbox-fuse-box').scrollIntoViewIfNeeded();await testInfo.attach('w201-four-fuses',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-fuse-remove-right');await pair(c,'fuseTestA','fuseTestB','0.00 Ом','ohm');await tap('lab-mode-off');await tap('sandbox-fuse-replacement');
+ await tap('sandbox-fuse-remove-rightHigh');await pair(c,'fuseTestA','fuseTestB','OL','ohm');await id('lab-meter-reading').scrollIntoViewIfNeeded();await testInfo.attach('w201-right-high-open',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-fuse-original');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-beam-high');await expect(id('sandbox-high-indicator')).toHaveAttribute('data-state','off');await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-fuse-remove-rightHigh');await tap('sandbox-fuse-replacement');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-beam-high');
+ await expect(id('sandbox-high-indicator')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-left')).toHaveAttribute('data-state','on');await expect(id('sandbox-light-right')).toHaveAttribute('data-state','on');
+ await pair(c,'rightHighFuseIn','rightHighFuseOut','0.00 В');await pair(c,'lampHighPlus','lampMinus','13.80 В');await tap('sandbox-beam-low');await expect(id('lab-meter-reading')).toHaveText('0.00 В');await expect(id('sandbox-high-indicator')).toHaveAttribute('data-state','off');
+ await pair(c,'lampPlus','lampMinus','13.80 В');await tap('sandbox-beam-high');await id('sandbox-high-indicator').scrollIntoViewIfNeeded();await testInfo.attach('w201-high-indicator-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

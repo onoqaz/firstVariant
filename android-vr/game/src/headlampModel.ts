@@ -19,7 +19,7 @@ export type LampFaultProfile=Readonly<{segmentUid:LampSegmentUid;voltageDrop:num
 // Floating points retain the fixture's ideal reference convention, not a real
 // vehicle's unspecified open-circuit voltages or nonlinear filament curve.
 export type LampCondition='healthy'|'faulted'|'disconnected';
-export type LampCircuitState=Readonly<{loaded:boolean;repaired?:boolean;condition?:LampCondition;isolated?:boolean;auxiliary?:boolean;sourceVoltage?:number}>;
+export type LampCircuitState=Readonly<{loaded:boolean;repaired?:boolean;condition?:LampCondition;isolated?:boolean;auxiliary?:boolean;sourceVoltage?:number;filamentOhms?:number}>;
 export const HEADLAMP_SOURCE=circuit.sourceVoltage;
 export const HEADLAMP_FILAMENT=circuit.filamentOhms;
 export const TEST_LAMP_OHMS=6;
@@ -33,7 +33,8 @@ export function headlampSnapshot(state:LampCircuitState,profile?:LampFaultProfil
  const open=defective&&(condition==='disconnected'||segment.effect==='open');
  const resistance=defective&&segment.effect==='resistive'&&!open&&profile
   ?headlampFaultResistance(profile):0;
- const conductance=(state.loaded?1/HEADLAMP_FILAMENT:0)+(state.auxiliary?1/TEST_LAMP_OHMS:0);
+ const filament=state.filamentOhms??HEADLAMP_FILAMENT;
+ const conductance=(state.loaded?1/filament:0)+(state.auxiliary?1/TEST_LAMP_OHMS:0);
  const totalCurrent=open||!v?0:v*conductance/(1+resistance*conductance);
  const drop=totalCurrent*resistance;
  const nodes=Object.fromEntries(Object.entries(circuit.nodes).map(([point,role])=>[point,role==='source'?v:0])) as Record<LampPoint,number>;
@@ -42,7 +43,7 @@ export function headlampSnapshot(state:LampCircuitState,profile?:LampFaultProfil
   else for(const [p,sign] of Object.entries(segment.deltaNodes))nodes[p as LampPoint]+=sign!*(open?v:drop);
  }
  const terminalVoltage=Math.abs(nodes.lampPlus-nodes.lampMinus);
- const mainCurrent=state.loaded?terminalVoltage/HEADLAMP_FILAMENT:0;
+ const mainCurrent=state.loaded?terminalVoltage/filament:0;
  const auxiliaryCurrent=state.auxiliary?terminalVoltage/TEST_LAMP_OHMS:0;
  return {nodes,terminalVoltage,mainCurrent,auxiliaryCurrent,totalCurrent,mainRelative:state.loaded?relativeLampPower(terminalVoltage):0,auxiliaryRelative:state.auxiliary?relativeLampPower(terminalVoltage):0};
 }

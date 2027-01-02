@@ -646,5 +646,13 @@
   "text.sandbox.charge.w201Catalog": "AS-PL: совместимые варианты M102.962",
   "text.sandbox.charge.w201Components": "Каталог деталей совместимого Bosch",
   "text.sandbox.charge.generatorWire": "Выход генератора B+",
-  "text.sandbox.charge.batteryWire": "Ветвь зарядки АКБ"
+  "text.sandbox.charge.batteryWire": "Ветвь зарядки АКБ",
+  "text.sandbox.fuse.leftHighFuseIn": "Дальний левый · вход защиты",
+  "text.sandbox.fuse.leftHighFuseOut": "Дальний левый · выход защиты",
+  "text.sandbox.fuse.rightHighFuseIn": "Дальний правый · вход защиты",
+  "text.sandbox.fuse.rightHighFuseOut": "Дальний правый · выход защиты",
+  "text.sandbox.leftLampHighPlus": "Левая H4 · дальний +",
+  "text.sandbox.lampHighPlus": "Правая H4 · дальний +",
+  "text.sandbox.leftLampHighWire": "Провод левого дальнего",
+  "text.sandbox.lampHighWire": "Провод правого дальнего"
 }

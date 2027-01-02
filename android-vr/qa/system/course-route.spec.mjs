@@ -160,6 +160,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const fuseHeading=material.getByRole('heading',{name:'Passat B3: отдельные предохранители ближнего света',exact:true});
  await fuseHeading.scrollIntoViewIfNeeded();await expect(fuseHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Это не подтверждает исправность предохранителя');
  await testInfo.attach('m06-rp-fuse',{body:await page.screenshot(),contentType:'image/png'});
+ const w201LampHeading=material.getByRole('heading',{name:'Mercedes W201 (190 E 2.0): четыре цепи двух фар H4',exact:true});
+ await w201LampHeading.scrollIntoViewIfNeeded();await expect(w201LampHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('синий указатель не доказывает наличие света на обеих фарах');await testInfo.attach('m06-w201-h4',{body:await page.screenshot(),contentType:'image/png'});
+
  await page.getByTestId('course-reader-back').tap({timeout:15000});
  await page.locator('.course-panel .archive-order[data-module-id="23"] > button').tap({timeout:15000});
  await page.getByTestId('course-read-open-23').tap({timeout:15000});

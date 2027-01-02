@@ -242,6 +242,7 @@
     "metering",
     "compression",
     "lights",
+    "beam",
     "air",
     "takeFeeler",
     "returnFeeler",

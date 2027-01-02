@@ -823,6 +823,29 @@
       "vehicleModelUid": "vehicle.model.mb-w201-190e",
       "keRetentionFault": null,
       "kePumpRelayOpen": false
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.w201.lighting.rightHighFuse",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": {
+        "side": "right",
+        "faultUid": "fault.0003",
+        "beam": "high"
+      },
+      "vehicleModelUid": "vehicle.model.mb-w201-190e",
+      "keRetentionFault": null,
+      "kePumpRelayOpen": false
     }
   ],
   "nodes": {
@@ -1128,6 +1151,60 @@
         "x": 295,
         "y": 66
       }
+    },
+    "highFusePoints": {
+      "leftHighFuseIn": {
+        "labelTextUid": "text.sandbox.fuse.leftHighFuseIn",
+        "x": 43,
+        "y": 182
+      },
+      "leftHighFuseOut": {
+        "labelTextUid": "text.sandbox.fuse.leftHighFuseOut",
+        "x": 130,
+        "y": 182
+      },
+      "rightHighFuseIn": {
+        "labelTextUid": "text.sandbox.fuse.rightHighFuseIn",
+        "x": 210,
+        "y": 182
+      },
+      "rightHighFuseOut": {
+        "labelTextUid": "text.sandbox.fuse.rightHighFuseOut",
+        "x": 297,
+        "y": 182
+      }
+    },
+    "dualLampPoints": {
+      "leftLampHighPlus": {
+        "labelTextUid": "text.sandbox.leftLampHighPlus",
+        "x": 86,
+        "y": 250
+      },
+      "lampHighPlus": {
+        "labelTextUid": "text.sandbox.lampHighPlus",
+        "x": 254,
+        "y": 250
+      },
+      "leftLampPlus": {
+        "labelTextUid": "text.sandbox.leftLampPlus",
+        "x": 37,
+        "y": 250
+      },
+      "leftLampMinus": {
+        "labelTextUid": "text.sandbox.leftLampMinus",
+        "x": 135,
+        "y": 250
+      },
+      "lampPlus": {
+        "labelTextUid": "text.sandbox.lampPlus",
+        "x": 205,
+        "y": 250
+      },
+      "lampMinus": {
+        "labelTextUid": "text.sandbox.lampMinus",
+        "x": 303,
+        "y": 250
+      }
     }
   },
   "starting": {
@@ -1307,10 +1384,11 @@
         "mechanical",
         "fuel",
         "air",
-        "cooling"
+        "cooling",
+        "lighting"
       ],
       "charging": "integrated-regulator",
-      "lighting": "unmodelled",
+      "lighting": "dual-beam",
       "cooling": "electromagnetic-clutch",
       "source": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
       "fuelSpec": "ke-retention",
@@ -1365,6 +1443,21 @@
         "fanConductance": 0.12,
         "source": "https://mb201-124.eu/public/random/service/w201/service_manuals/W201/w201CD1/PDF/30012.pdf#page=33",
         "serviceSource": "https://eva2.compu85.net/w201/Resources/201Create/PDF/60012.pdf#page=21"
+      },
+      "lightingSpec": {
+        "fuseStyle": "torpedo",
+        "source": "https://www.notice-facile.com/de/handbuch/2602756/mercedes-benz%2B190-e-2-0",
+        "lampSource": "https://www.hella.com/lightstyle/uk/comparison-between-h4-and-h7-differences-between-headlamp-bulbs.html",
+        "fuses": {
+          "left": "18 · ближний левый",
+          "right": "17 · ближний правый",
+          "leftHigh": "5 · дальний левый",
+          "rightHigh": "4 · дальний правый"
+        },
+        "lowW": 55,
+        "highW": 60,
+        "fuseA": 8,
+        "scope": "German W201 handbook 06.11.1991, four H4 circuits, functional model; no connector pinout"
       }
     }
   }

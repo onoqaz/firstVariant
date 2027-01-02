@@ -77,6 +77,7 @@ CHARGING_CASES={
  "rectifier":"Whole vehicle charging: manual AC ripple and independent rectifier replacement",
 }
 LIGHTING_CASES={
+ "w201-high":"Mercedes W201 lighting: four independent H4 fuses and high beam indication",
  "rp-fuse":"Passat RP lighting: independent low beam fuse and functional restoration",
  "ground":"Whole vehicle lighting: local ground, two independent branches and physical restoration",
  "weak-source":"Whole vehicle lighting: weak common source affects both branches",

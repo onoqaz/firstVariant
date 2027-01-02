@@ -43,7 +43,7 @@ export function actionSource(source?:ActionOrigin|null):Data{
 type Context={orderUid:string|null;phase:string;tool:boolean;meterMode:string;red:string|null;black:string|null;wire:string|null;load:boolean;isolated:boolean;scope?:'sandbox';attempt?:number;complaint?:string;vehicleModel?:string};
 type Event={session:string;seq:number;at:string;mode:Mode;kind:Kind;name:string;buildAsset:string|null;context:Context;detail?:Data;feedback?:string};
 const TOKEN=/^[A-Za-z0-9._-]{1,100}$/;
-const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc','terminal','cylinder','path','replacement','direction','candidate']);
+const fields=new Set(['type','target','mode','kind','point','wire','lead','node','seed','bank','block','profile','pid','regime','beam','zone','temp','position','branch','timeDiv','voltDiv','channels','trigger','lab','npc','choice','id','source','option','decision','test','value','area','method','part','tool','pin','connect','segment','joint','sheet','side','section','spark','tdc','terminal','cylinder','path','replacement','direction','candidate']);
 const unitFields=new Set(['unit','value']);
 const units=new Set(['В','мВ','А','мА','Ω','Ом','В AC','V','mV','A','mA']);
 const token=(v:unknown)=>typeof v==='string'&&TOKEN.test(v)?v:null;
@@ -121,7 +121,7 @@ function sandboxContext(s:SandboxState,attempt:number):Context{
 }
 function sandboxStage(s:SandboxState):Data{
  // The bag and vehicle controls, not inferred health or acceptance.
- return {regime:s.regime??'idle',command:s.command,chargeLoad:!!s.chargeLoad,meterHeld:s.meterHeld,feelerHeld:!!s.feelerHeld,tracerHeld:!!s.tracerHeld,strobeHeld:!!s.timing?.held,scopeHeld:!!s.rpmPath?.held,scopeA:s.rpmPath?.A??null,scopeB:s.rpmPath?.B??null,injectorHeld:!!s.injector?.held,injectorConnected:!!s.injector?.connected,keHeld:!!s.ke?.held,keConnected:!!s.ke?.connected,recordCount:s.records.length};
+ return {regime:s.regime??'idle',...(s.beam?{beam:s.beam}:{}),command:s.command,chargeLoad:!!s.chargeLoad,meterHeld:s.meterHeld,feelerHeld:!!s.feelerHeld,tracerHeld:!!s.tracerHeld,strobeHeld:!!s.timing?.held,scopeHeld:!!s.rpmPath?.held,scopeA:s.rpmPath?.A??null,scopeB:s.rpmPath?.B??null,injectorHeld:!!s.injector?.held,injectorConnected:!!s.injector?.connected,keHeld:!!s.ke?.held,keConnected:!!s.ke?.connected,recordCount:s.records.length};
 }
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
