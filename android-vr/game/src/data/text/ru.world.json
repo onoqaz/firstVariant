@@ -671,5 +671,15 @@
   "text.sandbox.oil.gaugeInitial": "Клиент заметил, что показания давления не меняются как раньше. Сравни с независимым манометром.",
   "text.sandbox.oil.gaugeComplete": "Указатель давления снова соответствует контрольному манометру. +100 XP · 1500 ₽",
   "text.sandbox.oil.gaugeNotReady": "Показание указателя ещё не соответствует фактическому давлению.",
-  "text.sandbox.model.vaz-2111-15.label": "ВАЗ-2111 · полигон MPI"
+  "text.sandbox.model.vaz-2111-15.label": "ВАЗ-2111 · полигон MPI",
+  "text.sandbox.lightRelay.low.supply": "К4 · питание контакта",
+  "text.sandbox.lightRelay.low.out": "К4 · выход контакта",
+  "text.sandbox.lightRelay.low.command": "К4 · команда обмотки",
+  "text.sandbox.lightRelay.low.ground": "К4 · масса обмотки",
+  "text.sandbox.lightRelay.high.supply": "К5 · питание контакта",
+  "text.sandbox.lightRelay.high.out": "К5 · выход контакта",
+  "text.sandbox.lightRelay.high.command": "К5 · команда обмотки",
+  "text.sandbox.lightRelay.high.ground": "К5 · масса обмотки",
+  "text.sandbox.lightRelay.benchA": "Реле фар · вход стенда",
+  "text.sandbox.lightRelay.benchB": "Реле фар · выход стенда"
 }

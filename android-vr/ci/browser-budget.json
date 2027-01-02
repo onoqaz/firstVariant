@@ -1,21 +1,22 @@
 {
   "schema": 1,
-  "profile": "W247-vaz2111-integrated-generator-a80",
+  "profile": "W248-vaz2111-beam-relays",
   "families": {},
   "systems": {
+    "sandbox-lighting": [
+      "vaz2111",
+      "w201-high",
+      "rp-fuse",
+      "shared-switch-resistance"
+    ],
     "sandbox-charging": [
       "vaz2111",
-      "rp",
-      "w201",
-      "rectifier"
+      "w201"
     ],
     "sandbox-cooling": [
       "vaz2111"
     ],
     "sandbox-mpi": [
-      "all"
-    ],
-    "course-route": [
       "all"
     ]
   },

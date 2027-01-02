@@ -238,3 +238,25 @@ test('Mercedes W201 lighting: four independent H4 fuses and high beam indication
  await pair(c,'lampPlus','lampMinus','13.80 В');await tap('sandbox-beam-high');await id('sandbox-high-indicator').scrollIntoViewIfNeeded();await testInfo.attach('w201-high-indicator-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('VAZ-2111 lighting: K5 command but no contacts, low beams retained',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ await debugSandboxCase(page,data.cases.findIndex(row=>row.uid==='sandbox.vaz2111.lighting.highRelay'),'Плохо светят фары','vehicle.model.vaz-2111-15');const normal=await playerSlots(page);
+ await meter(c);await tap('sandbox-start');await state('running');await tap('sandbox-zone-lighting');await tap('sandbox-beam-low');
+ await expect(id('sandbox-fuse-box')).toContainText('F12');await expect(id('sandbox-bulb-left-low')).toHaveAttribute('data-state','on');await expect(id('sandbox-bulb-right-low')).toHaveAttribute('data-state','on');
+ await tap('sandbox-beam-high');await expect(id('sandbox-bulb-right-low')).toHaveAttribute('data-state','on');await expect(id('sandbox-bulb-right-high')).toHaveAttribute('data-state','off');await expect(id('sandbox-high-indicator')).toHaveAttribute('data-state','off');
+ await pair(c,'lightRelayHighCommand','lightRelayHighGround','13.80 В');await pair(c,'lightRelayHighSupply','lightRelayHighOut','13.80 В');await pair(c,'rightHighFuseIn','rightHighFuseOut','0.00 В');
+ await id('sandbox-relay-box').scrollIntoViewIfNeeded();await testInfo.attach('vaz-k5-voltage-drop',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await message('Освещение ещё не восстановлено');
+ await tap('sandbox-start');await tap('sandbox-power');
+ await tap('sandbox-relay-remove-low');await tap('sandbox-light-relay-replacement');await tap('sandbox-light-relay-install');
+ await tap('sandbox-relay-remove-high');await pair(c,'lightRelayBenchA','lightRelayBenchB','OL','ohm');await tap('sandbox-light-relay-command');await expect(id('lab-meter-reading')).toHaveText('OL');
+ await id('sandbox-light-relay-bench').scrollIntoViewIfNeeded();await testInfo.attach('vaz-k5-bench-open',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-light-relay-original');await tap('sandbox-light-relay-install');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-beam-high');await expect(id('sandbox-bulb-right-high')).toHaveAttribute('data-state','off');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-relay-remove-high');await tap('sandbox-light-relay-replacement');await tap('sandbox-light-relay-install');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-beam-high');
+ for(const side of ['left','right'])for(const beam of ['low','high'])await expect(id('sandbox-bulb-'+side+'-'+beam)).toHaveAttribute('data-state','on');
+ await expect(id('sandbox-high-indicator')).toHaveAttribute('data-state','on');await pair(c,'lightRelayHighSupply','lightRelayHighOut','0.00 В');await pair(c,'lampHighPlus','lampMinus','13.80 В');await pair(c,'lampPlus','lampMinus','13.80 В');
+ await id('sandbox-bulb-right-high').scrollIntoViewIfNeeded();await testInfo.attach('vaz-four-lamps-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Обе фары работают');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

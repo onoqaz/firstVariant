@@ -936,6 +936,24 @@
       "lampFault": null,
       "vehicleModelUid": "vehicle.model.vaz-2111-15",
       "uid": "sandbox.vaz2111.charge.rectifier"
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "lighting",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-2111-15",
+      "uid": "sandbox.vaz2111.lighting.highRelay",
+      "lampRelayFault": "high"
     }
   ],
   "nodes": {
@@ -1316,6 +1334,48 @@
         "x": 303,
         "y": 250
       }
+    },
+    "relayPoints": {
+      "lightRelayLowSupply": {
+        "labelTextUid": "text.sandbox.lightRelay.low.supply",
+        "x": 31,
+        "y": 45
+      },
+      "lightRelayLowOut": {
+        "labelTextUid": "text.sandbox.lightRelay.low.out",
+        "x": 139,
+        "y": 45
+      },
+      "lightRelayLowCommand": {
+        "labelTextUid": "text.sandbox.lightRelay.low.command",
+        "x": 31,
+        "y": 105
+      },
+      "lightRelayLowGround": {
+        "labelTextUid": "text.sandbox.lightRelay.low.ground",
+        "x": 139,
+        "y": 105
+      },
+      "lightRelayHighSupply": {
+        "labelTextUid": "text.sandbox.lightRelay.high.supply",
+        "x": 201,
+        "y": 45
+      },
+      "lightRelayHighOut": {
+        "labelTextUid": "text.sandbox.lightRelay.high.out",
+        "x": 309,
+        "y": 45
+      },
+      "lightRelayHighCommand": {
+        "labelTextUid": "text.sandbox.lightRelay.high.command",
+        "x": 201,
+        "y": 105
+      },
+      "lightRelayHighGround": {
+        "labelTextUid": "text.sandbox.lightRelay.high.ground",
+        "x": 309,
+        "y": 105
+      }
     }
   },
   "starting": {
@@ -1614,10 +1674,11 @@
         "fuel",
         "air",
         "cooling",
-        "charging"
+        "charging",
+        "lighting"
       ],
       "charging": "integrated-regulator",
-      "lighting": "unmodelled",
+      "lighting": "dual-beam",
       "cooling": "ecu-relay",
       "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=8",
       "rpmSignal": "vaz-ckp",
@@ -1676,6 +1737,26 @@
         "loadCurrentBaseA": 5,
         "batteryAcceptanceOhms": 0.2,
         "rippleDcMaintained": true
+      },
+      "lightingSpec": {
+        "fuseStyle": "blade",
+        "source": "https://ladaklub.com/manualy/obrazova101112/VAZ2110_2111_2112.pdf#page=39",
+        "lampSource": "https://djvu.online/file/wv4TEobsab4xE",
+        "fuses": {
+          "left": "F2 · ближний левый",
+          "right": "F12 · ближний правый",
+          "leftHigh": "F3 · дальний левый",
+          "rightHigh": "F13 · дальний правый"
+        },
+        "lowW": 55,
+        "highW": 55,
+        "relayIds": {
+          "low": "К4",
+          "high": "К5"
+        },
+        "highKeepsLow": true,
+        "coilConductance": 0.012,
+        "scope": "Однонитевые лампы; обе группы включены в дальнем режиме. Учебные токи и функциональные точки, не распиновка."
       }
     }
   }

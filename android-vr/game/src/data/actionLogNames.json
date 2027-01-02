@@ -284,6 +284,7 @@
     "airPressure",
     "solenoid",
     "lampSwitch",
+    "lightRelay",
     "feed"
   ]
 }
