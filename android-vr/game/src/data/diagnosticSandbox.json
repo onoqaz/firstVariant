@@ -748,6 +748,24 @@
       "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
       "centralInjectorOpen": false,
       "rpmPathOpen": false
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.w201.hotStart.retention",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "hotStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.mb-w201-190e",
+      "keRetentionFault": "accumulator"
     }
   ],
   "nodes": {
@@ -866,6 +884,12 @@
       "initialTextUid": "text.sandbox.oil.pressureInitial",
       "completeTextUid": "text.sandbox.oil.pressureComplete",
       "notReadyTextUid": "text.sandbox.oil.pressureNotReady"
+    },
+    "hotStart": {
+      "titleTextUid": "text.sandbox.hotStart.complaint",
+      "initialTextUid": "text.sandbox.hotStart.initial",
+      "completeTextUid": "text.sandbox.hotStart.complete",
+      "notReadyTextUid": "text.sandbox.hotStart.notReady"
     }
   },
   "secondary": {
@@ -1113,6 +1137,10 @@
     "vehicle.model.vw-passat-b3-rp": {
       "architecture": "mono-jetronic",
       "labelTextUid": "text.sandbox.model.vw-passat-b3-rp.label"
+    },
+    "vehicle.model.mb-w201-190e": {
+      "architecture": "ke-jetronic",
+      "labelTextUid": "text.sandbox.model.mb-w201-190e.label"
     }
   },
   "architectures": {
@@ -1202,6 +1230,23 @@
         "rpDiagramSource": "https://vwts.ru/electro_mj.html",
         "scope": "ordinary low beam, functional branches; no OEM RP cavity numbers, DRL or high beam"
       }
+    },
+    "ke-jetronic": {
+      "fuelUid": "fuel.ke-jetronic",
+      "ignitionUid": "ignition.electronic-distributor",
+      "systems": [
+        "starting",
+        "ignition",
+        "mechanical",
+        "fuel",
+        "air"
+      ],
+      "charging": "unmodelled",
+      "lighting": "unmodelled",
+      "cooling": "unmodelled",
+      "source": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
+      "fuelSpec": "ke-retention",
+      "fuelSource": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=11"
     }
   }
 }

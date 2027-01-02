@@ -624,5 +624,10 @@
   "text.sandbox.oil.pressureComplete": "Контроль давления и сигнализация исправны. +100 XP · 1500 ₽",
   "text.sandbox.oil.pressureNotReady": "Сигнализация давления не прошла контроль в двух режимах.",
   "text.sandbox.oil.pressureBenchA": "Датчик давления · контакт",
-  "text.sandbox.oil.pressureBenchB": "Датчик давления · корпус"
+  "text.sandbox.oil.pressureBenchB": "Датчик давления · корпус",
+  "text.sandbox.model.mb-w201-190e.label": "Mercedes 190E · полигон KE-Jetronic",
+  "text.sandbox.hotStart.complaint": "На горячую не заводится",
+  "text.sandbox.hotStart.initial": "На холодную заводится, а после короткой стоянки прогретый мотор не хочет запускаться.",
+  "text.sandbox.hotStart.complete": "Горячий пуск восстановлен. Автомобиль выдан. +100 XP · 1500 ₽",
+  "text.sandbox.hotStart.notReady": "Жалоба клиента осталась. Проверь пуск после тёплой стоянки."
 }

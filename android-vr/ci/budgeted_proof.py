@@ -17,6 +17,7 @@ SMOKE=[
  "real touch: PDA reference and specialist accessibility baseline",
 ]
 SYSTEMS={
+ "sandbox-ke":(["Mercedes W201 KE: cold start, hot pressure loss and independent repair"],1),
  "sandbox-compression":(["Whole vehicle compression: equal low pressures, individual measurement and physical correction"],1),
  "sandbox-journal":(["Whole vehicle journal: public attempts, visible readings, independent debug and normal order"],3),
  "sandbox-timing":(["Whole vehicle timing: spark present but late crank angle, physical distributor correction","Whole vehicle timing: missing spark is not a zero-degree reading","Whole vehicle timing: centrifugal advance missing at speed, idle angle alone is insufficient"],3),

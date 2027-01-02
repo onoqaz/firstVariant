@@ -23,7 +23,7 @@ import {isBody,isCharge} from './instrument';
 import actionLogNames from './data/actionLogNames.json';
 import sandboxData from './data/diagnosticSandbox.json';
 import {sandboxModelUid} from './data/sandboxCaseIdentity';
-import {sandboxComplaintCode,sandboxSnapshot,type SandboxState} from './sandboxVehicle';
+import {sandboxComplaintCode,sandboxSnapshot,sandboxKeView,type SandboxState} from './sandboxVehicle';
 import {labRead,labOpenCircuit,labValueText} from './labMeter';
 
 export const ACTION_LOG_KEY='contact-action-log-v1';
@@ -121,12 +121,12 @@ function sandboxContext(s:SandboxState,attempt:number):Context{
 }
 function sandboxStage(s:SandboxState):Data{
  // The bag and vehicle controls, not inferred health or acceptance.
- return {regime:s.regime??'idle',command:s.command,chargeLoad:!!s.chargeLoad,meterHeld:s.meterHeld,feelerHeld:!!s.feelerHeld,tracerHeld:!!s.tracerHeld,strobeHeld:!!s.timing?.held,scopeHeld:!!s.rpmPath?.held,scopeA:s.rpmPath?.A??null,scopeB:s.rpmPath?.B??null,injectorHeld:!!s.injector?.held,injectorConnected:!!s.injector?.connected,recordCount:s.records.length};
+ return {regime:s.regime??'idle',command:s.command,chargeLoad:!!s.chargeLoad,meterHeld:s.meterHeld,feelerHeld:!!s.feelerHeld,tracerHeld:!!s.tracerHeld,strobeHeld:!!s.timing?.held,scopeHeld:!!s.rpmPath?.held,scopeA:s.rpmPath?.A??null,scopeB:s.rpmPath?.B??null,injectorHeld:!!s.injector?.held,injectorConnected:!!s.injector?.connected,keHeld:!!s.ke?.held,keConnected:!!s.ke?.connected,recordCount:s.records.length};
 }
 function stateContext(s:GameState):Context{
  return {orderUid:token(s.orderUid)||token(orderBySeed(s.seed)?.uid),phase:token(s.phase)||'unknown',tool:s.tool===true,meterMode:token(s.mode)||'off',red:token(s.red),black:token(s.black),wire:token(s.clampWire),load:s.lights===true,isolated:s.isolated===true};
 }
-const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp','command','chargeLoad','meterHeld','feelerHeld','tracerHeld','strobeHeld','scopeHeld','scopeA','scopeB','injectorHeld','injectorConnected','meterDisplay','recorded','view','pose','x','y','z','yaw','pitch','targetDistance','panelOpen','delayMs','durationMs','previousTab','resourceStatus','asset']);
+const safeDetailKeys=new Set([...fields,'action','cursors','settings','captured','sourcePulses','missingPulses','mechanical','cylinder1','cylinder2','cylinder3','cylinder4','cursor1','cursor2','cursor3','cursor4','selectedHypothesis','phaseBefore','orderBefore','outcome','recorded','observed','tab','shown','status','spawn','zoneUid','target','loadStatus','origin','input','control','stage','firstProbe','selectedSection','sectionCount','recordCount','workedCount','transmitter','endsCount','disconnected','publicBefore','publicAfter','viewport','widthBucket','heightBucket','visibility','reason','popup','anchor','checklist','total','alternative','traceCount','relative','polarity','lamp','command','chargeLoad','meterHeld','feelerHeld','tracerHeld','strobeHeld','scopeHeld','scopeA','scopeB','injectorHeld','injectorConnected','keHeld','keConnected','kePressureIndex','meterDisplay','recorded','view','pose','x','y','z','yaw','pitch','targetDistance','panelOpen','delayMs','durationMs','previousTab','resourceStatus','asset']);
 function safeDetail(value:unknown,depth=0):Data|undefined{
  if(!value||typeof value!=='object'||Array.isArray(value)||depth>3)return undefined;
  const result:Data={};for(const [key,v]of Object.entries(value)){
@@ -237,6 +237,7 @@ export function createActionJournal(){
      else if(labOpenCircuit(next.meter,fixture))detail.meterDisplay='OL';
      if(a.action.type==='record')detail.recorded=true;
     }
+    if(next?.ke?.connected&&outcome==='applied'&&(a.action.type==='ke'&&['attach','warm','cool','soak'].includes(a.action.action.type))){detail.kePressureIndex=kePressure(sandboxKeView(next,sandboxSnapshot(next).engine));}
     if(next&&a.action.type==='oil'&&a.action.action.type==='pressureObserve'&&next.oil?.pressure?.observed){
      const sample=sandboxSnapshot(next).oilPressure;if(sample)detail.pressureDisplay={index:sample.pressure,warning:sample.warning,buzzer:sample.buzzer};
     }

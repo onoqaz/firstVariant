@@ -140,5 +140,12 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const oilHeading=material.getByRole('heading',{name:'Passat B3: два датчика давления масла F22 и F1',exact:true});
  await oilHeading.scrollIntoViewIfNeeded();await expect(oilHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Независимое давление недостаточно, лампа погашена');
  await testInfo.attach('m14-rp-oil',{body:await page.screenshot(),contentType:'image/png'});
+ await page.getByTestId('course-reader-back').tap({timeout:15000});
+ await page.locator('.course-panel .archive-order[data-module-id="06"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-06').tap({timeout:15000});
+ await expect(material).toHaveAttribute('data-module-id','06');
+ const fuseHeading=material.getByRole('heading',{name:'Passat B3: отдельные предохранители ближнего света',exact:true});
+ await fuseHeading.scrollIntoViewIfNeeded();await expect(fuseHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Это не подтверждает исправность предохранителя');
+ await testInfo.attach('m06-rp-fuse',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

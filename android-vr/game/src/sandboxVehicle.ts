@@ -1,5 +1,5 @@
 import data from './data/diagnosticSandbox.json';
-import {sandboxCaseEntry,sandboxCaseAt,resolveSandboxIdentity,sandboxUsesMono,sandboxIntegratedCharge,sandboxElectricCooling,sandboxOilPressure,sandboxLightSystem,sandboxDirectLightSwitch} from './data/sandboxCaseIdentity';
+import {sandboxCaseEntry,sandboxCaseAt,resolveSandboxIdentity,sandboxUsesMono,sandboxIntegratedCharge,sandboxElectricCooling,sandboxOilPressure,sandboxLightSystem,sandboxDirectLightSwitch,sandboxUsesCarb,sandboxUsesKe,sandboxClassicIgnition,sandboxHasSystem} from './data/sandboxCaseIdentity';
 import {text,type TextUid} from './data/texts';
 import {starterCircuit} from './starterCircuit';
 import {headlampSnapshot,HEADLAMP_SOURCE,type LampCondition,type LampFaultProfile} from './headlampModel';
@@ -20,6 +20,7 @@ import {oilInitial,oilLevelSafe,oilOpen,oilReady,oilReduce,oilPartDamaged,validO
 import {CLASSIC_TIMING,classicTimingInitial,classicTimingAngle,classicRaisedResponse,classicRaisedUsable,classicTimingUsable,classicTimingShift,classicTimingObservation,classicTimingLabel,validClassicTiming,type ClassicTimingState,type ClassicTimingAction,type TimingRegime} from './classicTiming';
 import {MONO_RPM,ckpInitial,pulsePathPresent,pulseWorkReduce,validPulseWork,type CkpWork,type CkpAction} from './ckpWork';
 import {injectorInitial,injectorOpen,injectorResolved,injectorReduce,validInjectorWork,type InjectorWork,type InjectorAction} from './injectorWork';
+import {keInitial,keComponents,keHotRequest,keStartAllowed,keResolved,keReduce,validKeWork,type KeComponents,type KePart,type KeWork,type KeAction} from './keWork';
 import {carburetorSupply} from './carburetorSupply';
 import {INTAKE,intakeFlow,intakeInitial,intakeOpen,intakeLeaks,intakeMixture,intakeReduce,validIntake,type IntakeWork,type IntakeFault,type IntakeAction} from './intakeWork';
 import {tracerInitial,tracerMove,tracerCanRecord,tracerConnected,validTracer,type TracerState,type TracerAction} from './tracerPuzzle';
@@ -182,8 +183,8 @@ const lampBranchCondition=(s:SandboxState,side:LampSide):{condition:LampConditio
  const damaged=targets.find(target=>lampContactDamaged(s,target));
  return {condition:damaged?'faulted':'healthy',profile:lampContactProfile(damaged?.path??'ground')};
 };
-export type SandboxState={caseUid:string;index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;injector?:InjectorWork;rpmPath?:CkpWork;battery:BatteryWork;ignition:IgnitionWork;timing?:ClassicTimingState;regime?:TimingRegime;centrifugal?:PartSwapWork;advanceChecked?:boolean;pump?:PumpWork;carbNeedle?:PartSwapWork;carbMetering?:PartSwapWork;carbFilter?:PartSwapWork;airFilter?:PartSwapWork;exhaust?:PartSwapWork;pressurePoint?:'filter'|'exhaust'|null;starterFeed?:StarterFeed;starterGround?:StarterFeed;starterControl?:StarterFeed;ignitionFeed?:StarterFeed;solenoid?:PartSwapWork;lights?:boolean;secondary?:SecondaryWork;valve?:ValveWork;feelerHeld?:boolean;intake?:IntakeWork;tracer?:TracerState;tracerHeld?:boolean;oil?:OilWork;cooling?:CoolingWork;charge?:ChargeWork;chargeLoad?:boolean;lampGrounds?:Partial<Record<LampSide,LampContact>>;lampContacts?:LampContacts;lampFuses?:LampFuseWork;harness?:SandboxHarness;lampSwitch?:PartSwapWork;switchBenchClosed?:boolean;records:string[];message:string};
-export type SandboxAction={type:'rpmPath';action:CkpAction}|{type:'injector';action:InjectorAction}|{type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'chargeLoad'|'takeMeter'|'returnMeter'|'record'|'fuel'|'chamberLevel'|'metering'|'compression'|'lights'|'air'|'takeFeeler'|'returnFeeler'|'takeTracer'|'returnTracer'|'recordTracer'}|{type:'observeCylinder'|'observeSpark'|'observeCompression'|'observeAir';cylinder:number}|{type:'oil';action:OilAction}|{type:'cooling';action:CoolingAction}|{type:'charge';action:ChargeWorkAction}|{type:'intake';action:IntakeAction}|{type:'tracer';action:TracerAction}|{type:'valve';action:ValveAction}|{type:'secondary';action:SecondaryAction}|{type:'openHarness';side:LampSide}|{type:'returnHarnessTool'}|{type:'harness';action:HarnessAction}|{type:'detachFeed';path?:VehicleContactPath}|{type:'detachLampContact';target:LampContactTarget}|{type:'fuseRemove';side:LampSide}|{type:'fuseInstall';replacement:boolean}|{type:'lampContact';target:LampContactTarget;action:ContactAction}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction}|{type:'timing';action:ClassicTimingAction}|{type:'regime';regime:TimingRegime}|{type:'centrifugal';action:PartSwapAction}|{type:'pump';action:PumpAction}|{type:'carbNeedle';action:PartSwapAction}|{type:'carbMetering';action:PartSwapAction}|{type:'carbFilter';action:PartSwapAction}|{type:'airFilter';action:PartSwapAction}|{type:'exhaust';action:PartSwapAction}|{type:'airPressure';point:'filter'|'exhaust'}|{type:'solenoid';action:PartSwapAction}|{type:'lampSwitch';action:LampSwitchAction}|{type:'feed';path?:VehicleContactPath;action:ContactAction};
+export type SandboxState={caseUid:string;index:number;done:boolean;isolated:boolean;command:boolean;meterHeld:boolean;meter:LabMeterState;ke?:KeComponents;injector?:InjectorWork;rpmPath?:CkpWork;battery:BatteryWork;ignition:IgnitionWork;timing?:ClassicTimingState;regime?:TimingRegime;centrifugal?:PartSwapWork;advanceChecked?:boolean;pump?:PumpWork;carbNeedle?:PartSwapWork;carbMetering?:PartSwapWork;carbFilter?:PartSwapWork;airFilter?:PartSwapWork;exhaust?:PartSwapWork;pressurePoint?:'filter'|'exhaust'|null;starterFeed?:StarterFeed;starterGround?:StarterFeed;starterControl?:StarterFeed;ignitionFeed?:StarterFeed;solenoid?:PartSwapWork;lights?:boolean;secondary?:SecondaryWork;valve?:ValveWork;feelerHeld?:boolean;intake?:IntakeWork;tracer?:TracerState;tracerHeld?:boolean;oil?:OilWork;cooling?:CoolingWork;charge?:ChargeWork;chargeLoad?:boolean;lampGrounds?:Partial<Record<LampSide,LampContact>>;lampContacts?:LampContacts;lampFuses?:LampFuseWork;harness?:SandboxHarness;lampSwitch?:PartSwapWork;switchBenchClosed?:boolean;records:string[];message:string};
+export type SandboxAction={type:'ke';action:KeAction}|{type:'rpmPath';action:CkpAction}|{type:'injector';action:InjectorAction}|{type:'enter'|'next'|'retry'|'power'|'start'|'finish'|'chargeLoad'|'takeMeter'|'returnMeter'|'record'|'fuel'|'chamberLevel'|'metering'|'compression'|'lights'|'air'|'takeFeeler'|'returnFeeler'|'takeTracer'|'returnTracer'|'recordTracer'}|{type:'observeCylinder'|'observeSpark'|'observeCompression'|'observeAir';cylinder:number}|{type:'oil';action:OilAction}|{type:'cooling';action:CoolingAction}|{type:'charge';action:ChargeWorkAction}|{type:'intake';action:IntakeAction}|{type:'tracer';action:TracerAction}|{type:'valve';action:ValveAction}|{type:'secondary';action:SecondaryAction}|{type:'openHarness';side:LampSide}|{type:'returnHarnessTool'}|{type:'harness';action:HarnessAction}|{type:'detachFeed';path?:VehicleContactPath}|{type:'detachLampContact';target:LampContactTarget}|{type:'fuseRemove';side:LampSide}|{type:'fuseInstall';replacement:boolean}|{type:'lampContact';target:LampContactTarget;action:ContactAction}|{type:'meter';action:LabMeterAction}|{type:'battery';action:BatteryAction}|{type:'ignition';action:IgnitionAction}|{type:'timing';action:ClassicTimingAction}|{type:'regime';regime:TimingRegime}|{type:'centrifugal';action:PartSwapAction}|{type:'pump';action:PumpAction}|{type:'carbNeedle';action:PartSwapAction}|{type:'carbMetering';action:PartSwapAction}|{type:'carbFilter';action:PartSwapAction}|{type:'airFilter';action:PartSwapAction}|{type:'exhaust';action:PartSwapAction}|{type:'airPressure';point:'filter'|'exhaust'}|{type:'solenoid';action:PartSwapAction}|{type:'lampSwitch';action:LampSwitchAction}|{type:'feed';path?:VehicleContactPath;action:ContactAction};
 const complaintFor=(s:SandboxState)=>data.complaints[caseFor(s).complaint as keyof typeof data.complaints];
 export const sandboxComplaintCode=(s:SandboxState)=>caseFor(s).complaint;
 export const sandboxComplaint=(s:SandboxState)=>text(complaintFor(s).titleTextUid as TextUid);
@@ -223,6 +224,15 @@ export const sandboxInitial=(index=0):SandboxState=>{
 };
 const caseEntry=(s:SandboxState)=>sandboxCaseEntry(s.caseUid)!;
 const caseFor=(s:SandboxState)=>caseEntry(s).row;
+export const sandboxKeState=(s:SandboxState)=>s.ke??keComponents(keInitial((caseFor(s).keRetentionFault??null) as KePart|null));
+// Single source of engine truth: derive the shared component's presentation
+// from the whole car. Persist only pressure/temperature/parts, never a second engine.
+export function sandboxKeView(s:SandboxState,engine:EngineState):KeWork{
+ const w=sandboxKeState(s);
+ const running=engine==='running'||engine==='rough';
+ return {...w,engine:running?'running':s.command?'no-start':'stopped',hotRestart:running&&keHotRequest(w)&&keResolved(w)};
+}
+const keOpen=(s:SandboxState)=>sandboxUsesKe(s)&&!!sandboxKeState(s).removed;
 // Cold save boundary only; the reducer maintains the canonical identity.
 export function migrateSandbox(raw:unknown):SandboxState|null{
  const identity=resolveSandboxIdentity(raw);
@@ -246,10 +256,10 @@ const advanceMessages={removed:'text.sandbox.advance.removed',inspect:'text.sand
 const ignitionFault=(s:SandboxState)=>caseFor(s).coilOpen?'ignitionCoil' as const:caseFor(s).breakerOpen?'ignitionBreaker' as const:undefined;
 export function sandboxSnapshot(s:SandboxState){
  const fault=caseFor(s).batteryWeak&&!s.battery.charged?'battery':feedDamaged(s,'supply')?'starterSupply':feedDamaged(s,'ground')?'starterGround':undefined;
- const timing=sandboxTimingState(s),mono=sandboxUsesMono(s),chargeProfile=sandboxIntegratedCharge(s),electricCooling=sandboxElectricCooling(s);
- const assembled=!rpmOpen(s)&&!monoOpen(s)&&!centrifugalOpen(s)&&!timing.unlocked&&!s.battery.detached&&!ignitionOpen(s.ignition)&&!supplyPartOpen(s)&&!feedOpen(s)&&!solenoidOpen(s)&&!secondaryOpen(secondaryState(s))&&!valveState(s).coverOpen&&!intakeOpen(intakeState(s))&&!tracerConnected(sandboxTracerState(s))&&!oilOpen(oilState(s))&&oilLevelSafe(oilState(s))&&!coolingOpen(coolingState(s))&&!coolingHot(coolingState(s))&&!chargeOpen(s)&&!openLampContact(s)&&!lampFuseState(s).removed&&!harnessOpen(s)&&!lampSwitchOpen(s);
+ const timing=sandboxTimingState(s),mono=sandboxUsesMono(s),carb=sandboxUsesCarb(s),ke=sandboxUsesKe(s),classic=sandboxClassicIgnition(s),chargeProfile=sandboxIntegratedCharge(s),electricCooling=sandboxElectricCooling(s);
+ const assembled=!keOpen(s)&&!rpmOpen(s)&&!monoOpen(s)&&!centrifugalOpen(s)&&!timing.unlocked&&!s.battery.detached&&!ignitionOpen(s.ignition)&&!supplyPartOpen(s)&&!feedOpen(s)&&!solenoidOpen(s)&&!secondaryOpen(secondaryState(s))&&!valveState(s).coverOpen&&!intakeOpen(intakeState(s))&&!tracerConnected(sandboxTracerState(s))&&!oilOpen(oilState(s))&&oilLevelSafe(oilState(s))&&!coolingOpen(coolingState(s))&&!coolingHot(coolingState(s))&&!chargeOpen(s)&&!openLampContact(s)&&!lampFuseState(s).removed&&!harnessOpen(s)&&!lampSwitchOpen(s);
  const canPower=!s.isolated&&!s.battery.detached;
- const lights=canPower&&!!s.lights,switchResistance=lampSwitchResistance(s),closed=lights&&!lampSwitchOpen(s)&&switchResistance!==null;
+ const lights=canPower&&sandboxLightSystem(s)&&!!s.lights,switchResistance=lampSwitchResistance(s),closed=lights&&!lampSwitchOpen(s)&&switchResistance!==null;
  const branch=(side:LampSide,sourceVoltage:number)=>{const {condition,profile}=lampBranchCondition(s,side);return headlampSnapshot({loaded:lights,isolated:!canPower,sourceVoltage,condition},profile);};
  // A one-volt virtual source gives each linear branch's conductance before solving the common supply.
  const branchConductance=closed?LAMP_SIDES.reduce((sum,side)=>sum+branch(side,1).totalCurrent,0):0;
@@ -264,20 +274,20 @@ export function sandboxSnapshot(s:SandboxState){
  const trial=starterCircuit(fault,mainContactCloses,accessoryConductance);
  const canCrank=mainContactCloses&&trial.starterVoltage>=9;
  const ignitionSupplied=startRequested&&!feedDamaged(s,'ignition');
- const spark=canCrank&&(mono?ignitionSupplied:ignitionPrimaryCycle(s.ignition,ignitionFault(s),ignitionSupplied));
+ const spark=canCrank&&(classic?ignitionPrimaryCycle(s.ignition,ignitionFault(s),ignitionSupplied):ignitionSupplied);
  const rpmSource=mono&&canCrank&&ignitionSupplied;
  const rpmInput=mono&&pulsePathPresent(MONO_RPM,sandboxRpmState(s),'ecu',rpmSource,sandboxRpmFaulted(s));
  // Four independent prerequisites. The pump feeds the common carburetor in
  // this configuration; each cylinder has its own secondary and mechanical state.
- const pump=pumpState(s),fuelDelivery=canCrank&&(mono||pump.stage==='mounted'&&(!caseFor(s).pumpFailed||pump.installed==='replacement'));
+ const pump=pumpState(s),fuelDelivery=canCrank&&(!carb||pump.stage==='mounted'&&(!caseFor(s).pumpFailed||pump.installed==='replacement'));
  // Start/idle prerequisites are evaluated before the selected increased demand.
  // A reduced raised-mode response must not silently switch the engine to idle.
  const airFor=(regime:TimingRegime)=>intakeFlow(canCrank,regime,airFilterRestricted(s),exhaustRestricted(s));
  const idleAir=airFor('idle'),raisedAir=airFor('raised');
  const supplyFor=(regime:TimingRegime,airFraction:number)=>{
-  if(!mono)return carburetorSupply(canCrank,regime,fuelDelivery,!carbNeedleBlocked(s),filterRestricted(s),meteringRestricted(s),airFraction);
+  if(carb)return carburetorSupply(canCrank,regime,fuelDelivery,!carbNeedleBlocked(s),filterRestricted(s),meteringRestricted(s),airFraction);
   const demand=(regime==='raised'?data.fuelSupply.raisedDemand:data.fuelSupply.idleDemand)*airFraction;
-  const delivers=rpmInput&&fuelDelivery&&injectorResolved(sandboxInjectorState(s),'monoInjectorOpen',sandboxInjectorFaulted(s));
+  const delivers=fuelDelivery&&(ke?keStartAllowed(sandboxKeState(s)):rpmInput&&injectorResolved(sandboxInjectorState(s),'monoInjectorOpen',sandboxInjectorFaulted(s)));
   return {demand,replenished:delivers?demand:0,fraction:delivers?1:0,level:null,meteredFuel:delivers?INTAKE.nominalFuel:0};
  };
  const idleFuel=supplyFor('idle',idleAir.fraction);
@@ -286,7 +296,7 @@ export function sandboxSnapshot(s:SandboxState){
   const mix=intakeMixture(intakeState(s),intakeFault(s),cylinder,mechanics.air*idleAir.fraction,idleFuel.meteredFuel*idleAir.fraction);
   const compression=canCrank?mechanics.compression:0;
   const sparkOK=secondarySpark(secondaryState(s),secondaryFault(s),cylinder,spark);
-  return {cylinder,...mix,spark:sparkOK,compression,active:canCrank&&mechanics.airOK&&mix.mixtureOK&&sparkOK&&(mono||classicTimingUsable(timing))&&mechanics.compressionOK};
+  return {cylinder,...mix,spark:sparkOK,compression,active:canCrank&&mechanics.airOK&&mix.mixtureOK&&sparkOK&&(!classic||classicTimingUsable(timing))&&mechanics.compressionOK};
  });
  const compression=canCrank&&idleCylinders.every(c=>c.compression>=VALVE.compressionMinimum);
  const count=idleCylinders.filter(c=>c.active).length;
@@ -302,8 +312,8 @@ export function sandboxSnapshot(s:SandboxState){
  const chamberLevel=currentFuel.level,meteredFuel=currentFuel.meteredFuel;
  // Relative steady-state response combines timing, baseline combustion
  // prerequisites and the represented available fuel fraction under demand.
- const raisedResponse=running?Math.round((mono?100*count/CYLINDERS.length:classicRaisedResponse(timing,centrifugalMoves(s),count,CYLINDERS.length))*raisedAir.fraction*raisedFuel.meteredFuel/INTAKE.nominalFuel):0;
- const raisedReady=engine==='running'&&(mono||classicRaisedUsable(timing,centrifugalMoves(s)))&&raisedAir.fraction===1&&raisedFuel.meteredFuel===INTAKE.nominalFuel;
+ const raisedResponse=running?Math.round((!classic?100*count/CYLINDERS.length:classicRaisedResponse(timing,centrifugalMoves(s),count,CYLINDERS.length))*raisedAir.fraction*raisedFuel.meteredFuel/INTAKE.nominalFuel):0;
+ const raisedReady=engine==='running'&&(!classic||classicRaisedUsable(timing,centrifugalMoves(s)))&&raisedAir.fraction===1&&raisedFuel.meteredFuel===INTAKE.nominalFuel;
  const healthyCharge=chargeFixture('chargeControl',true,'load');
  const chargeReady=running&&chargeLoaded&&charging.battery===healthyCharge.battery&&charging.generator===healthyCharge.generator&&charging.ripple===healthyCharge.ripple;
  const startActive=startRequested&&!running;
@@ -325,7 +335,20 @@ const probeFree=(s:SandboxState)=>!s.meter.red&&!s.meter.black&&!s.meter.wire&&!
 export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
  const say=(message:string)=>({...s,message}),model=sandboxSnapshot(s);
  if(a.type==='enter')return s;
- const mono=sandboxUsesMono(s),chargeProfile=sandboxIntegratedCharge(s),electricCooling=sandboxElectricCooling(s);
+ const mono=sandboxUsesMono(s),ke=sandboxUsesKe(s),classic=sandboxClassicIgnition(s),carb=sandboxUsesCarb(s),chargeProfile=sandboxIntegratedCharge(s),electricCooling=sandboxElectricCooling(s);
+ if(a.type==='ke'){
+  if(!ke)return s;
+  const act=a.action,w=sandboxKeView(s,model.engine);
+  if(s.command&&['cool','soak','remove','replace','reinstall'].includes(act.type))return say('Останови двигатель.');
+  if(act.type==='remove'&&(!probeFree(s)||feedOpen(s)||supplyPartOpen(s)||secondaryOpen(secondaryState(s))||s.battery.detached||solenoidOpen(s)||intakeOpen(intakeState(s))||tracerConnected(sandboxTracerState(s))))return say('Собери соседние узлы и сними приборы.');
+  const r=keReduce(w,act,s.isolated);
+  return r.state===w?say(r.message):{...s,ke:keComponents(r.state),message:r.message};
+ }
+ if(keOpen(s)&&['start','power','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer'].includes(a.type))return say('Установи снятый компонент KE.');
+ if(!sandboxHasSystem(s,'cooling')&&a.type==='cooling'||!sandboxHasSystem(s,'charging')&&a.type==='charge'||!sandboxHasSystem(s,'oil')&&a.type==='oil')return s;
+ if(!classic&&['takeFeeler','returnFeeler','valve','timing','centrifugal','ignition'].includes(a.type)||!carb&&['pump','carbNeedle','carbMetering','carbFilter','chamberLevel'].includes(a.type))return s;
+ if(a.type==='meter'&&a.action.type==='probe'&&!sandboxHasSystem(s,'charging')&&a.action.point==='generatorPlus')return s;
+ if(!sandboxLightSystem(s)&&a.type==='meter'&&(a.action.type==='probe'&&/^(lamp|leftLamp|leftFuse|rightFuse)/.test(a.action.point)||a.action.type==='clamp'&&a.action.wire!=='starter'))return s;
  if(pressureWork(oilState(s)).removed&&['rpmPath','injector','charge','cooling','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer'].includes(a.type))return say('Установи снятый датчик давления.');
  if(a.type==='chargeLoad'){
   if(!chargeProfile)return s;
@@ -348,7 +371,6 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(a.type==='cooling'&&!electricCooling)return s;
   if(a.type==='charge'&&!chargeProfile)return s;
   if(a.type==='oil'&&!sandboxOilPressure(s))return s;
-  if(['takeFeeler','returnFeeler','valve','timing','centrifugal','ignition','pump','carbNeedle','carbMetering','carbFilter','chamberLevel'].includes(a.type))return s;
   if(rpmOpen(s)&&['power','start','charge','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer','oil'].includes(a.type))return say('Восстанови сигнальный жгут.');
   if(monoOpen(s)&&['power','start','charge','battery','detachFeed','feed','solenoid','secondary','airFilter','exhaust','intake','tracer','oil'].includes(a.type))return say('Восстанови соединение форсунки.');
   if(a.type==='meter'&&a.action.type==='probe'&&!chargeProfile&&a.action.point==='generatorPlus')return s;
@@ -447,7 +469,18 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
  if(a.type==='start'&&!s.command&&tracerConnected(sandboxTracerState(s)))return say(text('text.sandbox.intake.disconnect'));
  if(a.type==='start'&&!s.command&&centrifugalOpen(s))return say(text('text.sandbox.advance.assemble'));
  if(a.type==='start'&&!s.command&&sandboxTimingState(s).unlocked)return say(text('text.sandbox.timing.lockFirst'));
- if(a.type==='start')return s.command?{...s,command:false,regime:'idle',message:text('text.sandbox.stopped')}:s.isolated||s.battery.detached||ignitionOpen(s.ignition)||supplyPartOpen(s)||feedOpen(s)||solenoidOpen(s)||secondaryOpen(secondaryState(s))||valveState(s).coverOpen||intakeOpen(intakeState(s))?say(text('text.sandbox.assemble')):{...s,command:true,regime:'idle',message:text('text.sandbox.key')};
+ if(a.type==='start'){
+  if(s.command)return {...s,command:false,regime:'idle',...(ke&&(model.engine==='running'||model.engine==='rough')?{ke:{...sandboxKeState(s),soak:0,charged:true}}:{}),message:text('text.sandbox.stopped')};
+  if(s.isolated||s.battery.detached||ignitionOpen(s.ignition)||supplyPartOpen(s)||feedOpen(s)||solenoidOpen(s)||secondaryOpen(secondaryState(s))||valveState(s).coverOpen||intakeOpen(intakeState(s)))return say(text('text.sandbox.assemble'));
+  const next:SandboxState={...s,command:true,regime:'idle',message:text('text.sandbox.key')};
+  if(ke){
+   const w=sandboxKeState(s),engine=sandboxSnapshot(next).engine;
+   // A successful cold/ordinary start clears the old soak. A successful hot
+   // start retains the initiating soak until stop; no separate engine field.
+   if(engine==='running'||engine==='rough')next.ke={...w,charged:true,soak:keHotRequest(w)?w.soak:0};
+  }
+  return next;
+ }
  if(a.type==='lights')return s.isolated||s.battery.detached?say(text('text.sandbox.lightsPower')):{...s,lights:!s.lights,message:text(s.lights?'text.sandbox.lightsOff':'text.sandbox.lightsOn')};
  if(a.type==='power'){
   if(s.isolated&&centrifugalOpen(s))return say(text('text.sandbox.advance.assemble'));
@@ -460,7 +493,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   if(s.isolated&&coolingOpen(coolingState(s)))return say(text('text.sandbox.cooling.closed'));
   if(s.isolated&&oilOpen(oilState(s)))return say(text('text.sandbox.oil.closed'));
   if(s.isolated&&tracerConnected(sandboxTracerState(s)))return say(text('text.sandbox.intake.disconnect'));
-  if(s.command||!probeFree(s))return say(text('text.sandbox.safe'));
+  if(s.command||!probeFree(s)||ke&&sandboxKeState(s).connected)return say(text('text.sandbox.safe'));
   if(s.isolated&&(s.battery.detached||ignitionOpen(s.ignition)||supplyPartOpen(s)||feedOpen(s)||solenoidOpen(s)||secondaryOpen(secondaryState(s))||valveState(s).coverOpen||intakeOpen(intakeState(s))))return say(text('text.sandbox.assemble'));
   return {...s,isolated:!s.isolated,lights:false,...(chargeProfile?{chargeLoad:false}:{}),message:text(!s.isolated&&s.lights?'text.sandbox.powerLightsOff':'text.sandbox.powerChanged')};
  }
@@ -607,7 +640,7 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
   const r=partSwap(lampSwitchState(s),a.action);if(!r)return s;
   return {...s,lampSwitch:r.state,...(r.event==='removed'||r.event==='installed'?{switchBenchClosed:false}:{}),...(r.event==='installed'&&s.meter.mode==='ohm'?{meter:labMeterInitial()}:{}),message:text(switchMessages[r.event])};
  }
- if(a.type==='fuel'&&mono)return say(!model.canCrank?'Сначала запусти стартер.':model.fuelDelivery?'Подача к узлу впрыска есть.':'Подачи к узлу впрыска нет.');
+ if(a.type==='fuel'&&(mono||ke))return say(!model.canCrank?'Сначала запусти стартер.':model.fuelDelivery?'Подача к узлу впрыска есть.':'Подачи к узлу впрыска нет.');
  if(a.type==='fuel')return say(text(!model.canCrank?'text.sandbox.needCrank':model.fuelDelivery?'text.sandbox.fuelYes':'text.sandbox.fuelNo'));
  if(a.type==='chamberLevel')return say(text(model.chamberLevel===null?'text.sandbox.carb.wait':model.chamberLevel==='normal'?'text.sandbox.carb.normal':model.chamberLevel==='low'?'text.sandbox.carb.low':'text.sandbox.carb.empty'));
  if(a.type==='metering')return say(!model.canCrank?text('text.sandbox.needCrank'):text('text.sandbox.metering.observation')+' '+Math.round(model.meteredFuel/INTAKE.nominalFuel*100)+'%.');
@@ -628,10 +661,10 @@ export function sandboxReduce(s:SandboxState,a:SandboxAction):SandboxState{
  }
  if(a.type==='finish'){
   const complaint=caseFor(s).complaint;
-  const ready=complaint==='lighting'?model.lampReady:model.engine==='running'&&!(complaint==='oilLoss'&&!oilReady(oilState(s))||complaint==='oilPressure'&&(!pressureReady(oilState(s),sandboxOilPressure(s),oilPressureFault(s))||model.regime!=='raised')||complaint==='overheat'&&!coolingReady(coolingState(s))||complaint==='charge'&&!model.chargeReady||complaint==='weakPull'&&(!model.raisedReady||model.regime!=='raised'));
+  const ready=complaint==='lighting'?model.lampReady:model.engine==='running'&&!(complaint==='hotStart'&&(!ke||!keHotRequest(sandboxKeState(s))||!keResolved(sandboxKeState(s)))||complaint==='oilLoss'&&!oilReady(oilState(s))||complaint==='oilPressure'&&(!pressureReady(oilState(s),sandboxOilPressure(s),oilPressureFault(s))||model.regime!=='raised')||complaint==='overheat'&&!coolingReady(coolingState(s))||complaint==='charge'&&!model.chargeReady||complaint==='weakPull'&&(!model.raisedReady||model.regime!=='raised'));
   if(!ready)return say(text(complaint==='charge'&&chargeProfile?'text.sandbox.charge.rpNotReady':complaintFor(s).notReadyTextUid as TextUid));
   if(sandboxTimingState(s).pickup!==null)return say(text('text.sandbox.timing.clearFirst'));
-  if(!probeFree(s))return say(text('text.sandbox.clear'));
+  if(!probeFree(s)||ke&&sandboxKeState(s).connected)return say(text('text.sandbox.clear'));
   return {...s,done:true,command:false,regime:'idle',lights:false,...(chargeProfile?{chargeLoad:false}:{}),message:sandboxComplete(s)};
  }
  return s;
@@ -640,6 +673,7 @@ export function validSandbox(raw:unknown):raw is SandboxState{
  if(!raw||typeof raw!=='object')return false;
  const s=raw as SandboxState;
  if(!sandboxCaseEntry(s.caseUid))return false;
+ if(s.ke!==undefined&&(!sandboxUsesKe(s)||!s.ke||!validKeWork({...s.ke,engine:'stopped',hotRestart:false})||s.ke.removed&&(!s.isolated||s.command)))return false;
  if(s.chargeLoad!==undefined&&(!sandboxIntegratedCharge(s)||typeof s.chargeLoad!=='boolean'||s.chargeLoad&&(s.isolated||s.battery.detached)))return false;
  if(s.rpmPath!==undefined&&(!sandboxUsesMono(s)||!validPulseWork(s.rpmPath,MONO_RPM)||s.rpmPath.removed&&(!s.isolated||s.command)||s.isolated&&(s.rpmPath.A||s.rpmPath.B)))return false;
  if(s.injector!==undefined&&(!sandboxUsesMono(s)||!validInjectorWork(s.injector,'monoInjectorOpen')||injectorOpen(s.injector)&&(!s.isolated||s.command)))return false;

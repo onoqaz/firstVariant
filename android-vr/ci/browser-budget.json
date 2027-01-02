@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "profile": "W230-rp-low-beam",
-  "families": {},
+  "profile": "W231-w201-ke",
+  "families": {"ke": ["order.0037"]},
   "systems": {
     "course-route": ["all"],
-    "sandbox-oil": ["all"],
-    "sandbox-lighting": ["rp-fuse", "fuse", "weak-source", "shared-switch"],
-    "sandbox-charging": ["rp"]
+    "sandbox-ke": ["all"],
+    "sandbox-focused": ["all"],
+    "sandbox-lighting": ["rp-fuse", "fuse"]
   },
   "smoke": true,
   "course": "none"
