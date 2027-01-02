@@ -1,0 +1,15 @@
+{
+  "uid": "event.a83-bfq-injector-command",
+  "entity": "course.module-23",
+  "op": 2,
+  "state": "active",
+  "summary": "A83: BFQ Simos 3.3 — четыре электрические цепи N30–N33, отклик сухой форсунки и сигнал жгута независимы.",
+  "reason": "Руководство Škoda AVU/BFQ: 17645–17648 по цилиндрам, 12–17 Ом при около 20 °C; не универсальная стратегия фазирования или распиновка.",
+  "ref": "7f75b819ee84f4589ffc3edbf233ad145e48515b",
+  "related": [
+    "vehicle.model.skoda-octavia-a4-bfq",
+    "sandbox.skodaBfq.rough.injectorCommand2"
+  ],
+  "next": "Совместный релиз: M23 заголовок «Škoda Octavia A4 BFQ: отдельные цепи форсунок N30–N33» и фраза «Щелчок форсунки не доказывает ни поступление команды ЭБУ, ни правильную дозу топлива.»",
+  "at": "2027-01-02T12:45:00Z"
+}
