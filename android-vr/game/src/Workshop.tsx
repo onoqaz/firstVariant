@@ -576,6 +576,21 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   };
   const idleMark=marker(...IDLE.position,'idleService',IDLE.label,'#86c7c0',.75,.095);idleMark.visible=false;
   const updateIdleConnector=dryWorldConnector('idleConnector',IDLE.connector,'Разъём РХХ');
+  // Exposed component terminals: one canonical layout drives geometry, labels,
+  // meter raycasts and browser touch tests. The contact side is toward the player.
+  const dryPinRow=(points:readonly Point[])=>{
+   const group=new T.Group();scene.add(group);group.visible=false;
+   const positions=points.map(p=>IDLE.points[p as keyof typeof IDLE.points]);
+   const [x,y,z]=positions[0],last=positions[positions.length-1][0];
+   box((x+last)/2,y-.065,z-.06,last-x+.19,.18,.16,'#303e40',group);
+   for(const [px,py,pz] of positions){
+    const pin=cylinder(px,py,pz-.027,.030,.055,'#d2b878',group);pin.rotation.x=Math.PI/2;
+   }
+   const labels=positions.map(([px,py,pz],i)=>txt(EXTRA_POINTS[points[i] as ExtraPoint].split(' · ')[1],.15,.072,px,py+.10,pz+.032,0,'#f1e2af','#24363c',98));
+   return (visible:boolean)=>{group.visible=visible;for(const label of labels){label.visible=visible;label.quaternion.copy(camera.quaternion);}};
+  };
+  const showIdlePins=dryPinRow(idleProfile('geelyIdleStuck').points);
+  const showCvtPins=dryPinRow(idleProfile('qashqaiCvtCoilOpen').points);
   const vvtMark=marker(...VVT.position,'vvtService',VVT.label,'#86c7c0',.75,.095);vvtMark.visible=false;
   const updateVvtConnector=dryWorldConnector('vvtConnector',VVT.connector,'Разъём клапана VVT');
   const egsVisual=new T.Group();scene.add(egsVisual);egsVisual.visible=false;
@@ -864,7 +879,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    const driveTarget=targetList.find(t=>t.id==='driveService');if(driveTarget)driveTarget.label=driveProfile(s.variant).label;
    driveMark.visible=physicalDriveWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);driveMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.drivePhase=s.driveWork?driveResult(s.driveWork,!!s.isolated,s.variant).phase:'not-applicable';
    fanMark.visible=physicalFanWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);fanMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.fanPhase=s.fanWork?fanResult(s.fanWork,!!s.isolated).phase:'not-applicable';
-   const idleTarget=targetList.find(t=>t.id==='idleService');if(idleTarget)idleTarget.label=idleProfile(s.variant).label;idleMark.visible=physicalIdleWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);updateIdleConnector(idleMark.visible&&!isCvtCase(s.variant),!!s.idleWork?.unplugged);idleMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.idleConnector=idleMark.visible&&!isCvtCase(s.variant)?s.idleWork?.unplugged?'detached':'connected':'unavailable';renderer.domElement.dataset.idlePhase=s.idleWork?idleResult(s.idleWork,!!s.isolated,s.variant).phase:'not-applicable';
+   const idleTarget=targetList.find(t=>t.id==='idleService');if(idleTarget)idleTarget.label=idleProfile(s.variant).label;idleMark.visible=physicalIdleWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);updateIdleConnector(idleMark.visible&&!isCvtCase(s.variant),!!s.idleWork?.unplugged);idleMark.quaternion.copy(camera.quaternion);const idlePinsOpen=idleMark.visible&&!!s.idleWork?.unplugged&&!!s.isolated&&!s.idleWork.removed;showIdlePins(idlePinsOpen&&!isCvtCase(s.variant));showCvtPins(idlePinsOpen&&isCvtCase(s.variant));renderer.domElement.dataset.idlePins=idlePinsOpen?(isCvtCase(s.variant)?'5':'4'):'0';renderer.domElement.dataset.idleConnector=idleMark.visible&&!isCvtCase(s.variant)?s.idleWork?.unplugged?'detached':'connected':'unavailable';renderer.domElement.dataset.idlePhase=s.idleWork?idleResult(s.idleWork,!!s.isolated,s.variant).phase:'not-applicable';
    vvtMark.visible=physicalVvtWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);updateVvtConnector(vvtMark.visible,!!s.vvtWork?.unplugged);renderer.domElement.dataset.vvtConnector=vvtMark.visible?s.vvtWork?.unplugged?'detached':'connected':'unavailable';vvtMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.vvtPhase=s.vvtWork?vvtResult(s.vvtWork,!!s.isolated,s.variant).phase:'not-applicable';
    idsiVisual.visible=physicalCkpWorkflow(s)&&(isIdsiSignalCase(s.variant)||isSmartChargeCase(s.variant));smartChargeMark.visible=idsiVisual.visible&&isSmartChargeCase(s.variant)&&['diagnose','repair','retest'].includes(s.phase);smartChargeMark.quaternion.copy(camera.quaternion);idsiMark.visible=idsiVisual.visible&&isIdsiSignalCase(s.variant)&&['diagnose','repair','retest'].includes(s.phase);idsiMark.quaternion.copy(camera.quaternion);
    egsVisual.visible=physicalCkpWorkflow(s)&&isEgsSignalCase(s.variant);egsMark.visible=egsVisual.visible&&['diagnose','repair','retest'].includes(s.phase);egsMark.quaternion.copy(camera.quaternion);

@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "profile": "W239-bleed-incremental-connector-feedback",
+  "profile": "W240-visible-dry-connector-terminals",
   "families": {
-    "idle": ["order.0043"],
-    "vvt": ["order.0041"]
+    "idle": [
+      "order.0043",
+      "order.0052"
+    ]
   },
-  "systems": {
-    "course-route": ["all"]
-  },
+  "systems": {},
   "smoke": true,
   "course": "none"
 }

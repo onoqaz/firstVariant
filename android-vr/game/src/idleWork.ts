@@ -17,7 +17,7 @@ const profiles={
 export const isCvtCase=(f:Fault|undefined)=>f==='qashqaiCvtCoilOpen';
 export const idleProfile=(f:Fault|undefined):Profile=>isCvtCase(f)?profiles.cvt:profiles.idle;
 export const isIdleCase=(f:Fault|undefined)=>f==='geelyIdleStuck'||isCvtCase(f);
-export const IDLE={...profiles.idle,position:connectorScene.service as [number,number,number],connector:connectorScene.connector as [number,number,number],points:{idleA1:[-.65,1.30,.87],idleA2:[-.39,1.30,.87],idleB1:[-.13,1.30,.87],idleB2:[.13,1.30,.87],cvtCoilA:[-.72,1.30,.87],cvtCoilB:[-.45,1.30,.87],cvtCoilC:[-.18,1.30,.87],cvtCoilD:[.09,1.30,.87],cvtCommon:[.36,1.30,.87]} as Record<'idleA1'|'idleA2'|'idleB1'|'idleB2'|'cvtCoilA'|'cvtCoilB'|'cvtCoilC'|'cvtCoilD'|'cvtCommon',[number,number,number]>};
+export const IDLE={...profiles.idle,position:connectorScene.service as [number,number,number],connector:connectorScene.connector as [number,number,number],points:{...connectorScene.idlePoints,...connectorScene.cvtPoints} as Record<'idleA1'|'idleA2'|'idleB1'|'idleB2'|'cvtCoilA'|'cvtCoilB'|'cvtCoilC'|'cvtCoilD'|'cvtCommon',[number,number,number]>};
 const assemblyFor=(p:Profile)=>dryAssembly<IdlePart,IdleMode>({parts:['actuator','tps'],modes:Object.fromEntries(p.modes.map(m=>[m.mode,m.message])) as Record<IdleMode,string>,initial:'off',messages:{unsafe:p.unsafe,disconnected:'Узел отделён от цепи.',connected:'Разъём соединён.',needDisconnect:'Сначала разъедини разъём.',removed:'Деталь снята.',needRemoved:'Сначала сними деталь.',replaced:'Совместимая деталь установлена.',reinstalled:'Прежняя деталь установлена.'}});
 const assemblies={idle:assemblyFor(profiles.idle),cvt:assemblyFor(profiles.cvt)};
 const assembly=(f:Fault|undefined)=>isCvtCase(f)?assemblies.cvt:assemblies.idle;

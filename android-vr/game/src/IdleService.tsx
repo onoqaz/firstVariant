@@ -30,7 +30,7 @@ export default function IdleService({state:s,run}:{state:GameState;run:(a:Action
     {node('tps',<><rect x="225" y="42" width="63" height="57" rx="14" fill="#677973" stroke="#ced8c4"/><circle cx="257" cy="70" r="17" fill="#3e5555"/><path d="M246 70H268" stroke="#d8c497" strokeWidth="5"/><text x="255" y="126" textAnchor="middle" fontSize="13">ДПДЗ</text></>,[219,30,80,103])}
   </svg>
  }>
- <p className="tiny">{cvt?'Четыре обмотки макета проверяются щупами в мире. Два архивных режима в HUD. Без работы с реальной коробкой.':'Две обмотки проверяются щупами в мире. Режим двигателя — в HUD. Сухая модель, не распиновка автомобиля.'}</p>
+ <p className="tiny">{cvt?'Отдели разъём: на макете открываются пять подписанных выводов. Для измерения выбери Ω. Два архивных режима в HUD.':'Отдели разъём: перед дросселем откроются четыре подписанных вывода A1, A2, B1, B2. Для измерения выбери Ω. Сухая модель, не заводская распиновка.'}</p>
   <a href={p.source} target="_blank" rel="noopener noreferrer">{p.sourceLabel}</a>
  </DryAssemblyPanel>;
 }
