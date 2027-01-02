@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 import {watchErrors,playerSlots} from '../family/support.mjs';
 import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
@@ -47,4 +48,30 @@ test('Whole vehicle cooling: restricted radiator, independent flow and functiona
  await tap('sandbox-cooling-inlet');await expect(id('sandbox-cooling-reading')).toHaveText('Верх радиатора: 60 дел.');await tap('sandbox-cooling-outlet');await expect(id('sandbox-cooling-reading')).toHaveText('Низ радиатора: 42 дел.');
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');await expect(id('sandbox-done')).toContainText('без награды');
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Whole vehicle cooling: RP radiator-side thermoswitch and electric fan',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.passatB3.overheat.fanSwitch');
+ await debugSandboxCase(page,index,'Мотор греется','vehicle.model.vw-passat-b3-rp');const normal=await playerSlots(page);
+ await tap('sandbox-zone-cooling');await heat(c,20);await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','no');
+ await tap('sandbox-start');await state('running');await cycle(c,3);await heat(c,74);await tap('sandbox-cooling-outlet');await expect(id('sandbox-cooling-reading')).toHaveText('Низ радиатора: 69 дел.');
+ await tap('bag-open-panel');await tap('bag-meter');await tap('lab-mode-V');
+ const measure=async(a,b,value,mode='V')=>{await tap('lab-mode-'+mode);await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
+ await measure('fanSupply','fanGround','14.00 В');await measure('fanOutput','fanGround','0.00 В');await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','no');
+ await testInfo.attach('rp-warm-radiator-no-fan-output',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await message('Мотор ещё не держит');
+ await tap('lab-mode-off');await cycle(c,2);await heat(c,100);await state('stopped');await message('перегрев');
+ await tap('sandbox-power');await tap('sandbox-cooling-fanSwitch');await tap('sandbox-cooling-remove');await message('должна остыть');
+ await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await heat(c,20);
+ // Motor replacement does not restore a thermoswitch that fails to close.
+ await tap('sandbox-cooling-fanMotor');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-replacement');
+ await tap('sandbox-power');await tap('sandbox-start');await cycle(c,5);await heat(c,100);await state('stopped');
+ await tap('sandbox-power');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-fanSwitch');await tap('sandbox-cooling-remove');
+ await tap('sandbox-cooling-bench');await message('Сухой термомакет прогрет');
+ await measure('fanSwitchTestA','fanSwitchTestB','OL','ohm');await testInfo.attach('rp-switch-dry-open',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-cooling-replacement');await tap('sandbox-power');await tap('sandbox-start');await state('running');await cycle(c,3);await heat(c,74);await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','yes');await cycle(c,1);await heat(c,74);await message('Температура стабилизировалась');
+ await measure('fanOutput','fanGround','13.80 В');await tap('lab-mode-off');await testInfo.attach('rp-fan-running-thermal-balance',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

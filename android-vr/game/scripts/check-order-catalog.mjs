@@ -106,7 +106,7 @@ for(const [uid,profile] of Object.entries(sandbox.modelProfiles)){
  const architecture=sandbox.architectures[profile.architecture],engine=tables.engines[tables.vehicleModels[uid].engineUid];
  assert.equal(engine.fuelUid,architecture.fuelUid,'sandbox fuel architecture '+uid);
  assert.equal(engine.ignitionUid,architecture.ignitionUid,'sandbox ignition architecture '+uid);
- if(profile.architecture==='mono-jetronic'){assert.equal(architecture.rpmSignal,'tsz-to-mono','sandbox RPM path '+uid);assert.equal(architecture.charging,'integrated-regulator','sandbox charge architecture '+uid);assert.ok(architecture.chargeSpec?.loadConductance>0&&architecture.systems.includes('charging'),'sandbox charge load '+uid);}
+ if(profile.architecture==='mono-jetronic'){assert.equal(architecture.rpmSignal,'tsz-to-mono','sandbox RPM path '+uid);assert.equal(architecture.charging,'integrated-regulator','sandbox charge architecture '+uid);assert.ok(architecture.chargeSpec?.loadConductance>0&&architecture.systems.includes('charging'),'sandbox charge load '+uid);assert.equal(architecture.cooling,'electric-thermoswitch','sandbox cooling architecture '+uid);assert.ok(architecture.coolingSpec?.switchOff<architecture.coolingSpec?.switchOn&&architecture.systems.includes('cooling'),'sandbox thermal switching '+uid);}
  assert.ok(owns(textRows,profile.labelTextUid),'sandbox label '+uid);
 }
 unique(sandbox.cases.map(c=>c.uid),'sandbox case UIDs');

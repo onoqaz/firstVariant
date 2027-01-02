@@ -605,5 +605,16 @@
   "text.sandbox.charge.rpNotReady": "Зарядка ещё не восстановлена под нагрузкой. Проверь с включённой контрольной нагрузкой.",
   "text.sandbox.charge.rpOpened": "Задняя часть генератора открыта.",
   "text.sandbox.charge.rpLoadOn": "Контрольная нагрузка подключена.",
-  "text.sandbox.charge.rpLoadOff": "Контрольная нагрузка отключена."
+  "text.sandbox.charge.rpLoadOff": "Контрольная нагрузка отключена.",
+  "text.sandbox.cooling.fanSwitch": "Термовыключатель F18",
+  "text.sandbox.cooling.fanMotor": "Электровентилятор",
+  "text.sandbox.cooling.fanSupply": "Питание F18",
+  "text.sandbox.cooling.fanOutput": "Выход F18 к мотору",
+  "text.sandbox.cooling.fanGround": "Масса вентилятора",
+  "text.sandbox.cooling.fanBenchA": "F18 · вывод A",
+  "text.sandbox.cooling.fanBenchB": "F18 · вывод B",
+  "text.sandbox.cooling.fanBenchHot": "Сухой термомакет прогрет. Проверь контакт омметром.",
+  "text.sandbox.cooling.fanBenchCold": "Сухой термомакет остыл.",
+  "text.sandbox.cooling.rpRoute": "Термостат управляет потоком жидкости; электровентилятор включается термовыключателем у радиатора. Представлена одна эффективная ступень.",
+  "text.sandbox.cooling.rpNote": "Ускоренная шкала тепла модели, не °C и не заводские пороги. Реальный горячий контур не открывают."
 }

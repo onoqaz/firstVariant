@@ -687,6 +687,25 @@
       "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
       "centralInjectorOpen": false,
       "rpmPathOpen": false
+    },
+    {
+      "coolingFault": "fanSwitch",
+      "uid": "sandbox.passatB3.overheat.fanSwitch",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "overheat",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
+      "centralInjectorOpen": false,
+      "rpmPathOpen": false
     }
   ],
   "nodes": {
@@ -899,11 +918,34 @@
       },
       "radiator": {
         "labelTextUid": "text.sandbox.cooling.radiator"
+      },
+      "fanSwitch": {
+        "labelTextUid": "text.sandbox.cooling.fanSwitch"
+      },
+      "fanMotor": {
+        "labelTextUid": "text.sandbox.cooling.fanMotor"
       }
     },
     "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55",
     "radiatorRestrictedFlow": 0.25,
-    "radiatorOutletFraction": 0.55
+    "radiatorOutletFraction": 0.55,
+    "electricPoints": {
+      "fanSupply": {
+        "labelTextUid": "text.sandbox.cooling.fanSupply",
+        "x": 50,
+        "y": 84
+      },
+      "fanOutput": {
+        "labelTextUid": "text.sandbox.cooling.fanOutput",
+        "x": 170,
+        "y": 84
+      },
+      "fanGround": {
+        "labelTextUid": "text.sandbox.cooling.fanGround",
+        "x": 290,
+        "y": 84
+      }
+    }
   },
   "charging": {
     "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=159",
@@ -1054,11 +1096,12 @@
         "charging",
         "mechanical",
         "fuel",
-        "air"
+        "air",
+        "cooling"
       ],
       "charging": "integrated-regulator",
       "lighting": "unmodelled",
-      "cooling": "unmodelled",
+      "cooling": "electric-thermoswitch",
       "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
       "rpmSignal": "tsz-to-mono",
       "chargeSpec": {
@@ -1069,6 +1112,19 @@
         "loadConductance": 0.25,
         "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=6",
         "componentSource": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=4"
+      },
+      "coolingSpec": {
+        "fan": "AEG 165 959 455 T",
+        "control": "F18",
+        "switchOn": 60,
+        "switchOff": 42,
+        "naturalRemoval": 6,
+        "fanRemoval": 20,
+        "naturalOutletFraction": 0.9,
+        "fanOutletFraction": 0.55,
+        "fanConductance": 0.4,
+        "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=115",
+        "serviceSource": "https://workshop-manuals.com/volkswagen/passat-b3/power_unit/4-cyl._fuel_injection_engine_%282-valve%29_mechanics/engine_cooling/removing_and_installing_parts_of_cooling_system/parts_of_cooling_system_body_side/"
       }
     }
   }

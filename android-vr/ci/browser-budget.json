@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "profile": "W227-rp-integrated-charge",
-  "families": {"charge":["order.0016"]},
+  "profile": "W228-rp-electric-cooling",
+  "families": {},
   "systems": {
     "course-route": ["all"],
-    "sandbox-charging": [
+    "sandbox-cooling": [
       "all"
     ]
   },

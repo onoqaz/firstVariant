@@ -1,0 +1,16 @@
+{
+  "uid": "event.w228-rp-electric-cooling",
+  "entity": "work.game.declarative-ecs",
+  "op": 2,
+  "state": "active",
+  "summary": "RP: электрический вентилятор и F18 у радиатора, независимая циркуляция и теплоотдача, реальный щуп и холодная замена.",
+  "reason": "ETKA RP и заводское руководство F18; общий thermalStep, физический эффект вентилятора, без повторяющегося сценария или чужого PWM.",
+  "ref": "f7a812339071c8facd8911529ff2b1acfbf0bdae",
+  "related": [
+    "vehicle.model.vw-passat-b3-rp",
+    "work.game.declarative-ecs",
+    "course.module-14"
+  ],
+  "next": "Доказать прогрев и две независимые причины, затем оставшиеся системы.",
+  "at": "2027-01-02T03:04:33.757955+00:00"
+}

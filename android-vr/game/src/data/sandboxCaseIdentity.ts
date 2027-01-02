@@ -68,3 +68,8 @@ export function sandboxIntegratedCharge(state?:CaseSelection){
  const a=sandboxArchitecture(state);
  return a.charging==='integrated-regulator'&&'chargeSpec' in a?a.chargeSpec:null;
 }
+
+export function sandboxElectricCooling(state?:CaseSelection){
+ const a=sandboxArchitecture(state);
+ return a.cooling==='electric-thermoswitch'&&'coolingSpec' in a?a.coolingSpec:null;
+}

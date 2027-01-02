@@ -1,0 +1,16 @@
+{
+  "uid": "event.a066-m05-rp-alternator-variants",
+  "entity": "course.module-05",
+  "op": 2,
+  "state": "active",
+  "summary": "Passat B3 RP: Bosch65/90 и Valeo65, отличия регулятора и выпрямителя; подбор по фактической маркировке и VIN.",
+  "reason": "W227 добавил нагенераторный Bosch65; ETKA подтверждает несколько вариантов одного двигателя и раздельные узлы, не диагностические пределы.",
+  "ref": "f7a812339071c8facd8911529ff2b1acfbf0bdae",
+  "related": [
+    "vehicle.model.vw-passat-b3-rp",
+    "course.module-40",
+    "work.game.declarative-ecs"
+  ],
+  "next": "Включить в следующий game release, открыть новый раздел M05 в КПК.",
+  "at": "2027-01-02T02:46:25.482Z"
+}
