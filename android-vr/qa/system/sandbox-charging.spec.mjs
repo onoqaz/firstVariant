@@ -68,7 +68,7 @@ test('Whole vehicle charging: W201 generator and battery branch currents differ'
  const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
  const index=data.cases.findIndex(row=>row.uid==='sandbox.w201.charge.regulator');
  await debugSandboxCase(page,index,'Не хватает зарядки','vehicle.model.mb-w201-190e');const normal=await playerSlots(page);
- await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('Bosch 0 120 489 556 · 55 А');await expect(id('sandbox-charging')).not.toContainText('для RP');await expect(id('sandbox-zone-lighting')).toHaveCount(0);
+ await tap('sandbox-zone-charging');await expect(id('sandbox-charging')).toContainText('Bosch 0 120 489 556 · 55 А');await expect(id('sandbox-charging')).not.toContainText('для RP');await expect(id('sandbox-zone-lighting')).toBeVisible();
  await meter(c);await pair(c,'batteryPlus','batteryMinus','12.60 В');
  await tap('sandbox-start');await state('running');await expect(id('lab-meter-reading')).toHaveText('12.90 В');
  await tap('sandbox-charge-load');await expect(id('lab-meter-reading')).toHaveText('12.30 В');
