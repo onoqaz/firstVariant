@@ -1,12 +1,10 @@
 {
   "schema": 1,
-  "profile": "W228-rp-electric-cooling",
+  "profile": "W229-rp-oil-pressure",
   "families": {},
   "systems": {
     "course-route": ["all"],
-    "sandbox-cooling": [
-      "all"
-    ]
+    "sandbox-oil": ["all"]
   },
   "smoke": true,
   "course": "none"

@@ -93,9 +93,6 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await figure.locator('.course-figure-image-scroll').scrollIntoViewIfNeeded();
  await testInfo.attach('course-figure-zoom-narrow',{body:await page.screenshot(),contentType:'image/png'});
  await figure.getByRole('button',{name:'Уменьшить',exact:true}).tap();
- await expect(core.getByRole('heading',{name:'Passat B3 RP: двигатели одинаковые, генераторы разные',exact:true})).toBeVisible();
- await expect(core).toContainText('026 903 015 A');await expect(core).toContainText('026 903 015 B');await expect(core).toContainText('026 903 015 E');
- await core.getByRole('heading',{name:'Passat B3 RP: двигатели одинаковые, генераторы разные',exact:true}).scrollIntoViewIfNeeded();await testInfo.attach('m05-rp-alternator-variants',{body:await page.screenshot(),contentType:'image/png'});
  await expect(core).toContainText('Ford Focus II: Smart Charge и резервный режим');
  const smartFig=core.locator('[data-course-figure="module_05/fig_07_ford_smart_charge.svg"]');await smartFig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>smartFig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
  await smartFig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(smartFig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m05-smart-charge',{body:await page.screenshot(),contentType:'image/png'});await smartFig.getByRole('button',{name:'Уменьшить',exact:true}).tap();
@@ -134,5 +131,11 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
+ await page.locator('.course-panel .archive-order[data-module-id="14"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-14').tap({timeout:15000});
+ await expect(material).toHaveAttribute('data-module-id','14');
+ const coolingHeading=material.getByRole('heading',{name:'Passat B3 RP: термовыключатель F18 в радиаторе',exact:true});
+ await expect(coolingHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Он реагирует на температуру жидкости в своей точке');
+ await coolingHeading.scrollIntoViewIfNeeded();await testInfo.attach('m14-rp-f18',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

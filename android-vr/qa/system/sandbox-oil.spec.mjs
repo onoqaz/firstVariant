@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 import {watchErrors,playerSlots} from '../family/support.mjs';
 import {debugSandboxCase,sandboxControls} from './sandboxSupport.mjs';
 test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
@@ -63,5 +64,29 @@ test('Whole vehicle oil: internal loss with normal compression and physical seal
  await tap('sandbox-start');await level(c,50);await tap('sandbox-oil-cover');await message('Свежих следов масла');
  await tap('sandbox-start');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('потери за контрольный цикл нет');await expect(id('sandbox-done')).toContainText('без награды');
  await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:9,sandboxDone:true,xp:0,cash:0});
+ expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});
+
+test('Passat RP oil: independent pressure and two switch thresholds',async({page},testInfo)=>{
+ test.setTimeout(150000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.passatB3.oil.pressureF1');
+ await debugSandboxCase(page,index,'Мигает лампа давления масла','vehicle.model.vw-passat-b3-rp');const normal=await playerSlots(page);
+ await tap('sandbox-zone-oil');await level(c,80);await tap('sandbox-start');await state('running');
+ await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('40 дел.');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','off');
+ await tap('sandbox-regime-raised');await expect(id('sandbox-oil-pressure-reading')).toHaveText('80 дел.');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','on');
+ await expect(id('sandbox-oil-warning')).toContainText('зуммер');await testInfo.attach('rp-oil-pressure-warning',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await message('Сигнализация давления не прошла контроль');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('bag-open-panel');await tap('bag-meter');
+ const measure=async(value)=>{await tap('lab-mode-ohm');await tap('lab-diagram-oilPressureTestA');await tap('lab-diagram-oilPressureTestB');await expect(id('lab-meter-reading')).toHaveText(value);};
+ await tap('sandbox-oil-pressure-F22');await tap('sandbox-oil-pressure-remove');await measure('0.00 Ом');
+ await tap('sandbox-oil-pressure-bench');await expect(id('lab-meter-reading')).toHaveText('OL');await tap('lab-mode-off');
+ // Wrong replacement of the healthy low-threshold switch does not repair the raised-regime warning.
+ await tap('sandbox-oil-pressure-replace');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-regime-raised');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','on');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-oil-pressure-F1');await tap('sandbox-oil-pressure-remove');await measure('OL');
+ await tap('sandbox-oil-pressure-bench');await expect(id('lab-meter-reading')).toHaveText('OL');await testInfo.attach('rp-oil-f1-open-dry',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-oil-pressure-replace');await tap('sandbox-power');await tap('sandbox-start');await tap('sandbox-regime-raised');await expect(id('sandbox-oil-warning')).toHaveAttribute('data-warning','off');
+ await tap('sandbox-oil-pressure-observe');await expect(id('sandbox-oil-pressure-reading')).toHaveText('80 дел.');await testInfo.attach('rp-oil-warning-cleared',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Контроль давления и сигнализация исправны');await expect(id('sandbox-done')).toContainText('без награды');
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });

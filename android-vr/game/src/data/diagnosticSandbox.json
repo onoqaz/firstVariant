@@ -706,6 +706,26 @@
       "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
       "centralInjectorOpen": false,
       "rpmPathOpen": false
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.passatB3.oil.pressureF1",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "oilPressure",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
+      "centralInjectorOpen": false,
+      "rpmPathOpen": false,
+      "pressureSwitchFault": "F1"
     }
   ],
   "nodes": {
@@ -818,6 +838,12 @@
       "initialTextUid": "text.sandbox.weakPull.initial",
       "completeTextUid": "text.sandbox.weakPull.complete",
       "notReadyTextUid": "text.sandbox.weakPull.notReady"
+    },
+    "oilPressure": {
+      "titleTextUid": "text.sandbox.oil.pressureComplaint",
+      "initialTextUid": "text.sandbox.oil.pressureInitial",
+      "completeTextUid": "text.sandbox.oil.pressureComplete",
+      "notReadyTextUid": "text.sandbox.oil.pressureNotReady"
     }
   },
   "secondary": {
@@ -1097,7 +1123,8 @@
         "mechanical",
         "fuel",
         "air",
-        "cooling"
+        "cooling",
+        "oil"
       ],
       "charging": "integrated-regulator",
       "lighting": "unmodelled",
@@ -1125,6 +1152,24 @@
         "fanConductance": 0.4,
         "source": "https://www.vaglinks.com/Docs/VW/MKII/Passat_1990_ElectricalSystems.pdf#page=115",
         "serviceSource": "https://workshop-manuals.com/volkswagen/passat-b3/power_unit/4-cyl._fuel_injection_engine_%282-valve%29_mechanics/engine_cooling/removing_and_installing_parts_of_cooling_system/parts_of_cooling_system_body_side/"
+      },
+      "oilPressureSpec": {
+        "idlePressure": 40,
+        "raisedPressure": 80,
+        "switches": {
+          "F22": {
+            "normallyClosed": true,
+            "threshold": 20,
+            "labelTextUid": "text.sandbox.oil.pressureF22"
+          },
+          "F1": {
+            "normallyClosed": false,
+            "threshold": 60,
+            "labelTextUid": "text.sandbox.oil.pressureF1"
+          }
+        },
+        "source": "https://workshop-manuals.com/volkswagen/passat-b3/power_unit/4-cyl._injection_engine_mechanic/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/checking_oil_pressure_and_oil_pressure_switch/",
+        "clusterSource": "https://manualzz.com/doc/9548990/volkswagen-passat-b3--instrument-cluster--eng.-"
       }
     }
   }

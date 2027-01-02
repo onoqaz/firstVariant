@@ -73,3 +73,8 @@ export function sandboxElectricCooling(state?:CaseSelection){
  const a=sandboxArchitecture(state);
  return a.cooling==='electric-thermoswitch'&&'coolingSpec' in a?a.coolingSpec:null;
 }
+
+export function sandboxOilPressure(state?:CaseSelection){
+ const a=sandboxArchitecture(state);
+ return 'oilPressureSpec' in a?a.oilPressureSpec:null;
+}

@@ -616,5 +616,13 @@
   "text.sandbox.cooling.fanBenchHot": "Сухой термомакет прогрет. Проверь контакт омметром.",
   "text.sandbox.cooling.fanBenchCold": "Сухой термомакет остыл.",
   "text.sandbox.cooling.rpRoute": "Термостат управляет потоком жидкости; электровентилятор включается термовыключателем у радиатора. Представлена одна эффективная ступень.",
-  "text.sandbox.cooling.rpNote": "Ускоренная шкала тепла модели, не °C и не заводские пороги. Реальный горячий контур не открывают."
+  "text.sandbox.cooling.rpNote": "Ускоренная шкала тепла модели, не °C и не заводские пороги. Реальный горячий контур не открывают.",
+  "text.sandbox.oil.pressureF22": "F22 · низкий порог",
+  "text.sandbox.oil.pressureF1": "F1 · высокий порог",
+  "text.sandbox.oil.pressureComplaint": "Мигает лампа давления масла",
+  "text.sandbox.oil.pressureInitial": "На холостых лампа гаснет, на оборотах мигает и звучит зуммер. Проверь на виртуальной модели.",
+  "text.sandbox.oil.pressureComplete": "Контроль давления и сигнализация исправны. +100 XP · 1500 ₽",
+  "text.sandbox.oil.pressureNotReady": "Сигнализация давления не прошла контроль в двух режимах.",
+  "text.sandbox.oil.pressureBenchA": "Датчик давления · контакт",
+  "text.sandbox.oil.pressureBenchB": "Датчик давления · корпус"
 }

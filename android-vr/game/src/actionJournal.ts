@@ -237,6 +237,9 @@ export function createActionJournal(){
      else if(labOpenCircuit(next.meter,fixture))detail.meterDisplay='OL';
      if(a.action.type==='record')detail.recorded=true;
     }
+    if(next&&a.action.type==='oil'&&a.action.action.type==='pressureObserve'&&next.oil?.pressure?.observed){
+     const sample=sandboxSnapshot(next).oilPressure;if(sample)detail.pressureDisplay={index:sample.pressure,warning:sample.warning,buzzer:sample.buzzer};
+    }
     append(mode,'action','sandboxWork',after,detail,feedback);return;
    }
    const detail:Data={action:selected(a),phaseBefore:before.phase,orderBefore:token(before.orderUid)||token(orderBySeed(before.seed)?.uid),outcome,...actionSource(source)};
