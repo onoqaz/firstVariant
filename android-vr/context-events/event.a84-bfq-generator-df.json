@@ -1,0 +1,15 @@
+{
+  "uid": "event.a84-bfq-generator-df",
+  "entity": "course.module-05",
+  "op": 2,
+  "state": "active",
+  "summary": "A84: BFQ — независимые DC/ток генератора и информационный DF/DFM, код 17911.",
+  "reason": "Руководство Škoda AVU/BFQ предписывает проверять проводку и генератор отдельно; HELLA объясняет DFM. AS-PL подтверждает совместимый 90 А Bosch, не единственную комплектацию.",
+  "ref": "82ee638f6267956998c2d093363a32057ef62aa8",
+  "related": [
+    "vehicle.model.skoda-octavia-a4-bfq",
+    "sandbox.skodaBfq.df.monitorWire"
+  ],
+  "next": "Совместный релиз: M05 заголовок «Octavia BFQ: сигнал нагрузки генератора DF/DFM» и фраза «Исправная зарядка не доказывает исправность сигнала нагрузки.»",
+  "at": "2027-01-02T13:15:00Z"
+}
