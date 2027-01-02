@@ -1,10 +1,11 @@
 {
   "schema": 1,
-  "profile": "W236-sculpted-shell",
+  "profile": "W237-renderer-hit-proxy",
   "families": {},
   "systems": {
-    "sandbox-ke": ["all"],
-    "visual-profiles": ["all"]
+    "world": ["all"],
+    "visual-profiles": ["all"],
+    "course-route": ["all"]
   },
   "smoke": true,
   "course": "none"

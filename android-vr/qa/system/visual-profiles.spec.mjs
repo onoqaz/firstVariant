@@ -21,7 +21,7 @@ test('Visual profiles: canonical cars at declared physical viewpoints',async({pa
  expect(await page.evaluate(()=>window.contactDebug.listVisualPresets())).toEqual(Object.keys(presets));
  expect(await page.evaluate(()=>{try{window.contactDebug.selectVisualPreset('unknown-view');return false;}catch{return true;}})).toBe(true);
  let captured=0,episodes=0,viewSize=null;
- const roofMin={},rearMin={};
+ const roofMin={},rearMin={},renderSamples=[];
  for(const uid of fixtures){
   const order=source('entities/orders/'+uid+'.json'),vehicle=source('entities/vehicles/'+order.vehicleUid+'.json');
   const model=models[vehicle.modelUid],profile=model.bodyProfile;
@@ -42,6 +42,13 @@ test('Visual profiles: canonical cars at declared physical viewpoints',async({pa
    const frame=await page.evaluate(()=>window.contactDebug.visualSnapshot());
    expect(frame.bodyProfile).toBe(profile);
    expect(frame.frame).toBeGreaterThan(lastFrame);lastFrame=frame.frame;
+   const {normal,withHitProxies}=frame.render;
+   for(const sample of [normal,withHitProxies]){
+    expect(sample.calls).toBeGreaterThan(0);expect(sample.triangles).toBeGreaterThan(0);expect(sample.submitMs).toBeGreaterThanOrEqual(0);
+   }
+   expect(normal.calls).toBeLessThanOrEqual(withHitProxies.calls);
+   expect(normal.triangles).toBeLessThanOrEqual(withHitProxies.triangles);
+   renderSamples.push({model:model.visualStyle,view:id,normal,withHitProxies});
    for(let i=0;i<3;i++)expect(frame.position[i]).toBeCloseTo(preset.position[i],3);
    expect(frame.yaw).toBeCloseTo(preset.yaw,3);expect(frame.pitch).toBeCloseTo(preset.pitch,3);
    expect(frame.viewport.width).toBeGreaterThan(300);expect(frame.viewport.height).toBeGreaterThan(200);
@@ -76,6 +83,8 @@ test('Visual profiles: canonical cars at declared physical viewpoints',async({pa
  expect(episodes).toBe(fixtures.length);expect(captured).toBe(fixtures.length*Object.keys(presets).length);
  expect(await playerSlots(page)).toEqual(initialSlots);
  testInfo.annotations.push({type:'visual-profile-views',description:String(captured)},{type:'visual-profile-fixtures',description:String(episodes)});
+ expect(renderSamples.some(r=>r.normal.calls<r.withHitProxies.calls)).toBe(true);
+ await testInfo.attach('renderer-proxy-ab',{body:JSON.stringify(renderSamples,null,2),contentType:'application/json'});
  expect(errors).toEqual([]);
 });
 

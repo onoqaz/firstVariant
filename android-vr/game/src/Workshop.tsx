@@ -104,6 +104,9 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   renderer.domElement.dataset.spawn=spawn;renderer.domElement.dataset.zoneUid=zoneUid(start.z,start.x);
   let yaw=start.yaw,pitch=start.pitch;camera.rotation.order='YXZ'; camera.rotation.set(pitch,yaw,0);
   let visualSelection:{id:DebugVisualPresetId;frame:number}|null=null,visualResult:DebugVisualSnapshot|null=null,visualSerial=0;
+  // Raycast-only proxies never enter the normal camera render list. Their
+  // geometry/transform remain available to the same physical picker.
+  const HIT_PROXY_LAYER=1;
   const targetList:Target[]=[];const pointPositions=new Map<Point,T.Vector3>();const occluders:T.Object3D[]=[]; const palette={
    wall:'#a8aaa0',floor:'#686f71',dark:'#30373a',steel:'#5c7278',blue:'#365b72',orange:'#d59b43',black:'#20272b',
   };
@@ -139,7 +142,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
     const scale=precision?visualScale*.44:visualScale*(color==='#e9bb68'&&visualScale>=.85 ? .65 : .78);
     const ring=new T.Mesh(new T.RingGeometry(.13,.16,20),new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity:.78,depthWrite:false}));
     a.add(ring);a.scale.setScalar(scale);
-    const hit=new T.Mesh(new T.SphereGeometry(hitRadius,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(a.position);scene.add(hit);
+    const hit=new T.Mesh(new T.SphereGeometry(hitRadius,8,8),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.layers.set(HIT_PROXY_LAYER);hit.position.copy(a.position);scene.add(hit);
     targetList.push({mesh:hit,id,label,marker:{visual:a,ring,color}});if(id in POINTS)pointPositions.set(id as Point,a.position.clone());return a;
   };
   const register=(mesh:T.Object3D,id:InteractId,label:string)=>targetList.push({mesh,id,label});
@@ -619,7 +622,7 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   // Renderer resize and camera controls.
   const resize=()=>{const w=Math.max(el.clientWidth,1),h=Math.max(el.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(debugVisualRef&&visualResult){visualResult=null;delete renderer.domElement.dataset.visualPreset;delete renderer.domElement.dataset.visualFrame;}};
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
-  const ray=new T.Raycaster(), keys=new Set<string>();let down=false,lastX=0,lastY=0,dragged=false,dragDistance=0;
+  const ray=new T.Raycaster(), keys=new Set<string>();ray.layers.enable(HIT_PROXY_LAYER);let down=false,lastX=0,lastY=0,dragged=false,dragDistance=0;
   let current:Target|undefined;let sandboxNear:boolean|undefined;let lastAim='',focusedMarker:MarkerCue|undefined;
   const markerOffset=new T.Vector3();
   const setMarkerFocus=(cue:MarkerCue|undefined)=>{if(cue===focusedMarker)return;if(focusedMarker){focusedMarker.ring.material.color.set(focusedMarker.color);focusedMarker.ring.material.opacity=.78;}focusedMarker=cue;if(cue){cue.ring.material.color.set('#ffffff');cue.ring.material.opacity=1;}};
@@ -839,12 +842,26 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    if(near!==sandboxNear){sandboxNear=near;sandboxFocusRef.current?.(near);}
 const label=current?.label||'';if(label!==lastAim){lastAim=label;setAim(label);}
    acc+=dt;if(acc>.3){acc=0;renderer.domElement.dataset.position=camera.position.toArray().map(x=>x.toFixed(2)).join(',');renderer.domElement.dataset.yaw=yaw.toFixed(4);renderer.domElement.dataset.pitch=pitch.toFixed(4);}
+   // Only a named debug capture performs the matched baseline submission;
+   // normal play submits just one frame. Draw statistics are renderer counts,
+   // CPU submission wall time is not GPU frame time or device FPS.
+   const measureVisual=!!debugVisualRef&&!!visualSelection&&!visualResult;
+   const renderSample=(started:number)=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,submitMs:rounded(performance.now()-started)});
+   let withHitProxies:ReturnType<typeof renderSample>|undefined;
+   if(measureVisual){
+    camera.layers.enable(HIT_PROXY_LAYER);
+    const started=performance.now();
+    try{renderer.render(scene,camera);withHitProxies=renderSample(started);}
+    finally{camera.layers.disable(HIT_PROXY_LAYER);}
+   }
+   const renderStarted=measureVisual?performance.now():0;
    renderer.render(scene,camera);renderer.domElement.dataset.ready='true';
-   if(debugVisualRef&&visualSelection&&!visualResult){
+   if(debugVisualRef&&visualSelection&&!visualResult&&withHitProxies){
+    const normalRender=renderSample(renderStarted);
     const c=renderer.domElement;
     visualResult={preset:visualSelection.id,frame:visualSelection.frame,position:camera.position.toArray().map(rounded),yaw:rounded(yaw),pitch:rounded(pitch),
      bodyProfile:c.dataset.carBodyProfile??'',viewport:{width:c.clientWidth,height:c.clientHeight,canvasWidth:c.width,canvasHeight:c.height},
-     bounds:{overall:measuredBounds(car),roof:measuredBounds(roofPaint),rearCabin:measuredBounds(rearCabin)}};
+     bounds:{overall:measuredBounds(car),roof:measuredBounds(roofPaint),rearCabin:measuredBounds(rearCabin)},render:{normal:normalRender,withHitProxies}};
     c.dataset.visualPreset=visualSelection.id;c.dataset.visualFrame=String(visualSelection.frame);
    }
    raf=requestAnimationFrame(tick);

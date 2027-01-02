@@ -163,5 +163,13 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const tdHeading=material.getByRole('heading',{name:'KE-Jetronic: сигнал TD и реле бензонасоса',exact:true});
  await tdHeading.scrollIntoViewIfNeeded();await expect(tdHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Наличие искры не подтверждает, что сигнал оборотов дошёл до потребителя');
  await testInfo.attach('m23-ke-td',{body:await page.screenshot(),contentType:'image/png'});
+ await page.getByTestId('course-reader-back').tap({timeout:15000});
+ await page.locator('.course-panel .archive-order[data-module-id="21"] > button').tap({timeout:15000});
+ await page.getByTestId('course-read-open-21').tap({timeout:15000});
+ await expect(material).toHaveAttribute('data-module-id','21');
+ const hysteresisHeading=material.getByRole('heading',{name:'Термовыключатель: порог и гистерезис',exact:true});
+ await hysteresisHeading.scrollIntoViewIfNeeded();await expect(hysteresisHeading).toBeVisible();
+ await expect(material.getByTestId('course-source-text')).toContainText('В промежутке между порогами результат зависит от предшествующего состояния');
+ await testInfo.attach('m21-thermal-switch',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

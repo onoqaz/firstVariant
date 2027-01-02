@@ -1,0 +1,12 @@
+{
+  "uid": "event.w237-render-hit-layer",
+  "entity": "work.game.declarative-ecs",
+  "op": 2,
+  "state": "active",
+  "summary": "Raycast-only слой невидимых сфер и измерение draw calls/triangles в прежней визуальной серии.",
+  "reason": "Прозрачные opacity=0 сферы ранее включались в render list; обычный camera pass не нуждается в них.",
+  "ref": "628fade563bd2fc9e8ac84628b1af027ea27ad5f",
+  "related": ["event.w236-sculpted-shell"],
+  "next": "Сравнить matched debug baseline/normal, затем отобрать следующий кандидат по фактической цене.",
+  "at": "2027-01-02T06:24:00Z"
+}
