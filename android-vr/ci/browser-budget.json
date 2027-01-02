@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "profile": "W224-sandbox-vehicle-profile",
+  "profile": "W225-rp-mono-architecture",
   "families": {},
   "systems": {
+    "course-route": ["all"],
     "sandbox-focused": [
       "all"
     ]

@@ -631,6 +631,24 @@
       "chargeFault": null,
       "lampFault": null,
       "vehicleModelUid": "vehicle.model.vaz-21011"
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.passatB3.noStart.centralInjector",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
+      "centralInjectorOpen": true
     }
   ],
   "nodes": {
@@ -963,6 +981,10 @@
     "vehicle.model.vaz-21011": {
       "architecture": "classic-carburetor",
       "labelTextUid": "text.sandbox.model.vaz-21011.label"
+    },
+    "vehicle.model.vw-passat-b3-rp": {
+      "architecture": "mono-jetronic",
+      "labelTextUid": "text.sandbox.model.vw-passat-b3-rp.label"
     }
   },
   "architectures": {
@@ -984,6 +1006,21 @@
       "lighting": "direct-switch",
       "cooling": "mechanical-fan",
       "source": "https://djvu.online/file/jQHLAVTecuWlG"
+    },
+    "mono-jetronic": {
+      "fuelUid": "fuel.central-injection",
+      "ignitionUid": "ignition.electronic-distributor",
+      "systems": [
+        "starting",
+        "ignition",
+        "mechanical",
+        "fuel",
+        "air"
+      ],
+      "charging": "unmodelled",
+      "lighting": "unmodelled",
+      "cooling": "unmodelled",
+      "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1"
     }
   }
 }

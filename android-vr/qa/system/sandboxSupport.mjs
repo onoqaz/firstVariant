@@ -2,7 +2,7 @@ import {expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {aimAndUseFast,walkToFast,aimAndUseTouch,walkToTouch,aimAtTouch,aimAtFast} from '../family/spatial.mjs';
 const data=JSON.parse(readFileSync(new URL('../../game/src/data/entities/worldObjects.json',import.meta.url),'utf8'))['world.object.sandboxVehicle'].fixedAnchor;
-const profiles=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8')).modelProfiles;
+const sandbox=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8')),profiles=sandbox.modelProfiles;
 const texts={...JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.world.json',import.meta.url),'utf8')),...JSON.parse(readFileSync(new URL('../../game/src/data/text/ru.vehicles.json',import.meta.url),'utf8'))};
 export async function openCar(page,touch=false,complaint='Не заводится',capture,modelUid='vehicle.model.vaz-2101'){
  const title=texts[profiles[modelUid].labelTextUid];await expect(page.getByTestId('workshop-canvas')).toHaveAttribute('data-sandbox-model',modelUid);
@@ -16,7 +16,7 @@ export async function openCar(page,touch=false,complaint='Не заводитс�
  await expect(id('sandbox-complaint')).toHaveText(complaint);
  await expect(id('sandbox-vehicle')).toHaveAttribute('data-model',modelUid);
  const zones=['starting','ignition','fuel','mechanical','charging','lighting','air','oil','cooling'];
- for(const k of zones)await expect(id('sandbox-zone-'+k)).toBeVisible();
+ for(const k of zones){const target=id('sandbox-zone-'+k);if(sandbox.architectures[profiles[modelUid].architecture].systems.includes(k))await expect(target).toBeVisible();else await expect(target).toHaveCount(0);}
 }
 
 export async function sandboxReady(page,debug=false){

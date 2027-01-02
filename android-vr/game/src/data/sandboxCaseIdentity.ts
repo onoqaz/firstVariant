@@ -60,3 +60,5 @@ export function resolveSandboxIdentity(raw:unknown):{caseUid:string;index:number
  const entry=sandboxCaseEntry(uid);
  return entry?{caseUid:entry.row.uid,index:entry.index}:null;
 }
+
+export const sandboxUsesMono=(s?:CaseSelection)=>sandboxArchitecture(s).fuelUid==='fuel.central-injection';

@@ -11,11 +11,11 @@ export type InjectorAction={type:'take'|'return'|'attach'|'pulse'|'detach'|'repl
 export const isInjectorCase=(f:Fault)=>!!profiles[f];
 export const injectorInitial=():InjectorWork=>({held:false,target:null,connected:false,pulsed:false,serviced:[]});
 export const injectorOpen=(w:InjectorWork)=>w.target!==null;
-export const injectorResolved=(w:InjectorWork,fault?:Fault)=>w.serviced.includes(injectorProfile(fault).failedCylinder);
+export const injectorResolved=(w:InjectorWork,fault?:Fault,faulted=true)=>!faulted||w.serviced.includes(injectorProfile(fault).failedCylinder);
 export const injectorResult=(s:Pick<GameState,'lights'|'isolated'|'injectorWork'|'variant'>):'stopped'|'rough'|'cranking'|'running'=>!s.lights||s.isolated||!s.injectorWork||injectorOpen(s.injectorWork)?'stopped':injectorResolved(s.injectorWork,s.variant)?'running':isCentralInjector(s.variant)?'cranking':'rough';
 export const injectorResultText={stopped:'Двигатель остановлен',rough:'Двигатель работает с пропусками',cranking:'Стартер крутит, двигатель не запускается',running:'Двигатель работает ровно'};
-export const injectorPulse=(w:InjectorWork,fault?:Fault)=>!w.connected||!w.pulsed?'idle':w.target===injectorProfile(fault).failedCylinder&&!injectorResolved(w,fault)?'open':'click';
-export function injectorReduce(w:InjectorWork,a:InjectorAction,safe:boolean,fault?:Fault){
+export const injectorPulse=(w:InjectorWork,fault?:Fault,faulted=true)=>!w.connected||!w.pulsed?'idle':w.target===injectorProfile(fault).failedCylinder&&!injectorResolved(w,fault,faulted)?'open':'click';
+export function injectorReduce(w:InjectorWork,a:InjectorAction,safe:boolean,fault?:Fault,faulted=true){
  const profile=injectorProfile(fault),reply=(message:string,state=w)=>({message,state});
  if(a.type==='take')return reply('Тестер форсунок взят.',{...w,held:true});
  if(a.type==='return')return w.connected?reply('Сначала отсоедини тестер.'):reply('Тестер убран.',{...w,held:false});
@@ -23,7 +23,7 @@ export function injectorReduce(w:InjectorWork,a:InjectorAction,safe:boolean,faul
  if(a.type==='disconnect'){if(w.target!==null||!profile.cylinders.includes(a.cylinder))return reply('Сначала восстанови предыдущее соединение.');return reply('Штатный разъём отсоединён.',{...w,target:a.cylinder,pulsed:false});}
  if(w.target===null)return reply('Сначала отсоедини разъём выбранной форсунки.');
  if(a.type==='attach')return !w.held?reply('Возьми тестер.'):reply('Тестер подключён к изолированной форсунке.',{...w,connected:true,pulsed:false});
- if(a.type==='pulse'){if(!w.connected)return reply('Подключи тестер к форсунке.');const state={...w,pulsed:true};return reply(injectorPulse(state,fault)==='click'?'Щелчок: электрический отклик есть. Расход не проверен.':'Отклика нет: проверь электрическую часть.',state);}
+ if(a.type==='pulse'){if(!w.connected)return reply('Подключи тестер к форсунке.');const state={...w,pulsed:true};return reply(injectorPulse(state,fault,faulted)==='click'?'Щелчок: электрический отклик есть. Расход не проверен.':'Отклика нет: проверь электрическую часть.',state);}
  if(a.type==='detach')return reply('Тестер отсоединён.',{...w,connected:false,pulsed:false});
  if(w.connected)return reply('Сначала отсоедини тестер.');
  if(a.type==='replace')return reply('Совместимая деталь установлена, разъём восстановлен.',{...w,target:null,pulsed:false,serviced:[...new Set([...w.serviced,w.target])]});

@@ -224,6 +224,7 @@
     "lightSwitch"
   ],
   "sandboxActions": [
+    "injector",
     "enter",
     "next",
     "retry",

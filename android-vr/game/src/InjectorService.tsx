@@ -1,9 +1,9 @@
 import type {KeyboardEvent} from 'react';
 import type {GameState,Action,Fault} from './model';
 import {injectorCommand} from './vehicleCommands';
-import {injectorProfile,injectorOpen,injectorResult,injectorResultText,injectorPulse,type InjectorAction} from './injectorWork';
-export function InjectorRail({state:s,fault,choose}:{state?:GameState;fault?:Fault;choose?:(n:number)=>void}){
- const w=s?.injectorWork,can=!!choose&&s?.phase!=='done',profile=injectorProfile(s?.variant??fault);
+import {injectorProfile,injectorOpen,injectorResult,injectorResultText,injectorPulse,type InjectorAction,type InjectorWork} from './injectorWork';
+export function InjectorRail({state:s,fault,choose,work}:{state?:GameState;fault?:Fault;choose?:(n:number)=>void;work?:InjectorWork}){
+ const w=work??s?.injectorWork,can=!!choose&&s?.phase!=='done',profile=injectorProfile(s?.variant??fault);
  if(profile.kind==='central'){
   const open=w?.target===1;
   return <svg viewBox="0 0 340 228" className="harness-route" aria-label="Единая центральная форсунка над дросселем">
@@ -24,12 +24,17 @@ export function InjectorService({state:s,run}:{state:GameState;run:(a:Action)=>v
  return <section className="card" data-testid="injector-service"><h3>{profile.title}</h3><div className="task" data-testid="injector-output" data-state={result}><b>{injectorResultText[result]}</b></div>
  {active&&<div className="control-grid"><button data-testid="injector-crank" disabled={command.disabled} aria-pressed={command.pressed} onClick={()=>run(command.action)}>{command.label}</button><button data-testid="injector-power" disabled={s.lights||injectorOpen(w)} onClick={()=>run({type:'isolate'})}>{s.isolated?'Подключить питание цепи':'Отключить питание цепи'}</button></div>}
  <InjectorRail state={s} choose={n=>go({type:'disconnect',cylinder:n})}/>
- {active&&<><div className="task"><b>Тестер форсунок</b><svg viewBox="0 0 300 105" className="harness-route" aria-label="Тестер и его соединитель"><rect x="10" y="10" width="130" height="85" rx="9" fill="#a67b42" stroke="#e5ce89"/><rect x="22" y="24" width="106" height="32" rx="5" fill="#263b36"/><circle cx="39" cy="40" r="8" fill={pulse==='click'?'#62d5a0':pulse==='open'?'#e67565':'#64736b'} stroke="#aabbab"/><text x="54" y="44" fontSize="12" fill="#e8eadb">{pulse==='click'?'ЩЕЛЧОК':pulse==='open'?'НЕТ ОТКЛИКА':'ГОТОВ'}</text><rect x="38" y="65" width="73" height="18" rx="4" fill="#574b34"/><text x="74" y="78" fontSize="10" textAnchor="middle" fill="#f0e4ca">ИМПУЛЬС</text><path d={w.connected?'M140 58Q180 95 230 50H265':'M140 58Q180 95 230 75'} fill="none" stroke="#b5c4b8" strokeWidth="4"/><rect x="230" y={w.connected?38:63} width="33" height="24" rx="4" fill="#697d74" stroke="#b7c8b9"/>{w.connected&&<rect x="265" y="28" width="25" height="44" rx="5" fill="#adbbab"/>}<text x="205" y="19" fontSize="11" fill="#e6eadf">{w.connected?'Соединён':'Разъединён'}</text></svg>
+ <InjectorToolWork work={w} fault={s.variant} active={active} go={go}/>
+ <div role="status" className="message" data-testid="message">{s.message}</div>
+ <p className="tiny">{profile.fixture} Топливо и давление отсутствуют. <a href={profile.source} target="_blank" rel="noreferrer">{profile.sourceLabel}</a>.</p></section>;
+}
+
+export function InjectorToolWork({work:w,fault,active,go,faulted=true}:{work:InjectorWork;fault?:Fault;faulted?:boolean;active:boolean;go:(a:InjectorAction)=>void}){
+ const pulse=injectorPulse(w,fault,faulted),profile=injectorProfile(fault);
+ return <> {active&&<><div className="task"><b>Тестер форсунок</b><svg viewBox="0 0 300 105" className="harness-route" aria-label="Тестер и его соединитель"><rect x="10" y="10" width="130" height="85" rx="9" fill="#a67b42" stroke="#e5ce89"/><rect x="22" y="24" width="106" height="32" rx="5" fill="#263b36"/><circle cx="39" cy="40" r="8" fill={pulse==='click'?'#62d5a0':pulse==='open'?'#e67565':'#64736b'} stroke="#aabbab"/><text x="54" y="44" fontSize="12" fill="#e8eadb">{pulse==='click'?'ЩЕЛЧОК':pulse==='open'?'НЕТ ОТКЛИКА':'ГОТОВ'}</text><rect x="38" y="65" width="73" height="18" rx="4" fill="#574b34"/><text x="74" y="78" fontSize="10" textAnchor="middle" fill="#f0e4ca">ИМПУЛЬС</text><path d={w.connected?'M140 58Q180 95 230 50H265':'M140 58Q180 95 230 75'} fill="none" stroke="#b5c4b8" strokeWidth="4"/><rect x="230" y={w.connected?38:63} width="33" height="24" rx="4" fill="#697d74" stroke="#b7c8b9"/>{w.connected&&<rect x="265" y="28" width="25" height="44" rx="5" fill="#adbbab"/>}<text x="205" y="19" fontSize="11" fill="#e6eadf">{w.connected?'Соединён':'Разъединён'}</text></svg>
  <p className="tiny">{w.held?'Тестер в руках':'Тестер в сумке'}</p>
  {w.target!==null&&<><p>{profile.kind==='central'?'Центральная форсунка':'Форсунка '+w.target} · штатный разъём снят</p><div className="control-grid"><button data-testid="injector-connect" disabled={!w.held||w.connected} onClick={()=>go({type:'attach'})}>Подключить тестер</button><button data-testid="injector-pulse" disabled={!w.connected} onClick={()=>go({type:'pulse'})}>Подать импульс</button><button data-testid="injector-detach" disabled={!w.connected} onClick={()=>go({type:'detach'})}>Отсоединить тестер</button></div></>}
  <div className="lcd" data-testid="injector-reading" data-state={pulse} style={{fontSize:18,whiteSpace:'normal'}}>{pulse==='click'?'Щелчок · отклик есть':pulse==='open'?'Отклика нет':'— —'}</div>
  <p className="tiny">Только электрический отклик на виртуальном сухом адаптере. Щелчок не доказывает расход, герметичность или факел распыла.</p></div>
- {w.target!==null&&<div className="control-grid"><button data-testid="injector-replace" disabled={w.connected} onClick={()=>go({type:'replace'})}>Установить и соединить</button><button data-testid="injector-reconnect" disabled={w.connected} onClick={()=>go({type:'reconnect'})}>Соединить прежнюю</button></div>}</>}
- <div role="status" className="message" data-testid="message">{s.message}</div>
- <p className="tiny">{profile.fixture} Топливо и давление отсутствуют. <a href={profile.source} target="_blank" rel="noreferrer">{profile.sourceLabel}</a>.</p></section>;
+ {w.target!==null&&<div className="control-grid"><button data-testid="injector-replace" disabled={w.connected} onClick={()=>go({type:'replace'})}>Установить и соединить</button><button data-testid="injector-reconnect" disabled={w.connected} onClick={()=>go({type:'reconnect'})}>Соединить прежнюю</button></div>}</>}</>;
 }

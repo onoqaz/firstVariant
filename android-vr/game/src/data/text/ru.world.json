@@ -599,5 +599,6 @@
   "text.sandbox.airPressure.filter": "Перепад на фильтре",
   "text.sandbox.airPressure.exhaust": "Перед глушителем",
   "text.sandbox.airPressure.note": "Условные единицы, сравнивай при известном потоке и режиме. Это не давление в барах и не заводской допуск.",
-  "text.sandbox.airPressure.wait": "Выбери точку и режим в модели."
+  "text.sandbox.airPressure.wait": "Выбери точку и режим в модели.",
+  "text.sandbox.model.vw-passat-b3-rp.label": "Volkswagen Passat B3 · полигон Mono-Jetronic"
 }

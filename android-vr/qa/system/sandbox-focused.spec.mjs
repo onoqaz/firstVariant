@@ -89,3 +89,23 @@ test('Whole vehicle focused: second model and compound no-start',async({page},te
  await testInfo.attach('vaz-21011-independent-coil-test',{body:await page.screenshot(),contentType:'image/png'});
  await tap('lab-mode-off');await tap('sandbox-ignition-replacement');await tap('sandbox-ignition-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');await expect.poll(()=>page.evaluate(()=>window.contactDebug.status())).toMatchObject({activity:'sandbox',sandboxIndex:index,sandboxDone:true,xp:0,cash:0});expect(await playerSlots(page)).toEqual(slots);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle focused: RP central injection independent repair',async({page},testInfo)=>{
+ test.setTimeout(130000);page.setDefaultTimeout(15000);
+ const errors=watchErrors(page),{id,tap,state,message}=controls(page);
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const uid='vehicle.model.vw-passat-b3-rp',index=data.cases.findIndex(c=>c.uid==='sandbox.passatB3.noStart.centralInjector');
+ await debugCase(page,index,'Не заводится',uid,async()=>testInfo.attach('passat-world',{body:await page.screenshot(),contentType:'image/png'}));
+ const slots=await playerSlots(page);
+ await tap('sandbox-start');await state('cranking');await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await tap('sandbox-zone-ignition');await expect(id('sandbox-ignition-cap')).toHaveCount(0);await tap('sandbox-spark-1');await message('разряд в модели есть');
+ await tap('sandbox-zone-mechanical');await expect(id('sandbox-valve-cover')).toHaveCount(0);await tap('sandbox-compression-cylinder-1');await message('100%');
+ await tap('sandbox-zone-air');await tap('sandbox-air-cylinder-1');await message('100%');
+ await tap('sandbox-zone-fuel');await expect(id('sandbox-fuel-service')).toHaveCount(0);await tap('sandbox-fuel');await message('Подача к узлу впрыска есть');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('injector-cylinder-1');
+ await tap('bag-open-panel');await expect(id('bag-feeler')).toHaveCount(0);await tap('bag-injector');await tap('injector-connect');await tap('injector-pulse');await expect(id('injector-reading')).toHaveAttribute('data-state','open');
+ await testInfo.attach('passat-central-injector-test',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('injector-detach');await tap('injector-reconnect');await tap('sandbox-power');await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('injector-cylinder-1');await tap('injector-replace');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(slots);expect(errors).toEqual([]);
+});

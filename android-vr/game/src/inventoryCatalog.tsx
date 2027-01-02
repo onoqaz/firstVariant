@@ -7,6 +7,7 @@ import {harnessWorldActive,harnessWorldState} from './harnessWorld';
 import {CONNECTOR_TOOLS} from './DoorWork';
 import type {ConnectorTool} from './doorWork';
 import {KE_SERVICE} from './keWork';
+import {sandboxUsesMono} from './data/sandboxCaseIdentity';
 import type {SandboxView} from './SandboxVehicle';
 import {text} from './data/texts';
 import type {PresentationPort} from './data/presentationPort';
@@ -31,6 +32,11 @@ export function toolGroups(s:GameState,c:Context):ToolGroup[]{
    {id:'tracer',icon:'≋',label:text('text.sandbox.intake.tracerName'),held:q=>!!q.sandbox?.tracerHeld,action:h=>({type:'sandboxWork',action:{type:h?'returnTracer':'takeTracer'}})},
    {id:'strobe',icon:'↯',label:text('text.sandbox.timing.tool'),held:q=>!!q.sandbox?.timing?.held,action:h=>({type:'sandboxWork',action:{type:'timing',action:{type:h?'return':'take'}}})},
   ];
+  if(sandboxUsesMono(s.sandbox)){
+   const monoTools=core.filter(item=>item.id==='meter'||item.id==='tracer');
+   monoTools.push({id:'injector',icon:'⊙',label:'Тестер форсунок',held:q=>!!q.sandbox?.injector?.held,accessible:['Взять тестер','Убрать тестер'],disabled:!!s.sandbox.injector?.connected,action:h=>({type:'sandboxWork',action:{type:'injector',action:{type:h?'return':'take'}}})});
+   return [{id:'core',items:monoTools}];
+  }
   const harness:ToolDescriptor[]=c.sandboxView==='harness'&&s.sandbox.harness?HARNESS_TOOLS.filter(t=>s.sandbox!.harness!.work.phase==='locate'?['receiver','tester','cutters'].includes(t):!['receiver','tester'].includes(t)).map<ToolDescriptor>(t=>({
    id:'harness-'+t,icon:'⌁',label:HARNESS_TOOL_LABELS[t],held:q=>!!q.sandbox?.harness?.held&&q.sandbox.harness.work.tool===t,
    action:h=>({type:'sandboxWork',action:h?{type:'returnHarnessTool'}:{type:'harness',action:{type:'tool',tool:t}}})
