@@ -381,5 +381,24 @@
     "noteTextUid": "text.vehicle.model.nissan-qashqai-j10-mr20de.note",
     "historySource": "https://autocatalogarchive.com/wp-content/uploads/2025/03/Nissan-Qashqai-2008-UK.pdf#page=32",
     "diagnosticsTextUid": "text.vehicle.model.nissan-qashqai-j10-mr20de.diagnostics"
+  },
+  "vehicle.model.ford-focus-ii-hwda": {
+    "nameTextUid": "text.vehicle.model.ford-focus-ii-hwda.name",
+    "engineUid": "engine.ford-hwda",
+    "transmissionUid": "gearbox.ford-ib5",
+    "bodyProfile": "hatchback",
+    "visualStyle": "ford-focus-ii",
+    "compatibleFamilyUids": [
+      "family.charging-signal"
+    ],
+    "capabilities": {
+      "electrical": "12v",
+      "onboardDiagnostics": true,
+      "engineControlUnit": true,
+      "genericObd2": false
+    },
+    "noteTextUid": "text.vehicle.model.ford-focus-ii-hwda.note",
+    "historySource": "https://autocatalogarchive.com/wp-content/uploads/2018/02/Ford-Focus-2005-UK.pdf#page=32",
+    "diagnosticsTextUid": "text.vehicle.model.ford-focus-ii-hwda.diagnostics"
   }
 }

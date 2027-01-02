@@ -334,5 +334,14 @@
         "uid": "order.0049"
       }
     ]
+  },
+  {
+    "name": "smartcharge",
+    "spec": "smartcharge.spec.mjs",
+    "orders": [
+      {
+        "uid": "order.0053"
+      }
+    ]
   }
 ]

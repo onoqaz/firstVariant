@@ -1,0 +1,18 @@
+{
+  "uid": "event.w222-ford-smart-charge",
+  "entity": "work.vehicle-fleet",
+  "op": 2,
+  "state": "active",
+  "summary": "53-й заказ Ford Focus II HWDA, Smart Charge. Общий pulse profile и dry assembly, отдельные GENCOM/GENMON и резервный режим.",
+  "reason": "Уникальная архитектура зарядки, общий компонент с i-DSI/EGS; точный паспорт, без OEM распиновки или натурных процедур.",
+  "ref": "7f69bf1b737b0808cb0599cc9f6384b2552bfab2",
+  "related": [
+    "order.0053",
+    "order.0049",
+    "order.0046",
+    "course.module-05",
+    "work.game.declarative-ecs"
+  ],
+  "next": "Квалифицировать новый профиль и i-DSI, М05 и normal smoke; exact Pages.",
+  "at": "2027-01-02T00:04:08.340700+00:00"
+}

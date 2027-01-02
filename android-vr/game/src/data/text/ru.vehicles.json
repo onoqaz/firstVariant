@@ -142,5 +142,12 @@
   "text.engine.nissan-mr20de.service-source": "Nissan · система управления MR20DE",
   "text.vehicle.model.nissan-qashqai-j10-mr20de.name": "Nissan Qashqai J10 2.0 (2008)",
   "text.vehicle.model.nissan-qashqai-j10-mr20de.note": "Европейское исполнение 2008: передний привод, CVT с гидротрансформатором и блокировкой.",
-  "text.vehicle.model.nissan-qashqai-j10-mr20de.diagnostics": "RE0F10A: четыре обмотки шагового привода, независимые каналы команды и отношения. Сухой учебный макет; без заводской распиновки."
+  "text.vehicle.model.nissan-qashqai-j10-mr20de.diagnostics": "RE0F10A: четыре обмотки шагового привода, независимые каналы команды и отношения. Сухой учебный макет; без заводской распиновки.",
+  "text.ecu.ford-sigma-pcm.name": "Ford PCM · Duratec Sigma",
+  "text.gearbox.ford-ib5.name": "iB5 · МКПП 5 ступеней",
+  "text.engine.ford-hwda.name": "HWDA · 1.6 Duratec-16V Sigma",
+  "text.engine.ford-hwda.service-source": "Ford · система управления Sigma",
+  "text.vehicle.model.ford-focus-ii-hwda.name": "Ford Focus II 1.6 (2005)",
+  "text.vehicle.model.ford-focus-ii-hwda.note": "Европейское исполнение 2005: пятидверный хэтчбек, передний привод, МКПП iB5.",
+  "text.vehicle.model.ford-focus-ii-hwda.diagnostics": "Smart Charge (не 2.5 ST): отдельные GENCOM, GENMON и контроль напряжения АКБ. У HWDA одна катушка-блок и высоковольтные провода."
 }

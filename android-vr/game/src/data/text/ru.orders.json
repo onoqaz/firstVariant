@@ -87,5 +87,7 @@
   "text.complaint.dsgTravelContactOpen": "Коробка теряет передачи",
   "text.order.0051.quote": "То задняя пропадает, то шестая. Иногда всё опять работает.",
   "text.complaint.qashqaiCvtCoilOpen": "Обороты растут, разгон вялый",
-  "text.order.0052.quote": "На газ нажимаю, обороты растут, а разгон будто пропал."
+  "text.order.0052.quote": "На газ нажимаю, обороты растут, а разгон будто пропал.",
+  "text.complaint.fordSmartChargeCommandOpen": "Горит лампа АКБ",
+  "text.order.0053.quote": "Лампа аккумулятора горит, но машина заводится. Зарядка вроде есть."
 }

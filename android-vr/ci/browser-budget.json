@@ -1,10 +1,12 @@
 {
   "schema": 1,
-  "profile": "W221-nissan-cvt-stepper",
+  "profile": "W222-ford-smart-charge",
   "families": {
-    "idle": [
-      "order.0043",
-      "order.0052"
+    "smartcharge": [
+      "order.0053"
+    ],
+    "idsi": [
+      "order.0049"
     ]
   },
   "systems": {

@@ -91,5 +91,8 @@
   },
   "family.transmission-stepper": {
     "presentationId": "transmission-stepper"
+  },
+  "family.charging-signal": {
+    "presentationId": "charging-signal"
   }
 }

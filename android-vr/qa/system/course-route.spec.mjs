@@ -93,6 +93,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await figure.locator('.course-figure-image-scroll').scrollIntoViewIfNeeded();
  await testInfo.attach('course-figure-zoom-narrow',{body:await page.screenshot(),contentType:'image/png'});
  await figure.getByRole('button',{name:'Уменьшить',exact:true}).tap();
+ await expect(core).toContainText('Ford Focus II: Smart Charge и резервный режим');
+ const smartFig=core.locator('[data-course-figure="module_05/fig_07_ford_smart_charge.svg"]');await smartFig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>smartFig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ await smartFig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(smartFig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m05-smart-charge',{body:await page.screenshot(),contentType:'image/png'});await smartFig.getByRole('button',{name:'Уменьшить',exact:true}).tap();
  const sourceLink=core.getByRole('link',{name:'HELLA IBS 24 В',exact:true});
  const href='https://www.hella.com/resources-soe/assets/documents/2001_KI_Intelligenter_Batteriesensor_IBS_24V_FORVIA_HELLA_EN.pdf';
  await expect(sourceLink).toHaveAttribute('href',href);
@@ -128,10 +131,5 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await expect(page.getByTestId('course-coverage-summary')).toHaveText(evidence);
  await expect(page.locator('.status')).toContainText('0 XP');
  await testInfo.attach('first-reading-route',{body:await page.screenshot(),contentType:'image/png'});
- await page.getByRole('button',{name:/^Все \d+$/}).tap({timeout:15000});
- await page.locator('.course-panel .archive-order[data-module-id="08"] > button').tap({timeout:15000});
- await page.getByTestId('course-read-open-08').tap({timeout:15000});material=page.getByTestId('course-material');await expect(material).toHaveAttribute('data-module-id','08');
- const m23=material.getByTestId('course-source-text');await expect(m23).toContainText('Четыре обмотки с общей точкой');
- const fig=m23.locator('[data-course-figure="module_08/fig_07_stepper_common_point.svg"]');await fig.locator('img').scrollIntoViewIfNeeded();await expect.poll(()=>fig.locator('img').evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);await fig.getByRole('button',{name:'Увеличить',exact:true}).tap();await expect(fig.getByRole('button',{name:'Уменьшить',exact:true})).toBeVisible();await testInfo.attach('m08-stepper-common',{body:await page.screenshot(),contentType:'image/png'});
  expect(errors).toEqual([]);
 });

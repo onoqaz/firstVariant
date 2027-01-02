@@ -78,5 +78,10 @@
     "nameTextUid": "text.gearbox.nissan-re0f10a.name",
     "source": "https://sinref.ru/avtomobili/Nissan/001_00_Nissan_qashkai_07_10_manual_english/606.htm",
     "kind": "cvt"
+  },
+  "gearbox.ford-ib5": {
+    "nameTextUid": "text.gearbox.ford-ib5.name",
+    "kind": "manual",
+    "source": "https://workshop-manuals.com/ford/focus_2004.75_07.2004/mechanical_repairs/3_powertrain/308_manual_transmission-transaxle_clutch_and_transfer_case/308-03b_manual_transmission-transaxle_vehicles_with_5-speed_manual_transmission_%28ib5%29/specifications/"
   }
 }

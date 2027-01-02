@@ -62,5 +62,9 @@
   "ecu.nissan-mr20de-ecm": {
     "nameTextUid": "text.ecu.nissan-mr20de-ecm.name",
     "source": "https://www.jdmfsm.info/Auto/Japan/Nissan/Qashqai/J10%20Qashqai%20%282007%29/2007%20Qashqai%20J10%20Service%20Manual/ECM.pdf#page=23"
+  },
+  "ecu.ford-sigma-pcm": {
+    "nameTextUid": "text.ecu.ford-sigma-pcm.name",
+    "source": "https://workshop-manuals.com/ford/focus_2004.75_07.2004/mechanical_repairs/3_powertrain/303_engine/303-04a_fuel_charging_and_controls_1.4l_duratec-16v_%28sigma%29-1.6l_duratec-16v_%28sigma%29/description_and_operation/fuel_charging_and_controls/"
   }
 }

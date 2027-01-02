@@ -361,5 +361,23 @@
     "serviceSource": "https://www.jdmfsm.info/Auto/Japan/Nissan/Qashqai/J10%20Qashqai%20%282007%29/2007%20Qashqai%20J10%20Service%20Manual/ECM.pdf#page=23",
     "serviceSourceLabelTextUid": "text.engine.nissan-mr20de.service-source",
     "ecuUid": "ecu.nissan-mr20de-ecm"
+  },
+  "engine.ford-hwda": {
+    "nameTextUid": "text.engine.ford-hwda.name",
+    "fuelUid": "fuel.port-injection",
+    "ignitionUid": "ignition.wasted-spark-module",
+    "displacementCc": 1596,
+    "cylinders": 4,
+    "layout": "inline",
+    "powerKw": 74,
+    "torqueNm": 150,
+    "boreMm": 79,
+    "strokeMm": 81.4,
+    "compressionRatio": 11,
+    "source": "https://autocatalogarchive.com/wp-content/uploads/2018/02/Ford-Focus-2005-UK.pdf#page=32",
+    "dimensionsSource": "https://workshop-manuals.com/ford/focus_2004.75_07.2004/mechanical_repairs/3_powertrain/303_engine/303-01a_engine_1.4l_duratec-16v_%28sigma%29-1.6l_duratec-16v_%28sigma%29/specifications/",
+    "serviceSource": "https://workshop-manuals.com/ford/focus_2004.75_07.2004/mechanical_repairs/3_powertrain/303_engine/303-04a_fuel_charging_and_controls_1.4l_duratec-16v_%28sigma%29-1.6l_duratec-16v_%28sigma%29/description_and_operation/fuel_charging_and_controls/",
+    "serviceSourceLabelTextUid": "text.engine.ford-hwda.service-source",
+    "ecuUid": "ecu.ford-sigma-pcm"
   }
 }

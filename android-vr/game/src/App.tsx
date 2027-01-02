@@ -25,7 +25,7 @@ import ContactInspection from './ContactInspection';
 import {RelayUpgradeService} from './RelayUpgradeService';
 import {RELAY_UPGRADE} from './relayUpgrade';
 import {CkpService} from './CkpService';
-import {ckpProfile,isNissanCkp,isEgsSignalCase,isIdsiSignalCase,ckpMonitor,ckpHasMonitor,ckpPublicMonitor,ckpStatus,ckpPublicStatus} from './ckpWork';
+import {ckpProfile,isNissanCkp,isEgsSignalCase,isIdsiSignalCase,isSmartChargeCase,ckpMonitor,ckpHasMonitor,ckpPublicMonitor,ckpStatus,ckpPublicStatus} from './ckpWork';
 import {MappedCoolingService} from './MappedCoolingService';
 import {MAPPED,mappedStatus,mappedStatusText,mappedReading} from './mappedCooling';
 import {KeService} from './KeService';
@@ -481,9 +481,10 @@ export default function App(){
   {target:'fanService',detail:'fanService',label:'Осмотр блока реле вентилятора',available:inspectActive&&physicalFanWorkflow(s)},
   {target:'idleService',detail:'idleService',label:idleProfile(s.variant).label,available:inspectActive&&physicalIdleWorkflow(s)},
   {target:'vvtService',detail:'vvtService',label:'Осмотр клапана и муфты VVT',available:inspectActive&&physicalVvtWorkflow(s)},
+  {target:'smartChargeService',detail:'signalService',label:'Осмотр адаптера Smart Charge',available:inspectActive&&physicalCkpWorkflow(s)&&isSmartChargeCase(s.variant)},
   {target:'idsiService',detail:'signalService',label:'Осмотр учебного адаптера i-DSI',available:inspectActive&&physicalCkpWorkflow(s)&&isIdsiSignalCase(s.variant)},
   {target:'egsService',detail:'signalService',label:'Осмотр разъёма АКПП',available:inspectActive&&physicalCkpWorkflow(s)&&isEgsSignalCase(s.variant)},
-  {target:'ckpService',detail:'signalService',label:'Осмотр узла синхронизации',available:inspectActive&&physicalCkpWorkflow(s)&&!isNissanCkp(s.variant)&&!isEgsSignalCase(s.variant)&&!isIdsiSignalCase(s.variant)},
+  {target:'ckpService',detail:'signalService',label:'Осмотр узла синхронизации',available:inspectActive&&physicalCkpWorkflow(s)&&!isNissanCkp(s.variant)&&!isEgsSignalCase(s.variant)&&!isIdsiSignalCase(s.variant)&&!isSmartChargeCase(s.variant)},
   {target:'nissanCkpService',detail:'signalService',label:'Осмотр узла синхронизации',available:inspectActive&&physicalCkpWorkflow(s)&&isNissanCkp(s.variant)},
   {target:'mechanicalService',detail:'mechanicalService',label:'Независимый механический пост',available:inspectActive&&physicalSignalWorkflow(s)},
   {target:'mixtureService',detail:'mixtureService',label:'Осмотр впуска и подачи',available:inspectActive&&physicalMixtureWorkflow(s)},

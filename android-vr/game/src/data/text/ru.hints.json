@@ -188,5 +188,11 @@
   "text.hint.transmission-stepper.broad": "Команда шагов не доказывает движение.",
   "text.hint.transmission-stepper.method": "Сравни четыре обмотки отделённого макета и архив отношения.",
   "text.hint.transmission-stepper.retestBroad": "Исправная цепь не гарантирует гидравлический отклик.",
-  "text.hint.transmission-stepper.retestMethod": "После сборки сравни цель и фактическое отношение."
+  "text.hint.transmission-stepper.retestMethod": "После сборки сравни цель и фактическое отношение.",
+  "text.hint.charging-signal.goal": "Разберись, почему горит лампа АКБ при наличии напряжения.",
+  "text.hint.charging-signal.retestGoal": "Убедись, что управление зарядкой восстановлено.",
+  "text.hint.charging-signal.broad": "Напряжение само по себе не доказывает работу управления.",
+  "text.hint.charging-signal.method": "Сравни GENCOM на двух концах линии. GENMON — независимый сигнал.",
+  "text.hint.charging-signal.retestBroad": "Регулирование и лампа АКБ зависят от исправного обмена.",
+  "text.hint.charging-signal.retestMethod": "После сборки повтори архив в том же окне."
 }

@@ -442,7 +442,19 @@ export function addWorkshopVehicleShell(car:T.Group){
   const head=add(qashqaiTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.25,-.05).lineTo(.24,-.08).lineTo(.17,.12).lineTo(-.18,.16).closePath()),lamp.material,sign*.62,.79,2.07);head.scale.x=sign;
  }
  box(0,.49,-2.01,1.77,.22,.14,trim,qashqaiTrim);box(0,.83,-2.025,.53,.07,.025,bodyMaterial,qashqaiTrim);
- const setVisualStyle=(style:VehicleVisualStyle)=>{qashqaiTrim.visible=style==='nissan-qashqai-j10';foresterTrim.visible=style==='subaru-forester-shj';fitTrim.visible=style==='honda-fit-gd1';priusTrim.visible=style==='prius-nhw20';b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3',forester=style==='subaru-forester-shj';hoverTrim.visible=tall;const raise=tall?.52:forester?.36:qashqaiTrim.visible?.25:0;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;cheryTrim.visible=style==='chery-a15';
+ const focusTrim=new T.Group();focusTrim.name='ford-focus-ii-fascia';car.add(focusTrim);focusTrim.visible=false;
+ box(0,.50,2.04,1.74,.25,.13,bodyMaterial,focusTrim);
+ const intake=add(focusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.48,.09).lineTo(.48,.09).lineTo(.35,-.10).lineTo(-.35,-.10).closePath()),trim,0,.50,2.12);
+ box(0,.75,2.09,.69,.10,.045,trim,focusTrim);box(0,.80,2.119,.52,.035,.025,steel,focusTrim);
+ const badge=add(focusTrim,new T.SphereGeometry(.056,14,10),steel,0,.78,2.14);badge.scale.set(1,.64,.25);
+ for(const [sign,lamp] of [[-1,left],[1,right]] as const){
+  const head=add(focusTrim,new T.ShapeGeometry(new T.Shape().moveTo(-.24,-.06).lineTo(.24,-.09).lineTo(.21,.20).lineTo(-.14,.07).closePath()),lamp.material,sign*.61,.81,2.075);head.scale.x=sign;
+  box(sign*.74,.48,2.115,.15,.09,.025,trim,focusTrim);
+  box(sign*.76,1.20,-1.92,.16,.58,.07,rearLamp,focusTrim);box(sign*.76,1.23,-1.965,.12,.10,.03,reverseLamp,focusTrim);
+  box(sign*.88,.45,0,.045,.10,1.62,moulding,focusTrim);
+ }
+ box(0,.49,-2.04,1.74,.22,.13,bodyMaterial,focusTrim);box(0,.82,-2.10,.46,.10,.025,trim,focusTrim);
+ const setVisualStyle=(style:VehicleVisualStyle)=>{focusTrim.visible=style==='ford-focus-ii';qashqaiTrim.visible=style==='nissan-qashqai-j10';foresterTrim.visible=style==='subaru-forester-shj';fitTrim.visible=style==='honda-fit-gd1';priusTrim.visible=style==='prius-nhw20';b6Trim.visible=style==='passat-b6';w210Trim.visible=style==='mercedes-w210';const tall=style==='hover-h3',forester=style==='subaru-forester-shj';hoverTrim.visible=tall;const raise=tall?.52:forester?.36:qashqaiTrim.visible?.25:0;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;cheryTrim.visible=style==='chery-a15';
   genericTrim.visible=style==='generic';passatTrim.visible=style==='passat-b3';w201Trim.visible=style==='mercedes-w201';octaviaTrim.visible=style==='octavia-a4';vaz2111Trim.visible=style==='vaz-2111';nissanTrim.visible=style==='nissan-b14';toyotaTrim.visible=style==='toyota-ae111';cediaTrim.visible=style==='mitsubishi-cs5w';geelyTrim.visible=style==='geely-ck';
   if((style==='vaz-2101'||style==='vaz-21073')&&!classicTrims.has(style))classicTrims.set(style,addVazClassicVisual(car,left.material,right.material,style));
   for(const [id,group] of classicTrims)group.visible=id===style;
@@ -727,6 +739,18 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  coreBox(foresterCore,-.37,1.22,.67,.52,.09,.31,lid);
  // MR20DE transverse petrol layout: four individual coils, intake
  // runners and the closed CVT case beside the block. Stylised, not OEM positions.
+ const focusCore=new T.Group();focusCore.name='hwda-sigma-wasted-spark';g.add(focusCore);focusCore.visible=false;
+ coreBox(focusCore,-.14,.99,.94,.70,.24,.50,steel);coreBox(focusCore,-.14,1.15,.94,.65,.12,.44,aluminium);
+ coreBox(focusCore,-.14,1.24,.91,.62,.065,.36,dark);
+ coreBox(focusCore,-.47,1.24,.72,.17,.10,.14,dark);
+ for(const [i,x] of [-.36,-.20,-.04,.12].entries()){
+  const wire=new T.CatmullRomCurve3([new T.Vector3(-.47+i*.030,1.30,.74),new T.Vector3(x,1.34,.85),new T.Vector3(x,1.27,.94)]);
+  add(focusCore,new T.TubeGeometry(wire,12,.012,6,false),dark);
+  const runner=new T.CatmullRomCurve3([new T.Vector3(x,1.16,1.14),new T.Vector3(x,1.21,1.25),new T.Vector3(x,1.11,1.39)]);
+  add(focusCore,new T.TubeGeometry(runner,8,.034,8,false),dark);
+ }
+ coreBox(focusCore,.33,.99,.91,.29,.24,.39,aluminium);
+ for(const z of [.78,.88,.98,1.08])coreBox(focusCore,.44,1.10,z,.035,.07,.026,steel);
  const qashqaiCore=new T.Group();qashqaiCore.name='mr20de-mpi-cop-cvt';g.add(qashqaiCore);qashqaiCore.visible=false;
  coreBox(qashqaiCore,-.16,.99,.94,.68,.22,.48,steel);
  coreBox(qashqaiCore,-.16,1.15,.94,.64,.12,.46,aluminium);
@@ -756,5 +780,5 @@ export function addEngineBayVisual(car:T.Group,body:T.Material){
  box(-.63,1.02,1.27,.32,.17,.32,dark);
  box(-.63,1.116,1.27,.34,.035,.34,lid);
  box(-.63,1.144,1.27,.23,.019,.10,brass);
- return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';const forester=style==='subaru-forester-shj',qashqai=style==='nissan-qashqai-j10';foresterCore.visible=forester;qashqaiCore.visible=qashqai;const fit=style==='honda-fit-gd1',prius=style==='prius-nhw20',b6=style==='passat-b6';fitCore.visible=fit;priusCore.visible=prius;for(const part of batteryParts)part.visible=!prius;b6Core.visible=b6;w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!qashqai&&!forester&&!fit&&!prius&&!b6&&!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
+ return (style:VehicleVisualStyle)=>{const rp=style==='passat-b3',ke=style==='mercedes-w201',bfq=style==='octavia-a4',vaz=style==='vaz-2111',nissan=style==='nissan-b14',toyota=style==='toyota-ae111',cedia=style==='mitsubishi-cs5w',geely=style==='geely-ck',chery=style==='chery-a15',hover=style==='hover-h3',w210=style==='mercedes-w210';const forester=style==='subaru-forester-shj',qashqai=style==='nissan-qashqai-j10';const focus=style==='ford-focus-ii';focusCore.visible=focus;foresterCore.visible=forester;qashqaiCore.visible=qashqai;const fit=style==='honda-fit-gd1',prius=style==='prius-nhw20',b6=style==='passat-b6';fitCore.visible=fit;priusCore.visible=prius;for(const part of batteryParts)part.visible=!prius;b6Core.visible=b6;w210Core.visible=w210;hoverCore.visible=hover;cheryCore.visible=chery;genericCore.visible=!focus&&!qashqai&&!forester&&!fit&&!prius&&!b6&&!w210&&!hover&&!chery&&!rp&&!ke&&!bfq&&!vaz&&!nissan&&!toyota&&!cedia&&!geely;rpCore.visible=rp;keCore.visible=ke;bfqCore.visible=bfq;vazCore.visible=vaz;nissanCore.visible=nissan;toyotaCore.visible=toyota;cediaCore.visible=cedia;geelyCore.visible=geely;};
 }

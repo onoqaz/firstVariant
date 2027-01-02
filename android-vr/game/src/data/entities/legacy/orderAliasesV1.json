@@ -258,5 +258,10 @@
     "seed": 51,
     "caseId": "L2-CVT-A",
     "fault": "qashqaiCvtCoilOpen"
+  },
+  "order.0053": {
+    "seed": 52,
+    "caseId": "L2-SCG-A",
+    "fault": "fordSmartChargeCommandOpen"
   }
 }
