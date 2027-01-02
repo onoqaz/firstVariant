@@ -226,6 +226,7 @@
   "sandboxActions": [
     "chargeLoad",
     "rpmPath",
+    "keRelay",
     "injector",
     "enter",
     "next",

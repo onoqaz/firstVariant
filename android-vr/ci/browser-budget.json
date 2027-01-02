@@ -1,12 +1,11 @@
 {
   "schema": 1,
-  "profile": "W231-w201-ke",
+  "profile": "W232-ke-relay",
   "families": {"ke": ["order.0037"]},
   "systems": {
     "course-route": ["all"],
     "sandbox-ke": ["all"],
-    "sandbox-focused": ["all"],
-    "sandbox-lighting": ["rp-fuse", "fuse"]
+    "sandbox-focused": ["all"]
   },
   "smoke": true,
   "course": "none"

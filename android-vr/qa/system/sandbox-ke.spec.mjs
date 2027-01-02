@@ -28,3 +28,31 @@ test('Mercedes W201 KE: cold start, hot pressure loss and independent repair',as
  await start('running');await reading(100);await gauge();await tap('bag-open-panel');await tap('bag-ke');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Горячий пуск восстановлен');await expect(id('sandbox-done')).toContainText('без награды');
  expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Mercedes W201 KE: pump relay output independent from TD',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),{id,tap,state,message}=sandboxControls(page);
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.w201.noStart.pumpRelay');
+ await debugSandboxCase(page,index,'Не заводится','vehicle.model.mb-w201-190e');const normal=await playerSlots(page);
+ await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-zone-ignition');await tap('sandbox-spark-1');await message('разряд в модели есть');
+ await tap('bag-open-panel');await tap('bag-ckp-scope');await tap('ckp-point-sensor');await tap('ckp-point-ecu');
+ const samples=async lead=>(await id('ckp-trace-'+lead).getAttribute('d')).match(/\d+\.\d+ \d+\.\d+/g).map(x=>x.split(' ')[1]);
+ expect(new Set(await samples('A')).size).toBeGreaterThan(1);
+ expect(await id('ckp-trace-A').getAttribute('d')).toEqual(await id('ckp-trace-B').getAttribute('d'));
+ await testInfo.attach('w201-td-both-present',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('ckp-clear');await tap('sandbox-zone-mechanical');await tap('sandbox-compression-cylinder-1');await message('100%');
+ await tap('sandbox-zone-fuel');await tap('bag-open-panel');await tap('bag-meter');
+ const voltage=async(point,positive)=>{await tap('lab-diagram-'+point);await tap('lab-diagram-kePumpGround');const read=id('lab-meter-reading');await expect(read).toContainText('В');const value=parseFloat((await read.textContent()).replace(',','.'));if(positive)expect(value).toBeGreaterThan(9);else expect(value).toBe(0);return value;};
+ await voltage('kePumpSupply',true);await tap('lab-clear');await voltage('kePumpOut',false);
+ await testInfo.attach('w201-relay-output-absent',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-clear');await tap('sandbox-start');await tap('sandbox-power');
+ // Healthy hydraulic component replacement cannot fix the electrical supply.
+ await tap('ke-part-accumulator');await tap('ke-replace');await tap('sandbox-power');await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-finish');await message('Жалоба клиента осталась');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-ke-relay-part');
+ await tap('sandbox-ke-relay-original');await tap('sandbox-ke-relay-part');await tap('sandbox-power');await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-ke-relay-part');await tap('sandbox-ke-relay-replacement');await tap('sandbox-ke-relay-part');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await voltage('kePumpOut',true);await testInfo.attach('w201-relay-output-restored',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-clear');
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

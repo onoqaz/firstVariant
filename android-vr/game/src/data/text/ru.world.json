@@ -629,5 +629,13 @@
   "text.sandbox.hotStart.complaint": "На горячую не заводится",
   "text.sandbox.hotStart.initial": "На холодную заводится, а после короткой стоянки прогретый мотор не хочет запускаться.",
   "text.sandbox.hotStart.complete": "Горячий пуск восстановлен. Автомобиль выдан. +100 XP · 1500 ₽",
-  "text.sandbox.hotStart.notReady": "Жалоба клиента осталась. Проверь пуск после тёплой стоянки."
+  "text.sandbox.hotStart.notReady": "Жалоба клиента осталась. Проверь пуск после тёплой стоянки.",
+  "text.sandbox.kePumpSupply": "Питание реле насоса",
+  "text.sandbox.kePumpOut": "Выход реле насоса",
+  "text.sandbox.kePumpGround": "Масса адаптера",
+  "text.sandbox.keRelay.removed": "Реле снято с сухого макета.",
+  "text.sandbox.keRelay.inspect": "Внешний осмотр не подтверждает исправность контактов.",
+  "text.sandbox.keRelay.old": "Выбрано снятое реле.",
+  "text.sandbox.keRelay.new": "Выбрано совместимое реле.",
+  "text.sandbox.keRelay.installed": "Реле установлено."
 }

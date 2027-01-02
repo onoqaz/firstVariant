@@ -32,14 +32,16 @@ export function toolGroups(s:GameState,c:Context):ToolGroup[]{
    {id:'tracer',icon:'≋',label:text('text.sandbox.intake.tracerName'),held:q=>!!q.sandbox?.tracerHeld,action:h=>({type:'sandboxWork',action:{type:h?'returnTracer':'takeTracer'}})},
    {id:'strobe',icon:'↯',label:text('text.sandbox.timing.tool'),held:q=>!!q.sandbox?.timing?.held,action:h=>({type:'sandboxWork',action:{type:'timing',action:{type:h?'return':'take'}}})},
   ];
+  const rpmScope:ToolDescriptor={id:'ckp-scope',icon:'∿',label:'Осциллограф',held:q=>!!q.sandbox?.rpmPath?.held,accessible:['Взять осциллограф','Убрать осциллограф'],action:h=>({type:'sandboxWork',action:{type:'rpmPath',action:{type:h?'return':'take'}}})};
   if(sandboxUsesKe(s.sandbox)){
    const tools=core.filter(item=>item.id==='meter'||item.id==='tracer');
+   tools.push(rpmScope);
    tools.push({id:'ke',icon:'◴',label:KE_SERVICE.tool,held:q=>!!q.sandbox?.ke?.held,accessible:['Взять манометр','Убрать манометр'],disabled:!!s.sandbox.ke?.connected,action:h=>({type:'sandboxWork',action:{type:'ke',action:{type:h?'return':'take'}}})});
    return [{id:'core',items:tools}];
   }
   if(sandboxUsesMono(s.sandbox)){
    const monoTools=core.filter(item=>item.id==='meter'||item.id==='tracer');
-   monoTools.push({id:'ckp-scope',icon:'∿',label:'Осциллограф',held:q=>!!q.sandbox?.rpmPath?.held,accessible:['Взять осциллограф','Убрать осциллограф'],action:h=>({type:'sandboxWork',action:{type:'rpmPath',action:{type:h?'return':'take'}}})});
+   monoTools.push(rpmScope);
    monoTools.push({id:'injector',icon:'⊙',label:'Тестер форсунок',held:q=>!!q.sandbox?.injector?.held,accessible:['Взять тестер','Убрать тестер'],disabled:!!s.sandbox.injector?.connected,action:h=>({type:'sandboxWork',action:{type:'injector',action:{type:h?'return':'take'}}})});
    return [{id:'core',items:monoTools}];
   }

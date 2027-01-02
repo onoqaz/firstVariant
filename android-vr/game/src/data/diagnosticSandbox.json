@@ -766,6 +766,25 @@
       "lampFault": null,
       "vehicleModelUid": "vehicle.model.mb-w201-190e",
       "keRetentionFault": "accumulator"
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.w201.noStart.pumpRelay",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.mb-w201-190e",
+      "keRetentionFault": null,
+      "kePumpRelayOpen": true
     }
   ],
   "nodes": {
@@ -1246,7 +1265,29 @@
       "cooling": "unmodelled",
       "source": "https://www.w124performance.com/docs/mb/articles/MB_Engine_History.pdf#page=68",
       "fuelSpec": "ke-retention",
-      "fuelSource": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=11"
+      "fuelSource": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=11",
+      "rpmSignal": "ke-td",
+      "pumpRelaySpec": {
+        "points": {
+          "kePumpSupply": {
+            "labelTextUid": "text.sandbox.kePumpSupply",
+            "x": 55,
+            "y": 95
+          },
+          "kePumpOut": {
+            "labelTextUid": "text.sandbox.kePumpOut",
+            "x": 170,
+            "y": 95
+          },
+          "kePumpGround": {
+            "labelTextUid": "text.sandbox.kePumpGround",
+            "x": 285,
+            "y": 95
+          }
+        },
+        "source": "https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=27",
+        "scope": "functional simulated supply/control/output, not OEM connector pins"
+      }
     }
   }
 }
