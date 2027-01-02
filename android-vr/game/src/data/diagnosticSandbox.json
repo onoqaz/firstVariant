@@ -902,6 +902,23 @@
       "vehicleModelUid": "vehicle.model.vaz-2111-15",
       "uid": "sandbox.vaz2111.rough.ignitionPair14",
       "mpiIgnitionPairOpen": 0
+    },
+    {
+      "coolingFault": "fanRelay",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "overheat",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vaz-2111-15",
+      "uid": "sandbox.vaz2111.overheat.fanRelay"
     }
   ],
   "nodes": {
@@ -1141,6 +1158,9 @@
       },
       "fanClutch": {
         "labelTextUid": "text.sandbox.cooling.fanClutch"
+      },
+      "fanRelay": {
+        "labelTextUid": "text.sandbox.cooling.fanRelay"
       }
     },
     "architectureSource": "https://s1.autoclassics.us/uploads/docs/car/20/docs/repair-instructions-vaz-2101-02-doc.pdf#page=55",
@@ -1161,6 +1181,18 @@
         "labelTextUid": "text.sandbox.cooling.fanGround",
         "x": 290,
         "y": 84
+      }
+    },
+    "ecuPoints": {
+      "fanCoilSupply": {
+        "labelTextUid": "text.sandbox.cooling.fanCoilSupply",
+        "x": 70,
+        "y": 139
+      },
+      "fanControl": {
+        "labelTextUid": "text.sandbox.cooling.fanControl",
+        "x": 270,
+        "y": 139
       }
     }
   },
@@ -1563,11 +1595,12 @@
         "ignition",
         "mechanical",
         "fuel",
-        "air"
+        "air",
+        "cooling"
       ],
       "charging": "unmodelled",
       "lighting": "unmodelled",
-      "cooling": "unmodelled",
+      "cooling": "ecu-relay",
       "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=8",
       "rpmSignal": "vaz-ckp",
       "mpiSpec": {
@@ -1595,6 +1628,22 @@
         ],
         "fuelSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=27",
         "ignitionSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=29"
+      },
+      "coolingSpec": {
+        "fan": "Электровентилятор ВАЗ-2111",
+        "control": "ЭБУ через реле",
+        "drive": "ecu-relay",
+        "temperaturePoint": "head",
+        "switchOn": 70,
+        "switchOff": 55,
+        "naturalRemoval": 6,
+        "fanRemoval": 20,
+        "naturalOutletFraction": 0.9,
+        "fanOutletFraction": 0.55,
+        "fanConductance": 0.4,
+        "source": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=10",
+        "serviceSource": "https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=113",
+        "coilConductance": 0.012
       }
     }
   }

@@ -78,7 +78,7 @@ export function sandboxIntegratedCharge(state?:CaseSelection){
 
 export function sandboxElectricCooling(state?:CaseSelection){
  const a=sandboxArchitecture(state);
- return (a.cooling==='electric-thermoswitch'||a.cooling==='electromagnetic-clutch')&&'coolingSpec' in a?a.coolingSpec:null;
+ return (a.cooling==='electric-thermoswitch'||a.cooling==='electromagnetic-clutch'||a.cooling==='ecu-relay')&&'coolingSpec' in a?a.coolingSpec:null;
 }
 
 export function sandboxOilPressure(state?:CaseSelection){

@@ -141,6 +141,8 @@ test("Course route: read-only first reading, required evidence and cross-module 
  const coolingHeading=material.getByRole('heading',{name:'Passat B3 RP: термовыключатель F18 в радиаторе',exact:true});
  await expect(coolingHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('Он реагирует на температуру жидкости в своей точке');
  await coolingHeading.scrollIntoViewIfNeeded();await testInfo.attach('m14-rp-f18',{body:await page.screenshot(),contentType:'image/png'});
+ const vazFanHeading=material.getByRole('heading',{name:'ВАЗ-2111 1.5 8V: реле вентилятора под управлением ЭБУ',exact:true});
+ await vazFanHeading.scrollIntoViewIfNeeded();await expect(vazFanHeading).toBeVisible();await expect(material.getByTestId('course-source-text')).toContainText('команда реле не доказывает вращение вентилятора');await testInfo.attach('m14-vaz2111-ecu-fan',{body:await page.screenshot(),contentType:'image/png'});
  const clutchHeading=material.getByRole('heading',{name:'Mercedes W201 (M102): электромагнитная муфта вентилятора',exact:true});
  await clutchHeading.scrollIntoViewIfNeeded();await expect(clutchHeading).toBeVisible();
  await expect(material.getByTestId('course-source-text')).toContainText('Наличие напряжения на катушке не доказывает, что муфта передаёт крутящий момент');

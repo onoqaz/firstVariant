@@ -7,8 +7,8 @@ export const COOLING=data.cooling;
 export type CoolingPart=keyof typeof COOLING.parts;
 export const COOLING_PARTS=Object.keys(COOLING.parts) as CoolingPart[];
 export type CoolingFault=CoolingPart|null;
-export type ElectricCoolingSpec={switchOn:number;switchOff:number;naturalRemoval:number;fanRemoval:number;naturalOutletFraction:number;fanOutletFraction:number;fanConductance:number;drive:string;temperaturePoint:string};
-export const coolingParts=(electric?:ElectricCoolingSpec|null)=>COOLING_PARTS.filter(p=>p==='thermostat'||p==='radiator'||!!electric&&(p==='fanSwitch'||p===(electric.drive==='clutch'?'fanClutch':'fanMotor')));
+export type ElectricCoolingSpec={switchOn:number;switchOff:number;naturalRemoval:number;fanRemoval:number;naturalOutletFraction:number;fanOutletFraction:number;fanConductance:number;coilConductance?:number;drive:string;temperaturePoint:string};
+export const coolingParts=(electric?:ElectricCoolingSpec|null)=>COOLING_PARTS.filter(p=>p==='thermostat'||p==='radiator'||!!electric&&(p===(electric.drive==='ecu-relay'?'fanRelay':'fanSwitch')||p===(electric.drive==='clutch'?'fanClutch':'fanMotor')));
 export type ThermalPoint='head'|'inlet'|'outlet';
 const points:ThermalPoint[]=['head','inlet','outlet'];
 export type CoolingWork={heat:number;inlet:number;outlet:number;flow:number;stable:boolean;observed:ThermalPoint|null;selected:CoolingPart|null;removed:CoolingPart|null;replaced:CoolingPart[];bench:boolean;fanLatch?:boolean};
@@ -26,13 +26,14 @@ const opening=(heat:number)=>thermalValve(heat,COOLING.openingStart,COOLING.open
 // The sensor location and hysteresis come from the vehicle architecture.
 const fanDemand=(w:CoolingWork,p:ElectricCoolingSpec)=>{const heat=p.temperaturePoint==='head'?w.heat:w.outlet;return heat>=p.switchOn||!!w.fanLatch&&heat>p.switchOff;};
 export function coolingFanResult(w:CoolingWork,f:CoolingFault,p:ElectricCoolingSpec|null,powered:boolean,engineRunning=false){
- const requested=!!p&&fanDemand(w,p),closed=requested&&!damaged(w,f,'fanSwitch')&&!coolingOpen(w);
+ const requested=!!p&&fanDemand(w,p),relay=p?.drive==='ecu-relay',coilEnergized=relay&&requested&&powered&&!coolingOpen(w),closed=requested&&!damaged(w,f,relay?'fanRelay':'fanSwitch')&&!coolingOpen(w);
  // A mechanical clutch can receive coil current without transferring torque.
  const clutch=p?.drive==='clutch',energized=closed&&powered&&(clutch||!damaged(w,f,'fanMotor'));
  const running=energized&&(!clutch||engineRunning&&!damaged(w,f,'fanClutch'));
- return {requested,closed,energized,running,shaft:!!clutch&&engineRunning};
+ return {requested,closed,energized,running,coilEnergized,shaft:!!clutch&&engineRunning};
 }
 export const coolingFanSwitchOhms=(w:CoolingWork,f:CoolingFault)=>w.removed==='fanSwitch'&&w.bench&&!damaged(w,f,'fanSwitch')?0:null;
+export const coolingFanRelayOhms=(w:CoolingWork,f:CoolingFault)=>w.removed==='fanRelay'&&w.bench&&!damaged(w,f,'fanRelay')?0:null;
 export const coolingReady=(w:CoolingWork)=>!coolingOpen(w)&&!coolingHot(w)&&w.stable&&w.flow>0;
 export const coolingReading=(w:CoolingWork,p:ThermalPoint)=>p==='head'?w.heat:w[p];
 export const coolingObservationText=(w:CoolingWork,p:ThermalPoint)=>text(('text.sandbox.cooling.'+p) as TextUid)+': '+coolingReading(w,p)+' дел.';
@@ -61,6 +62,7 @@ export function coolingReduce(w:CoolingWork,a:CoolingAction,f:CoolingFault,stopp
  if(!safe||!cold(w))return say('text.sandbox.cooling.safe');
  if(a.type==='remove'&&w.selected&&!coolingOpen(w))return say('text.sandbox.cooling.removed',{...w,removed:w.selected,bench:false,stable:false});
  if(a.type==='bench'){
+  if(w.removed==='fanRelay'&&electric?.drive==='ecu-relay')return say(w.bench?'text.sandbox.cooling.fanRelayOff':'text.sandbox.cooling.fanRelayOn',{...w,bench:!w.bench});
   if(w.removed==='fanSwitch'&&electric)return say(w.bench?'text.sandbox.cooling.fanBenchCold':'text.sandbox.cooling.fanBenchHot',{...w,bench:!w.bench});
   if(w.removed==='radiator')return {state:{...w,bench:true},message:radiatorBenchText(radiatorCapacity(w,f))};
   return w.removed==='thermostat'?say(coolingBenchMoves(w,f)?'text.sandbox.cooling.benchMoves':'text.sandbox.cooling.benchStuck',{...w,bench:true}):say('text.sandbox.cooling.benchNeed');

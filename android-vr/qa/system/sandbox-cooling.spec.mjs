@@ -98,3 +98,28 @@ test('Whole vehicle cooling: W201 energized clutch does not prove fan drive',asy
  await id('sandbox-fan-shaft').scrollIntoViewIfNeeded();await testInfo.attach('w201-clutch-restored',{body:await page.screenshot(),contentType:'image/png'});
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle cooling: VAZ-2111 ECU command does not prove relay power output',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const index=data.cases.findIndex(row=>row.uid==='sandbox.vaz2111.overheat.fanRelay');
+ await debugSandboxCase(page,index,'Мотор греется','vehicle.model.vaz-2111-15');const normal=await playerSlots(page);
+ await tap('sandbox-zone-cooling');await expect(id('sandbox-cooling-fanSwitch')).toHaveCount(0);await expect(id('sandbox-cooling-fanRelay')).toBeVisible();
+ await tap('sandbox-start');await state('running');await heat(c,20);await expect(id('sandbox-fan-command')).toHaveAttribute('data-requested','no');
+ await tap('bag-open-panel');await tap('bag-meter');
+ const measure=async(a,b,value,mode='V')=>{await tap('lab-mode-'+mode);await tap('lab-diagram-'+a);await tap('lab-diagram-'+b);await expect(id('lab-meter-reading')).toHaveText(value);};
+ await measure('fanControl','fanGround','14.00 В');await tap('lab-mode-off');await cycle(c,3);await heat(c,74);
+ await tap('sandbox-cooling-head');await expect(id('sandbox-cooling-reading')).toHaveText('Головка блока: 74 дел.');await expect(id('sandbox-fan-command')).toHaveAttribute('data-requested','yes');
+ await measure('fanCoilSupply','fanControl','13.80 В');await measure('fanOutput','fanGround','0.00 В');await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','no');
+ await tap('lab-mode-clamp');await tap('sandbox-clamp-fanMotor');await expect(id('lab-meter-reading')).toHaveText('0.00 А');await testInfo.attach('vaz2111-command-no-current',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await cycle(c,2);await heat(c,100);await state('stopped');
+ await tap('sandbox-power');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await heat(c,20);
+ // Replacing the electric motor does not fix the relay contacts.
+ await tap('sandbox-cooling-fanMotor');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-replacement');
+ await tap('sandbox-power');await tap('sandbox-start');await cycle(c,5);await heat(c,100);await state('stopped');
+ await tap('sandbox-power');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-cool');await tap('sandbox-cooling-fanRelay');await tap('sandbox-cooling-remove');await tap('sandbox-cooling-bench');
+ await measure('fanRelayTestA','fanRelayTestB','OL','ohm');await testInfo.attach('vaz2111-relay-contacts-open',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('lab-mode-off');await tap('sandbox-cooling-replacement');await tap('sandbox-power');await tap('sandbox-start');await cycle(c,3);await heat(c,74);await expect(id('sandbox-fan-rotor')).toHaveAttribute('data-running','yes');
+ await cycle(c,1);await heat(c,74);await message('Температура стабилизировалась');await measure('fanOutput','fanGround','13.80 В');await tap('lab-mode-clamp');await tap('sandbox-clamp-fanMotor');await expect(id('lab-meter-reading')).toHaveText('5.52 А');
+ await testInfo.attach('vaz2111-fan-recovered',{body:await page.screenshot(),contentType:'image/png'});await tap('lab-mode-off');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Температура стабилизировалась');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

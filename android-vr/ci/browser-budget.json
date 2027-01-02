@@ -1,22 +1,11 @@
 {
   "schema": 1,
-  "profile": "W245-vaz2111-mpi-paired-ignition-a78",
-  "families": {
-    "injector": [
-      "order.0032",
-      "order.0036"
-    ]
-  },
+  "profile": "W246-vaz2111-ecu-fan-a79",
+  "families": {},
   "systems": {
-    "sandbox-mpi": [
-      "all"
-    ],
-    "sandbox-ke": [
-      "all"
-    ],
-    "course-route": [
-      "all"
-    ]
+    "sandbox-cooling": ["vaz2111", "w201", "rp", "thermostat"],
+    "sandbox-mpi": ["all"],
+    "course-route": ["all"]
   },
   "smoke": true,
   "course": "none"
