@@ -103,7 +103,7 @@ assert.ok(owns(sandbox.modelProfiles,sandbox.vehicleModelUid),'sandbox default m
 for(const [uid,profile] of Object.entries(sandbox.modelProfiles)){
  assert.ok(owns(tables.vehicleModels,uid),'unknown sandbox vehicle '+uid);
  assert.ok(owns(sandbox.architectures,profile.architecture),'unknown sandbox architecture '+uid);
- assert.ok(['classic-carburetor','mono-jetronic','ke-jetronic','vaz-2111-mpi'].includes(profile.architecture),'architecture requires a real simulation adapter '+uid);
+ assert.ok(['classic-carburetor','mono-jetronic','ke-jetronic','vaz-2111-mpi','simos-bfq'].includes(profile.architecture),'architecture requires a real simulation adapter '+uid);
  const architecture=sandbox.architectures[profile.architecture],engine=tables.engines[tables.vehicleModels[uid].engineUid];
  assert.equal(engine.fuelUid,architecture.fuelUid,'sandbox fuel architecture '+uid);
  assert.equal(engine.ignitionUid,architecture.ignitionUid,'sandbox ignition architecture '+uid);

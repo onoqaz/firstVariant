@@ -973,6 +973,24 @@
       "uid": "sandbox.vaz2111.oil.warningSwitchClosed",
       "lampRelayFault": null,
       "pressureSwitchFault": "MM120D"
+    },
+    {
+      "coolingFault": null,
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "rough",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.skoda-octavia-a4-bfq",
+      "uid": "sandbox.skodaBfq.rough.injectorCommand2",
+      "mpiCommandOpen": 2
     }
   ],
   "nodes": {
@@ -1490,6 +1508,10 @@
     "vehicle.model.vaz-2111-15": {
       "architecture": "vaz-2111-mpi",
       "labelTextUid": "text.sandbox.model.vaz-2111-15.label"
+    },
+    "vehicle.model.skoda-octavia-a4-bfq": {
+      "architecture": "simos-bfq",
+      "labelTextUid": "text.sandbox.model.skoda-bfq.label"
     }
   },
   "architectures": {
@@ -1811,6 +1833,55 @@
         "singleSwitch": "MM120D",
         "source": "https://tmpekar.ru/catalog/datchiki-i-rele/datchiki_davleniya_masla/mm120d/",
         "clusterSource": "https://www.ladaklub.com/manualy/obrazova101112/VAZ2110_2111_2112.pdf#page=30"
+      }
+    },
+    "simos-bfq": {
+      "fuelUid": "fuel.port-injection",
+      "ignitionUid": "ignition.wasted-spark-module",
+      "systems": [
+        "starting",
+        "ignition",
+        "mechanical",
+        "fuel",
+        "air"
+      ],
+      "charging": "unmodeled",
+      "lighting": "unmodeled",
+      "cooling": "unmodeled",
+      "source": "https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/self_diagnosis_v.a.g_inspection_service/self-diagnosis_i/technical_data_of_self-diagnosis/equipment/",
+      "rpmSignal": "bfq-g28",
+      "mpiSpec": {
+        "ecu": "Siemens Simos 3.3",
+        "module": "N/N128 · N122",
+        "injectionPairs": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "ignitionPairs": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "fuelSource": "https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/self_diagnosis_v.a.g_inspection_service/self-diagnosis_iii/fault_codes_17040_..._18088/",
+        "ignitionSource": "https://workshop-manuals.com/skoda/octavia-mk1/power_unit/16/74%3B_75_kw_mpi_engine/mixture_preparation_system_electronic_inj.gas/repairing_fuel_injection/overview_of_fitting_locations_engines_with_identification_characters_avu_bfq/",
+        "fuelSourceLabel": "Škoda · неисправности цепей форсунок",
+        "ignitionSourceLabel": "Škoda · расположение компонентов",
+        "commandHarness": true
       }
     }
   }

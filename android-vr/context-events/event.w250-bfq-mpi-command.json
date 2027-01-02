@@ -1,0 +1,15 @@
+{
+  "uid": "event.w250-bfq-mpi-command",
+  "entity": "vehicle.model.skoda-octavia-a4-bfq",
+  "op": 2,
+  "state": "active",
+  "summary": "Octavia A4 BFQ/Simos 3.3: пять зон, отдельные команды N30–N33; сухой тестер и осциллограф независимы.",
+  "reason": "Руководство Škoda 75 кВт AVU/BFQ: отдельные цепи форсунок, N/N128 с N122, G28. Нормированные события, не осциллограмма напряжения или заводская распиновка.",
+  "ref": "ab6f5b12a1c797100e04356c325c55dde7e930e0",
+  "related": [
+    "sandbox.skodaBfq.rough.injectorCommand2",
+    "course.module-23"
+  ],
+  "next": "Браузер: G28, искра/компрессия, сравнение команд, исправная форсунка, независимый ремонт контакта, M06 A81.",
+  "at": "2027-01-02T12:00:00Z"
+}

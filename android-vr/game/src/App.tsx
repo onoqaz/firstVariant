@@ -530,7 +530,7 @@ export default function App(){
   if(NPC_IDS.includes(id as NpcId))dispatch({type:'meetNpc',npc:id as NpcId});
   if(id==='busStop'||id==='villageMap'){openMap();return;}
   if(sandboxContext&&(id==='recordMeter'||id==='clearMeter')){
-   if(s.sandbox){if(id==='recordMeter')run({type:'sandboxWork',action:{type:'record'}});else {run({type:'sandboxWork',action:{type:'meter',action:{type:'clear'}}});if(s.sandbox.rpmPath?.A||s.sandbox.rpmPath?.B)run({type:'sandboxWork',action:{type:'rpmPath',action:{type:'clear'}}});}}
+   if(s.sandbox){if(id==='recordMeter')run({type:'sandboxWork',action:{type:'record'}});else {run({type:'sandboxWork',action:{type:'meter',action:{type:'clear'}}});if(s.sandbox.rpmPath?.A||s.sandbox.rpmPath?.B||s.sandbox.mpiCommands?.work.A||s.sandbox.mpiCommands?.work.B)run({type:'sandboxWork',action:{type:'rpmPath',action:{type:'clear'}}});}}
    return;
   }
   if(id==='recordMeter'){run({type:s.lampMode?'testLamp':'measure'});return;}

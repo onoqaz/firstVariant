@@ -671,6 +671,7 @@
   "text.sandbox.oil.gaugeInitial": "Клиент заметил, что показания давления не меняются как раньше. Сравни с независимым манометром.",
   "text.sandbox.oil.gaugeComplete": "Указатель давления снова соответствует контрольному манометру. +100 XP · 1500 ₽",
   "text.sandbox.oil.gaugeNotReady": "Показание указателя ещё не соответствует фактическому давлению.",
+  "text.sandbox.model.skoda-bfq.label": "Škoda Octavia A4 BFQ · полигон Simos 3.3",
   "text.sandbox.model.vaz-2111-15.label": "ВАЗ-2111 · полигон MPI",
   "text.sandbox.lightRelay.low.supply": "К4 · питание контакта",
   "text.sandbox.lightRelay.low.out": "К4 · выход контакта",

@@ -6,7 +6,7 @@ export type CkpWork={held:boolean;A:CkpPoint|null;B:CkpPoint|null;lead:'A'|'B';r
 export type CkpAction={type:'take'|'return'|'clear'|'replace'|'reinstall'}|{type:'select';lead:'A'|'B'}|{type:'connect';point:CkpPoint}|{type:'remove';part:CkpPart};
 type ArchivePulse={period:number;width:number;offset:number};
 type PulseArchive={channels:Record<CkpPoint,ArchivePulse>;monitor:Record<'off'|'fault'|'ok',string>};
-export type CkpProfile={archive?:PulseArchive;label:string;dialog:string;position:[number,number,number];source:string;points:readonly CkpPoint[];parts:readonly CkpPart[];failedPart:CkpPart;pointLabels:Record<CkpPoint,string>;partLabels:Record<CkpPart,string>;replacement:Record<CkpPart,string>};
+export type CkpProfile={waveform?:'inductive';archive?:PulseArchive;label:string;dialog:string;position:[number,number,number];source:string;points:readonly CkpPoint[];parts:readonly CkpPart[];failedPart:CkpPart;pointLabels:Record<CkpPoint,string>;partLabels:Record<CkpPart,string>;replacement:Record<CkpPart,string>};
 export const CKP:CkpProfile={label:'ДПКВ · датчик и жгут',dialog:'Датчик положения коленвала',position:[.31,1.42,1.40],source:'https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=15',points:['sensor','ecu'],parts:['sensor','harness'],failedPart:'harness',pointLabels:{sensor:'Разъём ДПКВ',ecu:'Вход ЭБУ',reference:'Опора'},partLabels:{sensor:'Датчик ДПКВ',harness:'Сигнальный жгут',distributor:'Распределитель'},replacement:{sensor:'датчик',harness:'жгут',distributor:'распределитель'}};
 export const NISSAN_CKP:CkpProfile={label:'Синхронизация и CKP (OBD)',dialog:'Сигналы вращения Nissan',position:[-.38,1.40,1.34],source:'https://charm.li/Nissan-Datsun/1997/Sentra%20XE%20L4-1597cc%201.6L%20DOHC%20MFI%20%28GA16DE%29/Repair%20and%20Diagnosis/Powertrain%20Management/Ignition%20System/Crankshaft%20Position%20Sensor/Description%20and%20Operation/',points:['reference','sensor','ecu'],parts:['sensor','harness','distributor'],failedPart:'sensor',pointLabels:{sensor:'CKP (OBD) · датчик',ecu:'CKP (OBD) · вход ЭБУ',reference:'REF · распределитель'},partLabels:{sensor:'CKP (OBD)',harness:'Жгут CKP',distributor:'Распределитель'},replacement:{sensor:'датчик CKP (OBD)',harness:'жгут',distributor:'распределитель'}};
 // Reuse the two-channel acquisition and assembly protocol for another
@@ -18,16 +18,21 @@ export const SMART_CHARGE_SCOPE:CkpProfile={archive:{channels:{sensor:{period:24
 export const MONO_RPM:CkpProfile={archive:{channels:{sensor:{period:36,width:13,offset:0},ecu:{period:36,width:13,offset:0},reference:{period:36,width:13,offset:0}},monitor:{off:'Архив остановлен',fault:'Нет сигнала на входе ЭБУ',ok:'Сигнал передаётся'}},label:'TSZ-H · канал оборотов',dialog:'Сигнал оборотов Mono-Jetronic',position:[0,0,0],source:'https://www.vag-technique.fr/ext_files/ssp/vw/SSP_094_Mono-Jetronic_DE.pdf#page=17',points:['sensor','ecu'],parts:['harness'],failedPart:'harness',pointLabels:{sensor:'Выход TSZ',ecu:'Вход ЭБУ',reference:'Опора'},partLabels:{sensor:'Источник сигнала',harness:'Сигнальный жгут',distributor:'Распределитель'},replacement:{sensor:'источник сигнала',harness:'жгут',distributor:'распределитель'}};
 // Same acquisition path, different physical source/consumer. No OEM connector numbers.
 export const KE_TD:CkpProfile={...MONO_RPM,dialog:'TD · реле бензонасоса',label:'TD · канал оборотов',source:'https://marekv.ee/MB/CIS/files/Bosch-KE-Jetronic-OCR.pdf#page=27',pointLabels:{sensor:'Выход TD',ecu:'Вход реле',reference:'Опора'},archive:{...MONO_RPM.archive!,monitor:{off:'Архив остановлен',fault:'Нет сигнала на входе реле',ok:'Сигнал передаётся'}}};
+// BFQ uses G28. Normalized AC trace, no claim about an OEM rotor tooth count.
+export const BFQ_G28:CkpProfile={...CKP,waveform:'inductive',label:'G28 · датчик и жгут',dialog:'G28 · частота вращения',source:'https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/mixture_preparation_system_electronic_inj.gas/fuel_injection_system/removing_and_installing_parts_of_the_injection_system/',pointLabels:{sensor:'Разъём G28',ecu:'Вход Simos',reference:'Опора'},partLabels:{sensor:'Датчик G28',harness:'Сигнальный жгут',distributor:'Распределитель'}};
+// The dry acquisition adapter reports normalized command events, not terminal voltage.
+export const MPI_COMMAND:CkpProfile={...MONO_RPM,label:'Команда форсунки',dialog:'Цепь форсунки',source:'https://workshop-manuals.com/skoda/octavia-mk1/drive_unit/1.6_l/75_kw_engine_fuel_injection_and_ignition_system/self_diagnosis_v.a.g_inspection_service/self-diagnosis_iii/fault_codes_17040_..._18088/',pointLabels:{sensor:'Выход ЭБУ',ecu:'У разъёма',reference:'Опора'},partLabels:{sensor:'Источник',harness:'Контакт жгута',distributor:'Адаптер'},replacement:{sensor:'источник',harness:'контакт жгута',distributor:'адаптер'}};
 const ckpWheelSample=(t:number)=>{const phase=((t%240)+240)%240/4,slot=Math.floor(phase);return slot>=58?0:Math.sin((phase-slot)*2*Math.PI)*.82;};
 export function pulsePathSample(profile:CkpProfile,w:CkpWork,point:CkpPoint,t:number,source:boolean,faulted:boolean){
  if(!source||w.removed)return 0;
  if(point==='ecu'&&faulted&&!w.serviced.includes(profile.failedPart))return 0;
  if(profile===CKP)return point==='reference'?0:ckpWheelSample(t);
+ if(profile.waveform==='inductive')return point==='reference'?0:Math.sin(t/8*2*Math.PI)*.82;
  if(!profile.archive)return 0;
  const p=profile.archive.channels[point];
  return (((t-p.offset)%p.period)+p.period)%p.period<p.width?.82:0;
 }
-export const pulsePathPresent=(profile:CkpProfile,w:CkpWork,point:CkpPoint,source:boolean,faulted:boolean)=>profile===CKP?Array.from({length:60},(_,slot)=>pulsePathSample(profile,w,point,slot*4+1,source,faulted)>.4).filter(Boolean).length===58:!!profile.archive&&pulsePathSample(profile,w,point,profile.archive.channels[point].offset,source,faulted)>0;
+export const pulsePathPresent=(profile:CkpProfile,w:CkpWork,point:CkpPoint,source:boolean,faulted:boolean)=>profile.waveform==='inductive'?pulsePathSample(profile,w,point,2,source,faulted)>.4:profile===CKP?Array.from({length:60},(_,slot)=>pulsePathSample(profile,w,point,slot*4+1,source,faulted)>.4).filter(Boolean).length===58:!!profile.archive&&pulsePathSample(profile,w,point,profile.archive.channels[point].offset,source,faulted)>0;
 export const pulsePathTrace=(profile:CkpProfile,w:CkpWork,point:CkpPoint,full:boolean,source:boolean,faulted:boolean)=>scopeSamplesPath(scopeSamples(t=>1+pulsePathSample(profile,w,point,t,source,faulted),full?24:4),1/3);
 const PULSE_PROFILES:Partial<Record<Fault,CkpProfile>>={hondaIdsiSecondSignalOpen:IDSI_SCOPE,egsN2ConnectorOpen:EGS_SCOPE,fordSmartChargeCommandOpen:SMART_CHARGE_SCOPE};
 export const isSmartChargeCase=(fault:Fault|undefined)=>fault==='fordSmartChargeCommandOpen';
@@ -106,7 +111,7 @@ export function pulseWorkReduce(w:CkpWork,a:CkpAction,active:boolean,isolated:bo
   const other=w.lead==='A'?'B':'A';if(w[other]===a.point)return reply('Выбери другую точку.');
   return reply('Измерительный канал подключён.',{...w,[w.lead]:a.point,lead:other as 'A'|'B'});
  }
- if(active||!isolated||w.A||w.B)return reply((profile===MONO_RPM||profile===KE_TD)?'Останови двигатель, сними адаптеры и отключи питание.':profile.archive?'Останови архив, сними адаптеры и отключи питание.':'Останови мотор, сними адаптеры и отключи питание.');
+ if(active||!isolated||w.A||w.B)return reply((profile===MONO_RPM||profile===KE_TD||profile===MPI_COMMAND)?'Останови двигатель, сними адаптеры и отключи питание.':profile.archive?'Останови архив, сними адаптеры и отключи питание.':'Останови мотор, сними адаптеры и отключи питание.');
  if(a.type==='remove')return w.removed?reply('Сначала установи снятую деталь.'):!profile.parts.includes(a.part)?reply('Деталь не относится к этому узлу.'):reply('Деталь снята.',{...w,removed:a.part});
  if(!w.removed)return reply('Сначала выбери деталь.');
  return reply(a.type==='replace'?'Совместимая деталь установлена.':'Прежняя деталь установлена.',{...w,removed:null,serviced:a.type==='replace'?[...new Set([...w.serviced,w.removed])]:w.serviced});

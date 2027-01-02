@@ -42,3 +42,21 @@ test('VAZ-2111 MPI: ignition pair independent from healthy injector response',as
  await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-mpi-module-remove');await tap('sandbox-mpi-module-replacement');await id('sandbox-mpi-module-install').scrollIntoViewIfNeeded();await testInfo.attach('vaz2111-module-replacement',{body:await page.screenshot(),contentType:'image/png'});
  await tap('sandbox-mpi-module-install');await tap('sandbox-power');await tap('sandbox-start');await state('running');for(const n of [1,2,3,4])await spark(c,n,true);await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Мотор работает ровно');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
 });
+
+test('Skoda BFQ: intact dry injector but open individual command path',async({page},testInfo)=>{
+ test.setTimeout(180000);page.setDefaultTimeout(15000);const errors=watchErrors(page),c=sandboxControls(page),{id,tap,state,message}=c;
+ const uid='sandbox.skodaBfq.rough.injectorCommand2';
+ await debugSandboxCase(page,catalog.cases.findIndex(row=>row.uid===uid),'Мотор троит','vehicle.model.skoda-octavia-a4-bfq');const normal=await playerSlots(page);
+ await tap('sandbox-start');await state('rough');await tap('sandbox-zone-ignition');await expect(id('sandbox-mpi-module')).toContainText('Simos 3.3');
+ await scope(c);for(const n of [1,2,3,4])await spark(c,n,true);
+ await tap('sandbox-zone-mechanical');await tap('sandbox-compression-cylinder-2');await message('100%');
+ await tap('sandbox-zone-fuel');const commands=id('sandbox-mpi-commands');
+ await expect(commands).toBeVisible();
+ const compare=async(n,healthy)=>{await tap('sandbox-mpi-command-'+n);await commands.getByTestId('ckp-point-sensor').tap();await commands.getByTestId('ckp-point-ecu').tap();const a=await commands.getByTestId('ckp-trace-A').getAttribute('d'),b=await commands.getByTestId('ckp-trace-B').getAttribute('d');expect(new Set(a.match(/\d+\.\d+ \d+\.\d+/g).map(x=>x.split(' ')[1])).size).toBeGreaterThan(1);if(healthy)expect(b).toBe(a);else expect(b).not.toBe(a);};
+ await compare(1,true);await commands.getByTestId('ckp-clear').tap();await compare(2,false);await commands.getByTestId('ckp-scope').scrollIntoViewIfNeeded();await testInfo.attach('bfq-command-open',{body:await page.screenshot(),contentType:'image/png'});await commands.getByTestId('ckp-clear').tap();
+ await tap('sandbox-start');await tap('sandbox-power');await tester(c);await dry(c,2,'click');await tap('injector-replace');await tap('sandbox-power');await tap('sandbox-start');await state('rough');await tap('sandbox-finish');await message('Двигатель не восстановил ровную работу');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-mpi-command-1');await commands.getByTestId('ckp-remove-harness').tap();await commands.getByTestId('ckp-replace').tap();await tap('sandbox-power');await tap('sandbox-start');await state('rough');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('sandbox-mpi-command-2');await commands.getByTestId('ckp-remove-harness').tap();await commands.getByTestId('ckp-reinstall').tap();await tap('sandbox-power');await tap('sandbox-start');await state('rough');
+ await tap('sandbox-start');await tap('sandbox-power');await commands.getByTestId('ckp-remove-harness').tap();await commands.getByTestId('ckp-replace').tap();await tap('sandbox-power');await tap('sandbox-start');await state('running');await compare(2,true);await commands.getByTestId('ckp-scope').scrollIntoViewIfNeeded();await testInfo.attach('bfq-command-restored',{body:await page.screenshot(),contentType:'image/png'});await commands.getByTestId('ckp-clear').tap();
+ await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('Мотор работает ровно');expect(await playerSlots(page)).toEqual(normal);expect(errors).toEqual([]);
+});

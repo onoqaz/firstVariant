@@ -1,24 +1,18 @@
 {
   "schema": 1,
-  "profile": "W249-vaz2111-oil-warning",
+  "profile": "W250-bfq-mpi-command-a81",
   "families": {},
   "systems": {
-    "sandbox-oil": [
-      "vaz2111",
-      "rp",
-      "w201-b5",
-      "internal"
-    ],
-    "sandbox-lighting": [
-      "vaz2111"
-    ],
-    "sandbox-charging": [
-      "vaz2111"
+    "sandbox-mpi": [
+      "all"
     ],
     "sandbox-cooling": [
       "vaz2111"
     ],
-    "sandbox-mpi": [
+    "sandbox-lighting": [
+      "vaz2111"
+    ],
+    "course-route": [
       "all"
     ]
   },
