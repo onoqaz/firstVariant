@@ -1,9 +1,10 @@
+import connectorScene from './data/dryConnectorScene.json';
 import type {GameState,Fault,Point} from './model';
 import {withMember,uniqueSubset} from './assemblyKit';
 
 // Common dry VVT simulation: vehicle descriptors select physical cause and
 // independent channels; no OEM angles, pressures, electrical limits or live procedures.
-export const VVT={label:'Клапан управления фазами · VVT',dialog:'Двухпозиционный VVT впуска',position:[-.37,1.68,.72] as [number,number,number],connector:[-.37,1.42,.57] as [number,number,number],points:{vvtSupply:[-.62,1.32,.48],vvtControl:[-.11,1.32,.48],vvtCoil1:[-.55,1.30,.79],vvtCoil2:[-.20,1.30,.79]} as Record<'vvtSupply'|'vvtControl'|'vvtCoil1'|'vvtCoil2',[number,number,number]>,source:'https://global.toyota/en/detail/7893162',serviceSource:'https://www.sq-engineering.com/wp-content/uploads/2018/11/bt8-fi-fuel-injection.pdf#page=57',coilOhms:12} as const;
+export const VVT={label:'Клапан управления фазами · VVT',dialog:'Двухпозиционный VVT впуска',position:connectorScene.service as [number,number,number],connector:connectorScene.connector as [number,number,number],points:{vvtSupply:[-.62,1.32,.48],vvtControl:[-.11,1.32,.48],vvtCoil1:[-.55,1.30,.79],vvtCoil2:[-.20,1.30,.79]} as Record<'vvtSupply'|'vvtControl'|'vvtCoil1'|'vvtCoil2',[number,number,number]>,source:'https://global.toyota/en/detail/7893162',serviceSource:'https://www.sq-engineering.com/wp-content/uploads/2018/11/bt8-fi-fuel-injection.pdf#page=57',coilOhms:12} as const;
 export const VVT_PARTS={valve:{label:'Клапан управления маслом',replacement:'согласованный клапан'},phaser:{label:'Муфта фазорегулятора',replacement:'исправная муфта'}} as const;
 export type VvtPart=keyof typeof VVT_PARTS;
 const parts=Object.keys(VVT_PARTS) as VvtPart[];

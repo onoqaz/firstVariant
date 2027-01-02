@@ -2,6 +2,8 @@ import {test,expect} from '@playwright/test';
 import {scenarioRef} from './projectRegistry.mjs';
 import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel,bagTool} from './support.mjs';
 import {aimAndUseTouch} from './spatial.mjs';
+import {readFileSync} from 'node:fs';
+const connectorScene=JSON.parse(readFileSync(new URL('../../game/src/data/dryConnectorScene.json',import.meta.url),'utf8'));
 import {worldMeter} from './world-meter.mjs';
 test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
 const variants=[
@@ -13,7 +15,7 @@ for(const p of variants)test(p.code+': '+p.name,async({page},testInfo)=>{
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenarioRef('idle',p.code)),normal=await playerSlots(page);
  const w=worldMeter(page,p.points),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
  const click=name=>act(page.getByRole('button',{name,exact:true}));
- const open=async()=>{await aimAndUseTouch(page,-.37,1.68,.72,p.marker);await expect(id('idleService-caption')).toBeVisible();};
+ const open=async()=>{await aimAndUseTouch(page,...connectorScene.service,p.marker);await expect(id('idleService-caption')).toBeVisible();};
  const close=()=>click('Вернуться к машине'),service=()=>act(id('idle-service-mode')),run=mode=>act(id('hud-idle-'+mode));
  const state=async([mode,ph,t])=>{await run(mode);await expect(canvas).toHaveAttribute('data-idle-phase',ph);await expect(id('idle-world-status')).toContainText(t);};
  const repair=async part=>{await act(id('idle-part-'+part));await phase('Ремонт');await act(id('idle-install-new'));await phase('Контроль результата');};
@@ -22,7 +24,24 @@ for(const p of variants)test(p.code+': '+p.name,async({page},testInfo)=>{
  await act(id('order-scheme-open'));const diagram=page.getByRole('img',{name:p.diagram});await expect(diagram).toBeVisible();await expect(diagram.locator('[role="button"]')).toHaveCount(0);await act(id('scheme-inspect'));await expect(id('idle-service')).toBeVisible();await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к схеме');await expect(id('scheme-inspect')).toBeFocused();await click('Вернуться к заказу');await closePanel(page);
  await testInfo.attach(p.style+'-vehicle',{body:await page.screenshot(),contentType:'image/png'});
  await bagTool(page,'meter',{touch:true,restore:false});await state(p.first);await state(p.second);
- await open();if(p.gear==='cvt')await expect(id('cvt-popup-observation')).toContainText('факт 2.00');await testInfo.attach(p.style+'-before',{body:await page.screenshot(),contentType:'image/png'});await act(id('idle-part-actuator'));await expect(message).toContainText(p.safe);await service();await expect(id('idle-service-state')).toContainText('Разъём отделён');await close();await w.mode('ohm');for(const sample of p.samples)await w.sample(...sample);
+ const isIdle=p.gear!=='cvt';
+ const clickConnector=async detached=>{
+  const position=connectorScene.connector.map((v,i)=>v+(detached?connectorScene.detachedOffset[i]:0));
+  await aimAndUseTouch(page,...position,'Разъём РХХ · '+(detached?'отсоединён':'соединён'));
+ };
+ const feedback=page.locator('.world-dialog[role="status"]');
+ const dismissFeedback=()=>feedback.getByRole('button',{name:'Закрыть реплику'}).tap();
+ if(isIdle){
+  await run('off');await expect(canvas).toHaveAttribute('data-idle-connector','connected');
+  await clickConnector(false);await expect(feedback).toContainText('отключи питание');await expect(canvas).toHaveAttribute('data-idle-connector','connected');
+  await dismissFeedback();await state(p.second);
+ }
+ await open();if(p.gear==='cvt')await expect(id('cvt-popup-observation')).toContainText('факт 2.00');await testInfo.attach(p.style+'-before',{body:await page.screenshot(),contentType:'image/png'});await act(id('idle-part-actuator'));await expect(message).toContainText(p.safe);await service();await expect(id('idle-service-state')).toContainText('Разъём отделён');await close();
+ if(isIdle){await expect(canvas).toHaveAttribute('data-idle-connector','detached');
+  await clickConnector(true);await expect(canvas).toHaveAttribute('data-idle-connector','connected');await expect(feedback).toContainText('соединён');await dismissFeedback();
+  await clickConnector(false);await expect(canvas).toHaveAttribute('data-idle-connector','detached');await expect(feedback).toContainText('отделён');await dismissFeedback();
+ }
+ await w.mode('ohm');for(const sample of p.samples)await w.sample(...sample);
  await open();await repair('tps');await service();await close();await state(p.second);
  await openPanel(page);await act(id('order-issue'));await expect(message).toContainText(p.issue);await closePanel(page);
  await open();await service();await repair('actuator');if(p.afterSample){await close();await w.sample(...p.afterSample);await open();}await service();await close();await state(p.first);await state(p.after);

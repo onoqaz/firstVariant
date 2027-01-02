@@ -1,0 +1,14 @@
+{
+  "uid": "event.a076-m21-bleed-sensor-diagram",
+  "entity": "course.module-21",
+  "op": 2,
+  "state": "active",
+  "summary": "Схема независимой проверки показаний датчика, авторские редактируемые слои Bleed.",
+  "reason": "Владелец поручил применять Bleed; дополняет A75 без повторения теории.",
+  "ref": "2371bcdb3e8ce4a925221f704d6f69793a35723e",
+  "related": [
+    "event.a075-sensor-independent-proof"
+  ],
+  "next": "Проверить фактическую загрузку SVG в КПК и включить в общий W239.",
+  "at": "2027-01-02T07:12:00Z"
+}

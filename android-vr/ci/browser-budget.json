@@ -1,11 +1,9 @@
 {
   "schema": 1,
-  "profile": "W238-car-diagnostic-connectors",
+  "profile": "W239-bleed-incremental-connector-feedback",
   "families": {
-    "sleep": ["order.0014"],
-    "mixture": ["order.0011"],
-    "signal": ["order.0012"],
-    "timing": ["order.0024"]
+    "idle": ["order.0043"],
+    "vvt": ["order.0041"]
   },
   "systems": {
     "course-route": ["all"]

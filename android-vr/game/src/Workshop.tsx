@@ -1,3 +1,4 @@
+import dryConnectorScene from './data/dryConnectorScene.json';
 import {readableLabelGeometry} from './readableLabelGeometry';
 import type {ActionInput,WorldObservation} from './actionJournal';
 import {cafeInitial,cafeOutput} from './cafeQuest';
@@ -559,10 +560,24 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
   const driveLink=box(.98,.64,.57,.20,.055,.07,'#bea77b',driveVisual);
   const driveMark=marker(...DRIVE.position,'driveService',DRIVE.label,'#86c7c0',.75,.095);driveMark.visible=false;
   const fanMark=marker(...FAN.position,'fanService',FAN.label,'#86c7c0',.75,.095);fanMark.visible=false;
+  // Shared visual for direct dry connector interactions. The detached pose,
+  // selected label and hit geometry come from the same physical state.
+  const dryWorldConnector=(id:'idleConnector'|'vvtConnector',anchor:[number,number,number],label:string)=>{
+   const [x,y,z]=anchor,base=box(x,y-.10,z,.12,.11,.13,'#454f4d'),plug=box(x,y-.046,z,.12,.075,.12,'#9c956e');
+   const cue=marker(...anchor,id,label,'#86c7c0',.72,.09);const hit=targetList.find(t=>t.id===id)!;
+   const delta=dryConnectorScene.detachedOffset as [number,number,number];
+   const apply=(active:boolean,detached:boolean)=>{
+    cue.visible=base.visible=plug.visible=active;
+    const [dx,dy,dz]=detached?delta:[0,0,0];cue.position.set(x+dx,y+dy,z+dz);hit.mesh.position.copy(cue.position);
+    plug.position.set(x+dx,y+dy-.046,z+dz);hit.label=label+' · '+(detached?'отсоединён':'соединён');
+    cue.quaternion.copy(camera.quaternion);
+   };
+   apply(false,false);return apply;
+  };
   const idleMark=marker(...IDLE.position,'idleService',IDLE.label,'#86c7c0',.75,.095);idleMark.visible=false;
-  const idleConnector=marker(...IDLE.connector,'idleConnector','Разъём РХХ','#86c7c0',.72,.075);idleConnector.visible=false;
+  const updateIdleConnector=dryWorldConnector('idleConnector',IDLE.connector,'Разъём РХХ');
   const vvtMark=marker(...VVT.position,'vvtService',VVT.label,'#86c7c0',.75,.095);vvtMark.visible=false;
-  const vvtConnector=marker(...VVT.connector,'vvtConnector','Разъём клапана VVT','#86c7c0',.72,.075);vvtConnector.visible=false;
+  const updateVvtConnector=dryWorldConnector('vvtConnector',VVT.connector,'Разъём клапана VVT');
   const egsVisual=new T.Group();scene.add(egsVisual);egsVisual.visible=false;
   box(.94,.90,.58,.15,.15,.34,'#34494b',egsVisual);
   const egsPlug=cylinder(1.04,.98,.58,.095,.11,'#9caa94',egsVisual);egsPlug.rotation.z=Math.PI/2;
@@ -849,8 +864,8 @@ export default function Workshop({state,smoke,portableFixture,onInteract,onInter
    const driveTarget=targetList.find(t=>t.id==='driveService');if(driveTarget)driveTarget.label=driveProfile(s.variant).label;
    driveMark.visible=physicalDriveWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);driveMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.drivePhase=s.driveWork?driveResult(s.driveWork,!!s.isolated,s.variant).phase:'not-applicable';
    fanMark.visible=physicalFanWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);fanMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.fanPhase=s.fanWork?fanResult(s.fanWork,!!s.isolated).phase:'not-applicable';
-   const idleTarget=targetList.find(t=>t.id==='idleService');if(idleTarget)idleTarget.label=idleProfile(s.variant).label;idleMark.visible=physicalIdleWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);idleConnector.visible=idleMark.visible&&!isCvtCase(s.variant);idleMark.quaternion.copy(camera.quaternion);idleConnector.quaternion.copy(camera.quaternion);renderer.domElement.dataset.idlePhase=s.idleWork?idleResult(s.idleWork,!!s.isolated,s.variant).phase:'not-applicable';
-   vvtMark.visible=vvtConnector.visible=physicalVvtWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);vvtMark.quaternion.copy(camera.quaternion);vvtConnector.quaternion.copy(camera.quaternion);renderer.domElement.dataset.vvtPhase=s.vvtWork?vvtResult(s.vvtWork,!!s.isolated,s.variant).phase:'not-applicable';
+   const idleTarget=targetList.find(t=>t.id==='idleService');if(idleTarget)idleTarget.label=idleProfile(s.variant).label;idleMark.visible=physicalIdleWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);updateIdleConnector(idleMark.visible&&!isCvtCase(s.variant),!!s.idleWork?.unplugged);idleMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.idleConnector=idleMark.visible&&!isCvtCase(s.variant)?s.idleWork?.unplugged?'detached':'connected':'unavailable';renderer.domElement.dataset.idlePhase=s.idleWork?idleResult(s.idleWork,!!s.isolated,s.variant).phase:'not-applicable';
+   vvtMark.visible=physicalVvtWorkflow(s)&&['diagnose','repair','retest'].includes(s.phase);updateVvtConnector(vvtMark.visible,!!s.vvtWork?.unplugged);renderer.domElement.dataset.vvtConnector=vvtMark.visible?s.vvtWork?.unplugged?'detached':'connected':'unavailable';vvtMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.vvtPhase=s.vvtWork?vvtResult(s.vvtWork,!!s.isolated,s.variant).phase:'not-applicable';
    idsiVisual.visible=physicalCkpWorkflow(s)&&(isIdsiSignalCase(s.variant)||isSmartChargeCase(s.variant));smartChargeMark.visible=idsiVisual.visible&&isSmartChargeCase(s.variant)&&['diagnose','repair','retest'].includes(s.phase);smartChargeMark.quaternion.copy(camera.quaternion);idsiMark.visible=idsiVisual.visible&&isIdsiSignalCase(s.variant)&&['diagnose','repair','retest'].includes(s.phase);idsiMark.quaternion.copy(camera.quaternion);
    egsVisual.visible=physicalCkpWorkflow(s)&&isEgsSignalCase(s.variant);egsMark.visible=egsVisual.visible&&['diagnose','repair','retest'].includes(s.phase);egsMark.quaternion.copy(camera.quaternion);
    ckpMark.visible=physicalCkpWorkflow(s)&&!isNissanCkp(s.variant)&&!isArchivePulseCase(s.variant)&&['diagnose','repair','retest'].includes(s.phase);ckpMark.quaternion.copy(camera.quaternion);nissanCkpMark.visible=physicalCkpWorkflow(s)&&isNissanCkp(s.variant)&&['diagnose','repair','retest'].includes(s.phase);nissanCkpMark.quaternion.copy(camera.quaternion);renderer.domElement.dataset.ckpStatus=physicalCkpWorkflow(s)?ckpStatus(s):'not-applicable';

@@ -177,6 +177,9 @@ test("Course route: read-only first reading, required evidence and cross-module 
  await testInfo.attach('m21-thermal-switch',{body:await page.screenshot(),contentType:'image/png'});
  const beliefHeading=material.getByRole('heading',{name:'Не верь датчику на слово',exact:true});await beliefHeading.scrollIntoViewIfNeeded();await expect(beliefHeading).toBeVisible();
  await expect(material.getByTestId('course-source-text')).toContainText('Два сканера, читающие один и тот же PID одного блока, не являются независимыми измерениями');
+ const diagramProof=material.locator('[data-course-figure="module_21/fig_10_sensor_independent_proof.svg"]');await diagramProof.scrollIntoViewIfNeeded();await expect(diagramProof).toBeVisible();
+ const proofImage=diagramProof.locator('img');await expect.poll(()=>proofImage.evaluate(el=>el.naturalWidth)).toBeGreaterThan(0);
+ const svgProof=await proofImage.evaluate(async el=>(await fetch(el.currentSrc)).text());expect(svgProof).toContain('Два сканера с одним PID');expect(svgProof).toContain('Независимый прибор');
  await testInfo.attach('m21-independent-sensor',{body:await page.screenshot(),contentType:'image/png'});
  await page.getByTestId('course-reader-back').tap({timeout:15000});
  await page.locator('.course-panel .archive-order[data-module-id="25"] > button').tap({timeout:15000});

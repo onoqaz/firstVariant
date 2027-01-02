@@ -504,8 +504,21 @@ export default function App(){
  const interactCore=(id:InteractId,observation?:WorldObservation)=>{
   actionJournal.append(logMode,'world','interact',logState(),{...actionSource(sourceRef.current),target:id,tab:tabRef.current,panelOpen,...observation});
   if(id==='gdiGauge'||id==='dpfGauge'){run({type:'gdiWork',action:{type:'gauge'}});return;}
-  if(id==='idleConnector'){run({type:'idleWork',action:{type:'connector'}});return;}
-  if(id==='vvtConnector'){run({type:'vvtWork',action:{type:'connector'}});return;}
+  // Direct world operations must surface the actual reducer response.
+  // A held connector must not feel broken when an electrical guard refuses it.
+  const connectorAction=(action:Action,serviceLabel:string,changed:()=>boolean)=>{
+   const before=logState();run(action);const after=logState();
+   const feedback=after===before?'Действие не выполнено.':careerMessage(after.message);
+   setDialog(feedback+(after!==before&&!changed()&&!after.isolated?' Питание можно отключить в крупном плане «'+serviceLabel+'».':''));
+  };
+  if(id==='idleConnector'){
+   const previous=logState().idleWork?.unplugged;
+   connectorAction({type:'idleWork',action:{type:'connector'}},idleProfile(s.variant).label,()=>logState().idleWork?.unplugged!==previous);return;
+  }
+  if(id==='vvtConnector'){
+   const previous=logState().vvtWork?.unplugged;
+   connectorAction({type:'vvtWork',action:{type:'connector'}},vvtProfile(s.variant).name,()=>logState().vvtWork?.unplugged!==previous);return;
+  }
   if(id==='villageLamp'){openWorldDetail('portableLamp');return;}
   if(id==='villageExchange'){openWorldDetail('villageExchange');return;}
   const inspection=inspectionRoutes.find(route=>route.target===id);if(inspection){openInspection(inspection,'world');return;}

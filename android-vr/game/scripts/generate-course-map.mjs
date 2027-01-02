@@ -42,11 +42,36 @@ const modules=registry.map(src=>{
   file:src.file,sourceSha:src.sourceSha,question:src.question,questionSha:src.questionSha,
   questionCount:src.questionCount,figures:figuresFor(src.id)};
 });
-fs.writeFileSync(out,JSON.stringify(modules,null,2)+'\n','utf8');
-// Keep canonical illustrations in the course tree. The web build receives a
-// generated static copy (not bundled JS); lazy <img> requests only what is read.
+// Reuse generated content only when actual bytes match the canonical input.
+// This avoids rewriting unaffected outputs after each local edit, without
+// trusting mtimes, stale receipts or changing any release qualification.
+const counts={written:0,unchanged:0,removed:0};
+const statMaybe=p=>{try{return fs.lstatSync(p);}catch(e){if(e.code==='ENOENT')return null;throw e;}};
+const writeChanged=(target,bytes)=>{
+ const previous=statMaybe(target);
+ if(previous&&!previous.isFile())throw Error('Nonregular generated artifact '+target);
+ if(previous&&fs.readFileSync(target).equals(bytes)){counts.unchanged++;return;}
+ fs.writeFileSync(target,bytes);counts.written++;
+};
+writeChanged(out,Buffer.from(JSON.stringify(modules,null,2)+'\n'));
+// Canonical illustrations stay in the course tree. The static web copy is
+// regenerated file-by-file; only vanished destination children are removed.
 const imageOutput=new URL('../public/course-images/',import.meta.url);
-fs.mkdirSync(new URL('../public/',import.meta.url),{recursive:true});
-fs.rmSync(imageOutput,{recursive:true,force:true});
-fs.cpSync(imageSource,imageOutput,{recursive:true});
-console.log('Course source registry:',JSON.stringify(courseSnapshot(registry)), 'game links:',authored.size);
+const syncTree=(source,target)=>{
+ const current=statMaybe(target);if(current&&!current.isDirectory())throw Error('Non-directory generated destination '+target);
+ fs.mkdirSync(target,{recursive:true});
+ const expected=new Set();
+ for(const row of fs.readdirSync(source,{withFileTypes:true})){
+  expected.add(row.name);
+  const src=new URL(encodeURIComponent(row.name)+(row.isDirectory()?'/':''),source),dst=new URL(encodeURIComponent(row.name)+(row.isDirectory()?'/':''),target);
+  if(row.isDirectory())syncTree(src,dst);
+  else if(row.isFile())writeChanged(dst,fs.readFileSync(src));
+  else throw Error('Nonregular source illustration '+src);
+ }
+ for(const row of fs.readdirSync(target,{withFileTypes:true}))if(!expected.has(row.name)){
+  // Only prune stale content of this generated subtree, not source assets.
+  fs.rmSync(new URL(encodeURIComponent(row.name),target),{recursive:true,force:true});counts.removed++;
+ }
+};
+syncTree(imageSource,imageOutput);
+console.log('Course source registry:',JSON.stringify(courseSnapshot(registry)), 'game links:',authored.size,'generated:',JSON.stringify(counts));

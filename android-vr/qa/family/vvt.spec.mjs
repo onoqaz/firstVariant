@@ -3,6 +3,8 @@ import {scenarioRef} from './projectRegistry.mjs';
 import {controls,openDebug,debugDone,watchErrors,playerSlots,closePanel,openPanel,bagTool} from './support.mjs';
 import {aimAndUseTouch} from './spatial.mjs';
 import {worldMeter} from './world-meter.mjs';
+import {readFileSync} from 'node:fs';
+const connectorScene=JSON.parse(readFileSync(new URL('../../game/src/data/dryConnectorScene.json',import.meta.url),'utf8'));
 test.use({isMobile:true,hasTouch:true,viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1});
 const points={vvtSupply:[-.62,1.32,.48,'Питание клапана VVT'],vvtControl:[-.11,1.32,.48,'Управление клапаном VVT'],vvtCoil1:[-.55,1.30,.79,'Вывод обмотки 1'],vvtCoil2:[-.20,1.30,.79,'Вывод обмотки 2']};
 const variants=[
@@ -14,7 +16,7 @@ for(const spec of variants)test(spec.caseId+': '+spec.name,async({page},testInfo
  const errors=watchErrors(page),{phase}=controls(page),order=await openDebug(page,testInfo,scenarioRef('vvt',spec.caseId)),normal=await playerSlots(page);
  const w=worldMeter(page,points),{id,act}=w,canvas=id('workshop-canvas'),message=id('message');
  const click=name=>act(page.getByRole('button',{name,exact:true}));
- const open=async()=>{await aimAndUseTouch(page,-.37,1.68,.72,'Клапан управления фазами · VVT');await expect(id('vvtService-caption')).toBeVisible();};
+ const open=async()=>{await aimAndUseTouch(page,...connectorScene.service,'Клапан управления фазами · VVT');await expect(id('vvtService-caption')).toBeVisible();};
  const close=()=>click('Вернуться к машине'),service=()=>act(id('vvt-service-mode')),run=mode=>act(id('hud-vvt-'+mode));
  const state=async(p,t)=>{await expect(canvas).toHaveAttribute('data-vvt-phase',p);await expect(id('vvt-world-torque')).toContainText(t+'/100');};
  const channel=async(intake,exhaust)=>{if(!spec.dual)return;await expect(id('avcs-intake')).toContainText(intake);await expect(id('avcs-exhaust')).toContainText(exhaust);};
@@ -24,8 +26,15 @@ for(const spec of variants)test(spec.caseId+': '+spec.name,async({page},testInfo
  await act(id('order-scheme-open'));const diagram=page.getByRole('img',{name:spec.diagram});await expect(diagram).toBeVisible();await expect(diagram.locator('[role="button"]')).toHaveCount(0);await act(id('scheme-inspect'));await expect(id('vvt-service')).toBeVisible();await expect(id('instrument-panel')).toHaveCount(0);await click('Вернуться к схеме');await expect(id('scheme-inspect')).toBeFocused();await click('Вернуться к заказу');await closePanel(page);
  await testInfo.attach(spec.visual+'-car',{body:await page.screenshot(),contentType:'image/png'});
  await bagTool(page,'meter',{touch:true,restore:false});await w.mode('V');await run('idle');await state('base',100);await channel('0/0','0/0');await run('load');await state('base',72);await channel('45/45','0/70');await w.sample('vvtSupply','vvtControl','12.00 В');
+ const feedback=page.locator('.world-dialog[role="status"]');
+ const dismissFeedback=()=>feedback.getByRole('button',{name:'Закрыть реплику'}).tap();
+ const clickConnector=detached=>aimAndUseTouch(page,...connectorScene.connector.map((v,i)=>v+(detached?connectorScene.detachedOffset[i]:0)),'Разъём клапана VVT · '+(detached?'отсоединён':'соединён'));
+ await run('off');await clickConnector(false);await expect(feedback).toContainText('отключи питание');await expect(canvas).toHaveAttribute('data-vvt-connector','connected');await dismissFeedback();await run('load');
  if(spec.dual)await testInfo.attach('avcs-before',{body:await page.screenshot(),contentType:'image/png'});
- await open();if(spec.dual)await expect(id('avcs-flow')).toContainText('Выпуск есть');await act(id('vvt-part-'+spec.wrong));await expect(message).toContainText(spec.safe);await service();await expect(id('vvt-service-state')).toContainText('Разъём отделён');await close();await w.mode('ohm');await w.sample('vvtCoil1','vvtCoil2',spec.beforeOhm);
+ await open();if(spec.dual)await expect(id('avcs-flow')).toContainText('Выпуск есть');await act(id('vvt-part-'+spec.wrong));await expect(message).toContainText(spec.safe);await service();await expect(id('vvt-service-state')).toContainText('Разъём отделён');await close();
+ await clickConnector(true);await expect(canvas).toHaveAttribute('data-vvt-connector','connected');await expect(feedback).toContainText('соединён');await dismissFeedback();
+ await clickConnector(false);await expect(canvas).toHaveAttribute('data-vvt-connector','detached');await expect(feedback).toContainText('отделён');await dismissFeedback();
+ await w.mode('ohm');await w.sample('vvtCoil1','vvtCoil2',spec.beforeOhm);
  await open();await repair(spec.wrong);await service();await close();await run('load');await state('base',72);await channel('45/45','0/70');
  await openPanel(page);await act(id('order-issue'));await expect(message).toContainText('не восстановлены');await closePanel(page);
  await open();await service();await repair(spec.right);await close();await w.mode('ohm');await w.sample('vvtCoil1','vvtCoil2',spec.afterOhm);
