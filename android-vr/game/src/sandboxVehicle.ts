@@ -269,7 +269,7 @@ export const sandboxRpmState=(s:SandboxState)=>s.rpmPath??ckpInitial();
 export const sandboxRpmFaulted=(s:SandboxState)=>!!caseFor(s).rpmPathOpen;
 const rpmProfiles={'tsz-to-mono':MONO_RPM,'ke-td':KE_TD,'vaz-ckp':CKP,'bfq-g28':BFQ_G28} as const;
 export const sandboxRpmProfile=(s:SandboxState)=>rpmProfiles[sandboxRpmSignal(s) as keyof typeof rpmProfiles]??null;
-export const sandboxMpiCommands=(s:SandboxState)=>{const spec=sandboxMpiSpec(s);return !!spec&&'commandHarness' in spec&&spec.commandHarness;};
+export const sandboxMpiCommands=(s:SandboxState)=>{const spec=sandboxMpiSpec(s);return !!spec&&'commandHarness' in spec&&spec.commandHarness===true;};
 export const mpiCommandState=(s:SandboxState)=>s.mpiCommands??{selected:1,work:ckpInitial(),repaired:[]};
 export const mpiCommandWork=(s:SandboxState)=>({...mpiCommandState(s).work,held:sandboxRpmState(s).held});
 export const mpiCommandFaulted=(s:SandboxState,cylinder:number)=>caseFor(s).mpiCommandOpen===cylinder&&!mpiCommandState(s).repaired.includes(cylinder);
