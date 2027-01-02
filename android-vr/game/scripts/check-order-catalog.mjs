@@ -103,7 +103,7 @@ assert.ok(owns(sandbox.modelProfiles,sandbox.vehicleModelUid),'sandbox default m
 for(const [uid,profile] of Object.entries(sandbox.modelProfiles)){
  assert.ok(owns(tables.vehicleModels,uid),'unknown sandbox vehicle '+uid);
  assert.ok(owns(sandbox.architectures,profile.architecture),'unknown sandbox architecture '+uid);
- assert.ok(['classic-carburetor','mono-jetronic','ke-jetronic'].includes(profile.architecture),'architecture requires a real simulation adapter '+uid);
+ assert.ok(['classic-carburetor','mono-jetronic','ke-jetronic','vaz-2111-mpi'].includes(profile.architecture),'architecture requires a real simulation adapter '+uid);
  const architecture=sandbox.architectures[profile.architecture],engine=tables.engines[tables.vehicleModels[uid].engineUid];
  assert.equal(engine.fuelUid,architecture.fuelUid,'sandbox fuel architecture '+uid);
  assert.equal(engine.ignitionUid,architecture.ignitionUid,'sandbox ignition architecture '+uid);
@@ -112,6 +112,7 @@ for(const [uid,profile] of Object.entries(sandbox.modelProfiles)){
   assert.ok(owns(textRows,charge.sourceLabelTextUid)&&owns(textRows,charge.componentSourceLabelTextUid),'sandbox charge source labels '+uid);
  }
  if(profile.architecture==='mono-jetronic'){assert.equal(architecture.rpmSignal,'tsz-to-mono','sandbox RPM path '+uid);assert.equal(architecture.charging,'integrated-regulator','sandbox charge architecture '+uid);assert.equal(architecture.cooling,'electric-thermoswitch','sandbox cooling architecture '+uid);assert.ok(architecture.coolingSpec?.switchOff<architecture.coolingSpec?.switchOn&&architecture.systems.includes('cooling'),'sandbox thermal switching '+uid);assert.ok(architecture.systems.includes('oil')&&architecture.oilPressureSpec?.switches?.F22?.normallyClosed===true&&architecture.oilPressureSpec?.switches?.F1?.normallyClosed===false,'sandbox pressure switching '+uid);assert.ok(architecture.systems.includes('lighting')&&architecture.lighting==='low-beam-functional'&&architecture.lightingSpec?.fuseStyle==='blade','sandbox low beam '+uid);}
+ if(profile.architecture==='vaz-2111-mpi'){const m=architecture.mpiSpec;assert.equal(architecture.rpmSignal,'vaz-ckp','MPI crank adapter '+uid);assert.ok(m&&[m.ignitionPairs,m.injectionPairs].every(p=>p.length===2&&p.every(row=>row.length===2)&&p.flat().sort().join(',')==='1,2,3,4')&&architecture.systems.includes('fuel')&&architecture.systems.includes('ignition'),'MPI independent paired component descriptors '+uid);}
  assert.ok(owns(textRows,profile.labelTextUid),'sandbox label '+uid);
 }
 unique(sandbox.cases.map(c=>c.uid),'sandbox case UIDs');
