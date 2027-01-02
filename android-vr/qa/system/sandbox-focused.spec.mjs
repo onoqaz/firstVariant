@@ -109,3 +109,31 @@ test('Whole vehicle focused: RP central injection independent repair',async({pag
  await tap('sandbox-start');await tap('sandbox-power');await tap('injector-cylinder-1');await tap('injector-replace');await tap('sandbox-power');await tap('sandbox-start');await state('running');
  await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(slots);expect(errors).toEqual([]);
 });
+
+test('Whole vehicle focused: RP rpm path independent from spark',async({page},testInfo)=>{
+ test.setTimeout(140000);page.setDefaultTimeout(15000);
+ const errors=watchErrors(page),{id,tap,state,message}=controls(page);
+ const data=JSON.parse(readFileSync(new URL('../../game/src/data/diagnosticSandbox.json',import.meta.url),'utf8'));
+ const uid='vehicle.model.vw-passat-b3-rp',index=data.cases.findIndex(c=>c.uid==='sandbox.passatB3.noStart.rpmPath');
+ await debugCase(page,index,'Не заводится',uid,async()=>{
+  await expect(id('hud-load-switch')).toHaveCount(0);
+  await expect(id('sandbox-world-status')).toHaveAttribute('data-state','stopped');
+  await testInfo.attach('rp-context-hud',{body:await page.screenshot(),contentType:'image/png'});
+ });
+ const slots=await playerSlots(page);
+ await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-zone-ignition');await tap('sandbox-spark-1');await message('разряд в модели есть');
+ await tap('sandbox-zone-fuel');await tap('sandbox-fuel');await message('Подача к узлу впрыска есть');
+ // Isolated central injector is healthy; replacing it would not restore missing RPM.
+ await tap('sandbox-start');await tap('sandbox-power');await tap('injector-cylinder-1');await tap('bag-open-panel');await tap('bag-injector');await tap('injector-connect');await tap('injector-pulse');await expect(id('injector-reading')).toHaveAttribute('data-state','click');await tap('injector-detach');await tap('injector-reconnect');
+ await tap('sandbox-power');await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-zone-ignition');await tap('bag-open-panel');await tap('bag-ckp-scope');await tap('ckp-point-sensor');await tap('ckp-point-ecu');
+ const samples=async lead=>(await id('ckp-trace-'+lead).getAttribute('d')).match(/\d+\.\d+ \d+\.\d+/g).map(x=>x.split(' ')[1]);
+ expect(new Set(await samples('A')).size).toBeGreaterThan(1);expect(new Set(await samples('B')).size).toBe(1);
+ await testInfo.attach('rp-source-vs-ecu',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('ckp-remove-harness');await message('Останови двигатель');await tap('sandbox-start');await tap('ckp-clear');await tap('sandbox-power');await tap('ckp-remove-harness');await tap('ckp-reinstall');await tap('sandbox-power');await tap('sandbox-start');await state('cranking');
+ await tap('sandbox-start');await tap('sandbox-power');await tap('ckp-remove-harness');await tap('ckp-replace');await tap('sandbox-power');await tap('sandbox-start');await state('running');
+ await tap('ckp-point-sensor');await tap('ckp-point-ecu');expect(await id('ckp-trace-A').getAttribute('d')).toEqual(await id('ckp-trace-B').getAttribute('d'));
+ await testInfo.attach('rp-rpm-restored',{body:await page.screenshot(),contentType:'image/png'});
+ await tap('ckp-clear');await tap('sandbox-finish');await expect(id('sandbox-done')).toContainText('без награды');expect(await playerSlots(page)).toEqual(slots);expect(errors).toEqual([]);
+});

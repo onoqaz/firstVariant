@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "profile": "W225-rp-mono-architecture",
-  "families": {},
+  "profile": "W226-rp-rpm-path",
+  "families": {"smartcharge":["order.0053"]},
   "systems": {
     "course-route": ["all"],
     "sandbox-focused": [

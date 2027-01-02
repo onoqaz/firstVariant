@@ -6,7 +6,7 @@ export type CkpWork={held:boolean;A:CkpPoint|null;B:CkpPoint|null;lead:'A'|'B';r
 export type CkpAction={type:'take'|'return'|'clear'|'replace'|'reinstall'}|{type:'select';lead:'A'|'B'}|{type:'connect';point:CkpPoint}|{type:'remove';part:CkpPart};
 type ArchivePulse={period:number;width:number;offset:number};
 type PulseArchive={channels:Record<CkpPoint,ArchivePulse>;monitor:Record<'off'|'fault'|'ok',string>};
-type CkpProfile={archive?:PulseArchive;label:string;dialog:string;position:[number,number,number];source:string;points:readonly CkpPoint[];parts:readonly CkpPart[];failedPart:CkpPart;pointLabels:Record<CkpPoint,string>;partLabels:Record<CkpPart,string>;replacement:Record<CkpPart,string>};
+export type CkpProfile={archive?:PulseArchive;label:string;dialog:string;position:[number,number,number];source:string;points:readonly CkpPoint[];parts:readonly CkpPart[];failedPart:CkpPart;pointLabels:Record<CkpPoint,string>;partLabels:Record<CkpPart,string>;replacement:Record<CkpPart,string>};
 export const CKP:CkpProfile={label:'ДПКВ · датчик и жгут',dialog:'Датчик положения коленвала',position:[.31,1.42,1.40],source:'https://www.niva-faq.msk.ru/tehnika/obsch/infoVAZ/sys_vpr.pdf#page=15',points:['sensor','ecu'],parts:['sensor','harness'],failedPart:'harness',pointLabels:{sensor:'Разъём ДПКВ',ecu:'Вход ЭБУ',reference:'Опора'},partLabels:{sensor:'Датчик ДПКВ',harness:'Сигнальный жгут',distributor:'Распределитель'},replacement:{sensor:'датчик',harness:'жгут',distributor:'распределитель'}};
 export const NISSAN_CKP:CkpProfile={label:'Синхронизация и CKP (OBD)',dialog:'Сигналы вращения Nissan',position:[-.38,1.40,1.34],source:'https://charm.li/Nissan-Datsun/1997/Sentra%20XE%20L4-1597cc%201.6L%20DOHC%20MFI%20%28GA16DE%29/Repair%20and%20Diagnosis/Powertrain%20Management/Ignition%20System/Crankshaft%20Position%20Sensor/Description%20and%20Operation/',points:['reference','sensor','ecu'],parts:['sensor','harness','distributor'],failedPart:'sensor',pointLabels:{sensor:'CKP (OBD) · датчик',ecu:'CKP (OBD) · вход ЭБУ',reference:'REF · распределитель'},partLabels:{sensor:'CKP (OBD)',harness:'Жгут CKP',distributor:'Распределитель'},replacement:{sensor:'датчик CKP (OBD)',harness:'жгут',distributor:'распределитель'}};
 // Reuse the two-channel acquisition and assembly protocol for another
@@ -14,6 +14,16 @@ export const NISSAN_CKP:CkpProfile={label:'Синхронизация и CKP (OB
 export const EGS_SCOPE:CkpProfile={archive:{channels:{sensor:{period:24,width:10.8,offset:0},ecu:{period:24,width:10.8,offset:0},reference:{period:30,width:13.5,offset:0}},monitor:{off:'EGS · ожидание',fault:'EGS · переключение ограничено',ok:'EGS · переключение разрешено'}},label:'АКПП · разъём и сигналы EGS',dialog:'АКПП 722.6 · контроль сигналов',position:[1.04,1.23,.58],source:'https://mercedes-bulgaria.com/Download/repairs/Diagnostic/Chassis%20and%20Drivetrain/Electronic%20Automatic%20Transmission%20Control-ETC/Models%20129%2C%20140%2C%20163%2C%20170%2C%20202%2C%20208%2C%20210%2C%20722.6.pdf#page=45',points:['sensor','ecu','reference'],parts:['sensor','harness'],failedPart:'harness',pointLabels:{sensor:'N2 · у платы',ecu:'N2 · вход EGS',reference:'N3 · вход EGS'},partLabels:{sensor:'Плата АКПП',harness:'Контакт разъёма',distributor:'Распределитель'},replacement:{sensor:'комплект платы',harness:'контакт',distributor:'распределитель'}};
 export const IDSI_SCOPE:CkpProfile={archive:{channels:{reference:{period:60,width:8,offset:4},sensor:{period:60,width:8,offset:17},ecu:{period:60,width:8,offset:17}},monitor:{off:'i-DSI · ожидание',fault:'i-DSI · второй отклик отсутствует',ok:'i-DSI · оба события присутствуют'}},label:'i-DSI · учебный адаптер',dialog:'Зажигание i-DSI · два события',position:[-.38,1.40,1.34],source:'https://global.honda/en/newsroom/worldnews/2001/4010518.html',points:['reference','sensor','ecu'],parts:['sensor','harness'],failedPart:'harness',pointLabels:{reference:'1 · событие',sensor:'2 · команда',ecu:'2 · отклик'},partLabels:{sensor:'Первый канал',harness:'Контакт 2',distributor:'Архивная опора'},replacement:{sensor:'первый учебный модуль',harness:'учебный контакт',distributor:'адаптер'}};
 export const SMART_CHARGE_SCOPE:CkpProfile={archive:{channels:{sensor:{period:24,width:9,offset:0},ecu:{period:24,width:9,offset:0},reference:{period:24,width:14,offset:3}},monitor:{off:'Smart Charge · архив остановлен',fault:'B+ 13,5 В (модель) · лампа АКБ горит',ok:'B+ 14,2 В (модель) · лампа АКБ погашена'}},label:'Smart Charge · учебный адаптер',dialog:'Smart Charge · сигналы зарядки',position:[-.38,1.40,1.34],source:'https://workshop-manuals.com/ford/focus_2004.75_07.2004/mechanical_repairs/4_electrical/414_battery_and_charging_system/414-00_charging_system_general_information/description_and_operation/charging_system/',points:['sensor','ecu','reference'],parts:['sensor','harness'],failedPart:'harness',pointLabels:{sensor:'GENCOM · выход PCM',ecu:'GENCOM · вход регулятора',reference:'GENMON · обратная связь'},partLabels:{sensor:'Регулятор (макет)',harness:'Контакт жгута',distributor:'Учебный адаптер'},replacement:{sensor:'регулятор (макет)',harness:'контакт жгута',distributor:'адаптер'}};
+// Virtual RPM branch: independent ignition-side output and injection ECU input.
+export const MONO_RPM:CkpProfile={archive:{channels:{sensor:{period:36,width:13,offset:0},ecu:{period:36,width:13,offset:0},reference:{period:36,width:13,offset:0}},monitor:{off:'Архив остановлен',fault:'Нет сигнала на входе ЭБУ',ok:'Сигнал передаётся'}},label:'TSZ-H · канал оборотов',dialog:'Сигнал оборотов Mono-Jetronic',position:[0,0,0],source:'https://www.vag-technique.fr/ext_files/ssp/vw/SSP_094_Mono-Jetronic_DE.pdf#page=17',points:['sensor','ecu'],parts:['harness'],failedPart:'harness',pointLabels:{sensor:'Выход TSZ',ecu:'Вход ЭБУ',reference:'Опора'},partLabels:{sensor:'Источник сигнала',harness:'Сигнальный жгут',distributor:'Распределитель'},replacement:{sensor:'источник сигнала',harness:'жгут',distributor:'распределитель'}};
+export function pulsePathSample(profile:CkpProfile,w:CkpWork,point:CkpPoint,t:number,source:boolean,faulted:boolean){
+ if(!source||w.removed||!profile.archive)return 0;
+ if(point==='ecu'&&faulted&&!w.serviced.includes(profile.failedPart))return 0;
+ const p=profile.archive.channels[point];
+ return (((t-p.offset)%p.period)+p.period)%p.period<p.width?.82:0;
+}
+export const pulsePathPresent=(profile:CkpProfile,w:CkpWork,point:CkpPoint,source:boolean,faulted:boolean)=>!!profile.archive&&pulsePathSample(profile,w,point,profile.archive.channels[point].offset,source,faulted)>0;
+export const pulsePathTrace=(profile:CkpProfile,w:CkpWork,point:CkpPoint,full:boolean,source:boolean,faulted:boolean)=>scopeSamplesPath(scopeSamples(t=>1+pulsePathSample(profile,w,point,t,source,faulted),full?24:4),1/3);
 const PULSE_PROFILES:Partial<Record<Fault,CkpProfile>>={hondaIdsiSecondSignalOpen:IDSI_SCOPE,egsN2ConnectorOpen:EGS_SCOPE,fordSmartChargeCommandOpen:SMART_CHARGE_SCOPE};
 export const isSmartChargeCase=(fault:Fault|undefined)=>fault==='fordSmartChargeCommandOpen';
 export const isIdsiSignalCase=(fault:Fault|undefined)=>fault==='hondaIdsiSecondSignalOpen';
@@ -31,8 +41,7 @@ export function ckpSample(w:CkpWork,point:CkpPoint,t:number,active:boolean,fault
  if(archive){
   // Shared synthetic pulse path; each profile supplies independent patterns.
   // No OEM timing, amplitude, pins or physical vehicle motion.
-  if(point==='ecu'&&!ckpResolved(w,fault))return 0;
-  const p=archive.channels[point];return (((t-p.offset)%p.period)+p.period)%p.period<p.width?.82:0;
+  return pulsePathSample(ckpProfile(fault),w,point,t,active,true);
  }
  if(isNissanCkp(fault)){
   // The optical reference is the primary timing path. The separate inductive
@@ -80,7 +89,10 @@ export const ckpPublicStatus=(s:Pick<GameState,'ckpWork'|'lights'|'isolated'|'va
 export const ckpPublicMonitor=(s:Pick<GameState,'ckpWork'|'lights'|'isolated'|'variant'>)=>ckpProfile(s.variant).archive?.monitor[ckpMonitor(s)]??ckpMonitorText[ckpMonitor(s)];
 export const ckpReady=(s:GameState)=>!!s.ckpWork&&ckpStatus(s)==='running'&&!s.ckpWork.A&&!s.ckpWork.B&&ckpResolved(s.ckpWork,s.variant)&&(!ckpHasMonitor(s.variant)||ckpMonitor(s)==='ok');
 export function ckpReduce(w:CkpWork,a:CkpAction,active:boolean,isolated:boolean,fault?:Fault){
- const reply=(message:string,state=w)=>({message,state}),profile=ckpProfile(fault);
+ return pulseWorkReduce(w,a,active,isolated,ckpProfile(fault));
+}
+export function pulseWorkReduce(w:CkpWork,a:CkpAction,active:boolean,isolated:boolean,profile:CkpProfile){
+ const reply=(message:string,state=w)=>({message,state});
  if(a.type==='take')return reply('Осциллограф взят.',{...w,held:true});
  if(a.type==='return')return reply('Осциллограф убран, адаптеры сняты.',{...w,held:false,A:null,B:null});
  if(a.type==='clear')return reply('Адаптеры сняты.',{...w,A:null,B:null});
@@ -90,12 +102,15 @@ export function ckpReduce(w:CkpWork,a:CkpAction,active:boolean,isolated:boolean,
   const other=w.lead==='A'?'B':'A';if(w[other]===a.point)return reply('Выбери другую точку.');
   return reply('Измерительный канал подключён.',{...w,[w.lead]:a.point,lead:other as 'A'|'B'});
  }
- if(active||!isolated||w.A||w.B)return reply(isArchivePulseCase(fault)?'Останови архив, сними адаптеры и отключи питание.':'Останови мотор, сними адаптеры и отключи питание.');
+ if(active||!isolated||w.A||w.B)return reply(profile===MONO_RPM?'Останови двигатель, сними адаптеры и отключи питание.':profile.archive?'Останови архив, сними адаптеры и отключи питание.':'Останови мотор, сними адаптеры и отключи питание.');
  if(a.type==='remove')return w.removed?reply('Сначала установи снятую деталь.'):!profile.parts.includes(a.part)?reply('Деталь не относится к этому узлу.'):reply('Деталь снята.',{...w,removed:a.part});
  if(!w.removed)return reply('Сначала выбери деталь.');
  return reply(a.type==='replace'?'Совместимая деталь установлена.':'Прежняя деталь установлена.',{...w,removed:null,serviced:a.type==='replace'?[...new Set([...w.serviced,w.removed])]:w.serviced});
 }
 export function validCkpWork(w:unknown,fault?:Fault):w is CkpWork{
- if(!w||typeof w!=='object')return false;const x=w as CkpWork,profile=ckpProfile(fault);
+ return validPulseWork(w,ckpProfile(fault));
+}
+export function validPulseWork(w:unknown,profile:CkpProfile):w is CkpWork{
+ if(!w||typeof w!=='object')return false;const x=w as CkpWork;
  return typeof x.held==='boolean'&&[x.A,x.B].every(p=>p===null||profile.points.includes(p))&&(!x.A||x.A!==x.B)&&(x.held||!x.A&&!x.B)&&['A','B'].includes(x.lead)&&(x.removed===null||profile.parts.includes(x.removed))&&Array.isArray(x.serviced)&&x.serviced.every(p=>profile.parts.includes(p))&&new Set(x.serviced).size===x.serviced.length;
 }

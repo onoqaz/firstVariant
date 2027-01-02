@@ -224,6 +224,7 @@
     "lightSwitch"
   ],
   "sandboxActions": [
+    "rpmPath",
     "injector",
     "enter",
     "next",

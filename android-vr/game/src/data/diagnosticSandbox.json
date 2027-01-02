@@ -649,6 +649,25 @@
       "lampFault": null,
       "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
       "centralInjectorOpen": true
+    },
+    {
+      "coolingFault": null,
+      "uid": "sandbox.passatB3.noStart.rpmPath",
+      "batteryWeak": false,
+      "coilOpen": false,
+      "pumpFailed": false,
+      "starterSupplyHigh": false,
+      "complaint": "noStart",
+      "secondaryFault": null,
+      "valveFault": null,
+      "intakeFault": null,
+      "oilFault": null,
+      "oilInitialLevel": 80,
+      "chargeFault": null,
+      "lampFault": null,
+      "vehicleModelUid": "vehicle.model.vw-passat-b3-rp",
+      "centralInjectorOpen": false,
+      "rpmPathOpen": true
     }
   ],
   "nodes": {
@@ -1020,7 +1039,8 @@
       "charging": "unmodelled",
       "lighting": "unmodelled",
       "cooling": "unmodelled",
-      "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1"
+      "source": "https://www.originalanleitungen.de/mwdownloads/download/link/id/2361#page=1",
+      "rpmSignal": "tsz-to-mono"
     }
   }
 }

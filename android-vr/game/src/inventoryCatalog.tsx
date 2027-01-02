@@ -34,6 +34,7 @@ export function toolGroups(s:GameState,c:Context):ToolGroup[]{
   ];
   if(sandboxUsesMono(s.sandbox)){
    const monoTools=core.filter(item=>item.id==='meter'||item.id==='tracer');
+   monoTools.push({id:'ckp-scope',icon:'∿',label:'Осциллограф',held:q=>!!q.sandbox?.rpmPath?.held,accessible:['Взять осциллограф','Убрать осциллограф'],action:h=>({type:'sandboxWork',action:{type:'rpmPath',action:{type:h?'return':'take'}}})});
    monoTools.push({id:'injector',icon:'⊙',label:'Тестер форсунок',held:q=>!!q.sandbox?.injector?.held,accessible:['Взять тестер','Убрать тестер'],disabled:!!s.sandbox.injector?.connected,action:h=>({type:'sandboxWork',action:{type:'injector',action:{type:h?'return':'take'}}})});
    return [{id:'core',items:monoTools}];
   }
