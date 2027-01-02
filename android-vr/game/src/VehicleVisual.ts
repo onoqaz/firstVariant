@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {vehiclePanel,tyreGeometry,curvedGlassGeometry} from './VehicleSurface';
+import {vehiclePanel,tyreGeometry,curvedGlassGeometry,sculptedBody,crownedRoof,crownedBonnet,BODY_SURFACES,type SurfaceKind} from './VehicleSurface';
 import visualStyles from './data/vehicleVisualStyles.json';
 import {BODY_PROFILES,DEFAULT_BODY_PROFILE,type BodyProfile} from './data/vehicleProfiles';
 import {addVazClassicVisual} from './Vaz2101Visual';
@@ -44,38 +44,23 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  const cylinder=(x:number,y:number,z:number,r:number,d:number,mat:T.Material)=>{
   const m=add(car,new T.CylinderGeometry(r,r,d,20),mat,x,y,z);m.rotation.z=Math.PI/2;return m;
  };
- // A beveled side silhouette with real wheel-arch cutouts, extruded across the track.
- // The upper engine bay remains exposed: no solid box spanning the open hood.
- const side=new T.Shape();
- side.moveTo(-1.96,.36);side.lineTo(-1.96,.70);side.lineTo(-1.72,.82);
- side.lineTo(-.95,.86);side.lineTo(.40,.87);side.lineTo(1.66,.84);side.lineTo(1.95,.70);
- side.lineTo(1.95,.35);side.lineTo(1.63,.35);
- side.absarc(1.23,.35,WORKSHOP_CAR_DIMENSIONS.archRadius,0,Math.PI,false);
- side.lineTo(-.83,.35);
- side.absarc(-1.23,.35,WORKSHOP_CAR_DIMENSIONS.archRadius,0,Math.PI,false);
- side.lineTo(-1.96,.36);side.closePath();
- const shell=new T.ExtrudeGeometry(side,{depth:1.68,bevelEnabled:true,bevelThickness:.045,bevelSize:.025,bevelSegments:2,curveSegments:12,steps:1});
- // Side coordinates (z,y,thickness) -> world (x,y,z).
- shell.rotateY(-Math.PI/2);shell.translate(.84,0,0);
- const bodyPaint=add(car,shell,bodyMaterial);
- const baseShell=Float32Array.from(shell.attributes.position.array);
- const styleSurface={classic:{taper:.025,shoulder:.012,roughness:.55},rounded:{taper:.065,shoulder:.035,roughness:.40},utility:{taper:.040,shoulder:.021,roughness:.47}} as const;
+ // Generated section skin, with wheel openings and sculpted shoulders.
+ const bodyPaint=add(car,sculptedBody('rounded',WORKSHOP_CAR_DIMENSIONS.wheelbase,WORKSHOP_CAR_DIMENSIONS.archRadius),bodyMaterial);
+ let activeSurface:SurfaceKind='rounded';
  const updateBodySurface=(style:VehicleVisualStyle)=>{
-  const spec=styleSurface[visualStyles[style].surface as keyof typeof styleSurface],p=shell.attributes.position;
-  for(let i=0;i<p.count;i++){const x=baseShell[i*3],y=baseShell[i*3+1],z=baseShell[i*3+2];
-   // Taper only the very ends and the shoulder of the existing side envelope.
-   // Wheel arches, sill, door division and all gameplay coordinates stay fixed.
-   const end=Math.max(0,(Math.abs(z)-1.57)/.45),upper=Math.max(0,(y-.79)/.10);
-   p.setXYZ(i,x*(1-spec.taper*Math.min(1,end*end)-spec.shoulder*Math.min(1,upper)),y,z);
+  const kind=visualStyles[style].surface as SurfaceKind,spec=BODY_SURFACES[kind];
+  if(kind!==activeSurface){
+   bodyPaint.geometry.dispose();bodyPaint.geometry=sculptedBody(kind,WORKSHOP_CAR_DIMENSIONS.wheelbase,WORKSHOP_CAR_DIMENSIONS.archRadius);
+   roofPaint.geometry.dispose();roofPaint.geometry=crownedRoof(kind);
+   hood.geometry.dispose();hood.geometry=crownedBonnet(kind);activeSurface=kind;
   }
-  p.needsUpdate=true;shell.computeVertexNormals();shell.computeBoundingBox();shell.computeBoundingSphere();
   bodyMaterial.roughness=spec.roughness;roofMaterial.roughness=spec.roughness;hoodMaterial.roughness=spec.roughness;
  };
  
  box(0,.31,0,1.18,.10,2.75,trim);
  const cabinStart=car.children.length;
  // A low trapezoidal cabin, sloped screens, separate front/rear side glass and pillars.
- const roofPaint=box(0,1.395,-.59,1.23,.07,1.10,roofMaterial);
+ const roofPaint=add(car,crownedRoof('rounded'),roofMaterial,0,1.395,-.59);
  box(0,.89,-.54,1.31,.07,1.67,trim);
  // Visible low-poly cabin, inside the same envelope: seats, steering, dashboard
  // and gear lever. No new interactions or claims about OEM interior trim.
@@ -126,7 +111,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
   box(sign*.89,.61,.39,.014,.38,.015,trim);box(sign*.89,.61,-.55,.014,.38,.015,trim,sedanDoor);
   box(sign*.89,.78,-1.34,.014,.13,.016,trim);
   // Restrained protective side moulding, inside the pre-existing vehicle envelope.
-  box(sign*.887,.52,0,.014,.045,1.47,moulding);
+  box(sign*.881,.52,0,.014,.045,1.47,moulding);
   box(sign*.89,.77,-.36,.028,.038,.145,steel,sedanDoor);
   box(sign*.89,.77,-1.00,.028,.038,.145,steel,sedanDoor);
   box(sign*.90,1.00,.17,.20,.115,.155,trim);
@@ -185,7 +170,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
  for(const x of [-WORKSHOP_CAR_DIMENSIONS.track/2,WORKSHOP_CAR_DIMENSIONS.track/2])for(const z of [-WORKSHOP_CAR_DIMENSIONS.wheelbase/2,WORKSHOP_CAR_DIMENSIONS.wheelbase/2]){
   const sign=Math.sign(x),outer=x+sign*.086;
   const tyre=add(car,tyreGeometry(WORKSHOP_CAR_DIMENSIONS.tyreRadius,WORKSHOP_CAR_DIMENSIONS.tyreWidth),rubber,x,.35,z);tyre.rotation.z=Math.PI/2;
-  const lip=add(car,new T.TorusGeometry(WORKSHOP_CAR_DIMENSIONS.archRadius,.013,6,28,Math.PI),bodyMaterial,sign*.884,.35,z);lip.rotation.y=Math.PI/2;
+  const lip=add(car,new T.TorusGeometry(WORKSHOP_CAR_DIMENSIONS.archRadius,.013,6,28,Math.PI),bodyMaterial,sign*.862,.35,z);lip.rotation.y=Math.PI/2;
   // Subtle sidewall band, inset inside the tyre/mirror silhouette.
   const band=add(car,sidewallEdge,sidewall,x+sign*(WORKSHOP_CAR_DIMENSIONS.tyreWidth/2-.002),.35,z);band.rotation.y=Math.PI/2;
   cylinder(outer,.35,z,.222,.020,trim);
@@ -527,12 +512,7 @@ export function addWorkshopVehicleShell(car:T.Group,serviceDetails=true){
   const raise=visualStyles[style].cabinRaise;cabin.scale.y=1+raise;cabin.position.y=-.89*raise;updateBodySurface(style);
  };
  // Open hood, hinged near the cowl. Tapered plan, separate underside reinforcements.
- const hoodPlan=new T.Shape();
- hoodPlan.moveTo(-.83,-.74);hoodPlan.lineTo(.83,-.74);hoodPlan.lineTo(.77,.70);
- hoodPlan.lineTo(.69,.78);hoodPlan.lineTo(-.69,.78);hoodPlan.lineTo(-.77,.70);hoodPlan.closePath();
- const hoodGeometry=new T.ExtrudeGeometry(hoodPlan,{depth:.045,bevelEnabled:true,bevelThickness:.013,bevelSize:.012,bevelSegments:2,steps:1});
- hoodGeometry.rotateX(Math.PI/2);hoodGeometry.translate(0,.0225,0);
- const hood=add(car,hoodGeometry,hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
+ const hood=add(car,crownedBonnet('rounded'),hoodMaterial,0,1.36,.65);hood.rotation.x=-.82;
  for(const x of [-.49,.49])box(x,-.045,0,.045,.032,1.24,trim,hood);
  box(0,-.044,-.54,1.18,.03,.04,trim,hood);
  const setTransmissionKind=(kind:TransmissionKind)=>{autoSelector.visible=kind!=='manual';shifter.visible=shiftKnob.visible=!autoSelector.visible;};

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "W235-vehicle-surface",
+  "profile": "W236-sculpted-shell",
   "families": {},
   "systems": {
     "sandbox-ke": ["all"],
